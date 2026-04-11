@@ -1,73 +1,143 @@
-# React + TypeScript + Vite
+# Nutshell Smartleader
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Frontend da plataforma Smartleader, migrado de Vue.js 2 para **React 19 + TypeScript**.
 
-Currently, two official plugins are available:
+O projeto segue a filosofia **"Iniciativa Nutshell"** — tudo que o designer toca no Figma vira codigo real. O Design System 4.0 do Figma e a fonte de verdade para componentes, tokens e comportamentos visuais.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Tech Stack
 
-## React Compiler
+| Tecnologia | Versao | Funcao |
+|---|---|---|
+| [React](https://react.dev) | 19 | UI library |
+| [TypeScript](https://www.typescriptlang.org) | 6 | Tipagem estatica |
+| [Vite](https://vite.dev) | 8 | Build tool e dev server |
+| [CSS Modules](https://github.com/css-modules/css-modules) | — | Estilos scoped por componente |
+| [Lucide React](https://lucide.dev) | 1.7 | Icones genericos |
+| [ESLint](https://eslint.org) | 9 | Linting |
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+> **Sem Tailwind** — o projeto usa design tokens proprios via CSS Custom Properties (`--sl-*`).
 
-## Expanding the ESLint configuration
+## Pre-requisitos
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+- [Node.js](https://nodejs.org) >= 18
+- npm >= 9
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## Instalacao
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+git clone git@github.com:Smartleader/nutshell-smartleader.git
+cd nutshell-smartleader
+npm install
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## Scripts
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+| Comando | Descricao |
+|---|---|
+| `npm run dev` | Inicia o dev server (Vite) |
+| `npm run build` | Type check + build de producao (`tsc -b && vite build`) |
+| `npm run lint` | Executa ESLint |
+| `npm run preview` | Preview do build de producao |
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Estrutura do Projeto
+
 ```
+smartleader-nutshell/
+├── public/
+│   ├── favicon.png
+│   └── assets/
+│       ├── avatar-default.jpg
+│       ├── logos/smartleader-logo.svg
+│       └── icons/flag-br.svg
+├── src/
+│   ├── main.tsx                          # Entry point
+│   ├── App.tsx                           # Root component
+│   ├── contexts/
+│   │   └── ThemeContext.tsx               # Provider de tema (light/dark)
+│   ├── hooks/
+│   │   └── useTheme.ts                   # Hook: { theme, isDark, toggleTheme }
+│   ├── styles/
+│   │   ├── tokens.css                    # Design tokens (:root + dark mode)
+│   │   ├── typography.css                # Classes utilitarias de tipografia
+│   │   └── global.css                    # Reset e base styles
+│   ├── components/
+│   │   ├── layout/
+│   │   │   ├── AppShell.tsx              # Shell principal
+│   │   │   ├── TopMenu.tsx               # Header fixo
+│   │   │   ├── SideMenu.tsx              # Sidebar de navegacao
+│   │   │   ├── AvatarDropdown.tsx        # Dropdown do usuario
+│   │   │   ├── SubHeader.tsx             # Sub-header contextual
+│   │   │   └── ContentContainer.tsx      # Card wrapper de conteudo
+│   │   └── shared/
+│   │       └── ModuleHeader/             # Header de modulo (hero + tabs)
+│   └── modules/
+│       └── inicio/                       # Modulo Inicio
+├── index.html
+├── package.json
+├── tsconfig.json
+├── vite.config.ts
+└── eslint.config.js
+```
+
+## Arquitetura
+
+### App Shell
+
+O layout principal e composto por:
+
+- **TopMenu** — Header fixo (66px) com logo, busca SIA, icones de notificacao e avatar do usuario
+- **SideMenu** — Sidebar fixa (95px) com 10 modulos de navegacao + Smartapps, submenus em popover e sistema de overflow responsivo
+- **Content area** — Area principal com fundo cinza (`--sl-gray-100`) onde os modulos renderizam seu conteudo
+
+### CSS Architecture
+
+- **CSS Modules** para isolamento de estilos por componente (`.module.css`)
+- **CSS Custom Properties** com prefixo `--sl-` para todos os design tokens
+- **Sem classes globais** dentro de modulos — estilos compartilhados ficam em `src/styles/` ou `src/components/shared/`
+- Classes em `camelCase` (ex: `.navItem`, `.menuIcon`)
+
+### Dark Mode
+
+O tema escuro e nativo do projeto e funciona via:
+
+1. `ThemeContext` gerencia o estado `'light' | 'dark'`
+2. Atributo `data-theme` no `<html>` controla a troca
+3. Tokens em `tokens.css` sao sobrescritos no bloco `[data-theme="dark"]`
+4. Todos os componentes que usam `var(--sl-*)` reagem automaticamente
+5. Persistido no `localStorage` (key `sl-theme`)
+
+Toggle disponivel no **AvatarDropdown** > "Modo Escuro".
+
+### Responsividade
+
+- SideMenu usa `clamp()` com `vh` para compressao fluida — sem media queries
+- Layout do content e fluido com `max-width: 1440px` + `margin: 0 auto`
+- Sistema de overflow no SideMenu: `ResizeObserver` calcula itens visiveis e mostra excedentes em popover
+
+## Design System
+
+O Design System 4.0 do Figma e a fonte de verdade:
+
+- **Figma DS 4.0**: [Smartleader System 4.0](https://www.figma.com/design/x8Hq9BAeFfuLoiU8fwPO6Y/Smartleader-System--4.0-)
+- **Storybook (Vue — referencia visual)**: [Netlify](https://astounding-sable-748b83.netlify.app/?path=/docs/introduction--docs)
+
+> Se houver conflito entre codigo e Figma, **o Figma prevalece**.
+
+## Convencoes
+
+- **Commits** em ingles com prefixos: `feat:`, `fix:`, `refactor:`, `style:`, `docs:`, `chore:`
+- **Variaveis e funcoes** em ingles; **textos de UI** em portugues
+- **Tipagem estrita** — sem `any`, sem `@ts-ignore`
+- **Cores** sempre via tokens (`var(--sl-*)`) — nunca hex hardcoded
+- **Icones do SideMenu**: SVGs custom duo-color. Icones genericos: Lucide React
+
+## Roadmap
+
+- [x] **Phase 1** — Shell skeleton (TopMenu, SideMenu, SubHeader, ContentContainer, ModuleHeader)
+- [x] **Phase 1.5** — Dark mode, submenus, responsive sidebar, overflow system
+- [ ] **Phase 2** — Migracao do modulo Inicio
+- [ ] **Phase 3** — Modulos adicionais + migracao completa do Vue.js
+
+## Licenca
+
+Projeto privado — Smartleader.
