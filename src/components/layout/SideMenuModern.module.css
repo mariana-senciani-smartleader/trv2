@@ -1,0 +1,427 @@
+/* --- Sidebar Shell (flat, same as Classic — no floating card) --- */
+.sidebar {
+  position: fixed;
+  top: var(--sl-topmenu-height);
+  left: 0;
+  bottom: 0;
+  width: var(--sl-sidebar-width);
+  background-color: var(--sl-bg-primary);
+  border-right: 1px solid var(--sl-border-secondary);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  z-index: 90;
+}
+
+/* --- Scrollable Nav Area --- */
+.navSection {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--sl-spacing-xl) 0;
+}
+
+.navSection::-webkit-scrollbar {
+  width: 4px;
+}
+
+.navSection::-webkit-scrollbar-thumb {
+  background-color: var(--sl-border-primary);
+  border-radius: var(--sl-radius-full);
+}
+
+/* --- Nav Group (items within a section) --- */
+.navGroup {
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--sl-spacing-xl);
+}
+
+/* --- Divider --- */
+.divider {
+  height: 1px;
+  background-color: var(--sl-border-secondary);
+  margin: var(--sl-spacing-md) var(--sl-spacing-xl);
+  border: none;
+  flex-shrink: 0;
+}
+
+/* --- Nav Item Wrapper (thin outer spacing like Figma py:2px) --- */
+.navItemWrapper {
+  padding: 2px 0;
+}
+
+/* --- Nav Item (horizontal: icon + label) --- */
+.navItem {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
+  border-radius: var(--sl-radius-sm);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  width: 100%;
+  text-align: left;
+  transition: background-color 0.15s ease;
+}
+
+.navItem:hover {
+  background-color: var(--sl-bg-secondary);
+}
+
+/* --- Active State (mirrors Classic SideMenu) --- */
+.navItemActive {
+  color: var(--sl-brand-700);
+}
+
+.navItemActive .navIcon {
+  color: var(--sl-brand-700);
+}
+
+.navItemActive .navLabel {
+  color: var(--sl-brand-700);
+  font-weight: var(--sl-font-semibold);
+}
+
+/* --- Icon (16px — our duo-color icons are denser than monocolor line icons) --- */
+.navIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  color: var(--sl-text-quaternary);
+}
+
+.navIcon svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* --- Label --- */
+.navLabel {
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  line-height: 20px;
+  color: var(--sl-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* --- Chevron (accordion toggle) --- */
+.chevron {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  margin-left: auto;
+  flex-shrink: 0;
+  color: var(--sl-text-placeholder);
+  transition: transform 0.15s ease;
+}
+
+.chevron svg {
+  width: 100%;
+  height: 100%;
+}
+
+.chevronOpen {
+  transform: rotate(180deg);
+}
+
+/* --- Accordion SubMenu Wrapper (grid transition) --- */
+.subMenuWrapper {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.2s ease;
+}
+
+.subMenuWrapperOpen {
+  grid-template-rows: 1fr;
+}
+
+.subMenuInner {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* Vertical trunk — continuous line, stops above last item center */
+.subMenuInner::before {
+  content: '';
+  position: absolute;
+  left: 22px;
+  top: 0;
+  bottom: 26px;
+  border-left: 1px solid var(--sl-border-primary);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* --- SubMenu Item --- */
+.subMenuItem {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
+  padding-left: 40px;
+  border-radius: var(--sl-radius-sm);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  width: 100%;
+  text-align: left;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  line-height: 20px;
+  color: var(--sl-text-secondary);
+  transition: background-color 0.15s ease;
+  position: relative;
+}
+
+/* Tree-line: curved branch — overlaps trunk vertically, then curves right */
+.subMenuItem::before {
+  content: '';
+  position: absolute;
+  left: 22px;
+  top: 0;
+  height: 50%;
+  width: 10px;
+  border-left: 1px solid var(--sl-border-primary);
+  border-bottom: 1px solid var(--sl-border-primary);
+  border-bottom-left-radius: 8px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Last item: short vertical + curve, no line extending below */
+.subMenuItem:last-child::before {
+  top: 0;
+  height: 50%;
+  border-left: 1px solid var(--sl-border-primary);
+  border-bottom: 1px solid var(--sl-border-primary);
+  border-bottom-left-radius: 8px;
+}
+
+.subMenuItem:hover {
+  background-color: var(--sl-bg-secondary);
+}
+
+/* --- Nested child items (extra indent) --- */
+.subMenuItemChild {
+  padding-left: 52px;
+  font-weight: var(--sl-font-regular);
+  color: var(--sl-text-tertiary);
+}
+
+/* --- Badges --- */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px var(--sl-spacing-md);
+  border-radius: var(--sl-radius-full);
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-medium);
+  line-height: 18px;
+  white-space: nowrap;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.badgeNew {
+  background-color: var(--sl-brand-25);
+  color: var(--sl-brand-700);
+  border: 1px solid var(--sl-brand-200);
+  font-size: 11px;
+  padding: 1px 6px;
+  line-height: 16px;
+}
+
+.badgeCount {
+  background-color: var(--sl-bg-secondary);
+  border: 1px solid var(--sl-border-secondary);
+  color: var(--sl-text-secondary);
+  font-weight: var(--sl-font-medium);
+}
+
+/* --- Footer --- */
+.navFooter {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xl);
+  padding: var(--sl-spacing-xl);
+  margin-top: auto;
+  flex-shrink: 0;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+  border-top: 1px solid transparent;
+}
+
+/* Shadow only when nav items overflow behind the footer */
+.navFooterShadow {
+  border-top-color: var(--sl-border-secondary);
+  box-shadow: 0px -4px 8px rgba(10, 13, 18, 0.04);
+}
+
+/* --- Smartapps icon orange accent --- */
+.smartappsIcon {
+  color: var(--sl-orange-500);
+}
+
+/* --- Support CTA Card --- */
+.supportCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xl);
+  padding: var(--sl-spacing-xl);
+  background-color: var(--sl-bg-primary);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+  width: 100%;
+}
+
+.supportBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+  padding: 2px var(--sl-spacing-sm);
+  background-color: var(--sl-bg-primary);
+  border: 1px solid var(--sl-border-primary);
+  border-radius: var(--sl-radius-sm);
+  box-shadow: 0px 1px 2px rgba(10, 13, 18, 0.05);
+  align-self: flex-start;
+}
+
+.supportDot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--sl-radius-full);
+  background-color: #17b26a;
+  flex-shrink: 0;
+}
+
+.supportBadgeText {
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-medium);
+  line-height: 18px;
+  color: var(--sl-text-secondary);
+}
+
+.supportContent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-lg);
+}
+
+.supportTextGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xs);
+}
+
+.supportTitle {
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  line-height: 20px;
+  color: var(--sl-text-primary);
+}
+
+.supportSubtitle {
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-regular);
+  line-height: 20px;
+  color: var(--sl-text-tertiary);
+}
+
+.supportButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sl-spacing-md);
+  width: 100%;
+  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
+  background-color: var(--sl-bg-primary);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-md);
+  box-shadow: 0px 1px 2px rgba(10, 13, 18, 0.05);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.supportButton:hover {
+  background-color: var(--sl-bg-secondary);
+}
+
+.supportButtonIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  color: var(--sl-text-quaternary);
+}
+
+.supportButtonIcon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.supportButtonText {
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  line-height: 20px;
+  color: var(--sl-text-secondary);
+  white-space: nowrap;
+}
+
+/* =========================================
+   DARK MODE
+   ========================================= */
+[data-theme="dark"] .navIcon {
+  color: var(--sl-gray-500);
+}
+
+[data-theme="dark"] .navLabel {
+  color: var(--sl-gray-500);
+}
+
+[data-theme="dark"] .navItemActive .navIcon,
+[data-theme="dark"] .navItemActive .navLabel {
+  color: var(--sl-color-white);
+}
+
+[data-theme="dark"] .navItemActive .navLabel {
+  font-weight: var(--sl-font-bold);
+}
+
+[data-theme="dark"] .subMenuItem {
+  color: var(--sl-gray-500);
+}
+
+[data-theme="dark"] .subMenuItemChild {
+  color: var(--sl-gray-500);
+}
+
+[data-theme="dark"] .chevron {
+  color: var(--sl-gray-500);
+}
+
+/* Dark mode: muted copper for Smartapps accent */
+[data-theme="dark"] .smartappsIcon {
+  color: #c4886a;
+}

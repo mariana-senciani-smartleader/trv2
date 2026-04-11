@@ -43,6 +43,7 @@ smartleader-midas/
 │   │   │   ├── TopMenu.tsx/css       # Header fixo (logo, search, SIA, icons, avatar)
 │   │   │   ├── SideMenu.tsx/css      # Sidebar (nav items, submenus, overflow "Mais")
 │   │   │   ├── AvatarDropdown.tsx/css# Dropdown do usuário (perfil, dark mode toggle)
+│   │   │   ├── PreferencesModal.tsx/css # Modal de preferências (tema, notificações, idioma, menu)
 │   │   │   ├── SubHeader.tsx/css     # Sub-header (tabs/search/none)
 │   │   │   └── ContentContainer.tsx/css # Card de conteúdo (white, rounded, shadow)
 │   │   └── shared/
@@ -51,7 +52,10 @@ smartleader-midas/
 │   │           └── ModuleHeader.module.css
 │   ├── modules/
 │   │   └── inicio/
-│   │       ├── index.tsx             # Módulo Início (ModuleHeader + ContentContainer)
+│   │       ├── index.tsx             # Módulo Início (ModuleHeader + tab content)
+│   │       ├── components/
+│   │       │   ├── AgendaEmptyState.tsx/css  # Empty state da tab Agenda
+│   │       │   └── CalendarSyncModal.tsx/css # Modal de sincronização de agenda
 │   │       └── styles/inicio.module.css
 │   ├── hooks/                        # Hooks globais
 │   ├── utils/                        # Funções utilitárias
@@ -258,6 +262,51 @@ Base (#111418) → Surface (#1a1d23) → Elevated (#22262e)
 - max-width: 1440px, padding: 24px
 - Usado pelos módulos para wrapping de conteúdo sobre o fundo cinza
 
+### Modal Pattern (referência: PreferencesModal)
+Padrão reutilizável para todas as modais do sistema:
+- **Sizing responsivo**: `height: min(80vh, 720px)`, `min-height: 400px`
+  - Adapta ao viewport mas nunca ultrapassa 720px em telas grandes
+  - Safety net de 400px para telas pequenas
+  - Altura fixa evita que a modal pule de tamanho ao trocar conteúdo interno
+- **Overlay**: `position: fixed`, `inset: 0`, `z-index: 300`, `rgba(10, 13, 18, 0.4)`
+- **Container**: `bg-primary`, `border-radius: radius-2xl (16px)`, shadow padrão
+- **Estrutura**: header (icon + title + subtitle + close) → body (sidebar nav + content scrollável) → footer (cancel + save)
+- **Body**: `flex: 1`, `min-height: 360px`, `position: relative` — garante área de conteúdo estável
+- **Content area**: `overflow-y: auto` — faz scroll quando conteúdo excede
+- **Scroll fade indicator**: gradiente na base da content area que indica conteúdo abaixo
+  - Div `.scrollFade` como irmão do `.content` dentro do `.body`, posição absoluta `bottom: 0`
+  - `background: linear-gradient(to bottom, transparent, var(--sl-bg-primary))`, `height: 48px`
+  - `pointer-events: none` — não bloqueia interação com conteúdo
+  - Controlado via `useRef` + `onScroll` — visível quando `scrollTop + clientHeight < scrollHeight`
+  - Recalcula ao trocar de tab via `useEffect` + `requestAnimationFrame`
+  - Transição suave `opacity 0.2s ease`
+- **Fechar**: click no overlay, botão X, tecla Escape
+- **Props**: `open: boolean` + `onClose: () => void` — controlado pelo pai
+- **Animação saída**: estado `closing` com setTimeout para manter no DOM durante animação
+
+### CRITICAL: Radio buttons — contexto posicional
+- `.themeCardRadio` usa `position: absolute` — projetado para ficar sobre o preview dos theme cards (que tem `position: relative`)
+- **NUNCA reutilizar `.themeCardRadio` em contextos flex/inline** — o `position: absolute` faz o elemento sair do fluxo
+- Para radio indicators em layouts flex (ex: font cards, listas), criar classe própria **sem** `position: absolute`
+- Manter mesmas dimensões (20x20px), border-radius, cores e dot pattern
+
+### Modal Pattern — Variante Simples (referência: CalendarSyncModal)
+Para modais menores sem sidebar nav:
+- **Width**: 480px, `max-width: calc(100vw - 48px)`
+- **Estrutura**: hero (ilustração) → body (título + conteúdo) → footer
+- **Animação entrada**: spring feel — `scale(0.92) translateY(16px)` → overshoot `scale(1.015)` → settle (0.4s cubic-bezier)
+- **Animação saída**: `scale(0.95) translateY(8px)` com fade (0.25s)
+- **Elementos staggered**: itens internos com `animation-delay` escalonado (0.15s, 0.25s, 0.35s)
+
+### Empty State Pattern (referência: AgendaEmptyState)
+Padrão para estados vazios quando funcionalidade não está conectada/configurada:
+- **Layout**: flex column, centralizado, padding generoso (`spacing-9xl` top)
+- **Ilustração**: ícone Lucide dentro de círculo pulsante (`brand-50` bg) + dots flutuantes
+- **Texto**: título `text-lg/semibold` + subtítulo `text-sm/regular` em `text-tertiary`
+- **CTA**: botão primário (`brand-600`, `radius-md`) com ícone + label
+- **Animações**: float (4s), pulse (3s), floatDot (3-4s) — todas `ease-in-out infinite`
+- Dentro de `ContentContainer` para manter o card visual
+
 ### AvatarDropdown
 - Width: 280px, position: absolute, z-index: 200
 - Header: avatar image (`/assets/avatar-default.jpg`) + nome + cargo
@@ -309,6 +358,28 @@ width: clamp(18px, 3vh, 24px);
 - Popover `onMouseEnter` → clear timeout
 - Popover `onMouseLeave` → setTimeout(hide, 150ms)
 - Permite cruzar gap entre trigger e popover sem piscar
+
+### Modais — Entrada/Saída com estado `closing`
+```css
+/* Overlay */
+@keyframes overlayIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes overlayOut { from { opacity: 1; } to { opacity: 0; } }
+
+/* Modal spring entrance */
+@keyframes modalIn {
+  0%  { opacity: 0; transform: scale(0.92) translateY(16px); }
+  60% { opacity: 1; transform: scale(1.015) translateY(-2px); }
+  100%{ opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes modalOut {
+  0%  { opacity: 1; transform: scale(1) translateY(0); }
+  100%{ opacity: 0; transform: scale(0.95) translateY(8px); }
+}
+```
+- Entrada: 0.4s `cubic-bezier(0.16, 1, 0.3, 1)` — spring feel
+- Saída: 0.25s `ease-in`
+- Estado `closing` via useState + setTimeout(onClose, 250ms)
+- Classe `.modalClosing` aplicada durante saída para manter no DOM
 
 ### Transitions padrão
 - Tema (dark mode): `color 0.3s ease, background-color 0.3s ease`
@@ -367,6 +438,7 @@ Antes de iniciar a construção de qualquer elemento novo, OBRIGATORIAMENTE revi
 1. Novos componentes DEVEM ser baseados no Design System 4.0 do Figma
 2. Usar Figma MCP para extrair tokens, medidas e comportamentos
 3. Se houver conflito entre código e Figma, ajustar o código
+4. A **Design Squad** tem acesso completo ao DS 4.0 e é responsável por criar novos elementos que sigam o estilo visual do DS, mesmo quando não existam componentes prontos no Figma. Devem combinar tokens, patterns e princípios visuais existentes para produzir elementos coerentes com o sistema
 
 ### Code Quality & Lint
 1. Usar CSS custom properties de `tokens.css` — NUNCA hardcode cores, spacing ou font sizes
@@ -457,5 +529,6 @@ Frontend Vue.js 2 atual. REST API via Laravel (token-based auth).
 ## Current Phase
 **Phase 1** ✅ Shell skeleton (TopMenu, SideMenu, SubHeader, ContentContainer, ModuleHeader)
 **Phase 1.5** ✅ Dark mode infrastructure, submenus, responsive sidebar, overflow system
+**Phase 1.6** ✅ PreferencesModal (tema, notificações, idioma, menu lateral), CalendarSyncModal, AgendaEmptyState
 **Phase 2**: First module migration (Início — em andamento)
 **Phase 3**: Additional modules + full migration from Vue.js

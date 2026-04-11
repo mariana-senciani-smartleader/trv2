@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import ModuleHeader from '../../components/shared/ModuleHeader/ModuleHeader';
 import ContentContainer from '../../components/layout/ContentContainer';
+import AgendaEmptyState from './components/AgendaEmptyState';
+import CalendarSyncModal from './components/CalendarSyncModal';
 import styles from './styles/inicio.module.css';
 
 const TABS = [
@@ -11,10 +13,13 @@ const TABS = [
 
 export default function InicioModule() {
   const [tabs, setTabs] = useState(TABS);
+  const [syncModalOpen, setSyncModalOpen] = useState(false);
 
   function handleTabChange(label: string) {
     setTabs(tabs.map((tab) => ({ ...tab, active: tab.label === label })));
   }
+
+  const activeTab = tabs.find((tab) => tab.active)?.label ?? 'Timeline';
 
   return (
     <div>
@@ -25,10 +30,21 @@ export default function InicioModule() {
         onTabChange={handleTabChange}
       />
       <div className={styles.body}>
-        <ContentContainer>
-          <p className={styles.placeholder}>Conteúdo do módulo Início</p>
-        </ContentContainer>
+        {activeTab === 'Agenda' ? (
+          <ContentContainer>
+            <AgendaEmptyState onSync={() => setSyncModalOpen(true)} />
+          </ContentContainer>
+        ) : (
+          <ContentContainer>
+            <p className={styles.placeholder}>Conteúdo do módulo Início</p>
+          </ContentContainer>
+        )}
       </div>
+
+      <CalendarSyncModal
+        open={syncModalOpen}
+        onClose={() => setSyncModalOpen(false)}
+      />
     </div>
   );
 }

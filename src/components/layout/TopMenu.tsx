@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Search, Bell, Megaphone, HelpCircle } from 'lucide-react';
+import { useSidebarVariant } from '../../hooks/useSidebarVariant';
 import styles from './TopMenu.module.css';
 import AvatarDropdown from './AvatarDropdown';
 
@@ -17,6 +18,7 @@ function SmartleaderLogo() {
 
 export default function TopMenu() {
   const [avatarMenuOpen, setAvatarMenuOpen] = useState(false);
+  const { isModern } = useSidebarVariant();
 
   return (
     <header className={styles.topMenu}>
@@ -54,9 +56,11 @@ export default function TopMenu() {
           <button className={styles.iconButton} aria-label="Avisos">
             <Megaphone />
           </button>
-          <button className={styles.iconButton} aria-label="Ajuda">
-            <HelpCircle />
-          </button>
+          {!isModern && (
+            <button className={styles.iconButton} aria-label="Ajuda">
+              <HelpCircle />
+            </button>
+          )}
           <div className={styles.separator} />
         </div>
         <div className={styles.avatarWrapper}>

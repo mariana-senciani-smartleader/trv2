@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <clipPath id="flagUs"><circle cx="12" cy="12" r="12"/></clipPath>
+  <g clip-path="url(#flagUs)">
+    <rect width="24" height="24" fill="#fff"/>
+    <rect width="24" height="1.85" y="0" fill="#B22234"/>
+    <rect width="24" height="1.85" y="3.69" fill="#B22234"/>
+    <rect width="24" height="1.85" y="7.38" fill="#B22234"/>
+    <rect width="24" height="1.85" y="11.08" fill="#B22234"/>
+    <rect width="24" height="1.85" y="14.77" fill="#B22234"/>
+    <rect width="24" height="1.85" y="18.46" fill="#B22234"/>
+    <rect width="24" height="1.85" y="22.15" fill="#B22234"/>
+    <rect width="10" height="12.92" fill="#3C3B6E"/>
+    <g fill="#fff" font-size="1.5" font-family="serif">
+      <circle cx="1.5" cy="1.5" r="0.5"/><circle cx="3.5" cy="1.5" r="0.5"/><circle cx="5.5" cy="1.5" r="0.5"/><circle cx="7.5" cy="1.5" r="0.5"/>
+      <circle cx="2.5" cy="3" r="0.5"/><circle cx="4.5" cy="3" r="0.5"/><circle cx="6.5" cy="3" r="0.5"/>
+      <circle cx="1.5" cy="4.5" r="0.5"/><circle cx="3.5" cy="4.5" r="0.5"/><circle cx="5.5" cy="4.5" r="0.5"/><circle cx="7.5" cy="4.5" r="0.5"/>
+      <circle cx="2.5" cy="6" r="0.5"/><circle cx="4.5" cy="6" r="0.5"/><circle cx="6.5" cy="6" r="0.5"/>
+      <circle cx="1.5" cy="7.5" r="0.5"/><circle cx="3.5" cy="7.5" r="0.5"/><circle cx="5.5" cy="7.5" r="0.5"/><circle cx="7.5" cy="7.5" r="0.5"/>
+      <circle cx="2.5" cy="9" r="0.5"/><circle cx="4.5" cy="9" r="0.5"/><circle cx="6.5" cy="9" r="0.5"/>
+      <circle cx="1.5" cy="10.5" r="0.5"/><circle cx="3.5" cy="10.5" r="0.5"/><circle cx="5.5" cy="10.5" r="0.5"/><circle cx="7.5" cy="10.5" r="0.5"/>
+    </g>
+  </g>
+</svg>

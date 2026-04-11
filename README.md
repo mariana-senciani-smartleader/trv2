@@ -66,12 +66,17 @@ smartleader-nutshell/
 │   │   │   ├── TopMenu.tsx               # Header fixo
 │   │   │   ├── SideMenu.tsx              # Sidebar de navegacao
 │   │   │   ├── AvatarDropdown.tsx        # Dropdown do usuario
+│   │   │   ├── PreferencesModal.tsx      # Modal de preferencias (tema, notificacoes, idioma, menu)
 │   │   │   ├── SubHeader.tsx             # Sub-header contextual
 │   │   │   └── ContentContainer.tsx      # Card wrapper de conteudo
 │   │   └── shared/
 │   │       └── ModuleHeader/             # Header de modulo (hero + tabs)
 │   └── modules/
-│       └── inicio/                       # Modulo Inicio
+│       └── inicio/
+│           ├── index.tsx                 # Modulo Inicio (tabs: Timeline, Agenda, Vagas)
+│           └── components/
+│               ├── AgendaEmptyState.tsx   # Empty state da tab Agenda
+│               └── CalendarSyncModal.tsx  # Modal de sincronizacao de agenda
 ├── index.html
 ├── package.json
 ├── tsconfig.json
@@ -108,6 +113,26 @@ O tema escuro e nativo do projeto e funciona via:
 
 Toggle disponivel no **AvatarDropdown** > "Modo Escuro".
 
+### Modais
+
+O projeto estabelece dois padroes de modal reutilizaveis:
+
+- **Modal com sidebar** (referencia: `PreferencesModal`) — header + sidebar nav + content scrollavel + footer. Sizing: `height: min(80vh, 720px)`, `min-height: 400px`. Altura fixa evita que a modal pule de tamanho ao trocar de tab.
+- **Modal simples** (referencia: `CalendarSyncModal`) — hero com ilustracao animada + body + footer. Width: 480px. Animacao de entrada com spring feel (scale + translate + overshoot).
+
+Ambas usam: overlay z-index 300, fechar via click no overlay / botao X / Escape, estado `closing` para animacao de saida.
+
+### Empty States
+
+Padrao para estados vazios (funcionalidade nao conectada/configurada):
+
+- Ilustracao animada (icone Lucide + circulo pulsante + dots flutuantes)
+- Titulo + subtitulo descritivo
+- Botao CTA primario
+- Dentro de `ContentContainer` para manter o card visual
+
+Referencia: `AgendaEmptyState`.
+
 ### Responsividade
 
 - SideMenu usa `clamp()` com `vh` para compressao fluida — sem media queries
@@ -135,6 +160,7 @@ O Design System 4.0 do Figma e a fonte de verdade:
 
 - [x] **Phase 1** — Shell skeleton (TopMenu, SideMenu, SubHeader, ContentContainer, ModuleHeader)
 - [x] **Phase 1.5** — Dark mode, submenus, responsive sidebar, overflow system
+- [x] **Phase 1.6** — PreferencesModal, CalendarSyncModal, AgendaEmptyState
 - [ ] **Phase 2** — Migracao do modulo Inicio
 - [ ] **Phase 3** — Modulos adicionais + migracao completa do Vue.js
 
