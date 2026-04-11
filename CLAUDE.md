@@ -1,0 +1,461 @@
+# CLAUDE.md — Smartleader Nutshell
+
+## Project Overview
+**Iniciativa Nutshell** — Tudo que o designer toca no Figma vira código real.
+
+Frontend Smartleader migrado de Vue.js 2 para React 19 + TypeScript.
+O shell (TopMenu, SideMenu, SubHeader, ContentContainer) é a base para todos os módulos.
+Designers e devs usam Figma MCP para construir telas production-ready.
+
+## Tech Stack
+- **React 19** + **TypeScript 6**
+- **Vite 8** (build tool — manter build rápido é prioridade)
+- **CSS Modules** para estilos scoped (sem Tailwind — usamos design tokens próprios)
+- **CSS Custom Properties** para theming (light/dark via `[data-theme]`)
+- **Lucide React** para ícones genéricos + SVGs custom para ícones do SideMenu (duo-color)
+- **Inter** font (Google Fonts)
+
+## Project Structure
+```
+smartleader-midas/
+├── CLAUDE.md                         # Este arquivo — regras do projeto
+├── index.html                        # Entry HTML (favicon.png, title "Nutshell")
+├── public/
+│   ├── favicon.png                   # Favicon Smartleader (PNG 32x27)
+│   └── assets/
+│       ├── avatar-default.jpg        # Avatar padrão do usuário
+│       ├── logos/smartleader-logo.svg # Logo do TopMenu
+│       └── icons/flag-br.svg         # Bandeira BR (dropdown idioma)
+├── src/
+│   ├── main.tsx                      # Entry point (ThemeProvider → App)
+│   ├── App.tsx                       # Root: AppShell + InicioModule
+│   ├── contexts/
+│   │   └── ThemeContext.tsx           # Provider de tema (light/dark)
+│   ├── hooks/
+│   │   └── useTheme.ts              # Hook: { theme, isDark, toggleTheme }
+│   ├── styles/
+│   │   ├── tokens.css                # Design tokens (:root + [data-theme="dark"])
+│   │   ├── typography.css            # Classes utilitárias de tipografia
+│   │   └── global.css                # Reset, base styles, transitions
+│   ├── components/
+│   │   ├── layout/
+│   │   │   ├── AppShell.tsx/css      # Shell principal (TopMenu + SideMenu + content)
+│   │   │   ├── TopMenu.tsx/css       # Header fixo (logo, search, SIA, icons, avatar)
+│   │   │   ├── SideMenu.tsx/css      # Sidebar (nav items, submenus, overflow "Mais")
+│   │   │   ├── AvatarDropdown.tsx/css# Dropdown do usuário (perfil, dark mode toggle)
+│   │   │   ├── SubHeader.tsx/css     # Sub-header (tabs/search/none)
+│   │   │   └── ContentContainer.tsx/css # Card de conteúdo (white, rounded, shadow)
+│   │   └── shared/
+│   │       └── ModuleHeader/
+│   │           ├── ModuleHeader.tsx   # Header de módulo (hero + tabs)
+│   │           └── ModuleHeader.module.css
+│   ├── modules/
+│   │   └── inicio/
+│   │       ├── index.tsx             # Módulo Início (ModuleHeader + ContentContainer)
+│   │       └── styles/inicio.module.css
+│   ├── hooks/                        # Hooks globais
+│   ├── utils/                        # Funções utilitárias
+│   └── types/                        # Tipos TypeScript globais
+├── package.json
+├── tsconfig.json
+└── vite.config.ts
+```
+
+## CSS Architecture Rules
+
+### CRITICAL: Module Isolation
+- Cada módulo DEVE ter seu próprio CSS Module (`[name].module.css`)
+- NUNCA usar classes globais dentro de módulos
+- Estilos compartilhados vão em `src/styles/` ou `src/components/shared/`
+- Usar CSS custom properties de `tokens.css` para TODOS os valores visuais
+- Se um estilo é usado por 2+ módulos → mover para shared. Senão → manter local
+
+### CSS Naming Convention
+- CSS Module classes: `camelCase` (ex: `.navItem`, `.menuIcon`)
+- CSS custom properties: `--sl-{category}-{name}` (ex: `--sl-bg-primary`)
+- Prefixo `--sl-` evita conflitos com libs externas
+
+### CRITICAL: Dark Mode em Novos Componentes
+- Todo novo componente DEVE funcionar em light e dark mode
+- Usar APENAS tokens (`var(--sl-*)`) para cores — NUNCA hardcode hex
+- Exceção: elementos que precisam manter cor fixa independente do tema (ex: SIA button usa `color: #fafafa` fixo porque fica sobre fundo escuro em ambos os temas)
+- Se um componente precisa de estilo específico para dark, usar `[data-theme="dark"] .className` no CSS Module
+- Testar visualmente ambos os temas antes de considerar pronto
+
+## Dark Mode Architecture
+
+### Como funciona
+1. `ThemeContext` (`src/contexts/ThemeContext.tsx`) gerencia o estado `'light' | 'dark'`
+2. O provider seta `data-theme` attribute no `<html>` element
+3. Persiste no `localStorage` key `'sl-theme'`
+4. `tokens.css` tem bloco `[data-theme="dark"]` que sobrescreve os tokens de `:root`
+5. Todos os componentes que usam `var(--sl-*)` reagem automaticamente
+6. Transição suave via `transition: color 0.3s ease, background-color 0.3s ease` no body
+7. Dark mode é **sempre fixo** — nunca customizável por cliente. Light mode terá customização futura
+
+### Toggle
+- Localizado no `AvatarDropdown` → item "Modo Escuro" com badge "Beta" + toggle switch
+- Chama `toggleTheme()` do `useTheme()` hook
+
+### Filosofia Visual — Layers Sutis
+O dark mode usa progressão suave de ~5-8 hex points entre camadas:
+```
+Base (#111418) → Surface (#1a1d23) → Elevated (#22262e)
+```
+- **Base** (`--sl-gray-100`): fundo da área de conteúdo
+- **Surface** (`--sl-bg-primary`): cards, hero, sidebar — levemente mais claro que base
+- **Elevated** (`--sl-bg-secondary`): popovers, hovers, dropdowns
+- **TopMenu** (`--sl-topmenu-bg: #0d0f14`): mais escuro que surface
+
+### Textos — Nunca branco puro
+- Primary: `#e4e5e7` (off-white suave)
+- Secondary: `#b0b4bb`
+- Tertiary: `#8b8f96`
+- Quaternary: `#6b7078`
+
+### Cores de destaque — Desaturadas
+- Brand blue: `--sl-brand-700: #6ba3eb` (suave, não vibrante)
+- Error red: `--sl-error-500: #e5534b` (muted)
+- Smartapps icon: `#c4886a` (cobre suave em vez de laranja vibrante)
+
+### SideMenu no Dark Mode
+- Item **ativo**: branco (`--sl-color-white`) + bold — NÃO usa azul
+- Item **inativo**: `--sl-gray-500` (#6b7078) — cinza discreto, sem bold
+- Pattern diferente do light mode (que usa `--sl-brand-700` azul para ativo)
+
+### Regras para novos tokens dark
+- Backgrounds: usar a hierarquia Base → Surface → Elevated
+- Textos: off-white e cinzas suaves, nunca `#ffffff` puro
+- Gray scale: invertida mas com tons suaves
+- Borders: quase invisíveis (`#262b33`, `#333840`)
+- Brand/Error/Warning/Success: desaturar, ajustar tons baixos (25/50/100)
+- TopMenu: já é dark — ajustes mínimos
+- **NUNCA usar hex hardcoded para cores** — usar tokens. Exceção documentada: cores fixas sobre fundos que não mudam (ex: SIA button `color: #fafafa`)
+
+## Design Tokens (Light Mode — `:root`)
+
+### Colors
+```css
+/* Background */
+--sl-bg-primary: #ffffff;
+--sl-bg-secondary: #fafafa;
+
+/* Text */
+--sl-text-primary: #181d27;
+--sl-text-secondary: #414651;
+--sl-text-tertiary: #535862;
+--sl-text-quaternary: #717680;
+--sl-text-placeholder: #98a2b3;
+
+/* Border */
+--sl-border-primary: #d5d7da;
+--sl-border-secondary: #e9eaeb;
+
+/* Gray Scale (Light) */
+--sl-gray-25: #fdfdfd → --sl-gray-950: #0a0d12
+
+/* Brand (Blue): --sl-brand-25 (#f5faff) → --sl-brand-950 (#2c1c5f) */
+/* Error (Red): --sl-error-25 → --sl-error-700 */
+/* Warning (Orange): --sl-warning-25 → --sl-warning-700 */
+/* Success (Green): --sl-success-25 → --sl-success-700 */
+/* Orange: --sl-orange-500: #ef6820 */
+```
+
+### Typography
+```css
+--sl-font-family-display: 'Inter', sans-serif;
+--sl-font-family-body: 'Inter', sans-serif;
+--sl-font-regular: 400;  --sl-font-medium: 500;
+--sl-font-semibold: 600;  --sl-font-bold: 700;
+/* Display: 2xl (72px) → xs (24px) */
+/* Text: xl (20px) → xs (12px) */
+```
+
+### Spacing
+```css
+--sl-spacing-xs: 4px → --sl-spacing-10xl: 128px
+```
+
+### Border Radius
+```css
+--sl-radius-xs: 4px → --sl-radius-full: 9999px
+```
+
+### Layout
+```css
+--sl-container-max-width: 1440px;
+--sl-sidebar-width: 95px;
+--sl-topmenu-height: 66px;
+--sl-subheader-height: 48px;
+--sl-paragraph-max-width: 720px;
+```
+
+## Component Specifications
+
+### AppShell (Layout Principal)
+- `.main` background: `var(--sl-gray-100)` (cinza — destaca o conteúdo)
+- `.content` tem `padding: 32px` em todos os lados (respiro do sidemenu)
+- Filhos do AppShell controlam seu próprio layout (não são wrappados em ContentContainer)
+- Layout fluido — sem `min-width` fixo, sem scroll lateral
+
+### TopMenu
+- Height: 66px fixo, position: fixed, z-index: 100
+- Background: `--sl-topmenu-bg` (escuro em ambos os temas)
+- Border bottom: `--sl-topmenu-border-bottom-width` solid `--sl-topmenu-border-bottom`
+  - Light: 3px laranja (#EF6820)
+  - Dark: 1px cor da borda do sidebar (sutil, menos marcante)
+- Search input: placeholder "Pergunte a SIA", `caret-color` suave no dark (`--sl-text-tertiary`)
+- Ícones (Bell, Megaphone, HelpCircle): **duo-color** — `fill: rgba(255, 255, 255, 0.12)` + stroke branco, tamanho 22px
+- **SIA button**: gradient com dark mode override
+  - SVG separado em 3 camadas: estrela principal (estática) + 2 sparkles (animados)
+  - Sparkles piscam suavemente com twinkle staggerado (8s e 11s, opacity fade)
+  - Sparkle inferior deslocado 2px para direita (assimetria orgânica)
+- Avatar: imagem circular 32px (`/assets/avatar-default.jpg`)
+- **Customização futura (light mode only)**: tokens `--sl-topmenu-bg`, `--sl-topmenu-border-bottom`, `--sl-topmenu-border-bottom-width` serão configuráveis por cliente. Dark mode sempre fixo.
+
+### SideMenu
+- Width: **95px** fixo, position: fixed, z-index: 90
+- 10 módulos no nav principal + Smartapps no footer
+- Ícones: SVGs custom duo-color (opacity 0.12 fill + stroke/path principal)
+- **Light**: ativo em azul (`--sl-brand-700`), Smartapps em laranja (`--sl-orange-500`)
+- **Dark**: ativo em branco + bold, inativo em `--sl-gray-500`, Smartapps em cobre (`#c4886a`)
+- **Responsivo**: usa `clamp()` com `vh` para gaps, paddings e icon sizes
+- **Overflow "Mais"**: ResizeObserver calcula quantos itens cabem, exibe grid icon + popover com os excedentes
+- **Submenus**: hover abre popover à direita (5px da borda do sidebar)
+  - Suporta itens simples, grupos expansíveis (chevron), badges "novo"
+  - Timeout 150ms para cruzar gap entre botão e popover
+  - Animação entrada: `subMenuIn 0.18s ease-out` (fade + slide-left + scale)
+  - Animação saída: `subMenuOut 0.15s ease-in` (fade-out suave)
+  - Posição: centralizado verticalmente em relação ao ícone do módulo
+- Footer item (Smartapps): sempre visível no bottom, mínimo 25px de gap acima
+
+### SideMenu — Navigation Items & Submenus
+| Módulo       | Submenus                                                            |
+|-------------|---------------------------------------------------------------------|
+| Inicio      | —                                                                   |
+| Jornada     | Ciclos, Configurar Moeda                                           |
+| Marketplace | —                                                                   |
+| Equipe      | Colaboradores, Matrizes, Hierarquia, Turnover, Recrutamento (novo), Reuniões (novo) |
+| Metas       | Metas → (Lista, Ciclos, Pendências), OKRs                         |
+| Feedback    | Resultados → (Overview, Engajamento, Relatórios), Feedbacks → (Oferecidos, Solicitados, Da empresa) |
+| Desempenho  | Formulários, Avaliações, Avaliação em Massa (novo), Avaliações Expressas → (Dashboard, Avaliações, Pendentes, Automatizadas, Configurações), PDI |
+| Treinamento | Resultados → (Overview, Relatórios), Turmas, Conteúdos → (Conteúdos, Validações), Trilhas, Avaliações → (Reação, Eficácia), Facilitador (novo) |
+| Sucessão    | —                                                                   |
+| Pesquisas   | —                                                                   |
+| **Smartapps** (footer) | —                                                        |
+
+### ModuleHeader (Shared)
+- **Hero**: full-width white bg, negative margins para escapar o padding do `.content`
+- **heroContent**: max-width 1440px, centralizado
+- Title: display-sm (30px) semibold + badges opcionais
+- Subtitle: text-md medium, text-quaternary
+- **Tabs card**: max-width 1440px, margin-top negativo (overlap com hero)
+  - Inner bar: bg-secondary, rounded-lg, button-style tabs
+  - Tab ativo: white bg + shadow-sm
+
+### ContentContainer
+- Estilo **card**: white bg, border-radius 12px, border secondary, shadow-xs
+- max-width: 1440px, padding: 24px
+- Usado pelos módulos para wrapping de conteúdo sobre o fundo cinza
+
+### AvatarDropdown
+- Width: 280px, position: absolute, z-index: 200
+- Header: avatar image (`/assets/avatar-default.jpg`) + nome + cargo
+- Itens: Meu Perfil, Estratégia, Alterar senha | Português (mudar idioma — tag usa tokens `--sl-bg-secondary` e `--sl-border-secondary`), Preferências de notificações, **Modo Escuro** (Beta + toggle) | Sair | Perfil Administrativo (botão Acessar)
+- Todos os elementos usam tokens — funciona corretamente em ambos os temas
+
+## Responsive Patterns
+
+### SideMenu — clamp() com viewport height
+```css
+/* Gaps comprimem de 16px para 2px conforme viewport diminui */
+gap: clamp(2px, 1.5vh, 16px);
+/* Padding vertical comprime de 16px para 4px */
+padding: clamp(4px, 2vh, 16px) var(--sl-spacing-md);
+/* Ícones comprimem de 24px para 18px */
+width: clamp(18px, 3vh, 24px);
+```
+- Sem media queries — transição contínua/suave
+- `overflow-y: auto` como safety net em viewports extremos (<650px)
+
+### Content Layout — Fluido
+- `.content` padding: 32px garante respiro em todos os lados
+- Sem `min-width` — tela encolhe naturalmente com a viewport
+- Filhos com `max-width: 1440px; margin: 0 auto` centralizam quando há espaço
+
+## Animation Patterns
+
+### Popovers (submenus e overflow "Mais")
+```css
+/* Entrada */
+@keyframes subMenuIn {
+  from { opacity: 0; transform: translateX(-6px) scale(0.97); }
+  to   { opacity: 1; transform: translateX(0) scale(1); }
+}
+/* Saída */
+@keyframes subMenuOut {
+  from { opacity: 1; transform: translateX(0) scale(1); }
+  to   { opacity: 0; transform: translateX(-6px) scale(0.97); }
+}
+```
+- Entrada: 0.18s ease-out
+- Saída: 0.15s ease-in
+- `transform-origin: left center`
+- Estado `closing` mantém popover no DOM durante animação de saída
+
+### Hover Popovers — Timeout Pattern
+- `onMouseEnter` → show (clear any hide timeout)
+- `onMouseLeave` → setTimeout(hide, 150ms)
+- Popover `onMouseEnter` → clear timeout
+- Popover `onMouseLeave` → setTimeout(hide, 150ms)
+- Permite cruzar gap entre trigger e popover sem piscar
+
+### Transitions padrão
+- Tema (dark mode): `color 0.3s ease, background-color 0.3s ease`
+- Toggle switch: `0.2s ease` (background + knob transform)
+- Tab hover/active: `0.15s` (color + border-color)
+- Chevron rotation: `0.15s transform`
+
+## Design Sources (fontes vivas)
+
+### Figma — Design System 4.0
+- **URL**: https://www.figma.com/design/x8Hq9BAeFfuLoiU8fwPO6Y/Smartleader-System--4.0-
+- **File Key**: `x8Hq9BAeFfuLoiU8fwPO6Y`
+- Este é o arquivo FONTE DE VERDADE. Se houver conflito com o código, **o Figma prevalece**.
+
+#### Node IDs de referência
+| Seção                    | Node ID        | Descrição                              |
+|--------------------------|----------------|----------------------------------------|
+| Colors                   | `5225:371288`  | Paleta completa                        |
+| Color variables          | `6472:97620`   | Variáveis de cor                       |
+| Color utility variables  | `6487:347428`  | Variáveis utilitárias (bg, text, border)|
+| Typography               | `1023:36826`   | Escala tipográfica                     |
+| Logos                    | `1083:118533`  | Logomark, logotipo                     |
+| Icons Monocolor          | `3463:407484`  | Ícones monocolor                       |
+| Icons Duo Color          | `18521:817`    | Ícones bicolor (usados no SideMenu)    |
+| Shadows & Effects        | `1030:33573`   | Shadows e blurs                        |
+| Spacing & Radius         | `5245:372829`  | Escala de espaçamento e radius         |
+| Application Navigation   | `82:1862`      | Sidebar + Header nav                   |
+| Menu Superior            | `18521:36399`  | Top menu (variantes)                   |
+| Side Menu                | `18738:398`    | Side menu                              |
+| Page Headers             | `1239:122640`  | Module header (component set)          |
+| Submenus                 | `19659:9763`   | Submenus dos módulos                   |
+| Módulos Desktop          | `18692:42526`  | Telas completas desktop                |
+| Módulos Mobile           | `18714:302645` | Telas completas mobile                 |
+| Buttons                  | `1:1183`       | Componentes de botão                   |
+| Inputs                   | `85:1269`      | Campos de input                        |
+| Tabs                     | `43:0`         | Componentes de tabs                    |
+| Tables                   | `214:0`        | Componentes de tabela                  |
+| Modals                   | `172:4293`     | Componentes de modal                   |
+| Slideout menus           | `231:922`      | Drawers/slide-out panels               |
+
+### Storybook (referência visual do Vue)
+- **URL**: https://astounding-sable-748b83.netlify.app/?path=/docs/introduction--docs
+- Referência visual e de comportamento, NÃO fonte de código
+- Quando divergir do Figma, **o Figma prevalece**
+
+## Development Rules
+
+### CRITICAL: Checklist Antes de Criar Qualquer Componente
+Antes de iniciar a construção de qualquer elemento novo, OBRIGATORIAMENTE revisar:
+1. As seções **Development Rules**, **Dark Mode Architecture** e **CSS Architecture Rules** deste arquivo
+2. Consultar o Figma DS 4.0 para o componente correspondente
+3. Verificar se já existe um componente shared reutilizável antes de criar novo
+4. Confirmar que `npm run build` passa antes E depois das mudanças
+
+### Figma-First
+1. Novos componentes DEVEM ser baseados no Design System 4.0 do Figma
+2. Usar Figma MCP para extrair tokens, medidas e comportamentos
+3. Se houver conflito entre código e Figma, ajustar o código
+
+### Code Quality & Lint
+1. Usar CSS custom properties de `tokens.css` — NUNCA hardcode cores, spacing ou font sizes
+2. Cada módulo tem CSS isolado — verificar se estilo é shared ou module-specific
+3. Components usam TypeScript com interfaces de props explícitas
+4. Preferir function declarations com typed props em vez de `React.FC`
+5. Icons do SideMenu: SVGs custom duo-color. Icons genéricos: Lucide React
+6. Cada component file exporta um único default component
+7. `npm run lint` deve passar sem erros — corrigir warnings antes de commitar
+8. Nunca usar `any` — tipar tudo explicitamente. Se necessário, usar `unknown` e fazer type narrowing
+9. Nunca usar `@ts-ignore` ou `@ts-expect-error` — resolver o erro real
+10. Evitar `console.log` em código commitado — usar apenas durante debug
+11. Props opcionais devem ter valores default quando fizer sentido semântico
+12. Evitar prop drilling excessivo — se 3+ níveis, considerar Context
+13. Nomes de variáveis e funções em inglês. Textos de UI (labels, placeholders) em português
+
+### TypeScript Strict
+1. Interfaces para props de componentes — sempre exportar se forem reutilizáveis
+2. Enums: preferir `type` unions (`type Variant = 'primary' | 'secondary'`) em vez de `enum`
+3. Arrays de dados estáticos (nav items, menu items): tipar com `as const` ou interface explícita
+4. Event handlers: tipar o evento (`React.MouseEvent`, `React.ChangeEvent<HTMLInputElement>`)
+5. Refs: sempre tipar o elemento (`useRef<HTMLDivElement>(null)`)
+6. Nunca usar assertion `as` para silenciar erros — resolver a tipagem correta
+
+### Formulários & Validação
+1. Inputs DEVEM ter `label` associado (via `htmlFor` ou wrapper `<label>`)
+2. Inputs DEVEM ter `name` attribute para acessibilidade e forms
+3. Campos obrigatórios: usar `required` attribute + validação visual (borda vermelha com `--sl-error-500`)
+4. Mensagens de erro: exibir abaixo do campo, font-size `--sl-text-sm`, color `--sl-error-600`
+5. Validação no `onBlur` (não a cada keystroke) — melhor UX e performance
+6. Máscaras de input (CPF, telefone, CEP): aplicar via `onChange` com regex
+7. Campos de email: validar formato no front + backend
+8. Campos de senha: mínimo 8 caracteres, feedback visual de força (futuro)
+9. Formulários DEVEM ter `noValidate` no `<form>` para usar validação custom, nunca a nativa do browser
+10. Botão submit: desabilitar durante envio (loading state), reabilitar após resposta
+
+### Acessibilidade (a11y)
+1. Botões DEVEM ter `aria-label` quando o conteúdo é apenas ícone
+2. Inputs DEVEM ter `placeholder` descritivo + `label` visível ou `aria-label`
+3. Modais e dropdowns: gerenciar `aria-expanded`, `aria-haspopup`, `role`
+4. Cores devem ter contraste suficiente (mínimo WCAG AA 4.5:1 para texto)
+5. Elementos interativos devem ser focáveis via teclado (Tab order natural)
+6. Imagens devem ter `alt` descritivo (ou `alt=""` se decorativa)
+
+### Dark Mode (obrigatório para novos componentes)
+1. Todo novo componente DEVE funcionar em light e dark
+2. Usar APENAS tokens para cores
+3. Se precisar de override dark-specific: `[data-theme="dark"] .className`
+4. Testar visualmente em ambos os temas
+5. Elementos com cor fixa (ex: ícones sobre fundo sempre escuro): hardcode justificado com comentário
+
+### Performance
+1. Build deve ser mantido rápido (<500ms) — monitorar conforme projeto cresce
+2. Evitar dependências desnecessárias — avaliar bundle size antes de adicionar
+3. CSS Modules geram hash scoped — sem conflitos, sem bloat
+4. Conforme o sistema cresce, reciclar código: extrair padrões repetidos para shared/
+5. Futuro: considerar lazy loading de módulos quando houver routing
+6. Imagens: usar formatos otimizados (WebP/AVIF), comprimir antes de adicionar ao projeto
+7. SVGs inline para ícones — evitar requests HTTP extras
+8. Evitar re-renders desnecessários: `useCallback` para handlers passados como props, `useMemo` para cálculos pesados
+
+### Responsive
+1. SideMenu usa `clamp()` com `vh` para compressão fluida — sem media queries
+2. Layout do content é fluido com `max-width` + `margin: 0 auto`
+3. Padding 32px no `.content` garante respiro em todas as resoluções
+
+### Git & Commits
+1. Commits em inglês, descritivos e concisos
+2. Prefixos: `feat:`, `fix:`, `refactor:`, `style:`, `docs:`, `chore:`
+3. Nunca commitar arquivos sensíveis (.env, credenciais, tokens)
+4. Nunca commitar `console.log` ou código de debug
+
+## Commands Reference
+```bash
+npm install          # Install dependencies
+npm run dev          # Start dev server (Vite)
+npm run build        # Type check + build (tsc -b && vite build)
+npm run lint         # ESLint
+npm run preview      # Preview production build
+```
+
+## Legacy Vue Project
+```
+/home/allansmineiro/projetos/sml/volumes/app
+```
+Frontend Vue.js 2 atual. REST API via Laravel (token-based auth).
+
+## Current Phase
+**Phase 1** ✅ Shell skeleton (TopMenu, SideMenu, SubHeader, ContentContainer, ModuleHeader)
+**Phase 1.5** ✅ Dark mode infrastructure, submenus, responsive sidebar, overflow system
+**Phase 2**: First module migration (Início — em andamento)
+**Phase 3**: Additional modules + full migration from Vue.js

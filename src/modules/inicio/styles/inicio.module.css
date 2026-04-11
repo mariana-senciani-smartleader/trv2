@@ -1,0 +1,11 @@
+.body {
+  max-width: var(--sl-container-max-width);
+  margin: 0 auto;
+  padding-top: var(--sl-spacing-xl);
+}
+
+.placeholder {
+  color: var(--sl-text-tertiary);
+  font-size: var(--sl-text-md);
+  line-height: 24px;
+}

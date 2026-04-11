@@ -1,0 +1,63 @@
+/* ========================================
+   Typography Utility Classes
+   Scale from CLAUDE.md design tokens
+   ======================================== */
+
+/* --- Display Scale --- */
+
+.display-2xl-regular { font-size: var(--sl-display-2xl); line-height: 90px; letter-spacing: -0.02em; font-weight: var(--sl-font-regular); }
+.display-2xl-medium { font-size: var(--sl-display-2xl); line-height: 90px; letter-spacing: -0.02em; font-weight: var(--sl-font-medium); }
+.display-2xl-semibold { font-size: var(--sl-display-2xl); line-height: 90px; letter-spacing: -0.02em; font-weight: var(--sl-font-semibold); }
+.display-2xl-bold { font-size: var(--sl-display-2xl); line-height: 90px; letter-spacing: -0.02em; font-weight: var(--sl-font-bold); }
+
+.display-xl-regular { font-size: var(--sl-display-xl); line-height: 72px; letter-spacing: -0.02em; font-weight: var(--sl-font-regular); }
+.display-xl-medium { font-size: var(--sl-display-xl); line-height: 72px; letter-spacing: -0.02em; font-weight: var(--sl-font-medium); }
+.display-xl-semibold { font-size: var(--sl-display-xl); line-height: 72px; letter-spacing: -0.02em; font-weight: var(--sl-font-semibold); }
+.display-xl-bold { font-size: var(--sl-display-xl); line-height: 72px; letter-spacing: -0.02em; font-weight: var(--sl-font-bold); }
+
+.display-lg-regular { font-size: var(--sl-display-lg); line-height: 60px; letter-spacing: -0.02em; font-weight: var(--sl-font-regular); }
+.display-lg-medium { font-size: var(--sl-display-lg); line-height: 60px; letter-spacing: -0.02em; font-weight: var(--sl-font-medium); }
+.display-lg-semibold { font-size: var(--sl-display-lg); line-height: 60px; letter-spacing: -0.02em; font-weight: var(--sl-font-semibold); }
+.display-lg-bold { font-size: var(--sl-display-lg); line-height: 60px; letter-spacing: -0.02em; font-weight: var(--sl-font-bold); }
+
+.display-md-regular { font-size: var(--sl-display-md); line-height: 44px; letter-spacing: -0.02em; font-weight: var(--sl-font-regular); }
+.display-md-medium { font-size: var(--sl-display-md); line-height: 44px; letter-spacing: -0.02em; font-weight: var(--sl-font-medium); }
+.display-md-semibold { font-size: var(--sl-display-md); line-height: 44px; letter-spacing: -0.02em; font-weight: var(--sl-font-semibold); }
+.display-md-bold { font-size: var(--sl-display-md); line-height: 44px; letter-spacing: -0.02em; font-weight: var(--sl-font-bold); }
+
+.display-sm-regular { font-size: var(--sl-display-sm); line-height: 38px; font-weight: var(--sl-font-regular); }
+.display-sm-medium { font-size: var(--sl-display-sm); line-height: 38px; font-weight: var(--sl-font-medium); }
+.display-sm-semibold { font-size: var(--sl-display-sm); line-height: 38px; font-weight: var(--sl-font-semibold); }
+.display-sm-bold { font-size: var(--sl-display-sm); line-height: 38px; font-weight: var(--sl-font-bold); }
+
+.display-xs-regular { font-size: var(--sl-display-xs); line-height: 32px; font-weight: var(--sl-font-regular); }
+.display-xs-medium { font-size: var(--sl-display-xs); line-height: 32px; font-weight: var(--sl-font-medium); }
+.display-xs-semibold { font-size: var(--sl-display-xs); line-height: 32px; font-weight: var(--sl-font-semibold); }
+.display-xs-bold { font-size: var(--sl-display-xs); line-height: 32px; font-weight: var(--sl-font-bold); }
+
+/* --- Text Scale --- */
+
+.text-xl-regular { font-size: var(--sl-text-xl); line-height: 30px; font-weight: var(--sl-font-regular); }
+.text-xl-medium { font-size: var(--sl-text-xl); line-height: 30px; font-weight: var(--sl-font-medium); }
+.text-xl-semibold { font-size: var(--sl-text-xl); line-height: 30px; font-weight: var(--sl-font-semibold); }
+.text-xl-bold { font-size: var(--sl-text-xl); line-height: 30px; font-weight: var(--sl-font-bold); }
+
+.text-lg-regular { font-size: var(--sl-text-lg); line-height: 28px; font-weight: var(--sl-font-regular); }
+.text-lg-medium { font-size: var(--sl-text-lg); line-height: 28px; font-weight: var(--sl-font-medium); }
+.text-lg-semibold { font-size: var(--sl-text-lg); line-height: 28px; font-weight: var(--sl-font-semibold); }
+.text-lg-bold { font-size: var(--sl-text-lg); line-height: 28px; font-weight: var(--sl-font-bold); }
+
+.text-md-regular { font-size: var(--sl-text-md); line-height: 24px; font-weight: var(--sl-font-regular); }
+.text-md-medium { font-size: var(--sl-text-md); line-height: 24px; font-weight: var(--sl-font-medium); }
+.text-md-semibold { font-size: var(--sl-text-md); line-height: 24px; font-weight: var(--sl-font-semibold); }
+.text-md-bold { font-size: var(--sl-text-md); line-height: 24px; font-weight: var(--sl-font-bold); }
+
+.text-sm-regular { font-size: var(--sl-text-sm); line-height: 20px; font-weight: var(--sl-font-regular); }
+.text-sm-medium { font-size: var(--sl-text-sm); line-height: 20px; font-weight: var(--sl-font-medium); }
+.text-sm-semibold { font-size: var(--sl-text-sm); line-height: 20px; font-weight: var(--sl-font-semibold); }
+.text-sm-bold { font-size: var(--sl-text-sm); line-height: 20px; font-weight: var(--sl-font-bold); }
+
+.text-xs-regular { font-size: var(--sl-text-xs); line-height: 18px; font-weight: var(--sl-font-regular); }
+.text-xs-medium { font-size: var(--sl-text-xs); line-height: 18px; font-weight: var(--sl-font-medium); }
+.text-xs-semibold { font-size: var(--sl-text-xs); line-height: 18px; font-weight: var(--sl-font-semibold); }
+.text-xs-bold { font-size: var(--sl-text-xs); line-height: 18px; font-weight: var(--sl-font-bold); }

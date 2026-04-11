@@ -1,0 +1,226 @@
+:root {
+  /* ========================================
+     SMARTLEADER NUTSHELL — Design Tokens
+     Source of truth: Figma Design System 4.0
+     ======================================== */
+
+  /* --- Colors: Base --- */
+  --sl-color-black: #000000;
+  --sl-color-white: #ffffff;
+  --sl-color-transparent: transparent;
+
+  /* --- Colors: Background --- */
+  --sl-bg-primary: #ffffff;
+  --sl-bg-secondary: #fafafa;
+
+  /* --- Colors: Text --- */
+  --sl-text-primary: #181d27;
+  --sl-text-secondary: #414651;
+  --sl-text-tertiary: #535862;
+  --sl-text-quaternary: #717680;
+  --sl-text-placeholder: #98a2b3;
+
+  /* --- Colors: Border --- */
+  --sl-border-primary: #d5d7da;
+  --sl-border-secondary: #e9eaeb;
+
+  /* --- Colors: Brand (Blue) --- */
+  --sl-brand-25: #f5faff;
+  --sl-brand-50: #eff8ff;
+  --sl-brand-100: #d1e9ff;
+  --sl-brand-200: #b2ddff;
+  --sl-brand-300: #84caff;
+  --sl-brand-400: #53b1fd;
+  --sl-brand-500: #2e90fa;
+  --sl-brand-600: #1570ef;
+  --sl-brand-700: #175cd3;
+  --sl-brand-800: #1849a9;
+  --sl-brand-900: #194185;
+  --sl-brand-950: #2c1c5f;
+
+  /* --- Colors: Error (Red) --- */
+  --sl-error-25: #fffbfa;
+  --sl-error-50: #fef3f2;
+  --sl-error-100: #fee4e2;
+  --sl-error-300: #fda29b;
+  --sl-error-500: #f04438;
+  --sl-error-600: #d92d20;
+  --sl-error-700: #b42318;
+
+  /* --- Colors: Warning (Orange) --- */
+  --sl-warning-25: #fffcf5;
+  --sl-warning-50: #fffaeb;
+  --sl-warning-100: #fef0c7;
+  --sl-warning-300: #fec84b;
+  --sl-warning-500: #f79009;
+  --sl-warning-600: #dc6803;
+  --sl-warning-700: #b54708;
+
+  /* --- Colors: Success (Green) --- */
+  --sl-success-25: #f6fef9;
+  --sl-success-50: #ecfdf3;
+  --sl-success-100: #dcfae6;
+  --sl-success-300: #75e0a7;
+  --sl-success-500: #17b26a;
+  --sl-success-600: #079455;
+  --sl-success-700: #067647;
+
+  /* --- Colors: Gray (Light Mode) --- */
+  --sl-gray-25: #fdfdfd;
+  --sl-gray-50: #fafafa;
+  --sl-gray-100: #f5f5f5;
+  --sl-gray-200: #e9eaeb;
+  --sl-gray-300: #d5d7da;
+  --sl-gray-400: #a4a7ae;
+  --sl-gray-500: #717680;
+  --sl-gray-600: #535862;
+  --sl-gray-700: #414651;
+  --sl-gray-800: #252b37;
+  --sl-gray-900: #181d27;
+  --sl-gray-950: #0a0d12;
+
+  /* --- Colors: Gray Blue --- */
+  --sl-gray-blue-500: #4e5ba6;
+  --sl-gray-blue-800: #293056;
+
+  /* --- Colors: Orange --- */
+  --sl-orange-500: #ef6820;
+
+  /* --- Top Menu Colors (customizable per client in light mode) --- */
+  --sl-topmenu-bg: #101828;
+  --sl-topmenu-border-bottom: #ef6820;
+  --sl-topmenu-border-bottom-width: 3px;
+  --sl-topmenu-input-bg: #1d2939;
+  --sl-topmenu-separator: rgba(255, 255, 255, 0.2);
+  --sl-topmenu-icon-hover-bg: #1d2939;
+  --sl-topmenu-icon-hover-border: #344054;
+
+  /* --- Typography: Font Family --- */
+  --sl-font-family-display: 'Inter', sans-serif;
+  --sl-font-family-body: 'Inter', sans-serif;
+
+  /* --- Typography: Font Weights --- */
+  --sl-font-regular: 400;
+  --sl-font-medium: 500;
+  --sl-font-semibold: 600;
+  --sl-font-bold: 700;
+
+  /* --- Typography: Display Scale --- */
+  --sl-display-2xl: 72px;
+  --sl-display-xl: 60px;
+  --sl-display-lg: 48px;
+  --sl-display-md: 36px;
+  --sl-display-sm: 30px;
+  --sl-display-xs: 24px;
+
+  /* --- Typography: Text Scale --- */
+  --sl-text-xl: 20px;
+  --sl-text-lg: 18px;
+  --sl-text-md: 16px;
+  --sl-text-sm: 14px;
+  --sl-text-xs: 12px;
+
+  /* --- Spacing --- */
+  --sl-spacing-xs: 4px;
+  --sl-spacing-sm: 6px;
+  --sl-spacing-md: 8px;
+  --sl-spacing-lg: 12px;
+  --sl-spacing-xl: 16px;
+  --sl-spacing-2xl: 20px;
+  --sl-spacing-3xl: 24px;
+  --sl-spacing-4xl: 32px;
+  --sl-spacing-5xl: 40px;
+  --sl-spacing-6xl: 48px;
+  --sl-spacing-7xl: 64px;
+  --sl-spacing-8xl: 80px;
+  --sl-spacing-9xl: 96px;
+  --sl-spacing-10xl: 128px;
+
+  /* --- Border Radius --- */
+  --sl-radius-xs: 4px;
+  --sl-radius-sm: 6px;
+  --sl-radius-md: 8px;
+  --sl-radius-lg: 10px;
+  --sl-radius-xl: 12px;
+  --sl-radius-2xl: 16px;
+  --sl-radius-3xl: 20px;
+  --sl-radius-full: 9999px;
+
+  /* --- Layout --- */
+  --sl-container-max-width: 1440px;
+  --sl-sidebar-width: 95px;
+  --sl-topmenu-height: 66px;
+  --sl-subheader-height: 48px;
+  --sl-paragraph-max-width: 720px;
+}
+
+/* ========================================
+   DARK MODE OVERRIDES
+   Applied via data-theme="dark" on <html>
+
+   Layer hierarchy (subtle progression):
+   Base (#111418) → Surface (#1a1d23) → Elevated (#22262e)
+   Each layer is ~5-8 hex points lighter than the previous.
+   ======================================== */
+[data-theme="dark"] {
+  /* --- Colors: Background (surface layers) --- */
+  --sl-bg-primary: #1a1d23;    /* Surface: cards, hero, sidebar */
+  --sl-bg-secondary: #22262e;  /* Elevated: popovers, hover states */
+
+  /* --- Colors: Text (soft contrast, not pure white) --- */
+  --sl-text-primary: #e4e5e7;
+  --sl-text-secondary: #b0b4bb;
+  --sl-text-tertiary: #8b8f96;
+  --sl-text-quaternary: #6b7078;
+  --sl-text-placeholder: #4a4f58;
+
+  /* --- Colors: Border (barely visible) --- */
+  --sl-border-primary: #333840;
+  --sl-border-secondary: #262b33;
+
+  /* --- Colors: Brand (Blue) — desaturated for dark bg --- */
+  --sl-brand-25: #121924;
+  --sl-brand-50: #151e2e;
+  --sl-brand-100: #1c2d47;
+  --sl-brand-200: #234060;
+  --sl-brand-600: #4b93e6;  /* Lighter, less saturated for dark bg accents */
+  --sl-brand-700: #6ba3eb;  /* Softer blue for active states */
+
+  /* --- Colors: Error (Red) — muted --- */
+  --sl-error-25: #1c1214;
+  --sl-error-50: #271518;
+  --sl-error-100: #3d1e22;
+  --sl-error-500: #e5534b;  /* Softer red */
+
+  /* --- Colors: Warning (Orange) — muted --- */
+  --sl-warning-25: #1c1710;
+  --sl-warning-50: #271f14;
+  --sl-warning-100: #3d301c;
+
+  /* --- Colors: Success (Green) — muted --- */
+  --sl-success-25: #101c15;
+  --sl-success-50: #14271b;
+  --sl-success-100: #1e3d28;
+
+  /* --- Colors: Gray (Dark Mode) — subtle progression --- */
+  --sl-gray-25: #111418;   /* Base background (body/content area) */
+  --sl-gray-50: #161a20;
+  --sl-gray-100: #111418;  /* Content area background */
+  --sl-gray-200: #262b33;
+  --sl-gray-300: #333840;
+  --sl-gray-400: #4a4f58;
+  --sl-gray-500: #6b7078;
+  --sl-gray-600: #8b8f96;
+  --sl-gray-700: #b0b4bb;
+  --sl-gray-800: #d0d3d8;
+  --sl-gray-900: #e4e5e7;
+  --sl-gray-950: #f0f1f2;
+
+  /* --- Top Menu (fixed in dark mode — not client-customizable) --- */
+  --sl-topmenu-bg: #0d0f14;
+  --sl-topmenu-border-bottom: var(--sl-border-secondary);
+  --sl-topmenu-border-bottom-width: 1px;
+  --sl-topmenu-input-bg: #1a1d23;
+  --sl-topmenu-icon-hover-bg: #22262e;
+  --sl-topmenu-icon-hover-border: #333840;
+}
