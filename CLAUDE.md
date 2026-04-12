@@ -17,49 +17,75 @@ Designers e devs usam Figma MCP para construir telas production-ready.
 
 ## Project Structure
 ```
-smartleader-midas/
+smartleader-nutshell/
 ├── CLAUDE.md                         # Este arquivo — regras do projeto
 ├── index.html                        # Entry HTML (favicon.png, title "Nutshell")
 ├── public/
 │   ├── favicon.png                   # Favicon Smartleader (PNG 32x27)
 │   └── assets/
 │       ├── avatar-default.jpg        # Avatar padrão do usuário
-│       ├── logos/smartleader-logo.svg # Logo do TopMenu
+│       ├── logos/
+│       │   ├── smartleader-logo.svg  # Logo completo (TopMenu)
+│       │   ├── smartleader-squirrel.svg # Esquilo isolado (transição de conta)
+│       │   └── smartleader-wordmark.svg # Logotipo escrito
 │       └── icons/flag-br.svg         # Bandeira BR (dropdown idioma)
 ├── src/
-│   ├── main.tsx                      # Entry point (ThemeProvider → App)
-│   ├── App.tsx                       # Root: AppShell + InicioModule
+│   ├── main.tsx                      # Entry point (providers stack)
+│   ├── App.tsx                       # Root: AppShell + DevMode + TransitionOverlay
+│   ├── config/
+│   │   ├── navigation/
+│   │   │   ├── types.ts             # NavItemData, SubMenuItem, NavigationConfig
+│   │   │   ├── admin.tsx            # Nav items do Admin (10 módulos + Smartapps)
+│   │   │   ├── leader.tsx           # Nav items do Líder (9 módulos, sem Smartapps)
+│   │   │   ├── collaborator.tsx     # Nav items do Colaborador (4 módulos, sem Smartapps)
+│   │   │   └── index.ts            # getNavItemsForProfile() — mapa central
+│   │   └── icons/
+│   │       └── sideMenuIcons.tsx    # SVGs custom duo-color dos módulos
 │   ├── contexts/
-│   │   └── ThemeContext.tsx           # Provider de tema (light/dark)
+│   │   ├── ThemeContext.tsx          # Tema: light | dark | system (prefers-color-scheme)
+│   │   ├── ProfileContext.tsx        # Perfil dev mode: admin | leader | collaborator
+│   │   ├── LinkedAccountsContext.tsx # Contas vinculadas (multi-account switching)
+│   │   ├── DevModeContext.tsx        # Dev mode: import.meta.env.DEV, welcome modal
+│   │   ├── FontFamilyContext.tsx     # Fonte: Inter | Nunito Sans
+│   │   ├── SidebarVariantContext.tsx # Menu: classic | modern
+│   │   └── TopMenuCustomContext.tsx  # Cores customizadas do header
 │   ├── hooks/
-│   │   └── useTheme.ts              # Hook: { theme, isDark, toggleTheme }
+│   │   ├── useTheme.ts              # { theme, preference, setPreference, isDark }
+│   │   ├── useProfile.ts            # { currentProfile, setProfile, profileInfo }
+│   │   ├── useLinkedAccounts.ts     # { accounts, switchAccount, addAccount, removeAccount }
+│   │   ├── useDevMode.ts            # { isDevMode, showWelcome, dismissWelcome }
+│   │   ├── useFontFamily.ts         # { fontFamily, setFontFamily }
+│   │   ├── useNavigationItems.ts    # Retorna nav items filtrados pelo perfil ativo
+│   │   ├── useSidebarVariant.ts     # { isModern, setVariant }
+│   │   └── useTopMenuCustom.ts      # { colors, setColors }
 │   ├── styles/
-│   │   ├── tokens.css                # Design tokens (:root + [data-theme="dark"])
-│   │   ├── typography.css            # Classes utilitárias de tipografia
-│   │   └── global.css                # Reset, base styles, transitions
+│   │   ├── tokens.css               # Design tokens (:root + dark + dev mode --sl-dev-*)
+│   │   ├── typography.css           # Classes utilitárias de tipografia
+│   │   └── global.css               # Reset, base styles, scrollbar, transitions
 │   ├── components/
 │   │   ├── layout/
-│   │   │   ├── AppShell.tsx/css      # Shell principal (TopMenu + SideMenu + content)
-│   │   │   ├── TopMenu.tsx/css       # Header fixo (logo, search, SIA, icons, avatar)
-│   │   │   ├── SideMenu.tsx/css      # Sidebar (nav items, submenus, overflow "Mais")
-│   │   │   ├── AvatarDropdown.tsx/css# Dropdown do usuário (perfil, dark mode toggle)
-│   │   │   ├── PreferencesModal.tsx/css # Modal de preferências (tema, notificações, idioma, menu)
-│   │   │   ├── SubHeader.tsx/css     # Sub-header (tabs/search/none)
-│   │   │   └── ContentContainer.tsx/css # Card de conteúdo (white, rounded, shadow)
+│   │   │   ├── AppShell.tsx/css     # Shell principal
+│   │   │   ├── TopMenu.tsx/css      # Header fixo (ícones Figma DS 4.0)
+│   │   │   ├── SideMenu.tsx         # Dispatcher (Classic ou Modern)
+│   │   │   ├── SideMenuClassic.tsx  # Sidebar hover-popover (95px)
+│   │   │   ├── SideMenuModern.tsx   # Sidebar accordion expandida
+│   │   │   ├── AvatarDropdown.tsx   # Dropdown do usuário + contas vinculadas
+│   │   │   ├── PreferencesModal.tsx # Preferências (tema, notificações, idioma, menu, fonte)
+│   │   │   ├── AccountSwitchModal.tsx # Multi-account switching + add account flow
+│   │   │   ├── AccountTransitionOverlay.tsx # Transição animada de troca de conta
+│   │   │   ├── ProfileSwitchModal.tsx # Troca de perfil dev mode
+│   │   │   ├── SubHeader.tsx/css    # Sub-header contextual
+│   │   │   └── ContentContainer.tsx # Card wrapper de conteúdo
+│   │   ├── devmode/
+│   │   │   ├── WhiteboardWelcomeModal.tsx # Welcome modal dev mode (green identity)
+│   │   │   └── DevFloatingBar.tsx   # Barra flutuante dev mode (bottom-center)
 │   │   └── shared/
-│   │       └── ModuleHeader/
-│   │           ├── ModuleHeader.tsx   # Header de módulo (hero + tabs)
-│   │           └── ModuleHeader.module.css
+│   │       └── ModuleHeader/        # Header de módulo (hero + tabs)
 │   ├── modules/
-│   │   └── inicio/
-│   │       ├── index.tsx             # Módulo Início (ModuleHeader + tab content)
-│   │       ├── components/
-│   │       │   ├── AgendaEmptyState.tsx/css  # Empty state da tab Agenda
-│   │       │   └── CalendarSyncModal.tsx/css # Modal de sincronização de agenda
-│   │       └── styles/inicio.module.css
-│   ├── hooks/                        # Hooks globais
-│   ├── utils/                        # Funções utilitárias
-│   └── types/                        # Tipos TypeScript globais
+│   │   ├── shared/inicio/           # Módulo Início (compartilhado entre perfis)
+│   │   ├── admin/                   # Módulos exclusivos admin
+│   │   ├── leader/                  # Módulos exclusivos líder
+│   │   └── collaborator/            # Módulos exclusivos colaborador
 ├── package.json
 ├── tsconfig.json
 └── vite.config.ts
@@ -89,16 +115,19 @@ smartleader-midas/
 ## Dark Mode Architecture
 
 ### Como funciona
-1. `ThemeContext` (`src/contexts/ThemeContext.tsx`) gerencia o estado `'light' | 'dark'`
-2. O provider seta `data-theme` attribute no `<html>` element
-3. Persiste no `localStorage` key `'sl-theme'`
-4. `tokens.css` tem bloco `[data-theme="dark"]` que sobrescreve os tokens de `:root`
-5. Todos os componentes que usam `var(--sl-*)` reagem automaticamente
-6. Transição suave via `transition: color 0.3s ease, background-color 0.3s ease` no body
-7. Dark mode é **sempre fixo** — nunca customizável por cliente. Light mode terá customização futura
+1. `ThemeContext` gerencia `ThemePreference = 'light' | 'dark' | 'system'`
+2. `'system'` escuta `window.matchMedia('(prefers-color-scheme: dark)')` e reage em tempo real
+3. O provider seta `data-theme` attribute no `<html>` element com o tema resolvido
+4. Persiste no `localStorage` key `'sl-theme'` (aceita 'light', 'dark' ou 'system')
+5. `tokens.css` tem bloco `[data-theme="dark"]` que sobrescreve os tokens de `:root`
+6. Todos os componentes que usam `var(--sl-*)` reagem automaticamente
+7. Transição suave via `transition: color 0.3s ease, background-color 0.3s ease` no body
+8. Dark mode é **sempre fixo** — nunca customizável por cliente. Light mode terá customização futura
 
-### Toggle
-- Localizado no `AvatarDropdown` → item "Modo Escuro" com badge "Beta" + toggle switch
+### Seletor de Tema
+- 3 cards na tab Aparência das Preferências: **Sistema**, **Tema Claro**, **Tema Escuro**
+- Card "Sistema" tem preview split (metade light + metade dark)
+- Usa `preference` (o que o usuário escolheu) e `theme` (o resolvido)
 - Chama `toggleTheme()` do `useTheme()` hook
 
 ### Filosofia Visual — Layers Sutis
@@ -526,9 +555,88 @@ npm run preview      # Preview production build
 ```
 Frontend Vue.js 2 atual. REST API via Laravel (token-based auth).
 
+## Multi-Account Switching Architecture
+
+### Contas vinculadas (LinkedAccountsContext)
+- `LinkedAccount` = { id, name, email, avatarUrl, company, role }
+- Mock: 3 contas (Admin Smartleader, Líder Smartleader, Admin Acme Corp)
+- `switchAccount(id)` — troca instantânea via context (sem reload)
+- `addAccount` / `removeAccount` — gerenciamento de contas
+- `isAdmin` — derivado da conta ativa, controla visibilidade do "Adicionar conta"
+- Persiste no `localStorage` (`sl-linked-accounts`, `sl-active-account`)
+
+### AccountSwitchModal (480px)
+- **Estrutura**: header fixo → body scrollável → footer fixo (admin only)
+- **Footer fixo**: "Adicionar conta" sempre visível no bottom, `border-top` + `box-shadow`
+- Conta ativa: card destacado (brand-50 bg), não clicável
+- Outras contas: cards clicáveis com hover, trash on hover
+- Remover: confirmação inline no card (flex-wrap + full-width)
+- Add flow: step "Mesma empresa" / "Outra empresa" com back navigation
+
+### Transição de conta (AccountTransitionOverlay)
+- **Sem `window.location.reload()`** — tudo via React state (zero flash)
+- Overlay full-screen z-index 9999, fundo navy `#101828` (cor da marca)
+- Esquilo SVG (`smartleader-squirrel.svg`) em círculo 100px com efeito grayscale → cor
+- Sweep bar gradiente laranja `#ef6820 → #f79009 → #fec84b`
+- Pulse rings laranja ao redor do esquilo
+- Avatar do user 52px sobreposto ao esquilo
+- Wordmark SVG abaixo, "Carregando seu ambiente", progress shimmer
+- Entrada: 400ms delay → `onReady` → switch context → hold 1s → exit fade 500ms
+- `prefers-reduced-motion`: crossfade simples sem spatial motion
+
+### CRITICAL: Callbacks estáveis em overlays com reload/transition
+- `useCallback` com `[]` deps + refs para valores mutáveis
+- Nunca colocar `switchAccount` ou funções de context nas deps de `useCallback` — são instáveis
+- Usar `useRef` para armazenar callbacks e targets: `onReadyRef.current = onReady`
+- SessionStorage/payload: ler no module scope (fora do componente) para evitar StrictMode double-mount
+
+## Navigation por Perfil
+
+### Arquitetura
+- `src/config/navigation/{admin,leader,collaborator}.tsx` — arquivos independentes por perfil
+- `getNavItemsForProfile(profile)` — mapa central em `src/config/navigation/index.ts`
+- `useNavigationItems()` hook — lê `ProfileContext` → retorna `{ mainNavItems, footerNavItems }`
+- SideMenuClassic e SideMenuModern consomem via hook, não import direto
+
+### Regras de visibilidade
+- **Smartapps**: apenas Admin (`footerNavItems` vazio para Líder e Colaborador)
+- **CRITICAL**: SideMenu DEVE verificar `footerNavItems.length > 0` antes de renderizar footer — array vazio causa crash em acessos `[0]`
+
+### Perfis atuais
+| Perfil | Módulos | Smartapps |
+|--------|---------|-----------|
+| Admin | 10 (todos) + Smartapps | Sim |
+| Líder | 9 (Início, Jornada, Marketplace, Equipe, Metas, Feedback, Desempenho, Treinamento, Pesquisas) | Não |
+| Colaborador | 4 (Início, Metas, Feedback, Treinamento) | Não |
+
+## Dev Mode — Nutshell Whiteboard Creation
+
+### Detecção
+- `import.meta.env.DEV` (Vite) — `true` quando `npm run dev`
+- `DevModeContext` gerencia welcome modal via `sessionStorage` (1x por sessão de aba)
+
+### Identidade visual — dev-green (#0dbc79)
+- Tokens `--sl-dev-*` em `tokens.css` — paleta verde terminal (VS Code/Figma Dev Mode)
+- Surfaces: sempre dark (`#0c0c0f → #26263a`), independente do tema do usuário
+- Profile gradients: Admin amber, Leader indigo, Collaborator cyan
+- **Verde é EXCLUSIVO do dev mode** — nunca usar em elementos voltados ao cliente
+
+### WhiteboardWelcomeModal (2 steps)
+- Step 1 — Welcome: ícone Sparkles + "Bem-vindo ao **Whiteboard**" + "Iniciar sessão"
+- Step 2 — Profile select: hero dot-grid + 3 profile cards staggered
+- Ao selecionar perfil: seta `ProfileContext` + dismissa welcome
+
+### DevFloatingBar
+- Pill glassmorphism fixo no bottom-center, z-index 400
+- Status dot verde pulsante + "WHITEBOARD CREATION" + perfil atual + "Trocar"
+- Some quando modal está aberta (`opacity: 0, pointer-events: none`)
+
 ## Current Phase
 **Phase 1** ✅ Shell skeleton (TopMenu, SideMenu, SubHeader, ContentContainer, ModuleHeader)
 **Phase 1.5** ✅ Dark mode infrastructure, submenus, responsive sidebar, overflow system
-**Phase 1.6** ✅ PreferencesModal (tema, notificações, idioma, menu lateral), CalendarSyncModal, AgendaEmptyState
+**Phase 1.6** ✅ PreferencesModal, CalendarSyncModal, AgendaEmptyState, font family selector
+**Phase 1.7** ✅ System theme preference, TopMenu icons from Figma DS 4.0
+**Phase 1.8** ✅ Multi-account switching (AccountSwitchModal, AccountTransitionOverlay)
+**Phase 1.9** ✅ Dev mode (Whiteboard Creation welcome, DevFloatingBar, profile-based navigation)
 **Phase 2**: First module migration (Início — em andamento)
 **Phase 3**: Additional modules + full migration from Vue.js

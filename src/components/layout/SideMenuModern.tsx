@@ -1,9 +1,9 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { LifeBuoy } from 'lucide-react';
 import styles from './SideMenuModern.module.css';
-import type { NavItemData, SubMenuItem } from './sideMenuData';
-import { ChevronIcon } from './sideMenuIcons';
-import { mainNavItems, footerNavItems } from './sideMenuItems';
+import type { NavItemData, SubMenuItem } from '../../config/navigation/types';
+import { ChevronIcon } from '../../config/icons/sideMenuIcons';
+import { useNavigationItems } from '../../hooks/useNavigationItems';
 
 function SubMenuSection({
   items,
@@ -142,6 +142,7 @@ function SupportCard() {
 }
 
 export default function SideMenuModern() {
+  const { mainNavItems, footerNavItems } = useNavigationItems();
   const [activeId, setActiveId] = useState('inicio');
   const [expandedMenus, setExpandedMenus] = useState<Set<string>>(new Set());
   const [expandedGroups, setExpandedGroups] = useState<Set<string>>(new Set());
@@ -208,12 +209,14 @@ export default function SideMenuModern() {
         </div>
       </div>
       <div className={`${styles.navFooter} ${hasOverflow ? styles.navFooterShadow : ''}`}>
-        <div className={styles.navItemWrapper}>
-          <button className={styles.navItem} type="button">
-            <span className={`${styles.navIcon} ${styles.smartappsIcon}`}>{footerNavItems[0].icon}</span>
-            <span className={styles.navLabel}>{footerNavItems[0].label}</span>
-          </button>
-        </div>
+        {footerNavItems.length > 0 && (
+          <div className={styles.navItemWrapper}>
+            <button className={styles.navItem} type="button">
+              <span className={`${styles.navIcon} ${styles.smartappsIcon}`}>{footerNavItems[0].icon}</span>
+              <span className={styles.navLabel}>{footerNavItems[0].label}</span>
+            </button>
+          </div>
+        )}
         <SupportCard />
       </div>
     </aside>

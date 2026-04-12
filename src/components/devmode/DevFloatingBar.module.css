@@ -1,0 +1,127 @@
+/* === Floating bar === */
+.bar {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 400;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 44px;
+  padding: 0 16px;
+  border-radius: var(--sl-dev-radius-bar);
+  background: var(--sl-dev-bar-bg);
+  backdrop-filter: blur(var(--sl-dev-bar-blur)) saturate(1.4);
+  -webkit-backdrop-filter: blur(var(--sl-dev-bar-blur)) saturate(1.4);
+  border: 1px solid var(--sl-dev-bar-border);
+  box-shadow:
+    0px 0px 0px 1px rgba(13, 188, 121, 0.08),
+    0px 8px 32px -4px rgba(0, 0, 0, 0.5),
+    0px 0px 16px -4px rgba(13, 188, 121, 0.2);
+  animation: devBarIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: opacity 0.2s ease;
+}
+
+.barHidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Status dot */
+.statusDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--sl-dev-primary);
+  flex-shrink: 0;
+  animation: devModePulse 2.5s ease-in-out infinite;
+}
+
+/* Mode label */
+.modeLabel {
+  font-family: var(--sl-font-family-body);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sl-dev-accent-muted);
+  white-space: nowrap;
+}
+
+/* Separator */
+.separator {
+  width: 1px;
+  height: 16px;
+  background-color: var(--sl-dev-border-default);
+  flex-shrink: 0;
+}
+
+/* Profile indicator */
+.profileIndicator {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.profileIcon {
+  width: 18px;
+  height: 18px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: #ffffff;
+}
+
+.profileIconAdmin {
+  background: linear-gradient(135deg, var(--sl-dev-grad-admin-from), var(--sl-dev-grad-admin-to));
+}
+
+.profileIconLeader {
+  background: linear-gradient(135deg, var(--sl-dev-grad-leader-from), var(--sl-dev-grad-leader-to));
+}
+
+.profileIconCollab {
+  background: linear-gradient(135deg, var(--sl-dev-grad-collab-from), var(--sl-dev-grad-collab-to));
+}
+
+.profileName {
+  font-family: var(--sl-font-family-body);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--sl-dev-text-secondary);
+  white-space: nowrap;
+}
+
+/* Switch button */
+.switchButton {
+  font-family: var(--sl-font-family-body);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--sl-dev-accent);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  white-space: nowrap;
+  transition: color 0.15s ease;
+}
+
+.switchButton:hover {
+  color: var(--sl-dev-primary-light);
+  text-decoration: underline;
+  text-decoration-color: rgba(139, 92, 246, 0.4);
+}
+
+/* === Animations === */
+@keyframes devBarIn {
+  from { opacity: 0; transform: translateX(-50%) translateY(16px); }
+  to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+
+@keyframes devModePulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(13, 188, 121, 0.5); }
+  50%      { box-shadow: 0 0 0 5px rgba(13, 188, 121, 0); }
+}

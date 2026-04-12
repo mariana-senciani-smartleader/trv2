@@ -1,0 +1,412 @@
+/* === Overlay === */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(10, 13, 18, 0.5);
+  animation: overlayIn 0.25s ease-out;
+}
+
+.overlayClosing {
+  animation: overlayOut 0.2s ease-in forwards;
+}
+
+/* === Modal === */
+.modal {
+  width: 420px;
+  max-width: calc(100vw - 48px);
+  background-color: var(--sl-bg-primary);
+  border-radius: var(--sl-radius-2xl);
+  border: 1px solid var(--sl-border-secondary);
+  box-shadow:
+    0px 24px 48px -12px rgba(16, 24, 40, 0.18),
+    0px 8px 16px -4px rgba(16, 24, 40, 0.08);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  animation: modalIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  transform-origin: center center;
+}
+
+.modalClosing {
+  animation: modalOut 0.25s ease-in forwards;
+}
+
+[data-theme="dark"] .modal {
+  box-shadow:
+    0px 24px 48px -12px rgba(0, 0, 0, 0.4),
+    0px 8px 16px -4px rgba(0, 0, 0, 0.25);
+}
+
+/* === Hero === */
+.hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sl-spacing-5xl) var(--sl-spacing-3xl) var(--sl-spacing-3xl);
+  overflow: hidden;
+  background: linear-gradient(
+    135deg,
+    var(--sl-brand-50) 0%,
+    var(--sl-bg-primary) 100%
+  );
+}
+
+/* === Profile avatar animation === */
+.heroAvatar {
+  position: relative;
+  width: 80px;
+  height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.heroAvatarCircle {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--sl-radius-full);
+  background-color: var(--sl-brand-100);
+  animation: avatarPulse 3s ease-in-out infinite;
+}
+
+.heroAvatarOrbit {
+  position: absolute;
+  inset: -10px;
+  border-radius: var(--sl-radius-full);
+  border: 1px dashed var(--sl-brand-200);
+  animation: orbitSpin 20s linear infinite;
+}
+
+.heroAvatarIcon {
+  position: relative;
+  z-index: 1;
+  color: var(--sl-brand-600);
+}
+
+/* Sparkle dots */
+.spark {
+  position: absolute;
+  border-radius: var(--sl-radius-full);
+  z-index: 0;
+}
+
+.spark1 {
+  width: 6px;
+  height: 6px;
+  background-color: var(--sl-brand-400);
+  top: 2px;
+  right: 4px;
+  animation: sparkDrift 3s ease-in-out infinite;
+}
+
+.spark2 {
+  width: 4px;
+  height: 4px;
+  background-color: var(--sl-success-300);
+  bottom: 6px;
+  left: 0;
+  animation: sparkDrift 3.6s ease-in-out infinite reverse;
+}
+
+.spark3 {
+  width: 5px;
+  height: 5px;
+  background-color: var(--sl-warning-300);
+  top: 14px;
+  left: 6px;
+  animation: sparkDrift 4s ease-in-out infinite 0.5s;
+}
+
+/* === Close === */
+.closeButton {
+  position: absolute;
+  top: var(--sl-spacing-lg);
+  right: var(--sl-spacing-lg);
+  width: 32px;
+  height: 32px;
+  border-radius: var(--sl-radius-md);
+  border: none;
+  background-color: transparent;
+  color: var(--sl-text-quaternary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+  z-index: 2;
+}
+
+.closeButton:hover {
+  background-color: var(--sl-bg-secondary);
+  color: var(--sl-text-secondary);
+}
+
+/* === Body === */
+.body {
+  padding: var(--sl-spacing-3xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-3xl);
+}
+
+.headerText {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+}
+
+.title {
+  font-family: var(--sl-font-family-display);
+  font-size: var(--sl-text-xl);
+  font-weight: var(--sl-font-semibold);
+  line-height: 30px;
+  color: var(--sl-text-primary);
+  margin: 0;
+}
+
+.subtitle {
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-regular);
+  line-height: 20px;
+  color: var(--sl-text-tertiary);
+  margin: 0;
+}
+
+/* === Current profile badge === */
+.currentBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  padding: var(--sl-spacing-xs) var(--sl-spacing-lg);
+  background-color: var(--sl-brand-50);
+  border: 1px solid var(--sl-brand-200);
+  border-radius: var(--sl-radius-full);
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-medium);
+  line-height: 18px;
+  color: var(--sl-brand-700);
+  margin: 0 auto;
+}
+
+.currentBadgeDot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--sl-radius-full);
+  background-color: var(--sl-success-500);
+}
+
+/* === Profile cards === */
+.profiles {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-lg);
+}
+
+.profileCard {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+  padding: var(--sl-spacing-lg) var(--sl-spacing-xl);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-lg);
+  background-color: var(--sl-bg-primary);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+  opacity: 0;
+  animation: cardSlideIn 0.35s ease-out forwards;
+}
+
+.profileCard:nth-child(1) { animation-delay: 0.15s; }
+.profileCard:nth-child(2) { animation-delay: 0.25s; }
+
+.profileCard:hover {
+  border-color: var(--sl-brand-300);
+  background-color: var(--sl-brand-25);
+  transform: translateY(-1px);
+  box-shadow: 0px 2px 8px rgba(16, 24, 40, 0.08);
+}
+
+.profileCard:active {
+  transform: translateY(0);
+}
+
+[data-theme="dark"] .profileCard:hover {
+  border-color: var(--sl-brand-200);
+  background-color: var(--sl-brand-50);
+}
+
+.profileCardIcon {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--sl-radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--sl-color-white);
+}
+
+.profileCardIconAdmin {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+}
+
+.profileCardIconLeader {
+  background: linear-gradient(135deg, #2e90fa, #1570ef);
+}
+
+.profileCardIconCollab {
+  background: linear-gradient(135deg, #10b981, #059669);
+}
+
+.profileCardInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+}
+
+.profileCardName {
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  line-height: 20px;
+  color: var(--sl-text-primary);
+}
+
+.profileCardDesc {
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-regular);
+  line-height: 18px;
+  color: var(--sl-text-quaternary);
+}
+
+.profileCardArrow {
+  color: var(--sl-text-quaternary);
+  flex-shrink: 0;
+  transition: transform 0.15s ease;
+}
+
+.profileCard:hover .profileCardArrow {
+  transform: translateX(2px);
+}
+
+/* === Switching overlay === */
+.switchingOverlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sl-spacing-xl);
+  background-color: var(--sl-bg-primary);
+  border-radius: var(--sl-radius-2xl);
+  animation: switchFadeIn 0.3s ease-out;
+}
+
+.switchingSpinner {
+  width: 48px;
+  height: 48px;
+  border: 3px solid var(--sl-border-secondary);
+  border-top-color: var(--sl-brand-500);
+  border-radius: var(--sl-radius-full);
+  animation: spin 0.8s linear infinite;
+}
+
+.switchingText {
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  line-height: 20px;
+  color: var(--sl-text-tertiary);
+  animation: switchTextPulse 1s ease-in-out infinite;
+}
+
+.switchingIcon {
+  color: var(--sl-brand-600);
+  animation: switchCheckIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.switchingDoneText {
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-semibold);
+  line-height: 24px;
+  color: var(--sl-text-primary);
+  animation: switchFadeIn 0.3s ease-out;
+}
+
+/* ========================================
+   Animations
+   ======================================== */
+
+@keyframes overlayIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes overlayOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes modalIn {
+  0% { opacity: 0; transform: scale(0.92) translateY(16px); }
+  60% { opacity: 1; transform: scale(1.015) translateY(-2px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes modalOut {
+  0% { opacity: 1; transform: scale(1) translateY(0); }
+  100% { opacity: 0; transform: scale(0.95) translateY(8px); }
+}
+
+@keyframes avatarPulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.06); opacity: 0.8; }
+}
+
+@keyframes orbitSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes sparkDrift {
+  0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.6; }
+  50% { transform: translate(3px, -4px) scale(1.3); opacity: 1; }
+}
+
+@keyframes cardSlideIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes switchFadeIn {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes switchTextPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+@keyframes switchCheckIn {
+  0% { opacity: 0; transform: scale(0.5); }
+  60% { transform: scale(1.15); }
+  100% { opacity: 1; transform: scale(1); }
+}

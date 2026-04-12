@@ -2,6 +2,7 @@ import { type ReactNode } from 'react';
 import TopMenu from './TopMenu';
 import SideMenu from './SideMenu';
 import SubHeader from './SubHeader';
+import type { LinkedAccount } from '../../contexts/LinkedAccountsContext';
 import styles from './AppShell.module.css';
 
 interface TabItem {
@@ -13,16 +14,18 @@ interface AppShellProps {
   children: ReactNode;
   subHeaderVariant?: 'tabs' | 'search' | 'none';
   tabs?: TabItem[];
+  onSwitchStart?: (account: LinkedAccount) => void;
 }
 
 export default function AppShell({
   children,
   subHeaderVariant = 'none',
   tabs,
+  onSwitchStart,
 }: AppShellProps) {
   return (
     <div className={styles.shell}>
-      <TopMenu />
+      <TopMenu onSwitchStart={onSwitchStart} />
       <div className={styles.body}>
         <SideMenu />
         <div className={styles.main}>

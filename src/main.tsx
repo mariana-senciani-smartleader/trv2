@@ -5,17 +5,26 @@ import { ThemeProvider } from './contexts/ThemeContext';
 import { SidebarVariantProvider } from './contexts/SidebarVariantContext';
 import { TopMenuCustomProvider } from './contexts/TopMenuCustomContext';
 import { FontFamilyProvider } from './contexts/FontFamilyContext';
+import { ProfileProvider } from './contexts/ProfileContext';
+import { DevModeProvider } from './contexts/DevModeContext';
+import { LinkedAccountsProvider } from './contexts/LinkedAccountsContext';
 import App from './App.tsx';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ThemeProvider>
       <FontFamilyProvider>
-        <SidebarVariantProvider>
-          <TopMenuCustomProvider>
-            <App />
-          </TopMenuCustomProvider>
-        </SidebarVariantProvider>
+        <ProfileProvider>
+          <LinkedAccountsProvider>
+            <DevModeProvider>
+              <SidebarVariantProvider>
+                <TopMenuCustomProvider>
+                  <App />
+                </TopMenuCustomProvider>
+              </SidebarVariantProvider>
+            </DevModeProvider>
+          </LinkedAccountsProvider>
+        </ProfileProvider>
       </FontFamilyProvider>
     </ThemeProvider>
   </StrictMode>,

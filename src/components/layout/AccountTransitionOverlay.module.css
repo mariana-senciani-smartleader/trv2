@@ -1,0 +1,253 @@
+/* ============================================================
+   AccountTransitionOverlay — Full-screen account switch transition
+   Uses Smartleader brand colors (dark navy + orange accent)
+   ============================================================ */
+
+@keyframes overlayFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes overlayFadeOut {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+
+@keyframes sweepIn {
+  from { transform: scaleX(0); transform-origin: left center; }
+  to   { transform: scaleX(1); transform-origin: left center; }
+}
+
+@keyframes sweepOut {
+  from { transform: scaleX(1); transform-origin: right center; }
+  to   { transform: scaleX(0); transform-origin: right center; }
+}
+
+@keyframes markEnter {
+  0%   { opacity: 0; transform: scale(0.82) translateY(6px); }
+  60%  { opacity: 1; transform: scale(1.03) translateY(-1px); }
+  80%  { transform: scale(0.98) translateY(0.5px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes labelEnter {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulseRing {
+  0%   { transform: scale(1); opacity: 0.5; }
+  100% { transform: scale(1.8); opacity: 0; }
+}
+
+@keyframes progressShimmer {
+  0%   { transform: translateX(-100%); }
+  100% { transform: translateX(400%); }
+}
+
+@keyframes textPulse {
+  0%, 100% { opacity: 0.5; }
+  50%      { opacity: 1; }
+}
+
+@keyframes colorReveal {
+  0%   { filter: grayscale(1) brightness(0.7); }
+  100% { filter: grayscale(0) brightness(1); }
+}
+
+/* === Root overlay — Smartleader dark navy === */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background-color: #101828;
+  font-family: var(--sl-font-family-body);
+  animation: overlayFadeIn 280ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.exiting {
+  animation: overlayFadeOut 420ms cubic-bezier(0.4, 0, 1, 1) forwards;
+  pointer-events: none;
+}
+
+/* === Sweep bar — Smartleader orange === */
+.sweepBar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    #ef6820 0%,
+    #f79009 50%,
+    #fec84b 100%
+  );
+  transform-origin: left center;
+  animation: sweepIn 380ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  box-shadow: 0 0 12px rgba(239, 104, 32, 0.5), 0 0 28px rgba(239, 104, 32, 0.2);
+}
+
+.exiting .sweepBar {
+  animation: sweepOut 320ms cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+/* === Center stage === */
+.stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+  animation: markEnter 500ms 300ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.exiting .stage {
+  animation: overlayFadeOut 200ms cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+/* === Mark lockup === */
+.markWrapper {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.markIcon {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  background: rgba(239, 104, 32, 0.06);
+  border: 1.5px solid rgba(239, 104, 32, 0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  padding: 16px;
+}
+
+.markIcon::before,
+.markIcon::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(239, 104, 32, 0.3);
+  animation: pulseRing 2s cubic-bezier(0, 0.55, 0.45, 1) infinite;
+}
+
+.markIcon::after {
+  animation-delay: 1s;
+}
+
+.markLogo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: grayscale(1) brightness(0.7);
+  animation: colorReveal 1.2s 500ms ease-out forwards;
+}
+
+/* === User avatar (large, overlapping squirrel) === */
+.userAvatar {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 3px solid #101828;
+  overflow: hidden;
+  background: #1d2939;
+  margin-top: -20px;
+  position: relative;
+  z-index: 2;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  animation: markEnter 400ms 500ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.userAvatarImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* === Brand row === */
+.brandRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: labelEnter 400ms 600ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.markWordmark {
+  width: 140px;
+  height: auto;
+  object-fit: contain;
+  filter: brightness(0) invert(1);
+  opacity: 0.85;
+}
+
+/* === Status labels === */
+.labelGroup {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  animation: labelEnter 400ms 480ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.exiting .labelGroup {
+  opacity: 0;
+}
+
+.labelSecondary {
+  font-size: 12px;
+  font-weight: var(--sl-font-regular);
+  color: rgba(255, 255, 255, 0.4);
+  letter-spacing: 0.02em;
+}
+
+/* === Progress track === */
+.progressTrack {
+  width: 160px;
+  height: 2px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+  animation: labelEnter 400ms 560ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.exiting .progressTrack {
+  opacity: 0;
+}
+
+.progressFill {
+  height: 100%;
+  border-radius: 9999px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    #ef6820 40%,
+    #f79009 60%,
+    transparent 100%
+  );
+  width: 40%;
+  animation: progressShimmer 1.4s 900ms cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* (avatar badge removed — user avatar is now full-size below squirrel) */
+
+/* === Reduced motion === */
+@media (prefers-reduced-motion: reduce) {
+  .overlay { animation: overlayFadeIn 200ms linear forwards; }
+  .exiting { animation: overlayFadeOut 200ms linear forwards; }
+  .sweepBar { animation: none; transform: scaleX(1); }
+  .exiting .sweepBar { animation: none; transform: scaleX(0); }
+  .stage { animation: overlayFadeIn 200ms 150ms linear forwards; }
+  .markIcon::before, .markIcon::after { animation: none; opacity: 0; }
+  .progressFill { animation: none; width: 100%; opacity: 0.4; }
+  .markLogo { animation: none; filter: none; }
+}

@@ -86,12 +86,9 @@ const FONT_OPTIONS: FontOption[] = [
 ];
 
 function AppearanceTab() {
-  const { theme, toggleTheme, isDark } = useTheme();
+  const { preference, setPreference } = useTheme();
   const { colors, setColors } = useTopMenuCustom();
   const { fontFamily, setFontFamily } = useFontFamily();
-  function selectTheme(selected: 'light' | 'dark') {
-    if (theme !== selected) toggleTheme();
-  }
 
   return (
     <>
@@ -104,20 +101,58 @@ function AppearanceTab() {
           <span className={styles.sectionSubtitle}>Selecione ou customize seu Tema</span>
         </div>
         <div className={styles.themeCards}>
-          <div className={styles.themeCard} onClick={() => selectTheme('light')}>
-            <div className={`${styles.themeCardPreview} ${!isDark ? styles.themeCardPreviewSelected : ''}`}>
+          <div className={styles.themeCard} onClick={() => setPreference('system')}>
+            <div className={`${styles.themeCardPreview} ${preference === 'system' ? styles.themeCardPreviewSelected : ''}`}>
+              <div className={styles.themePreviewSystem}>
+                <div className={styles.themePreviewSystemLight}>
+                  <div className={styles.themePreviewNav} />
+                  <div className={styles.themePreviewSidebar}>
+                    <div className={styles.themePreviewSidebarItems}>
+                      <div className={styles.themePreviewSidebarDot} />
+                      <div className={styles.themePreviewSidebarLine} />
+                      <div className={styles.themePreviewSidebarLine} />
+                      <div className={styles.themePreviewSidebarLine} />
+                      <div className={styles.themePreviewSidebarLine} />
+                    </div>
+                  </div>
+                  <div className={styles.themePreviewContent} />
+                  <div className={`${styles.themePreviewContent} ${styles.themePreviewContentAlt}`} />
+                </div>
+                <div className={styles.themePreviewSystemDark}>
+                  <div className={styles.themePreviewNav} />
+                  <div className={styles.themePreviewSidebar}>
+                    <div className={styles.themePreviewSidebarItems}>
+                      <div className={styles.themePreviewSidebarDot} />
+                      <div className={styles.themePreviewSidebarLine} />
+                      <div className={styles.themePreviewSidebarLine} />
+                      <div className={styles.themePreviewSidebarLine} />
+                      <div className={styles.themePreviewSidebarLine} />
+                    </div>
+                  </div>
+                  <div className={styles.themePreviewContent} />
+                  <div className={`${styles.themePreviewContent} ${styles.themePreviewContentAlt}`} />
+                </div>
+              </div>
+              <div className={`${styles.themeCardRadio} ${preference === 'system' ? styles.themeCardRadioSelected : ''}`}>
+                {preference === 'system' && <div className={styles.themeCardRadioDot} />}
+              </div>
+            </div>
+            <span className={styles.themeCardLabel}>Sistema</span>
+          </div>
+          <div className={styles.themeCard} onClick={() => setPreference('light')}>
+            <div className={`${styles.themeCardPreview} ${preference === 'light' ? styles.themeCardPreviewSelected : ''}`}>
               <ThemePreview variant="light" />
-              <div className={`${styles.themeCardRadio} ${!isDark ? styles.themeCardRadioSelected : ''}`}>
-                {!isDark && <div className={styles.themeCardRadioDot} />}
+              <div className={`${styles.themeCardRadio} ${preference === 'light' ? styles.themeCardRadioSelected : ''}`}>
+                {preference === 'light' && <div className={styles.themeCardRadioDot} />}
               </div>
             </div>
             <span className={styles.themeCardLabel}>Tema Claro</span>
           </div>
-          <div className={styles.themeCard} onClick={() => selectTheme('dark')}>
-            <div className={`${styles.themeCardPreview} ${styles.themeCardPreviewDark} ${isDark ? styles.themeCardPreviewSelected : ''}`}>
+          <div className={styles.themeCard} onClick={() => setPreference('dark')}>
+            <div className={`${styles.themeCardPreview} ${styles.themeCardPreviewDark} ${preference === 'dark' ? styles.themeCardPreviewSelected : ''}`}>
               <ThemePreview variant="dark" />
-              <div className={`${styles.themeCardRadio} ${styles.themeCardRadioDark} ${isDark ? styles.themeCardRadioSelected : ''}`}>
-                {isDark && <div className={styles.themeCardRadioDot} />}
+              <div className={`${styles.themeCardRadio} ${styles.themeCardRadioDark} ${preference === 'dark' ? styles.themeCardRadioSelected : ''}`}>
+                {preference === 'dark' && <div className={styles.themeCardRadioDot} />}
               </div>
             </div>
             <span className={styles.themeCardLabel}>Tema Escuro</span>
@@ -485,6 +520,67 @@ function LanguageTab() {
   );
 }
 
+function ClassicMenuPreview() {
+  return (
+    <>
+      <div className={styles.menuPreviewNav}>
+        <div className={styles.menuPreviewNavDots}>
+          <div className={styles.menuPreviewNavDot} />
+          <div className={styles.menuPreviewNavDot} />
+          <div className={styles.menuPreviewNavDot} />
+        </div>
+      </div>
+      <div className={styles.menuPreviewSidebarClassic}>
+        <div className={`${styles.menuPreviewIconDot} ${styles.menuPreviewIconDotActive}`} />
+        <div className={styles.menuPreviewIconDot} />
+        <div className={styles.menuPreviewIconDot} />
+        <div className={styles.menuPreviewIconDot} />
+        <div className={styles.menuPreviewIconDot} />
+      </div>
+      <div className={`${styles.menuPreviewContent} ${styles.menuPreviewContentCard1} ${styles.menuPreviewContentCard1Classic}`} />
+      <div className={`${styles.menuPreviewContent} ${styles.menuPreviewContentCard2} ${styles.menuPreviewContentCard2Classic}`} />
+    </>
+  );
+}
+
+function ModernMenuPreview() {
+  return (
+    <>
+      <div className={styles.menuPreviewNav}>
+        <div className={styles.menuPreviewNavDots}>
+          <div className={styles.menuPreviewNavDot} />
+          <div className={styles.menuPreviewNavDot} />
+          <div className={styles.menuPreviewNavDot} />
+        </div>
+      </div>
+      <div className={styles.menuPreviewSidebarModern}>
+        <div className={`${styles.menuPreviewModernItem} ${styles.menuPreviewModernItemActive}`}>
+          <div className={`${styles.menuPreviewModernDot} ${styles.menuPreviewModernDotActive}`} />
+          <div className={`${styles.menuPreviewModernLine} ${styles.menuPreviewModernLineActive}`} />
+        </div>
+        <div className={styles.menuPreviewModernItem}>
+          <div className={styles.menuPreviewModernDot} />
+          <div className={styles.menuPreviewModernLine} />
+        </div>
+        <div className={styles.menuPreviewModernItem}>
+          <div className={styles.menuPreviewModernDot} />
+          <div className={styles.menuPreviewModernLine} />
+        </div>
+        <div className={styles.menuPreviewModernItem}>
+          <div className={styles.menuPreviewModernDot} />
+          <div className={styles.menuPreviewModernLine} />
+        </div>
+        <div className={styles.menuPreviewModernItem}>
+          <div className={styles.menuPreviewModernDot} />
+          <div className={styles.menuPreviewModernLine} />
+        </div>
+      </div>
+      <div className={`${styles.menuPreviewContent} ${styles.menuPreviewContentCard1} ${styles.menuPreviewContentCard1Modern}`} />
+      <div className={`${styles.menuPreviewContent} ${styles.menuPreviewContentCard2} ${styles.menuPreviewContentCard2Modern}`} />
+    </>
+  );
+}
+
 function MenuTab() {
   const { isModern, setVariant } = useSidebarVariant();
 
@@ -494,16 +590,25 @@ function MenuTab() {
         <span className={styles.sectionTitle}>Estilo do Menu</span>
         <span className={styles.sectionSubtitle}>Escolha o layout do menu lateral</span>
       </div>
-      <div className={styles.toggleRow}>
-        <span className={styles.toggleLabel}>Menu Expandido</span>
-        <button
-          className={`${styles.toggle} ${isModern ? styles.toggleOn : ''}`}
-          onClick={() => setVariant(isModern ? 'classic' : 'modern')}
-          type="button"
-          aria-label="Toggle menu expandido"
-        >
-          <span className={styles.toggleKnob} />
-        </button>
+      <div className={styles.menuCards}>
+        <div className={styles.menuCard} onClick={() => setVariant('classic')}>
+          <div className={`${styles.menuCardPreview} ${!isModern ? styles.menuCardPreviewSelected : ''}`}>
+            <ClassicMenuPreview />
+            <div className={`${styles.themeCardRadio} ${!isModern ? styles.themeCardRadioSelected : ''}`}>
+              {!isModern && <div className={styles.themeCardRadioDot} />}
+            </div>
+          </div>
+          <span className={styles.menuCardLabel}>Padrão</span>
+        </div>
+        <div className={styles.menuCard} onClick={() => setVariant('modern')}>
+          <div className={`${styles.menuCardPreview} ${isModern ? styles.menuCardPreviewSelected : ''}`}>
+            <ModernMenuPreview />
+            <div className={`${styles.themeCardRadio} ${isModern ? styles.themeCardRadioSelected : ''}`}>
+              {isModern && <div className={styles.themeCardRadioDot} />}
+            </div>
+          </div>
+          <span className={styles.menuCardLabel}>Expandido</span>
+        </div>
       </div>
     </div>
   );

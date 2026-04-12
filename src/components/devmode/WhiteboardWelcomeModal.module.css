@@ -1,0 +1,388 @@
+/* === Overlay === */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(12, 12, 15, 0.8);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  animation: devOverlayIn 0.3s ease-out;
+}
+
+/* === Modal === */
+.modal {
+  width: 560px;
+  max-width: calc(100vw - 48px);
+  background-color: var(--sl-dev-surface-modal);
+  border-radius: var(--sl-dev-radius-card);
+  border: 1px solid var(--sl-dev-border-default);
+  box-shadow: var(--sl-dev-shadow-modal);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  animation: devModalIn 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* === Hero === */
+.hero {
+  position: relative;
+  height: 200px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  overflow: hidden;
+  background: radial-gradient(ellipse 80% 100% at 50% 0%, #0a2e1f 0%, var(--sl-dev-surface-modal) 100%);
+}
+
+/* Dot grid pattern */
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: var(--sl-dev-pattern-dots);
+  background-size: var(--sl-dev-pattern-dots-size);
+  opacity: 1;
+  pointer-events: none;
+}
+
+/* Corner glow */
+.hero::after {
+  content: '';
+  position: absolute;
+  top: -60px;
+  right: -60px;
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(13, 188, 121, 0.2) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.heroHeading {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  line-height: 1.1;
+}
+
+.heroLine1 {
+  display: block;
+  font-family: var(--sl-font-family-display);
+  font-size: 20px;
+  font-weight: var(--sl-font-regular);
+  letter-spacing: -0.01em;
+  color: var(--sl-dev-text-secondary);
+}
+
+.heroLine2 {
+  display: block;
+  font-family: var(--sl-font-family-display);
+  font-size: 36px;
+  font-weight: var(--sl-font-bold);
+  letter-spacing: -0.03em;
+  color: var(--sl-dev-text-primary);
+}
+
+/* Badge pill */
+.heroBadge {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  background: rgba(13, 188, 121, 0.1);
+  border: 1px solid rgba(13, 188, 121, 0.25);
+  border-radius: 9999px;
+}
+
+.heroBadgeName {
+  font-family: var(--sl-font-family-body);
+  font-size: 11px;
+  font-weight: var(--sl-font-bold);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--sl-dev-text-tertiary);
+}
+
+.heroBadgeSub {
+  font-family: var(--sl-font-family-body);
+  font-size: 11px;
+  font-weight: var(--sl-font-regular);
+  letter-spacing: 0.05em;
+  color: var(--sl-dev-text-tertiary);
+  opacity: 0.6;
+}
+
+/* === Body === */
+.body {
+  padding: 28px 28px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.tagline {
+  font-family: var(--sl-font-family-body);
+  font-size: 13px;
+  font-weight: var(--sl-font-regular);
+  line-height: 20px;
+  color: var(--sl-dev-text-tertiary);
+  text-align: center;
+  max-width: 380px;
+  margin: 0 auto;
+}
+
+/* === Profile cards === */
+.profiles {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.profileCard {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 64px;
+  padding: 0 16px;
+  border-radius: var(--sl-dev-radius-icon);
+  background-color: var(--sl-dev-surface-raised);
+  border: 1px solid var(--sl-dev-border-subtle);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
+  opacity: 0;
+  animation: devCardIn 0.35s ease-out forwards;
+}
+
+.profileCard:nth-child(1) { animation-delay: 0.1s; }
+.profileCard:nth-child(2) { animation-delay: 0.18s; }
+.profileCard:nth-child(3) { animation-delay: 0.26s; }
+
+.profileCard:hover {
+  background-color: var(--sl-dev-surface-elevated);
+  border-color: var(--sl-dev-border-accent);
+  box-shadow: var(--sl-dev-shadow-card-hover);
+  transform: translateY(-1px);
+}
+
+.profileCard:active {
+  transform: translateY(0);
+}
+
+.profileCardIcon {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--sl-dev-radius-icon);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: #ffffff;
+}
+
+.profileCardIconAdmin {
+  background: linear-gradient(135deg, var(--sl-dev-grad-admin-from), var(--sl-dev-grad-admin-to));
+}
+
+.profileCardIconLeader {
+  background: linear-gradient(135deg, var(--sl-dev-grad-leader-from), var(--sl-dev-grad-leader-to));
+}
+
+.profileCardIconCollab {
+  background: linear-gradient(135deg, var(--sl-dev-grad-collab-from), var(--sl-dev-grad-collab-to));
+}
+
+.profileCardInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+}
+
+.profileCardName {
+  font-family: var(--sl-font-family-body);
+  font-size: 14px;
+  font-weight: var(--sl-font-semibold);
+  line-height: 20px;
+  color: var(--sl-dev-text-primary);
+}
+
+.profileCardDesc {
+  font-family: var(--sl-font-family-body);
+  font-size: 12px;
+  font-weight: var(--sl-font-regular);
+  line-height: 18px;
+  color: var(--sl-dev-text-tertiary);
+}
+
+.profileCardArrow {
+  color: var(--sl-dev-text-tertiary);
+  flex-shrink: 0;
+  transition: transform 0.15s ease;
+}
+
+.profileCard:hover .profileCardArrow {
+  transform: translateX(2px);
+}
+
+/* === Welcome step (initial greeting) === */
+.welcomeStep {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 40px 48px;
+  gap: 32px;
+  animation: devStepIn 0.4s ease-out;
+}
+
+.welcomeIcon {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.welcomeIconCircle {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: linear-gradient(135deg, rgba(13, 188, 121, 0.2), rgba(13, 188, 121, 0.05));
+  border: 1px solid rgba(13, 188, 121, 0.2);
+  animation: welcomePulse 3s ease-in-out infinite;
+}
+
+.welcomeIconOrbit {
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  border: 1px dashed rgba(13, 188, 121, 0.25);
+  animation: orbitSpin 20s linear infinite;
+}
+
+.welcomeIconInner {
+  position: relative;
+  z-index: 1;
+  color: var(--sl-dev-accent);
+}
+
+.welcomeTextBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.welcomeTitle {
+  font-family: var(--sl-font-family-display);
+  font-size: 28px;
+  font-weight: var(--sl-font-bold);
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  color: var(--sl-dev-text-primary);
+  margin: 0;
+}
+
+.welcomeTitleAccent {
+  color: var(--sl-dev-accent);
+}
+
+.welcomeSubtitle {
+  font-family: var(--sl-font-family-body);
+  font-size: 14px;
+  font-weight: var(--sl-font-regular);
+  line-height: 22px;
+  color: var(--sl-dev-text-tertiary);
+  max-width: 360px;
+  margin: 0;
+}
+
+.welcomeButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 28px;
+  background: var(--sl-dev-primary);
+  border: none;
+  border-radius: 9999px;
+  color: #ffffff;
+  font-family: var(--sl-font-family-body);
+  font-size: 14px;
+  font-weight: var(--sl-font-semibold);
+  line-height: 20px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
+}
+
+.welcomeButton:hover {
+  background: var(--sl-dev-primary-hover);
+  box-shadow: 0 0 20px rgba(13, 188, 121, 0.3);
+  transform: translateY(-1px);
+}
+
+.welcomeButton:active {
+  transform: translateY(0);
+}
+
+/* Step transition */
+.stepContent {
+  animation: devStepIn 0.35s ease-out;
+}
+
+/* === Footer === */
+.footer {
+  padding: 0 28px 24px;
+  display: flex;
+  justify-content: center;
+}
+
+.footerText {
+  font-family: var(--sl-font-family-body);
+  font-size: 11px;
+  font-weight: var(--sl-font-medium);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sl-dev-text-tertiary);
+  opacity: 0.5;
+}
+
+/* === Animations === */
+@keyframes devOverlayIn {
+  from { opacity: 0; backdrop-filter: blur(0px); }
+  to   { opacity: 1; backdrop-filter: blur(4px); }
+}
+
+@keyframes devModalIn {
+  0%   { opacity: 0; transform: scale(0.94) translateY(12px); }
+  60%  { opacity: 1; transform: scale(1.01) translateY(-1px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes devCardIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes devStepIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes welcomePulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.08); opacity: 0.7; }
+}
+
+@keyframes orbitSpin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}

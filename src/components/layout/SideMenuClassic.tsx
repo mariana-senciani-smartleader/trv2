@@ -1,8 +1,9 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import styles from './SideMenu.module.css';
-import type { NavItemData } from './sideMenuData';
-import { MaisIcon, ChevronIcon } from './sideMenuIcons';
-import { mainNavItems, footerNavItems, MIN_GAP_BEFORE_FOOTER } from './sideMenuItems';
+import type { NavItemData } from '../../config/navigation/types';
+import { MaisIcon, ChevronIcon } from '../../config/icons/sideMenuIcons';
+import { MIN_GAP_BEFORE_FOOTER } from '../../config/navigation/types';
+import { useNavigationItems } from '../../hooks/useNavigationItems';
 
 function SubMenuPopover({
   item,
@@ -176,6 +177,7 @@ function OverflowPopover({
 }
 
 export default function SideMenuClassic() {
+  const { mainNavItems, footerNavItems } = useNavigationItems();
   const [activeId, setActiveId] = useState('inicio');
   const [visibleCount, setVisibleCount] = useState(mainNavItems.length);
   const [showMore, setShowMore] = useState(false);
@@ -361,16 +363,18 @@ export default function SideMenuClassic() {
           </div>
         )}
       </nav>
-      <div className={styles.navFooter} ref={footerRef}>
-        {footerNavItems.map((item) => (
-          <NavButton
-            key={item.id}
-            item={item}
-            active={activeId === item.id}
-            onClick={() => setActiveId(item.id)}
-          />
-        ))}
-      </div>
+      {footerNavItems.length > 0 && (
+        <div className={styles.navFooter} ref={footerRef}>
+          {footerNavItems.map((item) => (
+            <NavButton
+              key={item.id}
+              item={item}
+              active={activeId === item.id}
+              onClick={() => setActiveId(item.id)}
+            />
+          ))}
+        </div>
+      )}
       {hoveredItem?.subMenu && hoveredNavRect && (
         <SubMenuPopover
           item={hoveredItem}

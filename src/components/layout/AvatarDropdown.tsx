@@ -6,8 +6,11 @@ import {
   Key,
   LogOut,
 } from 'lucide-react';
+import { useLinkedAccounts } from '../../hooks/useLinkedAccounts';
+import type { LinkedAccount } from '../../contexts/LinkedAccountsContext';
 import styles from './AvatarDropdown.module.css';
 import PreferencesModal from './PreferencesModal';
+import AccountSwitchModal from './AccountSwitchModal';
 
 interface MenuItemData {
   label: string;
@@ -32,16 +35,24 @@ function MenuItem({ item, onClick }: { item: MenuItemData; onClick?: () => void 
 interface AvatarDropdownProps {
   open: boolean;
   onClose: () => void;
+  onSwitchStart?: (account: LinkedAccount) => void;
 }
 
-export default function AvatarDropdown({ open, onClose }: AvatarDropdownProps) {
+export default function AvatarDropdown({ open, onClose, onSwitchStart }: AvatarDropdownProps) {
   const [prefsOpen, setPrefsOpen] = useState(false);
+  const [accountModalOpen, setAccountModalOpen] = useState(false);
+  const { activeAccount, otherAccounts } = useLinkedAccounts();
 
-  if (!open && !prefsOpen) return null;
+  if (!open && !prefsOpen && !accountModalOpen) return null;
 
   function handleOpenPrefs() {
     onClose();
     setPrefsOpen(true);
+  }
+
+  function handleOpenAccountSwitch() {
+    onClose();
+    setAccountModalOpen(true);
   }
 
   return (
@@ -93,10 +104,12 @@ export default function AvatarDropdown({ open, onClose }: AvatarDropdownProps) {
 
               <div className={styles.divider} />
 
-              {/* Admin profile section */}
+              {/* Account switch section */}
               <div className={styles.adminSection}>
-                <span className={styles.adminLabel}>Perfil Administrativo</span>
-                <button className={styles.adminButton}>Acessar</button>
+                <span className={styles.adminLabel}>{activeAccount.company.name} · {activeAccount.role === 'admin' ? 'Admin' : activeAccount.role === 'leader' ? 'Líder' : 'Colaborador'}</span>
+                <button className={styles.adminButton} onClick={handleOpenAccountSwitch}>
+                  {otherAccounts.length > 0 ? `Gerenciar contas (${otherAccounts.length + 1})` : 'Gerenciar conta'}
+                </button>
               </div>
             </div>
           </div>
@@ -106,6 +119,12 @@ export default function AvatarDropdown({ open, onClose }: AvatarDropdownProps) {
       <PreferencesModal
         open={prefsOpen}
         onClose={() => setPrefsOpen(false)}
+      />
+
+      <AccountSwitchModal
+        open={accountModalOpen}
+        onClose={() => setAccountModalOpen(false)}
+        onSwitchStart={onSwitchStart}
       />
     </>
   );
