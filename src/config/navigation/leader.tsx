@@ -22,7 +22,7 @@ export const leaderNav: NavigationConfig = {
         { id: 'colaboradores', label: 'Colaboradores' },
         { id: 'matrizes', label: 'Matrizes' },
         { id: 'hierarquia', label: 'Hierarquia' },
-        { id: 'reunioes', label: 'Reuniões', badge: 'novo' },
+        { id: 'reunioes', label: 'Reuniões', badge: 'Novo' },
       ],
     },
     {
@@ -82,7 +82,7 @@ export const leaderNav: NavigationConfig = {
         { id: 'tr-conteudos', label: 'Conteúdos' },
         { id: 'trilhas', label: 'Trilhas' },
         { id: 'tr-relatorios', label: 'Relatórios' },
-        { id: 'facilitador', label: 'Facilitador', badge: 'novo' },
+        { id: 'facilitador', label: 'Facilitador', badge: 'Novo' },
         { id: 'atividades-presenciais', label: 'Atividades Presenciais' },
       ],
     },

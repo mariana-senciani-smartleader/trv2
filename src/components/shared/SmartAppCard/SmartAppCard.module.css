@@ -1,0 +1,138 @@
+/* ================================================
+   SmartAppCard — Marketplace product card (flat)
+   ================================================ */
+
+@keyframes cardIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  background-color: var(--sl-bg-primary);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+  padding: var(--sl-spacing-3xl);
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+  font-family: var(--sl-font-family-body);
+  animation: cardIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--card-index) * 40ms);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.card:hover {
+  border-color: var(--sl-border-primary);
+  box-shadow: 0 2px 8px rgba(10, 13, 18, 0.08);
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    animation: none;
+    opacity: 1;
+  }
+}
+
+/* --- Header: icon + badge --- */
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: var(--sl-spacing-xl);
+}
+
+/* --- Icon with gradient --- */
+.iconSquare {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--sl-radius-lg);
+  background: linear-gradient(135deg, var(--icon-from), var(--icon-to));
+  color: var(--sl-color-white);
+  flex-shrink: 0;
+}
+
+.iconSquare svg {
+  width: 24px;
+  height: 24px;
+}
+
+/* --- Plan badge --- */
+.planBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+  padding: 2px var(--sl-spacing-md);
+  border-radius: var(--sl-radius-full);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-medium);
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+.planBasic {
+  background-color: var(--sl-gray-50);
+  color: var(--sl-text-quaternary);
+  border: 1px solid var(--sl-border-secondary);
+}
+
+.planPro {
+  background-color: var(--sl-success-50);
+  color: var(--sl-success-700);
+  border: 1px solid var(--sl-success-100);
+}
+
+
+/* --- Text --- */
+.name {
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-semibold);
+  line-height: 24px;
+  color: var(--sl-text-primary);
+  margin: 0;
+}
+
+.description {
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-regular);
+  line-height: 20px;
+  color: var(--sl-text-tertiary);
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* --- Title row --- */
+.titleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--sl-spacing-md);
+}
+
+/* --- New badge --- */
+.newBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px var(--sl-spacing-md);
+  border-radius: var(--sl-radius-full);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-medium);
+  line-height: 18px;
+  background-color: var(--sl-brand-50);
+  color: var(--sl-brand-700);
+  border: 1px solid var(--sl-brand-100);
+}

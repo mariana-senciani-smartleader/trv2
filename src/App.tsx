@@ -1,21 +1,56 @@
-import { useState, useRef, useCallback } from 'react';
+import { useState, useRef, useCallback, useEffect } from 'react';
 import AppShell from './components/layout/AppShell';
 import InicioModule from './modules/shared/inicio';
+import SmartAppsModule from './modules/admin/smartapps';
 import WhiteboardWelcomeModal from './components/devmode/WhiteboardWelcomeModal';
 import DevFloatingBar from './components/devmode/DevFloatingBar';
 import AccountTransitionOverlay from './components/layout/AccountTransitionOverlay';
 import type { LinkedAccount } from './contexts/LinkedAccountsContext';
 import { useLinkedAccounts } from './hooks/useLinkedAccounts';
 import { useDevMode } from './hooks/useDevMode';
+import { useNavigation } from './hooks/useNavigation';
+import { useProfile } from './hooks/useProfile';
+
+function ModuleRouter() {
+  const { activeModuleId } = useNavigation();
+
+  switch (activeModuleId) {
+    case 'smartapps':
+      return <SmartAppsModule />;
+    default:
+      return <InicioModule />;
+  }
+}
 
 export default function App() {
   const { showWelcome } = useDevMode();
   const { switchAccount } = useLinkedAccounts();
+  const { currentProfile } = useProfile();
   const [switchTarget, setSwitchTarget] = useState<LinkedAccount | null>(null);
   const [departing, setDeparting] = useState(false);
   const switchTargetRef = useRef<LinkedAccount | null>(null);
   const switchAccountRef = useRef(switchAccount);
   switchAccountRef.current = switchAccount;
+
+  /* Profile switch transition overlay — covers screen briefly while
+     NavigationContext resets to 'inicio' and the new profile's UI renders */
+  const profileOverlayRef = useRef<HTMLDivElement>(null);
+  const prevProfileRef = useRef(currentProfile);
+
+  useEffect(() => {
+    if (prevProfileRef.current !== currentProfile) {
+      prevProfileRef.current = currentProfile;
+      const el = profileOverlayRef.current;
+      if (!el) return;
+      el.style.opacity = '1';
+      el.style.pointerEvents = 'all';
+      const timer = setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.pointerEvents = 'none';
+      }, 500);
+      return () => clearTimeout(timer);
+    }
+  }, [currentProfile]);
 
   const handleSwitchStart = useCallback((account: LinkedAccount) => {
     switchTargetRef.current = account;
@@ -37,7 +72,7 @@ export default function App() {
   return (
     <>
       <AppShell subHeaderVariant="none" onSwitchStart={handleSwitchStart}>
-        <InicioModule />
+        <ModuleRouter />
       </AppShell>
 
       <WhiteboardWelcomeModal
@@ -51,6 +86,20 @@ export default function App() {
         departing={departing}
         targetAccount={switchTarget}
         onReady={handleOverlayReady}
+      />
+
+      {/* Profile switch overlay — always in DOM, toggled via ref opacity */}
+      <div
+        ref={profileOverlayRef}
+        style={{
+          position: 'fixed',
+          inset: 0,
+          zIndex: 500,
+          backgroundColor: 'var(--sl-gray-100)',
+          transition: 'opacity 0.3s ease',
+          opacity: 0,
+          pointerEvents: 'none',
+        }}
       />
     </>
   );

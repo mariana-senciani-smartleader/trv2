@@ -79,7 +79,7 @@ export default function WhiteboardWelcomeModal({ open, onSelect }: WhiteboardWel
             <div className={styles.hero}>
               <div className={styles.heroHeading}>
                 <span className={styles.heroLine1}>Choose your</span>
-                <span className={styles.heroLine2}>perspective</span>
+                <span className={styles.heroLine2}>Perspective</span>
               </div>
               <div className={styles.heroBadge}>
                 <span className={styles.heroBadgeName}>Nutshell</span>

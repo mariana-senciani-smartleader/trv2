@@ -8,6 +8,7 @@ import { FontFamilyProvider } from './contexts/FontFamilyContext';
 import { ProfileProvider } from './contexts/ProfileContext';
 import { DevModeProvider } from './contexts/DevModeContext';
 import { LinkedAccountsProvider } from './contexts/LinkedAccountsContext';
+import { NavigationProvider } from './contexts/NavigationContext';
 import App from './App.tsx';
 
 createRoot(document.getElementById('root')!).render(
@@ -17,11 +18,13 @@ createRoot(document.getElementById('root')!).render(
         <ProfileProvider>
           <LinkedAccountsProvider>
             <DevModeProvider>
-              <SidebarVariantProvider>
-                <TopMenuCustomProvider>
-                  <App />
-                </TopMenuCustomProvider>
-              </SidebarVariantProvider>
+              <NavigationProvider>
+                <SidebarVariantProvider>
+                  <TopMenuCustomProvider>
+                    <App />
+                  </TopMenuCustomProvider>
+                </SidebarVariantProvider>
+              </NavigationProvider>
             </DevModeProvider>
           </LinkedAccountsProvider>
         </ProfileProvider>

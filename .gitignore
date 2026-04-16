@@ -25,3 +25,9 @@ dist-ssr
 
 # Claude Code
 .claude/
+
+# Heavy media (video/audio) — keep out of git, deliver via CDN in production
+public/assets/videos/
+*.mov
+*.mp4
+*.webm

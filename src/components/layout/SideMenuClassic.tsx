@@ -4,6 +4,7 @@ import type { NavItemData } from '../../config/navigation/types';
 import { MaisIcon, ChevronIcon } from '../../config/icons/sideMenuIcons';
 import { MIN_GAP_BEFORE_FOOTER } from '../../config/navigation/types';
 import { useNavigationItems } from '../../hooks/useNavigationItems';
+import { useNavigation } from '../../hooks/useNavigation';
 
 function SubMenuPopover({
   item,
@@ -178,7 +179,7 @@ function OverflowPopover({
 
 export default function SideMenuClassic() {
   const { mainNavItems, footerNavItems } = useNavigationItems();
-  const [activeId, setActiveId] = useState('inicio');
+  const { activeModuleId: activeId, navigateTo: setActiveId } = useNavigation();
   const [visibleCount, setVisibleCount] = useState(mainNavItems.length);
   const [showMore, setShowMore] = useState(false);
   const [closingMore, setClosingMore] = useState(false);

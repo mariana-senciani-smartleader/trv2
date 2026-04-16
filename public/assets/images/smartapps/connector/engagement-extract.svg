@@ -1,0 +1,163 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" font-family="Inter, system-ui, sans-serif">
+  <defs>
+    <linearGradient id="bgEng" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fffaeb"/>
+      <stop offset="1" stop-color="#fafafa"/>
+    </linearGradient>
+    <linearGradient id="orangePill" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ef6820"/>
+      <stop offset="1" stop-color="#f79009"/>
+    </linearGradient>
+    <marker id="arrowOrange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#ef6820"/>
+    </marker>
+  </defs>
+
+  <rect width="960" height="540" fill="url(#bgEng)"/>
+
+  <text x="480" y="56" text-anchor="middle" font-size="20" font-weight="700" fill="#181d27">Extração de engajamento</text>
+  <text x="480" y="78" text-anchor="middle" font-size="12" font-weight="400" fill="#717680">Feedback contínuo e Pesquisas de clima → analytics de engajamento</text>
+
+  <!-- LEFT: Smartleader source -->
+  <rect x="56" y="120" width="280" height="350" rx="14" fill="white" stroke="#e9eaeb"/>
+  <rect x="56" y="120" width="280" height="48" rx="14" fill="#181d27"/>
+  <rect x="56" y="156" width="280" height="12" fill="#181d27"/>
+  <circle cx="76" cy="144" r="11" fill="#ef6820"/>
+  <text x="92" y="148" font-size="13" font-weight="700" fill="white">Smartleader</text>
+  <rect x="262" y="134" width="62" height="20" rx="10" fill="#053321"/>
+  <circle cx="274" cy="144" r="3" fill="#10b981"/>
+  <text x="298" y="148" text-anchor="middle" font-size="9" font-weight="600" fill="#10b981">Fonte</text>
+
+  <!-- Section: Feedback -->
+  <text x="76" y="200" font-size="10" font-weight="600" fill="#717680" letter-spacing="0.5">FEEDBACK CONTÍNUO · ÚLTIMO MÊS</text>
+
+  <!-- Feedback row 1: favorável -->
+  <rect x="76" y="216" width="240" height="44" rx="6" fill="#fafafa"/>
+  <circle cx="92" cy="238" r="11" fill="#10b981" opacity="0.15"/>
+  <text x="92" y="242" text-anchor="middle" font-size="10" fill="#10b981">★</text>
+  <text x="112" y="232" font-size="10" font-weight="600" fill="#181d27">Favorável</text>
+  <text x="112" y="246" font-size="9" fill="#717680">"Excelente entrega no Q1"</text>
+  <rect x="262" y="226" width="48" height="22" rx="11" fill="#dcfae6"/>
+  <text x="286" y="240" text-anchor="middle" font-size="11" font-weight="700" fill="#067647">128</text>
+
+  <!-- Feedback row 2: melhoria -->
+  <rect x="76" y="266" width="240" height="44" rx="6" fill="#fafafa"/>
+  <circle cx="92" cy="288" r="11" fill="#dc6803" opacity="0.15"/>
+  <text x="92" y="292" text-anchor="middle" font-size="11" fill="#dc6803">↗</text>
+  <text x="112" y="282" font-size="10" font-weight="600" fill="#181d27">Melhoria</text>
+  <text x="112" y="296" font-size="9" fill="#717680">"Pode evoluir em comunicação"</text>
+  <rect x="262" y="276" width="48" height="22" rx="11" fill="#fef0c7"/>
+  <text x="286" y="290" text-anchor="middle" font-size="11" font-weight="700" fill="#b54708">42</text>
+
+  <!-- Feedback row 3: especial -->
+  <rect x="76" y="316" width="240" height="44" rx="6" fill="#fafafa"/>
+  <circle cx="92" cy="338" r="11" fill="#7c3aed" opacity="0.15"/>
+  <text x="92" y="343" text-anchor="middle" font-size="11" fill="#7c3aed">✦</text>
+  <text x="112" y="332" font-size="10" font-weight="600" fill="#181d27">Especial</text>
+  <text x="112" y="346" font-size="9" fill="#717680">"Liderança exemplar no projeto X"</text>
+  <rect x="262" y="326" width="48" height="22" rx="11" fill="#ede9fe"/>
+  <text x="286" y="340" text-anchor="middle" font-size="11" font-weight="700" fill="#5b21b6">17</text>
+
+  <!-- Section: Clima -->
+  <text x="76" y="386" font-size="10" font-weight="600" fill="#717680" letter-spacing="0.5">PESQUISAS DE CLIMA · ANÔNIMAS</text>
+
+  <!-- Survey row -->
+  <rect x="76" y="402" width="240" height="56" rx="6" fill="#fafafa"/>
+  <text x="86" y="420" font-size="10" font-weight="600" fill="#181d27">Pulse Q1 2026</text>
+  <rect x="240" y="412" width="68" height="14" rx="7" fill="#ecfdf3"/>
+  <circle cx="250" cy="419" r="2" fill="#10b981"/>
+  <text x="302" y="423" text-anchor="end" font-size="8" font-weight="600" fill="#067647">Anônima</text>
+
+  <!-- e-NPS bar -->
+  <text x="86" y="440" font-size="9" fill="#717680">e-NPS</text>
+  <rect x="118" y="432" width="180" height="6" rx="3" fill="#e9eaeb"/>
+  <rect x="118" y="432" width="148" height="6" rx="3" fill="#10b981"/>
+  <text x="306" y="438" text-anchor="end" font-size="11" font-weight="700" fill="#067647">+72</text>
+
+  <!-- Participation -->
+  <text x="86" y="453" font-size="8" fill="#717680">Participação 87% · 1.084 respostas</text>
+
+  <!-- CENTER: Flow -->
+  <g transform="translate(366, 250)">
+    <line x1="0" y1="40" x2="200" y2="40" stroke="#fed7aa" stroke-width="2" stroke-dasharray="6 4"/>
+    <line x1="0" y1="40" x2="180" y2="40" stroke="#ef6820" stroke-width="2.5" marker-end="url(#arrowOrange)"/>
+
+    <rect x="34" y="20" width="160" height="40" rx="20" fill="url(#orangePill)"/>
+    <text x="54" y="44" font-size="11" font-weight="700" fill="white" letter-spacing="0.3">GET</text>
+    <text x="120" y="44" text-anchor="middle" font-size="11" font-weight="600" fill="white">/engajamento</text>
+
+    <circle cx="0" cy="40" r="4" fill="#ef6820">
+      <animate attributeName="cx" values="0;200;200" dur="2.4s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0;1;1;0" dur="2.4s" keyTimes="0;0.1;0.85;1" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="0" cy="40" r="3" fill="#fdba74">
+      <animate attributeName="cx" values="0;200;200" dur="2.4s" begin="0.6s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0;1;1;0" dur="2.4s" begin="0.6s" keyTimes="0;0.1;0.85;1" repeatCount="indefinite"/>
+    </circle>
+
+    <text x="100" y="0" text-anchor="middle" font-size="10" font-weight="600" fill="#ef6820" letter-spacing="0.5">ENDPOINTS</text>
+    <!-- Anonymity badge -->
+    <rect x="40" y="74" width="120" height="20" rx="10" fill="#fef3c7" stroke="#fde68a"/>
+    <circle cx="56" cy="84" r="4" fill="none" stroke="#b54708" stroke-width="1.5"/>
+    <circle cx="56" cy="84" r="1.5" fill="#b54708"/>
+    <text x="68" y="88" font-size="9" font-weight="600" fill="#b54708">Anonimização garantida</text>
+  </g>
+
+  <!-- RIGHT: Engagement Dashboard -->
+  <rect x="624" y="120" width="280" height="350" rx="14" fill="white" stroke="#e9eaeb"/>
+  <rect x="624" y="120" width="280" height="48" rx="14" fill="#fafafa"/>
+  <rect x="624" y="156" width="280" height="12" fill="#fafafa"/>
+  <rect x="644" y="134" width="20" height="20" rx="4" fill="#ef6820"/>
+  <path d="M 654 138 Q 658 152 654 152" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="654" cy="146" r="1.5" fill="white"/>
+  <text x="672" y="148" font-size="13" font-weight="700" fill="#181d27">Engagement Hub</text>
+  <rect x="838" y="134" width="56" height="20" rx="10" fill="#fffaeb"/>
+  <text x="866" y="148" text-anchor="middle" font-size="9" font-weight="600" fill="#b54708">Live</text>
+
+  <!-- Sentiment donut chart (simulated) -->
+  <text x="644" y="200" font-size="10" font-weight="600" fill="#717680" letter-spacing="0.5">SENTIMENTO GERAL</text>
+
+  <g transform="translate(700, 248)">
+    <!-- Donut segments -->
+    <circle cx="0" cy="0" r="34" fill="none" stroke="#10b981" stroke-width="14" stroke-dasharray="138 214" transform="rotate(-90)"/>
+    <circle cx="0" cy="0" r="34" fill="none" stroke="#fbbf24" stroke-width="14" stroke-dasharray="42 214" stroke-dashoffset="-138" transform="rotate(-90)"/>
+    <circle cx="0" cy="0" r="34" fill="none" stroke="#7c3aed" stroke-width="14" stroke-dasharray="34 214" stroke-dashoffset="-180" transform="rotate(-90)"/>
+    <text x="0" y="-2" text-anchor="middle" font-size="14" font-weight="700" fill="#181d27">187</text>
+    <text x="0" y="12" text-anchor="middle" font-size="8" fill="#717680">total</text>
+  </g>
+
+  <!-- Legend -->
+  <g transform="translate(800, 220)">
+    <rect x="0" y="0" width="10" height="10" rx="2" fill="#10b981"/>
+    <text x="14" y="9" font-size="9" fill="#181d27">Favorável 68%</text>
+
+    <rect x="0" y="20" width="10" height="10" rx="2" fill="#fbbf24"/>
+    <text x="14" y="29" font-size="9" fill="#181d27">Melhoria 22%</text>
+
+    <rect x="0" y="40" width="10" height="10" rx="2" fill="#7c3aed"/>
+    <text x="14" y="49" font-size="9" fill="#181d27">Especial 10%</text>
+  </g>
+
+  <!-- Climate score card -->
+  <rect x="644" y="328" width="240" height="64" rx="8" fill="#fffaeb"/>
+  <text x="660" y="350" font-size="9" font-weight="600" fill="#b54708" letter-spacing="0.5">CLIMA · e-NPS</text>
+  <text x="660" y="380" font-size="26" font-weight="700" fill="#b54708">+72</text>
+  <text x="710" y="380" font-size="10" fill="#b54708">Excelente</text>
+  <text x="868" y="380" text-anchor="end" font-size="10" font-weight="600" fill="#067647">↑ +8 vs Q4</text>
+
+  <!-- Top topics -->
+  <text x="644" y="412" font-size="10" font-weight="600" fill="#717680" letter-spacing="0.5">TOP TÓPICOS</text>
+  <rect x="644" y="424" width="68" height="20" rx="10" fill="#ecfdf3"/>
+  <text x="678" y="438" text-anchor="middle" font-size="9" fill="#067647">Liderança</text>
+  <rect x="720" y="424" width="68" height="20" rx="10" fill="#fef3c7"/>
+  <text x="754" y="438" text-anchor="middle" font-size="9" fill="#b54708">Comunicação</text>
+  <rect x="796" y="424" width="58" height="20" rx="10" fill="#ede9fe"/>
+  <text x="825" y="438" text-anchor="middle" font-size="9" fill="#5b21b6">Cultura</text>
+
+  <text x="480" y="510" text-anchor="middle" font-size="11" font-weight="500" fill="#717680">
+    Endpoints disponíveis:
+    <tspan font-weight="700" fill="#ef6820" font-family="ui-monospace, Menlo, Consolas, monospace"> /feedback</tspan>
+    <tspan fill="#d5d7da"> · </tspan>
+    <tspan font-weight="700" fill="#ef6820" font-family="ui-monospace, Menlo, Consolas, monospace">/clima</tspan>
+  </text>
+</svg>

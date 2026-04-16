@@ -1,0 +1,136 @@
+/* ================================================
+   SmartApps Module — Grid page
+   ================================================ */
+
+.body {
+  max-width: var(--sl-container-max-width);
+  margin: 0 auto;
+  padding-top: var(--sl-spacing-xl);
+}
+
+/* --- Filter row: title left + chips right --- */
+.filterRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--sl-spacing-3xl);
+}
+
+.filterTitle {
+  font-family: var(--sl-font-family-display);
+  font-size: var(--sl-text-lg);
+  font-weight: var(--sl-font-semibold);
+  line-height: 28px;
+  color: var(--sl-text-primary);
+  margin: 0;
+}
+
+.filterChips {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+}
+
+.filterChip {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 var(--sl-spacing-xl);
+  border-radius: var(--sl-radius-full);
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  line-height: 20px;
+  color: var(--sl-text-quaternary);
+  background: none;
+  border: 1px solid var(--sl-border-secondary);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.15s, background-color 0.15s, border-color 0.15s;
+}
+
+.filterChip:hover {
+  color: var(--sl-text-tertiary);
+  border-color: var(--sl-border-primary);
+}
+
+.filterChipActive {
+  background-color: var(--sl-bg-primary);
+  border-color: var(--sl-border-primary);
+  color: var(--sl-text-primary);
+  box-shadow:
+    0px 1px 3px 0px rgba(10, 13, 18, 0.1),
+    0px 1px 2px -1px rgba(10, 13, 18, 0.1);
+}
+
+.filterChipActive:hover {
+  background-color: var(--sl-bg-primary);
+  border-color: var(--sl-border-primary);
+  color: var(--sl-text-primary);
+}
+
+/* --- Responsive card grid — 4 per row --- */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--sl-spacing-3xl);
+}
+
+@media (max-width: 1200px) {
+  .grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+@media (max-width: 900px) {
+  .grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 600px) {
+  .grid { grid-template-columns: 1fr; }
+}
+
+/* --- Empty state --- */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--sl-spacing-9xl) var(--sl-spacing-3xl);
+  text-align: center;
+}
+
+.emptyTitle {
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-lg);
+  font-weight: var(--sl-font-semibold);
+  line-height: 28px;
+  color: var(--sl-text-primary);
+  margin: 0;
+}
+
+.emptySubtitle {
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-regular);
+  line-height: 20px;
+  color: var(--sl-text-tertiary);
+  margin: var(--sl-spacing-md) 0 0;
+}
+
+.emptyAction {
+  margin-top: var(--sl-spacing-xl);
+  padding: var(--sl-spacing-md) var(--sl-spacing-xl);
+  border-radius: var(--sl-radius-md);
+  border: 1px solid var(--sl-border-primary);
+  background-color: var(--sl-bg-primary);
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  line-height: 20px;
+  color: var(--sl-text-secondary);
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+.emptyAction:hover {
+  background-color: var(--sl-bg-secondary);
+  border-color: var(--sl-border-secondary);
+}

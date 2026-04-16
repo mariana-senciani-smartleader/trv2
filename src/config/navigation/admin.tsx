@@ -31,8 +31,8 @@ export const adminNav: NavigationConfig = {
         { id: 'matrizes', label: 'Matrizes' },
         { id: 'hierarquia', label: 'Hierarquia' },
         { id: 'turnover', label: 'Turnover' },
-        { id: 'recrutamento', label: 'Recrutamento', badge: 'novo' },
-        { id: 'reunioes', label: 'Reuniões', badge: 'novo' },
+        { id: 'recrutamento', label: 'Recrutamento', badge: 'Novo' },
+        { id: 'reunioes', label: 'Reuniões', badge: 'Novo' },
       ],
     },
     {
@@ -75,7 +75,7 @@ export const adminNav: NavigationConfig = {
       subMenu: [
         { id: 'formularios', label: 'Formulários' },
         { id: 'avaliacoes', label: 'Avaliações' },
-        { id: 'avaliacao-massa', label: 'Avaliação em Massa', badge: 'novo' },
+        { id: 'avaliacao-massa', label: 'Avaliação em Massa', badge: 'Novo' },
         {
           id: 'avaliacoes-expressas', label: 'Avaliações Expressas',
           children: [
@@ -115,7 +115,7 @@ export const adminNav: NavigationConfig = {
             { id: 'tr-eficacia', label: 'Eficácia' },
           ],
         },
-        { id: 'facilitador', label: 'Facilitador', badge: 'novo' },
+        { id: 'facilitador', label: 'Facilitador', badge: 'Novo' },
       ],
     },
     { id: 'sucessao', label: 'Sucessão', icon: <SucessaoIcon /> },

@@ -1,3 +1,4 @@
+import { Search } from 'lucide-react';
 import styles from './ModuleHeader.module.css';
 
 interface TabItem {
@@ -18,6 +19,9 @@ interface ModuleHeaderProps {
   badges?: BadgeItem[];
   tabs?: TabItem[];
   onTabChange?: (label: string) => void;
+  searchPlaceholder?: string;
+  searchValue?: string;
+  onSearchChange?: (value: string) => void;
 }
 
 export default function ModuleHeader({
@@ -26,7 +30,13 @@ export default function ModuleHeader({
   badges,
   tabs,
   onTabChange,
+  searchPlaceholder,
+  searchValue,
+  onSearchChange,
 }: ModuleHeaderProps) {
+  const hasSearch = onSearchChange !== undefined;
+  const hasTabs = tabs && tabs.length > 0;
+
   return (
     <div>
       <div className={styles.hero}>
@@ -47,7 +57,7 @@ export default function ModuleHeader({
         </div>
       </div>
 
-      {tabs && tabs.length > 0 && (
+      {hasTabs && (
         <div className={styles.tabsCard}>
           <div className={styles.tabsCardInner}>
             <div className={styles.tabsBar}>
@@ -63,6 +73,23 @@ export default function ModuleHeader({
                   )}
                 </button>
               ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {hasSearch && (
+        <div className={styles.tabsCard}>
+          <div className={styles.tabsCardInner}>
+            <div className={styles.searchWrapper}>
+              <Search className={styles.searchIcon} />
+              <input
+                type="text"
+                className={styles.searchInput}
+                placeholder={searchPlaceholder ?? 'Buscar...'}
+                value={searchValue ?? ''}
+                onChange={(e) => onSearchChange?.(e.target.value)}
+              />
             </div>
           </div>
         </div>

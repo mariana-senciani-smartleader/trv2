@@ -7,9 +7,9 @@
   z-index: 400;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 0;
   height: 44px;
-  padding: 0 16px;
+  padding: 0 18px;
   border-radius: var(--sl-dev-radius-bar);
   background: var(--sl-dev-bar-bg);
   backdrop-filter: blur(var(--sl-dev-bar-blur)) saturate(1.4);
@@ -21,6 +21,29 @@
     0px 0px 16px -4px rgba(13, 188, 121, 0.2);
   animation: devBarIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
   transition: opacity 0.2s ease;
+  cursor: default;
+}
+
+/* Expandable content — collapsed by default, revealed on hover */
+.barContent {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 0;
+  opacity: 0;
+  overflow: hidden;
+  margin-left: 0;
+  white-space: nowrap;
+  transition:
+    max-width 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.25s ease,
+    margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.bar:hover .barContent {
+  max-width: 500px;
+  opacity: 1;
+  margin-left: 12px;
 }
 
 .barHidden {

@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" font-family="Inter, system-ui, sans-serif">
+  <defs>
+    <linearGradient id="bgGrad3" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fffaeb"/>
+      <stop offset="1" stop-color="#fafafa"/>
+    </linearGradient>
+    <linearGradient id="orangeFill" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ef6820"/>
+      <stop offset="1" stop-color="#f79009"/>
+    </linearGradient>
+    <linearGradient id="barFade" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#1570ef" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#60a5fa" stop-opacity="0.95"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="960" height="540" fill="url(#bgGrad3)"/>
+
+  <!-- Title -->
+  <text x="56" y="56" font-size="20" font-weight="700" fill="#181d27">Painel de consumo</text>
+  <text x="56" y="78" font-size="12" font-weight="400" fill="#717680">Smart Connector API · Plano Growth · Ciclo Abr/2026</text>
+
+  <!-- Status badge top-right -->
+  <rect x="800" y="44" width="120" height="28" rx="14" fill="white" stroke="#e9eaeb"/>
+  <circle cx="816" cy="58" r="4" fill="#10b981"/>
+  <text x="828" y="62" font-size="11" font-weight="600" fill="#067647">Operacional</text>
+
+  <!-- Big metric card -->
+  <rect x="56" y="106" width="592" height="170" rx="14" fill="white" stroke="#e9eaeb"/>
+  <text x="80" y="138" font-size="11" font-weight="600" fill="#717680" letter-spacing="0.5">VOLUME UTILIZADO ESTE MÊS</text>
+
+  <text x="80" y="200" font-size="48" font-weight="700" fill="#181d27">847.234</text>
+  <text x="288" y="200" font-size="20" font-weight="500" fill="#717680">/ 1.000.000 registros</text>
+
+  <!-- Progress bar -->
+  <rect x="80" y="222" width="488" height="14" rx="7" fill="#f5f5f5"/>
+  <rect x="80" y="222" width="413" height="14" rx="7" fill="url(#orangeFill)"/>
+
+  <!-- Progress label -->
+  <rect x="478" y="218" width="80" height="22" rx="11" fill="#fffaeb" stroke="#fef0c7"/>
+  <text x="518" y="232" text-anchor="middle" font-size="11" font-weight="700" fill="#b54708">84,7%</text>
+
+  <text x="80" y="258" font-size="11" font-weight="500" fill="#717680">152.766 registros restantes</text>
+  <text x="568" y="258" text-anchor="end" font-size="11" font-weight="500" fill="#717680">Renova em 18 dias</text>
+
+  <!-- Side card: Cost projection -->
+  <rect x="668" y="106" width="240" height="170" rx="14" fill="#181d27"/>
+  <text x="688" y="136" font-size="11" font-weight="600" fill="#98a2b3" letter-spacing="0.5">PROJEÇÃO DO MÊS</text>
+
+  <text x="688" y="186" font-size="32" font-weight="700" fill="white">R$ 1.247</text>
+  <text x="688" y="208" font-size="11" font-weight="400" fill="#98a2b3">No ritmo atual</text>
+
+  <line x1="688" y1="222" x2="888" y2="222" stroke="#414651"/>
+
+  <text x="688" y="244" font-size="10" font-weight="400" fill="#98a2b3">Plano contratado</text>
+  <text x="888" y="244" text-anchor="end" font-size="11" font-weight="600" fill="white">R$ 1.099</text>
+  <text x="688" y="262" font-size="10" font-weight="400" fill="#fbbf24">Estouro estimado</text>
+  <text x="888" y="262" text-anchor="end" font-size="11" font-weight="600" fill="#fbbf24">+ R$ 148</text>
+
+  <!-- Mini chart card: 30 days usage -->
+  <rect x="56" y="296" width="540" height="200" rx="14" fill="white" stroke="#e9eaeb"/>
+  <text x="80" y="324" font-size="13" font-weight="600" fill="#181d27">Consumo diário · últimos 30 dias</text>
+  <text x="80" y="342" font-size="10" font-weight="400" fill="#717680">Volume médio: 28.241/dia</text>
+
+  <!-- Y-axis hints -->
+  <line x1="80" y1="380" x2="572" y2="380" stroke="#f5f5f5"/>
+  <line x1="80" y1="420" x2="572" y2="420" stroke="#f5f5f5"/>
+  <line x1="80" y1="460" x2="572" y2="460" stroke="#f5f5f5"/>
+
+  <!-- 30 daily bars with varying heights -->
+  <g fill="url(#barFade)">
+    <rect x="84"  y="430" width="12" height="34" rx="2"/>
+    <rect x="100" y="424" width="12" height="40" rx="2"/>
+    <rect x="116" y="418" width="12" height="46" rx="2"/>
+    <rect x="132" y="408" width="12" height="56" rx="2"/>
+    <rect x="148" y="412" width="12" height="52" rx="2"/>
+    <rect x="164" y="400" width="12" height="64" rx="2"/>
+    <rect x="180" y="394" width="12" height="70" rx="2"/>
+    <rect x="196" y="402" width="12" height="62" rx="2"/>
+    <rect x="212" y="388" width="12" height="76" rx="2"/>
+    <rect x="228" y="380" width="12" height="84" rx="2"/>
+    <rect x="244" y="374" width="12" height="90" rx="2"/>
+    <rect x="260" y="382" width="12" height="82" rx="2"/>
+    <rect x="276" y="370" width="12" height="94" rx="2"/>
+    <rect x="292" y="362" width="12" height="102" rx="2"/>
+    <rect x="308" y="370" width="12" height="94" rx="2"/>
+    <rect x="324" y="358" width="12" height="106" rx="2"/>
+    <rect x="340" y="346" width="12" height="118" rx="2"/>
+    <rect x="356" y="354" width="12" height="110" rx="2"/>
+    <rect x="372" y="340" width="12" height="124" rx="2"/>
+    <rect x="388" y="332" width="12" height="132" rx="2"/>
+    <rect x="404" y="324" width="12" height="140" rx="2"/>
+    <rect x="420" y="334" width="12" height="130" rx="2"/>
+    <rect x="436" y="320" width="12" height="144" rx="2"/>
+    <rect x="452" y="316" width="12" height="148" rx="2"/>
+    <rect x="468" y="324" width="12" height="140" rx="2"/>
+    <rect x="484" y="312" width="12" height="152" rx="2"/>
+    <rect x="500" y="306" width="12" height="158" rx="2"/>
+    <rect x="516" y="316" width="12" height="148" rx="2"/>
+    <rect x="532" y="304" width="12" height="160" rx="2"/>
+  </g>
+  <!-- Last bar (today) — highlighted -->
+  <rect x="548" y="298" width="12" height="166" rx="2" fill="#1570ef"/>
+  <circle cx="554" cy="294" r="4" fill="#1570ef"/>
+
+  <!-- Trend label -->
+  <text x="572" y="392" text-anchor="end" font-size="11" font-weight="600" fill="#067647">↑ tendência crescente</text>
+
+  <!-- X-axis -->
+  <line x1="80" y1="466" x2="572" y2="466" stroke="#d5d7da"/>
+  <text x="84"  y="482" font-size="9" fill="#717680">01</text>
+  <text x="244" y="482" font-size="9" fill="#717680">10</text>
+  <text x="404" y="482" font-size="9" fill="#717680">20</text>
+  <text x="554" y="482" text-anchor="middle" font-size="9" font-weight="600" fill="#1570ef">Hoje</text>
+
+  <!-- Side card: CAP alert -->
+  <rect x="616" y="296" width="292" height="200" rx="14" fill="#fffaeb" stroke="#fec84b"/>
+
+  <!-- Alert icon -->
+  <circle cx="652" cy="332" r="18" fill="#dc6803"/>
+  <text x="652" y="340" text-anchor="middle" font-size="20" font-weight="700" fill="white">!</text>
+
+  <text x="688" y="328" font-size="13" font-weight="700" fill="#7a2e0e">Próximo do limite</text>
+  <text x="688" y="346" font-size="10" font-weight="400" fill="#b54708">Você consumirá o plano em ~7 dias</text>
+
+  <!-- CAP info box -->
+  <rect x="640" y="370" width="244" height="64" rx="8" fill="white" stroke="#fef0c7"/>
+  <text x="652" y="392" font-size="10" font-weight="600" fill="#717680" letter-spacing="0.5">PACOTE CAP DISPONÍVEL</text>
+  <text x="652" y="412" font-size="14" font-weight="700" fill="#181d27">+ 250.000 registros</text>
+  <text x="876" y="412" text-anchor="end" font-size="14" font-weight="700" fill="#1570ef">R$ 449</text>
+  <text x="652" y="426" font-size="9" fill="#717680">cobrado na próxima fatura</text>
+
+  <!-- CTA button -->
+  <rect x="640" y="446" width="244" height="36" rx="8" fill="#181d27"/>
+  <text x="762" y="468" text-anchor="middle" font-size="11" font-weight="600" fill="white">Contratar pacote CAP</text>
+</svg>

@@ -4,6 +4,7 @@ import styles from './SideMenuModern.module.css';
 import type { NavItemData, SubMenuItem } from '../../config/navigation/types';
 import { ChevronIcon } from '../../config/icons/sideMenuIcons';
 import { useNavigationItems } from '../../hooks/useNavigationItems';
+import { useNavigation } from '../../hooks/useNavigation';
 
 function SubMenuSection({
   items,
@@ -143,7 +144,7 @@ function SupportCard() {
 
 export default function SideMenuModern() {
   const { mainNavItems, footerNavItems } = useNavigationItems();
-  const [activeId, setActiveId] = useState('inicio');
+  const { activeModuleId: activeId, navigateTo: setActiveId } = useNavigation();
   const [expandedMenus, setExpandedMenus] = useState<Set<string>>(new Set());
   const [expandedGroups, setExpandedGroups] = useState<Set<string>>(new Set());
   const [hasOverflow, setHasOverflow] = useState(false);
@@ -211,7 +212,11 @@ export default function SideMenuModern() {
       <div className={`${styles.navFooter} ${hasOverflow ? styles.navFooterShadow : ''}`}>
         {footerNavItems.length > 0 && (
           <div className={styles.navItemWrapper}>
-            <button className={styles.navItem} type="button">
+            <button
+              className={`${styles.navItem} ${activeId === footerNavItems[0].id ? styles.navItemActive : ''}`}
+              type="button"
+              onClick={() => setActiveId(footerNavItems[0].id)}
+            >
               <span className={`${styles.navIcon} ${styles.smartappsIcon}`}>{footerNavItems[0].icon}</span>
               <span className={styles.navLabel}>{footerNavItems[0].label}</span>
             </button>

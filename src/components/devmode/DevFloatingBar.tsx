@@ -32,22 +32,24 @@ export default function DevFloatingBar() {
     <>
       <div className={`${styles.bar} ${(modalOpen || switchOpen) ? styles.barHidden : ''}`}>
         <div className={styles.statusDot} />
-        <span className={styles.modeLabel}>Whiteboard Creation</span>
-        <div className={styles.separator} />
-        <div className={styles.profileIndicator}>
-          <div className={`${styles.profileIcon} ${iconClass}`}>
-            <Icon size={10} strokeWidth={2} />
+        <div className={styles.barContent}>
+          <span className={styles.modeLabel}>Whiteboard Creation</span>
+          <div className={styles.separator} />
+          <div className={styles.profileIndicator}>
+            <div className={`${styles.profileIcon} ${iconClass}`}>
+              <Icon size={10} strokeWidth={2} />
+            </div>
+            <span className={styles.profileName}>{PROFILE_LABELS[currentProfile]}</span>
           </div>
-          <span className={styles.profileName}>{PROFILE_LABELS[currentProfile]}</span>
+          <div className={styles.separator} />
+          <button
+            className={styles.switchButton}
+            type="button"
+            onClick={() => setSwitchOpen(true)}
+          >
+            Trocar
+          </button>
         </div>
-        <div className={styles.separator} />
-        <button
-          className={styles.switchButton}
-          type="button"
-          onClick={() => setSwitchOpen(true)}
-        >
-          Trocar
-        </button>
       </div>
 
       <ProfileSwitchModal

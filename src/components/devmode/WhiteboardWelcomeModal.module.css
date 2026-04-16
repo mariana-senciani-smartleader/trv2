@@ -14,7 +14,7 @@
 
 /* === Modal === */
 .modal {
-  width: 560px;
+  width: 640px;
   max-width: calc(100vw - 48px);
   background-color: var(--sl-dev-surface-modal);
   border-radius: var(--sl-dev-radius-card);
