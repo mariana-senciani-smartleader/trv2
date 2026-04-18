@@ -16,6 +16,7 @@ import {
   Code,
   Lock,
   Mail,
+  Megaphone,
   Maximize2,
   Play,
   Receipt,
@@ -136,17 +137,80 @@ function parseContentBlocks(blocks: ContentBlock[]): ParsedContent {
   return { lead, highlights };
 }
 
+/* =====================================================
+   Pesquisas-specific callout. Floating emojis convey the
+   social / voice identity of the Pesquisas module. Renders
+   in place of the generic Pro callout only for this product.
+   ===================================================== */
+const PESQUISAS_VOICE_EMOJIS = ['😊', '💡', '❤️', '🎯', '🌟', '💬', '🤝', '👥', '🙌', '✨', '🎉', '📣'];
+
+function PesquisasVoiceCallout() {
+  return (
+    <div className={styles.voiceCallout}>
+      {/* Ambient color blooms behind everything */}
+      <div className={styles.voiceBloom1} aria-hidden="true" />
+      <div className={styles.voiceBloom2} aria-hidden="true" />
+
+      {/* Floating emoji field */}
+      <div className={styles.voiceEmojiField} aria-hidden="true">
+        {PESQUISAS_VOICE_EMOJIS.map((e, i) => (
+          <span key={i} className={styles.voiceEmoji}>{e}</span>
+        ))}
+      </div>
+
+      {/* Content */}
+      <div className={styles.voiceContent}>
+        <span className={styles.voiceBadge}>
+          <Megaphone size={14} strokeWidth={2} />
+          <span>DÊ VOZ À SUA EQUIPE</span>
+        </span>
+        <h2 className={styles.voiceHeading}>
+          Cada resposta é uma oportunidade de{' '}
+          <span className={styles.voiceHeadingAccent}>transformar</span> sua organização.
+        </h2>
+        <p className={styles.voiceSubheading}>
+          Descubra o que motiva, inspira e preocupa sua equipe. Transforme sentimentos em ações que constroem uma cultura forte.
+        </p>
+
+        <div className={styles.voiceStats}>
+          <div className={styles.voiceStat}>
+            <span className={styles.voiceStatNumber}>+84%</span>
+            <span className={styles.voiceStatLabel}>participação média em Pulse</span>
+          </div>
+          <div className={styles.voiceStatDivider} aria-hidden="true" />
+          <div className={styles.voiceStat}>
+            <span className={styles.voiceStatNumber}>60s</span>
+            <span className={styles.voiceStatLabel}>tempo médio de resposta</span>
+          </div>
+          <div className={styles.voiceStatDivider} aria-hidden="true" />
+          <div className={styles.voiceStat}>
+            <span className={styles.voiceStatNumber}>7</span>
+            <span className={styles.voiceStatLabel}>tipos de pesquisa em uma plataforma</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 const FEATURE_VARIANT_CLASS: Record<FeatureVisual, string> = {
-  bi:        'featureVisualBi',
-  code:      'featureVisualCode',
-  realtime:  'featureVisualRealtime',
-  monitor:   'featureVisualMonitor',
-  security:  'featureVisualSecurity',
-  sync:      'featureVisualSync',
-  insight:   'featureVisualBi',
-  game:      'featureVisualRealtime',
-  assistant: 'featureVisualBi',
-  shop:      'featureVisualMonitor',
+  bi:         'featureVisualBi',
+  code:       'featureVisualCode',
+  realtime:   'featureVisualRealtime',
+  monitor:    'featureVisualMonitor',
+  security:   'featureVisualSecurity',
+  sync:       'featureVisualSync',
+  insight:    'featureVisualBi',
+  game:       'featureVisualRealtime',
+  assistant:  'featureVisualBi',
+  shop:       'featureVisualMonitor',
+  /* Pesquisas-specific gradients */
+  builder:    'featureVisualBuilder',
+  formats:    'featureVisualFormats',
+  live:       'featureVisualLive',
+  emojis:     'featureVisualEmojis',
+  actionflow: 'featureVisualActionflow',
+  anon:       'featureVisualAnon',
 };
 
 function FeatureVisualArt({ visual }: { visual: FeatureVisual }) {
@@ -355,6 +419,274 @@ function FeatureVisualArt({ visual }: { visual: FeatureVisual }) {
           <circle cx="120" cy="63" r="1.5" fill="currentColor" opacity="0.3" />
         </svg>
       );
+
+    /* =========================================================
+       PESQUISAS VISUALS — each animation reflects a real survey
+       interaction (build, format, live response, benchmark,
+       action plan, anonymity)
+       ========================================================= */
+
+    case 'builder':
+      /* Three question types stack in: radio → scale → text with cursor */
+      return (
+        <svg className={styles.featureArt} viewBox="0 0 240 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+          {/* Card 1 — Multi-choice (top) */}
+          <g className={styles.artBuilderCard1}>
+            <rect x="40" y="14" width="160" height="22" rx="5" fill="currentColor" opacity="0.12" />
+            <circle cx="54" cy="25" r="3" fill="currentColor" opacity="0.85" />
+            <circle cx="54" cy="25" r="1.5" fill="currentColor" opacity="0.4" />
+            <rect x="64" y="22" width="46" height="6" rx="2" fill="currentColor" opacity="0.5" />
+            <circle cx="120" cy="25" r="3" fill="none" stroke="currentColor" strokeWidth="1" opacity="0.45" />
+            <rect x="130" y="22" width="46" height="6" rx="2" fill="currentColor" opacity="0.3" />
+          </g>
+          {/* Card 2 — Scale (middle) */}
+          <g className={styles.artBuilderCard2}>
+            <rect x="40" y="49" width="160" height="22" rx="5" fill="currentColor" opacity="0.12" />
+            <line x1="54" y1="60" x2="186" y2="60" stroke="currentColor" strokeWidth="1" opacity="0.35" />
+            <circle cx="54" cy="60" r="2" fill="currentColor" opacity="0.4" />
+            <circle cx="87" cy="60" r="2" fill="currentColor" opacity="0.4" />
+            <circle cx="120" cy="60" r="4" fill="currentColor" opacity="0.9" />
+            <circle cx="153" cy="60" r="2" fill="currentColor" opacity="0.4" />
+            <circle cx="186" cy="60" r="2" fill="currentColor" opacity="0.4" />
+          </g>
+          {/* Card 3 — Text field (bottom) */}
+          <g className={styles.artBuilderCard3}>
+            <rect x="40" y="84" width="160" height="22" rx="5" fill="currentColor" opacity="0.12" />
+            <rect x="54" y="92" width="72" height="6" rx="2" fill="currentColor" opacity="0.5" />
+            <rect className={styles.artBuilderCursor} x="128" y="91" width="1.5" height="8" fill="currentColor" opacity="0.95" />
+          </g>
+        </svg>
+      );
+
+    case 'formats':
+      /* 4 survey types in a 2x2 grid — each glows in rotation */
+      return (
+        <svg className={styles.featureArt} viewBox="0 0 240 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+          {/* Clima (top-left) */}
+          <g className={styles.artFormatCard1}>
+            <rect x="38" y="16" width="78" height="36" rx="6" fill="currentColor" opacity="0.14" />
+            <circle cx="52" cy="34" r="6" fill="currentColor" opacity="0.9" />
+            <path d="M52 30 L52 38 M48 34 L56 34" stroke="white" strokeWidth="1.2" strokeLinecap="round" />
+            <rect x="64" y="28" width="42" height="4" rx="1.5" fill="currentColor" opacity="0.55" />
+            <rect x="64" y="36" width="28" height="4" rx="1.5" fill="currentColor" opacity="0.4" />
+          </g>
+          {/* Pulse (top-right) */}
+          <g className={styles.artFormatCard2}>
+            <rect x="124" y="16" width="78" height="36" rx="6" fill="currentColor" opacity="0.14" />
+            <circle cx="138" cy="34" r="6" fill="currentColor" opacity="0.9" />
+            <path d="M132 34 L136 34 L138 30 L140 38 L142 34 L146 34" stroke="white" strokeWidth="1.2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+            <rect x="150" y="28" width="42" height="4" rx="1.5" fill="currentColor" opacity="0.55" />
+            <rect x="150" y="36" width="34" height="4" rx="1.5" fill="currentColor" opacity="0.4" />
+          </g>
+          {/* e-NPS (bottom-left) */}
+          <g className={styles.artFormatCard3}>
+            <rect x="38" y="62" width="78" height="36" rx="6" fill="currentColor" opacity="0.14" />
+            <circle cx="52" cy="80" r="6" fill="currentColor" opacity="0.9" />
+            <path d="M49 76 L52 82 L55 76" stroke="white" strokeWidth="1.2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+            <rect x="64" y="74" width="42" height="4" rx="1.5" fill="currentColor" opacity="0.55" />
+            <rect x="64" y="82" width="24" height="4" rx="1.5" fill="currentColor" opacity="0.4" />
+          </g>
+          {/* Psicossocial (bottom-right) */}
+          <g className={styles.artFormatCard4}>
+            <rect x="124" y="62" width="78" height="36" rx="6" fill="currentColor" opacity="0.14" />
+            <circle cx="138" cy="80" r="6" fill="currentColor" opacity="0.9" />
+            <circle cx="136.5" cy="78.5" r="0.9" fill="white" />
+            <circle cx="139.5" cy="78.5" r="0.9" fill="white" />
+            <path d="M135 82 Q 138 84 141 82" stroke="white" strokeWidth="1" fill="none" strokeLinecap="round" />
+            <rect x="150" y="74" width="42" height="4" rx="1.5" fill="currentColor" opacity="0.55" />
+            <rect x="150" y="82" width="30" height="4" rx="1.5" fill="currentColor" opacity="0.4" />
+          </g>
+        </svg>
+      );
+
+    case 'live':
+      /* Counter ticking up with pulse ring + floating +1 */
+      return (
+        <svg className={styles.featureArt} viewBox="0 0 240 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+          {/* Outer pulse rings (animated expand+fade) */}
+          <circle className={styles.artLiveRing1} cx="120" cy="60" r="30" fill="none" stroke="currentColor" strokeWidth="1.5" opacity="0.6" />
+          <circle className={styles.artLiveRing2} cx="120" cy="60" r="30" fill="none" stroke="currentColor" strokeWidth="1.5" opacity="0.4" />
+          {/* Inner solid circle */}
+          <circle cx="120" cy="60" r="28" fill="currentColor" opacity="0.2" />
+          <circle cx="120" cy="60" r="28" fill="none" stroke="currentColor" strokeWidth="1.5" opacity="0.7" />
+          {/* Counter number */}
+          <text x="120" y="64" textAnchor="middle" fontSize="20" fontWeight="700" fill="currentColor" fontFamily="inherit">247</text>
+          {/* Floating +1 */}
+          <g className={styles.artLivePlusOne}>
+            <rect x="152" y="42" width="24" height="14" rx="7" fill="currentColor" opacity="0.22" />
+            <text x="164" y="52" textAnchor="middle" fontSize="9" fontWeight="700" fill="currentColor" fontFamily="inherit">+1</text>
+          </g>
+          {/* AO VIVO badge */}
+          <g>
+            <rect x="96" y="96" width="48" height="14" rx="7" fill="currentColor" opacity="0.18" />
+            <circle className={styles.artLiveDot} cx="106" cy="103" r="2.5" fill="currentColor" />
+            <text x="130" y="106" textAnchor="middle" fontSize="8" fontWeight="700" letterSpacing="0.8" fill="currentColor" fontFamily="inherit">AO VIVO</text>
+          </g>
+        </svg>
+      );
+
+    case 'emojis':
+      /* 5 emoji faces on a scale, bouncing in a wave. Middle one is selected
+         (larger, with a pulsing ring). Simulates the scale respondents use
+         to pick a sentiment. */
+      return (
+        <svg className={styles.featureArt} viewBox="0 0 240 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+          {/* Connector line under all emojis */}
+          <line x1="28" y1="68" x2="212" y2="68" stroke="currentColor" strokeWidth="1.2" opacity="0.25" strokeLinecap="round" />
+
+          {/* Emoji 1 — sad */}
+          <g className={styles.artEmoji1}>
+            <circle cx="36" cy="60" r="16" fill="currentColor" opacity="0.22" />
+            <circle cx="36" cy="60" r="15" fill="none" stroke="currentColor" strokeWidth="1" opacity="0.35" />
+            <circle cx="31" cy="57" r="1.4" fill="currentColor" opacity="0.95" />
+            <circle cx="41" cy="57" r="1.4" fill="currentColor" opacity="0.95" />
+            <path d="M30 67 Q 36 62 42 67" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" opacity="0.95" />
+          </g>
+
+          {/* Emoji 2 — neutral */}
+          <g className={styles.artEmoji2}>
+            <circle cx="78" cy="60" r="16" fill="currentColor" opacity="0.22" />
+            <circle cx="78" cy="60" r="15" fill="none" stroke="currentColor" strokeWidth="1" opacity="0.35" />
+            <circle cx="73" cy="57" r="1.4" fill="currentColor" opacity="0.95" />
+            <circle cx="83" cy="57" r="1.4" fill="currentColor" opacity="0.95" />
+            <line x1="72" y1="66" x2="84" y2="66" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" opacity="0.95" />
+          </g>
+
+          {/* Emoji 3 — slightly happy (selected, larger + pulse ring) */}
+          <g className={styles.artEmoji3}>
+            <circle className={styles.artEmojiPulseRing} cx="120" cy="60" r="22" fill="none" stroke="currentColor" strokeWidth="1.5" opacity="0.5" />
+            <circle cx="120" cy="60" r="20" fill="currentColor" opacity="0.95" />
+            <circle cx="114" cy="56" r="1.8" fill="white" />
+            <circle cx="126" cy="56" r="1.8" fill="white" />
+            <path d="M112 64 Q 120 72 128 64" fill="none" stroke="white" strokeWidth="1.8" strokeLinecap="round" />
+          </g>
+
+          {/* Emoji 4 — happy */}
+          <g className={styles.artEmoji4}>
+            <circle cx="162" cy="60" r="16" fill="currentColor" opacity="0.22" />
+            <circle cx="162" cy="60" r="15" fill="none" stroke="currentColor" strokeWidth="1" opacity="0.35" />
+            <path d="M156 55 Q 158 52 160 55" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" opacity="0.95" />
+            <path d="M164 55 Q 166 52 168 55" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" opacity="0.95" />
+            <path d="M155 64 Q 162 71 169 64" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" opacity="0.95" />
+          </g>
+
+          {/* Emoji 5 — excited (stars) */}
+          <g className={styles.artEmoji5}>
+            <circle cx="204" cy="60" r="16" fill="currentColor" opacity="0.22" />
+            <circle cx="204" cy="60" r="15" fill="none" stroke="currentColor" strokeWidth="1" opacity="0.35" />
+            {/* Left star eye */}
+            <path d="M198 56 L199 54 L200 56 L202 56.5 L200.5 58 L201 60 L199 59 L197 60 L197.5 58 L196 56.5 Z" fill="currentColor" opacity="0.95" />
+            {/* Right star eye */}
+            <path d="M208 56 L209 54 L210 56 L212 56.5 L210.5 58 L211 60 L209 59 L207 60 L207.5 58 L206 56.5 Z" fill="currentColor" opacity="0.95" />
+            {/* Big smile */}
+            <path d="M196 63 Q 204 72 212 63" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" opacity="0.95" />
+            <path d="M196 63 L212 63" stroke="currentColor" strokeWidth="1" strokeLinecap="round" opacity="0.55" />
+          </g>
+
+          {/* Bottom scale labels */}
+          <text x="36"  y="96" textAnchor="middle" fontSize="7" fontWeight="600" fill="currentColor" opacity="0.55" fontFamily="inherit">1</text>
+          <text x="78"  y="96" textAnchor="middle" fontSize="7" fontWeight="600" fill="currentColor" opacity="0.55" fontFamily="inherit">2</text>
+          <text x="120" y="96" textAnchor="middle" fontSize="7" fontWeight="700" fill="currentColor" opacity="0.9"  fontFamily="inherit">3</text>
+          <text x="162" y="96" textAnchor="middle" fontSize="7" fontWeight="600" fill="currentColor" opacity="0.55" fontFamily="inherit">4</text>
+          <text x="204" y="96" textAnchor="middle" fontSize="7" fontWeight="600" fill="currentColor" opacity="0.55" fontFamily="inherit">5</text>
+        </svg>
+      );
+
+    case 'actionflow':
+      /* Survey result card → arrow draws → action card with checkbox */
+      return (
+        <svg className={styles.featureArt} viewBox="0 0 240 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+          {/* Left: result card with alert */}
+          <g>
+            <rect x="20" y="32" width="76" height="56" rx="8" fill="currentColor" opacity="0.16" />
+            {/* score bar */}
+            <rect x="30" y="46" width="56" height="6" rx="3" fill="currentColor" opacity="0.25" />
+            <rect x="30" y="46" width="36" height="6" rx="3" fill="currentColor" opacity="0.9" />
+            {/* labels */}
+            <rect x="30" y="58" width="40" height="4" rx="1.5" fill="currentColor" opacity="0.4" />
+            <rect x="30" y="66" width="30" height="4" rx="1.5" fill="currentColor" opacity="0.3" />
+            {/* alert marker */}
+            <circle cx="86" cy="40" r="7" fill="currentColor" opacity="1" />
+            <text x="86" y="43.5" textAnchor="middle" fontSize="9" fontWeight="700" fill="white" fontFamily="inherit">!</text>
+          </g>
+
+          {/* Arrow draws on hover */}
+          <path
+            className={styles.artActionArrow}
+            d="M102 60 L138 60"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            opacity="0.8"
+          />
+          <path className={styles.artActionArrowHead} d="M134 56 L140 60 L134 64" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" opacity="0.8" />
+
+          {/* Right: action card with checkboxes + avatar */}
+          <g className={styles.artActionCard}>
+            <rect x="144" y="32" width="76" height="56" rx="8" fill="currentColor" opacity="0.2" />
+            {/* Title line */}
+            <rect x="154" y="42" width="56" height="5" rx="2" fill="currentColor" opacity="0.7" />
+            {/* Checkbox 1 */}
+            <rect x="154" y="54" width="7" height="7" rx="1.5" fill="currentColor" opacity="0.9" />
+            <path d="M156 58 L158 60 L162 56" stroke="white" strokeWidth="1.3" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+            <rect x="164" y="56" width="36" height="3" rx="1" fill="currentColor" opacity="0.55" />
+            {/* Checkbox 2 */}
+            <rect x="154" y="66" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1" opacity="0.55" />
+            <rect x="164" y="68" width="32" height="3" rx="1" fill="currentColor" opacity="0.45" />
+            {/* Avatar */}
+            <circle cx="158" cy="80" r="4" fill="currentColor" opacity="0.85" />
+            <rect x="166" y="78" width="30" height="4" rx="1.5" fill="currentColor" opacity="0.5" />
+          </g>
+        </svg>
+      );
+
+    case 'anon':
+      /* Row of distinct avatars → flow → aggregated shield with lock */
+      return (
+        <svg className={styles.featureArt} viewBox="0 0 240 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+          {/* Left: 5 distinct respondent avatars */}
+          <g className={styles.artAnonAvatars}>
+            <circle cx="26" cy="60" r="8" fill="currentColor" opacity="0.9" />
+            <circle cx="26" cy="58" r="2.2" fill="white" opacity="0.8" />
+            <path d="M20 68 Q 26 62 32 68" fill="white" opacity="0.4" />
+
+            <circle cx="50" cy="60" r="8" fill="currentColor" opacity="0.7" />
+            <circle cx="50" cy="58" r="2.2" fill="white" opacity="0.8" />
+            <path d="M44 68 Q 50 62 56 68" fill="white" opacity="0.4" />
+
+            <circle cx="74" cy="60" r="8" fill="currentColor" opacity="0.85" />
+            <circle cx="74" cy="58" r="2.2" fill="white" opacity="0.8" />
+            <path d="M68 68 Q 74 62 80 68" fill="white" opacity="0.4" />
+
+            <circle cx="98" cy="60" r="8" fill="currentColor" opacity="0.6" />
+            <circle cx="98" cy="58" r="2.2" fill="white" opacity="0.8" />
+            <path d="M92 68 Q 98 62 104 68" fill="white" opacity="0.4" />
+
+            <circle cx="122" cy="60" r="8" fill="currentColor" opacity="0.8" />
+            <circle cx="122" cy="58" r="2.2" fill="white" opacity="0.8" />
+            <path d="M116 68 Q 122 62 128 68" fill="white" opacity="0.4" />
+          </g>
+
+          {/* Flow particles (data moving right) */}
+          <g className={styles.artAnonFlow}>
+            <circle cx="140" cy="60" r="2" fill="currentColor" opacity="0.7" />
+            <circle cx="150" cy="58" r="1.5" fill="currentColor" opacity="0.55" />
+            <circle cx="160" cy="62" r="2" fill="currentColor" opacity="0.7" />
+          </g>
+
+          {/* Right: aggregated shield with lock */}
+          <g>
+            <circle cx="192" cy="60" r="22" fill="none" stroke="currentColor" strokeWidth="1" opacity="0.25" strokeDasharray="2 3" className={styles.artAnonPulse} />
+            <path d="M192 40 L208 46 L208 62 Q 208 74 192 82 Q 176 74 176 62 L176 46 Z" fill="currentColor" opacity="0.22" />
+            <path d="M192 40 L208 46 L208 62 Q 208 74 192 82 Q 176 74 176 62 L176 46 Z" fill="none" stroke="currentColor" strokeWidth="1.2" opacity="0.6" />
+            {/* Lock body */}
+            <rect x="186" y="58" width="12" height="10" rx="1.5" fill="currentColor" opacity="0.95" />
+            <path d="M188 58 L188 55 Q 188 51 192 51 Q 196 51 196 55 L196 58" fill="none" stroke="currentColor" strokeWidth="1.5" opacity="0.95" strokeLinecap="round" />
+          </g>
+        </svg>
+      );
+
     default:
       return null;
   }
@@ -828,6 +1160,11 @@ export default function SmartAppDetail({ product, icon, onBack }: SmartAppDetail
   const [slideIndex, setSlideIndex] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [lightboxClosing, setLightboxClosing] = useState(false);
+  /* Contract-request flow (Pesquisas): sticky bar "Contratar" opens a simple
+     modal that simulates a commercial-contact request. */
+  const [contractRequestOpen, setContractRequestOpen] = useState(false);
+  const [contractRequestSent, setContractRequestSent] = useState(false);
+  const [contractRequestClosing, setContractRequestClosing] = useState(false);
 
   /* Seed activePlanId from product.plan so products that arrive pre-contracted
      (plan: 'pro') open directly in the contracted experience with the first
@@ -854,6 +1191,36 @@ export default function SmartAppDetail({ product, icon, onBack }: SmartAppDetail
     observer.observe(sentinel);
     return () => observer.disconnect();
   }, []);
+
+  /* Contract-request modal handlers (Pesquisas sticky bar flow) */
+  function openContractRequest() {
+    setContractRequestOpen(true);
+    setContractRequestSent(false);
+    setContractRequestClosing(false);
+  }
+  function closeContractRequest() {
+    setContractRequestClosing(true);
+    setTimeout(() => {
+      setContractRequestOpen(false);
+      setContractRequestClosing(false);
+      setContractRequestSent(false);
+    }, 250);
+  }
+  function submitContractRequest() {
+    setContractRequestSent(true);
+    /* Auto-dismiss after showing success for 2.6s */
+    setTimeout(() => closeContractRequest(), 2600);
+  }
+
+  /* Escape closes the contract-request modal */
+  useEffect(() => {
+    if (!contractRequestOpen) return;
+    function onKey(e: KeyboardEvent) {
+      if (e.key === 'Escape') closeContractRequest();
+    }
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [contractRequestOpen]);
 
   /* When a plan is contracted (transition null → id), auto-switch to API tab
      so the user immediately sees the technical payoff of contracting. */
@@ -1224,9 +1591,11 @@ export default function SmartAppDetail({ product, icon, onBack }: SmartAppDetail
             <div className={styles.sectionBlockPattern} aria-hidden="true" />
             <div className={styles.sectionBlockInner}>
               <div className={styles.sectionTitleGroup}>
-                <h2 className={styles.sectionTitle}>Recursos que turbinam seus dashboards</h2>
+                <h2 className={styles.sectionTitle}>
+                  {product.featuresTitle ?? 'Recursos que turbinam seus dashboards'}
+                </h2>
                 <p className={styles.sectionSubtitle}>
-                  Tudo que você precisa para integrar, consumir e monitorar seus dados com confiança.
+                  {product.featuresSubtitle ?? 'Tudo que você precisa para integrar, consumir e monitorar seus dados com confiança.'}
                 </p>
               </div>
               <FeatureGrid features={baseFeatures} />
@@ -1243,6 +1612,10 @@ export default function SmartAppDetail({ product, icon, onBack }: SmartAppDetail
                   onActivePlanChange={handleActivePlanChange}
                 />
               </div>
+            </section>
+          ) : product.id === 'pesquisas' ? (
+            <section className={`${styles.sectionBlock} ${styles.sectionBlockFlush}`}>
+              <PesquisasVoiceCallout />
             </section>
           ) : (
             proFeatures.length > 0 && (
@@ -1415,7 +1788,17 @@ export default function SmartAppDetail({ product, icon, onBack }: SmartAppDetail
               </span>
             </div>
             <div className={styles.stickyBarActions}>
-              {isContracted ? (
+              {product.id === 'pesquisas' ? (
+                /* Pesquisas: Basic is always active by default. "Contratar"
+                   opens a commercial-contact request modal. */
+                <button
+                  className={styles.ctaPrimary}
+                  type="button"
+                  onClick={openContractRequest}
+                >
+                  Contratar
+                </button>
+              ) : isContracted ? (
                 <button className={styles.ctaOutline} type="button">Gerenciar usuários</button>
               ) : (
                 <>
@@ -1426,6 +1809,74 @@ export default function SmartAppDetail({ product, icon, onBack }: SmartAppDetail
             </div>
           </div>
         </div>
+      )}
+
+      {/* Contract-request modal (Pesquisas) */}
+      {contractRequestOpen && createPortal(
+        <div
+          className={`${styles.contractReqOverlay} ${contractRequestClosing ? styles.contractReqOverlayClosing : ''}`}
+          onClick={closeContractRequest}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="contract-req-title"
+        >
+          <div
+            className={`${styles.contractReqModal} ${contractRequestClosing ? styles.contractReqModalClosing : ''}`}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              className={styles.contractReqClose}
+              onClick={closeContractRequest}
+              aria-label="Fechar"
+            >
+              <X size={18} />
+            </button>
+
+            {contractRequestSent ? (
+              <div className={styles.contractReqSuccess}>
+                <div className={styles.contractReqSuccessIcon}>
+                  <CheckCircle2 size={44} strokeWidth={2} />
+                </div>
+                <h3 id="contract-req-title" className={styles.contractReqTitle}>
+                  Pedido enviado!
+                </h3>
+                <p className={styles.contractReqText}>
+                  Um email foi enviado ao nosso time comercial. Em breve entraremos em contato para confirmar os detalhes da contratação.
+                </p>
+              </div>
+            ) : (
+              <div className={styles.contractReqBody}>
+                <div className={styles.contractReqIcon}>
+                  <Mail size={22} strokeWidth={2} />
+                </div>
+                <h3 id="contract-req-title" className={styles.contractReqTitle}>
+                  Contratar o Plano Pro de {product.name}
+                </h3>
+                <p className={styles.contractReqText}>
+                  Ao confirmar, nosso time comercial recebe um email com o seu pedido e entra em contato para ativar o Plano Pro e esclarecer qualquer dúvida sobre condições e prazos.
+                </p>
+                <div className={styles.contractReqActions}>
+                  <button
+                    type="button"
+                    className={styles.ctaOutline}
+                    onClick={closeContractRequest}
+                  >
+                    Cancelar
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.ctaPrimary}
+                    onClick={submitContractRequest}
+                  >
+                    Confirmar pedido
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>,
+        document.body,
       )}
     </div>
   );

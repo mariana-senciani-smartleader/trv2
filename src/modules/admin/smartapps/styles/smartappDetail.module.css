@@ -638,6 +638,12 @@
   background-color: var(--sl-bg-secondary);
 }
 
+/* Flush — section renders its child edge-to-edge (no outer padding,
+   no inner container). Used when the block itself paints the full canvas. */
+.sectionBlockFlush {
+  padding: 0;
+}
+
 /* Soft — delicate radial gradient + central color ellipse to draw focus */
 .sectionBlockSoft {
   background-color: var(--sl-bg-primary);
@@ -941,6 +947,45 @@
   background: linear-gradient(135deg, #7c3aed 0%, #6366f1 55%, #4f46e5 100%);
 }
 
+/* Pesquisas-specific gradient variants */
+.featureVisualBuilder {
+  background: linear-gradient(135deg, #6d28d9 0%, #7c3aed 55%, #a855f7 100%);
+}
+.featureVisualFormats {
+  background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 55%, #06b6d4 100%);
+}
+.featureVisualLive {
+  background: linear-gradient(135deg, #ef6820 0%, #f79009 55%, #fdb022 100%);
+}
+.featureVisualEmojis {
+  background: linear-gradient(135deg, #047857 0%, #059669 55%, #10b981 100%);
+}
+.featureVisualActionflow {
+  background: linear-gradient(135deg, #b91c1c 0%, #dc2626 55%, #f97316 100%);
+}
+.featureVisualAnon {
+  background: linear-gradient(135deg, #334155 0%, #475569 55%, #64748b 100%);
+}
+
+[data-theme="dark"] .featureVisualBuilder {
+  background: linear-gradient(135deg, #3b1d6b 0%, #4c2a87 55%, #5b3a9e 100%);
+}
+[data-theme="dark"] .featureVisualFormats {
+  background: linear-gradient(135deg, #0a4766 0%, #125c7d 55%, #0d7590 100%);
+}
+[data-theme="dark"] .featureVisualLive {
+  background: linear-gradient(135deg, #8a3d14 0%, #a55d0e 55%, #b8751a 100%);
+}
+[data-theme="dark"] .featureVisualEmojis {
+  background: linear-gradient(135deg, #055e3a 0%, #0a7f4c 55%, #1fa06a 100%);
+}
+[data-theme="dark"] .featureVisualActionflow {
+  background: linear-gradient(135deg, #7a1d1d 0%, #991b1b 55%, #c2410c 100%);
+}
+[data-theme="dark"] .featureVisualAnon {
+  background: linear-gradient(135deg, #1e293b 0%, #2d3b4e 55%, #3a4a60 100%);
+}
+
 /* Dark mode — desaturate gradients slightly */
 [data-theme="dark"] .featureVisualBi {
   background: linear-gradient(135deg, #1a4170 0%, #3d4a8f 55%, #4f4a8b 100%);
@@ -1182,6 +1227,216 @@
   line-height: 20px;
 }
 
+/* ================================================
+   PESQUISAS VISUAL ANIMATIONS
+   Each card animates a survey-specific interaction
+   ================================================ */
+
+/* BUILDER — 3 question cards drop in staggered on hover */
+.artBuilderCard1,
+.artBuilderCard2,
+.artBuilderCard3 {
+  opacity: 0.35;
+  transform: translateY(-4px);
+  transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.2, 1.2, 0.4, 1);
+}
+.richFeatureCard:hover .artBuilderCard1 {
+  opacity: 1; transform: translateY(0); transition-delay: 0ms;
+}
+.richFeatureCard:hover .artBuilderCard2 {
+  opacity: 1; transform: translateY(0); transition-delay: 90ms;
+}
+.richFeatureCard:hover .artBuilderCard3 {
+  opacity: 1; transform: translateY(0); transition-delay: 180ms;
+}
+.artBuilderCursor { opacity: 0.95; }
+.richFeatureCard:hover .artBuilderCursor {
+  animation: builderCursorBlink 1s steps(2, end) infinite 280ms;
+}
+@keyframes builderCursorBlink {
+  50% { opacity: 0; }
+}
+
+/* FORMATS — each of 4 survey-type cards glows in rotation */
+.artFormatCard1,
+.artFormatCard2,
+.artFormatCard3,
+.artFormatCard4 {
+  transform-origin: center;
+  transition: transform 0.25s ease;
+}
+.richFeatureCard:hover .artFormatCard1 {
+  animation: formatGlow 4s ease-in-out infinite 0s;
+}
+.richFeatureCard:hover .artFormatCard2 {
+  animation: formatGlow 4s ease-in-out infinite 1s;
+}
+.richFeatureCard:hover .artFormatCard3 {
+  animation: formatGlow 4s ease-in-out infinite 2s;
+}
+.richFeatureCard:hover .artFormatCard4 {
+  animation: formatGlow 4s ease-in-out infinite 3s;
+}
+@keyframes formatGlow {
+  0%, 70%, 100% { transform: scale(1); filter: brightness(1); }
+  10%, 20% { transform: scale(1.04); filter: brightness(1.3); }
+}
+
+/* LIVE — pulse rings expand + counter tick + +1 float */
+.artLiveRing1,
+.artLiveRing2 {
+  transform-origin: 120px 60px;
+  opacity: 0;
+}
+.richFeatureCard:hover .artLiveRing1 {
+  animation: livePulseRing 2.2s ease-out infinite;
+}
+.richFeatureCard:hover .artLiveRing2 {
+  animation: livePulseRing 2.2s ease-out infinite 1.1s;
+}
+@keyframes livePulseRing {
+  0%   { transform: scale(1);   opacity: 0.6; }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+.artLiveDot { opacity: 1; }
+.richFeatureCard:hover .artLiveDot {
+  animation: liveDotBlink 1.2s ease-in-out infinite;
+}
+@keyframes liveDotBlink {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.3; }
+}
+.artLivePlusOne {
+  opacity: 0;
+}
+.richFeatureCard:hover .artLivePlusOne {
+  animation: liveFloatPlusOne 2.6s ease-out infinite;
+}
+@keyframes liveFloatPlusOne {
+  0%   { opacity: 0; transform: translateY(0); }
+  15%  { opacity: 1; }
+  70%  { opacity: 0; transform: translateY(-14px); }
+  100% { opacity: 0; transform: translateY(-14px); }
+}
+
+/* EMOJIS. 5 faces bounce in a wave, middle one has a pulsing selection ring */
+.artEmoji1,
+.artEmoji2,
+.artEmoji3,
+.artEmoji4,
+.artEmoji5 {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.richFeatureCard:hover .artEmoji1 {
+  animation: emojiBounce 1.8s ease-in-out infinite 0s;
+}
+.richFeatureCard:hover .artEmoji2 {
+  animation: emojiBounce 1.8s ease-in-out infinite 0.12s;
+}
+.richFeatureCard:hover .artEmoji3 {
+  animation: emojiBounceSelected 1.8s ease-in-out infinite 0.24s;
+}
+.richFeatureCard:hover .artEmoji4 {
+  animation: emojiBounce 1.8s ease-in-out infinite 0.36s;
+}
+.richFeatureCard:hover .artEmoji5 {
+  animation: emojiBounceExcited 1.8s ease-in-out infinite 0.48s;
+}
+@keyframes emojiBounce {
+  0%, 70%, 100% { transform: translateY(0) scale(1); }
+  30%           { transform: translateY(-6px) scale(1.06); }
+}
+@keyframes emojiBounceSelected {
+  0%, 70%, 100% { transform: translateY(0) scale(1); }
+  30%           { transform: translateY(-8px) scale(1.1); }
+}
+@keyframes emojiBounceExcited {
+  0%, 70%, 100% { transform: translateY(0) scale(1) rotate(0deg); }
+  20%           { transform: translateY(-4px) scale(1.05) rotate(-6deg); }
+  40%           { transform: translateY(-8px) scale(1.08) rotate(6deg); }
+}
+.artEmojiPulseRing {
+  transform-origin: 120px 60px;
+  opacity: 0;
+}
+.richFeatureCard:hover .artEmojiPulseRing {
+  animation: emojiSelectionPulse 1.8s ease-out infinite;
+}
+@keyframes emojiSelectionPulse {
+  0%   { transform: scale(0.9);  opacity: 0.6; }
+  100% { transform: scale(1.35); opacity: 0;   }
+}
+
+/* ACTIONFLOW — arrow draws → action card appears */
+.artActionArrow {
+  stroke-dasharray: 40;
+  stroke-dashoffset: 40;
+  transition: stroke-dashoffset 0.5s ease;
+}
+.artActionArrowHead,
+.artActionCard {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.artActionCard {
+  transform-origin: left center;
+  transform: scale(0.92);
+  transition: opacity 0.3s ease, transform 0.4s cubic-bezier(0.2, 1.2, 0.4, 1);
+}
+.richFeatureCard:hover .artActionArrow {
+  stroke-dashoffset: 0;
+}
+.richFeatureCard:hover .artActionArrowHead {
+  opacity: 0.8;
+  transition-delay: 420ms;
+}
+.richFeatureCard:hover .artActionCard {
+  opacity: 1;
+  transform: scale(1);
+  transition-delay: 450ms;
+}
+
+/* ANON — distinct avatars → flow particles → aggregated shield */
+.artAnonAvatars circle:nth-child(3n+1) {
+  transition: opacity 0.5s ease;
+}
+.richFeatureCard:hover .artAnonAvatars {
+  animation: anonAvatarsDim 4s ease-in-out infinite;
+}
+@keyframes anonAvatarsDim {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.3; }
+}
+.artAnonFlow circle {
+  opacity: 0;
+}
+.richFeatureCard:hover .artAnonFlow circle:nth-child(1) {
+  animation: anonFlow 2s ease-in-out infinite 0s;
+}
+.richFeatureCard:hover .artAnonFlow circle:nth-child(2) {
+  animation: anonFlow 2s ease-in-out infinite 0.4s;
+}
+.richFeatureCard:hover .artAnonFlow circle:nth-child(3) {
+  animation: anonFlow 2s ease-in-out infinite 0.8s;
+}
+@keyframes anonFlow {
+  0%   { opacity: 0; transform: translateX(-12px); }
+  40%  { opacity: 1; transform: translateX(0); }
+  80%  { opacity: 0; transform: translateX(12px); }
+  100% { opacity: 0; transform: translateX(12px); }
+}
+.artAnonPulse {
+  transform-origin: 192px 60px;
+}
+.richFeatureCard:hover .artAnonPulse {
+  animation: anonShieldPulse 3s ease-in-out infinite;
+}
+@keyframes anonShieldPulse {
+  0%, 100% { transform: scale(1);    opacity: 0.25; }
+  50%      { transform: scale(1.1);  opacity: 0.55; }
+}
+
 /* Respect reduced-motion preference */
 @media (prefers-reduced-motion: reduce) {
   .artBar,
@@ -1197,12 +1452,294 @@
   .artShieldGlow,
   .artSyncArrowTop,
   .artSyncArrowBottom,
-  .artSyncDot {
+  .artSyncDot,
+  .artBuilderCard1,
+  .artBuilderCard2,
+  .artBuilderCard3,
+  .artBuilderCursor,
+  .artFormatCard1,
+  .artFormatCard2,
+  .artFormatCard3,
+  .artFormatCard4,
+  .artLiveRing1,
+  .artLiveRing2,
+  .artLiveDot,
+  .artLivePlusOne,
+  .artEmoji1,
+  .artEmoji2,
+  .artEmoji3,
+  .artEmoji4,
+  .artEmoji5,
+  .artEmojiPulseRing,
+  .artActionArrow,
+  .artActionArrowHead,
+  .artActionCard,
+  .artAnonAvatars,
+  .artAnonFlow circle,
+  .artAnonPulse {
     animation: none !important;
     transition: none !important;
     transform: none !important;
     stroke-dashoffset: 0 !important;
     opacity: initial !important;
+  }
+}
+
+/* ================================================
+   PESQUISAS VOICE CALLOUT
+   Floating emojis + social heading. Replaces the generic
+   Pro callout for the Pesquisas product only.
+   ================================================ */
+.voiceCallout {
+  position: relative;
+  overflow: hidden;
+  padding: var(--sl-spacing-9xl) var(--sl-spacing-5xl);
+  background:
+    radial-gradient(ellipse 80% 50% at 20% 10%,  rgba(21, 112, 239, 0.12) 0%, transparent 60%),
+    radial-gradient(ellipse 70% 50% at 90% 90%,  rgba(247, 144, 9, 0.15)  0%, transparent 65%),
+    linear-gradient(135deg, #eff8ff 0%, #fff7ed 100%);
+  text-align: center;
+  isolation: isolate;
+}
+
+[data-theme="dark"] .voiceCallout {
+  background:
+    radial-gradient(ellipse 80% 50% at 20% 10%, rgba(91, 103, 240, 0.18) 0%, transparent 60%),
+    radial-gradient(ellipse 70% 50% at 90% 90%, rgba(239, 104, 32, 0.14) 0%, transparent 65%),
+    linear-gradient(135deg, #1a1d23 0%, #22262e 100%);
+}
+
+/* Ambient color blooms */
+.voiceBloom1,
+.voiceBloom2 {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.55;
+  animation: voiceBloomShift 14s ease-in-out infinite;
+}
+.voiceBloom1 {
+  top: -40px;
+  left: -80px;
+  width: 320px;
+  height: 320px;
+  background: radial-gradient(circle, #60a5fa 0%, transparent 70%);
+}
+.voiceBloom2 {
+  bottom: -60px;
+  right: -80px;
+  width: 360px;
+  height: 360px;
+  background: radial-gradient(circle, #fbbf24 0%, transparent 70%);
+  animation-delay: -7s;
+}
+[data-theme="dark"] .voiceBloom1,
+[data-theme="dark"] .voiceBloom2 {
+  opacity: 0.3;
+}
+@keyframes voiceBloomShift {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50%      { transform: translate(30px, 20px) scale(1.08); }
+}
+
+/* Floating emoji layer */
+.voiceEmojiField {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.voiceEmoji {
+  position: absolute;
+  user-select: none;
+  line-height: 1;
+  animation: voiceFloat ease-in-out infinite;
+  will-change: transform;
+  filter: drop-shadow(0 4px 12px rgba(21, 112, 239, 0.18));
+}
+
+.voiceEmoji:nth-child(1)  { top: 10%; left: 5%;   font-size: 44px; animation-duration: 9s;  animation-delay: -0.4s; opacity: 0.9; }
+.voiceEmoji:nth-child(2)  { top: 6%;  right: 10%; font-size: 36px; animation-duration: 11s; animation-delay: -1.8s; opacity: 0.95; }
+.voiceEmoji:nth-child(3)  { top: 22%; left: 13%;  font-size: 30px; animation-duration: 8s;  animation-delay: -3.2s; opacity: 0.8; }
+.voiceEmoji:nth-child(4)  { top: 28%; right: 4%;  font-size: 38px; animation-duration: 10s; animation-delay: -0.8s; opacity: 0.85; }
+.voiceEmoji:nth-child(5)  { top: 50%; left: 3%;   font-size: 32px; animation-duration: 12s; animation-delay: -2.5s; opacity: 0.75; }
+.voiceEmoji:nth-child(6)  { top: 60%; right: 8%;  font-size: 28px; animation-duration: 9s;  animation-delay: -4s;   opacity: 0.7; }
+.voiceEmoji:nth-child(7)  { top: 72%; left: 9%;   font-size: 34px; animation-duration: 11s; animation-delay: -1.2s; opacity: 0.85; }
+.voiceEmoji:nth-child(8)  { top: 80%; right: 14%; font-size: 40px; animation-duration: 10s; animation-delay: -3.6s; opacity: 0.9; }
+.voiceEmoji:nth-child(9)  { top: 88%; left: 22%;  font-size: 26px; animation-duration: 8s;  animation-delay: -5s;   opacity: 0.7; }
+.voiceEmoji:nth-child(10) { top: 14%; left: 42%;  font-size: 24px; animation-duration: 13s; animation-delay: -6.2s; opacity: 0.6; }
+.voiceEmoji:nth-child(11) { top: 85%; right: 38%; font-size: 26px; animation-duration: 12s; animation-delay: -2.8s; opacity: 0.65; }
+.voiceEmoji:nth-child(12) { top: 42%; right: 22%; font-size: 32px; animation-duration: 11s; animation-delay: -4.8s; opacity: 0.7; }
+
+@keyframes voiceFloat {
+  0%, 100% { transform: translate(0, 0)          rotate(0deg); }
+  25%      { transform: translate(-10px, -14px)  rotate(-7deg); }
+  50%      { transform: translate(8px, -8px)     rotate(5deg); }
+  75%      { transform: translate(-5px, 6px)     rotate(-3deg); }
+}
+
+/* Content (above emojis) */
+.voiceContent {
+  position: relative;
+  z-index: 2;
+  max-width: 720px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sl-spacing-xl);
+}
+
+.voiceBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  padding: 6px 14px;
+  background-color: var(--sl-bg-primary);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: 9999px;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-bold);
+  letter-spacing: 0.12em;
+  color: var(--sl-brand-700);
+  box-shadow: 0 2px 8px rgba(21, 112, 239, 0.08);
+}
+
+[data-theme="dark"] .voiceBadge {
+  background-color: var(--sl-gray-100);
+  border-color: var(--sl-border-primary);
+  color: #6ba3eb;
+  box-shadow: 0 2px 8px rgba(91, 103, 240, 0.2);
+}
+
+.voiceHeading {
+  font-family: var(--sl-font-family-display);
+  font-size: var(--sl-display-xs);
+  font-weight: var(--sl-font-bold);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--sl-text-primary);
+  margin: 0;
+}
+
+.voiceHeadingAccent {
+  background: linear-gradient(135deg, #1570ef 0%, #f79009 100%);
+  -webkit-background-clip: text;
+          background-clip: text;
+  color: transparent;
+  font-style: italic;
+  font-weight: var(--sl-font-bold);
+}
+
+[data-theme="dark"] .voiceHeadingAccent {
+  background: linear-gradient(135deg, #6ba3eb 0%, #fbbf24 100%);
+  -webkit-background-clip: text;
+          background-clip: text;
+}
+
+.voiceSubheading {
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-lg);
+  font-weight: var(--sl-font-regular);
+  line-height: 1.55;
+  color: var(--sl-text-secondary);
+  margin: 0;
+  max-width: 560px;
+}
+
+.voiceStats {
+  display: flex;
+  align-items: stretch;
+  gap: var(--sl-spacing-3xl);
+  margin-top: var(--sl-spacing-2xl);
+  padding: var(--sl-spacing-xl) var(--sl-spacing-3xl);
+  background-color: var(--sl-bg-primary);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+  box-shadow: 0 8px 24px rgba(21, 112, 239, 0.08);
+}
+
+[data-theme="dark"] .voiceStats {
+  background-color: var(--sl-gray-100);
+  border-color: var(--sl-border-primary);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+}
+
+.voiceStat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 120px;
+}
+
+.voiceStatNumber {
+  font-family: var(--sl-font-family-display);
+  font-size: var(--sl-display-xs);
+  font-weight: var(--sl-font-bold);
+  line-height: 1;
+  background: linear-gradient(135deg, #1570ef 0%, #f79009 100%);
+  -webkit-background-clip: text;
+          background-clip: text;
+  color: transparent;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-theme="dark"] .voiceStatNumber {
+  background: linear-gradient(135deg, #6ba3eb 0%, #fbbf24 100%);
+  -webkit-background-clip: text;
+          background-clip: text;
+}
+
+.voiceStatLabel {
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-tertiary);
+  text-align: center;
+  max-width: 140px;
+  line-height: 1.3;
+}
+
+.voiceStatDivider {
+  width: 1px;
+  background-color: var(--sl-border-secondary);
+  flex-shrink: 0;
+}
+
+[data-theme="dark"] .voiceStatDivider {
+  background-color: var(--sl-border-primary);
+}
+
+@media (max-width: 720px) {
+  .voiceCallout {
+    padding: var(--sl-spacing-7xl) var(--sl-spacing-2xl);
+  }
+  .voiceStats {
+    flex-direction: column;
+    gap: var(--sl-spacing-lg);
+    padding: var(--sl-spacing-lg) var(--sl-spacing-2xl);
+  }
+  .voiceStatDivider {
+    width: 100%;
+    height: 1px;
+  }
+  .voiceEmoji {
+    font-size: 22px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .voiceEmoji,
+  .voiceBloom1,
+  .voiceBloom2 {
+    animation: none !important;
+    transform: none !important;
   }
 }
 
@@ -2737,4 +3274,152 @@
   }
   .lightboxArrowLeft { left: var(--sl-spacing-sm); }
   .lightboxArrowRight { right: var(--sl-spacing-sm); }
+}
+
+/* ================================================
+   CONTRACT REQUEST MODAL (Pesquisas sticky bar flow)
+   Simple commercial-contact request with form → success.
+   ================================================ */
+.contractReqOverlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(10, 13, 18, 0.55);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: var(--sl-spacing-xl);
+  animation: contractReqOverlayIn 0.3s ease-out;
+}
+.contractReqOverlayClosing {
+  animation: contractReqOverlayOut 0.25s ease-in forwards;
+}
+@keyframes contractReqOverlayIn  { from { opacity: 0; } to { opacity: 1; } }
+@keyframes contractReqOverlayOut { from { opacity: 1; } to { opacity: 0; } }
+
+.contractReqModal {
+  position: relative;
+  background-color: var(--sl-bg-primary);
+  border-radius: var(--sl-radius-2xl);
+  width: 100%;
+  max-width: 480px;
+  padding: var(--sl-spacing-4xl) var(--sl-spacing-3xl) var(--sl-spacing-3xl);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+  animation: contractReqModalIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+[data-theme="dark"] .contractReqModal {
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 24px 60px rgba(0, 0, 0, 0.6);
+}
+.contractReqModalClosing {
+  animation: contractReqModalOut 0.25s ease-in forwards;
+}
+@keyframes contractReqModalIn {
+  0%   { opacity: 0; transform: scale(0.94) translateY(12px); }
+  60%  { opacity: 1; transform: scale(1.01) translateY(-1px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes contractReqModalOut {
+  0%   { opacity: 1; transform: scale(1) translateY(0); }
+  100% { opacity: 0; transform: scale(0.96) translateY(6px); }
+}
+
+.contractReqClose {
+  position: absolute;
+  top: var(--sl-spacing-lg);
+  right: var(--sl-spacing-lg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--sl-radius-sm);
+  border: none;
+  background: transparent;
+  color: var(--sl-text-tertiary);
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+}
+.contractReqClose:hover {
+  background-color: var(--sl-bg-secondary);
+  color: var(--sl-text-primary);
+}
+
+.contractReqBody,
+.contractReqSuccess {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--sl-spacing-md);
+}
+
+.contractReqIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--sl-radius-full);
+  background: linear-gradient(135deg, var(--sl-brand-50), var(--sl-brand-100));
+  color: var(--sl-brand-700);
+  margin-bottom: var(--sl-spacing-sm);
+}
+[data-theme="dark"] .contractReqIcon {
+  background: rgba(107, 163, 235, 0.15);
+  color: #6ba3eb;
+}
+
+.contractReqSuccessIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  border-radius: var(--sl-radius-full);
+  background-color: var(--sl-success-50);
+  color: var(--sl-success-600);
+  margin-bottom: var(--sl-spacing-sm);
+  animation: contractReqSuccessPop 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+[data-theme="dark"] .contractReqSuccessIcon {
+  background-color: #1e3d28;
+  color: #86efac;
+  box-shadow: 0 0 0 1px rgba(134, 239, 172, 0.2);
+}
+@keyframes contractReqSuccessPop {
+  0%   { transform: scale(0)   rotate(-10deg); opacity: 0; }
+  60%  { transform: scale(1.1) rotate(4deg);   opacity: 1; }
+  100% { transform: scale(1)   rotate(0deg);   opacity: 1; }
+}
+
+.contractReqTitle {
+  font-family: var(--sl-font-family-display);
+  font-size: var(--sl-text-xl);
+  font-weight: var(--sl-font-semibold);
+  line-height: 1.3;
+  color: var(--sl-text-primary);
+  margin: 0;
+}
+
+.contractReqText {
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  line-height: 22px;
+  color: var(--sl-text-tertiary);
+  margin: 0 0 var(--sl-spacing-md) 0;
+  max-width: 360px;
+}
+
+.contractReqActions {
+  display: flex;
+  gap: var(--sl-spacing-md);
+  width: 100%;
+  margin-top: var(--sl-spacing-md);
+}
+.contractReqActions > button {
+  flex: 1;
 }

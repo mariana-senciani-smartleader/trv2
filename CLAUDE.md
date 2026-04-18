@@ -504,6 +504,17 @@ Antes de iniciar a construção de qualquer elemento novo, OBRIGATORIAMENTE revi
 12. Evitar prop drilling excessivo — se 3+ níveis, considerar Context
 13. Nomes de variáveis e funções em inglês. Textos de UI (labels, placeholders) em português
 
+### Copy & Tom de Voz
+1. **Textos em português NÃO usam "—" (em dash).** Alternativas:
+   - `·` (middle dot) para separadores inline: "Pulse · Sentimentos"
+   - `:` para categoria/valor: "Tipo: Pulse"
+   - `,` para enumerações
+   - `.` para separar em frases curtas
+   - `-` (hífen) só para compostos lexicais
+2. Regra vale para tudo que for autorado: copy de UI, labels em SVG, descriptions, FAQs, commit messages, comentários
+3. Ao editar texto pré-existente autorado pelo usuário, não alterar em dashes dele a não ser que peça
+4. Regras de conteúdo específicas de produtos (ex: 7 tipos canônicos de Pesquisas) ficam em `~/.claude/projects/<project>/memory/project_*.md`
+
 ### TypeScript Strict
 1. Interfaces para props de componentes — sempre exportar se forem reutilizáveis
 2. Enums: preferir `type` unions (`type Variant = 'primary' | 'secondary'`) em vez de `enum`
@@ -681,6 +692,46 @@ Modal 720px com inputs de query params que live-update 6 code snippets em abas s
 
 Mocks realistas prontos pros 8 endpoints do Smart Connector — user substitui por doc real quando disponível (estrutura da UI é dinâmica, não muda).
 
+## SmartApps Product Pages — Shared Patterns
+Todos os produtos em `src/modules/admin/smartapps/` compartilham a estrutura `SmartAppDetail.tsx` + `data.ts`. Cada produto declara seu conteúdo via objeto `SmartAppProduct`, e a UI renderiza blocos de seção reutilizáveis.
+
+### Section Block Variants
+Cada `<section className={styles.sectionBlock + variant}>` tem um fundo distinto. Variantes:
+- `sectionBlockGlow` — fundo com circuit SVG + ellipse glow (overview block)
+- `sectionBlockSoft` — gradient + dot-grid pattern (features block)
+- `sectionBlockPlain` — fundo neutro com radial bloom (pricing/proCallout)
+- `sectionBlockTinted` — `bg-secondary` (FAQ/steps)
+- **`sectionBlockFlush`** — `padding: 0`, conteúdo edge-to-edge (ex: Pesquisas voiceCallout ocupa a section toda)
+
+### Feature Visuals (`FeatureVisual` type)
+Cada feature em `SmartAppFeature` pode ter `title` + `description` + `visual`. O `visual` mapeia pra um SVG inline com animação de hover.
+
+**Variantes atuais** (definidas no union `FeatureVisual`):
+- **Smart Connector**: `bi`, `code`, `realtime`, `monitor`, `security`, `sync`
+- **Pesquisas**: `builder`, `formats`, `live`, `emojis`, `actionflow`, `anon`
+- Mapeamentos soltos: `insight`, `game`, `assistant`, `shop` reaproveitam gradients/animações existentes
+
+**Para adicionar um visual novo**:
+1. Estender o union `FeatureVisual` em `data.ts`
+2. Adicionar entrada em `FEATURE_VARIANT_CLASS` (map pra classe CSS do gradient) em `SmartAppDetail.tsx`
+3. Adicionar `case` no switch `FeatureVisualArt` com o SVG e `className` nos elementos animáveis
+4. CSS: gradient `.featureVisualX` + override dark + classes de animação com triggers no `richFeatureCard:hover`
+5. Adicionar as novas classes de animação ao bloco `@media (prefers-reduced-motion: reduce)` pra desligar
+
+### Product-Specific Callouts
+Entre features e FAQ, por padrão renderiza:
+- `PricingSection` (se o produto tem `pricingPlans`) — ex: Smart Connector
+- `.proCallout` genérico (senão) — pills de features `proOnly`
+
+Um produto pode substituir isso por um callout único via check `product.id === '<id>'`. **Exemplo**: `PesquisasVoiceCallout` tem 12 emojis flutuando animados + texto de voz/engajamento + 3 stats. Usa `sectionBlockFlush` pra ocupar a seção inteira.
+
+### Title/Subtitle Customization
+`SmartAppProduct` aceita campos opcionais:
+- `featuresTitle?` e `featuresSubtitle?` — sobrescrevem o cabeçalho da features section (fallback: strings genéricas do Smart Connector)
+
+### Produtos com conteúdo específico documentado em memória
+- **Pesquisas**: 7 tipos canônicos (Clima, Pulse/Sentimentos, e-NPS/NPS, Preferência, Engajamento, Satisfação, Psicossocial NR-1) em `memory/project_pesquisas_types.md`. "Distribuição externa" é modo de envio, não tipo.
+
 ## Current Phase
 **Phase 1** ✅ Shell skeleton (TopMenu, SideMenu, SubHeader, ContentContainer, ModuleHeader)
 **Phase 1.5** ✅ Dark mode infrastructure, submenus, responsive sidebar, overflow system
@@ -689,5 +740,6 @@ Mocks realistas prontos pros 8 endpoints do Smart Connector — user substitui p
 **Phase 1.8** ✅ Multi-account switching (AccountSwitchModal, AccountTransitionOverlay)
 **Phase 1.9** ✅ Dev mode (Whiteboard Creation welcome, DevFloatingBar, profile-based navigation)
 **Phase 1.10** ✅ Smart Connector post-contract panels (Api/Usage/Billing + interactive endpoint docs modal com 6-language code generation)
+**Phase 1.11** ✅ Pesquisas product page (6 rich features com visuais animados próprios, PesquisasVoiceCallout com emojis flutuantes, 4 SVGs mockup, FAQ, sectionBlockFlush)
 **Phase 2**: First module migration (Início — em andamento)
 **Phase 3**: Additional modules + full migration from Vue.js

@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" font-family="Inter, system-ui, sans-serif">
+  <defs>
+    <linearGradient id="bgReport" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#eff8ff"/>
+      <stop offset="1" stop-color="#fafafa"/>
+    </linearGradient>
+    <linearGradient id="blueReport" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#1570ef"/>
+      <stop offset="1" stop-color="#1849a9"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="960" height="540" fill="url(#bgReport)"/>
+
+  <text x="480" y="56" text-anchor="middle" font-size="20" font-weight="700" fill="#181d27">Relatório de engajamento</text>
+  <text x="480" y="78" text-anchor="middle" font-size="12" font-weight="400" fill="#717680">Notas por dimensão, e-NPS e comparativo com ciclo anterior</text>
+
+  <!-- LEFT: Bar chart by dimension -->
+  <rect x="56" y="120" width="540" height="370" rx="14" fill="white" stroke="#e9eaeb"/>
+  <text x="80" y="152" font-size="14" font-weight="700" fill="#181d27">Notas por dimensão</text>
+  <text x="80" y="168" font-size="10" fill="#717680">Escala 0–10 · média dos respondentes</text>
+
+  <!-- Tabs -->
+  <rect x="400" y="136" width="180" height="26" rx="6" fill="#fafafa"/>
+  <rect x="404" y="140" width="56" height="18" rx="4" fill="white"/>
+  <text x="432" y="153" text-anchor="middle" font-size="9" font-weight="700" fill="#181d27">Atual</text>
+  <text x="492" y="153" text-anchor="middle" font-size="9" font-weight="600" fill="#717680">Anterior</text>
+  <text x="552" y="153" text-anchor="middle" font-size="9" font-weight="600" fill="#717680">Δ Delta</text>
+
+  <!-- Bar row: Liderança -->
+  <text x="80" y="210" font-size="11" font-weight="600" fill="#181d27">Liderança</text>
+  <rect x="200" y="198" width="320" height="18" rx="4" fill="#f5f5f5"/>
+  <rect x="200" y="198" width="272" height="18" rx="4" fill="url(#blueReport)"/>
+  <text x="548" y="212" font-size="12" font-weight="700" fill="#181d27">8,5</text>
+  <text x="80" y="228" font-size="9" fill="#717680">+0,4 vs. ciclo anterior</text>
+
+  <!-- Bar row: Comunicação -->
+  <text x="80" y="260" font-size="11" font-weight="600" fill="#181d27">Comunicação</text>
+  <rect x="200" y="248" width="320" height="18" rx="4" fill="#f5f5f5"/>
+  <rect x="200" y="248" width="256" height="18" rx="4" fill="url(#blueReport)"/>
+  <text x="548" y="262" font-size="12" font-weight="700" fill="#181d27">8,0</text>
+  <text x="80" y="278" font-size="9" fill="#717680">+0,2 vs. ciclo anterior</text>
+
+  <!-- Bar row: Desenvolvimento -->
+  <text x="80" y="310" font-size="11" font-weight="600" fill="#181d27">Desenvolvimento</text>
+  <rect x="200" y="298" width="320" height="18" rx="4" fill="#f5f5f5"/>
+  <rect x="200" y="298" width="227" height="18" rx="4" fill="url(#blueReport)"/>
+  <text x="548" y="312" font-size="12" font-weight="700" fill="#181d27">7,1</text>
+  <text x="80" y="328" font-size="9" fill="#f04438">−0,3 vs. ciclo anterior</text>
+
+  <!-- Bar row: Autonomia -->
+  <text x="80" y="360" font-size="11" font-weight="600" fill="#181d27">Autonomia</text>
+  <rect x="200" y="348" width="320" height="18" rx="4" fill="#f5f5f5"/>
+  <rect x="200" y="348" width="288" height="18" rx="4" fill="url(#blueReport)"/>
+  <text x="548" y="362" font-size="12" font-weight="700" fill="#181d27">9,0</text>
+  <text x="80" y="378" font-size="9" fill="#717680">+0,6 vs. ciclo anterior</text>
+
+  <!-- Bar row: Reconhecimento -->
+  <text x="80" y="410" font-size="11" font-weight="600" fill="#181d27">Reconhecimento</text>
+  <rect x="200" y="398" width="320" height="18" rx="4" fill="#f5f5f5"/>
+  <rect x="200" y="398" width="211" height="18" rx="4" fill="#f79009"/>
+  <text x="548" y="412" font-size="12" font-weight="700" fill="#181d27">6,6</text>
+  <text x="80" y="428" font-size="9" fill="#b54708">Ponto de atenção · plano de ação ativo</text>
+
+  <!-- Insight pill -->
+  <rect x="80" y="448" width="500" height="28" rx="8" fill="#fffaeb"/>
+  <circle cx="96" cy="462" r="6" fill="#f79009"/>
+  <text x="96" y="466" text-anchor="middle" font-size="9" font-weight="700" fill="white">!</text>
+  <text x="112" y="466" font-size="10" font-weight="600" fill="#b54708">Reconhecimento caiu em 3 áreas. Sugerimos ação imediata</text>
+
+  <!-- RIGHT: e-NPS donut + summary -->
+  <rect x="616" y="120" width="288" height="218" rx="14" fill="white" stroke="#e9eaeb"/>
+  <text x="640" y="152" font-size="13" font-weight="700" fill="#181d27">e-NPS geral</text>
+  <text x="640" y="168" font-size="9" fill="#717680">−100 (muito ruim) a +100 (excepcional)</text>
+
+  <!-- Donut chart. Shifted right to avoid overlap with legend on the left -->
+  <g transform="translate(828, 248)">
+    <circle cx="0" cy="0" r="44" fill="none" stroke="#f5f5f5" stroke-width="12"/>
+    <!-- Promoters arc (60%). Circumference 2π·44 ≈ 276.5 -->
+    <circle cx="0" cy="0" r="44" fill="none" stroke="#10b981" stroke-width="12"
+            stroke-dasharray="166 277" stroke-dashoffset="0"
+            transform="rotate(-90)" stroke-linecap="round"/>
+    <!-- Passives (25%) -->
+    <circle cx="0" cy="0" r="44" fill="none" stroke="#f79009" stroke-width="12"
+            stroke-dasharray="69 277" stroke-dashoffset="-169"
+            transform="rotate(-90)" stroke-linecap="round"/>
+    <!-- Detractors (15%) -->
+    <circle cx="0" cy="0" r="44" fill="none" stroke="#f04438" stroke-width="12"
+            stroke-dasharray="41 277" stroke-dashoffset="-241"
+            transform="rotate(-90)" stroke-linecap="round"/>
+    <text x="0" y="-2" text-anchor="middle" font-size="22" font-weight="700" fill="#181d27">+45</text>
+    <text x="0" y="14" text-anchor="middle" font-size="9" fill="#717680">Ótimo</text>
+  </g>
+
+  <!-- Legend -->
+  <circle cx="640" cy="204" r="4" fill="#10b981"/>
+  <text x="650" y="208" font-size="10" fill="#181d27">Promotores</text>
+  <text x="728" y="208" font-size="10" font-weight="700" fill="#181d27">60%</text>
+
+  <circle cx="640" cy="226" r="4" fill="#f79009"/>
+  <text x="650" y="230" font-size="10" fill="#181d27">Neutros</text>
+  <text x="728" y="230" font-size="10" font-weight="700" fill="#181d27">25%</text>
+
+  <circle cx="640" cy="248" r="4" fill="#f04438"/>
+  <text x="650" y="252" font-size="10" fill="#181d27">Detratores</text>
+  <text x="728" y="252" font-size="10" font-weight="700" fill="#181d27">15%</text>
+
+  <!-- Benchmark -->
+  <rect x="616" y="358" width="288" height="132" rx="14" fill="white" stroke="#e9eaeb"/>
+  <text x="640" y="388" font-size="13" font-weight="700" fill="#181d27">Benchmark do setor</text>
+
+  <rect x="640" y="404" width="240" height="32" rx="6" fill="#ecfdf3"/>
+  <text x="654" y="424" font-size="10" fill="#067647">Sua empresa</text>
+  <text x="866" y="424" text-anchor="end" font-size="12" font-weight="700" fill="#067647">+45</text>
+
+  <rect x="640" y="444" width="240" height="32" rx="6" fill="#fafafa"/>
+  <text x="654" y="464" font-size="10" fill="#717680">Média do setor</text>
+  <text x="866" y="464" text-anchor="end" font-size="12" font-weight="700" fill="#717680">+28</text>
+</svg>

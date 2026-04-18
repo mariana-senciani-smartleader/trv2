@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" font-family="Inter, system-ui, sans-serif">
+  <defs>
+    <linearGradient id="bgPulse" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff7ed"/>
+      <stop offset="1" stop-color="#fafafa"/>
+    </linearGradient>
+    <linearGradient id="orangePulse" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f79009"/>
+      <stop offset="1" stop-color="#ef6820"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="960" height="540" fill="url(#bgPulse)"/>
+
+  <!-- Header -->
+  <text x="480" y="56" text-anchor="middle" font-size="20" font-weight="700" fill="#181d27">Pesquisa Pulse · Sentimentos</text>
+  <text x="480" y="78" text-anchor="middle" font-size="12" font-weight="400" fill="#717680">Interface rápida e anônima · resposta em menos de 60 segundos</text>
+
+  <!-- Device frame (phone-like) -->
+  <rect x="100" y="110" width="360" height="380" rx="28" fill="white" stroke="#e9eaeb" stroke-width="2"/>
+  <rect x="100" y="110" width="360" height="50" rx="28" fill="url(#orangePulse)"/>
+  <rect x="100" y="138" width="360" height="22" fill="url(#orangePulse)"/>
+  <text x="124" y="140" font-size="13" font-weight="700" fill="white">Smartleader</text>
+  <rect x="368" y="124" width="84" height="22" rx="11" fill="rgba(255,255,255,0.25)"/>
+  <circle cx="382" cy="135" r="3" fill="white"/>
+  <text x="420" y="139" text-anchor="middle" font-size="9" font-weight="700" fill="white">ANÔNIMO</text>
+
+  <!-- Progress bar -->
+  <text x="124" y="190" font-size="9" font-weight="600" fill="#717680">3 de 8 perguntas</text>
+  <rect x="124" y="196" width="312" height="5" rx="2.5" fill="#f5f5f5"/>
+  <rect x="124" y="196" width="117" height="5" rx="2.5" fill="url(#orangePulse)"/>
+
+  <!-- Question -->
+  <text x="124" y="232" font-size="11" font-weight="600" fill="#b54708" letter-spacing="0.3">PERGUNTA 3/8</text>
+  <text x="124" y="256" font-size="15" font-weight="700" fill="#181d27">Como você está se sentindo</text>
+  <text x="124" y="275" font-size="15" font-weight="700" fill="#181d27">no trabalho esta semana?</text>
+
+  <!-- Emoji scale -->
+  <circle cx="144" cy="330" r="24" fill="#fafafa" stroke="#e9eaeb"/>
+  <text x="144" y="338" text-anchor="middle" font-size="22">😞</text>
+
+  <circle cx="206" cy="330" r="24" fill="#fafafa" stroke="#e9eaeb"/>
+  <text x="206" y="338" text-anchor="middle" font-size="22">😐</text>
+
+  <!-- Selected -->
+  <circle cx="280" cy="330" r="30" fill="url(#orangePulse)"/>
+  <circle cx="280" cy="330" r="30" fill="none" stroke="#fef0c7" stroke-width="4" opacity="0.6"/>
+  <text x="280" y="340" text-anchor="middle" font-size="26">🙂</text>
+
+  <circle cx="354" cy="330" r="24" fill="#fafafa" stroke="#e9eaeb"/>
+  <text x="354" y="338" text-anchor="middle" font-size="22">😊</text>
+
+  <circle cx="416" cy="330" r="24" fill="#fafafa" stroke="#e9eaeb"/>
+  <text x="416" y="338" text-anchor="middle" font-size="22">🤩</text>
+
+  <text x="144" y="374" text-anchor="middle" font-size="8" fill="#717680">Muito mal</text>
+  <text x="416" y="374" text-anchor="middle" font-size="8" fill="#717680">Ótimo</text>
+
+  <!-- Comment field -->
+  <rect x="124" y="396" width="312" height="54" rx="8" fill="#fafafa" stroke="#e9eaeb"/>
+  <text x="136" y="414" font-size="9" font-weight="600" fill="#717680">COMENTÁRIO · OPCIONAL</text>
+  <text x="136" y="432" font-size="10" fill="#b0b4bb" font-style="italic">Conte o que você quiser...</text>
+
+  <!-- Submit button -->
+  <rect x="124" y="464" width="312" height="14" rx="7" fill="#fffaeb"/>
+  <text x="280" y="474" text-anchor="middle" font-size="9" font-weight="700" fill="#b54708">PRESSIONE PARA AVANÇAR →</text>
+
+  <!-- RIGHT: Real-time stats -->
+  <rect x="520" y="120" width="376" height="192" rx="14" fill="white" stroke="#e9eaeb"/>
+  <text x="544" y="152" font-size="13" font-weight="700" fill="#181d27">Respostas em tempo real</text>
+  <text x="544" y="168" font-size="9" fill="#717680">Atualiza automaticamente</text>
+  <rect x="808" y="134" width="74" height="22" rx="11" fill="#ecfdf3"/>
+  <circle cx="822" cy="145" r="3" fill="#10b981"/>
+  <text x="856" y="149" text-anchor="middle" font-size="9" font-weight="700" fill="#067647">AO VIVO</text>
+
+  <!-- Mini bar chart of emoji distribution -->
+  <g>
+    <rect x="544" y="200" width="48" height="80" rx="6" fill="#fef2f2"/>
+    <rect x="544" y="260" width="48" height="20" rx="6" fill="#f04438"/>
+    <text x="568" y="296" text-anchor="middle" font-size="18">😞</text>
+    <text x="568" y="222" text-anchor="middle" font-size="11" font-weight="700" fill="#181d27">4%</text>
+
+    <rect x="608" y="180" width="48" height="100" rx="6" fill="#fffaeb"/>
+    <rect x="608" y="244" width="48" height="36" rx="6" fill="#f79009"/>
+    <text x="632" y="296" text-anchor="middle" font-size="18">😐</text>
+    <text x="632" y="202" text-anchor="middle" font-size="11" font-weight="700" fill="#181d27">13%</text>
+
+    <rect x="672" y="160" width="48" height="120" rx="6" fill="#eff8ff"/>
+    <rect x="672" y="210" width="48" height="70" rx="6" fill="#1570ef"/>
+    <text x="696" y="296" text-anchor="middle" font-size="18">🙂</text>
+    <text x="696" y="182" text-anchor="middle" font-size="11" font-weight="700" fill="#181d27">38%</text>
+
+    <rect x="736" y="152" width="48" height="128" rx="6" fill="#ecfdf3"/>
+    <rect x="736" y="196" width="48" height="84" rx="6" fill="#10b981"/>
+    <text x="760" y="296" text-anchor="middle" font-size="18">😊</text>
+    <text x="760" y="174" text-anchor="middle" font-size="11" font-weight="700" fill="#181d27">32%</text>
+
+    <rect x="800" y="180" width="48" height="100" rx="6" fill="#f0fdf4"/>
+    <rect x="800" y="244" width="48" height="36" rx="6" fill="#16a34a"/>
+    <text x="824" y="296" text-anchor="middle" font-size="18">🤩</text>
+    <text x="824" y="202" text-anchor="middle" font-size="11" font-weight="700" fill="#181d27">13%</text>
+  </g>
+
+  <!-- Bottom panel: summary -->
+  <rect x="520" y="328" width="376" height="162" rx="14" fill="white" stroke="#e9eaeb"/>
+  <text x="544" y="358" font-size="13" font-weight="700" fill="#181d27">Resumo da pesquisa</text>
+
+  <rect x="544" y="378" width="152" height="44" rx="8" fill="#fafafa"/>
+  <text x="556" y="396" font-size="9" font-weight="700" fill="#717680" letter-spacing="0.3">RESPONDENTES</text>
+  <text x="556" y="416" font-size="17" font-weight="700" fill="#181d27">289</text>
+  <text x="594" y="416" font-size="9" fill="#717680">/450</text>
+
+  <rect x="708" y="378" width="164" height="44" rx="8" fill="#ecfdf3"/>
+  <text x="720" y="396" font-size="9" font-weight="700" fill="#067647" letter-spacing="0.3">SATISFAÇÃO</text>
+  <text x="720" y="416" font-size="17" font-weight="700" fill="#181d27">4,1</text>
+  <text x="758" y="416" font-size="9" fill="#079455">de 5,0</text>
+
+  <rect x="544" y="432" width="328" height="40" rx="8" fill="#eff8ff"/>
+  <circle cx="562" cy="452" r="8" fill="#1570ef"/>
+  <text x="562" y="456" text-anchor="middle" font-size="10" font-weight="700" fill="white">i</text>
+  <text x="582" y="450" font-size="10" font-weight="600" fill="#1849a9">Tempo médio de resposta:</text>
+  <text x="582" y="464" font-size="10" fill="#1570ef">48 segundos · completa em 4 sessões</text>
+</svg>

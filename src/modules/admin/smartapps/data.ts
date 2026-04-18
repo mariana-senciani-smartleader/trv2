@@ -20,7 +20,11 @@ export interface PricingPlan {
   features: string[];
 }
 
-export type FeatureVisual = 'bi' | 'code' | 'realtime' | 'monitor' | 'security' | 'sync' | 'insight' | 'game' | 'assistant' | 'shop';
+export type FeatureVisual =
+  | 'bi' | 'code' | 'realtime' | 'monitor' | 'security' | 'sync'
+  | 'insight' | 'game' | 'assistant' | 'shop'
+  /* Pesquisas-specific visuals */
+  | 'builder' | 'formats' | 'live' | 'emojis' | 'actionflow' | 'anon';
 
 export interface SmartAppFeature {
   label: string;
@@ -148,6 +152,8 @@ export interface SmartAppProduct {
   tagline: string;
   contentTitle: string;
   contentBlocks: { text?: string; heading?: string }[];
+  featuresTitle?: string;
+  featuresSubtitle?: string;
   features: SmartAppFeature[];
   mediaItems?: MediaItem[];
   steps: string[];
@@ -207,39 +213,129 @@ export const SMART_APPS: SmartAppProduct[] = [
     iconName: 'pesquisas',
     tagline: 'Descubra como seus colaboradores estão se sentindo e tome decisões baseadas em dados.',
     contentTitle: 'Experimente o Básico, Alcance o Pro!',
+    featuresTitle: 'Tudo que você precisa pra ouvir sua equipe',
+    featuresSubtitle: 'Da criação ao plano de ação. Transforme respostas em decisões que movem o engajamento.',
     contentBlocks: [
       { text: 'Você já deu o primeiro passo, mas por que parar por aqui? Com o Plano Pro, você desbloqueia pesquisas ilimitadas para entender o que realmente move sua equipe.' },
       { text: 'Descubra como eles estão se sentindo hoje, amanhã e sempre que precisar!' },
       { text: 'Enquanto o Plano Básico oferece uma amostra valiosa, o Plano Pro vai muito além:' },
-      { heading: 'Pesquisas de Clima Ilimitadas' },
-      { text: 'Obtenha insights profundos sobre o ambiente de trabalho e identifique oportunidades de melhoria contínua.' },
-      { heading: 'Pesquisas Pulse/Sentimentos e e-NPS/NPS Sem Limites' },
-      { text: 'Acompanhe o engajamento e as preferências da sua equipe ao longo do ano.' },
+      { heading: '7 tipos de pesquisa em uma plataforma' },
+      { text: 'Clima, Pulse/Sentimentos, e-NPS/NPS, Preferência, Engajamento, Satisfação e Psicossocial (NR-1). Todas com modelos prontos e prontas para rodar em minutos.' },
+      { heading: 'Pesquisa Psicossocial conforme a NR-1' },
+      { text: 'Identifique riscos psicossociais no trabalho com um questionário atualizado conforme a Norma Regulamentadora 1, vigente desde 25 de maio de 2025.' },
       { heading: 'Planos de ação' },
-      { text: 'Desenvolva estratégias personalizadas com base nos resultados das pesquisas e melhore a performance de sua equipe.' },
-      { heading: 'Pesquisas externas' },
-      { text: 'Convide pessoas de fora da sua equipe e amplie o alcance das suas pesquisas.' },
+      { text: 'Desenvolva estratégias personalizadas com base nos resultados das pesquisas e melhore a performance da sua equipe.' },
+      { heading: 'Distribuição externa' },
+      { text: 'Convide pessoas de fora da sua equipe via link compartilhável e amplie o alcance das suas pesquisas.' },
     ],
     features: [
-      { label: 'Criação de pesquisas personalizadas' },
-      { label: 'Acompanhamento de Engajamento das participações' },
-      { label: 'Análise de resultados com relatórios dinâmicos' },
+      {
+        label: 'Pesquisas personalizadas com templates prontos',
+        title: 'Pesquisas personalizadas',
+        description: 'Crie do zero com múltipla escolha, escalas, texto livre e lógica condicional. Ou comece pelos 7 templates prontos, incluindo a Psicossocial baseada na NR-1.',
+        visual: 'builder',
+      },
+      {
+        label: '7 formatos: Clima, Pulse, e-NPS, Preferência, Engajamento, Satisfação, Psicossocial',
+        title: '7 formatos de pesquisa',
+        description: 'Clima, Pulse/Sentimentos, e-NPS/NPS, Preferência, Engajamento, Satisfação e Psicossocial (NR-1). Tudo em uma única plataforma, sem troca de ferramenta.',
+        visual: 'formats',
+      },
+      {
+        label: 'Respostas e engajamento em tempo real',
+        title: 'Respostas em tempo real',
+        description: 'Acompanhe a taxa de participação e as respostas conforme os colaboradores enviam. Dashboards ao vivo, sem espera pelo fim do ciclo.',
+        visual: 'live',
+      },
+      {
+        label: 'Emojis animados que engajam respondentes',
+        title: 'Emojis que engajam',
+        description: 'Escalas com emojis animados substituem notas numéricas frias. Respostas mais rápidas, intuitivas e com maior taxa de conclusão.',
+        visual: 'emojis',
+      },
+      {
+        label: 'Planos de Ação derivados dos resultados',
+        title: 'Planos de Ação integrados',
+        description: 'Cada resultado crítico vira um plano de ação com responsável, prazo e progresso. Fechando o ciclo entre insight e execução.',
+        visual: 'actionflow',
+      },
+      {
+        label: 'Anonimato protegido por design',
+        title: 'Anonimato garantido',
+        description: 'Respostas anônimas com agregação segura. Áreas com menos de 5 respondentes não são divulgadas, preservando a privacidade individual.',
+        visual: 'anon',
+      },
       { label: 'Pesquisas de Clima ilimitadas', proOnly: true },
-      { label: 'Pesquisas Psicossociais ilimitadas', proOnly: true },
       { label: 'Pesquisas Pulse/Sentimentos ilimitadas', proOnly: true },
       { label: 'Pesquisas e-NPS/NPS ilimitadas', proOnly: true },
-      { label: 'Pesquisas externas', proOnly: true },
-      { label: 'Gestão de Planos de Ação', proOnly: true },
-      { label: 'Questões condicionais', proOnly: true },
+      { label: 'Pesquisas de Preferência ilimitadas', proOnly: true },
+      { label: 'Pesquisas de Engajamento ilimitadas', proOnly: true },
+      { label: 'Pesquisas de Satisfação ilimitadas', proOnly: true },
+      { label: 'Pesquisa Psicossocial (NR-1) ilimitada', proOnly: true },
+      { label: 'Distribuição externa ilimitada', proOnly: true },
+      { label: 'Questões condicionais avançadas', proOnly: true },
+      { label: 'Gestão avançada de Planos de Ação', proOnly: true },
     ],
     mediaItems: [
-      { type: 'image', src: 'https://placehold.co/960x540/eff8ff/1570ef?text=Pesquisas+—+Dashboard', alt: 'Dashboard de pesquisas' },
-      { type: 'image', src: 'https://placehold.co/960x540/eff8ff/1570ef?text=Pesquisas+—+Relatórios', alt: 'Relatórios de engajamento' },
+      {
+        type: 'image',
+        src: '/assets/images/smartapps/pesquisas/climate-dashboard.svg',
+        alt: 'Dashboard de pesquisas com Clima Anual, Pulse Q2 e e-NPS em andamento',
+      },
+      {
+        type: 'image',
+        src: '/assets/images/smartapps/pesquisas/pulse-survey.svg',
+        alt: 'Interface de pesquisa Pulse com escala de emoji e respostas em tempo real',
+      },
+      {
+        type: 'image',
+        src: '/assets/images/smartapps/pesquisas/engagement-report.svg',
+        alt: 'Relatório de engajamento com notas por dimensão, e-NPS e benchmark do setor',
+      },
+      {
+        type: 'image',
+        src: '/assets/images/smartapps/pesquisas/action-plans.svg',
+        alt: 'Quadro de planos de ação derivados das pesquisas com responsáveis e prazos',
+      },
     ],
     steps: [
       'Configure sua primeira pesquisa em minutos',
       'Convide seus colaboradores para participar',
       'Analise os resultados e crie planos de ação',
+    ],
+    faq: [
+      {
+        question: 'Como funciona a contratação?',
+        answer: 'Ao clicar em Contratar, o acesso ao Plano Pro é liberado automaticamente e a cobrança entra no próximo ciclo. Você pode criar sua primeira pesquisa no mesmo dia, sem esperar.',
+      },
+      {
+        question: 'Como o anonimato é garantido?',
+        answer: 'As respostas são armazenadas separadas da identidade do respondente e só aparecem agregadas por área, cargo ou grupo. Áreas com menos de 5 respondentes não têm resultado publicado, impedindo a identificação por cruzamento.',
+      },
+      {
+        question: 'Quais tipos de pesquisa eu posso criar?',
+        answer: '7 tipos prontos: Clima, Pulse/Sentimentos, e-NPS/NPS, Preferência, Engajamento, Satisfação e Psicossocial (baseada na NR-1). Todas com modelos exclusivos Smartleader, editáveis ou usados como estão. Qualquer uma pode ser distribuída internamente ou via link externo.',
+      },
+      {
+        question: 'Posso enviar pesquisas para pessoas fora da empresa?',
+        answer: 'Sim. Qualquer um dos 7 tipos pode ser distribuído via link externo com proteção anti-duplicação. Útil para fornecedores, clientes internos, candidatos em processo seletivo ou benchmarks com empresas parceiras.',
+      },
+      {
+        question: 'Como os planos de ação são criados?',
+        answer: 'Ao identificar um resultado crítico (nota abaixo do limiar, queda entre ciclos ou área com atenção), você registra um plano de ação com responsável, prazo e marcos de progresso. O status fica visível no dashboard e serve de base para o próximo ciclo.',
+      },
+      {
+        question: 'Tem limite de pesquisas por mês?',
+        answer: 'O Plano Básico inclui uma amostra inicial para conhecer a plataforma. O Plano Pro desbloqueia pesquisas ilimitadas em todos os 7 formatos (Clima, Pulse, e-NPS, Preferência, Engajamento, Satisfação e Psicossocial), sem teto mensal.',
+      },
+      {
+        question: 'Posso personalizar as perguntas?',
+        answer: 'Sim. Você cria perguntas do zero com múltipla escolha, escalas numéricas, escalas com emojis, texto livre e lógica condicional (mostrar pergunta só se a anterior tiver X resposta). Templates prontos de todos os 7 tipos (Clima, Pulse, e-NPS, Preferência, Engajamento, Satisfação e Psicossocial) aceleram a criação.',
+      },
+      {
+        question: 'Os resultados aparecem em tempo real?',
+        answer: 'Sim. Conforme os colaboradores respondem, o dashboard atualiza automaticamente com taxa de participação, distribuição de respostas e indicadores agregados. Você não precisa esperar o fim do ciclo para começar a agir.',
+      },
     ],
   },
   {
