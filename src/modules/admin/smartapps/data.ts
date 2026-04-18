@@ -35,6 +35,104 @@ export interface FaqItem {
   answer: string;
 }
 
+/* ===================================================================
+   Contracted-state data (API · Usage · Billing)
+   Populated only for products that expose a post-contract experience
+   (currently: Smart Connector API). Empty for others.
+   =================================================================== */
+
+export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+export type EndpointStatus = 'active' | 'degraded' | 'down';
+
+export interface EndpointParam {
+  name: string;
+  type: string;
+  required?: boolean;
+  description: string;
+  example?: string;
+}
+
+export interface EndpointStatusCode {
+  code: number;
+  meaning: string;
+}
+
+export interface EndpointDocs {
+  summary?: string;
+  queryParams?: EndpointParam[];
+  requestBody?: EndpointParam[];
+  responseExample?: string;
+  rateLimit?: string;
+  statusCodes?: EndpointStatusCode[];
+  notes?: string;
+}
+
+export interface ApiEndpoint {
+  id: string;
+  method: HttpMethod;
+  path: string;
+  description: string;
+  status: EndpointStatus;
+  lastCalledAt: string | null;
+  docs?: EndpointDocs;
+}
+
+export interface ApiConfig {
+  baseUrl: string;
+  authType: 'bearer' | 'api-key';
+  authHeaderName: string;
+  tokenMasked: string;
+  endpoints: ApiEndpoint[];
+}
+
+export interface DailyUsage {
+  date: string;
+  calls: number;
+  errors: number;
+}
+
+export interface EndpointUsage {
+  endpointId: string;
+  totalCalls: number;
+  totalErrors: number;
+}
+
+export interface UsageData {
+  currentMonthCalls: number;
+  currentMonthErrors: number;
+  includedCalls: number;
+  capCalls: number;
+  dailyHistory: DailyUsage[];
+  perEndpoint: EndpointUsage[];
+}
+
+export type BillingEntryType = 'subscription' | 'overage' | 'cap-purchase';
+export type BillingStatus = 'paid' | 'pending' | 'failed';
+
+export interface BillingEntry {
+  id: string;
+  date: string;
+  type: BillingEntryType;
+  description: string;
+  amount: number;
+  addedBy: string;
+  status: BillingStatus;
+  receiptUrl: string;
+}
+
+export interface CapPackage {
+  id: string;
+  name: string;
+  additionalCalls: number;
+  price: number;
+  tagline: string;
+}
+
+export interface BillingData {
+  statement: BillingEntry[];
+  capPackages: CapPackage[];
+}
+
 export interface SmartAppProduct {
   id: string;
   name: string;
@@ -55,6 +153,44 @@ export interface SmartAppProduct {
   steps: string[];
   pricingPlans?: PricingPlan[];
   faq?: FaqItem[];
+  apiConfig?: ApiConfig;
+  usageData?: UsageData;
+  billingData?: BillingData;
+}
+
+/* Deterministic seed for the Smart Connector daily usage history — keeps
+   the chart stable across renders without needing Math.random. */
+function buildDailyHistory(): DailyUsage[] {
+  const base = new Date('2026-04-17T00:00:00Z');
+  const history: DailyUsage[] = [];
+  const totalDays = 365;
+  for (let i = totalDays - 1; i >= 0; i--) {
+    const d = new Date(base);
+    d.setDate(d.getDate() - i);
+    /* daysAgo = i (0 = today). We build a rich curve so each range slice
+       (5D/1M/3M/6M/1A) reveals a distinct visual character:
+       - Strong weekly weekend dip (visible on 1M)
+       - Mid-period valley ~60 days ago (visible on 3M)
+       - Seasonal slowdown ~200 days ago (visible on 6M)
+       - Gentle adoption growth with a ramp at ~300 days ago (visible on 1A) */
+    const dow = d.getUTCDay();
+    const weekly = Math.cos(i / (7 / (2 * Math.PI))) * 35;
+    const monthly = Math.sin(i / 11) * 70;
+    const midValley = Math.exp(-Math.pow((i - 60) / 18, 2)) * -160;
+    const seasonalDip = Math.exp(-Math.pow((i - 200) / 35, 2)) * -140;
+    const growthRamp = Math.exp(-Math.pow((i - 300) / 40, 2)) * 90;
+    const baseline = 320;
+    const drift = -0.25 * i;
+    const weekendDip = dow === 0 || dow === 6 ? -60 : 0;
+    const calls = Math.max(
+      40,
+      Math.round(baseline + drift + weekly + monthly + midValley + seasonalDip + growthRamp + weekendDip),
+    );
+    const errorSpike = i % 29 === 0 ? 4 : 0;
+    const errors = Math.max(0, Math.round(calls * 0.0045 + errorSpike));
+    history.push({ date: d.toISOString().slice(0, 10), calls, errors });
+  }
+  return history;
 }
 
 export const SMART_APPS: SmartAppProduct[] = [
@@ -481,5 +617,307 @@ export const SMART_APPS: SmartAppProduct[] = [
         ],
       },
     ],
+    apiConfig: {
+      baseUrl: 'https://api.smartleader.com.br/connector/v1',
+      authType: 'bearer',
+      authHeaderName: 'Authorization',
+      tokenMasked: 'sl_live_••••••••••••••4f2a',
+      endpoints: [
+        {
+          id: 'ep-sync-users', method: 'POST', path: '/sync-users',
+          description: 'Sincroniza base de colaboradores com sistema de folha',
+          status: 'active', lastCalledAt: '2026-04-17T10:32:00Z',
+          docs: {
+            summary: 'Envia um batch de colaboradores para criar, atualizar ou desativar usuários no Smartleader. Idempotente por matrícula.',
+            requestBody: [
+              { name: 'users', type: 'array<User>', required: true, description: 'Lista de colaboradores para sincronizar (máx. 500 por request).' },
+              { name: 'users[].matricula', type: 'string', required: true, description: 'Identificador único do colaborador.', example: '"0034289"' },
+              { name: 'users[].nome', type: 'string', required: true, description: 'Nome completo.', example: '"Ana Ribeiro Alves"' },
+              { name: 'users[].email', type: 'string', required: true, description: 'E-mail corporativo.', example: '"ana.alves@empresa.com"' },
+              { name: 'users[].cargo', type: 'string', required: false, description: 'Cargo atual.', example: '"Analista Sênior"' },
+              { name: 'users[].area', type: 'string', required: false, description: 'Área/departamento.', example: '"Tecnologia"' },
+              { name: 'users[].ativo', type: 'boolean', required: false, description: 'Define se o colaborador está ativo. Default: true.' },
+              { name: 'dryRun', type: 'boolean', required: false, description: 'Se true, valida o payload sem persistir.' },
+            ],
+            responseExample: `{
+  "syncId": "sync_01HX9A7B2C",
+  "processed": 247,
+  "created": 12,
+  "updated": 231,
+  "deactivated": 4,
+  "errors": []
+}`,
+            rateLimit: '30 req/min',
+            statusCodes: [
+              { code: 200, meaning: 'Sincronização concluída com sucesso' },
+              { code: 207, meaning: 'Sucesso parcial — alguns registros falharam (ver errors[])' },
+              { code: 400, meaning: 'Payload inválido' },
+              { code: 401, meaning: 'Token ausente ou inválido' },
+              { code: 429, meaning: 'Rate limit excedido' },
+            ],
+          },
+        },
+        {
+          id: 'ep-avaliacoes', method: 'GET', path: '/avaliacoes',
+          description: 'Avaliações de desempenho consolidadas por ano',
+          status: 'active', lastCalledAt: '2026-04-17T09:11:00Z',
+          docs: {
+            summary: 'Retorna notas finais e radar de competências por colaborador no ciclo especificado.',
+            queryParams: [
+              { name: 'ano', type: 'integer', required: true, description: 'Ano do ciclo avaliativo.', example: '2026' },
+              { name: 'colaboradorId', type: 'string', required: false, description: 'Filtra por um colaborador específico.' },
+              { name: 'area', type: 'string', required: false, description: 'Filtra por área organizacional.' },
+              { name: 'page', type: 'integer', required: false, description: 'Número da página (default: 1).' },
+              { name: 'pageSize', type: 'integer', required: false, description: 'Registros por página (máx. 200, default: 50).' },
+            ],
+            responseExample: `{
+  "data": [
+    {
+      "colaboradorId": "0034289",
+      "nome": "Ana Ribeiro Alves",
+      "ciclo": "2026-anual",
+      "notaFinal": 4.2,
+      "competencias": [
+        { "nome": "Liderança",    "nota": 4.5 },
+        { "nome": "Comunicação",  "nota": 4.0 },
+        { "nome": "Execução",     "nota": 4.1 }
+      ],
+      "avaliadoEm": "2026-03-15"
+    }
+  ],
+  "page": 1,
+  "total": 248
+}`,
+            rateLimit: '120 req/min',
+            statusCodes: [
+              { code: 200, meaning: 'Sucesso' },
+              { code: 400, meaning: 'Parâmetros inválidos' },
+              { code: 401, meaning: 'Token ausente ou inválido' },
+              { code: 404, meaning: 'Ciclo não encontrado para o ano informado' },
+            ],
+          },
+        },
+        {
+          id: 'ep-9box', method: 'GET', path: '/matriz-9box',
+          description: 'Posição atual e histórica na Matriz 9Box',
+          status: 'active', lastCalledAt: '2026-04-17T08:40:00Z',
+          docs: {
+            summary: 'Devolve o quadrante atual de cada colaborador e opcionalmente o histórico de movimentações.',
+            queryParams: [
+              { name: 'ano', type: 'integer', required: true, description: 'Ano de referência.', example: '2026' },
+              { name: 'incluirHistorico', type: 'boolean', required: false, description: 'Se true, inclui array history[] por colaborador.' },
+              { name: 'area', type: 'string', required: false, description: 'Filtra por área.' },
+            ],
+            responseExample: `{
+  "data": [
+    {
+      "colaboradorId": "0034289",
+      "quadrante": "Alto Potencial",
+      "eixoDesempenho": 4.2,
+      "eixoPotencial": 4.6,
+      "atualizadoEm": "2026-03-20"
+    }
+  ]
+}`,
+            rateLimit: '60 req/min',
+            statusCodes: [
+              { code: 200, meaning: 'Sucesso' },
+              { code: 401, meaning: 'Token ausente ou inválido' },
+              { code: 404, meaning: 'Nenhum ciclo 9Box publicado para o ano' },
+            ],
+          },
+        },
+        {
+          id: 'ep-metas', method: 'GET', path: '/metas',
+          description: 'Metas e OKRs (individual e por área)',
+          status: 'active', lastCalledAt: '2026-04-16T18:22:00Z',
+          docs: {
+            summary: 'Retorna metas com progresso agregado. Suporta filtros por tipo (meta | okr), ciclo e escopo.',
+            queryParams: [
+              { name: 'tipo', type: "'meta' | 'okr'", required: false, description: 'Tipo de objetivo. Default: ambos.' },
+              { name: 'cicloId', type: 'string', required: false, description: 'ID do ciclo (ex: ciclo_2026_q1).' },
+              { name: 'escopo', type: "'individual' | 'area' | 'empresa'", required: false, description: 'Escopo da meta.' },
+              { name: 'colaboradorId', type: 'string', required: false, description: 'Filtra por colaborador.' },
+            ],
+            responseExample: `{
+  "data": [
+    {
+      "id": "meta_01HX",
+      "titulo": "Reduzir turnover em 15% no Q2",
+      "tipo": "okr",
+      "escopo": "area",
+      "progresso": 0.62,
+      "status": "em-andamento",
+      "cicloId": "ciclo_2026_q2"
+    }
+  ]
+}`,
+            rateLimit: '120 req/min',
+            statusCodes: [
+              { code: 200, meaning: 'Sucesso' },
+              { code: 401, meaning: 'Token ausente ou inválido' },
+            ],
+          },
+        },
+        {
+          id: 'ep-feedback', method: 'GET', path: '/feedback',
+          description: 'Feedback contínuo (colaborador e área)',
+          status: 'active', lastCalledAt: '2026-04-16T15:04:00Z',
+          docs: {
+            summary: 'Retorna feedbacks oferecidos e solicitados, com filtros por período e tipo.',
+            queryParams: [
+              { name: 'desde', type: 'string (YYYY-MM-DD)', required: false, description: 'Data inicial do intervalo.' },
+              { name: 'ate', type: 'string (YYYY-MM-DD)', required: false, description: 'Data final do intervalo.' },
+              { name: 'tipo', type: "'oferecido' | 'solicitado' | 'empresa'", required: false, description: 'Filtra por tipo de feedback.' },
+              { name: 'colaboradorId', type: 'string', required: false, description: 'Filtra por colaborador.' },
+            ],
+            responseExample: `{
+  "data": [
+    {
+      "id": "fb_01HX",
+      "tipo": "oferecido",
+      "de": "0034289",
+      "para": "0045102",
+      "competencia": "Comunicação",
+      "mensagem": "Ótima condução na reunião de kickoff.",
+      "criadoEm": "2026-04-12T14:22:00Z"
+    }
+  ]
+}`,
+            rateLimit: '120 req/min',
+            statusCodes: [
+              { code: 200, meaning: 'Sucesso' },
+              { code: 401, meaning: 'Token ausente ou inválido' },
+            ],
+          },
+        },
+        {
+          id: 'ep-clima', method: 'GET', path: '/clima',
+          description: 'Pesquisas de clima com filtros de ano e tipo',
+          status: 'degraded', lastCalledAt: '2026-04-15T23:10:00Z',
+          docs: {
+            summary: 'Retorna resultados agregados das pesquisas de clima. Sem dados individuais (garante anonimato).',
+            queryParams: [
+              { name: 'ano', type: 'integer', required: true, description: 'Ano da pesquisa.', example: '2026' },
+              { name: 'tipo', type: "'pulse' | 'anual' | 'enps'", required: false, description: 'Tipo de pesquisa.' },
+              { name: 'area', type: 'string', required: false, description: 'Filtra por área (mínimo 5 respondentes).' },
+            ],
+            responseExample: `{
+  "pesquisaId": "clima_2026_pulse_q1",
+  "periodo": "2026-Q1",
+  "respondentes": 412,
+  "eNPS": 47,
+  "dimensoes": [
+    { "nome": "Engajamento",    "nota": 8.3 },
+    { "nome": "Liderança",      "nota": 7.9 },
+    { "nome": "Reconhecimento", "nota": 7.1 }
+  ]
+}`,
+            rateLimit: '60 req/min',
+            statusCodes: [
+              { code: 200, meaning: 'Sucesso' },
+              { code: 401, meaning: 'Token ausente ou inválido' },
+              { code: 404, meaning: 'Nenhuma pesquisa encontrada' },
+              { code: 422, meaning: 'Área com menos de 5 respondentes (bloqueado por anonimato)' },
+            ],
+            notes: 'Endpoint em instabilidade — pode ter latência elevada entre 23h e 2h (janela de ETL).',
+          },
+        },
+        {
+          id: 'ep-pdi', method: 'GET', path: '/pdi',
+          description: 'Planos de Desenvolvimento Individual',
+          status: 'active', lastCalledAt: '2026-04-14T11:48:00Z',
+          docs: {
+            summary: 'Retorna PDIs ativos com status das ações e competências trabalhadas.',
+            queryParams: [
+              { name: 'colaboradorId', type: 'string', required: false, description: 'Filtra por colaborador.' },
+              { name: 'status', type: "'ativo' | 'concluido' | 'atrasado'", required: false, description: 'Status do PDI.' },
+            ],
+            responseExample: `{
+  "data": [
+    {
+      "id": "pdi_01HX",
+      "colaboradorId": "0034289",
+      "competenciaFoco": "Liderança",
+      "acoes": [
+        { "titulo": "Curso de liderança situacional", "status": "concluido" },
+        { "titulo": "Mentoria quinzenal",              "status": "em-andamento" }
+      ],
+      "progresso": 0.5,
+      "prazo": "2026-06-30"
+    }
+  ]
+}`,
+            rateLimit: '60 req/min',
+            statusCodes: [
+              { code: 200, meaning: 'Sucesso' },
+              { code: 401, meaning: 'Token ausente ou inválido' },
+            ],
+          },
+        },
+        {
+          id: 'ep-treinamentos', method: 'GET', path: '/treinamentos',
+          description: 'Treinamentos e trilhas de aprendizagem (LMS)',
+          status: 'active', lastCalledAt: null,
+          docs: {
+            summary: 'Lista turmas, trilhas e progresso por colaborador no módulo de Treinamento.',
+            queryParams: [
+              { name: 'tipo', type: "'turma' | 'trilha' | 'conteudo'", required: false, description: 'Tipo do item.' },
+              { name: 'colaboradorId', type: 'string', required: false, description: 'Filtra por colaborador.' },
+              { name: 'status', type: "'nao-iniciado' | 'em-andamento' | 'concluido'", required: false, description: 'Status de conclusão.' },
+            ],
+            responseExample: `{
+  "data": [
+    {
+      "id": "turma_01HX",
+      "tipo": "turma",
+      "titulo": "Onboarding Comercial 2026",
+      "colaboradoresInscritos": 24,
+      "conclusao": 0.75,
+      "iniciadoEm": "2026-02-01"
+    }
+  ]
+}`,
+            rateLimit: '120 req/min',
+            statusCodes: [
+              { code: 200, meaning: 'Sucesso' },
+              { code: 401, meaning: 'Token ausente ou inválido' },
+            ],
+          },
+        },
+      ],
+    },
+    usageData: {
+      currentMonthCalls: 4380,
+      currentMonthErrors: 18,
+      includedCalls: 5000,
+      capCalls: 0,
+      dailyHistory: buildDailyHistory(),
+      perEndpoint: [
+        { endpointId: 'ep-sync-users',   totalCalls: 1640, totalErrors: 4 },
+        { endpointId: 'ep-avaliacoes',   totalCalls:  920, totalErrors: 6 },
+        { endpointId: 'ep-9box',         totalCalls:  610, totalErrors: 2 },
+        { endpointId: 'ep-metas',        totalCalls:  480, totalErrors: 1 },
+        { endpointId: 'ep-feedback',     totalCalls:  340, totalErrors: 0 },
+        { endpointId: 'ep-clima',        totalCalls:  210, totalErrors: 5 },
+        { endpointId: 'ep-pdi',          totalCalls:  130, totalErrors: 0 },
+        { endpointId: 'ep-treinamentos', totalCalls:   50, totalErrors: 0 },
+      ],
+    },
+    billingData: {
+      statement: [
+        { id: 'be-2026-04-15', date: '2026-04-15T00:00:00Z', type: 'subscription',  description: 'Mensalidade Starter — Abril 2026',          amount: 599.00, addedBy: 'Sistema',    status: 'pending', receiptUrl: '#' },
+        { id: 'be-2026-03-22', date: '2026-03-22T14:12:00Z', type: 'cap-purchase',  description: 'Pacote CAP +50.000 chamadas',               amount: 199.00, addedBy: 'Ana Silva',  status: 'paid',    receiptUrl: '#' },
+        { id: 'be-2026-03-15', date: '2026-03-15T00:00:00Z', type: 'subscription',  description: 'Mensalidade Starter — Março 2026',          amount: 599.00, addedBy: 'Sistema',    status: 'paid',    receiptUrl: '#' },
+        { id: 'be-2026-03-02', date: '2026-03-02T00:00:00Z', type: 'overage',       description: 'Excedente Fevereiro — 8.400 chamadas extras', amount:  50.40, addedBy: 'Sistema',  status: 'paid',    receiptUrl: '#' },
+        { id: 'be-2026-02-15', date: '2026-02-15T00:00:00Z', type: 'subscription',  description: 'Mensalidade Starter — Fevereiro 2026',      amount: 599.00, addedBy: 'Sistema',    status: 'paid',    receiptUrl: '#' },
+        { id: 'be-2026-01-15', date: '2026-01-15T00:00:00Z', type: 'subscription',  description: 'Mensalidade Starter — Janeiro 2026',        amount: 599.00, addedBy: 'Sistema',    status: 'paid',    receiptUrl: '#' },
+      ],
+      capPackages: [
+        { id: 'cap-10k',  name: 'CAP +10.000',  additionalCalls:  10000, price:  59.00, tagline: 'Para picos pontuais de consumo' },
+        { id: 'cap-50k',  name: 'CAP +50.000',  additionalCalls:  50000, price: 199.00, tagline: 'Mais popular — equilíbrio custo/volume' },
+        { id: 'cap-200k', name: 'CAP +200.000', additionalCalls: 200000, price: 599.00, tagline: 'Para operações de alto volume por período' },
+      ],
+    },
   },
 ];

@@ -148,8 +148,8 @@
 
   /* Dot-grid pattern */
   --sl-dev-pattern-dots:
-    radial-gradient(circle, rgba(13, 188, 121, 0.18) 1px, transparent 1px);
-  --sl-dev-pattern-dots-size:    24px 24px;
+    radial-gradient(circle, rgba(13, 188, 121, 0.09) 1px, transparent 1px);
+  --sl-dev-pattern-dots-size:    28px 28px;
 
   /* --- Top Menu Colors (customizable per client in light mode) --- */
   --sl-topmenu-bg: #101828;

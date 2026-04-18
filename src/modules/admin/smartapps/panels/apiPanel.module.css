@@ -1,0 +1,297 @@
+/* ================================================
+   API Panel — base URL + auth + endpoints list
+   ================================================ */
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-3xl);
+}
+
+.twoColumnGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sl-spacing-xl);
+}
+
+@media (max-width: 900px) {
+  .twoColumnGrid { grid-template-columns: 1fr; }
+}
+
+/* --- Config card (Base URL + Auth) --- */
+.configCard {
+  background-color: var(--sl-bg-primary);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-lg);
+  padding: var(--sl-spacing-2xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xl);
+}
+
+.configHeader {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sl-spacing-md);
+}
+
+.configIconWrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--sl-radius-md);
+  background-color: var(--sl-brand-50);
+  color: var(--sl-brand-600);
+  flex-shrink: 0;
+}
+
+.configTitle {
+  font-family: var(--sl-font-family-display);
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-semibold);
+  line-height: 24px;
+  color: var(--sl-text-primary);
+  margin: 0 0 2px 0;
+}
+
+.configSubtitle {
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-regular);
+  line-height: 20px;
+  color: var(--sl-text-tertiary);
+  margin: 0;
+}
+
+/* --- Copyable field (URL + token) --- */
+.copyableField {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
+  background-color: var(--sl-bg-secondary);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-md);
+}
+
+.copyableValue {
+  flex: 1;
+  min-width: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.copyableActions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.iconButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  background-color: transparent;
+  color: var(--sl-text-tertiary);
+  border-radius: var(--sl-radius-sm);
+  cursor: pointer;
+  transition: color 0.15s, background-color 0.15s;
+}
+
+.iconButton:hover {
+  color: var(--sl-text-secondary);
+  background-color: var(--sl-bg-primary);
+}
+
+.iconButtonSuccess {
+  color: var(--sl-success-600);
+}
+
+.iconButtonSuccess:hover {
+  color: var(--sl-success-600);
+}
+
+.inlineCode {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  padding: 1px 6px;
+  background-color: var(--sl-bg-secondary);
+  border-radius: var(--sl-radius-xs);
+  color: var(--sl-text-secondary);
+}
+
+/* --- Endpoints list --- */
+.endpointsCard {
+  background-color: var(--sl-bg-primary);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-lg);
+  overflow: hidden;
+}
+
+.endpointsHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--sl-spacing-lg);
+  padding: var(--sl-spacing-2xl);
+  border-bottom: 1px solid var(--sl-border-secondary);
+}
+
+.statusLegend {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sl-spacing-sm) var(--sl-spacing-lg);
+  padding: var(--sl-spacing-sm) var(--sl-spacing-md);
+  background-color: var(--sl-bg-secondary);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-md);
+  flex-shrink: 0;
+}
+
+.statusLegendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-tertiary);
+  white-space: nowrap;
+}
+
+.statusLegendDot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--sl-radius-full);
+  flex-shrink: 0;
+}
+
+@media (max-width: 720px) {
+  .endpointsHeader {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .statusLegend {
+    justify-content: flex-start;
+  }
+}
+
+.endpointsList {
+  display: flex;
+  flex-direction: column;
+}
+
+.endpointRow {
+  display: grid;
+  grid-template-columns: auto auto minmax(160px, 200px) 1fr auto auto;
+  gap: var(--sl-spacing-lg);
+  align-items: center;
+  width: 100%;
+  padding: var(--sl-spacing-lg) var(--sl-spacing-2xl);
+  border: none;
+  border-bottom: 1px solid var(--sl-border-secondary);
+  background-color: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  transition: background-color 0.15s;
+}
+
+.endpointRow:last-child { border-bottom: none; }
+.endpointRow:hover { background-color: var(--sl-bg-secondary); }
+.endpointRow:focus-visible {
+  outline: 2px solid var(--sl-brand-600);
+  outline-offset: -2px;
+}
+
+.endpointChevron {
+  color: var(--sl-text-quaternary);
+  flex-shrink: 0;
+  transition: transform 0.15s, color 0.15s;
+}
+
+.endpointRow:hover .endpointChevron {
+  color: var(--sl-text-secondary);
+  transform: translateX(2px);
+}
+
+.statusDot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--sl-radius-full);
+  flex-shrink: 0;
+}
+
+.statusActive   { background-color: var(--sl-success-500); box-shadow: 0 0 0 3px var(--sl-success-50); }
+.statusDegraded { background-color: var(--sl-warning-500); box-shadow: 0 0 0 3px var(--sl-warning-50); }
+.statusDown     { background-color: var(--sl-error-500);   box-shadow: 0 0 0 3px var(--sl-error-50); }
+
+.methodBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 54px;
+  height: 22px;
+  padding: 0 var(--sl-spacing-sm);
+  border-radius: var(--sl-radius-xs);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  font-weight: var(--sl-font-bold);
+  letter-spacing: 0.03em;
+}
+
+.methodGet    { background-color: var(--sl-brand-50);   color: var(--sl-brand-700); }
+.methodPost   { background-color: var(--sl-success-50); color: var(--sl-success-700); }
+.methodPut    { background-color: var(--sl-warning-50); color: var(--sl-warning-700); }
+.methodPatch  { background-color: var(--sl-warning-50); color: var(--sl-warning-700); }
+.methodDelete { background-color: var(--sl-error-50);   color: var(--sl-error-700); }
+
+.endpointPath {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.endpointDescription {
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-regular);
+  color: var(--sl-text-tertiary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.endpointLastCall {
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-quaternary);
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .endpointRow {
+    grid-template-columns: auto auto 1fr;
+    row-gap: var(--sl-spacing-xs);
+  }
+  .endpointDescription,
+  .endpointLastCall {
+    grid-column: 2 / -1;
+  }
+}

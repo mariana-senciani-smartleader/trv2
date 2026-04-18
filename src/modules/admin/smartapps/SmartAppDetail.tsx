@@ -6,14 +6,19 @@ import {
   ArrowRight,
   ArrowUp,
   BadgeCheck,
+  BarChart3,
+  BookOpen,
   Check,
   CheckCircle2,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  Code,
   Lock,
   Mail,
+  Maximize2,
   Play,
+  Receipt,
   RefreshCw,
   Share2,
   ShieldCheck,
@@ -22,8 +27,13 @@ import {
 } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import ContentContainer from '../../../components/layout/ContentContainer';
-import type { FaqItem, FeatureVisual, PricingPlan, SmartAppFeature, SmartAppProduct } from './data';
+import type { BillingData, FaqItem, FeatureVisual, PricingPlan, SmartAppFeature, SmartAppProduct, UsageData } from './data';
+import ApiPanel from './panels/ApiPanel';
+import UsagePanel from './panels/UsagePanel';
+import BillingPanel from './panels/BillingPanel';
 import styles from './styles/smartappDetail.module.css';
+
+type SmartAppTab = 'overview' | 'api' | 'usage' | 'billing';
 
 function FaqSection({ items }: { items: FaqItem[] }) {
   const [openIds, setOpenIds] = useState<Set<number>>(new Set());
@@ -406,15 +416,21 @@ function FeatureGrid({ features }: { features: SmartAppFeature[] }) {
   );
 }
 
-function PricingSection({ plans }: { plans: PricingPlan[] }) {
+interface PricingSectionProps {
+  plans: PricingPlan[];
+  activePlanId: string | null;
+  onActivePlanChange: (id: string | null) => void;
+}
+
+function PricingSection({ plans, activePlanId, onActivePlanChange }: PricingSectionProps) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [atStart, setAtStart] = useState(true);
   const [atEnd, setAtEnd] = useState(false);
 
-  /* Plan contract flow — no plan active by default */
-  const [activePlanId, setActivePlanId] = useState<string | null>(null);
+  /* Plan contract flow — active plan is now controlled by parent */
   const [pendingPlan, setPendingPlan] = useState<PricingPlan | null>(null);
   const [contactSent, setContactSent] = useState(false);
+  const [contractSuccess, setContractSuccess] = useState(false);
 
   const activePlan = activePlanId ? plans.find((p) => p.id === activePlanId) ?? null : null;
 
@@ -451,15 +467,23 @@ function PricingSection({ plans }: { plans: PricingPlan[] }) {
         setContactSent(false);
       }, 2500);
     } else {
-      /* Standard contract flow: switch active plan immediately */
-      setActivePlanId(pendingPlan.id);
-      setPendingPlan(null);
+      /* Standard contract flow: show success transition, then lift to parent.
+         The delayed onActivePlanChange lets the user see the success animation
+         before the tabs appear (parent auto-switches to the API tab). */
+      const contractedPlan = pendingPlan;
+      setContractSuccess(true);
+      setTimeout(() => {
+        onActivePlanChange(contractedPlan.id);
+        setPendingPlan(null);
+        setContractSuccess(false);
+      }, 2200);
     }
   }
 
   function cancelContract() {
     setPendingPlan(null);
     setContactSent(false);
+    setContractSuccess(false);
   }
 
   /* ESC key closes the confirmation modal */
@@ -629,7 +653,31 @@ function PricingSection({ plans }: { plans: PricingPlan[] }) {
           aria-labelledby="plan-modal-title"
         >
           <div className={styles.planModal} onClick={(e) => e.stopPropagation()}>
-            {contactSent ? (
+            {contractSuccess && pendingPlan ? (
+              /* Contract confirmed — celebratory success state.
+                 Auto-dismisses and triggers the tabs to appear via parent. */
+              <div className={`${styles.planModalSuccess} ${styles.planModalSuccessContract}`}>
+                <div className={styles.planModalSuccessSparkles} aria-hidden="true">
+                  <Sparkles size={14} className={styles.planModalSparkleTl} />
+                  <Sparkles size={10} className={styles.planModalSparkleTr} />
+                  <Sparkles size={12} className={styles.planModalSparkleBl} />
+                  <Sparkles size={8}  className={styles.planModalSparkleBr} />
+                </div>
+                <div className={`${styles.planModalSuccessIcon} ${styles.planModalSuccessIconContract}`}>
+                  <CheckCircle2 size={40} strokeWidth={2} />
+                </div>
+                <h3 className={styles.planModalSuccessTitle}>
+                  Plano {pendingPlan.name} contratado!
+                </h3>
+                <p className={styles.planModalSuccessText}>
+                  Seu acesso foi liberado. Vamos levar você para a área técnica
+                  para começar a integração.
+                </p>
+                <div className={styles.planModalSuccessProgress} aria-hidden="true">
+                  <span className={styles.planModalSuccessProgressFill} />
+                </div>
+              </div>
+            ) : contactSent ? (
               /* Contact request — success state */
               <div className={styles.planModalSuccess}>
                 <div className={styles.planModalSuccessIcon}>
@@ -778,6 +826,23 @@ export default function SmartAppDetail({ product, icon, onBack }: SmartAppDetail
   const sentinelRef = useRef<HTMLDivElement>(null);
   const [showStickyBar, setShowStickyBar] = useState(false);
   const [slideIndex, setSlideIndex] = useState(0);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [lightboxClosing, setLightboxClosing] = useState(false);
+
+  /* Seed activePlanId from product.plan so products that arrive pre-contracted
+     (plan: 'pro') open directly in the contracted experience with the first
+     plan highlighted. For 'basic' products, user must contract in-session. */
+  const [activePlanId, setActivePlanId] = useState<string | null>(() =>
+    product.plan === 'pro' && product.pricingPlans?.[0]
+      ? product.pricingPlans[0].id
+      : null,
+  );
+  const [activeTab, setActiveTab] = useState<SmartAppTab>('overview');
+
+  /* Mutable local copies of usage + billing so runtime CAP purchases
+     update the UI. In production this would be server-backed. */
+  const [usageData, setUsageData] = useState<UsageData | null>(product.usageData ?? null);
+  const [billingData, setBillingData] = useState<BillingData | null>(product.billingData ?? null);
 
   useEffect(() => {
     const sentinel = sentinelRef.current;
@@ -790,8 +855,45 @@ export default function SmartAppDetail({ product, icon, onBack }: SmartAppDetail
     return () => observer.disconnect();
   }, []);
 
+  /* When a plan is contracted (transition null → id), auto-switch to API tab
+     so the user immediately sees the technical payoff of contracting. */
+  function handleActivePlanChange(nextId: string | null) {
+    const wasNull = activePlanId === null;
+    setActivePlanId(nextId);
+    if (wasNull && nextId !== null) {
+      setActiveTab('api');
+      requestAnimationFrame(() => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    }
+    if (nextId === null) setActiveTab('overview');
+  }
+
+  /* Called from CapContractModal in BillingPanel. Adds a new statement
+     entry and bumps capCalls in usage. */
+  function handleCapContracted(packageId: string) {
+    if (!billingData || !usageData) return;
+    const pkg = billingData.capPackages.find((p) => p.id === packageId);
+    if (!pkg) return;
+    const now = new Date().toISOString();
+    const newEntry = {
+      id: `be-cap-${Date.now()}`,
+      date: now,
+      type: 'cap-purchase' as const,
+      description: `Pacote ${pkg.name} chamadas`,
+      amount: pkg.price,
+      addedBy: 'Ana Silva',
+      status: 'paid' as const,
+      receiptUrl: '#',
+    };
+    setBillingData({ ...billingData, statement: [newEntry, ...billingData.statement] });
+    setUsageData({ ...usageData, capCalls: usageData.capCalls + pkg.additionalCalls });
+  }
+
   const planLabel = product.plan === 'pro' ? 'Plano PRO' : 'Plano Básico';
-  const isContracted = product.plan === 'pro';
+  const isContracted = activePlanId !== null;
+  const hasContractedData = Boolean(product.apiConfig && usageData && billingData);
+  const showTabs = isContracted && hasContractedData;
   const media = product.mediaItems ?? [];
   const hasMedia = media.length > 0;
   const baseFeatures = product.features.filter((f) => !f.proOnly);
@@ -819,10 +921,63 @@ export default function SmartAppDetail({ product, icon, onBack }: SmartAppDetail
     setSlideIndex((i) => (i === media.length - 1 ? 0 : i + 1));
   }
 
+  function openLightbox() {
+    setLightboxClosing(false);
+    setLightboxOpen(true);
+  }
+
+  function closeLightbox() {
+    setLightboxClosing(true);
+    setTimeout(() => {
+      setLightboxOpen(false);
+      setLightboxClosing(false);
+    }, 250);
+  }
+
+  /* Keyboard navigation while lightbox is open: Esc closes, arrows navigate.
+     Inline the state updates (instead of calling prevSlide/nextSlide/closeLightbox)
+     so the effect doesn't need unstable function refs in its deps array. */
+  useEffect(() => {
+    if (!lightboxOpen || lightboxClosing) return;
+    function onKey(e: KeyboardEvent) {
+      if (e.key === 'Escape') {
+        setLightboxClosing(true);
+        setTimeout(() => {
+          setLightboxOpen(false);
+          setLightboxClosing(false);
+        }, 250);
+      } else if (e.key === 'ArrowLeft' && media.length > 1) {
+        setSlideIndex((i) => (i === 0 ? media.length - 1 : i - 1));
+      } else if (e.key === 'ArrowRight' && media.length > 1) {
+        setSlideIndex((i) => (i === media.length - 1 ? 0 : i + 1));
+      }
+    }
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [lightboxOpen, lightboxClosing, media.length]);
+
+  const activeMedia = hasMedia ? media[slideIndex] : null;
+
+  const heroPlanBadgeClass = isContracted
+    ? styles.heroPlanPro
+    : product.plan === 'pro'
+      ? styles.heroPlanPro
+      : styles.heroPlanBasic;
+  const heroPlanLabel = isContracted && activePlanId
+    ? `Plano ${product.pricingPlans?.find((p) => p.id === activePlanId)?.name ?? planLabel}`
+    : planLabel;
+
+  const tabs: { id: SmartAppTab; label: string; icon: ReactNode }[] = [
+    { id: 'overview', label: 'Sobre',    icon: <BookOpen  size={16} strokeWidth={2} /> },
+    { id: 'api',      label: 'API',      icon: <Code      size={16} strokeWidth={2} /> },
+    { id: 'usage',    label: 'Uso',      icon: <BarChart3 size={16} strokeWidth={2} /> },
+    { id: 'billing',  label: 'Cobrança', icon: <Receipt   size={16} strokeWidth={2} /> },
+  ];
+
   return (
     <div className={styles.page}>
       {/* Hero */}
-      <div className={styles.hero}>
+      <div className={`${styles.hero} ${showTabs ? styles.heroWithTabs : ''}`}>
         <div className={styles.heroContent}>
           <button className={styles.backButton} onClick={onBack} type="button">
             <ArrowLeft size={20} />
@@ -838,9 +993,9 @@ export default function SmartAppDetail({ product, icon, onBack }: SmartAppDetail
             <div className={styles.heroText}>
               <div className={styles.heroTitleRow}>
                 <h1 className={styles.heroTitle}>{product.name}</h1>
-                <span className={`${styles.heroPlanBadge} ${product.plan === 'pro' ? styles.heroPlanPro : styles.heroPlanBasic}`}>
-                  {product.plan === 'pro' && <BadgeCheck size={14} />}
-                  {planLabel}
+                <span className={`${styles.heroPlanBadge} ${heroPlanBadgeClass}`}>
+                  {isContracted && <BadgeCheck size={14} />}
+                  {heroPlanLabel}
                 </span>
               </div>
               <p className={styles.heroTagline}>{product.tagline}</p>
@@ -849,11 +1004,38 @@ export default function SmartAppDetail({ product, icon, onBack }: SmartAppDetail
         </div>
       </div>
 
+      {/* Tabs — only appear when a plan is contracted and panel data is present */}
+      {showTabs && (
+        <div className={styles.tabsCard}>
+          <div className={styles.tabsCardInner}>
+            <div className={styles.tabsBar} role="tablist">
+              {tabs.map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === tab.id}
+                  className={`${styles.tabButton} ${activeTab === tab.id ? styles.tabButtonActive : ''}`}
+                  onClick={() => setActiveTab(tab.id)}
+                >
+                  {tab.icon}
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
       <div ref={sentinelRef} />
 
       {/* Content */}
       <div className={styles.contentArea}>
         <ContentContainer>
+
+          {/* Overview tab — the commercial/marketing content (always rendered
+              for non-contracted; becomes the 'Sobre' tab when contracted) */}
+          {(!showTabs || activeTab === 'overview') && (<>
 
           {/* Overview block — blueprint/circuit pattern, distinct from features */}
           <section className={`${styles.sectionBlock} ${styles.sectionBlockGlow}`}>
@@ -969,10 +1151,23 @@ export default function SmartAppDetail({ product, icon, onBack }: SmartAppDetail
                           <source src={item.src} />
                         </video>
                       ) : (
-                        <img className={styles.slideMedia} src={item.src} alt={item.alt ?? ''} />
+                        <img
+                          className={`${styles.slideMedia} ${styles.slideMediaClickable}`}
+                          src={item.src}
+                          alt={item.alt ?? ''}
+                          onClick={openLightbox}
+                        />
                       )}
                     </div>
                   ))}
+                  <button
+                    type="button"
+                    className={styles.slideExpandBtn}
+                    onClick={openLightbox}
+                    aria-label="Expandir mídia"
+                  >
+                    <Maximize2 size={16} strokeWidth={2.25} />
+                  </button>
                   {media.length > 1 && (
                     <>
                       <button className={`${styles.mediaArrow} ${styles.mediaArrowLeft}`} onClick={prevSlide} type="button" aria-label="Anterior">
@@ -1042,7 +1237,11 @@ export default function SmartAppDetail({ product, icon, onBack }: SmartAppDetail
           {product.pricingPlans && product.pricingPlans.length > 0 ? (
             <section className={`${styles.sectionBlock} ${styles.sectionBlockPlain}`}>
               <div className={styles.sectionBlockInner}>
-                <PricingSection plans={product.pricingPlans} />
+                <PricingSection
+                  plans={product.pricingPlans}
+                  activePlanId={activePlanId}
+                  onActivePlanChange={handleActivePlanChange}
+                />
               </div>
             </section>
           ) : (
@@ -1098,12 +1297,115 @@ export default function SmartAppDetail({ product, icon, onBack }: SmartAppDetail
               )}
             </div>
           </section>
+
+          </>)}
+
+          {/* API tab — endpoints, base URL, auth */}
+          {showTabs && activeTab === 'api' && product.apiConfig && (
+            <ApiPanel apiConfig={product.apiConfig} />
+          )}
+
+          {/* Usage tab — KPIs, charts, per-endpoint breakdown */}
+          {showTabs && activeTab === 'usage' && usageData && product.apiConfig && billingData && (
+            <UsagePanel
+              usage={usageData}
+              endpoints={product.apiConfig.endpoints}
+              capPackages={billingData.capPackages}
+              onCapContracted={handleCapContracted}
+            />
+          )}
+
+          {/* Billing tab — statement table, CAP purchase */}
+          {showTabs && activeTab === 'billing' && billingData && (
+            <BillingPanel
+              billing={billingData}
+              onCapContracted={handleCapContracted}
+            />
+          )}
         </ContentContainer>
       </div>
 
+      {/* Media lightbox — portal to body so it covers full viewport */}
+      {lightboxOpen && activeMedia && createPortal(
+        <div
+          className={`${styles.lightboxOverlay} ${lightboxClosing ? styles.lightboxOverlayClosing : ''}`}
+          onClick={closeLightbox}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Visualização ampliada da mídia"
+        >
+          <button
+            type="button"
+            className={styles.lightboxClose}
+            onClick={closeLightbox}
+            aria-label="Fechar"
+          >
+            <X size={24} strokeWidth={2.25} />
+          </button>
+          {media.length > 1 && (
+            <>
+              <button
+                type="button"
+                className={`${styles.lightboxArrow} ${styles.lightboxArrowLeft}`}
+                onClick={(e) => { e.stopPropagation(); prevSlide(); }}
+                aria-label="Anterior"
+              >
+                <ChevronLeft size={28} strokeWidth={2.25} />
+              </button>
+              <button
+                type="button"
+                className={`${styles.lightboxArrow} ${styles.lightboxArrowRight}`}
+                onClick={(e) => { e.stopPropagation(); nextSlide(); }}
+                aria-label="Próximo"
+              >
+                <ChevronRight size={28} strokeWidth={2.25} />
+              </button>
+            </>
+          )}
+          <div
+            className={`${styles.lightboxStage} ${lightboxClosing ? styles.lightboxStageClosing : ''}`}
+            onClick={(e) => e.stopPropagation()}
+          >
+            {activeMedia.type === 'youtube' ? (
+              <div className={styles.lightboxIframeWrap}>
+                <iframe
+                  className={styles.lightboxIframe}
+                  src={getYouTubeEmbedUrl(activeMedia.src)}
+                  title={activeMedia.alt ?? 'Vídeo'}
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                />
+              </div>
+            ) : activeMedia.type === 'video' ? (
+              <video
+                className={styles.lightboxMedia}
+                autoPlay
+                loop
+                playsInline
+                controls
+              >
+                <source src={activeMedia.src} />
+              </video>
+            ) : (
+              <img
+                className={styles.lightboxMedia}
+                src={activeMedia.src}
+                alt={activeMedia.alt ?? ''}
+              />
+            )}
+          </div>
+          {media.length > 1 && (
+            <div className={styles.lightboxCounter} aria-hidden="true">
+              {slideIndex + 1} / {media.length}
+            </div>
+          )}
+        </div>,
+        document.body,
+      )}
+
       {/* Sticky CTA Bar — hidden when product has its own pricing grid
-          (e.g., Smart Connector), since user selects a plan directly there */}
-      {!product.pricingPlans && (
+          (e.g., Smart Connector), or when the user is browsing a non-overview tab */}
+      {!product.pricingPlans && (!showTabs || activeTab === 'overview') && (
         <div className={`${styles.stickyBar} ${showStickyBar ? styles.stickyBarVisible : ''}`}>
           <div className={styles.stickyBarInner}>
             <div className={styles.stickyBarLeft}>

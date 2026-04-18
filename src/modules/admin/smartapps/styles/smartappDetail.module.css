@@ -11,6 +11,85 @@
   background-color: var(--sl-bg-primary);
 }
 
+/* When tabs are present, hero needs extra bottom padding so the floating
+   tabsCard has a visual bleed zone to overlap into. */
+.heroWithTabs {
+  padding-bottom: calc(var(--sl-spacing-5xl) + var(--sl-spacing-3xl));
+}
+
+/* --- Tabs Card (floating over hero bottom edge — mirrors ModuleHeader) --- */
+.tabsCard {
+  max-width: var(--sl-container-max-width);
+  margin: 0 auto;
+  margin-top: calc(-1 * var(--sl-spacing-3xl));
+  margin-bottom: var(--sl-spacing-xl);
+  position: relative;
+  z-index: 2;
+}
+
+.tabsCardInner {
+  background-color: var(--sl-bg-primary);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+  padding: var(--sl-spacing-lg);
+  box-shadow: 0px 1px 2px 0px rgba(10, 13, 18, 0.05);
+}
+
+.tabsBar {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+  padding: var(--sl-spacing-xs);
+  background-color: var(--sl-bg-secondary);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-lg);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tabsBar::-webkit-scrollbar { display: none; }
+
+.tabButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sl-spacing-sm);
+  height: 36px;
+  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
+  border-radius: var(--sl-radius-sm);
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  line-height: 20px;
+  color: var(--sl-text-quaternary);
+  white-space: nowrap;
+  cursor: pointer;
+  border: none;
+  background: none;
+  transition: color 0.15s, background-color 0.15s;
+}
+
+.tabButton:hover {
+  color: var(--sl-text-tertiary);
+}
+
+.tabButtonActive {
+  background-color: var(--sl-bg-primary);
+  color: var(--sl-text-secondary);
+  box-shadow:
+    0px 1px 3px 0px rgba(10, 13, 18, 0.1),
+    0px 1px 2px -1px rgba(10, 13, 18, 0.1);
+}
+
+.tabButtonActive:hover {
+  color: var(--sl-text-secondary);
+}
+
+/* Each panel is a wrapper section inside contentArea */
+.panelSection {
+  margin-bottom: var(--sl-spacing-5xl);
+}
+
 .heroContent {
   display: flex;
   flex-direction: column;
@@ -196,6 +275,44 @@
 
 .mediaArrowLeft { left: var(--sl-spacing-xl); }
 .mediaArrowRight { right: var(--sl-spacing-xl); }
+
+/* Expand button — top-right of viewport, reveals on hover.
+   Universal entry point to the lightbox (works for img/video/iframe). */
+.slideExpandBtn {
+  position: absolute;
+  top: var(--sl-spacing-md);
+  right: var(--sl-spacing-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--sl-radius-full);
+  background-color: rgba(10, 13, 18, 0.7);
+  color: #fafafa;
+  border: none;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.2s ease, background-color 0.15s, transform 0.15s;
+  z-index: 3;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.mediaViewport:hover .slideExpandBtn,
+.slideExpandBtn:focus-visible {
+  opacity: 1;
+}
+
+.slideExpandBtn:hover {
+  background-color: rgba(10, 13, 18, 0.88);
+  transform: scale(1.06);
+}
+
+/* Images are directly clickable — signal with zoom-in cursor */
+.slideMediaClickable {
+  cursor: zoom-in;
+}
 
 .filmstrip {
   display: flex;
@@ -570,7 +687,10 @@
 }
 
 [data-theme="dark"] .sectionBlockPattern {
-  opacity: 0.35;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  opacity: 1;
 }
 
 /* Glow — used on overview block. Blueprint/circuit board pattern with
@@ -582,6 +702,25 @@
 
 [data-theme="dark"] .sectionBlockGlow {
   background-color: var(--sl-bg-primary);
+}
+
+[data-theme="dark"] .sectionBlockGlow::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 900px;
+  height: 440px;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse at center,
+      rgba(91, 103, 240, 0.10) 0%,
+      rgba(21, 112, 239, 0.06) 40%,
+      transparent 75%);
+  filter: blur(60px);
+  pointer-events: none;
+  z-index: 0;
 }
 
 /* Circuit SVG pattern — absolute, covers section, masked for center focus */
@@ -599,8 +738,8 @@
 }
 
 [data-theme="dark"] .sectionBlockCircuit {
-  color: var(--sl-gray-600);
-  opacity: 0.5;
+  color: rgba(255, 255, 255, 0.05);
+  opacity: 1;
 }
 
 /* ================================================
@@ -1823,6 +1962,94 @@
   max-width: 360px;
 }
 
+/* ---- Contract success (more celebratory variant of planModalSuccess) ---- */
+.planModalSuccessContract {
+  position: relative;
+  overflow: hidden;
+  padding: var(--sl-spacing-6xl) var(--sl-spacing-2xl) var(--sl-spacing-3xl);
+  background: radial-gradient(
+    ellipse at top,
+    var(--sl-brand-25) 0%,
+    var(--sl-bg-primary) 60%
+  );
+  border-radius: var(--sl-radius-2xl);
+}
+
+/* Brand gradient circle around check — replaces plain success green */
+.planModalSuccessIconContract {
+  background: linear-gradient(135deg, var(--sl-brand-500), var(--sl-brand-700));
+  color: var(--sl-color-white);
+  box-shadow: 0 12px 32px rgba(21, 112, 239, 0.35);
+  animation: contractIconPop 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+[data-theme="dark"] .planModalSuccessIconContract {
+  background: linear-gradient(135deg, var(--sl-brand-500), var(--sl-brand-700));
+  color: var(--sl-color-white);
+  box-shadow: 0 12px 32px rgba(21, 112, 239, 0.45);
+}
+
+@keyframes contractIconPop {
+  0%   { transform: scale(0) rotate(-12deg); opacity: 0; }
+  55%  { transform: scale(1.12) rotate(4deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg);   opacity: 1; }
+}
+
+/* Decorative sparkles floating around the icon */
+.planModalSuccessSparkles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  color: var(--sl-brand-500);
+}
+
+.planModalSparkleTl,
+.planModalSparkleTr,
+.planModalSparkleBl,
+.planModalSparkleBr {
+  position: absolute;
+  color: inherit;
+  opacity: 0;
+  animation: sparkleTwinkle 2.4s ease-in-out infinite;
+  filter: drop-shadow(0 0 4px var(--sl-brand-200));
+}
+
+.planModalSparkleTl { top: 22%;  left: 20%;  animation-delay: 0.2s; }
+.planModalSparkleTr { top: 18%;  right: 24%; animation-delay: 0.6s; color: var(--sl-warning-500); }
+.planModalSparkleBl { top: 58%;  left: 14%;  animation-delay: 1.0s; color: var(--sl-warning-500); }
+.planModalSparkleBr { top: 52%;  right: 18%; animation-delay: 1.4s; }
+
+@keyframes sparkleTwinkle {
+  0%, 100% { opacity: 0; transform: scale(0.6) rotate(0deg); }
+  40%      { opacity: 0.9; transform: scale(1) rotate(18deg); }
+  60%      { opacity: 0.9; transform: scale(1) rotate(-12deg); }
+}
+
+/* Progress bar ticking down the redirect countdown */
+.planModalSuccessProgress {
+  margin-top: var(--sl-spacing-xl);
+  width: 160px;
+  height: 4px;
+  background-color: var(--sl-bg-secondary);
+  border-radius: var(--sl-radius-full);
+  overflow: hidden;
+}
+
+.planModalSuccessProgressFill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--sl-brand-500), var(--sl-brand-700));
+  border-radius: var(--sl-radius-full);
+  transform-origin: left center;
+  animation: successProgress 2.2s linear forwards;
+}
+
+@keyframes successProgress {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+
 .planModalTitle {
   font-family: var(--sl-font-family-display);
   font-size: var(--sl-text-xl);
@@ -2327,4 +2554,187 @@
     padding-top: var(--sl-spacing-lg);
     max-width: none;
   }
+}
+
+/* ================================================
+   MEDIA LIGHTBOX — full-screen portal overlay
+   Spring entrance (0.4s) / fade-scale exit (0.25s)
+   ================================================ */
+.lightboxOverlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(10, 13, 18, 0.92);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sl-spacing-3xl);
+  z-index: 500;
+  animation: lightboxOverlayIn 0.3s ease-out;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.lightboxOverlayClosing {
+  animation: lightboxOverlayOut 0.25s ease-in forwards;
+}
+
+@keyframes lightboxOverlayIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes lightboxOverlayOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+/* Stage is a fixed-sized viewport; media inside uses object-fit: contain.
+   Fixed sizing (vs. hug-content) avoids sizing circularity with the global
+   `img { max-width: 100% }` rule from global.css.
+   Explicit z-index: 1 keeps it below the controls (z-index: 10) — the transform
+   animation creates an implicit stacking context that can trap the arrows
+   behind it otherwise. */
+.lightboxStage {
+  position: relative;
+  z-index: 1;
+  width: min(90vw, 1400px);
+  height: 85vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: lightboxStageIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.lightboxStageClosing {
+  animation: lightboxStageOut 0.25s ease-in forwards;
+}
+
+@keyframes lightboxStageIn {
+  0%   { opacity: 0; transform: scale(0.92) translateY(16px); }
+  60%  { opacity: 1; transform: scale(1.015) translateY(-2px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes lightboxStageOut {
+  0%   { opacity: 1; transform: scale(1) translateY(0); }
+  100% { opacity: 0; transform: scale(0.95) translateY(8px); }
+}
+
+/* Images and videos fill the stage and use object-fit to preserve aspect */
+.lightboxMedia {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: var(--sl-radius-lg);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.5);
+}
+
+/* YouTube iframe needs a fixed 16:9 frame sized to viewport */
+.lightboxIframeWrap {
+  width: min(90vw, calc(90vh * 16 / 9));
+  aspect-ratio: 16 / 9;
+  border-radius: var(--sl-radius-lg);
+  overflow: hidden;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.5);
+  background-color: #000;
+}
+
+.lightboxIframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+  display: block;
+}
+
+/* Close button — floating top-right of viewport */
+.lightboxClose {
+  position: absolute;
+  top: var(--sl-spacing-xl);
+  right: var(--sl-spacing-xl);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--sl-radius-full);
+  background-color: rgba(255, 255, 255, 0.08);
+  color: #fafafa;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  cursor: pointer;
+  transition: background-color 0.15s, transform 0.15s;
+  z-index: 10;
+}
+
+.lightboxClose:hover {
+  background-color: rgba(255, 255, 255, 0.18);
+  transform: scale(1.06);
+}
+
+/* Prev/next arrows — float at viewport edges, not on media */
+.lightboxArrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--sl-radius-full);
+  background-color: rgba(255, 255, 255, 0.08);
+  color: #fafafa;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  cursor: pointer;
+  transition: background-color 0.15s, transform 0.15s;
+  z-index: 10;
+}
+
+.lightboxArrow:hover {
+  background-color: rgba(255, 255, 255, 0.18);
+}
+
+.lightboxArrowLeft { left: var(--sl-spacing-xl); }
+.lightboxArrowRight { right: var(--sl-spacing-xl); }
+
+.lightboxArrowLeft:hover { transform: translateY(-50%) translateX(-2px); }
+.lightboxArrowRight:hover { transform: translateY(-50%) translateX(2px); }
+
+/* Slide counter — bottom-center */
+.lightboxCounter {
+  position: absolute;
+  bottom: var(--sl-spacing-xl);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px var(--sl-spacing-md);
+  border-radius: var(--sl-radius-full);
+  background-color: rgba(255, 255, 255, 0.08);
+  color: #fafafa;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-medium);
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  z-index: 10;
+}
+
+@media (max-width: 768px) {
+  .lightboxOverlay {
+    padding: var(--sl-spacing-md);
+  }
+  .lightboxClose {
+    top: var(--sl-spacing-md);
+    right: var(--sl-spacing-md);
+    width: 40px;
+    height: 40px;
+  }
+  .lightboxArrow {
+    width: 44px;
+    height: 44px;
+  }
+  .lightboxArrowLeft { left: var(--sl-spacing-sm); }
+  .lightboxArrowRight { right: var(--sl-spacing-sm); }
 }

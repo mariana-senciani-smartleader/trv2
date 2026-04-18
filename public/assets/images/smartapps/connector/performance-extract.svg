@@ -89,9 +89,9 @@
     <line x1="0" y1="40" x2="200" y2="40" stroke="#bfdbfe" stroke-width="2" stroke-dasharray="6 4"/>
     <line x1="0" y1="40" x2="180" y2="40" stroke="#1570ef" stroke-width="2.5" marker-end="url(#arrowBlue)"/>
 
-    <rect x="40" y="20" width="148" height="40" rx="20" fill="url(#bluePill)"/>
-    <text x="60" y="44" font-size="11" font-weight="700" fill="white" letter-spacing="0.3">GET</text>
-    <text x="114" y="44" text-anchor="middle" font-size="11" font-weight="600" fill="white">/performance</text>
+    <rect x="32" y="20" width="164" height="40" rx="20" fill="url(#bluePill)"/>
+    <text x="52" y="44" font-size="11" font-weight="700" fill="white" letter-spacing="0.3">GET</text>
+    <text x="130" y="44" text-anchor="middle" font-size="11" font-weight="600" fill="white">/performance</text>
 
     <!-- Animated dots -->
     <circle cx="0" cy="40" r="4" fill="#1570ef">

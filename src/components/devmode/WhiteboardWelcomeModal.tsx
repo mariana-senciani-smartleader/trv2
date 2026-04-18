@@ -46,9 +46,11 @@ export default function WhiteboardWelcomeModal({ open, onSelect }: WhiteboardWel
         {step === 'welcome' && (
           <div className={styles.welcomeStep}>
             <div className={styles.welcomeIcon}>
+              <div className={styles.welcomeIconRing2} />
+              <div className={styles.welcomeIconRing1} />
               <div className={styles.welcomeIconOrbit} />
               <div className={styles.welcomeIconCircle} />
-              <Sparkles size={32} strokeWidth={1.5} className={styles.welcomeIconInner} />
+              <Sparkles size={40} strokeWidth={1.5} className={styles.welcomeIconInner} />
             </div>
 
             <div className={styles.welcomeTextBlock}>

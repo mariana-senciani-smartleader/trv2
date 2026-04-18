@@ -1,0 +1,235 @@
+/* ================================================
+   Billing Entry Detail Modal — compact detail view
+   ================================================ */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(10, 13, 18, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: var(--sl-spacing-xl);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  animation: entryOverlayIn 0.25s ease-out;
+}
+
+.overlayClosing { animation: entryOverlayOut 0.25s ease-in forwards; }
+
+@keyframes entryOverlayIn  { from { opacity: 0; } to { opacity: 1; } }
+@keyframes entryOverlayOut { from { opacity: 1; } to { opacity: 0; } }
+
+.modal {
+  background-color: var(--sl-bg-primary);
+  border-radius: var(--sl-radius-2xl);
+  width: 100%;
+  max-width: 480px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+  animation: entryModalIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.modalClosing { animation: entryModalOut 0.25s ease-in forwards; }
+
+@keyframes entryModalIn {
+  0%   { opacity: 0; transform: scale(0.92) translateY(16px); }
+  60%  { opacity: 1; transform: scale(1.015) translateY(-2px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes entryModalOut {
+  from { opacity: 1; transform: scale(1) translateY(0); }
+  to   { opacity: 0; transform: scale(0.95) translateY(8px); }
+}
+
+.header {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sl-spacing-md);
+  padding: var(--sl-spacing-2xl);
+  border-bottom: 1px solid var(--sl-border-secondary);
+}
+
+.headerEyebrow {
+  display: block;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-semibold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--sl-text-quaternary);
+  margin-bottom: 4px;
+}
+
+.title {
+  font-family: var(--sl-font-family-display);
+  font-size: var(--sl-text-lg);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+  margin: 0;
+  line-height: 26px;
+}
+
+.closeBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--sl-radius-sm);
+  border: none;
+  background: transparent;
+  color: var(--sl-text-tertiary);
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+  flex-shrink: 0;
+}
+
+.closeBtn:hover {
+  background-color: var(--sl-bg-secondary);
+  color: var(--sl-text-secondary);
+}
+
+.body {
+  padding: var(--sl-spacing-2xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xl);
+}
+
+.amountBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--sl-spacing-xl);
+  background-color: var(--sl-bg-secondary);
+  border-radius: var(--sl-radius-lg);
+  gap: 4px;
+}
+
+.amountLabel {
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-semibold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--sl-text-quaternary);
+}
+
+.amountValue {
+  font-family: var(--sl-font-family-display);
+  font-size: var(--sl-display-xs);
+  font-weight: var(--sl-font-bold);
+  color: var(--sl-text-primary);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+
+.detailsGrid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+}
+
+.detailRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  padding-bottom: var(--sl-spacing-md);
+  border-bottom: 1px solid var(--sl-border-secondary);
+}
+
+.detailRow:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.detailLabel {
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}
+
+.detailValue {
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-primary);
+  text-align: right;
+}
+
+.detailCode {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-secondary);
+  background-color: var(--sl-bg-secondary);
+  padding: 2px 6px;
+  border-radius: var(--sl-radius-xs);
+}
+
+.statusPill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px var(--sl-spacing-sm);
+  border-radius: var(--sl-radius-full);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-semibold);
+}
+
+.status_paid    { background-color: var(--sl-success-50); color: var(--sl-success-700); }
+.status_pending { background-color: var(--sl-warning-50); color: var(--sl-warning-700); }
+.status_failed  { background-color: var(--sl-error-50);   color: var(--sl-error-700); }
+
+.footer {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sl-spacing-md);
+  padding: var(--sl-spacing-xl) var(--sl-spacing-2xl);
+  border-top: 1px solid var(--sl-border-secondary);
+  background-color: var(--sl-bg-secondary);
+  border-bottom-left-radius: var(--sl-radius-2xl);
+  border-bottom-right-radius: var(--sl-radius-2xl);
+}
+
+.receiptButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  padding: var(--sl-spacing-md) var(--sl-spacing-xl);
+  background-color: var(--sl-bg-primary);
+  color: var(--sl-text-secondary);
+  border: 1px solid var(--sl-border-primary);
+  border-radius: var(--sl-radius-md);
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.receiptButton:hover {
+  color: var(--sl-brand-700);
+  border-color: var(--sl-brand-500);
+  background-color: var(--sl-brand-25);
+}
+
+.closeFooterBtn {
+  padding: var(--sl-spacing-md) var(--sl-spacing-xl);
+  background-color: var(--sl-brand-600);
+  color: var(--sl-color-white);
+  border: none;
+  border-radius: var(--sl-radius-md);
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.closeFooterBtn:hover {
+  background-color: var(--sl-brand-700);
+}
