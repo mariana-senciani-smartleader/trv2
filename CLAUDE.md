@@ -342,6 +342,26 @@ Padrão para estados vazios quando funcionalidade não está conectada/configura
 - Itens: Meu Perfil, Estratégia, Alterar senha | Português (mudar idioma — tag usa tokens `--sl-bg-secondary` e `--sl-border-secondary`), Preferências de notificações, **Modo Escuro** (Beta + toggle) | Sair | Perfil Administrativo (botão Acessar)
 - Todos os elementos usam tokens — funciona corretamente em ambos os temas
 
+### Segmented Control Pattern
+Pill compacto reutilizável pra filtros e abas contextuais. Referências: range filter do `AreaChart` em `UsagePanel` (1D/5D/1M/3M/6M/1A), language tabs no `EndpointDetailModal` (cURL/JS/React/Vue/Node/Python).
+
+- Container: `inline-flex`, `padding: 3px`, `bg-secondary`, border-secondary, `radius-md`
+- Opção: `padding: 6px 12px`, `text-xs/semibold`, cor `text-tertiary`
+- Opção ativa: `bg-primary` + `box-shadow: 0 1px 2px 0 rgba(16,24,40,0.05)` + `text-primary`
+- Dark mode ativo: `bg: var(--sl-gray-200)` + `box-shadow: 0 1px 2px 0 rgba(0,0,0,0.4)`
+- Hover inativo: muda pra `text-secondary`
+- Acessibilidade: `role="tablist"` no container + `role="tab"` + `aria-selected` em cada opção
+
+### Charts — Labels HTML fora do SVG (referência: AreaChart)
+Quando um chart SVG usa `preserveAspectRatio="none"` com `width="100%"` pra fluidez, os `<text>` internos esticam/comprimem junto com o container. Solução: render labels como `<span>` HTML absolutamente posicionados em percentual abaixo do SVG — texto HTML não escala.
+
+- Container wrap: `div.area-chart-wrap { position: relative; width: 100% }`
+- SVG mantém `preserveAspectRatio="none"`
+- Labels row: `div.area-chart-labels { position: relative; height: 18px }`
+- Cada label: `position: absolute; left: X%; transform: translateX(-50%)`
+- Edge fix: primeiro label `translateX(0)`, último `translateX(-100%)` pra não clipar nas bordas
+- Aplicar a qualquer chart SVG novo que precise de legibilidade em larguras variáveis
+
 ## Responsive Patterns
 
 ### SideMenu — clamp() com viewport height
@@ -631,6 +651,36 @@ Frontend Vue.js 2 atual. REST API via Laravel (token-based auth).
 - Status dot verde pulsante + "WHITEBOARD CREATION" + perfil atual + "Trocar"
 - Some quando modal está aberta (`opacity: 0, pointer-events: none`)
 
+## Smart Connector Panels
+Arquitetura pós-contratação do produto Smart Connector API. Todos os arquivos em `src/modules/admin/smartapps/panels/`.
+
+### Estrutura
+- `ApiPanel.tsx` — Base URL + Auth (CopyableField) + lista de endpoints com legenda de status (Operacional/Instabilidade/Indisponível)
+- `UsagePanel.tsx` — KPIs (chamadas/erros/limite), alert banner de threshold, 2 charts (histórico + por endpoint)
+- `BillingPanel.tsx` — summary strip (**Próximo vencimento**/Em aberto/Lançamentos — nunca expor "Total pago" ao cliente), extrato com search + detail modal
+- `CapContractModal.tsx` — contratação de pacote CAP (select → success step com auto-dismiss)
+- `EndpointDetailModal.tsx` — modal de doc técnica interativa
+- `BillingEntryDetailModal.tsx` — detalhe de um lançamento do extrato
+- `Receipt.tsx` + `receiptGenerator.tsx` — geração PDF do recibo via `@react-pdf/renderer`
+- `charts/AreaChart.tsx`, `charts/BarChart.tsx` — SVG puros, sem deps
+
+### EndpointDetailModal — interativo
+Modal 720px com inputs de query params que live-update 6 code snippets em abas segmented-control:
+- **cURL** (bash), **JavaScript** (fetch + URLSearchParams), **React** (custom hook com useEffect/useState), **Vue** (Composition API + axios), **Node** (axios), **Python** (requests)
+- URL preview no topo atualiza em tempo real conforme dev edita os inputs
+- Tipos preservados: números sem aspas, booleans como `True`/`False` em Python, `true`/`false` em JS, aspas em strings
+- Body params (POST) — tabela de referência + `buildSampleBody` monta JSON agrupando `users[].field` pelo array root
+- Reset de state via **`key={endpoint?.id}` prop** (remount) em vez de setState-in-effect — pattern idiomático React
+- Scroll fade indicator pattern (ver Modal Pattern) aplicado no body
+- Status legend inline no header do card "Endpoints disponíveis" (dot colorido + label)
+
+### Mock data flow
+`data.ts` exporta `SMART_APPS`. Cada endpoint tem `docs?: EndpointDocs` opcional:
+- `summary`, `queryParams[]`, `requestBody[]`, `responseExample` (JSON string)
+- `rateLimit`, `statusCodes[]`, `notes` (banner warning pra endpoints degraded)
+
+Mocks realistas prontos pros 8 endpoints do Smart Connector — user substitui por doc real quando disponível (estrutura da UI é dinâmica, não muda).
+
 ## Current Phase
 **Phase 1** ✅ Shell skeleton (TopMenu, SideMenu, SubHeader, ContentContainer, ModuleHeader)
 **Phase 1.5** ✅ Dark mode infrastructure, submenus, responsive sidebar, overflow system
@@ -638,5 +688,6 @@ Frontend Vue.js 2 atual. REST API via Laravel (token-based auth).
 **Phase 1.7** ✅ System theme preference, TopMenu icons from Figma DS 4.0
 **Phase 1.8** ✅ Multi-account switching (AccountSwitchModal, AccountTransitionOverlay)
 **Phase 1.9** ✅ Dev mode (Whiteboard Creation welcome, DevFloatingBar, profile-based navigation)
+**Phase 1.10** ✅ Smart Connector post-contract panels (Api/Usage/Billing + interactive endpoint docs modal com 6-language code generation)
 **Phase 2**: First module migration (Início — em andamento)
 **Phase 3**: Additional modules + full migration from Vue.js
