@@ -1,0 +1,82 @@
+---
+title: Nutshell · Índice navegável
+updated: 2026-04-18
+author: claude
+tags: [meta, index]
+---
+
+# INDEX · Memória do projeto Nutshell
+
+Navegação flat por domínio. Cada linha é um arquivo com uma descrição curta.
+
+Para entender como essa pasta funciona, leia [README.md](README.md). Para o protocolo que Claude segue, leia [AUTOUPDATE.md](AUTOUPDATE.md).
+
+## Architecture · decisões e estrutura
+
+- [001 · Stack](architecture/001-stack.md) · React 19 + TS + Vite + CSS Modules + tokens próprios
+- [002 · CSS Modules e Tokens](architecture/002-css-modules.md) · por que sem Tailwind, module isolation, naming
+- [003 · Multi-account switching](architecture/003-multi-account.md) · LinkedAccountsContext, switching sem reload
+- [004 · Navigation por perfil](architecture/004-profile-navigation.md) · admin/leader/collaborator nav config
+- [005 · Dev mode · Whiteboard Creation](architecture/005-dev-mode.md) · identidade verde, welcome modal, floating bar
+- [Project structure](architecture/project-structure.md) · árvore de pastas anotada
+
+## Design System · fundamentos visuais
+
+- [Tokens · light mode](design-system/tokens.md) · colors, typography, spacing, radius, layout
+- [Dark mode](design-system/dark-mode.md) · hierarquia de layers, seletor, filosofia visual
+- [Typography](design-system/typography.md) · escala display/text, classes utilitárias
+- [Responsive](design-system/responsive.md) · clamp + vh, layout fluido, sem media queries
+
+## Patterns · UI e interação reutilizáveis
+
+- [Modal](patterns/modal.md) · padrão principal + variante simples + scroll fade indicator
+- [Empty state](patterns/empty-state.md) · ilustração + animações + CTA
+- [Segmented control](patterns/segmented-control.md) · pill de filtros e abas
+- [Charts](patterns/charts.md) · AreaChart, BarChart, labels HTML fora do SVG
+- [Animations](patterns/animations.md) · popovers, modais, transitions padrão
+- [Hover popovers](patterns/hover-popovers.md) · timeout pattern 150ms pra cruzar gaps
+- [SmartApp product pages](patterns/smartapp-product-pages.md) · section blocks, feature visuals, callouts
+
+## Components · specs do shell
+
+- [AppShell](components/app-shell.md) · layout principal, padding, fluidez
+- [TopMenu](components/top-menu.md) · header fixo, ícones DS 4.0, SIA button
+- [SideMenu](components/side-menu.md) · Classic e Modern, submenus, overflow Mais
+- [ModuleHeader](components/module-header.md) · hero + tabs card
+- [ContentContainer](components/content-container.md) · card wrapper sobre fundo cinza
+- [AvatarDropdown](components/avatar-dropdown.md) · user menu + preferências
+- [AccountSwitch](components/account-switch.md) · modal + transition overlay
+
+## Modules · conhecimento por módulo do produto
+
+- [Smart Connector](modules/smart-connector.md) · panels pós contratação + EndpointDetailModal interativo
+- [Pesquisas](modules/pesquisas.md) · product page + voice callout + 6 feature visuals
+
+## Product · regras de produto, copy, tom
+
+- [Tone of voice](product/tone-of-voice.md) · sem em dash, alternativas aceitas
+- [Pesquisas · 7 tipos canônicos](product/pesquisas-types.md) · Pulse, e-NPS, Clima, Preferência, Engajamento, Satisfação, Psicossocial NR-1
+- [Terminology](product/terminology.md) · vocabulário consistente
+
+## Conventions · regras operacionais de código
+
+- [Component checklist](conventions/component-checklist.md) · checklist obrigatório antes de criar componente
+- [TypeScript](conventions/typescript.md) · strict, interfaces, no any/as/ts-ignore
+- [Accessibility](conventions/accessibility.md) · ARIA, keyboard, contraste
+- [Forms](conventions/forms.md) · label, name, validação, máscaras
+- [CSS](conventions/css.md) · tokens obrigatórios, module isolation, naming
+- [Dark mode](conventions/dark-mode.md) · regras obrigatórias em novos componentes
+- [Performance](conventions/performance.md) · build rápido, bundle, re-renders
+- [Copy](conventions/copy.md) · aponta pra product/tone-of-voice
+- [Git commits](conventions/git-commits.md) · prefixos, inglês, descritivos
+
+## Roadmap · fases e estado atual
+
+- [Phases](roadmap/phases.md) · Phase 1 a 3 com checkpoints
+- [Current phase](roadmap/current-phase.md) · estado atual e próximos passos
+
+## References · fontes externas vivas
+
+- [Figma DS 4.0](references/figma-ds-4.md) · URL + file key + Node IDs principais
+- [Storybook](references/storybook.md) · referência visual do Vue antigo
+- [Legacy Vue](references/legacy-vue.md) · path do projeto Vue + notas

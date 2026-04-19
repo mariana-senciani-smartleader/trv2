@@ -1,0 +1,49 @@
+---
+title: Component checklist · obrigatório antes de criar
+updated: 2026-04-18
+author: allan
+tags: [conventions, checklist, components]
+related: [dark-mode.md, css.md, typescript.md, accessibility.md, ../design-system/tokens.md]
+---
+
+# Component checklist · obrigatório antes de criar
+
+Antes de iniciar a construção de qualquer componente novo, OBRIGATORIAMENTE revisar:
+
+## 1. Convenções do projeto
+
+- [../conventions/css.md](css.md) · tokens, module isolation, naming
+- [../conventions/dark-mode.md](dark-mode.md) · regras obrigatórias dark mode
+- [../conventions/typescript.md](typescript.md) · strict, no any/as/ts-ignore
+- [../conventions/accessibility.md](accessibility.md) · ARIA, keyboard, contraste
+- [../conventions/forms.md](forms.md) · se o componente tem input/form
+
+## 2. Design System 4.0 no Figma
+
+Consultar o DS 4.0 para o componente correspondente. Ver [../references/figma-ds-4.md](../references/figma-ds-4.md) pros Node IDs.
+
+**Figma-first**: se houver conflito entre código e Figma, ajustar o código.
+
+## 3. Reuso antes de criar
+
+Verificar se já existe um componente shared reutilizável em:
+
+- `src/components/shared/`
+- [../patterns/](../patterns/) para patterns documentados
+- [../components/](../components/) para specs dos componentes do shell
+
+Se 2+ módulos vão usar, mover pra shared. Senão, manter local.
+
+## 4. Build validation
+
+`npm run build` DEVE passar antes E depois das mudanças.
+
+## 5. Figma-first + Design Squad
+
+- Novos componentes DEVEM ser baseados no DS 4.0 do Figma
+- Usar Figma MCP para extrair tokens, medidas e comportamentos
+- A **Design Squad** tem acesso ao DS 4.0 e é responsável por criar novos elementos que sigam o estilo visual, mesmo quando não exista componente pronto. Devem combinar tokens, patterns e princípios visuais existentes.
+
+## 6. Teste visual em ambos os temas
+
+Obrigatório validar em light e dark mode antes de considerar pronto.
