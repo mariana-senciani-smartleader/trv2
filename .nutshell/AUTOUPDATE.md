@@ -1,7 +1,7 @@
 ---
 title: Protocolo de auto-escrita do Claude
 updated: 2026-04-18
-author: allan
+author: Allan Mineiro
 tags: [meta, protocol]
 ---
 
