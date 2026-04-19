@@ -26,6 +26,9 @@ dist-ssr
 # Claude Code
 .claude/
 
+# Obsidian local config (vault settings, workspace state) — never commit, it's per-user
+.obsidian/
+
 # Heavy media (video/audio) — keep out of git, deliver via CDN in production
 public/assets/videos/
 *.mov
