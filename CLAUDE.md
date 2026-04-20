@@ -52,3 +52,10 @@ npm run build        # Type check + build (tsc -b && vite build)
 npm run lint         # ESLint
 npm run preview      # Preview production build
 ```
+
+## Slash commands (Claude Code)
+
+Atalhos de sessão versionados em `.claude/commands/nutshell/`. Detalhes em [`.nutshell/conventions/slash-commands.md`](.nutshell/conventions/slash-commands.md).
+
+- `/nutshell:wake` · atualiza Claude CLI, `npm install`, sobe `npm run dev` em background (dev-only, aborta em produção/CI)
+- `/nutshell:bye` · derruba o dev server na porta 5173 e encerra com um elogio + despedida

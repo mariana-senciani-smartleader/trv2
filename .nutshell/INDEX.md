@@ -69,6 +69,7 @@ Para entender como essa pasta funciona, leia [README.md](README.md). Para o prot
 - [Performance](conventions/performance.md) · build rápido, bundle, re-renders
 - [Copy](conventions/copy.md) · aponta pra product/tone-of-voice
 - [Git commits](conventions/git-commits.md) · prefixos, inglês, descritivos
+- [Slash commands](conventions/slash-commands.md) · `/nutshell:wake` e `/nutshell:bye`, estrutura em `.claude/commands/`
 
 ## Roadmap · fases e estado atual
 
