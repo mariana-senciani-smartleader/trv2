@@ -47,6 +47,17 @@ Gradient com dark mode override:
 - Imagem circular 32px (`/assets/avatar-default.jpg`)
 - Ao clicar abre [AvatarDropdown](avatar-dropdown.md)
 
+## Integrações no botão Avisos (megafone)
+
+O botão Avisos serve de âncora para o [NewsPop](news-pop.md). Quando o pop está aberto:
+
+- Botão vai pra dentro de um wrapper `.newsAnchor` (`position: relative`)
+- SVG recebe classe `.iconWobble` · wobble rotate + translateX (240ms)
+- Span `.pingRing` irmão do SVG dentro do botão · círculo brand expande e some (720ms)
+- `.iconButton` ganhou `position: relative` e `overflow: visible` pra ancorar o ring
+
+`aria-haspopup="dialog"` + `aria-expanded` são refletidos no botão.
+
 ## Customização futura (light mode only)
 
 Tokens `--sl-topmenu-bg`, `--sl-topmenu-border-bottom`, `--sl-topmenu-border-bottom-width` serão configuráveis por cliente. Dark mode sempre fixo.

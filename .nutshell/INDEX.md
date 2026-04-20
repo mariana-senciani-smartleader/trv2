@@ -46,6 +46,7 @@ Para entender como essa pasta funciona, leia [README.md](README.md). Para o prot
 - [ContentContainer](components/content-container.md) · card wrapper sobre fundo cinza
 - [AvatarDropdown](components/avatar-dropdown.md) · user menu + preferências
 - [AccountSwitch](components/account-switch.md) · modal + transition overlay
+- [NewsPop](components/news-pop.md) · pop de novidades ancorado no megafone, 3 variantes random por sessão, animação shake & release
 
 ## Modules · conhecimento por módulo do produto
 

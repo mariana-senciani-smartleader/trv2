@@ -1,0 +1,770 @@
+/* --- Pop container --- */
+.pop {
+  position: absolute;
+  top: calc(100% + 11px);
+  right: -8px;
+  width: 420px;
+  max-width: calc(100vw - var(--sl-spacing-3xl));
+  display: flex;
+  flex-direction: column;
+  background-color: var(--sl-bg-primary);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+  overflow: hidden;
+  box-shadow:
+    0 12px 24px -6px rgba(10, 13, 18, 0.12),
+    0 4px 8px -2px rgba(10, 13, 18, 0.05),
+    0 2px 4px -1px rgba(10, 13, 18, 0.04);
+  color: var(--sl-text-primary);
+  transform-origin: top right;
+  /* Delay 600ms · megaphone tilts + voice waves + ring erupt BEFORE pop enters */
+  animation: newsPopIn 0.42s cubic-bezier(0.16, 1, 0.3, 1) 600ms both;
+  z-index: 120;
+}
+
+[data-theme="dark"] .pop {
+  box-shadow:
+    0 16px 32px -6px rgba(0, 0, 0, 0.55),
+    0 6px 12px -3px rgba(0, 0, 0, 0.35),
+    0 2px 4px -1px rgba(0, 0, 0, 0.3);
+}
+
+.pop.closing {
+  animation: newsPopOut 0.24s ease-in forwards;
+}
+
+/* --- Caret pointing up to the megaphone button --- */
+.caret {
+  position: absolute;
+  top: -7px;
+  right: 13px;
+  width: 14px;
+  height: 14px;
+  background-color: var(--sl-bg-primary);
+  border-top: 1px solid var(--sl-border-secondary);
+  border-left: 1px solid var(--sl-border-secondary);
+  transform: rotate(45deg);
+  transform-origin: center;
+  animation: caretFadeIn 0.2s ease-out 740ms both;
+}
+
+.pop.closing .caret {
+  animation: caretFadeOut 0.14s ease-in forwards;
+}
+
+/* --- Media area --- */
+.media {
+  position: relative;
+  height: 282px;
+  width: 100%;
+  overflow: hidden;
+  border-bottom: 1px solid var(--sl-border-secondary);
+  flex-shrink: 0;
+}
+
+.variant_video .media {
+  height: auto;
+  border-bottom: none;
+}
+
+/* --- Close button · sempre no topo-direito do pop --- */
+.closeButton {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background-color: transparent;
+  color: var(--sl-text-tertiary);
+  border-radius: var(--sl-radius-sm);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+  z-index: 3;
+}
+
+.closeButton:hover {
+  background-color: var(--sl-gray-100);
+  color: var(--sl-text-primary);
+}
+
+[data-theme="dark"] .closeButton:hover {
+  background-color: var(--sl-gray-200);
+}
+
+/* --- Content --- */
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+  padding: var(--sl-spacing-xl);
+}
+
+.variant_video .content {
+  align-items: center;
+  text-align: center;
+  gap: 28px; /* Figma 28.8, snapped */
+  padding-top: var(--sl-spacing-6xl); /* 48px */
+  padding-bottom: 0;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+  padding: 2px 8px 2px 6px;
+  background-color: var(--sl-brand-50);
+  border: 1px solid var(--sl-brand-200);
+  border-radius: var(--sl-radius-full);
+  color: var(--sl-brand-700);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-medium);
+  line-height: 18px;
+  align-self: flex-start;
+}
+
+[data-theme="dark"] .badge {
+  background-color: rgba(75, 147, 230, 0.1);
+  border-color: rgba(75, 147, 230, 0.28);
+  color: var(--sl-brand-700);
+}
+
+.textBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+.variant_video .textBlock {
+  align-items: center;
+  text-align: center;
+  gap: var(--sl-spacing-md); /* 8px · figma 7.2 snapped */
+}
+
+.titleBody {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px; /* figma 4.8 */
+  width: 100%;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--sl-text-lg);
+  line-height: 28px;
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+  letter-spacing: 0;
+}
+
+.variant_video .title {
+  font-size: var(--sl-text-md);
+  line-height: 24px;
+  font-weight: var(--sl-font-bold);
+  color: var(--sl-text-secondary);
+}
+
+.body {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  line-height: 20px;
+  color: var(--sl-text-tertiary);
+  font-weight: var(--sl-font-regular);
+  letter-spacing: 0;
+}
+
+.variant_video .body {
+  max-width: 320px;
+  font-weight: var(--sl-font-medium);
+}
+
+.linkButton {
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  color: var(--sl-brand-700);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  line-height: 20px;
+  cursor: pointer;
+}
+
+.linkButton:hover {
+  text-decoration: underline;
+}
+
+/* --- Hero heading (video variant) --- */
+.heroHeading {
+  display: flex;
+  align-items: center;
+  gap: 4px; /* figma 3.079, rounded */
+  font-family: var(--sl-font-family-display);
+  font-size: var(--sl-display-xs); /* 24 */
+  line-height: 32px;
+  font-weight: var(--sl-font-bold);
+  letter-spacing: 0;
+}
+
+.heroPrefix {
+  color: var(--sl-text-primary);
+}
+
+.heroAccent {
+  position: relative;
+  background: linear-gradient(180deg, #7579ff 0%, #b224ef 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  padding-right: 4px;
+}
+
+.heroSparkle {
+  position: absolute;
+  top: -10px;
+  right: -4px;
+  color: #b224ef;
+}
+
+/* --- Actions --- */
+.actions {
+  display: flex;
+  gap: var(--sl-spacing-lg);
+  padding: var(--sl-spacing-4xl) var(--sl-spacing-xl) var(--sl-spacing-3xl);
+}
+
+.variant_video .actions {
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sl-spacing-md); /* 8px · figma 7.2 snapped */
+  padding-top: var(--sl-spacing-2xl); /* 20px · figma 19.2 snapped */
+  padding-bottom: var(--sl-spacing-3xl);
+}
+
+.primaryButton,
+.secondaryButton {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  padding: 0 var(--sl-spacing-lg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  line-height: 20px;
+  border-radius: var(--sl-radius-md);
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.secondaryButton {
+  background-color: var(--sl-bg-primary);
+  border: 1px solid var(--sl-border-primary);
+  color: var(--sl-text-secondary);
+  box-shadow: 0 1px 2px 0 rgba(10, 13, 18, 0.05);
+}
+
+.secondaryButton:hover {
+  background-color: var(--sl-gray-50);
+}
+
+.primaryButton {
+  background-color: var(--sl-brand-600);
+  border: 1px solid var(--sl-brand-600);
+  color: var(--sl-color-white);
+  box-shadow: 0 1px 2px 0 rgba(10, 13, 18, 0.05);
+}
+
+.primaryButton:hover {
+  background-color: var(--sl-brand-700);
+  border-color: var(--sl-brand-700);
+}
+
+.variant_video .primaryButton {
+  width: 100%;
+  flex: none;
+}
+
+.checkboxRow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  font-size: var(--sl-text-sm);
+  line-height: 20px;
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-secondary);
+  cursor: pointer;
+}
+
+.checkbox {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  border: 1px solid var(--sl-border-primary);
+  border-radius: var(--sl-spacing-xs);
+  background-color: var(--sl-bg-primary);
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+}
+
+.checkbox:checked {
+  background-color: var(--sl-brand-600);
+  border-color: var(--sl-brand-600);
+}
+
+.checkbox:checked::after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 1px;
+  width: 5px;
+  height: 9px;
+  border: solid var(--sl-color-white);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+
+/* ==========================================================================
+   VARIANT A · Image mockup · canonical bg from Figma node 3013:2740
+   Pop media area is 282px tall · all children positioned in absolute px
+   to match the canonical Figma composition.
+   ========================================================================== */
+.mockupImage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background-color: var(--sl-gray-100);
+  overflow: hidden;
+}
+
+.mockupGrid {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 200px;
+  background-image:
+    linear-gradient(var(--sl-gray-200) 1px, transparent 1px),
+    linear-gradient(90deg, var(--sl-gray-200) 1px, transparent 1px);
+  background-size: 25px 25px;
+  background-position: 16px 16px;
+  opacity: 0.6;
+  pointer-events: none;
+  mask-image: linear-gradient(180deg, #000 0%, #000 55%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 55%, transparent 100%);
+}
+
+/* Browser window mockup · offset to the right of center */
+.mockupScreen {
+  position: absolute;
+  top: 52px;
+  left: 130px;
+  width: 312px;
+  height: 270px;
+  background-color: var(--sl-bg-primary);
+  border: 1.3px solid var(--sl-border-primary);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.mockupNav {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 9px;
+  background-color: var(--sl-gray-50);
+  border-bottom: 1px solid var(--sl-border-secondary);
+}
+
+.mockupControls {
+  width: 34px;
+  height: 8px;
+  display: block;
+}
+
+.mockupBanner {
+  position: absolute;
+  top: 22px;
+  left: 0;
+  right: 0;
+  height: 21px;
+  background-color: var(--sl-brand-600);
+}
+
+.mockupHeadline {
+  position: absolute;
+  top: 67px;
+  left: 25px;
+  width: 120px;
+  height: 16px;
+  background-color: var(--sl-gray-200);
+  border-radius: 4px;
+}
+
+.mockupSupport {
+  position: absolute;
+  top: 90px;
+  left: 25px;
+  width: 99px;
+  height: 8px;
+  background-color: var(--sl-gray-100);
+  border-radius: 3px;
+}
+
+.mockupActionsRow {
+  position: absolute;
+  top: 110px;
+  left: 25px;
+  display: flex;
+  gap: 6px;
+  width: 90px;
+}
+
+.mockupActionMuted,
+.mockupActionSolid {
+  flex: 1;
+  height: 14px;
+  border-radius: 4px;
+}
+.mockupActionMuted { background-color: var(--sl-gray-100); }
+.mockupActionSolid { background-color: var(--sl-gray-200); }
+
+.mockupCard {
+  position: absolute;
+  top: 57px;
+  left: 55%;
+  right: 0;
+  height: 97px;
+  background-color: var(--sl-gray-100);
+  border-radius: 8px 0 0 8px;
+}
+
+/* iPhone mockup · SVG frame from Figma (96.24 x 197.63) */
+.mockupPhone {
+  position: absolute;
+  left: 40px;
+  top: 64px;
+  width: 96px;
+  height: 198px;
+  border-radius: 15px;
+  overflow: hidden;
+  box-shadow: 0 18px 28px -8px rgba(10, 13, 18, 0.18);
+}
+
+.mockupPhoneFrame {
+  position: absolute;
+  /* SVG viewBox is 268.09 x 369.48 with the actual iPhone at 28.64,28.64 size 96.24 x 197.63.
+     Render full SVG sized so the iPhone maps to container (96 x 198). */
+  width: 268px;
+  height: 369px;
+  top: -28px;
+  left: -28px;
+  pointer-events: none;
+}
+
+.mockupPhoneLogo {
+  position: absolute;
+  left: 50%;
+  top: 15px;
+  width: 9px;
+  height: 9px;
+  margin-left: -30px;
+  border-radius: 50%;
+  background-color: var(--sl-brand-600);
+}
+
+.mockupPhoneBanner {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  top: 117px;
+  height: 41px;
+  background-color: var(--sl-brand-600);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.mockupPhoneText {
+  position: absolute;
+  top: 18px;
+  left: 5px;
+  width: 67px;
+  height: 5px;
+  background-color: rgba(255, 255, 255, 0.4);
+  border-radius: 2px;
+}
+
+.mockupPhoneAction {
+  position: absolute;
+  left: 50%;
+  top: 27px;
+  width: 67px;
+  height: 9px;
+  margin-left: -33px;
+  background-color: rgba(255, 255, 255, 0.8);
+  border-radius: 2px;
+}
+
+.mockupFade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 65px;
+  background: linear-gradient(180deg, transparent 0%, var(--sl-bg-primary) 100%);
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   VARIANT B · Gif/Screenshot mockup
+   ========================================================================== */
+.mockupGif {
+  width: 100%;
+  height: 100%;
+  background-color: var(--sl-gray-100);
+  padding: 14px;
+  box-sizing: border-box;
+}
+
+.gifTopBar {
+  display: flex;
+  gap: 4px;
+  padding: 4px 8px;
+  background-color: var(--sl-gray-800);
+  border-radius: 5px 5px 0 0;
+}
+
+.gifTab,
+.gifTabActive {
+  width: 60px;
+  height: 12px;
+  border-radius: 3px;
+  background-color: var(--sl-gray-700);
+}
+
+.gifTabActive {
+  background-color: var(--sl-gray-50);
+  width: 80px;
+}
+
+.gifBody {
+  display: flex;
+  height: calc(100% - 20px);
+  background-color: var(--sl-bg-primary);
+  border-radius: 0 0 5px 5px;
+  overflow: hidden;
+}
+
+.gifSidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 90px;
+  padding: 14px 10px;
+  background-color: var(--sl-gray-50);
+  border-right: 1px solid var(--sl-border-secondary);
+}
+
+.gifSideRow,
+.gifSideRowActive {
+  height: 8px;
+  border-radius: 2px;
+  background-color: var(--sl-gray-200);
+}
+
+.gifSideRow:nth-child(even) {
+  width: 70%;
+}
+
+.gifSideRowActive {
+  background-color: var(--sl-brand-100);
+}
+
+.gifMain {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  overflow: hidden;
+}
+
+.gifRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--sl-border-secondary);
+}
+
+.gifRowLine {
+  flex: 1;
+  height: 8px;
+  border-radius: 2px;
+  background-color: var(--sl-gray-100);
+}
+
+.gifPillBrand,
+.gifPillMuted {
+  width: 30px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.gifPillBrand { background-color: var(--sl-brand-600); }
+.gifPillMuted { background-color: var(--sl-gray-200); }
+
+/* ==========================================================================
+   VARIANT C · Video
+   ========================================================================== */
+.mockupVideo {
+  position: relative;
+  width: calc(100% - var(--sl-spacing-xl) * 2);
+  margin: 0 var(--sl-spacing-xl);
+}
+
+/* Shift video below content for video variant layout */
+.variant_video .media {
+  order: 2;
+  margin-top: 28px; /* figma 28.8 · gap between textBlock and video */
+}
+.variant_video .content {
+  order: 1;
+}
+.variant_video .actions {
+  order: 3;
+}
+
+.videoThumb {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background:
+    radial-gradient(circle at 30% 40%, rgba(255, 255, 255, 0.9) 0%, transparent 55%),
+    linear-gradient(135deg, #f4d5c3 0%, #d8a889 45%, #7a5f4a 100%);
+  border-radius: var(--sl-radius-md);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(10, 13, 18, 0.08);
+}
+
+.videoThumb::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-color: rgba(10, 13, 18, 0.1);
+}
+
+.playButton {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: none;
+  color: var(--sl-color-white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.playButton:hover {
+  background-color: rgba(255, 255, 255, 0.45);
+}
+
+/* Concentric rings radiating from a point above the pop top (video variant).
+   Center at (50%, -80px) · rings at r = 80, 112, 144, 176, 208 …
+   Mask keeps rings 1-2 solid, ring 3 starts fading, ring 5 barely visible. */
+.variant_video::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 520px;
+  height: 260px;
+  margin-left: -260px;
+  pointer-events: none;
+  background-image: repeating-radial-gradient(
+    circle at 50% -80px,
+    rgba(10, 13, 18, 0.11) 0 1px,
+    transparent 1px 32px
+  );
+  mask-image: radial-gradient(
+    circle at 50% -80px,
+    #000 0,
+    #000 115px,
+    transparent 215px
+  );
+  -webkit-mask-image: radial-gradient(
+    circle at 50% -80px,
+    #000 0,
+    #000 115px,
+    transparent 215px
+  );
+  z-index: 0;
+}
+
+[data-theme="dark"] .variant_video::before {
+  background-image: repeating-radial-gradient(
+    circle at 50% -80px,
+    rgba(255, 255, 255, 0.09) 0 1px,
+    transparent 1px 32px
+  );
+}
+
+/* Ensure content layers above the decorative rings */
+.variant_video .content,
+.variant_video .media,
+.variant_video .actions {
+  position: relative;
+  z-index: 1;
+}
+
+/* ==========================================================================
+   KEYFRAMES
+   ========================================================================== */
+@keyframes newsPopIn {
+  0%   { opacity: 0; transform: scale(0.35) translate(18px, -18px); }
+  60%  { opacity: 1; transform: scale(1.02) translate(0, 0); }
+  100% { opacity: 1; transform: scale(1) translate(0, 0); }
+}
+
+@keyframes newsPopOut {
+  0%   { opacity: 1; transform: scale(1) translate(0, 0); }
+  100% { opacity: 0; transform: scale(0.5) translate(12px, -12px); }
+}
+
+@keyframes caretFadeIn {
+  from { opacity: 0; transform: rotate(45deg) translateY(4px); }
+  to   { opacity: 1; transform: rotate(45deg) translateY(0); }
+}
+
+@keyframes caretFadeOut {
+  from { opacity: 1; transform: rotate(45deg) translateY(0); }
+  to   { opacity: 0; transform: rotate(45deg) translateY(2px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pop,
+  .pop.closing,
+  .caret,
+  .pop.closing .caret {
+    animation-duration: 0.01ms;
+    animation-delay: 0ms;
+  }
+}

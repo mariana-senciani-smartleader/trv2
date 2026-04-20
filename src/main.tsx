@@ -9,6 +9,7 @@ import { ProfileProvider } from './contexts/ProfileContext';
 import { DevModeProvider } from './contexts/DevModeContext';
 import { LinkedAccountsProvider } from './contexts/LinkedAccountsContext';
 import { NavigationProvider } from './contexts/NavigationContext';
+import { NewsPopProvider } from './contexts/NewsPopContext';
 import App from './App.tsx';
 
 createRoot(document.getElementById('root')!).render(
@@ -21,7 +22,9 @@ createRoot(document.getElementById('root')!).render(
               <NavigationProvider>
                 <SidebarVariantProvider>
                   <TopMenuCustomProvider>
-                    <App />
+                    <NewsPopProvider>
+                      <App />
+                    </NewsPopProvider>
                   </TopMenuCustomProvider>
                 </SidebarVariantProvider>
               </NavigationProvider>

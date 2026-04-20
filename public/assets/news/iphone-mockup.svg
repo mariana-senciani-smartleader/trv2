@@ -1,0 +1,18 @@
+<svg preserveAspectRatio="none" width="100%" height="100%" overflow="visible" style="display: block;" viewBox="0 0 268.09 369.483" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="iPhone mockup" filter="url(#filter0_d_0_277)">
+<rect x="28.6421" y="28.6421" width="96.2375" height="197.63" rx="14.8939" fill="var(--fill-0, white)"/>
+<rect x="29.2149" y="29.2149" width="95.0918" height="196.485" rx="14.3211" stroke="var(--stroke-0, #D5D7DA)" stroke-width="1.14568"/>
+<path id="Background" d="M45.2533 34.9425H57.7924C58.9902 34.9427 60.0503 35.7184 60.4115 36.8604C60.9235 38.479 62.4249 39.5791 64.1225 39.5792H89.3969C91.0946 39.5792 92.5969 38.4791 93.1088 36.8604C93.4702 35.7184 94.53 34.9425 95.7279 34.9425H108.266C113.961 34.9425 118.577 39.5584 118.578 45.253V209.659C118.577 215.354 113.961 219.97 108.266 219.97H45.2533C39.5589 219.97 34.943 215.354 34.9428 209.659V45.253C34.9429 39.5585 39.5588 34.9426 45.2533 34.9425Z" fill="var(--fill-0, #FAFAFA)" stroke="var(--stroke-0, #E9EAEB)" stroke-width="1.14568"/>
+</g>
+<defs>
+<filter id="filter0_d_0_277" x="0" y="0" width="268.09" height="369.483" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dx="57.2842" dy="57.2842"/>
+<feGaussianBlur stdDeviation="42.9632"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.12 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_277"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_0_277" result="shape"/>
+</filter>
+</defs>
+</svg>
