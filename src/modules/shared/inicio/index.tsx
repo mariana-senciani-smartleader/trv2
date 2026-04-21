@@ -1,50 +1,12 @@
-import { useState } from 'react';
-import ModuleHeader from '../../../components/shared/ModuleHeader/ModuleHeader';
-import ContentContainer from '../../../components/layout/ContentContainer';
-import AgendaEmptyState from './components/AgendaEmptyState';
-import CalendarSyncModal from './components/CalendarSyncModal';
-import styles from './styles/inicio.module.css';
-
-const TABS = [
-  { label: 'Timeline', active: true },
-  { label: 'Agenda', active: false },
-  { label: 'Vagas', active: false },
-];
+import { useProfile } from '../../../hooks/useProfile';
+import AdminInicio from './views/AdminInicio';
+import LeaderInicio from './views/LeaderInicio';
+import CollaboratorInicio from './views/CollaboratorInicio';
 
 export default function InicioModule() {
-  const [tabs, setTabs] = useState(TABS);
-  const [syncModalOpen, setSyncModalOpen] = useState(false);
+  const { currentProfile } = useProfile();
 
-  function handleTabChange(label: string) {
-    setTabs(tabs.map((tab) => ({ ...tab, active: tab.label === label })));
-  }
-
-  const activeTab = tabs.find((tab) => tab.active)?.label ?? 'Timeline';
-
-  return (
-    <div>
-      <ModuleHeader
-        title="Módulo Início"
-        subtitle="Seu Feed de informações e interações"
-        tabs={tabs}
-        onTabChange={handleTabChange}
-      />
-      <div className={styles.body}>
-        {activeTab === 'Agenda' ? (
-          <ContentContainer>
-            <AgendaEmptyState onSync={() => setSyncModalOpen(true)} />
-          </ContentContainer>
-        ) : (
-          <ContentContainer>
-            <p className={styles.placeholder}>Conteúdo do módulo Início</p>
-          </ContentContainer>
-        )}
-      </div>
-
-      <CalendarSyncModal
-        open={syncModalOpen}
-        onClose={() => setSyncModalOpen(false)}
-      />
-    </div>
-  );
+  if (currentProfile === 'admin') return <AdminInicio />;
+  if (currentProfile === 'leader') return <LeaderInicio />;
+  return <CollaboratorInicio />;
 }
