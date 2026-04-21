@@ -1,6 +1,6 @@
 ---
 title: NewsPop
-updated: 2026-04-19
+updated: 2026-04-20
 author: Allan Mineiro
 tags: [components, shell, news, popover, animation]
 related: [top-menu.md, ../patterns/animations.md, ../architecture/005-dev-mode.md]
@@ -115,3 +115,4 @@ Se o tamanho do botão ou do caret mudar, recalcular: `caret.right = 13 - delta`
 - `.iconButton` exige `overflow: visible` + `position: relative` pra ping ring escapar e se ancorar no center
 - Video variant usa `flex order` pra reordenar `content` antes de `media`; os demais seguem ordem natural
 - Padrão radial de fundo da variante video vive em `.variant_video::before` · não mexer sem testar dark mode
+- **Não colocar `overflow: hidden` no `.pop`** · o `.caret` fica em `top: -7px` e seria cortado (= invisível). O clipping de cantos arredondados para o mockup (que tem bg próprio) fica na `.media` via `border-top-left-radius` / `border-top-right-radius`, que também tem seu `overflow: hidden`. Variante video não precisa do radius porque `.media` fica reordenada pro meio.

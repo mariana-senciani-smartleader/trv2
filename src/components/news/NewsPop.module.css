@@ -10,7 +10,6 @@
   background-color: var(--sl-bg-primary);
   border: 1px solid var(--sl-border-secondary);
   border-radius: var(--sl-radius-xl);
-  overflow: hidden;
   box-shadow:
     0 12px 24px -6px rgba(10, 13, 18, 0.12),
     0 4px 8px -2px rgba(10, 13, 18, 0.05),
@@ -20,6 +19,7 @@
   /* Delay 600ms · megaphone tilts + voice waves + ring erupt BEFORE pop enters */
   animation: newsPopIn 0.42s cubic-bezier(0.16, 1, 0.3, 1) 600ms both;
   z-index: 120;
+  isolation: isolate;
 }
 
 [data-theme="dark"] .pop {
@@ -59,6 +59,8 @@
   width: 100%;
   overflow: hidden;
   border-bottom: 1px solid var(--sl-border-secondary);
+  border-top-left-radius: var(--sl-radius-xl);
+  border-top-right-radius: var(--sl-radius-xl);
   flex-shrink: 0;
 }
 
@@ -70,29 +72,34 @@
 /* --- Close button · sempre no topo-direito do pop --- */
 .closeButton {
   position: absolute;
-  top: 8px;
-  right: 8px;
+  top: 12px;
+  right: 12px;
   width: 32px;
   height: 32px;
   display: flex;
   align-items: center;
   justify-content: center;
+  background-color: var(--sl-gray-200);
   border: none;
-  background-color: transparent;
   color: var(--sl-text-tertiary);
-  border-radius: var(--sl-radius-sm);
+  border-radius: var(--sl-radius-full);
   cursor: pointer;
   transition: background-color 0.15s ease, color 0.15s ease;
-  z-index: 3;
+  z-index: 10;
 }
 
 .closeButton:hover {
-  background-color: var(--sl-gray-100);
+  background-color: var(--sl-gray-300);
+  color: var(--sl-text-primary);
+}
+
+[data-theme="dark"] .closeButton {
+  background-color: var(--sl-gray-400);
   color: var(--sl-text-primary);
 }
 
 [data-theme="dark"] .closeButton:hover {
-  background-color: var(--sl-gray-200);
+  background-color: var(--sl-gray-500);
 }
 
 /* --- Content --- */
