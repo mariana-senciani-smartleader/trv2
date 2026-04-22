@@ -14,6 +14,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Code,
+  Gamepad2,
   Lock,
   Mail,
   Megaphone,
@@ -53,7 +54,7 @@ function FaqSection({ items }: { items: FaqItem[] }) {
       <div className={styles.sectionTitleGroup}>
         <h2 className={styles.sectionTitle}>Perguntas frequentes</h2>
         <p className={styles.sectionSubtitle}>
-          Tudo que você precisa saber antes de contratar a Smart Connector API.
+          Tudo que você precisa saber antes de contratar.
         </p>
       </div>
       <div className={styles.faqGrid}>
@@ -193,6 +194,66 @@ function PesquisasVoiceCallout() {
   );
 }
 
+/* =====================================================
+   Jornada-specific callout. Floating game icons + neon
+   halo convey the gamified identity of the Jornada module.
+   Renders in place of the generic Pro callout only for
+   this product. Always dark styling regardless of theme.
+   ===================================================== */
+const JORNADA_GAME_ICONS = ['🏆', '🎯', '⚡', '💎', '🎮', '👑', '🔥', '⭐', '🚀', '🎖️', '🏅', '🪙'];
+
+function JornadaGameCallout() {
+  return (
+    <div className={styles.gameCallout}>
+      {/* Neon halos in the background */}
+      <div className={styles.gameBloom1} aria-hidden="true" />
+      <div className={styles.gameBloom2} aria-hidden="true" />
+      <div className={styles.gameBloom3} aria-hidden="true" />
+
+      {/* Scanline grid overlay */}
+      <div className={styles.gameGrid} aria-hidden="true" />
+
+      {/* Floating game icons */}
+      <div className={styles.gameIconField} aria-hidden="true">
+        {JORNADA_GAME_ICONS.map((e, i) => (
+          <span key={i} className={styles.gameIcon}>{e}</span>
+        ))}
+      </div>
+
+      {/* Content */}
+      <div className={styles.gameContent}>
+        <span className={styles.gameBadge}>
+          <Gamepad2 size={14} strokeWidth={2.5} />
+          <span>JORNADA GAMIFICADA</span>
+        </span>
+        <h2 className={styles.gameHeading}>
+          Dê um <span className={styles.gameHeadingAccent}>play</span> na sua gestão.
+        </h2>
+        <p className={styles.gameSubheading}>
+          Cada missão é uma conquista. Transforme a rotina em XP, emblemas e SmartCoin que o time inteiro vê acontecer em tempo real.
+        </p>
+
+        <div className={styles.gameStats}>
+          <div className={styles.gameStat}>
+            <span className={styles.gameStatNumber}>9</span>
+            <span className={styles.gameStatLabel}>módulos conectados em tempo real</span>
+          </div>
+          <div className={styles.gameStatDivider} aria-hidden="true" />
+          <div className={styles.gameStat}>
+            <span className={styles.gameStatNumber}>∞</span>
+            <span className={styles.gameStatLabel}>missões customizadas pela empresa</span>
+          </div>
+          <div className={styles.gameStatDivider} aria-hidden="true" />
+          <div className={styles.gameStat}>
+            <span className={styles.gameStatNumber}>🪙</span>
+            <span className={styles.gameStatLabel}>moeda com nome próprio, trocada no Marketplace</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 const FEATURE_VARIANT_CLASS: Record<FeatureVisual, string> = {
   bi:         'featureVisualBi',
   code:       'featureVisualCode',
@@ -211,6 +272,13 @@ const FEATURE_VARIANT_CLASS: Record<FeatureVisual, string> = {
   emojis:     'featureVisualEmojis',
   actionflow: 'featureVisualActionflow',
   anon:       'featureVisualAnon',
+  /* Jornada-specific gradients */
+  avatar:      'featureVisualAvatar',
+  emblem:      'featureVisualEmblem',
+  leaderboard: 'featureVisualLeaderboard',
+  mission:     'featureVisualMission',
+  level:       'featureVisualLevel',
+  liveFeed:    'featureVisualLiveFeed',
 };
 
 function FeatureVisualArt({ visual }: { visual: FeatureVisual }) {
@@ -683,6 +751,212 @@ function FeatureVisualArt({ visual }: { visual: FeatureVisual }) {
             {/* Lock body */}
             <rect x="186" y="58" width="12" height="10" rx="1.5" fill="currentColor" opacity="0.95" />
             <path d="M188 58 L188 55 Q 188 51 192 51 Q 196 51 196 55 L196 58" fill="none" stroke="currentColor" strokeWidth="1.5" opacity="0.95" strokeLinecap="round" />
+          </g>
+        </svg>
+      );
+
+    case 'avatar':
+      /* Real Figma 3D avatars · central astronauta (avatar-06) + 4 orbital characters */
+      return (
+        <svg className={styles.featureArt} viewBox="0 0 240 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+          <defs>
+            <clipPath id="javCenter"><circle cx="120" cy="60" r="24" /></clipPath>
+            <clipPath id="javL"><circle cx="68" cy="60" r="13" /></clipPath>
+            <clipPath id="javR"><circle cx="172" cy="60" r="13" /></clipPath>
+            <clipPath id="javT"><circle cx="120" cy="14" r="11" /></clipPath>
+            <clipPath id="javB"><circle cx="120" cy="106" r="11" /></clipPath>
+          </defs>
+          {/* Orbit ring */}
+          <circle cx="120" cy="60" r="44" fill="none" stroke="currentColor" strokeWidth="0.8" opacity="0.2" strokeDasharray="2 3" />
+          {/* Central · astronauta */}
+          <circle cx="120" cy="60" r="26" fill="rgba(0,0,0,0.35)" />
+          <image href="/assets/images/smartapps/jornada/avatars/avatar-06.png" x="96" y="36" width="48" height="48" clipPath="url(#javCenter)" />
+          {/* 4 orbital · Brad, Adam, Cameron, mage */}
+          <circle cx="68"  cy="60" r="14" fill="rgba(0,0,0,0.3)" />
+          <image href="/assets/images/smartapps/jornada/avatars/avatar-20.png" x="55"  y="47" width="26" height="26" clipPath="url(#javL)" />
+          <circle cx="172" cy="60" r="14" fill="rgba(0,0,0,0.3)" />
+          <image href="/assets/images/smartapps/jornada/avatars/avatar-22.png" x="159" y="47" width="26" height="26" clipPath="url(#javR)" />
+          <circle cx="120" cy="14" r="12" fill="rgba(0,0,0,0.3)" />
+          <image href="/assets/images/smartapps/jornada/avatars/avatar-17.png" x="108" y="2"  width="24" height="24" clipPath="url(#javT)" />
+          <circle cx="120" cy="106" r="12" fill="rgba(0,0,0,0.3)" />
+          <image href="/assets/images/smartapps/jornada/avatars/avatar-12.png" x="108" y="94" width="24" height="24" clipPath="url(#javB)" />
+          {/* Selector ring · highlight on the main avatar */}
+          <circle cx="120" cy="60" r="28" fill="none" stroke="currentColor" strokeWidth="1.8" opacity="0.95" />
+        </svg>
+      );
+
+    case 'emblem':
+      /* Collection · 3 far-back emblems (small, faded, slow drift) + 2 mid-back emblems + trophy hero. Depth layered from furthest to closest. */
+      return (
+        <svg className={styles.featureArt} viewBox="0 0 240 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+          {/* Far back · crown · lower-left · smallest + most faded */}
+          <text x="20" y="100" textAnchor="middle" dominantBaseline="central" fontSize="14" opacity="0.35" className={styles.jornadaEmblemFarBack1}>👑</text>
+
+          {/* Far back · star · upper right-of-center */}
+          <text x="170" y="18" textAnchor="middle" dominantBaseline="central" fontSize="16" opacity="0.4" className={styles.jornadaEmblemFarBack2}>⭐</text>
+
+          {/* Far back · target · far-right mid */}
+          <text x="222" y="50" textAnchor="middle" dominantBaseline="central" fontSize="18" opacity="0.45" className={styles.jornadaEmblemFarBack3}>🎯</text>
+
+          {/* Mid back-left · sports medal · small floating emblem in upper-left */}
+          <text x="42" y="32" textAnchor="middle" dominantBaseline="central" fontSize="24" opacity="0.8" className={styles.jornadaEmblemBackLeft}>🏅</text>
+
+          {/* Mid back-right · diamond · small floating emblem in lower-right */}
+          <text x="200" y="92" textAnchor="middle" dominantBaseline="central" fontSize="22" opacity="0.8" className={styles.jornadaEmblemBackRight}>💎</text>
+
+          {/* Front · trophy · hero emblem */}
+          <text x="120" y="64" textAnchor="middle" dominantBaseline="central" fontSize="58" className={styles.jornadaEmblemFront}>🏆</text>
+        </svg>
+      );
+
+    case 'leaderboard':
+      /* Podium with 3 bars + real character avatars on top + floating crown */
+      return (
+        <svg className={styles.featureArt} viewBox="0 0 240 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+          <defs>
+            <clipPath id="jlb3"><circle cx="71"  cy="56" r="10" /></clipPath>
+            <clipPath id="jlb1"><circle cx="120" cy="28" r="11" /></clipPath>
+            <clipPath id="jlb2"><circle cx="169" cy="44" r="10" /></clipPath>
+          </defs>
+          {/* Baseline */}
+          <line x1="30" y1="100" x2="210" y2="100" stroke="currentColor" strokeWidth="1" opacity="0.2" />
+          {/* 3rd place bar + Adam Sandler (avatar-22) */}
+          <rect x="54" y="70" width="34" height="30" rx="3" fill="currentColor" opacity="0.55" className={styles.jornadaPodiumBar3} style={{ transformOrigin: 'center bottom' }} />
+          <text x="71" y="89" textAnchor="middle" fontSize="14" fontWeight="700" fill="#0b0516">3</text>
+          <g className={styles.jornadaPodiumAvatar3}>
+            <circle cx="71" cy="56" r="11" fill="#0b0516" />
+            <image href="/assets/images/smartapps/jornada/avatars/avatar-22.png" x="60" y="45" width="22" height="22" clipPath="url(#jlb3)" />
+          </g>
+          {/* 1st place bar (center, tallest) + Angelina (avatar-03) */}
+          <rect x="103" y="42" width="34" height="58" rx="3" fill="currentColor" opacity="0.95" className={styles.jornadaPodiumBar1} style={{ transformOrigin: 'center bottom' }} />
+          <text x="120" y="76" textAnchor="middle" fontSize="16" fontWeight="800" fill="#0b0516">1</text>
+          <g className={styles.jornadaPodiumAvatar1}>
+            <circle cx="120" cy="28" r="12" fill="#0b0516" />
+            <image href="/assets/images/smartapps/jornada/avatars/avatar-03.png" x="108" y="16" width="24" height="24" clipPath="url(#jlb1)" />
+          </g>
+          {/* Floating crown above 1st place */}
+          <g className={styles.jornadaPodiumCrown} style={{ transformOrigin: '120px 14px' }}>
+            <path d="M108 16 L113 8 L117 14 L120 6 L123 14 L127 8 L132 16 Z" fill="#fbbf24" />
+            <path d="M108 16 L132 16 L131 20 L109 20 Z" fill="#fbbf24" />
+          </g>
+          {/* 2nd place bar + Cameron (avatar-17) */}
+          <rect x="152" y="58" width="34" height="42" rx="3" fill="currentColor" opacity="0.72" className={styles.jornadaPodiumBar2} style={{ transformOrigin: 'center bottom' }} />
+          <text x="169" y="84" textAnchor="middle" fontSize="14" fontWeight="700" fill="#0b0516">2</text>
+          <g className={styles.jornadaPodiumAvatar2}>
+            <circle cx="169" cy="44" r="11" fill="#0b0516" />
+            <image href="/assets/images/smartapps/jornada/avatars/avatar-17.png" x="158" y="33" width="22" height="22" clipPath="url(#jlb2)" />
+          </g>
+        </svg>
+      );
+
+    case 'mission':
+      /* 3 mission rows with real avatars + staged progress fill */
+      return (
+        <svg className={styles.featureArt} viewBox="0 0 240 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+          <defs>
+            <clipPath id="jmAv1"><circle cx="34" cy="27" r="10" /></clipPath>
+            <clipPath id="jmAv2"><circle cx="34" cy="60" r="10" /></clipPath>
+            <clipPath id="jmAv3"><circle cx="34" cy="93" r="10" /></clipPath>
+          </defs>
+
+          {/* Row 1 · Angelina · 100% complete */}
+          <g>
+            <rect x="20" y="16" width="200" height="22" rx="4" fill="currentColor" opacity="0.14" />
+            <rect x="48" y="16" width="172" height="22" rx="4" fill="#22c55e" opacity="0.85" className={styles.jornadaMissionFill1} style={{ transformOrigin: 'left center' }} />
+            <circle cx="34" cy="27" r="11" fill="#0b0516" />
+            <image href="/assets/images/smartapps/jornada/avatars/avatar-03.png" x="23" y="16" width="22" height="22" clipPath="url(#jmAv1)" className={styles.jornadaMissionAvatar1} style={{ transformOrigin: '34px 27px' }} />
+            <rect x="56" y="22" width="60" height="4" rx="2" fill="white" opacity="0.9" />
+            <rect x="56" y="29" width="42" height="3" rx="1.5" fill="white" opacity="0.55" />
+          </g>
+
+          {/* Row 2 · Brad · 60% */}
+          <g>
+            <rect x="20" y="49" width="200" height="22" rx="4" fill="currentColor" opacity="0.14" />
+            <rect x="48" y="49" width="92" height="22" rx="4" fill="#a855f7" opacity="0.85" className={styles.jornadaMissionFill2} style={{ transformOrigin: 'left center' }} />
+            <circle cx="34" cy="60" r="11" fill="#0b0516" />
+            <image href="/assets/images/smartapps/jornada/avatars/avatar-20.png" x="23" y="49" width="22" height="22" clipPath="url(#jmAv2)" className={styles.jornadaMissionAvatar2} style={{ transformOrigin: '34px 60px' }} />
+            <rect x="56" y="55" width="70" height="4" rx="2" fill="white" opacity="0.9" />
+            <rect x="56" y="62" width="48" height="3" rx="1.5" fill="white" opacity="0.55" />
+          </g>
+
+          {/* Row 3 · Adam · 15% just starting */}
+          <g>
+            <rect x="20" y="82" width="200" height="22" rx="4" fill="currentColor" opacity="0.14" />
+            <rect x="48" y="82" width="26" height="22" rx="4" fill="#ec4899" opacity="0.75" className={styles.jornadaMissionFill3} style={{ transformOrigin: 'left center' }} />
+            <circle cx="34" cy="93" r="11" fill="#0b0516" />
+            <image href="/assets/images/smartapps/jornada/avatars/avatar-22.png" x="23" y="82" width="22" height="22" clipPath="url(#jmAv3)" className={styles.jornadaMissionAvatar3} style={{ transformOrigin: '34px 93px' }} />
+            <rect x="56" y="88" width="52" height="4" rx="2" fill="white" opacity="0.55" />
+            <rect x="56" y="95" width="36" height="3" rx="1.5" fill="white" opacity="0.3" />
+          </g>
+        </svg>
+      );
+
+    case 'level':
+      /* Minimal · hex LVL 5 on left + big SmartCoin on right with +65 floating above */
+      return (
+        <svg className={styles.featureArt} viewBox="0 0 240 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+          {/* Halo glow behind hex */}
+          <circle cx="70" cy="60" r="46" fill="none" stroke="currentColor" strokeWidth="1.2" opacity="0.4" className={styles.jornadaLevelHalo} />
+
+          {/* Hex LVL 5 · left */}
+          <g className={styles.jornadaLevelHex} style={{ transformOrigin: '70px 60px' }}>
+            <polygon points="70,20 104,40 104,80 70,100 36,80 36,40" fill="rgba(0, 0, 0, 0.35)" />
+            <polygon points="70,20 104,40 104,80 70,100 36,80 36,40" fill="none" stroke="currentColor" strokeWidth="2.2" />
+            <text x="70" y="52" textAnchor="middle" fontSize="11" fontWeight="700" fill="currentColor" letterSpacing="0.14em">LVL</text>
+            <text x="70" y="86" textAnchor="middle" fontSize="36" fontWeight="800" fill="#ffffff">5</text>
+          </g>
+
+          {/* Coin · right · 🪙 emoji matching the gameCallout aesthetic */}
+          <text x="180" y="64" textAnchor="middle" dominantBaseline="central" fontSize="64" className={styles.jornadaLevelCoin} style={{ transformOrigin: '180px 64px' }}>🪙</text>
+
+          {/* +65 floating label above coin · white for clean contrast on magenta bg */}
+          <text x="180" y="20" textAnchor="middle" fontSize="20" fontWeight="800" fill="#ffffff">+65</text>
+        </svg>
+      );
+
+    case 'liveFeed':
+      /* Live achievements feed · 3 stacked cards with real avatars + emblems, top card has NEW pulse, cards stagger-slide in */
+      return (
+        <svg className={styles.featureArt} viewBox="0 0 240 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+          <defs>
+            <clipPath id="jfA1"><circle cx="24" cy="24" r="10" /></clipPath>
+            <clipPath id="jfA2"><circle cx="24" cy="60" r="10" /></clipPath>
+            <clipPath id="jfA3"><circle cx="24" cy="96" r="10" /></clipPath>
+          </defs>
+
+          {/* Card 1 · Angelina desbloqueou emblema dourado · NEW */}
+          <g className={styles.jornadaFeedCard1}>
+            <rect x="8" y="10" width="224" height="28" rx="6" fill="rgba(168, 85, 247, 0.12)" stroke="rgba(168, 85, 247, 0.35)" />
+            {/* Avatar */}
+            <circle cx="24" cy="24" r="11" fill="#0b0516" />
+            <image href="/assets/images/smartapps/jornada/avatars/avatar-03.png" x="14" y="14" width="20" height="20" clipPath="url(#jfA1)" />
+            {/* Name + action bars */}
+            <rect x="42" y="16" width="54" height="3.5" rx="1.5" fill="currentColor" opacity="0.9" />
+            <rect x="42" y="23" width="92" height="3" rx="1.5" fill="currentColor" opacity="0.45" />
+            {/* Emblem · trophy · single clear emoji */}
+            <text x="184" y="24" textAnchor="middle" dominantBaseline="central" fontSize="22">🏆</text>
+          </g>
+
+          {/* Card 2 · Brad desbloqueou emblema azul · meio */}
+          <g className={styles.jornadaFeedCard2}>
+            <rect x="8" y="46" width="224" height="28" rx="6" fill="rgba(168, 85, 247, 0.06)" stroke="rgba(168, 85, 247, 0.2)" />
+            <circle cx="24" cy="60" r="11" fill="#0b0516" />
+            <image href="/assets/images/smartapps/jornada/avatars/avatar-20.png" x="14" y="50" width="20" height="20" clipPath="url(#jfA2)" />
+            <rect x="42" y="52" width="48" height="3.5" rx="1.5" fill="currentColor" opacity="0.8" />
+            <rect x="42" y="59" width="86" height="3" rx="1.5" fill="currentColor" opacity="0.4" />
+            {/* Emblem · military medal · single clear emoji */}
+            <text x="184" y="60" textAnchor="middle" dominantBaseline="central" fontSize="22">🎖️</text>
+          </g>
+
+          {/* Card 3 · Cameron desbloqueou emblema rosa · fade out */}
+          <g className={styles.jornadaFeedCard3}>
+            <rect x="8" y="82" width="224" height="28" rx="6" fill="rgba(168, 85, 247, 0.04)" stroke="rgba(168, 85, 247, 0.15)" />
+            <circle cx="24" cy="96" r="11" fill="#0b0516" />
+            <image href="/assets/images/smartapps/jornada/avatars/avatar-17.png" x="14" y="86" width="20" height="20" clipPath="url(#jfA3)" />
+            <rect x="42" y="88" width="62" height="3.5" rx="1.5" fill="currentColor" opacity="0.7" />
+            <rect x="42" y="95" width="78" height="3" rx="1.5" fill="currentColor" opacity="0.35" />
+            {/* Emblem · diamond · single clear emoji */}
+            <text x="184" y="96" textAnchor="middle" dominantBaseline="central" fontSize="22">💎</text>
           </g>
         </svg>
       );
@@ -1341,8 +1615,16 @@ export default function SmartAppDetail({ product, icon, onBack }: SmartAppDetail
     { id: 'billing',  label: 'Cobrança', icon: <Receipt   size={16} strokeWidth={2} /> },
   ];
 
+  /* Jornada is a gamified module that lives in permanent dark theme. Scope
+     the dark variable set to just the detail page so the rest of the app
+     (TopMenu, SideMenu, overlays) keeps following the user's global theme. */
+  const isJornada = product.id === 'jornada';
+
   return (
-    <div className={styles.page}>
+    <div
+      className={`${styles.page} ${isJornada ? styles.pageJornada : ''}`}
+      {...(isJornada ? { 'data-theme': 'dark' } : {})}
+    >
       {/* Hero */}
       <div className={`${styles.hero} ${showTabs ? styles.heroWithTabs : ''}`}>
         <div className={styles.heroContent}>
@@ -1616,6 +1898,10 @@ export default function SmartAppDetail({ product, icon, onBack }: SmartAppDetail
           ) : product.id === 'pesquisas' ? (
             <section className={`${styles.sectionBlock} ${styles.sectionBlockFlush}`}>
               <PesquisasVoiceCallout />
+            </section>
+          ) : product.id === 'jornada' ? (
+            <section className={`${styles.sectionBlock} ${styles.sectionBlockFlush}`}>
+              <JornadaGameCallout />
             </section>
           ) : (
             proFeatures.length > 0 && (

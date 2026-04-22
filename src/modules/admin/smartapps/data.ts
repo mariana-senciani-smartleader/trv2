@@ -24,7 +24,9 @@ export type FeatureVisual =
   | 'bi' | 'code' | 'realtime' | 'monitor' | 'security' | 'sync'
   | 'insight' | 'game' | 'assistant' | 'shop'
   /* Pesquisas-specific visuals */
-  | 'builder' | 'formats' | 'live' | 'emojis' | 'actionflow' | 'anon';
+  | 'builder' | 'formats' | 'live' | 'emojis' | 'actionflow' | 'anon'
+  /* Jornada-specific visuals */
+  | 'avatar' | 'emblem' | 'leaderboard' | 'mission' | 'level' | 'liveFeed';
 
 export interface SmartAppFeature {
   label: string;
@@ -344,39 +346,140 @@ export const SMART_APPS: SmartAppProduct[] = [
     description: 'Aumente o engajamento das atividades de gestão com a Jornada Gamificada Smartleader!',
     plan: 'pro',
     status: 'default',
-    iconGradientFrom: '#ef6820',
-    iconGradientTo: '#f04438',
-    gradientFrom: '#079455',
-    gradientTo: '#067647',
+    iconGradientFrom: '#a855f7',
+    iconGradientTo: '#ec4899',
+    accentColor: '#a855f7',
+    gradientFrom: '#7c3aed',
+    gradientTo: '#c026d3',
     iconName: 'jornada',
-    tagline: 'Transforme as tarefas diárias de liderança em missões gamificadas que engajam todo o time.',
-    contentTitle: 'Gamifique a gestão do seu time!',
+    tagline: 'Transforme as tarefas diárias em missões gamificadas com avatares, emblemas, ranking e SmartCoin (ou o nome que sua empresa quiser dar à moeda) trocável por recompensas no Marketplace.',
+    contentTitle: 'Dê um play na sua gestão!',
+    featuresTitle: 'Tudo que você precisa pra transformar trabalho em jogo',
+    featuresSubtitle: 'Avatares 3D, emblemas, missões conectadas aos módulos, ranking e SmartCoin trocável por recompensas. Cada ação da rotina vira XP e engajamento real.',
     contentBlocks: [
-      { text: 'Imagine transformar atividades rotineiras em desafios com avatares, emblemas, rankings e níveis. Com o Módulo Jornada Smartleader, você pode fazer isso acontecer em apenas alguns passos.' },
-      { text: 'Teste com o plano grátis ou assine o plano PRO e experimente uma jornada gamificada completa.' },
-      { heading: 'Avatares e emblemas' },
-      { text: 'Personalize a experiência dos colaboradores com avatares únicos e emblemas de conquista.' },
-      { heading: 'Rankings e níveis' },
-      { text: 'Crie competição saudável entre equipes com rankings dinâmicos e sistema de progressão por níveis.' },
-      { heading: 'Missões personalizadas' },
-      { text: 'Defina missões alinhadas aos objetivos da sua empresa e acompanhe o progresso em tempo real.' },
+      { text: 'Imagine transformar a rotina da liderança e dos colaboradores numa jornada com missões, emblemas, ranking e recompensas reais. O Módulo Jornada faz isso acontecer em poucos passos · sem código, sem ferramenta externa, sem sair do Smartleader.' },
+
+      { heading: 'Comece grátis, escale no PRO' },
+      { text: 'O Plano Básico é 100% gratuito · 1 jornada ativa, até 10 usuários, avatares e emblemas prontos. Quando o time crescer, o PRO libera jornadas e usuários ilimitados, missões personalizadas sem teto, flag de evidência obrigatória e conexão completa com o Marketplace.' },
+
+      { heading: 'Ciclos temáticos no ritmo da sua empresa' },
+      { text: 'Organize a jornada em ciclos do tamanho que fizer sentido · bimestre, trimestre, semestre, anual, ou o período que a empresa quiser · e dê um tema pra cada rodada (Liderança, Execução, Colaboração, Inovação). No fim de cada ciclo o ranking zera e uma nova jornada começa, dando chance pra quem entrou depois e mantendo a competição sempre fresca.' },
+
+      { heading: 'Evolui com você, sem custo adicional' },
+      { text: 'No Plano PRO toda nova funcionalidade do módulo entra automaticamente na sua conta · sem upgrade, sem renegociação de contrato. A Jornada cresce junto com o Smartleader e você tem acesso à versão mais recente desde o dia 1.' },
     ],
     features: [
-      { label: 'Criação de Jornadas gamificadas' },
-      { label: 'Uso de Avatares, emblemas, ranking e níveis' },
-      { label: 'Missões e desafios para o time' },
-      { label: 'Inclusão de até 10 usuários na jornada' },
-      { label: 'Jornadas ilimitadas', proOnly: true },
-      { label: 'Usuários ilimitados', proOnly: true },
-      { label: 'Novas funcionalidades do Módulo sem custos', proOnly: true },
+      {
+        label: 'Avatares com linguagem visual de game · mais de 30 personagens exclusivos',
+        title: 'Avatares com cara de game',
+        description: 'Biblioteca de mais de 30 personagens exclusivos desenhados com a mesma linguagem visual dos jogos que o time joga fora do trabalho · volume, cor saturada e expressividade que convidam a entrar na jornada. Cada colaborador escolhe o seu e esse avatar o representa no ranking, nas missões e nas conquistas do time.',
+        visual: 'avatar',
+      },
+      {
+        label: 'Emblemas de conquista por missão cumprida',
+        title: 'Emblemas que contam história',
+        description: 'Cada missão concluída libera um emblema único. O colaborador constrói uma coleção pessoal, visível no perfil, que mostra a jornada dele ao longo dos ciclos.',
+        visual: 'emblem',
+      },
+      {
+        label: 'Ranking dinâmico com níveis e halo de destaque',
+        title: 'Ranking dos Jogadores',
+        description: 'Tabela de ranking com nível, missões concluídas, SmartCoin acumulada e engajamento percentual. O topo ganha halo neon e status visível pra todo o time.',
+        visual: 'leaderboard',
+      },
+      {
+        label: 'Biblioteca pronta + missões customizadas pela empresa',
+        title: 'Missões que conectam módulos',
+        description: 'Biblioteca pronta conectada a 9 módulos do Smartleader · ou missões personalizadas pela empresa com emblema, valor e flags de liderança e evidência obrigatória.',
+        visual: 'mission',
+      },
+      {
+        label: 'Níveis progressivos + SmartCoin personalizável → Marketplace',
+        title: 'Níveis, moeda própria e recompensa real',
+        description: 'Sistema N1 a N10 e SmartCoin a cada missão · moeda com nome personalizável pela empresa, trocada no Marketplace por recompensas reais.',
+        visual: 'level',
+      },
+      {
+        label: 'Feed de conquistas em tempo real no dashboard',
+        title: 'Conquistas ao vivo',
+        description: 'Toda missão concluída entra num feed público · o time inteiro vê quem desbloqueou qual emblema e quantos pontos ganhou. Pressão social positiva, sem notificação invasiva.',
+        visual: 'liveFeed',
+      },
+      { label: 'Jornadas ilimitadas em qualquer período (bimestre, trimestre, semestre, anual)', proOnly: true },
+      { label: 'Usuários ilimitados na jornada', proOnly: true },
+      { label: 'SmartCoin trocável no Marketplace por recompensas reais', proOnly: true },
+      { label: 'Nome da moeda personalizável pela empresa (SmartCoin, EsquiCoin, ou o que fizer sentido)', proOnly: true },
+      { label: 'Biblioteca completa com 30+ avatares em linguagem de game', proOnly: true },
+      { label: 'Missões personalizadas ilimitadas · criar com emblema, SmartCoin e evidência obrigatória', proOnly: true },
+      { label: 'Missões exclusivas para líderes e flag de evidência obrigatória', proOnly: true },
+      { label: 'Conexão automática com 9 módulos (Login, Perfil, Metas, Feedback, PDI, Treinamento, Desempenho, Início, Personalizadas)', proOnly: true },
+      { label: 'Dashboard de engajamento e jogadores online em tempo real', proOnly: true },
+      { label: 'Novas funcionalidades do módulo sem custo adicional', proOnly: true },
     ],
     mediaItems: [
-      { type: 'image', src: 'https://placehold.co/960x540/fef0c7/ef6820?text=Jornada+—+Gamificação', alt: 'Jornada gamificada' },
+      {
+        type: 'image',
+        src: '/assets/images/smartapps/jornada/player-profile.svg',
+        alt: 'Perfil gamificado do colaborador com nível N2 Explorador, ranking 1°, progresso 100% e 9 emblemas conquistados',
+      },
+      {
+        type: 'image',
+        src: '/assets/images/smartapps/jornada/leaderboard.svg',
+        alt: 'Ranking dos Jogadores do trimestre com cinco colaboradores, níveis em cristal hexagonal, missões, SmartCoin e barras de engajamento',
+      },
+      {
+        type: 'image',
+        src: '/assets/images/smartapps/jornada/missions.svg',
+        alt: 'Tabela de missões com progresso 100%, SmartCoin, emblemas coloridos, status Concluída e paginação',
+      },
+      {
+        type: 'image',
+        src: '/assets/images/smartapps/jornada/avatar-selector.svg',
+        alt: 'Modal de seleção com grid de avatares em linguagem de game e botão Selecionar em gradient violeta-pink',
+      },
     ],
     steps: [
-      'Crie sua primeira jornada gamificada',
-      'Defina missões e recompensas para o time',
-      'Acompanhe o ranking e engajamento dos participantes',
+      'Crie sua primeira jornada e defina o período e tema do ciclo',
+      'Configure missões e recompensas alinhadas às metas do time',
+      'Acompanhe ranking, conquistas e engajamento em tempo real',
+    ],
+    faq: [
+      {
+        question: 'O que é a Jornada Gamificada Smartleader?',
+        answer: 'É um módulo que transforma as tarefas diárias da liderança e dos colaboradores em missões de um jogo. Cada ação nos módulos do Smartleader gera XP e SmartCoin, cada missão completada libera um emblema, e o time aparece num ranking dinâmico. A gestão do dia a dia vira uma experiência visual e engajante, com recompensas reais no Marketplace.',
+      },
+      {
+        question: 'Como o colaborador ganha pontos e emblemas?',
+        answer: 'Completando missões. Há duas fontes: (1) biblioteca pronta de missões organizadas por módulo · Login, Perfil Individual, Metas, Feedback, PDI, Treinamento, Desempenho, Início · que são contabilizadas automaticamente conforme o colaborador usa o Smartleader; (2) missões personalizadas criadas pela empresa pra metas próprias. Cada conclusão libera SmartCoin e o emblema configurado.',
+      },
+      {
+        question: 'O que é SmartCoin e pra que serve?',
+        answer: 'SmartCoin é a moeda padrão da Jornada · cada missão concluída gera SmartCoin proporcional à dificuldade configurada. O colaborador acumula ao longo do ciclo (bimestre, trimestre, semestre, anual · o período que a empresa definiu) e troca no SmartApp Marketplace por produtos, folgas, vouchers, cursos e reconhecimentos cadastrados pela empresa.',
+      },
+      {
+        question: 'Posso renomear a moeda pra uma identidade própria?',
+        answer: 'Sim · a empresa personaliza o nome da moeda pra refletir sua cultura. No lugar de SmartCoin, o time pode ver EsquiCoin, PontoAlfa, BravoDollar, SuperCoin ou qualquer outro nome que faça sentido. Um toque de identidade que transforma a gamificação em linguagem própria da organização.',
+      },
+      {
+        question: 'A Jornada se conecta automaticamente com os outros módulos?',
+        answer: 'Sim. Missões prontas leem eventos nos outros módulos do Smartleader sem o colaborador precisar marcar nada: acessar o sistema (Login), incluir foto no Perfil, criar/aprovar metas, solicitar/assinar feedback, cadastrar PDI, fazer trilhas de Treinamento, realizar Avaliações Expressas/Autoavaliação (Desempenho), reagir/comentar/responder enquetes no Início. O contador atualiza em tempo real.',
+      },
+      {
+        question: 'Como crio missões personalizadas pra minha empresa?',
+        answer: 'No painel da Jornada, clique em "Criar missão personalizada". O modal pede: upload do emblema (PNG/SVG com arte da empresa), nome, descrição, link opcional (ex.: vídeo tutorial), valor em SmartCoin, e duas flags · "Missão exclusiva para líderes" (limita quem pode concluir) e "Anexo de evidência obrigatório" (exige comprovante antes de liberar pontos). Zero código, só upload e formulário.',
+      },
+      {
+        question: 'Como funcionam os ciclos temáticos?',
+        answer: 'A jornada é organizada em ciclos com período definido pela empresa · bimestre, trimestre, semestre, anual ou qualquer duração que faça sentido pro time. Cada ciclo pode ter um tema (Liderança, Execução, Colaboração, Inovação) que orienta as missões principais. No fim do ciclo, o ranking é zerado e o próximo começa · isso mantém a competição fresca e dá chance pra quem entrou depois.',
+      },
+      {
+        question: 'Qual a diferença entre o Plano Básico e o PRO?',
+        answer: 'O Básico é 100% gratuito · inclui 1 jornada, até 10 usuários, avatares/emblemas/ranking/níveis e missões limitadas. O PRO libera jornadas ilimitadas, usuários ilimitados, biblioteca completa de avatares 3D, missões personalizadas sem limite (com evidência obrigatória e exclusividade de liderança), SmartCoin integrada ao Marketplace e todas as novas funcionalidades sem custo adicional.',
+      },
+      {
+        question: 'Como ver o ranking e jogadores online?',
+        answer: 'O dashboard da Jornada mostra o Ranking dos Jogadores (com nível em cristal hexagonal, missões concluídas, SmartCoin acumulada e barra de engajamento percentual), o feed de Conquistas dos Jogadores em tempo real e o painel de Jogadores Online (quem está ativo agora). Tudo visível pro time inteiro, criando pressão social positiva.',
+      },
     ],
   },
   {
