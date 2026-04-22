@@ -1,12 +1,12 @@
 ---
 title: Módulo Jornada · SmartApp gamificado
-updated: 2026-04-20
+updated: 2026-04-22
 author: Allan Mineiro
-tags: [modules, jornada, smartapps, gamification, dark-mode, product-page, assets, figma]
+tags: [modules, jornada, smartapps, gamification, product-page, assets, figma]
 related: [pesquisas.md, smart-connector.md, ../patterns/smartapp-product-pages.md, ../references/figma-ds-4.md]
 ---
 
-# Jornada · SmartApp gamificado, sempre dark
+# Jornada · SmartApp gamificado, light + dark
 
 SmartApp que transforma tarefas de liderança e colaboração em missões com avatares 3D, emblemas, ranking, níveis e SmartCoin (moeda com nome personalizável pela empresa) trocável por recompensas no SmartApp Marketplace. Página interna montada sobre o padrão `SmartAppDetail` (mesmo shell que Pesquisa e Connector), com bloco exclusivo próprio.
 
@@ -17,25 +17,22 @@ SmartApp que transforma tarefas de liderança e colaboração em missões com av
 - Callout exclusivo: `JornadaGameCallout` (mesma arquivo), paralelo ao `PesquisasVoiceCallout`
 - CSS: `src/modules/admin/smartapps/styles/smartappDetail.module.css` · bloco "JORNADA" no fim do arquivo
 
-## Arquitetura · sempre dark, scope contido
+## Arquitetura · theme-adaptive, scope contido
 
-Jornada é `data-theme="dark"` **apenas** dentro do detail page · o resto do app (TopMenu, SideMenu, lista de SmartApps) mantém o tema global do usuário.
+Jornada respeita o `data-theme` global do usuário · tanto light quanto dark são suportados. A classe `.pageJornada` é só um marker que expõe custom props (violeta, fuchsia, pink, neon, gold) pra overrides locais.
 
 Mecanismo:
 
 ```tsx
 const isJornada = product.id === 'jornada';
 return (
-  <div
-    className={`${styles.page} ${isJornada ? styles.pageJornada : ''}`}
-    {...(isJornada ? { 'data-theme': 'dark' } : {})}
-  >
+  <div className={`${styles.page} ${isJornada ? styles.pageJornada : ''}`}>
     ...
   </div>
 );
 ```
 
-O atributo `data-theme="dark"` no wrapper ativa todos os `[data-theme="dark"] .xyz` já existentes no módulo. A classe `.pageJornada` expõe custom props de Jornada (violeta, fuchsia, pink, neon, gold) pra qualquer override local precisar.
+Cada elemento Jornada-específico (`.gameCallout`, `.gameBadge`, `.gameHeading`, `.gameHeadingAccent`, `.gameStats`, `.featureVisual*`) tem valor default (light) + override `[data-theme="dark"] .xxx` · mesmo padrão dos `.voice*` do Pesquisas.
 
 ## Paleta oficial da Jornada
 
@@ -45,12 +42,14 @@ fuchsia:  #c026d3   (secundário · stats, gradient shifts)
 pink:     #ec4899   (acento quente · sparkles, highlights)
 neon:     #22c55e   (progresso, missões concluídas, online status)
 gold:     #fbbf24   (estrelas, coroas, emblemas do topo)
-deep bg:  #0d0618 / #1a0b2e / #0b0516  (cosmic dark gradient)
+
+light bg: #faf5ff → #fdf4ff → #f0fdf4   (pastel cosmic · violet-50/fuchsia-50/green-50)
+dark bg:  #0d0618 → #1a0b2e → #0b0516   (deep cosmic gradient)
 ```
 
 Uso típico:
-- Gradient principal: `linear-gradient(135deg, #7c3aed → #a855f7 → #ec4899)`
-- Stats box: glass morphism translúcido sobre dark (`rgba(30, 10, 50, 0.75)` com backdrop-blur)
+- Gradient accents (heading, stat numbers): `linear-gradient(135deg, #a855f7 → #ec4899 → #22c55e)` · mesmo em ambos os modos
+- Stats box: glass morphism adaptativo · white glass no light, dark glass no dark
 - Progress / missões concluídas: verde neon `#22c55e` sempre
 - Emblemas / ranking 1° / coins: dourado `#fbbf24`
 
@@ -58,13 +57,16 @@ Uso típico:
 
 Paralelo ao `PesquisasVoiceCallout`. Não tem `pricingPlans` · o callout substitui o generic Pro callout.
 
-Estrutura:
-- **Background layers** · 3 neon blooms (violet, pink, green) + grid de scanlines cósmicas + cosmic dark gradient base
+Estrutura · dois headings complementares, não duplicados. O `sectionTitle` do overview (bloco superior) leva "Dê um [play] na sua gestão!" (accent em "play") e o callout leva "Missão, [ranking], recompensa." (accent em "ranking") · ambos com o mesmo tratamento gradient em palavra-chave.
+
+- **Background layers** · 3 neon blooms (violet, pink, green) + grid de scanlines cósmicas + background cosmic adaptativo (pastel no light, deep no dark)
 - **12 ícones gaming flutuando**: 🏆 🎯 ⚡ 💎 🎮 👑 🔥 ⭐ 🚀 🎖️ 🏅 🪙 · mesma animação `gameFloat` 8-13s stagger
 - **Badge**: `<Gamepad2 />` "JORNADA GAMIFICADA" (pill com border neon violeta)
-- **Heading**: "Dê um **play** na sua gestão." (accent em gradient violeta→pink→verde com drop-shadow neon)
+- **Heading**: "Missão, `<span class="gameHeadingAccent">ranking</span>`, recompensa." · heading do callout (não confundir com o contentTitle superior)
 - **Subheading**: "Cada missão é uma conquista. Transforme a rotina em XP, emblemas e SmartCoin que o time inteiro vê acontecer em tempo real."
 - **3 stats** (atual): `9 módulos conectados em tempo real` · `∞ missões customizadas pela empresa` · `🪙 moeda com nome próprio, trocada no Marketplace`
+
+O `sectionTitle` do overview (linha 1731 de `SmartAppDetail.tsx`) detecta Jornada e renderiza "Dê um `<span class="gameHeadingAccent">play</span>` na sua gestão!" em vez do `product.contentTitle` plain · a classe `.gameHeadingAccent` é reusada no contexto sectionTitle sem dependência do callout.
 
 Respeita `prefers-reduced-motion` · zera todas as animações.
 
@@ -221,11 +223,11 @@ Arquivos Figma originais (grandes, fora do repo):
 
 ## Gotchas
 
-- Dark scope é **só** no `.page`, não no body. Se abrir modal/overlay via portal, o conteúdo do modal não herda dark automaticamente · aplicar `data-theme="dark"` no modal se ele for Jornada-related.
-- Feature visual gradients não têm override em `[data-theme="dark"]` porque Jornada é sempre dark. Se alguém reusar `avatar|emblem|leaderboard|mission|level|liveFeed` num outro produto que respeite tema do usuário, vai aparecer vibrante demais em light mode. OK por enquanto, Jornada é o único consumidor.
+- Feature visual SVGs usam alguns valores hardcoded (ex.: `fill="#0b0516"` em círculos backdrop de avatar, `fill="#ffffff"` em texto de podium). Funcionam em ambos os modos porque ficam sempre sobre o gradient saturado da `.featureVisual*` (que é vibrante tanto no light quanto no dark). Não trocar por `currentColor` sem testar os 6 visuals.
 - Os stats da callout usam verde neon no segundo item via `:nth-child(3)` (porque o primeiro divider é o :nth-child(2)). Se reordenar a estrutura, atualizar o selector.
 - O emblema SVG usa `fill="#fbbf24"` inline (gold fixo) em vez de `currentColor` · intencional pra a estrela do medalha sempre sair dourada.
 - `JORNADA_GAME_ICONS` usa emoji unicode, não Lucide. Render depende da fonte do sistema cobrir esses glyphs. Testar em Linux se parecer inconsistente.
+- Se reusar `featureVisualAvatar|Emblem|Leaderboard|Mission|Level|LiveFeed` em outro produto, já vem com `[data-theme="dark"]` desaturado pronto.
 
 ## Pattern replicável
 
@@ -234,5 +236,5 @@ Qualquer SmartApp futuro que queira seu próprio bloco exclusivo segue o templat
 1. Criar `<ModuleName>Callout` function paralela em `SmartAppDetail.tsx`
 2. Adicionar branch `product.id === '<id>'` depois do Pesquisas e Jornada
 3. Adicionar CSS classes `<ns>*` no módulo CSS, escopadas ao próprio bloco
-4. Se precisar de escopo de tema próprio (light-only ou dark-only), usar o truque `pageJornada` + `data-theme` attribute
+4. Escrever default (light) + override `[data-theme="dark"]` pra cada classe de cor/bg (mesmo padrão `.voice*` do Pesquisas e `.game*` da Jornada)
 5. Documentar no `.nutshell/modules/<nome>.md` com o mesmo esquema deste arquivo

@@ -227,7 +227,7 @@ function JornadaGameCallout() {
           <span>JORNADA GAMIFICADA</span>
         </span>
         <h2 className={styles.gameHeading}>
-          Dê um <span className={styles.gameHeadingAccent}>play</span> na sua gestão.
+          Missão, <span className={styles.gameHeadingAccent}>ranking</span>, recompensa.
         </h2>
         <p className={styles.gameSubheading}>
           Cada missão é uma conquista. Transforme a rotina em XP, emblemas e SmartCoin que o time inteiro vê acontecer em tempo real.
@@ -1615,15 +1615,14 @@ export default function SmartAppDetail({ product, icon, onBack }: SmartAppDetail
     { id: 'billing',  label: 'Cobrança', icon: <Receipt   size={16} strokeWidth={2} /> },
   ];
 
-  /* Jornada is a gamified module that lives in permanent dark theme. Scope
-     the dark variable set to just the detail page so the rest of the app
-     (TopMenu, SideMenu, overlays) keeps following the user's global theme. */
+  /* Jornada has its own palette of custom props (violet, fuchsia, pink, neon,
+     gold) exposed by the .pageJornada marker class. Theming follows the user's
+     global data-theme · both light and dark modes are supported. */
   const isJornada = product.id === 'jornada';
 
   return (
     <div
       className={`${styles.page} ${isJornada ? styles.pageJornada : ''}`}
-      {...(isJornada ? { 'data-theme': 'dark' } : {})}
     >
       {/* Hero */}
       <div className={`${styles.hero} ${showTabs ? styles.heroWithTabs : ''}`}>
@@ -1733,7 +1732,9 @@ export default function SmartAppDetail({ product, icon, onBack }: SmartAppDetail
                   <span className={styles.sectionTitleSparkle} aria-hidden="true">
                     <Sparkles size={22} strokeWidth={1.75} />
                   </span>
-                  {product.contentTitle}
+                  {isJornada ? (
+                    <>Dê um <span className={styles.gameHeadingAccent}>play</span> na sua gestão!</>
+                  ) : product.contentTitle}
                 </h2>
                 <p className={styles.sectionSubtitle}>
                   Sincronização automática com o sistema de folha mantém sua base de colaboradores sempre atualizada. Endpoints REST disponibilizam dados para consumo em ferramentas de BI ou sistemas proprietários, com monitoramento de volume incluso no plano contratado.

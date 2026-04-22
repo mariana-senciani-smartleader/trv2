@@ -3425,13 +3425,12 @@
 }
 
 /* ================================================
-   JORNADA SCOPE · gamified module, permanent dark
+   JORNADA SCOPE · gamified module, theme-adaptive
+   Follows the user's global data-theme · both modes supported.
    ================================================ */
 .pageJornada {
-  /* Marker class. Dark theme is applied via data-theme="dark" attribute
-     on the same element, which triggers every [data-theme="dark"] selector
-     already defined in this file. Keep this class thin: only Jornada-only
-     accent overrides go here. */
+  /* Marker class that exposes Jornada accent custom props for any
+     local overrides that need the gamified palette. */
   --jornada-violet: #a855f7;
   --jornada-fuchsia: #c026d3;
   --jornada-pink: #ec4899;
@@ -3439,13 +3438,18 @@
   --jornada-gold: #fbbf24;
 }
 
-/* Jornada-themed hero gradient · overrides the generic page top fade */
+/* Jornada-themed hero gradient · soft violet fade over the page top */
 .pageJornada .hero {
-  background: linear-gradient(180deg, rgba(168, 85, 247, 0.14) 0%, transparent 100%);
+  background: linear-gradient(180deg, rgba(168, 85, 247, 0.12) 0%, transparent 100%);
+}
+
+[data-theme="dark"] .pageJornada .hero {
+  background: linear-gradient(180deg, rgba(168, 85, 247, 0.18) 0%, transparent 100%);
 }
 
 /* ================================================
    JORNADA FEATURE VISUAL GRADIENTS
+   Light = vibrant saturated. Dark = slightly desaturated.
    ================================================ */
 .featureVisualAvatar {
   background: linear-gradient(135deg, #7c3aed 0%, #a855f7 55%, #ec4899 100%);
@@ -3466,25 +3470,54 @@
   background: linear-gradient(135deg, #1e1b4b 0%, #7c3aed 50%, #22c55e 100%);
 }
 
+[data-theme="dark"] .featureVisualAvatar {
+  background: linear-gradient(135deg, #4c1d95 0%, #6d28d9 55%, #a21d69 100%);
+}
+[data-theme="dark"] .featureVisualEmblem {
+  background: linear-gradient(135deg, #2e1065 0%, #5b21b6 45%, #b8860b 100%);
+}
+[data-theme="dark"] .featureVisualLeaderboard {
+  background: linear-gradient(135deg, #064e3b 0%, #047857 45%, #15803d 100%);
+}
+[data-theme="dark"] .featureVisualMission {
+  background: linear-gradient(135deg, #1e1b4b 0%, #5b21b6 55%, #86198f 100%);
+}
+[data-theme="dark"] .featureVisualLevel {
+  background: linear-gradient(135deg, #831843 0%, #86198f 55%, #a21caf 100%);
+}
+[data-theme="dark"] .featureVisualLiveFeed {
+  background: linear-gradient(135deg, #0f0a2e 0%, #5b21b6 50%, #15803d 100%);
+}
+
 /* ================================================
    JORNADA GAME CALLOUT · exclusive section
-   Floating game icons + neon halo, always dark
+   Floating game icons + neon halos · theme-adaptive
+   Light = pastel cosmic. Dark = deep cosmic.
    ================================================ */
 .gameCallout {
   position: relative;
   overflow: hidden;
   padding: var(--sl-spacing-9xl) var(--sl-spacing-5xl);
   background:
+    radial-gradient(ellipse 70% 50% at 15% 20%, rgba(168, 85, 247, 0.18) 0%, transparent 60%),
+    radial-gradient(ellipse 70% 50% at 85% 80%, rgba(236, 72, 153, 0.14) 0%, transparent 62%),
+    radial-gradient(ellipse 50% 40% at 50% 50%, rgba(34, 197, 94, 0.06) 0%, transparent 60%),
+    linear-gradient(135deg, #faf5ff 0%, #fdf4ff 50%, #f0fdf4 100%);
+  text-align: center;
+  isolation: isolate;
+  color: var(--sl-text-primary);
+}
+
+[data-theme="dark"] .gameCallout {
+  background:
     radial-gradient(ellipse 70% 50% at 15% 20%, rgba(168, 85, 247, 0.28) 0%, transparent 60%),
     radial-gradient(ellipse 70% 50% at 85% 80%, rgba(236, 72, 153, 0.22) 0%, transparent 62%),
     radial-gradient(ellipse 50% 40% at 50% 50%, rgba(34, 197, 94, 0.08) 0%, transparent 60%),
     linear-gradient(135deg, #0d0618 0%, #1a0b2e 50%, #0b0516 100%);
-  text-align: center;
-  isolation: isolate;
   color: #ffffff;
 }
 
-/* Neon halos (blurred blobs) */
+/* Neon halos (blurred blobs) · softer in light mode */
 .gameBloom1,
 .gameBloom2,
 .gameBloom3 {
@@ -3501,7 +3534,7 @@
   width: 360px;
   height: 360px;
   background: radial-gradient(circle, #a855f7 0%, transparent 70%);
-  opacity: 0.55;
+  opacity: 0.28;
 }
 .gameBloom2 {
   bottom: -100px;
@@ -3509,7 +3542,7 @@
   width: 400px;
   height: 400px;
   background: radial-gradient(circle, #ec4899 0%, transparent 70%);
-  opacity: 0.5;
+  opacity: 0.26;
   animation-delay: -8s;
 }
 .gameBloom3 {
@@ -3518,26 +3551,36 @@
   width: 260px;
   height: 260px;
   background: radial-gradient(circle, #22c55e 0%, transparent 70%);
-  opacity: 0.22;
+  opacity: 0.14;
   animation-delay: -4s;
 }
+
+[data-theme="dark"] .gameBloom1 { opacity: 0.55; }
+[data-theme="dark"] .gameBloom2 { opacity: 0.5; }
+[data-theme="dark"] .gameBloom3 { opacity: 0.22; }
 @keyframes gameBloomShift {
   0%, 100% { transform: translate(0, 0) scale(1); }
   50%      { transform: translate(35px, 25px) scale(1.1); }
 }
 
-/* Scanline grid · cosmic vibe */
+/* Scanline grid · cosmic vibe · more subtle in light mode */
 .gameGrid {
   position: absolute;
   inset: 0;
   pointer-events: none;
   z-index: 0;
   background-image:
-    linear-gradient(rgba(168, 85, 247, 0.08) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(168, 85, 247, 0.08) 1px, transparent 1px);
+    linear-gradient(rgba(168, 85, 247, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(168, 85, 247, 0.05) 1px, transparent 1px);
   background-size: 48px 48px;
   mask-image: radial-gradient(ellipse 70% 60% at 50% 50%, #000 0%, transparent 85%);
   -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 50%, #000 0%, transparent 85%);
+}
+
+[data-theme="dark"] .gameGrid {
+  background-image:
+    linear-gradient(rgba(168, 85, 247, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(168, 85, 247, 0.08) 1px, transparent 1px);
 }
 
 /* Floating game icons field */
@@ -3555,6 +3598,10 @@
   line-height: 1;
   animation: gameFloat ease-in-out infinite;
   will-change: transform;
+  filter: drop-shadow(0 6px 14px rgba(168, 85, 247, 0.28));
+}
+
+[data-theme="dark"] .gameIcon {
   filter: drop-shadow(0 6px 16px rgba(168, 85, 247, 0.45));
 }
 
@@ -3595,13 +3642,22 @@
   align-items: center;
   gap: var(--sl-spacing-sm);
   padding: 7px 16px;
-  background-color: rgba(168, 85, 247, 0.14);
-  border: 1px solid rgba(168, 85, 247, 0.45);
+  background-color: rgba(168, 85, 247, 0.1);
+  border: 1px solid rgba(168, 85, 247, 0.35);
   border-radius: 9999px;
   font-family: var(--sl-font-family-body);
   font-size: var(--sl-text-xs);
   font-weight: var(--sl-font-bold);
   letter-spacing: 0.14em;
+  color: #6b21a8;
+  box-shadow:
+    0 2px 10px rgba(168, 85, 247, 0.18),
+    inset 0 0 8px rgba(168, 85, 247, 0.06);
+}
+
+[data-theme="dark"] .gameBadge {
+  background-color: rgba(168, 85, 247, 0.14);
+  border-color: rgba(168, 85, 247, 0.45);
   color: #d8b4fe;
   box-shadow:
     0 0 24px rgba(168, 85, 247, 0.35),
@@ -3614,8 +3670,13 @@
   font-weight: var(--sl-font-bold);
   line-height: 1.1;
   letter-spacing: -0.025em;
-  color: #ffffff;
+  color: var(--sl-text-primary);
   margin: 0;
+  text-shadow: 0 2px 20px rgba(168, 85, 247, 0.15);
+}
+
+[data-theme="dark"] .gameHeading {
+  color: #ffffff;
   text-shadow: 0 2px 20px rgba(168, 85, 247, 0.3);
 }
 
@@ -3626,6 +3687,10 @@
   color: transparent;
   font-weight: var(--sl-font-bold);
   font-style: italic;
+  filter: drop-shadow(0 0 14px rgba(236, 72, 153, 0.3));
+}
+
+[data-theme="dark"] .gameHeadingAccent {
   filter: drop-shadow(0 0 18px rgba(236, 72, 153, 0.5));
 }
 
@@ -3634,9 +3699,13 @@
   font-size: var(--sl-text-lg);
   font-weight: var(--sl-font-regular);
   line-height: 1.55;
-  color: rgba(255, 255, 255, 0.72);
+  color: var(--sl-text-secondary);
   margin: 0;
   max-width: 560px;
+}
+
+[data-theme="dark"] .gameSubheading {
+  color: rgba(255, 255, 255, 0.72);
 }
 
 .gameStats {
@@ -3645,11 +3714,20 @@
   gap: var(--sl-spacing-3xl);
   margin-top: var(--sl-spacing-2xl);
   padding: var(--sl-spacing-xl) var(--sl-spacing-3xl);
-  background: linear-gradient(135deg, rgba(30, 10, 50, 0.75) 0%, rgba(20, 6, 36, 0.85) 100%);
-  border: 1px solid rgba(168, 85, 247, 0.3);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.82) 0%, rgba(250, 245, 255, 0.88) 100%);
+  border: 1px solid rgba(168, 85, 247, 0.28);
   border-radius: var(--sl-radius-xl);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
+  box-shadow:
+    0 10px 28px rgba(168, 85, 247, 0.12),
+    0 0 30px rgba(236, 72, 153, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+[data-theme="dark"] .gameStats {
+  background: linear-gradient(135deg, rgba(30, 10, 50, 0.75) 0%, rgba(20, 6, 36, 0.85) 100%);
+  border-color: rgba(168, 85, 247, 0.3);
   box-shadow:
     0 12px 32px rgba(0, 0, 0, 0.5),
     0 0 40px rgba(168, 85, 247, 0.18),
@@ -3689,16 +3767,24 @@
   font-family: var(--sl-font-family-body);
   font-size: var(--sl-text-xs);
   font-weight: var(--sl-font-medium);
-  color: rgba(255, 255, 255, 0.6);
+  color: var(--sl-text-secondary);
   text-align: center;
   max-width: 150px;
   line-height: 1.35;
 }
 
+[data-theme="dark"] .gameStatLabel {
+  color: rgba(255, 255, 255, 0.6);
+}
+
 .gameStatDivider {
   width: 1px;
-  background: linear-gradient(180deg, transparent 0%, rgba(168, 85, 247, 0.35) 50%, transparent 100%);
+  background: linear-gradient(180deg, transparent 0%, rgba(168, 85, 247, 0.22) 50%, transparent 100%);
   flex-shrink: 0;
+}
+
+[data-theme="dark"] .gameStatDivider {
+  background: linear-gradient(180deg, transparent 0%, rgba(168, 85, 247, 0.35) 50%, transparent 100%);
 }
 
 @media (max-width: 720px) {
