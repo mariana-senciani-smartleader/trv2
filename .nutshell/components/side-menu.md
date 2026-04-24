@@ -1,7 +1,7 @@
 ---
 title: SideMenu · Classic e Modern
-updated: 2026-04-18
-author: allan
+updated: 2026-04-24
+author: Allan Mineiro
 tags: [components, layout, navigation, sidebar]
 related: [../architecture/004-profile-navigation.md, ../patterns/hover-popovers.md, ../patterns/animations.md, ../design-system/responsive.md]
 ---
@@ -12,9 +12,21 @@ Dispatcher (`SideMenu.tsx`) escolhe entre `SideMenuClassic` (hover-popover) e `S
 
 ## Sizing
 
-- Width: **95px** fixo
+- Width · **Classic: 95px** fixo · **Modern expandido: 230px** · **Modern colapsado: 68px**
+- Controlado pela CSS var `--sl-sidebar-width` set pelo `SidebarVariantContext`
 - `position: fixed`
 - `z-index: 90`
+- Transition · `width 0.24s cubic-bezier(0.16, 1, 0.3, 1)` (sidebar) + mesma curva no `AppShell .main { margin-left }` pra conteúdo acompanhar sem salto.
+
+## Collapse (Modern apenas)
+
+- **Estado** · `isCollapsed: boolean` no `SidebarVariantContext`, persistido em `localStorage.sl-sidebar-collapsed`, default `false`.
+- **Toggle** · botão circular **flutuante** na borda direita do sidebar (half-overlapping o divisor com a área de conteúdo). `position: fixed` ancorado em `left: calc(var(--sl-sidebar-width) - 11px)` · acompanha o collapse sem salto via transição no próprio `left`. Ícone `PanelLeftClose` (quando expandido) / `PanelLeftOpen` (quando colapsado) do `lucide-react`, 14px. Padrão visual Notion / Linear / Confluence. **Não reserva espaço no layout do sidebar** · nav items (Início no topo) ficam na posição original.
+- **Classic** · ignora a flag (largura 95px é fixa · já é compacto por design).
+- **Collapsed behavior** · labels, chevrons e accordion inline escondidos via `[data-collapsed="true"]`. SupportCard vira só o botão de LifeBuoy. SmartApps footer vira ícone-only.
+- **Submenus em collapsed** · hover no item com submenu abre **popover lateral** à direita (portaled em `document.body`, fixed positioning via `getBoundingClientRect`). Timeout 140ms pra cruzar gap entre item e popover. Animação `collapsedPopoverIn 0.18s cubic-bezier(0.16, 1, 0.3, 1)` (fade + slide-left + scale).
+- **Clique em collapsed** · item com submenu não expande nada (popover cobre no hover) · item simples navega normalmente.
+- **Acessibilidade** · toggle tem `aria-expanded={!isCollapsed}` + `aria-label` dinâmico. Items em collapsed recebem `aria-label` e `title` com o label pra screen readers + tooltip nativo.
 
 ## Items
 

@@ -11,6 +11,76 @@
   flex-direction: column;
   overflow: hidden;
   z-index: 90;
+  /* Smooth width transition so the collapse/expand doesn't jump.
+     Matches the transition on AppShell `.main` margin-left. */
+  transition: width 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* --- Floating collapse toggle (edge button between sidebar and main content) ---
+   Fixed positioning ancorado na CSS var `--sl-sidebar-width`: o botão fica
+   sempre na borda direita do sidebar, half-overlapping o divisor com a main.
+   Padrão visual Notion / Linear / Confluence.
+   Não reserva espaço no layout do sidebar · Início fica no topo como antes. */
+.collapseToggle {
+  position: fixed;
+  top: calc(var(--sl-topmenu-height) + 22px);
+  /* Centraliza o botão (22px de diâmetro) sobre a linha do divisor direito */
+  left: calc(var(--sl-sidebar-width) - 11px);
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: 50%;
+  background-color: var(--sl-bg-primary);
+  color: var(--sl-text-secondary);
+  cursor: pointer;
+  z-index: 95;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
+  /* Acompanha a CSS var que transiciona no collapse sem salto */
+  transition:
+    left 0.24s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.15s ease;
+}
+
+.collapseToggle:hover {
+  background-color: var(--sl-brand-50, #eff6ff);
+  color: var(--sl-brand-700);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12), 0 4px 10px rgba(15, 23, 42, 0.06);
+  transform: scale(1.08);
+}
+
+.collapseToggle:active {
+  transform: scale(0.96);
+}
+
+.collapseToggle:focus-visible {
+  outline: 2px solid var(--sl-brand-600);
+  outline-offset: 2px;
+}
+
+[data-theme="dark"] .collapseToggle {
+  background-color: var(--sl-bg-primary);
+  border-color: var(--sl-border-secondary);
+  color: var(--sl-gray-400);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.6), 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+[data-theme="dark"] .collapseToggle:hover {
+  background-color: var(--sl-bg-secondary);
+  color: var(--sl-color-white);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7), 0 4px 10px rgba(0, 0, 0, 0.4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .collapseToggle {
+    transition: none;
+  }
 }
 
 /* --- Scrollable Nav Area --- */
@@ -424,4 +494,173 @@
 /* Dark mode: muted copper for Smartapps accent */
 [data-theme="dark"] .smartappsIcon {
   color: #c4886a;
+}
+
+/* =====================================================
+   COLLAPSED STATE · [data-collapsed="true"]
+   Hides labels, chevrons, inline submenus and the
+   SupportCard textual content · keeps icons only.
+   Popover submenus are rendered via portal (see JSX).
+   ===================================================== */
+
+.sidebar[data-collapsed="true"] .navGroup {
+  padding: 0 var(--sl-spacing-sm);
+}
+
+.sidebar[data-collapsed="true"] .navItem {
+  justify-content: center;
+  gap: 0;
+  padding: var(--sl-spacing-md) var(--sl-spacing-sm);
+}
+
+.sidebar[data-collapsed="true"] .navLabel,
+.sidebar[data-collapsed="true"] .chevron {
+  display: none;
+}
+
+.sidebar[data-collapsed="true"] .subMenuWrapper {
+  display: none !important;
+}
+
+/* Footer · SmartApps nav item and Support card in collapsed mode */
+.sidebar[data-collapsed="true"] .navFooter {
+  padding: var(--sl-spacing-sm);
+}
+
+.sidebar[data-collapsed="true"] .supportCard {
+  padding: var(--sl-spacing-sm);
+  background: transparent;
+  border: none;
+  gap: 0;
+}
+
+.sidebar[data-collapsed="true"] .supportContent {
+  display: none;
+}
+
+.sidebar[data-collapsed="true"] .supportButton {
+  padding: var(--sl-spacing-sm);
+  justify-content: center;
+  gap: 0;
+}
+
+.sidebar[data-collapsed="true"] .supportButtonText {
+  display: none;
+}
+
+/* =====================================================
+   COLLAPSED SUBMENU POPOVER
+   Shown via portal when user hovers a nav item that has
+   a submenu while the sidebar is collapsed. Positioned
+   at the right of the sidebar via fixed top/left set in JSX.
+   ===================================================== */
+
+.collapsedPopover {
+  position: fixed;
+  z-index: 10000;
+  min-width: 220px;
+  max-width: 320px;
+  background-color: var(--sl-bg-primary);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-2xl);
+  box-shadow:
+    0 12px 32px rgba(15, 23, 42, 0.18),
+    0 4px 12px rgba(15, 23, 42, 0.08);
+  /* Sem padding lateral no outer · items já têm padding-left: 40px (tree-line)
+     e o Classic compensa com items de padding-left: 16px + outer 10px.
+     Aqui o padding interno dos items cobre a respiração lateral. */
+  padding: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+  animation: collapsedPopoverIn 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  transform-origin: left center;
+}
+
+[data-theme="dark"] .collapsedPopover {
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.5),
+    0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+/* Header do popover · xs regular em cinza-400, container 40px.
+   Padding horizontal aumentado em 10px pra espelhar o Classic (que tem
+   `.subMenuHeader` com padding lg + `.subMenuPopover` com outer 0 10px =
+   total 26px até o label). Separador via ::after pseudo com inset 10px. */
+.collapsedPopoverTitle {
+  display: flex;
+  align-items: center;
+  height: 40px;
+  padding: var(--sl-spacing-md) calc(var(--sl-spacing-lg) + 10px);
+  box-sizing: border-box;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-regular);
+  line-height: 18px;
+  color: var(--sl-gray-400);
+  position: relative;
+}
+
+.collapsedPopoverTitle::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 10px;
+  right: 10px;
+  height: 1px;
+  background-color: var(--sl-border-secondary);
+}
+
+.collapsedPopoverInner {
+  /* Match Classic `.subMenuList`: vertical breathing room md · horizontal
+     handled by outer popover padding. */
+  padding: var(--sl-spacing-md) 0;
+  max-height: 70vh;
+  overflow-y: auto;
+  position: relative;
+}
+
+/* Vertical trunk · começa no y=center do 1º item (onde o risco horizontal
+   dele encosta). Com inner padding-top md (8px) + center do botão (18px),
+   total = 26px do top do inner. Bottom = padding + 26 = 34px (espelha). */
+.collapsedPopoverInner::before {
+  content: '';
+  position: absolute;
+  left: 22px;
+  top: calc(var(--sl-spacing-md) + 18px);
+  bottom: calc(var(--sl-spacing-md) + 26px);
+  border-left: 1px solid var(--sl-border-primary);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* 1º sub-item · risco reto (horizontal) no center, em vez da curva
+   padrão. Só uma linha de 10px ligando o trunk ao texto do item. */
+.collapsedPopoverInner > div:first-child > .subMenuItem::before {
+  top: 50%;
+  height: 0;
+  border-top: 1px solid var(--sl-border-primary);
+  border-left: none;
+  border-bottom: none;
+  border-bottom-left-radius: 0;
+  clip-path: none;
+}
+
+@keyframes collapsedPopoverIn {
+  from {
+    opacity: 0;
+    transform: translateX(-6px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar,
+  .collapseToggle,
+  .collapsedPopover {
+    transition: none !important;
+    animation: none !important;
+  }
 }

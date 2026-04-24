@@ -1,10 +1,12 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
-import { LifeBuoy } from 'lucide-react';
+import { createPortal } from 'react-dom';
+import { LifeBuoy, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import styles from './SideMenuModern.module.css';
 import type { NavItemData, SubMenuItem } from '../../config/navigation/types';
 import { ChevronIcon } from '../../config/icons/sideMenuIcons';
 import { useNavigationItems } from '../../hooks/useNavigationItems';
 import { useNavigation } from '../../hooks/useNavigation';
+import { useSidebarVariant } from '../../hooks/useSidebarVariant';
 
 function SubMenuSection({
   items,
@@ -61,11 +63,55 @@ function SubMenuSection({
   );
 }
 
+/* Popover submenu shown when Modern sidebar is collapsed and user hovers
+   a nav item that has a submenu. Anchored to the right of the item via
+   fixed positioning + getBoundingClientRect. Portaled to document.body
+   to escape any ancestor overflow clip. */
+function CollapsedSubMenuPopover({
+  item,
+  anchorRect,
+  expandedGroupIds,
+  onToggleGroup,
+  onMouseEnter,
+  onMouseLeave,
+}: {
+  item: NavItemData;
+  anchorRect: DOMRect;
+  expandedGroupIds: Set<string>;
+  onToggleGroup: (id: string) => void;
+  onMouseEnter: () => void;
+  onMouseLeave: () => void;
+}) {
+  const top = Math.max(8, anchorRect.top);
+  const left = anchorRect.right + 8;
+
+  return createPortal(
+    <div
+      className={styles.collapsedPopover}
+      style={{ top, left }}
+      role="menu"
+      onMouseEnter={onMouseEnter}
+      onMouseLeave={onMouseLeave}
+    >
+      <div className={styles.collapsedPopoverTitle}>{item.label}</div>
+      <div className={styles.collapsedPopoverInner}>
+        <SubMenuSection
+          items={item.subMenu!}
+          expandedIds={expandedGroupIds}
+          onToggleGroup={onToggleGroup}
+        />
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
 function AccordionNavItem({
   item,
   active,
   expanded,
   expandedIds,
+  isCollapsed,
   onToggle,
   onSelect,
   onToggleGroup,
@@ -74,11 +120,46 @@ function AccordionNavItem({
   active: boolean;
   expanded: boolean;
   expandedIds: Set<string>;
+  isCollapsed: boolean;
   onToggle: () => void;
   onSelect: () => void;
   onToggleGroup: (id: string) => void;
 }) {
-  const hasSubMenu = item.subMenu && item.subMenu.length > 0;
+  const hasSubMenu = !!(item.subMenu && item.subMenu.length > 0);
+
+  const [hovered, setHovered] = useState(false);
+  const [anchorRect, setAnchorRect] = useState<DOMRect | null>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const hoverTimeout = useRef<number | null>(null);
+
+  const openPopover = useCallback(() => {
+    if (hoverTimeout.current !== null) {
+      window.clearTimeout(hoverTimeout.current);
+      hoverTimeout.current = null;
+    }
+    if (buttonRef.current) {
+      setAnchorRect(buttonRef.current.getBoundingClientRect());
+    }
+    setHovered(true);
+  }, []);
+
+  const schedulePopoverClose = useCallback(() => {
+    if (hoverTimeout.current !== null) {
+      window.clearTimeout(hoverTimeout.current);
+    }
+    hoverTimeout.current = window.setTimeout(() => {
+      setHovered(false);
+      hoverTimeout.current = null;
+    }, 140);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (hoverTimeout.current !== null) {
+        window.clearTimeout(hoverTimeout.current);
+      }
+    };
+  }, []);
 
   const className = [
     styles.navItem,
@@ -86,6 +167,12 @@ function AccordionNavItem({
   ].filter(Boolean).join(' ');
 
   function handleClick() {
+    if (isCollapsed) {
+      /* Em collapsed: clique em item com submenu não expande accordion
+         (popover cobre isso no hover). Clique em item simples navega. */
+      if (!hasSubMenu) onSelect();
+      return;
+    }
     if (hasSubMenu) {
       onToggle();
     } else {
@@ -93,9 +180,21 @@ function AccordionNavItem({
     }
   }
 
+  const showPopover = isCollapsed && hasSubMenu && hovered && anchorRect !== null;
+
   return (
-    <div className={styles.navItemWrapper}>
-      <button className={className} onClick={handleClick}>
+    <div
+      className={styles.navItemWrapper}
+      onMouseEnter={isCollapsed && hasSubMenu ? openPopover : undefined}
+      onMouseLeave={isCollapsed && hasSubMenu ? schedulePopoverClose : undefined}
+    >
+      <button
+        ref={buttonRef}
+        className={className}
+        onClick={handleClick}
+        aria-label={isCollapsed ? item.label : undefined}
+        title={isCollapsed ? item.label : undefined}
+      >
         <span className={styles.navIcon}>{item.icon}</span>
         <span className={styles.navLabel}>{item.label}</span>
         {hasSubMenu && (
@@ -115,6 +214,16 @@ function AccordionNavItem({
           </div>
         </div>
       )}
+      {showPopover && (
+        <CollapsedSubMenuPopover
+          item={item}
+          anchorRect={anchorRect}
+          expandedGroupIds={expandedIds}
+          onToggleGroup={onToggleGroup}
+          onMouseEnter={openPopover}
+          onMouseLeave={schedulePopoverClose}
+        />
+      )}
     </div>
   );
 }
@@ -132,7 +241,7 @@ function SupportCard() {
           <p className={styles.supportSubtitle}>Estamos prontos para te ajudar.</p>
         </div>
       </div>
-      <button className={styles.supportButton} type="button">
+      <button className={styles.supportButton} type="button" aria-label="Abrir suporte">
         <span className={styles.supportButtonIcon}>
           <LifeBuoy size={20} strokeWidth={1.67} />
         </span>
@@ -145,6 +254,7 @@ function SupportCard() {
 export default function SideMenuModern() {
   const { mainNavItems, footerNavItems } = useNavigationItems();
   const { activeModuleId: activeId, navigateTo: setActiveId } = useNavigation();
+  const { isCollapsed, toggleCollapsed } = useSidebarVariant();
   const [expandedMenus, setExpandedMenus] = useState<Set<string>>(new Set());
   const [expandedGroups, setExpandedGroups] = useState<Set<string>>(new Set());
   const [hasOverflow, setHasOverflow] = useState(false);
@@ -192,7 +302,24 @@ export default function SideMenuModern() {
   }
 
   return (
-    <aside className={styles.sidebar}>
+    <aside className={styles.sidebar} data-collapsed={isCollapsed ? 'true' : 'false'}>
+      {/* Toggle flutuante · fixed positioning ancorado à var --sl-sidebar-width.
+         Fica na borda direita do sidebar (half-overlapping) entre o menu e o conteúdo.
+         Não reserva espaço no layout do sidebar · Início volta ao topo. */}
+      <button
+        type="button"
+        className={styles.collapseToggle}
+        onClick={toggleCollapsed}
+        aria-expanded={!isCollapsed}
+        aria-label={isCollapsed ? 'Expandir menu' : 'Recolher menu'}
+        title={isCollapsed ? 'Expandir menu' : 'Recolher menu'}
+      >
+        {isCollapsed ? (
+          <PanelLeftOpen size={14} strokeWidth={2} />
+        ) : (
+          <PanelLeftClose size={14} strokeWidth={2} />
+        )}
+      </button>
       <div className={styles.navSection} ref={navSectionRef} onScroll={checkOverflow}>
         <div className={styles.navGroup}>
           {mainNavItems.map((item) => (
@@ -202,6 +329,7 @@ export default function SideMenuModern() {
               active={activeId === item.id}
               expanded={expandedMenus.has(item.id)}
               expandedIds={expandedGroups}
+              isCollapsed={isCollapsed}
               onToggle={() => toggleMenu(item.id)}
               onSelect={() => setActiveId(item.id)}
               onToggleGroup={toggleGroup}
@@ -216,6 +344,8 @@ export default function SideMenuModern() {
               className={`${styles.navItem} ${activeId === footerNavItems[0].id ? styles.navItemActive : ''}`}
               type="button"
               onClick={() => setActiveId(footerNavItems[0].id)}
+              aria-label={isCollapsed ? footerNavItems[0].label : undefined}
+              title={isCollapsed ? footerNavItems[0].label : undefined}
             >
               <span className={`${styles.navIcon} ${styles.smartappsIcon}`}>{footerNavItems[0].icon}</span>
               <span className={styles.navLabel}>{footerNavItems[0].label}</span>
