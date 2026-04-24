@@ -1,0 +1,220 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" font-family="Inter, system-ui, sans-serif">
+  <defs>
+    <linearGradient id="bgVar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ecfdf5"/>
+      <stop offset="1" stop-color="#fafafa"/>
+    </linearGradient>
+    <linearGradient id="greenAcc" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#17b26a"/>
+      <stop offset="1" stop-color="#079455"/>
+    </linearGradient>
+    <linearGradient id="orangeAcc" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f79009"/>
+      <stop offset="1" stop-color="#ef6820"/>
+    </linearGradient>
+    <linearGradient id="goldAcc" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fde68a"/>
+      <stop offset="1" stop-color="#f9a825"/>
+    </linearGradient>
+    <linearGradient id="tshirtBlue" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#60a5fa"/>
+      <stop offset="0.5" stop-color="#3b82f6"/>
+      <stop offset="1" stop-color="#1e40af"/>
+    </linearGradient>
+    <linearGradient id="tshirtShade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#1e3a8a" stop-opacity="0.18"/>
+      <stop offset="0.5" stop-color="#1e3a8a" stop-opacity="0"/>
+      <stop offset="1" stop-color="#1e3a8a" stop-opacity="0.18"/>
+    </linearGradient>
+    <filter id="tshirtDrop" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.18"/>
+    </filter>
+  </defs>
+
+  <rect width="960" height="540" fill="url(#bgVar)"/>
+
+  <!-- Header -->
+  <text x="480" y="56" text-anchor="middle" font-size="20" font-weight="700" fill="#181d27">Variações do produto · Marketplace de verdade</text>
+  <text x="480" y="78" text-anchor="middle" font-size="12" font-weight="400" fill="#717680">Cor, tamanho, voltagem · gere todas as combinações em um clique · estoque e preço por SKU</text>
+
+  <!-- LEFT CARD · Product preview with variations -->
+  <rect x="56" y="120" width="476" height="370" rx="14" fill="white" stroke="#e9eaeb"/>
+
+  <!-- Pill top-right -->
+  <rect x="378" y="136" width="138" height="22" rx="11" fill="#ecfdf3"/>
+  <circle cx="392" cy="147" r="3" fill="#10b981"/>
+  <text x="402" y="151" font-size="9" font-weight="700" fill="#067647">4 VARIAÇÕES ATIVAS</text>
+
+  <text x="80" y="152" font-size="14" font-weight="700" fill="#181d27">Camiseta Smartleader</text>
+  <text x="80" y="170" font-size="10" fill="#717680">Prévia do prêmio no catálogo do colaborador</text>
+
+  <!-- T-shirt hero (centered visual) · smooth curves + volume shading -->
+  <g transform="translate(294 296)" filter="url(#tshirtDrop)">
+    <!-- main body with smooth sleeves · single clean path -->
+    <path d="
+      M -30 -60
+      Q 0 -64 30 -60
+      Q 42 -58 52 -52
+      L 86 -28
+      Q 92 -22 88 -14
+      Q 86 -10 80 -8
+      L 58 -2
+      Q 56 2 56 6
+      L 56 54
+      Q 56 60 50 60
+      L -50 60
+      Q -56 60 -56 54
+      L -56 6
+      Q -56 2 -58 -2
+      L -80 -8
+      Q -86 -10 -88 -14
+      Q -92 -22 -86 -28
+      L -52 -52
+      Q -42 -58 -30 -60
+      Z"
+      fill="url(#tshirtBlue)" stroke="#1e3a8a" stroke-width="1.2" stroke-linejoin="round"/>
+
+    <!-- side shadow overlay for volume -->
+    <path d="
+      M -30 -60
+      Q 0 -64 30 -60
+      Q 42 -58 52 -52
+      L 86 -28
+      Q 92 -22 88 -14
+      Q 86 -10 80 -8
+      L 58 -2
+      Q 56 2 56 6
+      L 56 54
+      Q 56 60 50 60
+      L -50 60
+      Q -56 60 -56 54
+      L -56 6
+      Q -56 2 -58 -2
+      L -80 -8
+      Q -86 -10 -88 -14
+      Q -92 -22 -86 -28
+      L -52 -52
+      Q -42 -58 -30 -60
+      Z"
+      fill="url(#tshirtShade)"/>
+
+    <!-- Neckline (darker ellipse inside the collar cutout) -->
+    <ellipse cx="0" cy="-58" rx="22" ry="7" fill="#1e3a8a"/>
+    <ellipse cx="0" cy="-60" rx="22" ry="7" fill="#3b82f6"/>
+    <path d="M -22 -60 Q 0 -52 22 -60" fill="none" stroke="#1e40af" stroke-width="1.2" stroke-linecap="round"/>
+
+    <!-- Sleeve cap stitching (subtle curved lines at shoulders) -->
+    <path d="M -52 -52 Q -60 -40 -58 -6" fill="none" stroke="#1e40af" stroke-width="0.8" opacity="0.6"/>
+    <path d="M 52 -52 Q 60 -40 58 -6" fill="none" stroke="#1e40af" stroke-width="0.8" opacity="0.6"/>
+
+    <!-- Hem stitching (subtle bottom line) -->
+    <line x1="-52" y1="54" x2="52" y2="54" stroke="#1e40af" stroke-width="0.6" opacity="0.4" stroke-dasharray="2 2"/>
+
+    <!-- Small chest emblem (subtle, no text) -->
+    <circle cx="24" cy="-10" r="5" fill="none" stroke="white" stroke-width="1.2" opacity="0.55"/>
+    <circle cx="24" cy="-10" r="2" fill="white" opacity="0.55"/>
+  </g>
+
+  <!-- Color swatches row -->
+  <text x="80" y="404" font-size="10" font-weight="700" fill="#717680" letter-spacing="0.4">COR</text>
+  <!-- Blue (selected) -->
+  <circle cx="80" cy="426" r="13" fill="#3b82f6"/>
+  <circle cx="80" cy="426" r="16" fill="none" stroke="#1d4ed8" stroke-width="2"/>
+  <circle cx="80" cy="426" r="13" stroke="white" stroke-width="1.5" fill="none"/>
+  <!-- Red -->
+  <circle cx="116" cy="426" r="13" fill="#dc2626" stroke="#7f1d1d" stroke-width="1"/>
+  <!-- Black -->
+  <circle cx="152" cy="426" r="13" fill="#0f172a"/>
+  <!-- Green -->
+  <circle cx="188" cy="426" r="13" fill="#16a34a" stroke="#166534" stroke-width="1"/>
+  <!-- White -->
+  <circle cx="224" cy="426" r="13" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+
+  <!-- Size pills -->
+  <text x="284" y="404" font-size="10" font-weight="700" fill="#717680" letter-spacing="0.4">TAMANHO</text>
+  <!-- P -->
+  <rect x="284" y="414" width="34" height="24" rx="6" fill="white" stroke="#e9eaeb"/>
+  <text x="301" y="431" text-anchor="middle" font-size="11" font-weight="700" fill="#475569">P</text>
+  <!-- M (selected) -->
+  <rect x="322" y="414" width="34" height="24" rx="6" fill="url(#greenAcc)"/>
+  <text x="339" y="431" text-anchor="middle" font-size="11" font-weight="800" fill="white">M</text>
+  <!-- G -->
+  <rect x="360" y="414" width="34" height="24" rx="6" fill="white" stroke="#e9eaeb"/>
+  <text x="377" y="431" text-anchor="middle" font-size="11" font-weight="700" fill="#475569">G</text>
+  <!-- GG -->
+  <rect x="398" y="414" width="38" height="24" rx="6" fill="white" stroke="#e9eaeb"/>
+  <text x="417" y="431" text-anchor="middle" font-size="11" font-weight="700" fill="#475569">GG</text>
+
+  <!-- Price + stock bottom strip -->
+  <rect x="80" y="452" width="412" height="28" rx="8" fill="#fffaeb"/>
+  <circle cx="98" cy="466" r="5" fill="#f9a825"/>
+  <text x="110" y="470" font-size="12" font-weight="800" fill="#78350f">250</text>
+  <text x="142" y="470" font-size="10" font-weight="600" fill="#b54708">SmartCoin</text>
+  <text x="236" y="470" font-size="10" font-weight="600" fill="#717680">· Estoque desta variação:</text>
+  <text x="380" y="470" font-size="11" font-weight="700" fill="#181d27">40 un.</text>
+  <rect x="424" y="458" width="60" height="16" rx="8" fill="#eff8ff"/>
+  <text x="454" y="470" text-anchor="middle" font-size="9" font-weight="700" fill="#1d4ed8">Azul · M</text>
+
+  <!-- RIGHT TOP · SKU generator card -->
+  <rect x="556" y="120" width="348" height="170" rx="14" fill="url(#greenAcc)"/>
+
+  <text x="580" y="152" font-size="11" font-weight="700" fill="white" letter-spacing="0.5" opacity="0.85">COMBINAÇÕES GERADAS</text>
+
+  <!-- Big math display -->
+  <text x="580" y="210" font-size="42" font-weight="700" fill="white">5</text>
+  <text x="624" y="210" font-size="28" font-weight="400" fill="white" opacity="0.75">×</text>
+  <text x="656" y="210" font-size="42" font-weight="700" fill="white">4</text>
+  <text x="700" y="210" font-size="28" font-weight="400" fill="white" opacity="0.75">=</text>
+  <text x="736" y="210" font-size="42" font-weight="700" fill="#fde68a">20</text>
+  <text x="810" y="210" font-size="14" font-weight="600" fill="white" opacity="0.9">SKUs</text>
+
+  <text x="580" y="234" font-size="10" font-weight="600" fill="white" opacity="0.85">5 cores × 4 tamanhos · todas as combinações únicas</text>
+
+  <!-- Generate button preview -->
+  <rect x="580" y="250" width="302" height="28" rx="8" fill="rgba(255,255,255,0.2)"/>
+  <path d="M600 262 L 604 258 L 608 262 M 604 258 L 604 270" stroke="white" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+  <text x="618" y="269" font-size="11" font-weight="700" fill="white">Gerar todas as combinações · em 1 clique</text>
+
+  <!-- RIGHT MIDDLE · Variation table preview (a few rows to show result) -->
+  <rect x="556" y="306" width="348" height="184" rx="14" fill="white" stroke="#e9eaeb"/>
+  <text x="580" y="334" font-size="13" font-weight="700" fill="#181d27">Resultado da geração</text>
+  <text x="580" y="350" font-size="9" fill="#717680">Cada SKU com preço, estoque e imagem próprios</text>
+
+  <!-- Mini table -->
+  <rect x="580" y="362" width="298" height="20" rx="4" fill="#f5f5f5"/>
+  <text x="592" y="376" font-size="9" font-weight="700" fill="#717680" letter-spacing="0.3">COR</text>
+  <text x="688" y="376" font-size="9" font-weight="700" fill="#717680" letter-spacing="0.3">TAM.</text>
+  <text x="738" y="376" font-size="9" font-weight="700" fill="#717680" letter-spacing="0.3">PREÇO</text>
+  <text x="824" y="376" font-size="9" font-weight="700" fill="#717680" letter-spacing="0.3">ESTOQUE</text>
+
+  <!-- row 1: Azul · M -->
+  <rect x="580" y="386" width="298" height="22" rx="4" fill="#fafafa"/>
+  <circle cx="594" cy="397" r="5" fill="#3b82f6"/>
+  <text x="606" y="400" font-size="10" font-weight="600" fill="#181d27">Azul</text>
+  <text x="692" y="400" font-size="10" font-weight="600" fill="#181d27">M</text>
+  <circle cx="742" cy="397" r="3" fill="#f9a825"/>
+  <text x="750" y="400" font-size="10" font-weight="700" fill="#181d27">250</text>
+  <text x="832" y="400" font-size="10" font-weight="600" fill="#067647">40 un.</text>
+
+  <!-- row 2: Vermelho · P -->
+  <rect x="580" y="412" width="298" height="22" rx="4" fill="white"/>
+  <circle cx="594" cy="423" r="5" fill="#dc2626"/>
+  <text x="606" y="426" font-size="10" font-weight="600" fill="#181d27">Vermelho</text>
+  <text x="692" y="426" font-size="10" font-weight="600" fill="#181d27">P</text>
+  <circle cx="742" cy="423" r="3" fill="#f9a825"/>
+  <text x="750" y="426" font-size="10" font-weight="700" fill="#181d27">250</text>
+  <text x="832" y="426" font-size="10" font-weight="600" fill="#067647">50 un.</text>
+
+  <!-- row 3: Preto · G -->
+  <rect x="580" y="438" width="298" height="22" rx="4" fill="#fafafa"/>
+  <circle cx="594" cy="449" r="5" fill="#0f172a"/>
+  <text x="606" y="452" font-size="10" font-weight="600" fill="#181d27">Preto</text>
+  <text x="692" y="452" font-size="10" font-weight="600" fill="#181d27">G</text>
+  <circle cx="742" cy="449" r="3" fill="#f9a825"/>
+  <text x="750" y="452" font-size="10" font-weight="700" fill="#181d27">280</text>
+  <text x="832" y="452" font-size="10" font-weight="600" fill="#067647">25 un.</text>
+
+  <!-- ellipsis row -->
+  <text x="729" y="478" text-anchor="middle" font-size="11" font-weight="700" fill="#94a3b8">· · ·</text>
+  <text x="862" y="478" text-anchor="end" font-size="9" font-weight="700" fill="#067647">+17 SKUs</text>
+</svg>

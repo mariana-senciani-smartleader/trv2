@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" font-family="Inter, system-ui, sans-serif">
+  <defs>
+    <linearGradient id="bgCat" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ecfdf5"/>
+      <stop offset="1" stop-color="#fafafa"/>
+    </linearGradient>
+    <linearGradient id="greenAccent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#17b26a"/>
+      <stop offset="1" stop-color="#079455"/>
+    </linearGradient>
+    <linearGradient id="orangeAccent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f79009"/>
+      <stop offset="1" stop-color="#ef6820"/>
+    </linearGradient>
+    <linearGradient id="goldAccent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fde68a"/>
+      <stop offset="1" stop-color="#f9a825"/>
+    </linearGradient>
+    <linearGradient id="purpleAccent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#7c3aed"/>
+      <stop offset="1" stop-color="#c026d3"/>
+    </linearGradient>
+    <linearGradient id="blueAccent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#1570ef"/>
+      <stop offset="1" stop-color="#1849a9"/>
+    </linearGradient>
+    <linearGradient id="dayoffAccent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#60a5fa"/>
+      <stop offset="1" stop-color="#2563eb"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="960" height="540" fill="url(#bgCat)"/>
+
+  <!-- Header -->
+  <text x="480" y="56" text-anchor="middle" font-size="20" font-weight="700" fill="#181d27">Catálogo de Prêmios · Marketplace</text>
+  <text x="480" y="78" text-anchor="middle" font-size="12" font-weight="400" fill="#717680">Reconhecimento real · o colaborador escolhe a recompensa que quer</text>
+
+  <!-- LEFT: Featured rewards grid 2×2 -->
+  <rect x="56" y="120" width="536" height="370" rx="14" fill="white" stroke="#e9eaeb"/>
+  <text x="80" y="152" font-size="14" font-weight="700" fill="#181d27">Prêmios em destaque</text>
+  <text x="80" y="170" font-size="10" fill="#717680">Catálogo montado pela empresa · trocas com SmartCoin</text>
+
+  <!-- Destaque pill top-right -->
+  <rect x="464" y="136" width="108" height="22" rx="11" fill="#ecfdf3"/>
+  <circle cx="478" cy="147" r="3" fill="#10b981"/>
+  <text x="520" y="151" text-anchor="middle" font-size="9" font-weight="700" fill="#067647">AO VIVO</text>
+
+  <!-- Product Card 1 · Voucher de Curso (vertical, 3-per-row layout) -->
+  <rect x="80" y="198" width="156" height="272" rx="10" fill="#fafafa" stroke="#e9eaeb"/>
+  <rect x="80" y="198" width="156" height="150" rx="10" fill="url(#purpleAccent)"/>
+  <!-- diploma icon -->
+  <rect x="120" y="246" width="76" height="48" rx="4" fill="white"/>
+  <line x1="130" y1="260" x2="186" y2="260" stroke="#7c3aed" stroke-width="1.8" stroke-linecap="round"/>
+  <line x1="130" y1="270" x2="180" y2="270" stroke="#c026d3" stroke-width="1.2" stroke-linecap="round" opacity="0.7"/>
+  <circle cx="158" cy="286" r="7" fill="url(#goldAccent)" stroke="#f9a825" stroke-width="1"/>
+  <path d="M152 292 l-3 8 l9 -4 l9 4 l-3 -8" fill="#f9a825"/>
+  <text x="158" y="328" text-anchor="middle" font-size="9" font-weight="800" fill="white" letter-spacing="1.5">CERTIFICADO</text>
+  <!-- info -->
+  <text x="96" y="378" font-size="12" font-weight="700" fill="#181d27">Voucher de Curso</text>
+  <text x="96" y="395" font-size="10" fill="#717680">Online · com certificado</text>
+  <!-- price -->
+  <circle cx="102" cy="420" r="4.5" fill="#f9a825"/>
+  <text x="112" y="423" font-size="12" font-weight="800" fill="#181d27">500</text>
+  <text x="140" y="423" font-size="10" fill="#717680">SmartCoin</text>
+  <!-- pill -->
+  <rect x="96" y="440" width="74" height="20" rx="10" fill="#ecfdf3"/>
+  <text x="133" y="453" text-anchor="middle" font-size="9" font-weight="700" fill="#067647">DISPONÍVEL</text>
+
+  <!-- Product Card 2 · Day Off -->
+  <rect x="248" y="198" width="156" height="272" rx="10" fill="#fafafa" stroke="#e9eaeb"/>
+  <rect x="248" y="198" width="156" height="150" rx="10" fill="url(#dayoffAccent)"/>
+  <!-- calendar -->
+  <rect x="302" y="232" width="48" height="44" rx="4" fill="white"/>
+  <rect x="302" y="232" width="48" height="12" rx="4" fill="#1849a9"/>
+  <line x1="313" y1="228" x2="313" y2="240" stroke="#1849a9" stroke-width="2" stroke-linecap="round"/>
+  <line x1="339" y1="228" x2="339" y2="240" stroke="#1849a9" stroke-width="2" stroke-linecap="round"/>
+  <path d="M310 260 L 320 268 L 342 250" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- sun -->
+  <circle cx="366" cy="246" r="5" fill="#fbbf24"/>
+  <g stroke="#fbbf24" stroke-width="1.5" stroke-linecap="round">
+    <line x1="366" y1="234" x2="366" y2="237"/>
+    <line x1="366" y1="255" x2="366" y2="258"/>
+    <line x1="354" y1="246" x2="357" y2="246"/>
+    <line x1="375" y1="246" x2="378" y2="246"/>
+  </g>
+  <text x="326" y="320" text-anchor="middle" font-size="9" font-weight="800" fill="white" letter-spacing="1.5">1 DIA EXTRA</text>
+  <!-- info -->
+  <text x="264" y="378" font-size="12" font-weight="700" fill="#181d27">Day Off</text>
+  <text x="264" y="395" font-size="10" fill="#717680">Folga extra no mês</text>
+  <!-- price -->
+  <circle cx="270" cy="420" r="4.5" fill="#f9a825"/>
+  <text x="280" y="423" font-size="12" font-weight="800" fill="#181d27">800</text>
+  <text x="308" y="423" font-size="10" fill="#717680">SmartCoin</text>
+  <!-- pill -->
+  <rect x="264" y="440" width="74" height="20" rx="10" fill="#ecfdf3"/>
+  <text x="301" y="453" text-anchor="middle" font-size="9" font-weight="700" fill="#067647">DISPONÍVEL</text>
+
+  <!-- Product Card 3 · Vale-alimentação -->
+  <rect x="416" y="198" width="156" height="272" rx="10" fill="#fafafa" stroke="#e9eaeb"/>
+  <rect x="416" y="198" width="156" height="150" rx="10" fill="url(#orangeAccent)"/>
+  <!-- shopping bag -->
+  <path d="M488 248 L 488 242 Q 488 232 498 232 L 512 232 Q 522 232 522 242 L 522 248"
+        fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M476 248 L 534 248 L 538 298 L 472 298 Z" fill="white" stroke="white" stroke-width="1.5" stroke-linejoin="round"/>
+  <circle cx="491" cy="268" r="4.5" fill="#16a34a"/>
+  <rect x="499" y="265" width="8" height="8" rx="1.5" fill="#dc2626"/>
+  <path d="M514 270 l3 -4 l3 4 l-3 4 z" fill="#fbbf24"/>
+  <!-- dollar chip -->
+  <circle cx="548" cy="290" r="10" fill="url(#goldAccent)" stroke="#78350f" stroke-width="1.2"/>
+  <text x="548" y="294" text-anchor="middle" font-size="11" font-weight="800" fill="#78350f">$</text>
+  <text x="494" y="328" text-anchor="middle" font-size="9" font-weight="800" fill="white" letter-spacing="1.5">R$ 100 NO CARTÃO</text>
+  <!-- info -->
+  <text x="432" y="378" font-size="12" font-weight="700" fill="#181d27">Vale-alimentação</text>
+  <text x="432" y="395" font-size="10" fill="#717680">R$ 100 em compras</text>
+  <!-- price -->
+  <circle cx="438" cy="420" r="4.5" fill="#f9a825"/>
+  <text x="448" y="423" font-size="12" font-weight="800" fill="#181d27">400</text>
+  <text x="476" y="423" font-size="10" fill="#717680">SmartCoin</text>
+  <!-- pill -->
+  <rect x="432" y="440" width="74" height="20" rx="10" fill="#ecfdf3"/>
+  <text x="469" y="453" text-anchor="middle" font-size="9" font-weight="700" fill="#067647">DISPONÍVEL</text>
+
+  <!-- RIGHT TOP: Wallet card -->
+  <rect x="616" y="120" width="288" height="200" rx="14" fill="url(#greenAccent)"/>
+  <text x="640" y="152" font-size="11" font-weight="700" fill="white" letter-spacing="0.5" opacity="0.85">SEU SALDO</text>
+  <!-- Coin chip -->
+  <circle cx="860" cy="152" r="16" fill="rgba(255,255,255,0.2)"/>
+  <text x="860" y="160" text-anchor="middle" font-size="18">🪙</text>
+  <text x="640" y="208" font-size="42" font-weight="700" fill="white">15.000</text>
+  <text x="640" y="230" font-size="12" font-weight="600" fill="white" opacity="0.85">SmartCoin disponíveis</text>
+  <!-- Divider -->
+  <line x1="640" y1="248" x2="880" y2="248" stroke="white" stroke-width="1" opacity="0.2"/>
+  <text x="640" y="272" font-size="10" font-weight="600" fill="white" opacity="0.85">Trocas concluídas</text>
+  <text x="880" y="272" text-anchor="end" font-size="16" font-weight="700" fill="white">6</text>
+  <text x="640" y="296" font-size="10" font-weight="600" fill="white" opacity="0.85">Próxima missão</text>
+  <text x="880" y="296" text-anchor="end" font-size="11" font-weight="700" fill="#fde68a">+50 SC</text>
+
+  <!-- RIGHT BOTTOM: KPIs stacked -->
+  <rect x="616" y="336" width="288" height="154" rx="14" fill="white" stroke="#e9eaeb"/>
+  <text x="640" y="364" font-size="13" font-weight="700" fill="#181d27">Catálogo ativo</text>
+
+  <!-- KPI row 1 -->
+  <rect x="640" y="380" width="80" height="46" rx="8" fill="#ecfdf3"/>
+  <text x="680" y="400" text-anchor="middle" font-size="9" font-weight="700" fill="#067647" letter-spacing="0.3">PRÊMIOS</text>
+  <text x="680" y="418" text-anchor="middle" font-size="18" font-weight="700" fill="#181d27">24</text>
+
+  <rect x="728" y="380" width="80" height="46" rx="8" fill="#fffaeb"/>
+  <text x="768" y="400" text-anchor="middle" font-size="9" font-weight="700" fill="#b54708" letter-spacing="0.3">TROCAS</text>
+  <text x="768" y="418" text-anchor="middle" font-size="18" font-weight="700" fill="#181d27">6</text>
+
+  <rect x="816" y="380" width="72" height="46" rx="8" fill="#eff8ff"/>
+  <text x="852" y="400" text-anchor="middle" font-size="9" font-weight="700" fill="#1570ef" letter-spacing="0.3">FAVORIT.</text>
+  <text x="852" y="418" text-anchor="middle" font-size="18" font-weight="700" fill="#181d27">3</text>
+
+  <!-- CTA bar -->
+  <rect x="640" y="438" width="248" height="36" rx="8" fill="#181d27"/>
+  <text x="764" y="460" text-anchor="middle" font-size="11" font-weight="700" fill="white">Entrar no Marketplace →</text>
+</svg>

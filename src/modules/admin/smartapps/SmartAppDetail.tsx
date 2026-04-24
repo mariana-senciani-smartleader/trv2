@@ -15,6 +15,7 @@ import {
   ChevronRight,
   Code,
   Gamepad2,
+  Gift,
   Lock,
   Mail,
   Megaphone,
@@ -254,6 +255,113 @@ function JornadaGameCallout() {
   );
 }
 
+/* =====================================================
+   Marketplace-specific callout · "Ciclo da Recompensa".
+   Unique concept · narrates the economic loop that only
+   the Marketplace has: Missão → SmartCoin → Aprovação →
+   Recompensa. 4 stations linked by a pulsing connector
+   that runs the full circuit on loop · the opposite of
+   floating/dispersed elements. Renders in place of the
+   generic callout only for this product.
+   ===================================================== */
+function MarketplaceCycleCallout() {
+  return (
+    <div className={styles.cycleCallout}>
+      {/* Ambient blooms · green Marketplace + warm orange */}
+      <div className={styles.cycleBloom1} aria-hidden="true" />
+      <div className={styles.cycleBloom2} aria-hidden="true" />
+
+      {/* Header · eyebrow + heading + subheading */}
+      <div className={styles.cycleHeader}>
+        <span className={styles.cycleBadge}>
+          <Gift size={14} strokeWidth={2.5} />
+          <span>CICLO DA RECOMPENSA</span>
+        </span>
+        <h2 className={styles.cycleHeading}>
+          Do esforço à entrega · em{' '}
+          <span className={styles.cycleHeadingAccent}>4 passos</span>{' '}
+          que rodam sozinhos.
+        </h2>
+        <p className={styles.cycleSubheading}>
+          Cada missão concluída na Jornada vira SmartCoin · cada SmartCoin acumulada vira recompensa escolhida pelo próprio colaborador · tudo sem você mexer num dedo depois de configurar.
+        </p>
+      </div>
+
+      {/* Circuit track · 4 stations linked by animated connectors */}
+      <div className={styles.cycleTrack} aria-hidden="true">
+        {/* Station 1 · Missão */}
+        <div className={styles.cycleStation}>
+          <div className={`${styles.cycleStationIcon} ${styles.cycleStation1Icon}`}>
+            <span className={styles.cycleStationEmoji}>🎯</span>
+          </div>
+          <span className={styles.cycleStationLabel}>Missão</span>
+          <span className={styles.cycleStationSub}>concluída na Jornada</span>
+        </div>
+
+        {/* Connector 1 → 2 · pulse travels left-to-right */}
+        <div className={styles.cycleConnector}>
+          <span className={styles.cyclePulse} style={{ animationDelay: '0s' }} />
+        </div>
+
+        {/* Station 2 · SmartCoin */}
+        <div className={styles.cycleStation}>
+          <div className={`${styles.cycleStationIcon} ${styles.cycleStation2Icon}`}>
+            <span className={`${styles.cycleStationEmoji} ${styles.cycleCoinSpin}`}>🪙</span>
+          </div>
+          <span className={styles.cycleStationLabel}>SmartCoin</span>
+          <span className={styles.cycleStationSub}>creditada em tempo real</span>
+        </div>
+
+        {/* Connector 2 → 3 */}
+        <div className={styles.cycleConnector}>
+          <span className={styles.cyclePulse} style={{ animationDelay: '0.6s' }} />
+        </div>
+
+        {/* Station 3 · Aprovação */}
+        <div className={styles.cycleStation}>
+          <div className={`${styles.cycleStationIcon} ${styles.cycleStation3Icon}`}>
+            <BadgeCheck size={28} strokeWidth={2.2} className={styles.cycleCheckIcon} />
+          </div>
+          <span className={styles.cycleStationLabel}>Aprovação</span>
+          <span className={styles.cycleStationSub}>Aberto → Aceito pelo líder</span>
+        </div>
+
+        {/* Connector 3 → 4 */}
+        <div className={styles.cycleConnector}>
+          <span className={styles.cyclePulse} style={{ animationDelay: '1.2s' }} />
+        </div>
+
+        {/* Station 4 · Recompensa */}
+        <div className={styles.cycleStation}>
+          <div className={`${styles.cycleStationIcon} ${styles.cycleStation4Icon}`}>
+            <span className={`${styles.cycleStationEmoji} ${styles.cycleGiftBounce}`}>🎁</span>
+          </div>
+          <span className={styles.cycleStationLabel}>Recompensa</span>
+          <span className={styles.cycleStationSub}>entregue ao colaborador</span>
+        </div>
+      </div>
+
+      {/* Stats rail · same rhythm as Jornada/Pesquisas callouts */}
+      <div className={styles.cycleStats}>
+        <div className={styles.cycleStat}>
+          <span className={styles.cycleStatNumber}>∞</span>
+          <span className={styles.cycleStatLabel}>catálogo sem teto no Plano PRO</span>
+        </div>
+        <div className={styles.cycleStatDivider} aria-hidden="true" />
+        <div className={styles.cycleStat}>
+          <span className={styles.cycleStatNumber}>🪙</span>
+          <span className={styles.cycleStatLabel}>moeda com nome próprio da sua empresa</span>
+        </div>
+        <div className={styles.cycleStatDivider} aria-hidden="true" />
+        <div className={styles.cycleStat}>
+          <span className={styles.cycleStatNumber}>0</span>
+          <span className={styles.cycleStatLabel}>planilha de controle · histórico completo no módulo</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 const FEATURE_VARIANT_CLASS: Record<FeatureVisual, string> = {
   bi:         'featureVisualBi',
   code:       'featureVisualCode',
@@ -279,6 +387,12 @@ const FEATURE_VARIANT_CLASS: Record<FeatureVisual, string> = {
   mission:     'featureVisualMission',
   level:       'featureVisualLevel',
   liveFeed:    'featureVisualLiveFeed',
+  /* Marketplace-specific gradients */
+  catalog:    'featureVisualCatalog',
+  coin:       'featureVisualCoin',
+  redemption: 'featureVisualRedemption',
+  credits:    'featureVisualCredits',
+  approval:   'featureVisualApproval',
 };
 
 function FeatureVisualArt({ visual }: { visual: FeatureVisual }) {
@@ -961,6 +1075,322 @@ function FeatureVisualArt({ visual }: { visual: FeatureVisual }) {
         </svg>
       );
 
+    case 'catalog':
+      /* Marketplace catalog · 3×2 grid of 6 distinct product cards with
+         unique icons per category (curso · headset · presente · day off ·
+         camiseta · ingresso). Featured center card pulses. Row pair has
+         subtle counter-drift for depth. */
+      return (
+        <svg className={styles.featureArt} viewBox="0 0 240 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+          <defs>
+            <linearGradient id="catgPurple" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#8b5cf6" /><stop offset="1" stopColor="#6d28d9" />
+            </linearGradient>
+            <linearGradient id="catgBlue" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#60a5fa" /><stop offset="1" stopColor="#1e3a8a" />
+            </linearGradient>
+            <linearGradient id="catgOrange" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#fb923c" /><stop offset="1" stopColor="#c2410c" />
+            </linearGradient>
+            <linearGradient id="catgTeal" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#5eead4" /><stop offset="1" stopColor="#0f766e" />
+            </linearGradient>
+            <linearGradient id="catgPink" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#f9a8d4" /><stop offset="1" stopColor="#be185d" />
+            </linearGradient>
+            <linearGradient id="catgGold" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#fde68a" /><stop offset="1" stopColor="#b45309" />
+            </linearGradient>
+          </defs>
+
+          {/* ROW 1 */}
+          <g className={styles.marketCatalogRow1}>
+            {/* Card 1 · Voucher de Curso (purple) */}
+            <g>
+              <rect x="15" y="12" width="66" height="46" rx="5" fill="currentColor" opacity="0.06" />
+              <rect x="15" y="12" width="66" height="46" rx="5" fill="none" stroke="currentColor" strokeWidth="0.7" opacity="0.22" />
+              <rect x="18" y="15" width="60" height="24" rx="3" fill="url(#catgPurple)" />
+              {/* Certificate icon */}
+              <rect x="38" y="20" width="20" height="12" rx="1.2" fill="#ffffff" opacity="0.95" />
+              <line x1="41" y1="24" x2="55" y2="24" stroke="#6d28d9" strokeWidth="0.8" strokeLinecap="round" />
+              <line x1="41" y1="27" x2="52" y2="27" stroke="#6d28d9" strokeWidth="0.6" strokeLinecap="round" opacity="0.7" />
+              <circle cx="48" cy="34" r="2" fill="#fde68a" stroke="#f9a825" strokeWidth="0.4" />
+              <path d="M46 35 L 45 38 L 48 37 L 51 38 L 50 35" fill="#f9a825" />
+              {/* Price bar */}
+              <rect x="20" y="43" width="28" height="2.5" rx="1.2" fill="currentColor" opacity="0.55" />
+              <circle cx="23" cy="52" r="2.6" fill="#f9a825" />
+              <text x="28.5" y="54.5" fontSize="7" fontWeight="800" fill="currentColor" opacity="0.95">500</text>
+              <text x="46" y="54.5" fontSize="5.5" fontWeight="600" fill="currentColor" opacity="0.5">SC</text>
+            </g>
+
+            {/* Card 2 · Headset · FEATURED (pulse) */}
+            <g className={styles.marketCatalogFeatured} style={{ transformOrigin: '120px 35px' }}>
+              <rect x="87" y="10" width="66" height="48" rx="5" fill="rgba(23, 178, 106, 0.1)" stroke="rgba(23, 178, 106, 0.55)" strokeWidth="1" />
+              <rect x="90" y="13" width="60" height="24" rx="3" fill="url(#catgBlue)" />
+              {/* Headset icon */}
+              <path d="M110 22 Q 120 15 130 22" fill="none" stroke="#7dd3fc" strokeWidth="1.3" strokeLinecap="round" />
+              <rect x="107" y="21" width="6" height="9" rx="2" fill="#0f172a" stroke="#7dd3fc" strokeWidth="0.6" />
+              <rect x="127" y="21" width="6" height="9" rx="2" fill="#0f172a" stroke="#7dd3fc" strokeWidth="0.6" />
+              <rect x="108" y="23" width="4" height="5" rx="1" fill="#475569" />
+              <rect x="128" y="23" width="4" height="5" rx="1" fill="#475569" />
+              <path d="M112 30 Q 115 34 120 34" fill="none" stroke="#7dd3fc" strokeWidth="0.9" strokeLinecap="round" />
+              <circle cx="120" cy="34" r="1.2" fill="#7dd3fc" />
+              {/* PRO badge */}
+              <rect x="138" y="13" width="14" height="7" rx="3.5" fill="#f9a825" />
+              <text x="145" y="18.5" textAnchor="middle" fontSize="4.5" fontWeight="800" fill="#0b0516" letterSpacing="0.3">PRO</text>
+              {/* Price bar */}
+              <rect x="92" y="42" width="32" height="2.5" rx="1.2" fill="currentColor" opacity="0.6" />
+              <circle cx="95" cy="52" r="2.6" fill="#f9a825" />
+              <text x="100.5" y="54.5" fontSize="7" fontWeight="800" fill="currentColor">1.200</text>
+              <text x="127" y="54.5" fontSize="5.5" fontWeight="600" fill="currentColor" opacity="0.55">SC</text>
+            </g>
+
+            {/* Card 3 · Presente · Gift Box (orange) */}
+            <g>
+              <rect x="159" y="12" width="66" height="46" rx="5" fill="currentColor" opacity="0.06" />
+              <rect x="159" y="12" width="66" height="46" rx="5" fill="none" stroke="currentColor" strokeWidth="0.7" opacity="0.22" />
+              <rect x="162" y="15" width="60" height="24" rx="3" fill="url(#catgOrange)" />
+              {/* Gift box */}
+              <rect x="184" y="24" width="16" height="11" rx="0.5" fill="#ffffff" opacity="0.95" />
+              <rect x="184" y="20" width="16" height="4" rx="0.5" fill="#fde68a" />
+              <line x1="192" y1="20" x2="192" y2="35" stroke="#b45309" strokeWidth="0.8" />
+              {/* Ribbon knot */}
+              <path d="M188 20 Q 192 17 196 20 Q 192 18 188 20 Z" fill="#f9a825" />
+              {/* Price */}
+              <rect x="164" y="43" width="30" height="2.5" rx="1.2" fill="currentColor" opacity="0.55" />
+              <circle cx="167" cy="52" r="2.6" fill="#f9a825" />
+              <text x="172.5" y="54.5" fontSize="7" fontWeight="800" fill="currentColor" opacity="0.95">250</text>
+              <text x="189" y="54.5" fontSize="5.5" fontWeight="600" fill="currentColor" opacity="0.5">SC</text>
+            </g>
+          </g>
+
+          {/* ROW 2 */}
+          <g className={styles.marketCatalogRow2}>
+            {/* Card 4 · Day Off (teal) */}
+            <g>
+              <rect x="15" y="64" width="66" height="46" rx="5" fill="currentColor" opacity="0.06" />
+              <rect x="15" y="64" width="66" height="46" rx="5" fill="none" stroke="currentColor" strokeWidth="0.7" opacity="0.22" />
+              <rect x="18" y="67" width="60" height="24" rx="3" fill="url(#catgTeal)" />
+              {/* Calendar */}
+              <rect x="40" y="73" width="16" height="13" rx="1" fill="#ffffff" />
+              <rect x="40" y="73" width="16" height="3.5" rx="1" fill="#0f766e" />
+              <line x1="44" y1="72" x2="44" y2="76" stroke="#0f766e" strokeWidth="0.7" strokeLinecap="round" />
+              <line x1="52" y1="72" x2="52" y2="76" stroke="#0f766e" strokeWidth="0.7" strokeLinecap="round" />
+              <path d="M43 82 L 47 85 L 53 78" fill="none" stroke="#16a34a" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+              <circle cx="65" cy="78" r="1.8" fill="#fbbf24" />
+              {/* Price */}
+              <rect x="20" y="95" width="28" height="2.5" rx="1.2" fill="currentColor" opacity="0.55" />
+              <circle cx="23" cy="104" r="2.6" fill="#f9a825" />
+              <text x="28.5" y="106.5" fontSize="7" fontWeight="800" fill="currentColor" opacity="0.95">800</text>
+              <text x="46" y="106.5" fontSize="5.5" fontWeight="600" fill="currentColor" opacity="0.5">SC</text>
+            </g>
+
+            {/* Card 5 · Camiseta (pink) */}
+            <g>
+              <rect x="87" y="64" width="66" height="46" rx="5" fill="currentColor" opacity="0.06" />
+              <rect x="87" y="64" width="66" height="46" rx="5" fill="none" stroke="currentColor" strokeWidth="0.7" opacity="0.22" />
+              <rect x="90" y="67" width="60" height="24" rx="3" fill="url(#catgPink)" />
+              {/* T-shirt */}
+              <path d="M114 74 Q 120 72 126 74 L 131 77 L 134 80 Q 135 82 133 83 L 129 82 L 129 89 L 111 89 L 111 82 L 107 83 Q 105 82 106 80 L 109 77 Z"
+                    fill="#ffffff" opacity="0.96" />
+              <ellipse cx="120" cy="74" rx="4" ry="1" fill="#be185d" />
+              {/* variations dots */}
+              <circle cx="139" cy="78" r="1.2" fill="#3b82f6" />
+              <circle cx="142" cy="78" r="1.2" fill="#dc2626" />
+              <circle cx="145" cy="78" r="1.2" fill="#0f172a" />
+              {/* Price */}
+              <rect x="92" y="95" width="30" height="2.5" rx="1.2" fill="currentColor" opacity="0.55" />
+              <circle cx="95" cy="104" r="2.6" fill="#f9a825" />
+              <text x="100.5" y="106.5" fontSize="7" fontWeight="800" fill="currentColor" opacity="0.95">250</text>
+              <text x="118" y="106.5" fontSize="5.5" fontWeight="600" fill="currentColor" opacity="0.5">SC</text>
+            </g>
+
+            {/* Card 6 · Ingresso / Evento (gold) */}
+            <g>
+              <rect x="159" y="64" width="66" height="46" rx="5" fill="currentColor" opacity="0.06" />
+              <rect x="159" y="64" width="66" height="46" rx="5" fill="none" stroke="currentColor" strokeWidth="0.7" opacity="0.22" />
+              <rect x="162" y="67" width="60" height="24" rx="3" fill="url(#catgGold)" />
+              {/* Ticket */}
+              <path d="M180 74 L 206 74 Q 208 74 208 76 L 208 78 Q 206 78 206 80 Q 206 82 208 82 L 208 84 Q 208 86 206 86 L 180 86 Q 178 86 178 84 L 178 82 Q 180 82 180 80 Q 180 78 178 78 L 178 76 Q 178 74 180 74 Z"
+                    fill="#ffffff" opacity="0.96" />
+              <line x1="193" y1="76" x2="193" y2="84" stroke="#b45309" strokeWidth="0.8" strokeDasharray="1 1" />
+              <rect x="183" y="78" width="7" height="1.2" rx="0.5" fill="#b45309" opacity="0.55" />
+              <rect x="183" y="81" width="5" height="1" rx="0.5" fill="#b45309" opacity="0.4" />
+              {/* Price */}
+              <rect x="164" y="95" width="30" height="2.5" rx="1.2" fill="currentColor" opacity="0.55" />
+              <circle cx="167" cy="104" r="2.6" fill="#f9a825" />
+              <text x="172.5" y="106.5" fontSize="7" fontWeight="800" fill="currentColor" opacity="0.95">400</text>
+              <text x="190" y="106.5" fontSize="5.5" fontWeight="600" fill="currentColor" opacity="0.5">SC</text>
+            </g>
+          </g>
+
+          {/* Floating "+X prêmios" micro-badge */}
+          <g className={styles.marketCatalogPlus}>
+            <rect x="202" y="100" width="30" height="14" rx="7" fill="#17b26a" />
+            <text x="217" y="110" textAnchor="middle" fontSize="6.5" fontWeight="800" fill="#ffffff" letterSpacing="0.4">+120</text>
+          </g>
+        </svg>
+      );
+
+    case 'coin':
+      /* SmartCoin integration · central glowing coin with 2 orbiting labels
+         "SmartCoin" and "EsquiCoin" alternating to reinforce personalization.
+         Jornada mission icon on left arrow-ing into coin, reward gift on right. */
+      return (
+        <svg className={styles.featureArt} viewBox="0 0 240 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+          {/* Halo ring */}
+          <circle cx="120" cy="60" r="40" fill="none" stroke="#f9a825" strokeWidth="1" opacity="0.4" className={styles.marketCoinHalo} />
+          {/* Flow lines · left and right */}
+          <path d="M30 60 L 82 60" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" opacity="0.55" strokeDasharray="3 3" />
+          <path d="M158 60 L 210 60" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" opacity="0.55" strokeDasharray="3 3" />
+          {/* Arrow heads */}
+          <path d="M78 56 L82 60 L78 64" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" opacity="0.8" />
+          <path d="M206 56 L210 60 L206 64" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" opacity="0.8" />
+          {/* Mission icon · left */}
+          <text x="20" y="60" textAnchor="middle" dominantBaseline="central" fontSize="22">🎯</text>
+          {/* Coin · center */}
+          <text x="120" y="60" textAnchor="middle" dominantBaseline="central" fontSize="56" className={styles.marketCoinCenter} style={{ transformOrigin: '120px 60px' }}>🪙</text>
+          {/* Reward · right */}
+          <text x="220" y="60" textAnchor="middle" dominantBaseline="central" fontSize="22">🎁</text>
+          {/* Name pill above coin · alternates SmartCoin / EsquiCoin */}
+          <g className={styles.marketCoinNamePrimary}>
+            <rect x="86" y="12" width="68" height="14" rx="7" fill="#f9a825" opacity="0.95" />
+            <text x="120" y="21" textAnchor="middle" fontSize="8.5" fontWeight="800" fill="#0b0516" letterSpacing="0.5">SmartCoin</text>
+          </g>
+          <g className={styles.marketCoinNameSecondary}>
+            <rect x="86" y="12" width="68" height="14" rx="7" fill="#f9a825" opacity="0.95" />
+            <text x="120" y="21" textAnchor="middle" fontSize="8.5" fontWeight="800" fill="#0b0516" letterSpacing="0.5">EsquiCoin</text>
+          </g>
+          {/* +50 label below */}
+          <text x="120" y="104" textAnchor="middle" fontSize="12" fontWeight="800" fill="currentColor" opacity="0.95">+50</text>
+        </svg>
+      );
+
+    case 'approval':
+      /* Tri-state pedidos · order card + leader avatar deciding + 3 status pills
+         (Aberto · Aceito · Negado) highlighting in sequence to show the workflow. */
+      return (
+        <svg className={styles.featureArt} viewBox="0 0 240 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+          <defs>
+            <clipPath id="mkApLeader"><circle cx="120" cy="36" r="12" /></clipPath>
+          </defs>
+          {/* Order card · left */}
+          <g className={styles.marketApprovalOrder}>
+            <rect x="10" y="20" width="64" height="40" rx="5" fill="currentColor" opacity="0.14" />
+            <rect x="18" y="28" width="34" height="4" rx="2" fill="currentColor" opacity="0.85" />
+            <rect x="18" y="38" width="48" height="3" rx="1.5" fill="currentColor" opacity="0.5" />
+            <rect x="18" y="46" width="26" height="3" rx="1.5" fill="currentColor" opacity="0.4" />
+            <circle cx="24" cy="55" r="3" fill="#f9a825" />
+            <text x="32" y="58" fontSize="7.5" fontWeight="700" fill="currentColor" opacity="0.95">250</text>
+          </g>
+          {/* Arrow · order → leader */}
+          <path d="M78 40 L 96 40" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" opacity="0.7" strokeDasharray="3 2" />
+          <path d="M92 36 L96 40 L92 44" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" opacity="0.8" />
+          {/* Leader avatar deciding */}
+          <g className={styles.marketApprovalLeader}>
+            <circle cx="120" cy="36" r="14" fill="#0b0516" />
+            <circle cx="120" cy="36" r="13" fill="rgba(23, 178, 106, 0.2)" />
+            <image href="/assets/images/smartapps/jornada/avatars/avatar-03.png" x="108" y="24" width="24" height="24" clipPath="url(#mkApLeader)" />
+          </g>
+          {/* Three decision arrows fanning out · up (Aberto persistente), right-down (Aceito), left-down (Negado) */}
+          <path d="M140 40 L 168 40" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" opacity="0.7" strokeDasharray="3 2" />
+          <path d="M164 36 L168 40 L164 44" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" opacity="0.8" />
+
+          {/* Three status pills · stacked on the right · each highlights in turn */}
+          {/* Pill 1 · Aberto (yellow) */}
+          <g className={`${styles.marketApprovalPill} ${styles.marketApprovalPillAberto}`}>
+            <rect x="172" y="14" width="62" height="18" rx="9" fill="#f9a825" />
+            <circle cx="182" cy="23" r="3" fill="white" />
+            <text x="216" y="26" textAnchor="middle" fontSize="8.5" fontWeight="800" fill="#0b0516" letterSpacing="0.6">ABERTO</text>
+          </g>
+          {/* Pill 2 · Aceito (green) */}
+          <g className={`${styles.marketApprovalPill} ${styles.marketApprovalPillAceito}`}>
+            <rect x="172" y="48" width="62" height="18" rx="9" fill="#17b26a" />
+            <path d="M179 57 L182 60 L187 54" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            <text x="216" y="60" textAnchor="middle" fontSize="8.5" fontWeight="800" fill="white" letterSpacing="0.6">ACEITO</text>
+          </g>
+          {/* Pill 3 · Negado (red) */}
+          <g className={`${styles.marketApprovalPill} ${styles.marketApprovalPillNegado}`}>
+            <rect x="172" y="82" width="62" height="18" rx="9" fill="#dc2626" />
+            <path d="M179 88 L187 96 M187 88 L179 96" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" />
+            <text x="216" y="94" textAnchor="middle" fontSize="8.5" fontWeight="800" fill="white" letterSpacing="0.6">NEGADO</text>
+          </g>
+          {/* Status label below order · "Pedido" */}
+          <text x="42" y="76" textAnchor="middle" fontSize="8" fontWeight="700" fill="currentColor" opacity="0.7" letterSpacing="0.8">PEDIDO</text>
+        </svg>
+      );
+
+    case 'credits':
+      /* Dual credit flow · left column "automático" (Jornada → coin rain) ·
+         right column "manual" (leader taps button → coin to avatar). */
+      return (
+        <svg className={styles.featureArt} viewBox="0 0 240 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+          <defs>
+            <clipPath id="mkCrAvatar"><circle cx="56" cy="88" r="11" /></clipPath>
+            <clipPath id="mkCrAvatar2"><circle cx="184" cy="88" r="11" /></clipPath>
+          </defs>
+          {/* Divider · center */}
+          <line x1="120" y1="12" x2="120" y2="108" stroke="currentColor" strokeWidth="0.8" opacity="0.2" strokeDasharray="2 3" />
+
+          {/* Left · AUTOMÁTICO · Jornada mission icon + 3 coin rain */}
+          <text x="56" y="24" textAnchor="middle" fontSize="7.5" fontWeight="800" fill="currentColor" opacity="0.75" letterSpacing="0.9">AUTOMÁTICO</text>
+          <text x="56" y="40" textAnchor="middle" dominantBaseline="central" fontSize="18">🎯</text>
+          <text x="40" y="62" textAnchor="middle" dominantBaseline="central" fontSize="13" className={styles.marketCreditsCoinA1}>🪙</text>
+          <text x="56" y="66" textAnchor="middle" dominantBaseline="central" fontSize="13" className={styles.marketCreditsCoinA2}>🪙</text>
+          <text x="72" y="62" textAnchor="middle" dominantBaseline="central" fontSize="13" className={styles.marketCreditsCoinA3}>🪙</text>
+          {/* Avatar at bottom · receiver */}
+          <circle cx="56" cy="88" r="12" fill="#0b0516" />
+          <image href="/assets/images/smartapps/jornada/avatars/avatar-20.png" x="45" y="77" width="22" height="22" clipPath="url(#mkCrAvatar)" />
+
+          {/* Right · MANUAL · leader button tap + single coin */}
+          <text x="184" y="24" textAnchor="middle" fontSize="7.5" fontWeight="800" fill="currentColor" opacity="0.75" letterSpacing="0.9">MANUAL</text>
+          {/* Leader button */}
+          <g className={styles.marketCreditsButton}>
+            <rect x="160" y="32" width="48" height="18" rx="9" fill="#17b26a" opacity="0.9" />
+            <text x="184" y="44" textAnchor="middle" fontSize="8.5" fontWeight="800" fill="white">+50 SC</text>
+          </g>
+          {/* Single falling coin */}
+          <text x="184" y="66" textAnchor="middle" dominantBaseline="central" fontSize="14" className={styles.marketCreditsCoinM}>🪙</text>
+          {/* Avatar receiver */}
+          <circle cx="184" cy="88" r="12" fill="#0b0516" />
+          <image href="/assets/images/smartapps/jornada/avatars/avatar-03.png" x="173" y="77" width="22" height="22" clipPath="url(#mkCrAvatar2)" />
+        </svg>
+      );
+
+    case 'redemption':
+      /* Transaction history · 3 timeline rows with coin deltas (+ and - alternating)
+         and product thumbs · visualizes full traceability. */
+      return (
+        <svg className={styles.featureArt} viewBox="0 0 240 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+          {/* Vertical timeline axis */}
+          <line x1="28" y1="14" x2="28" y2="106" stroke="currentColor" strokeWidth="1" opacity="0.25" strokeDasharray="2 2" />
+
+          {/* Row 1 · +250 credit from mission */}
+          <g className={styles.marketRedemptionRow1}>
+            <circle cx="28" cy="26" r="5" fill="#17b26a" />
+            <rect x="44" y="18" width="178" height="16" rx="3" fill="currentColor" opacity="0.1" />
+            <text x="52" y="29" fontSize="8.5" fontWeight="700" fill="currentColor" opacity="0.95">+250 SC · Missão concluída</text>
+            <circle cx="212" cy="26" r="4" fill="#f9a825" />
+          </g>
+
+          {/* Row 2 · -180 redemption · product troca */}
+          <g className={styles.marketRedemptionRow2}>
+            <circle cx="28" cy="60" r="5" fill="#f79009" />
+            <rect x="44" y="52" width="178" height="16" rx="3" fill="currentColor" opacity="0.1" />
+            <text x="52" y="63" fontSize="8.5" fontWeight="700" fill="#f79009" opacity="0.95">−180 SC · Voucher resgatado</text>
+            <rect x="206" y="56" width="12" height="8" rx="1.5" fill="currentColor" opacity="0.6" />
+          </g>
+
+          {/* Row 3 · +50 credit manual */}
+          <g className={styles.marketRedemptionRow3}>
+            <circle cx="28" cy="94" r="5" fill="#17b26a" />
+            <rect x="44" y="86" width="178" height="16" rx="3" fill="currentColor" opacity="0.1" />
+            <text x="52" y="97" fontSize="8.5" fontWeight="700" fill="currentColor" opacity="0.85">+50 SC · Crédito manual</text>
+            <circle cx="212" cy="94" r="4" fill="#f9a825" />
+          </g>
+        </svg>
+      );
+
     default:
       return null;
   }
@@ -1139,9 +1569,9 @@ function PricingSection({ plans, activePlanId, onActivePlanChange }: PricingSect
   return (
     <>
       <div className={styles.sectionTitleGroup}>
-        <h2 className={styles.sectionTitle}>Planos feitos para cada volume</h2>
+        <h2 className={styles.sectionTitle}>Planos que crescem com a sua empresa</h2>
         <p className={styles.sectionSubtitle}>
-          Comece grátis, escale quando precisar. Sem surpresas, sem taxas escondidas.
+          Comece grátis e escale quando fizer sentido · Plano Básico para começar, PRO sob medida para o tamanho da sua operação.
         </p>
       </div>
       <div
@@ -1440,14 +1870,18 @@ export default function SmartAppDetail({ product, icon, onBack }: SmartAppDetail
   const [contractRequestSent, setContractRequestSent] = useState(false);
   const [contractRequestClosing, setContractRequestClosing] = useState(false);
 
-  /* Seed activePlanId from product.plan so products that arrive pre-contracted
-     (plan: 'pro') open directly in the contracted experience with the first
-     plan highlighted. For 'basic' products, user must contract in-session. */
-  const [activePlanId, setActivePlanId] = useState<string | null>(() =>
-    product.plan === 'pro' && product.pricingPlans?.[0]
-      ? product.pricingPlans[0].id
-      : null,
-  );
+  /* Seed activePlanId so plans that arrive pre-active render as readonly:
+     - 'pro'-tier products (Connector pre-contratado): first plan highlighted
+     - Any plan whose ctaLabel is "Plano ativo" (Marketplace/Jornada Básico
+       gratuito · sempre ativo por padrão): marca como active desde o start,
+       evitando que o botão "Plano ativo" seja clicável (não há ação de
+       contratar algo que já está ativo). */
+  const [activePlanId, setActivePlanId] = useState<string | null>(() => {
+    if (!product.pricingPlans || product.pricingPlans.length === 0) return null;
+    if (product.plan === 'pro') return product.pricingPlans[0].id;
+    const preActive = product.pricingPlans.find((p) => p.ctaLabel === 'Plano ativo');
+    return preActive ? preActive.id : null;
+  });
   const [activeTab, setActiveTab] = useState<SmartAppTab>('overview');
 
   /* Mutable local copies of usage + billing so runtime CAP purchases
@@ -1737,7 +2171,7 @@ export default function SmartAppDetail({ product, icon, onBack }: SmartAppDetail
                   ) : product.contentTitle}
                 </h2>
                 <p className={styles.sectionSubtitle}>
-                  Sincronização automática com o sistema de folha mantém sua base de colaboradores sempre atualizada. Endpoints REST disponibilizam dados para consumo em ferramentas de BI ou sistemas proprietários, com monitoramento de volume incluso no plano contratado.
+                  {product.contentSubtitle ?? 'Sincronização automática com o sistema de folha mantém sua base de colaboradores sempre atualizada. Endpoints REST disponibilizam dados para consumo em ferramentas de BI ou sistemas proprietários, com monitoramento de volume incluso no plano contratado.'}
                 </p>
               </div>
 
@@ -1869,23 +2303,40 @@ export default function SmartAppDetail({ product, icon, onBack }: SmartAppDetail
             </div>
           </section>
 
-          {/* Features block — soft gradient background with subtle pattern */}
-          <section className={`${styles.sectionBlock} ${styles.sectionBlockSoft}`}>
-            <div className={styles.sectionBlockPattern} aria-hidden="true" />
-            <div className={styles.sectionBlockInner}>
-              <div className={styles.sectionTitleGroup}>
-                <h2 className={styles.sectionTitle}>
-                  {product.featuresTitle ?? 'Recursos que turbinam seus dashboards'}
-                </h2>
-                <p className={styles.sectionSubtitle}>
-                  {product.featuresSubtitle ?? 'Tudo que você precisa para integrar, consumir e monitorar seus dados com confiança.'}
-                </p>
+          {/* Features block — soft gradient background with subtle pattern.
+             Hidden on Marketplace (narrative coberta pelo Ciclo da Recompensa + pricing). */}
+          {product.id !== 'marketplace' && (
+            <section className={`${styles.sectionBlock} ${styles.sectionBlockSoft}`}>
+              <div className={styles.sectionBlockPattern} aria-hidden="true" />
+              <div className={styles.sectionBlockInner}>
+                <div className={styles.sectionTitleGroup}>
+                  <h2 className={styles.sectionTitle}>
+                    {product.featuresTitle ?? 'Recursos que turbinam seus dashboards'}
+                  </h2>
+                  <p className={styles.sectionSubtitle}>
+                    {product.featuresSubtitle ?? 'Tudo que você precisa para integrar, consumir e monitorar seus dados com confiança.'}
+                  </p>
+                </div>
+                <FeatureGrid features={baseFeatures} />
               </div>
-              <FeatureGrid features={baseFeatures} />
-            </div>
-          </section>
+            </section>
+          )}
 
-          {/* Pricing block (Connector) OR Pro callout (others) */}
+          {/* Product-specific callouts · placed BEFORE pricing so narrative
+             comes before price. Marketplace gets Ciclo da Recompensa;
+             Jornada gets Game Callout · both now coexist with PricingSection. */}
+          {product.id === 'marketplace' && (
+            <section className={`${styles.sectionBlock} ${styles.sectionBlockFlush}`}>
+              <MarketplaceCycleCallout />
+            </section>
+          )}
+          {product.id === 'jornada' && (
+            <section className={`${styles.sectionBlock} ${styles.sectionBlockFlush}`}>
+              <JornadaGameCallout />
+            </section>
+          )}
+
+          {/* Pricing block (Connector, Marketplace, Jornada) OR Pesquisas voice callout OR Pro callout fallback */}
           {product.pricingPlans && product.pricingPlans.length > 0 ? (
             <section className={`${styles.sectionBlock} ${styles.sectionBlockPlain}`}>
               <div className={styles.sectionBlockInner}>
@@ -1899,10 +2350,6 @@ export default function SmartAppDetail({ product, icon, onBack }: SmartAppDetail
           ) : product.id === 'pesquisas' ? (
             <section className={`${styles.sectionBlock} ${styles.sectionBlockFlush}`}>
               <PesquisasVoiceCallout />
-            </section>
-          ) : product.id === 'jornada' ? (
-            <section className={`${styles.sectionBlock} ${styles.sectionBlockFlush}`}>
-              <JornadaGameCallout />
             </section>
           ) : (
             proFeatures.length > 0 && (

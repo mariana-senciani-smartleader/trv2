@@ -26,7 +26,9 @@ export type FeatureVisual =
   /* Pesquisas-specific visuals */
   | 'builder' | 'formats' | 'live' | 'emojis' | 'actionflow' | 'anon'
   /* Jornada-specific visuals */
-  | 'avatar' | 'emblem' | 'leaderboard' | 'mission' | 'level' | 'liveFeed';
+  | 'avatar' | 'emblem' | 'leaderboard' | 'mission' | 'level' | 'liveFeed'
+  /* Marketplace-specific visuals */
+  | 'catalog' | 'coin' | 'redemption' | 'credits' | 'approval';
 
 export interface SmartAppFeature {
   label: string;
@@ -153,6 +155,7 @@ export interface SmartAppProduct {
   iconName: 'pesquisas' | 'marketplace' | 'jornada' | 'sia' | 'connector';
   tagline: string;
   contentTitle: string;
+  contentSubtitle?: string;
   contentBlocks: { text?: string; heading?: string }[];
   featuresTitle?: string;
   featuresSubtitle?: string;
@@ -354,8 +357,9 @@ export const SMART_APPS: SmartAppProduct[] = [
     iconName: 'jornada',
     tagline: 'Transforme as tarefas diárias em missões gamificadas com avatares, emblemas, ranking e SmartCoin (ou o nome que sua empresa quiser dar à moeda) trocável por recompensas no Marketplace.',
     contentTitle: 'Dê um play na sua gestão!',
-    featuresTitle: 'Tudo que você precisa pra transformar trabalho em jogo',
-    featuresSubtitle: 'Avatares 3D, emblemas, missões conectadas aos módulos, ranking e SmartCoin trocável por recompensas. Cada ação da rotina vira XP e engajamento real.',
+    contentSubtitle: 'Missões gamificadas conectadas aos módulos do Smartleader · avatares, emblemas, ranking em tempo real e SmartCoin trocável por recompensas no Marketplace.',
+    featuresTitle: 'Gamificação completa para engajar liderança e colaboradores',
+    featuresSubtitle: 'Avatares, emblemas, missões conectadas aos módulos, ranking e SmartCoin trocável por recompensas. Cada ação da rotina vira XP e engajamento real.',
     contentBlocks: [
       { text: 'Imagine transformar a rotina da liderança e dos colaboradores numa jornada com missões, emblemas, ranking e recompensas reais. O Módulo Jornada faz isso acontecer em poucos passos · sem código, sem ferramenta externa, sem sair do Smartleader.' },
 
@@ -474,11 +478,51 @@ export const SMART_APPS: SmartAppProduct[] = [
       },
       {
         question: 'Qual a diferença entre o Plano Básico e o PRO?',
-        answer: 'O Básico é 100% gratuito · inclui 1 jornada, até 10 usuários, avatares/emblemas/ranking/níveis e missões limitadas. O PRO libera jornadas ilimitadas, usuários ilimitados, biblioteca completa de avatares 3D, missões personalizadas sem limite (com evidência obrigatória e exclusividade de liderança), SmartCoin integrada ao Marketplace e todas as novas funcionalidades sem custo adicional.',
+        answer: 'O Básico é 100% gratuito · inclui 1 jornada, até 10 usuários, avatares/emblemas/ranking/níveis e missões limitadas. O PRO libera jornadas ilimitadas, usuários ilimitados, biblioteca completa de avatares, missões personalizadas sem limite (com evidência obrigatória e exclusividade de liderança), SmartCoin integrada ao Marketplace e todas as novas funcionalidades sem custo adicional.',
       },
       {
         question: 'Como ver o ranking e jogadores online?',
         answer: 'O dashboard da Jornada mostra o Ranking dos Jogadores (com nível em cristal hexagonal, missões concluídas, SmartCoin acumulada e barra de engajamento percentual), o feed de Conquistas dos Jogadores em tempo real e o painel de Jogadores Online (quem está ativo agora). Tudo visível pro time inteiro, criando pressão social positiva.',
+      },
+    ],
+    pricingPlans: [
+      {
+        id: 'basic',
+        name: 'Plano Básico',
+        monthlyPrice: 'Grátis',
+        priceSecondary: 'sem cartão de crédito',
+        ctaLabel: 'Plano ativo',
+        ctaVariant: 'success',
+        tagline: 'Comece a gamificar o time hoje mesmo · 1 jornada, até 10 usuários, avatares e emblemas prontos.',
+        features: [
+          '1 jornada ativa',
+          'Até 10 usuários',
+          'Biblioteca pronta de avatares e emblemas',
+          'Ranking dinâmico com níveis (N1 a N10)',
+          'Missões da biblioteca conectadas com os módulos do Smartleader',
+          'Feed de conquistas em tempo real',
+        ],
+      },
+      {
+        id: 'pro',
+        name: 'Plano PRO',
+        monthlyPrice: 'Sob consulta',
+        priceSecondary: 'preço ajustado ao tamanho da operação',
+        recommended: true,
+        ctaLabel: 'Falar com consultor',
+        ctaVariant: 'primary',
+        tagline: 'Libere a Jornada em potência total · ilimitado, customizável e conectado ao Marketplace.',
+        features: [
+          'Inclui tudo do Básico, e mais:',
+          'Jornadas e usuários ilimitados',
+          'Biblioteca completa com 30+ avatares em linguagem de game',
+          'Missões personalizadas ilimitadas · emblema, SmartCoin e evidência obrigatória',
+          'Missões exclusivas para líderes',
+          'SmartCoin trocável no Marketplace por recompensas reais',
+          'Nome da moeda personalizável pela empresa',
+          'Dashboard de engajamento e jogadores online em tempo real',
+          'Novas funcionalidades sem custo adicional',
+        ],
       },
     ],
   },
@@ -490,39 +534,181 @@ export const SMART_APPS: SmartAppProduct[] = [
     status: 'default',
     iconGradientFrom: '#17b26a',
     iconGradientTo: '#079455',
+    accentColor: '#17b26a',
     gradientFrom: '#f79009',
     gradientTo: '#ef6820',
     iconName: 'marketplace',
-    tagline: 'Crie uma cultura de reconhecimento com recompensas que seus colaboradores realmente valorizam.',
+    tagline: 'Programa de recompensas com cara de Marketplace · catálogo com variações, moeda com mascote próprio e saldo que vem automático da Jornada. O colaborador escolhe, pede, recebe · sem planilha no meio do caminho.',
     contentTitle: 'Recompense quem faz a diferença!',
+    contentSubtitle: 'Catálogo com variações, moeda com mascote próprio e saldo automático da Jornada · recompensa com cara de Marketplace.',
+    featuresTitle: 'Tudo que você precisa pra operar um programa de recompensas de verdade',
+    featuresSubtitle: 'Catálogo com variações (cor × tamanho), 3 tipos de frete, fluxo de aprovação de pedidos, moeda com mascote personalizável e extrato completo de movimentações. 6 abas de gestão, zero planilha paralela.',
     contentBlocks: [
-      { text: 'O Smartleader Marketplace cria um programa de recompensas personalizado, permitindo que os funcionários troquem os pontos acumulados por produtos físicos, serviços e benefícios exclusivos.' },
-      { heading: 'Catálogo personalizado' },
-      { text: 'Cadastre seus próprios produtos, itens de fornecedores parceiros ou prêmios intangíveis, como folgas extras e oportunidades de desenvolvimento profissional.' },
-      { heading: 'Engajamento real' },
-      { text: 'Os colaboradores escolhem as recompensas que mais os motivam, fortalecendo a cultura de reconhecimento na sua organização.' },
-      { heading: 'Resultados mensuráveis' },
-      { text: 'Aumente a produtividade, a retenção de talentos e a satisfação no trabalho com um sistema de recompensas que funciona.' },
+      { text: 'O Marketplace é a ponta final do engajamento · onde cada moeda ganha uma razão pra existir. Com 6 abas de gestão (Prêmios, Categorias, Pedidos, Colaboradores, Movimentações e Relatórios), toggle global de ativação e um catálogo com cara de Marketplace real, você monta o programa de recompensas da sua empresa sem ferramenta externa, sem spreadsheet, sem cupom perdido na gaveta.' },
+
+      { heading: 'Tudo que você precisa pra operar um programa de recompensas de verdade' },
+      { text: 'Catálogo com variações (cor × tamanho), 3 tipos de frete, fluxo de aprovação de pedidos, moeda com mascote personalizável e extrato completo de movimentações. 6 abas de gestão, zero planilha paralela.' },
+
+      { heading: 'Catálogo com variações · Marketplace de verdade' },
+      { text: 'Não é lista simples de prêmios · é catálogo com variações de cor × tamanho (ou qualquer categoria customizada), estoque por combinação, produto em destaque, 3 tipos de frete (Empresa/Interno, Terceiro, Ambos) e limite de resgate por colaborador. O colaborador navega, favorita, adiciona ao carrinho e resgata · exatamente como em qualquer vitrine moderna.' },
+
+      { heading: 'Saldo automático · zero planilha' },
+      { text: 'O Marketplace lê em tempo real a moeda gerada na Jornada · cada missão concluída já cai como saldo na carteira do colaborador, sem lançamento manual. E ainda tem extrato completo de movimentações (Crédito de Missão, Resgate, bônus manual), pedidos com status claro (Aberto · Aceito · Negado) e relatórios · o RH enxerga o fluxo de moeda inteiro dentro do próprio módulo.' },
     ],
     features: [
-      { label: 'Criação e gestão de produtos no catálogo' },
-      { label: 'Inclusão de usuários ilimitada' },
-      { label: 'Histórico de Transação' },
-      { label: 'Cadastro de Créditos para usuários' },
-      { label: 'Ativação e Inativação de produtos' },
-      { label: 'Fluxo de aprovação' },
-      { label: 'Criação de produtos ilimitados', proOnly: true },
-      { label: 'Cadastro de imagens para os produtos', proOnly: true },
-      { label: 'Treinamento do Módulo', proOnly: true },
+      {
+        label: 'Catálogo com variações · cor × tamanho, estoque por combinação',
+        title: 'Seus prêmios com cara de produto de verdade',
+        description: 'Cada prêmio vira um produto completo · variações de cor e tamanho, múltiplas imagens em qualidade de vitrine, estoque e preço independentes por SKU. O colaborador escolhe sua recompensa com o mesmo prazer de uma loja online · cada conquista vira escolha real, não brinde genérico no balcão do RH.',
+        visual: 'catalog',
+      },
+      {
+        label: 'Moeda com mascote da sua empresa · esquilo padrão ou upload próprio',
+        title: 'Identidade na moeda, saldo automático na carteira',
+        description: 'Escolha a moeda padrão (com mascote de esquilo dourado pronto pra uso) ou faça upload do símbolo da sua empresa. Nomeie como quiser · SmartCoin, EsquiCoin, BravoDollar. Cada missão na Jornada credita automaticamente no saldo do colaborador · o Marketplace lê em tempo real, sem delay, sem lançamento manual.',
+        visual: 'coin',
+      },
+      {
+        label: 'Fluxo de aprovação de pedidos · Aberto · Aceito · Negado, com rastreabilidade total',
+        title: 'Fluxo de pedidos rastreável',
+        description: 'Cada pedido nasce em "Aberto" (aguardando validação) e vira "Aceito" (aprovado pelo líder ou RH) ou "Negado". O colaborador acompanha o status em tempo real no histórico · o admin filtra a aba Pedidos por status e vê cargo, área, unidade, endereço de entrega e data. Sem e-mail perdido, sem spreadsheet paralelo.',
+        visual: 'approval',
+      },
+      {
+        label: 'Crédito automático (Jornada) + manual (líder reconhece pontual)',
+        title: 'Dois caminhos convivendo na mesma carteira',
+        description: 'A Jornada gera moeda de forma contínua · cada missão completa credita automaticamente. Mas a liderança também credita manualmente pra reconhecimentos pontuais (um atendimento excepcional, uma ajuda espontânea). Os dois fluxos aparecem juntos no extrato, com tipo (Missão de jornada / Resgate / Crédito manual) e motivo.',
+        visual: 'credits',
+      },
+      {
+        label: 'Extrato de movimentações · saldo + entradas + saídas, por colaborador',
+        title: 'Aba Movimentações · dashboard financeiro da moeda',
+        description: 'Linha por colaborador com saldo atual + cada movimentação colorida (+ verde / − vermelho), período, tipo, status do pedido, status da entrega e motivo. Filtros por data. Tudo exportável na aba Relatórios · o RH enxerga o fluxo inteiro de moeda sem abrir planilha.',
+        visual: 'redemption',
+      },
+      { label: 'Toggle global · ative ou desative o Marketplace pros colaboradores num clique' },
+      { label: 'Usuários ilimitados · toda a empresa no mesmo Marketplace' },
+      { label: 'Categorias customizáveis · Cor, Tamanho, Voltagem, ou qualquer dimensão sua' },
+      { label: '3 tipos de frete configuráveis · Empresa/Interno, Terceiro, Ambos', proOnly: true },
+      { label: 'Limite de resgate por colaborador · evita concentração de prêmios', proOnly: true },
+      { label: 'Produto em destaque · fixa os prêmios mais desejados no topo do catálogo', proOnly: true },
+      { label: 'Criação de produtos ilimitada · catálogo do tamanho da sua operação', proOnly: true },
+      { label: 'Upload de imagens com qualidade de Marketplace · múltiplas fotos por variação', proOnly: true },
+      { label: 'Integração automática com a Jornada · saldo em tempo real', proOnly: true },
+      { label: 'Nome + símbolo da moeda personalizáveis · mascote próprio ou esquilo padrão', proOnly: true },
+      { label: 'Colaborador com Favoritos, Carrinho e Histórico · experiência de Marketplace', proOnly: true },
+      { label: 'Treinamento do módulo pelo time Smartleader', proOnly: true },
+      { label: 'Novas funcionalidades sem custo adicional', proOnly: true },
     ],
     mediaItems: [
-      { type: 'image', src: 'https://placehold.co/960x540/ecfdf3/079455?text=Marketplace+—+Catálogo', alt: 'Catálogo de produtos' },
-      { type: 'image', src: 'https://placehold.co/960x540/ecfdf3/079455?text=Marketplace+—+Recompensas', alt: 'Sistema de recompensas' },
+      {
+        type: 'image',
+        src: '/assets/images/smartapps/marketplace/catalog-colaborador.svg',
+        alt: 'Vitrine do colaborador · saudação com saldo em SmartCoin e catálogo de prêmios corporativos (cursos, headset, day off, vale-alimentação)',
+      },
+      {
+        type: 'image',
+        src: '/assets/images/smartapps/marketplace/moeda-esquilo.svg',
+        alt: 'Modal de configuração da moeda com SmartCoin padrão e opção de upload de símbolo próprio',
+      },
+      {
+        type: 'image',
+        src: '/assets/images/smartapps/marketplace/variacoes-wizard.svg',
+        alt: 'Modal do wizard de cadastro de produto · variações cor × tamanho com tabela de combinações geradas automaticamente',
+      },
+      {
+        type: 'image',
+        src: '/assets/images/smartapps/marketplace/movimentacoes.svg',
+        alt: 'Aba Movimentações · extrato por colaborador com saldos, entradas de missão da Jornada e resgates',
+      },
     ],
     steps: [
-      'Cadastre seus produtos e defina valores em pontos',
-      'Distribua créditos para seus colaboradores',
-      'Acompanhe as trocas e gerencie o catálogo',
+      'Configure a moeda (nome + mascote) e ative o Marketplace pros colaboradores',
+      'Cadastre prêmios com variações, categorias, frete e limite de resgate',
+      'Acompanhe pedidos Aberto → Aceito/Negado e o extrato de movimentações em tempo real',
+    ],
+    faq: [
+      {
+        question: 'Como funciona o Marketplace de prêmios?',
+        answer: 'É um programa de recompensas com cara de Marketplace dentro do Smartleader. Tem 6 abas de gestão · Prêmios (catálogo), Categorias (Cor, Tamanho, qualquer dimensão), Pedidos (workflow Aberto → Aceito/Negado), Colaboradores (saldo e perfil), Movimentações (extrato completo) e Relatórios. O colaborador entra num catálogo tipo vitrine com Favoritos, Carrinho e Histórico · escolhe, pede, acompanha o status.',
+      },
+      {
+        question: 'Qual a integração com a Jornada?',
+        answer: 'O saldo é automático. Cada missão concluída na Jornada gera moeda que entra direto na carteira do colaborador · o Marketplace lê esse saldo em tempo real, sem lançamento manual, sem delay. Na aba Movimentações você vê cada entrada marcada como "Missão de jornada" e cada saída como "Resgate". Quem não contrata a Jornada também usa o Marketplace · nesse caso o crédito acontece só pela via manual.',
+      },
+      {
+        question: 'O catálogo suporta variações (cor, tamanho, voltagem)?',
+        answer: 'Sim · o cadastro tem um passo dedicado a variações. Você define as categorias (Cor, Tamanho, ou qualquer dimensão customizada), lista os valores (Azul, Vermelho · P, M, G) e clica em "Gerar todas as combinações" · o sistema cria cada SKU com valor, estoque e quantidade mínima próprios. Upload de imagens distintas por variação, qualidade de vitrine de Marketplace.',
+      },
+      {
+        question: 'Posso vender produtos físicos, digitais e intangíveis?',
+        answer: 'Sim · qualquer tipo de recompensa. Físico (camiseta, mochila, tablet · aceita frete Empresa/Interno, Terceiro ou Ambos), digital (voucher de curso, assinatura, plataforma), intangível (folga extra, home office estendido, almoço com liderança, ingresso de jogo). A aba Prêmios aceita tudo com o mesmo fluxo de cadastro.',
+      },
+      {
+        question: 'Qual o mascote da moeda padrão e posso trocar?',
+        answer: 'A moeda padrão vem com um mascote de esquilo dourado pronto pra uso · a origem do apelido "EsquiCoin" que muitas empresas usam. Se preferir identidade própria, faça upload do seu símbolo (PNG ou JPEG, mínimo 400×400px) e renomeie a moeda · SmartCoin, BravoDollar, PontoAlfa, qualquer nome que combine com a cultura. A identidade aparece em cada preço, carteira e extrato.',
+      },
+      {
+        question: 'Como funciona o fluxo de pedidos (Aberto → Aceito ou Negado)?',
+        answer: 'Cada pedido nasce em "Aberto" e aguarda validação · o líder ou RH vê na aba Pedidos (com cargo, área, unidade, endereço e data) e decide entre "Aceito" (aprovado, saldo descontado) ou "Negado" (recusado, saldo devolvido automaticamente). O colaborador acompanha o status em tempo real no próprio Histórico · sem e-mail, sem spreadsheet.',
+      },
+      {
+        question: 'Dá pra limitar quantos prêmios cada colaborador resgata?',
+        answer: 'Sim · no cadastro de cada prêmio você define "Qtd máxima de resgate por colaborador". Isso evita concentração (uma pessoa levando 20 camisetas), garante distribuição justa e permite criar edições limitadas · o colaborador vê o limite exposto na tela de resgate, com quantos ele já pegou do ciclo.',
+      },
+      {
+        question: 'Qual a diferença entre o Plano Básico e o PRO?',
+        answer: 'O Básico é 100% gratuito · inclui catálogo da empresa, categorias customizáveis, usuários ilimitados, fluxo de aprovação de pedidos, extrato de movimentações, crédito manual e toggle global de ativação. O PRO libera criação de produtos ilimitada, upload de imagens em qualidade de Marketplace, variações por frete, limite de resgate configurável, produto em destaque, integração automática com a Jornada (saldo em tempo real), personalização completa da moeda + símbolo, experiência Favoritos/Carrinho pro colaborador e treinamento do módulo.',
+      },
+      {
+        question: 'O colaborador pode cancelar um pedido?',
+        answer: 'Depende do status. Em "Aberto" (aguardando validação) o colaborador cancela com um clique e o saldo volta automaticamente pra carteira. Depois de "Aceito" o cancelamento precisa ser negociado com o RH · porque o produto pode já estar em separação, trânsito ou entregue, dependendo do tipo de frete configurado.',
+      },
+    ],
+    pricingPlans: [
+      {
+        id: 'basic',
+        name: 'Plano Básico',
+        monthlyPrice: 'Grátis',
+        priceSecondary: 'sem cartão de crédito',
+        ctaLabel: 'Plano ativo',
+        ctaVariant: 'success',
+        tagline: 'Opere o programa de recompensas da sua empresa hoje mesmo · sem taxa de setup, sem cartão de crédito.',
+        features: [
+          'Catálogo completo (Prêmios · Categorias · Pedidos · Colaboradores · Movimentações · Relatórios)',
+          'Usuários ilimitados',
+          'Categorias customizáveis (Cor, Tamanho, ou dimensão sua)',
+          'Fluxo de aprovação de pedidos · Aberto · Aceito · Negado',
+          'Extrato de movimentações completo',
+          'Crédito manual distribuído pela liderança',
+          'Toggle global · ativa ou desativa o Marketplace pros colaboradores',
+          'Moeda padrão com mascote de esquilo dourado',
+        ],
+      },
+      {
+        id: 'pro',
+        name: 'Plano PRO',
+        monthlyPrice: 'Sob consulta',
+        priceSecondary: 'preço ajustado ao tamanho da operação',
+        recommended: true,
+        ctaLabel: 'Falar com consultor',
+        ctaVariant: 'primary',
+        tagline: 'Libere o Marketplace em potência total · variações por produto, saldo automático da Jornada e moeda com mascote próprio.',
+        features: [
+          'Inclui tudo do Básico, e mais:',
+          'Variações de produto (cor × tamanho) com estoque por combinação',
+          '3 tipos de frete configuráveis (Empresa/Interno, Terceiro, Ambos)',
+          'Limite de resgate por colaborador · evita concentração',
+          'Produto em destaque · fixa prêmios no topo da vitrine',
+          'Upload de imagens em qualidade de Marketplace · múltiplas por variação',
+          'Criação de produtos ilimitada',
+          'Integração automática com a Jornada · saldo em tempo real',
+          'Nome + símbolo da moeda 100% personalizáveis',
+          'Experiência Favoritos / Carrinho / Histórico pro colaborador',
+          'Treinamento do módulo pelo time Smartleader',
+          'Novas funcionalidades sem custo adicional',
+        ],
+      },
     ],
   },
   {
