@@ -22,6 +22,9 @@ A memória viva do Nutshell vive em **`.nutshell/`**, organizada por domínio. E
 6. **TypeScript estrito**: nunca `any`, nunca `@ts-ignore`, nunca `as` pra silenciar erro.
 7. **SideMenu footer**: sempre checar `footerNavItems.length > 0` antes de renderizar (array vazio causa crash).
 8. **npm run build** DEVE passar antes e depois de qualquer mudança.
+9. **Context split obrigatório**: todo Context novo vira `XContext.ts` (types + `createContext`) + `XProvider.tsx` (Provider). Nunca misturar · quebra HMR. Detalhes em `.nutshell/conventions/contexts.md`.
+10. **`setState` em `useEffect` é anti-pattern**: derivar via render/`useMemo` quando possível. `eslint-disable` só com justificativa por escrito. Detalhes em `.nutshell/conventions/react-hooks.md`.
+11. **Lint passa limpo antes de commit**: zero erros, zero warnings novos. Política de `eslint-disable` em `.nutshell/conventions/eslint.md`.
 
 ## Guia de navegação por tarefa
 
@@ -35,6 +38,9 @@ Ler sob demanda conforme o contexto da tarefa:
 | Módulo específico do produto (Smart Connector, Pesquisas) | `.nutshell/modules/[nome].md` |
 | Regra de produto, tom, copy, terminologia | `.nutshell/product/` |
 | Convenção de código (TS, a11y, forms, CSS, dark mode, git, performance) | `.nutshell/conventions/` |
+| Criar Context/Provider novo (HMR, ordem de provider, hook consumer) | `.nutshell/conventions/contexts.md` |
+| `useEffect`, refs, derived state, `useCallback`/`useMemo` deps | `.nutshell/conventions/react-hooks.md` |
+| Lint warning, política de `eslint-disable`, regras ativas | `.nutshell/conventions/eslint.md` |
 | Decisão arquitetural (stack, CSS, multi-account, dev mode, navegação) | `.nutshell/architecture/` |
 | Roadmap ou estado atual | `.nutshell/roadmap/` |
 | Fonte externa (Figma, Storybook, Vue legacy) | `.nutshell/references/` |

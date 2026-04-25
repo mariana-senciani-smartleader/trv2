@@ -1,37 +1,5 @@
-import { createContext, useState, useCallback, type ReactNode } from 'react';
-
-type AccountRole = 'admin' | 'leader' | 'collaborator';
-
-export interface LinkedAccount {
-  id: string;
-  name: string;
-  email: string;
-  avatarUrl: string;
-  company: { id: string; name: string };
-  role: AccountRole;
-}
-
-interface LinkedAccountsContextValue {
-  accounts: LinkedAccount[];
-  activeAccountId: string;
-  activeAccount: LinkedAccount;
-  otherAccounts: LinkedAccount[];
-  switchAccount: (id: string) => Promise<void>;
-  addAccount: (account: LinkedAccount) => void;
-  removeAccount: (id: string) => void;
-  isAdmin: boolean;
-}
-
-export const LinkedAccountsContext = createContext<LinkedAccountsContextValue>({
-  accounts: [],
-  activeAccountId: '',
-  activeAccount: {} as LinkedAccount,
-  otherAccounts: [],
-  switchAccount: async () => {},
-  addAccount: () => {},
-  removeAccount: () => {},
-  isAdmin: false,
-});
+import { useState, useCallback, type ReactNode } from 'react';
+import { LinkedAccountsContext, type LinkedAccount } from './LinkedAccountsContext';
 
 const MOCK_ACCOUNTS: LinkedAccount[] = [
   {

@@ -1,15 +1,15 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './styles/global.css';
-import { ThemeProvider } from './contexts/ThemeContext';
-import { SidebarVariantProvider } from './contexts/SidebarVariantContext';
-import { TopMenuCustomProvider } from './contexts/TopMenuCustomContext';
-import { FontFamilyProvider } from './contexts/FontFamilyContext';
-import { ProfileProvider } from './contexts/ProfileContext';
-import { DevModeProvider } from './contexts/DevModeContext';
-import { LinkedAccountsProvider } from './contexts/LinkedAccountsContext';
-import { NavigationProvider } from './contexts/NavigationContext';
-import { NewsPopProvider } from './contexts/NewsPopContext';
+import { ThemeProvider } from './contexts/ThemeProvider';
+import { SidebarVariantProvider } from './contexts/SidebarVariantProvider';
+import { TopMenuCustomProvider } from './contexts/TopMenuCustomProvider';
+import { FontFamilyProvider } from './contexts/FontFamilyProvider';
+import { ProfileProvider } from './contexts/ProfileProvider';
+import { DevModeProvider } from './contexts/DevModeProvider';
+import { LinkedAccountsProvider } from './contexts/LinkedAccountsProvider';
+import { NavigationProvider } from './contexts/NavigationProvider';
+import { NewsPopProvider } from './contexts/NewsPopProvider';
 import App from './App.tsx';
 
 createRoot(document.getElementById('root')!).render(

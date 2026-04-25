@@ -243,7 +243,7 @@ export default function SideMenuClassic() {
     }
 
     setVisibleCount(Math.max(1, count));
-  }, []);
+  }, [mainNavItems.length]);
 
   useEffect(() => {
     const sidebar = sidebarRef.current;
@@ -251,6 +251,10 @@ export default function SideMenuClassic() {
 
     const observer = new ResizeObserver(calculate);
     observer.observe(sidebar);
+    /* Initial calculation · sincroniza state com o tamanho real do DOM no
+       mount. Atualizações subsequentes vêm via ResizeObserver callback ·
+       padrão "sync external state" que justifica o eslint-disable. */
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     calculate();
 
     return () => observer.disconnect();

@@ -16,12 +16,17 @@ export default function AccountTransitionOverlay({
   const [visible, setVisible] = useState(false);
   const [isExiting, setIsExiting] = useState(false);
   const onReadyRef = useRef(onReady);
-  onReadyRef.current = onReady;
+  /* Mantém a ref atualizada com o callback mais recente sem adicionar
+     onReady como dep dos effects (evita re-runs desnecessários). */
+  useEffect(() => { onReadyRef.current = onReady; }, [onReady]);
   const readyFired = useRef(false);
 
-  /* Show overlay when departing starts */
+  /* Show overlay quando departing começa · reação a mudança de prop externa
+     pra disparar animação de entrada · padrão "sync external state" com
+     transition do tipo "fire-and-forget" que justifica o eslint-disable. */
   useEffect(() => {
     if (departing && targetAccount) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setVisible(true);
       setIsExiting(false);
       readyFired.current = false;
@@ -42,9 +47,13 @@ export default function AccountTransitionOverlay({
     return () => clearTimeout(timer);
   }, [departing, targetAccount]);
 
-  /* Exit animation when departing turns false */
+  /* Exit animation quando departing vira false · idem · reação a prop
+     externa pra disparar transição de saída. setVisible/setIsExiting
+     dentro do timeout (após 500ms) já são async e fora do flagging do
+     lint · só o setIsExiting síncrono inicial precisa do disable. */
   useEffect(() => {
     if (!departing && visible && !isExiting) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setIsExiting(true);
       const timer = setTimeout(() => {
         setVisible(false);

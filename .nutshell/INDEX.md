@@ -66,12 +66,15 @@ Para entender como essa pasta funciona, leia [README.md](README.md). Para o prot
 - [Component checklist](conventions/component-checklist.md) · checklist obrigatório antes de criar componente
 - [TypeScript](conventions/typescript.md) · strict, interfaces, no any/as/ts-ignore
 - [Accessibility](conventions/accessibility.md) · ARIA, keyboard, contraste
-- [Forms](conventions/forms.md) · label, name, validação, máscaras
+- [Contexts](conventions/contexts.md) · split obrigatório `XContext.ts` + `XProvider.tsx`, HMR, ordem de provider
 - [CSS](conventions/css.md) · tokens obrigatórios, module isolation, naming
-- [Dark mode](conventions/dark-mode.md) · regras obrigatórias em novos componentes
-- [Performance](conventions/performance.md) · build rápido, bundle, re-renders
 - [Copy](conventions/copy.md) · aponta pra product/tone-of-voice
+- [Dark mode](conventions/dark-mode.md) · regras obrigatórias em novos componentes
+- [ESLint](conventions/eslint.md) · regras ativas, política de `eslint-disable`, casos aceitáveis
+- [Forms](conventions/forms.md) · label, name, validação, máscaras
 - [Git commits](conventions/git-commits.md) · prefixos, inglês, descritivos
+- [Performance](conventions/performance.md) · build rápido, bundle, re-renders
+- [React hooks](conventions/react-hooks.md) · `useEffect`, refs, derived state, `setState` em effect (anti-pattern)
 - [Slash commands](conventions/slash-commands.md) · `/nutshell:wake` e `/nutshell:bye`, estrutura em `.claude/commands/`
 
 ## Roadmap · fases e estado atual

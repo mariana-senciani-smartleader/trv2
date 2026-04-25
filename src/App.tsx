@@ -30,7 +30,10 @@ export default function App() {
   const [departing, setDeparting] = useState(false);
   const switchTargetRef = useRef<LinkedAccount | null>(null);
   const switchAccountRef = useRef(switchAccount);
-  switchAccountRef.current = switchAccount;
+  /* Mantém a ref sincronizada com a versão mais recente da função sem
+     adicioná-la como dep nos effects que a consomem (evita re-runs
+     desnecessários quando o context recria a referência). */
+  useEffect(() => { switchAccountRef.current = switchAccount; }, [switchAccount]);
 
   /* Profile switch transition overlay — covers screen briefly while
      NavigationContext resets to 'inicio' and the new profile's UI renders */

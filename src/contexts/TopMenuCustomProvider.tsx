@@ -1,24 +1,9 @@
-import { createContext, useState, useEffect, type ReactNode } from 'react';
-
-interface TopMenuCustomColors {
-  headerBg: string;
-  headerBorder: string;
-}
-
-interface TopMenuCustomContextValue {
-  colors: TopMenuCustomColors;
-  setColors: (colors: TopMenuCustomColors) => void;
-}
-
-const DEFAULT_COLORS: TopMenuCustomColors = {
-  headerBg: '#101828',
-  headerBorder: '#ef6820',
-};
-
-export const TopMenuCustomContext = createContext<TopMenuCustomContextValue>({
-  colors: DEFAULT_COLORS,
-  setColors: () => {},
-});
+import { useState, useEffect, type ReactNode } from 'react';
+import {
+  TopMenuCustomContext,
+  TOPMENU_DEFAULT_COLORS,
+  type TopMenuCustomColors,
+} from './TopMenuCustomContext';
 
 function getStoredColors(): TopMenuCustomColors {
   try {
@@ -28,22 +13,25 @@ function getStoredColors(): TopMenuCustomColors {
       if (parsed.headerBg && parsed.headerBorder) return parsed;
     }
   } catch { /* ignore */ }
-  return DEFAULT_COLORS;
+  return TOPMENU_DEFAULT_COLORS;
 }
 
 export function TopMenuCustomProvider({ children }: { children: ReactNode }) {
   const [colors, setColors] = useState<TopMenuCustomColors>(getStoredColors);
 
+  /* Aplica cores customizadas do top menu apenas quando o tema for light.
+     No dark, removemos a override pra que o tema padrão prevaleça. */
   useEffect(() => {
     const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
     if (!isDark) {
       document.documentElement.style.setProperty('--sl-topmenu-bg', colors.headerBg);
       document.documentElement.style.setProperty('--sl-topmenu-border-bottom', colors.headerBorder);
     }
-    localStorage.setItem('sl-topmenu-colors', JSON.stringify(colors));
+    try { localStorage.setItem('sl-topmenu-colors', JSON.stringify(colors)); } catch { /* ignore */ }
   }, [colors]);
 
-  // Reset to token defaults when entering dark mode
+  /* Observa mudanças no `data-theme` do documento. Em dark mode, remove
+     overrides; em light, reaplica. Não dispara setState · só DOM mutations. */
   useEffect(() => {
     const observer = new MutationObserver(() => {
       const isDark = document.documentElement.getAttribute('data-theme') === 'dark';

@@ -1,24 +1,5 @@
-import { createContext, useState, useEffect, useCallback, type ReactNode } from 'react';
-
-export type SidebarVariant = 'classic' | 'modern';
-
-interface SidebarVariantContextValue {
-  variant: SidebarVariant;
-  setVariant: (v: SidebarVariant) => void;
-  isModern: boolean;
-  isCollapsed: boolean;
-  toggleCollapsed: () => void;
-  setCollapsed: (v: boolean) => void;
-}
-
-export const SidebarVariantContext = createContext<SidebarVariantContextValue>({
-  variant: 'classic',
-  setVariant: () => {},
-  isModern: false,
-  isCollapsed: false,
-  toggleCollapsed: () => {},
-  setCollapsed: () => {},
-});
+import { useState, useEffect, useCallback, type ReactNode } from 'react';
+import { SidebarVariantContext, type SidebarVariant } from './SidebarVariantContext';
 
 function getStoredVariant(): SidebarVariant {
   try {

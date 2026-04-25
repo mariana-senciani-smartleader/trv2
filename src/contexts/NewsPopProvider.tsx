@@ -1,19 +1,6 @@
-import { createContext, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useDevMode } from '../hooks/useDevMode';
-
-export type NewsPopVariant = 'image' | 'gif' | 'video';
-
-interface NewsPopContextValue {
-  isOpen: boolean;
-  variant: NewsPopVariant;
-  dismiss: () => void;
-}
-
-export const NewsPopContext = createContext<NewsPopContextValue>({
-  isOpen: false,
-  variant: 'image',
-  dismiss: () => {},
-});
+import { NewsPopContext, type NewsPopVariant } from './NewsPopContext';
 
 const STORAGE_KEY = 'sl-newspop-seen';
 const VARIANTS: readonly NewsPopVariant[] = ['image', 'gif', 'video'];
@@ -38,10 +25,14 @@ export function NewsPopProvider({ children }: { children: ReactNode }) {
   const [isOpen, setIsOpen] = useState<boolean>(false);
   const welcomeEverShownRef = useRef<boolean>(showWelcome);
 
+  /* Track if welcome modal foi alguma vez exibida · ref evita re-render. */
   useEffect(() => {
     if (showWelcome) welcomeEverShownRef.current = true;
   }, [showWelcome]);
 
+  /* Schedule opening do pop quando o welcome modal foge da tela e o user
+     ainda não viu o pop nesta sessão. setTimeout dispara o setIsOpen async,
+     fora do ciclo de render do effect (não é setState síncrono no body). */
   useEffect(() => {
     if (isOpen) return;
     if (!shouldShow()) return;

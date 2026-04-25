@@ -1,21 +1,5 @@
-import { createContext, useState, useEffect, type ReactNode } from 'react';
-
-type FontFamily = 'inter' | 'nunito-sans';
-
-interface FontFamilyContextValue {
-  fontFamily: FontFamily;
-  setFontFamily: (font: FontFamily) => void;
-}
-
-const FONT_MAP: Record<FontFamily, string> = {
-  'inter': "'Inter', sans-serif",
-  'nunito-sans': "'Nunito Sans', sans-serif",
-};
-
-export const FontFamilyContext = createContext<FontFamilyContextValue>({
-  fontFamily: 'inter',
-  setFontFamily: () => {},
-});
+import { useState, useEffect, type ReactNode } from 'react';
+import { FontFamilyContext, FONT_MAP, type FontFamily } from './FontFamilyContext';
 
 function getStoredFont(): FontFamily {
   try {
@@ -32,7 +16,7 @@ export function FontFamilyProvider({ children }: { children: ReactNode }) {
     const fontValue = FONT_MAP[fontFamily];
     document.documentElement.style.setProperty('--sl-font-family-display', fontValue);
     document.documentElement.style.setProperty('--sl-font-family-body', fontValue);
-    localStorage.setItem('sl-font-family', fontFamily);
+    try { localStorage.setItem('sl-font-family', fontFamily); } catch { /* ignore */ }
   }, [fontFamily]);
 
   return (

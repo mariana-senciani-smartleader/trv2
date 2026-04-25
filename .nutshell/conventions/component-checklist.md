@@ -3,7 +3,7 @@ title: Component checklist · obrigatório antes de criar
 updated: 2026-04-18
 author: allan
 tags: [conventions, checklist, components]
-related: [dark-mode.md, css.md, typescript.md, accessibility.md, ../design-system/tokens.md]
+related: [dark-mode.md, css.md, typescript.md, accessibility.md, react-hooks.md, contexts.md, eslint.md, ../design-system/tokens.md]
 ---
 
 # Component checklist · obrigatório antes de criar
@@ -17,6 +17,9 @@ Antes de iniciar a construção de qualquer componente novo, OBRIGATORIAMENTE re
 - [../conventions/typescript.md](typescript.md) · strict, no any/as/ts-ignore
 - [../conventions/accessibility.md](accessibility.md) · ARIA, keyboard, contraste
 - [../conventions/forms.md](forms.md) · se o componente tem input/form
+- [../conventions/react-hooks.md](react-hooks.md) · se o componente usa `useEffect`/refs/state derivado · evitar `setState` em effect
+- [../conventions/contexts.md](contexts.md) · se o componente cria Context novo · split obrigatório `XContext.ts` + `XProvider.tsx`
+- [../conventions/eslint.md](eslint.md) · política de `eslint-disable` antes de silenciar qualquer warning
 
 ## 2. Design System 4.0 no Figma
 
