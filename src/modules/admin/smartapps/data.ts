@@ -28,7 +28,9 @@ export type FeatureVisual =
   /* Jornada-specific visuals */
   | 'avatar' | 'emblem' | 'leaderboard' | 'mission' | 'level' | 'liveFeed'
   /* Marketplace-specific visuals */
-  | 'catalog' | 'coin' | 'redemption' | 'credits' | 'approval';
+  | 'catalog' | 'coin' | 'redemption' | 'credits' | 'approval'
+  /* SIA-specific visuals */
+  | 'prompt' | 'brain';
 
 export interface SmartAppFeature {
   label: string;
@@ -719,39 +721,141 @@ export const SMART_APPS: SmartAppProduct[] = [
     status: 'default',
     iconGradientFrom: '#202939',
     iconGradientTo: '#59729f',
+    accentColor: '#59729f',
     gradientFrom: '#252b37',
     gradientTo: '#0a0d12',
     iconName: 'sia',
-    tagline: 'Potencialize sua rotina com IA - conselhos práticos, análises e orientações em segundos.',
-    contentTitle: 'Sua inteligência artificial de gestão',
+    tagline: 'Inteligência Artificial de gestão em tempo real · conselhos práticos, apoio na criação de Feedbacks e PDIs, análise de relatórios de Avaliação com plano de ação, e respostas instantâneas sempre que o líder precisar.',
+    contentTitle: 'Potencialize sua rotina com o Smartleader IA!',
+    contentSubtitle: 'IA de gestão especializada em liderança.\nApoio na criação de Feedbacks e PDIs, análise de relatórios de Avaliação, conselhos práticos e respostas instantâneas.',
+    featuresTitle: 'Tudo que você precisa de um copiloto de gestão',
+    featuresSubtitle: 'Do apoio na criação de Feedbacks e PDIs à SIA Assistente personalizado · inteligência especializada no contexto da sua equipe, disponível sempre que você precisar.',
     contentBlocks: [
-      { text: 'Facilite sua rotina com nossa Inteligência Artificial em apenas alguns passos. Assine o plano PRO para ter uma experiência 360° com nossos serviços.' },
-      { heading: 'Feedbacks e PDIs inteligentes' },
-      { text: 'O SIA oferece apoio na criação de Feedbacks, PDIs e Avaliações com sugestões personalizadas baseadas no contexto da sua equipe.' },
-      { heading: 'Orientação para líderes' },
-      { text: 'Conselhos práticos para líderes, orientação para resolver problemas complexos e dicas sobre gestão de pessoas e desempenho.' },
-      { heading: 'Respostas instantâneas' },
-      { text: 'Tire qualquer dúvida sobre gestão em segundos. O SIA está disponível sempre que você precisar.' },
+      { text: 'Facilite sua rotina de liderança com Inteligência Artificial especializada em gestão de pessoas · em poucos passos, a SIA passa a ser seu copiloto no dia a dia. Comece grátis no Plano Básico ou fale com um especialista pra liberar a experiência completa no PRO.' },
+
+      { heading: 'Copiloto especializado em Gestão' },
+      { text: 'A SIA não é uma IA genérica · é treinada no contexto de gestão de pessoas. Apoia na criação de Feedbacks e PDIs com sugestões personalizadas, analisa relatórios de Avaliação trazendo pontos relevantes e sugerindo planos de ação, oferece conselhos práticos pra problemas complexos e dicas de gestão aplicáveis no mesmo dia.' },
+
+      { heading: 'Respostas instantâneas, 24/7' },
+      { text: 'Tire qualquer dúvida sobre gestão em segundos · desde como estruturar uma conversa de feedback difícil até como abordar uma queda de performance. A SIA está disponível sempre que você precisar, sem agenda, sem espera.' },
+
+      { heading: 'Segundo cérebro da sua empresa' },
+      { text: 'No Plano PRO, suba a base de conhecimento da sua empresa · políticas internas, manuais, históricos, decisões e documentos próprios · e a SIA cria agentes personalizados que pensam com o DNA da sua organização. Vira atendimento 24/7 pra qualquer colaborador tirar dúvida · de regras de férias a dilema de liderança · com a voz, a cultura e o tom da sua marca.' },
     ],
     features: [
-      { label: 'Apoio na criação de Feedbacks, PDIs e Avaliações' },
-      { label: 'Conselhos práticos para líderes' },
-      { label: 'Orientação para resolver problemas complexos' },
-      { label: 'Dicas sobre gestão de pessoas e desempenho' },
-      { label: 'Respostas instantâneas para qualquer dúvida' },
+      {
+        label: 'Apoio em Feedbacks, PDIs e análise de Avaliações com plano de ação',
+        title: 'Copiloto nos documentos de gestão',
+        description: 'Ao criar um Feedback ou PDI no Smartleader, a SIA sugere estrutura, tópicos e fraseado apropriado ao contexto do colaborador. Em Avaliações, você sobe o relatório e a SIA analisa, identifica pontos críticos e propõe planos de ação concretos · não é template genérico, é conteúdo adaptado à pessoa, ao histórico e ao objetivo.',
+        visual: 'prompt',
+      },
+      {
+        label: 'Conselhos práticos pra problemas reais de liderança',
+        title: 'Mentor sênior 24/7',
+        description: 'Conselhos práticos pra conversas difíceis, conflitos e desenvolvimento · com passos concretos, exemplos aplicáveis.',
+        visual: 'brain',
+      },
+      {
+        label: 'Orientação em problemas complexos · analise múltiplos ângulos',
+        title: 'Análise profunda',
+        description: 'Mapeia cenários, identifica variáveis esquecidas e apresenta recomendações fundamentadas pra decisões de alto impacto.',
+        visual: 'bi',
+      },
+      {
+        label: 'SIA Assistente · bot inteligente treinado com a sua empresa',
+        title: 'Assistente personalizado com a cultura da sua empresa',
+        description: 'No Plano PRO, a SIA Assistente é parametrizado com o contexto específico da sua organização · políticas, valores, estrutura, ciclos internos. Respostas passam a refletir a linguagem e as práticas da empresa, não recomendações genéricas. Liderança consultiva no DNA da sua marca.',
+        visual: 'security',
+        proOnly: true,
+      },
       { label: 'Sem limite de prompts (perguntas)', proOnly: true },
       { label: 'Utilize por tempo indeterminado', proOnly: true },
-      { label: 'IA personalizada para suas demandas', proOnly: true },
-      { label: 'SIA Assistente: Bot inteligente com respostas personalizadas', proOnly: true },
+      { label: 'Usuários ilimitados', proOnly: true },
+      { label: 'Parametrizações customizadas pra demandas da sua empresa', proOnly: true },
+      { label: 'Novas funcionalidades do módulo sem custo adicional', proOnly: true },
     ],
     mediaItems: [
-      { type: 'youtube', src: 'https://www.youtube.com/watch?v=A8H5WyFUXxk', alt: 'SIA - Smartleader IA' },
-      { type: 'image', src: 'https://placehold.co/960x540/fffaeb/f79009?text=SIA+—+Assistente+IA', alt: 'SIA Assistente' },
+      { type: 'youtube', src: 'https://www.youtube.com/watch?v=A8H5WyFUXxk', alt: 'SIA · Smartleader IA' },
+      { type: 'image', src: 'https://placehold.co/960x540/252b37/59729f?text=SIA+Chat', alt: 'Interface de chat da SIA com sugestões contextuais' },
     ],
     steps: [
-      'Ative o SIA e configure os usuários',
-      'Faça suas primeiras perguntas sobre gestão',
-      'Integre o SIA no dia a dia do seu time',
+      'Ative a SIA pelo Plano Básico · 200 prompts grátis pra testar com seu time',
+      'Faça perguntas reais do seu dia a dia · feedback, PDI, conflitos, desempenho',
+      'Escale pro Plano PRO quando quiser ilimitado + a SIA Assistente personalizado',
+    ],
+    faq: [
+      {
+        question: 'O que é a SIA?',
+        answer: 'É uma Inteligência Artificial especializada em gestão de pessoas, integrada ao Smartleader. Funciona como copiloto de liderança · apoia a criação de Feedbacks e PDIs, analisa relatórios de Avaliação trazendo pontos relevantes e planos de ação, responde perguntas sobre gestão, orienta em problemas complexos e traz dicas práticas pro dia a dia do líder. Não é uma IA genérica · é treinada pra o contexto de liderança corporativa.',
+      },
+      {
+        question: 'Como a SIA ajuda em Feedbacks, PDIs e Avaliações?',
+        answer: 'Em Feedbacks e PDIs · ao criar no Smartleader, a SIA sugere estrutura, tópicos relevantes e fraseado apropriado ao contexto (quem é o colaborador, qual o histórico, qual o objetivo). Você edita, ajusta e publica · mas começa com uma base sólida em vez de cabeça em branco. Em Avaliações · você sobe o relatório de Avaliação no Smartleader, e a SIA analisa, identifica pontos críticos e padrões, e sugere planos de ação concretos pro líder agir já no próximo ciclo.',
+      },
+      {
+        question: 'Quantos prompts estão inclusos no Plano Básico?',
+        answer: 'O Básico gratuito inclui 200 prompts (perguntas) no total, com até 5 usuários ativos. É o suficiente pra que a liderança teste a SIA em cenários reais do dia a dia antes de escalar pro PRO. Os 200 prompts são do pacote total · não é mensal.',
+      },
+      {
+        question: 'O que muda no Plano PRO?',
+        answer: 'O PRO libera prompts ilimitados (sem teto de perguntas), usuários ilimitados (a empresa inteira pode consultar), uso por tempo indeterminado, parametrizações customizadas pro contexto da sua empresa (valores, políticas, estrutura) e a SIA Assistente · bot inteligente treinado com respostas personalizadas pra sua marca. Todas as novas funcionalidades do módulo entram sem custo adicional.',
+      },
+      {
+        question: 'O que é a SIA Assistente (PRO)?',
+        answer: 'É uma instância da SIA parametrizada especificamente com o contexto da sua empresa · políticas internas, valores, estrutura organizacional, ciclos de avaliação, linguagem da marca. As respostas passam a refletir a cultura da sua organização, não recomendações genéricas. É o salto de "IA genérica de gestão" pra "copiloto que pensa como a sua empresa pensa".',
+      },
+      {
+        question: 'Preciso contratar o PRO pra testar a SIA?',
+        answer: 'Não. O Plano Básico é 100% gratuito, sem cartão de crédito, sem período de teste · é grátis permanente dentro dos limites (200 prompts, 5 usuários). Quando quiser escalar, fale com um consultor pro PRO ser ajustado ao tamanho da sua operação.',
+      },
+      {
+        question: 'As minhas perguntas e dados ficam privados?',
+        answer: 'Sim. A SIA opera dentro da infraestrutura do Smartleader · perguntas e respostas não treinam modelos externos, não são compartilhadas com outras empresas, não são expostas publicamente. No PRO, a parametrização é isolada por tenant · cada empresa tem o próprio contexto fechado.',
+      },
+      {
+        question: 'Como ativar a SIA?',
+        answer: 'O Plano Básico fica disponível com um clique em "Ativar" · não precisa setup, não precisa cartão. Pra o PRO, clique em "Solicitar contato" e um consultor da Smartleader retorna pra entender o tamanho da operação e ajustar a parametrização personalizada.',
+      },
+    ],
+    pricingPlans: [
+      {
+        id: 'basic',
+        name: 'Plano Básico',
+        monthlyPrice: 'Grátis',
+        priceSecondary: 'sem cartão de crédito',
+        ctaLabel: 'Plano ativo',
+        ctaVariant: 'success',
+        tagline: 'Teste a SIA em cenários reais do seu dia a dia · 200 prompts pra sentir o valor antes de escalar.',
+        features: [
+          'Até 200 prompts (perguntas)',
+          'Até 5 usuários ativos',
+          'Apoio na criação de Feedbacks e PDIs',
+          'Análise de relatórios de Avaliação · pontos críticos e plano de ação',
+          'Conselhos práticos para líderes',
+          'Orientação para resolver problemas complexos',
+          'Dicas sobre gestão de pessoas e desempenho',
+          'Respostas instantâneas para qualquer dúvida',
+        ],
+      },
+      {
+        id: 'pro',
+        name: 'Plano PRO',
+        monthlyPrice: 'Sob consulta',
+        priceSecondary: 'preço ajustado ao tamanho da operação',
+        recommended: true,
+        ctaLabel: 'Falar com consultor',
+        ctaVariant: 'primary',
+        tagline: 'Libere a SIA em potência total · ilimitado, personalizado e com a SIA Assistente treinado na sua empresa.',
+        features: [
+          'Inclui tudo do Básico, e mais:',
+          'Sem limite de prompts (perguntas)',
+          'Usuários ilimitados',
+          'Utilize por tempo indeterminado',
+          'Parametrizações customizadas pra sua empresa',
+          'SIA Assistente · bot inteligente com respostas personalizadas',
+          'Novas funcionalidades do módulo sem custo adicional',
+        ],
+      },
     ],
   },
   {

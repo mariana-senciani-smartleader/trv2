@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, type ReactNode } from 'react';
+import { Fragment, useState, useEffect, useRef, type ReactNode } from 'react';
 import {
   Activity,
   ArrowDown,
@@ -362,6 +362,151 @@ function MarketplaceCycleCallout() {
   );
 }
 
+/* =====================================================
+   SIA-specific callout · "Copiloto de liderança".
+   Hub neural central pulsante + chat pills flutuantes
+   (cenários reais de gestão) + aurora background + hex
+   grid sutil · universo AI aplicado ao contexto de gestão.
+   Sibling direto de Pesquisas/Jornada/Marketplace callouts.
+   ===================================================== */
+/* Chat pills em 4 camadas de profundidade · deep (mal visível, bem no
+   fundo) · back (fundo) · mid (médio) · front (próximo, nítido, maior).
+   Parallax via opacity + scale + font-size + blur. 14 cenários reais
+   distribuídos em 7 zonas verticais · 2 pills por zona pra evitar
+   clutter. */
+type SiaChatDepth = 'deep' | 'back' | 'mid' | 'front';
+interface SiaChatPillData {
+  text: string;
+  depth: SiaChatDepth;
+  top: string;
+  left?: string;
+  right?: string;
+  delay: string;
+  duration: string;
+  /* Ajuste fino opcional · aplica opacity/blur inline sem trocar o layer
+     (mantém tamanho/padding da camada). Útil pra recuar uma pill específica
+     sem saltar pra a próxima profundidade. */
+  opacity?: number;
+  blur?: string;
+}
+
+const SIA_CHAT_PILLS: SiaChatPillData[] = [
+  /* ===========================================================
+     FRONT · 6 pills "mais visíveis" (3 por lado)
+     Voz principal · perguntas icônicas do dia a dia do líder.
+     =========================================================== */
+  { text: '"Como estruturar um feedback difícil?"',      depth: 'front', top: '16%', left: '4%',   delay: '0s',   duration: '11s' },
+  { text: '"Como reter um talento chave?"',              depth: 'front', top: '6%',  right: '6%',  delay: '-3s',  duration: '10s' },
+  { text: '"PDI pra transição de carreira"',             depth: 'front', top: '62%', right: '4%',  delay: '-6s',  duration: '13s' },
+  { text: '"Plano de ação pra baixo desempenho"',        depth: 'mid',   top: '74%', left: '2%',   delay: '-6s',  duration: '12s' },
+
+  /* ===========================================================
+     BACKGROUND · 10 pills espalhadas em 3 profundidades
+     (3 mid + 4 back + 3 deep) · varia em opacity, blur, scale
+     e amplitude de movimento. Cobertura total do painel.
+     =========================================================== */
+  /* MID (3) · opacity média, sem blur */
+  { text: '"Como criar segurança psicológica?"',         depth: 'mid',   top: '26%', left: '15%',  delay: '-3s',  duration: '13s' },
+  { text: '"Cultura forte em trabalho híbrido?"',        depth: 'mid',   top: '22%', right: '20%', delay: '-8s',  duration: '14s' },
+  { text: '"Roteiro pra uma conversa 1:1"',              depth: 'mid',   top: '30%', right: '5%',  delay: '-2s',  duration: '17s' },
+
+  /* BACK (4) · fundo, opacity baixa, blur sutil */
+  { text: '"Construir confiança com time novo?"',        depth: 'back',  top: '36%', left: '18%',  delay: '-7s',  duration: '17s' },
+  { text: '"Quando é o momento certo de promover?"',     depth: 'back',  top: '50%', left: '1%',   delay: '-5s',  duration: '18s' },
+  { text: '"Contratar ou formar internamente?"',         depth: 'back',  top: '67%', left: '14%',  delay: '-4s',  duration: '17s' },
+  { text: '"Ser firme sem ser duro?"',                   depth: 'back',  top: '82%', right: '8%',  delay: '-1s',  duration: '19s' },
+
+  /* DEEP (3) · mal visível, bem no fundo, blur forte */
+  { text: '"Priorizar urgente vs importante"',           depth: 'deep',  top: '10%', left: '22%',  delay: '-8s',  duration: '21s' },
+  { text: '"Delegar sem micromanagement"',               depth: 'deep',  top: '40%', right: '22%', delay: '-10s', duration: '22s' },
+  { text: '"Reconhecer sem gerar ciúme no time?"',       depth: 'deep',  top: '56%', right: '2%',  delay: '-6s',  duration: '23s' },
+];
+
+function SiaCopilotCallout() {
+  return (
+    <div className={styles.siaCallout}>
+      {/* Ambient aurora blobs · cyan, indigo, violet */}
+      <div className={styles.siaAurora1} aria-hidden="true" />
+      <div className={styles.siaAurora2} aria-hidden="true" />
+      <div className={styles.siaAurora3} aria-hidden="true" />
+
+      {/* Hex grid overlay (subtle tech pattern) */}
+      <div className={styles.siaGrid} aria-hidden="true" />
+
+      {/* Floating chat pills · 3 depth layers */}
+      <div className={styles.siaChatField} aria-hidden="true">
+        {SIA_CHAT_PILLS.map((pill, i) => {
+          const depthClass =
+            pill.depth === 'deep'  ? styles.siaChatPillDeep
+            : pill.depth === 'back'  ? styles.siaChatPillBack
+            : pill.depth === 'front' ? styles.siaChatPillFront
+            :                          styles.siaChatPillMid;
+          return (
+            <span
+              key={i}
+              className={`${styles.siaChatPill} ${depthClass}`}
+              style={{
+                top: pill.top,
+                left: pill.left,
+                right: pill.right,
+                animationDelay: pill.delay,
+                animationDuration: pill.duration,
+                ...(pill.opacity !== undefined ? { opacity: pill.opacity } : {}),
+                ...(pill.blur !== undefined ? { filter: `blur(${pill.blur})` } : {}),
+              }}
+            >
+              {pill.text}
+            </span>
+          );
+        })}
+      </div>
+
+      {/* Central SIA neural hub · rings + orb */}
+      <div className={styles.siaHubWrapper} aria-hidden="true">
+        <div className={`${styles.siaRing} ${styles.siaRing1}`} />
+        <div className={`${styles.siaRing} ${styles.siaRing2}`} />
+        <div className={`${styles.siaRing} ${styles.siaRing3}`} />
+        <div className={styles.siaHub}>
+          <div className={styles.siaHubInner}>
+            <span className={styles.siaHubLabel}>SIA</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Content */}
+      <div className={styles.siaContent}>
+        <span className={styles.siaBadge}>
+          <Sparkles size={14} strokeWidth={2.5} />
+          <span>COPILOTO DE LIDERANÇA</span>
+        </span>
+        <h2 className={styles.siaHeading}>
+          Inteligência que <span className={styles.siaHeadingAccent}>pensa com você</span>.
+        </h2>
+        <p className={styles.siaSubheading}>
+          Conselhos contextualizados, respostas instantâneas e parametrizações sob medida · IA treinada pra realidade de gestão da sua empresa.
+        </p>
+
+        <div className={styles.siaStats}>
+          <div className={styles.siaStat}>
+            <span className={styles.siaStatNumber}>24/7</span>
+            <span className={styles.siaStatLabel}>disponível sempre que você precisar</span>
+          </div>
+          <div className={styles.siaStatDivider} aria-hidden="true" />
+          <div className={styles.siaStat}>
+            <span className={styles.siaStatNumber}>100%</span>
+            <span className={styles.siaStatLabel}>focada em gestão de pessoas · não é IA genérica</span>
+          </div>
+          <div className={styles.siaStatDivider} aria-hidden="true" />
+          <div className={styles.siaStat}>
+            <span className={styles.siaStatNumber}>∞</span>
+            <span className={styles.siaStatLabel}>perguntas no Plano PRO, sem teto</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 const FEATURE_VARIANT_CLASS: Record<FeatureVisual, string> = {
   bi:         'featureVisualBi',
   code:       'featureVisualCode',
@@ -393,6 +538,9 @@ const FEATURE_VARIANT_CLASS: Record<FeatureVisual, string> = {
   redemption: 'featureVisualRedemption',
   credits:    'featureVisualCredits',
   approval:   'featureVisualApproval',
+  /* SIA-specific gradients */
+  prompt:     'featureVisualPrompt',
+  brain:      'featureVisualBrain',
 };
 
 function FeatureVisualArt({ visual }: { visual: FeatureVisual }) {
@@ -1391,6 +1539,80 @@ function FeatureVisualArt({ visual }: { visual: FeatureVisual }) {
         </svg>
       );
 
+    case 'prompt':
+      /* SIA chat · user prompt bubble (left/top) + AI response bubble (right/bottom)
+         with SIA badge and typing dots that pulse to show "AI is generating". */
+      return (
+        <svg className={styles.featureArt} viewBox="0 0 240 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+          {/* User prompt bubble · top-left */}
+          <g className={styles.siaPromptUser}>
+            <rect x="14" y="14" width="108" height="30" rx="14" fill="currentColor" opacity="0.22" />
+            {/* Avatar indicator · left of bubble */}
+            <circle cx="8" cy="38" r="4" fill="currentColor" opacity="0.55" />
+            {/* Text lines inside user bubble */}
+            <rect x="26" y="23" width="70" height="3" rx="1.5" fill="currentColor" opacity="0.75" />
+            <rect x="26" y="31" width="50" height="2.5" rx="1.2" fill="currentColor" opacity="0.5" />
+            {/* Bubble tail pointing left */}
+            <path d="M14 38 L8 44 L18 42 Z" fill="currentColor" opacity="0.22" />
+          </g>
+
+          {/* AI response bubble · bottom-right */}
+          <g className={styles.siaPromptAi}>
+            <rect x="70" y="60" width="160" height="50" rx="18" fill="currentColor" opacity="0.96" />
+            {/* SIA badge · top-left of bubble · cyan accent */}
+            <rect x="80" y="66" width="28" height="12" rx="6" fill="#67e8f9" />
+            <text x="94" y="74.5" textAnchor="middle" fontSize="7" fontWeight="800" fill="#0f172a" letterSpacing="0.6">SIA</text>
+            {/* Response text lines (revealed after typing) */}
+            <rect x="80" y="84" width="120" height="3" rx="1.5" fill="white" opacity="0.9" className={styles.siaPromptLine1} />
+            <rect x="80" y="92" width="140" height="3" rx="1.5" fill="white" opacity="0.75" className={styles.siaPromptLine2} />
+            <rect x="80" y="100" width="86" height="3" rx="1.5" fill="white" opacity="0.7" className={styles.siaPromptLine3} />
+            {/* Typing dots · visible during "generating" phase, fade out before lines appear */}
+            <circle cx="86" cy="92" r="3" fill="#67e8f9" className={styles.siaPromptDot1} />
+            <circle cx="96" cy="92" r="3" fill="#67e8f9" className={styles.siaPromptDot2} />
+            <circle cx="106" cy="92" r="3" fill="#67e8f9" className={styles.siaPromptDot3} />
+            {/* Bubble tail pointing right */}
+            <path d="M230 84 L236 90 L226 88 Z" fill="currentColor" opacity="0.96" />
+          </g>
+        </svg>
+      );
+
+    case 'brain':
+      /* SIA neural network · hexagonal mesh of nodes connected by lines,
+         central SIA hub, nodes pulse in sequence suggesting "thinking". */
+      return (
+        <svg className={styles.featureArt} viewBox="0 0 240 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+          {/* Ambient aura around the hub */}
+          <ellipse cx="120" cy="60" rx="70" ry="46" fill="#6366f1" opacity="0.18" className={styles.siaBrainAura} />
+
+          {/* Neural connections · thin lines linking outer nodes to hub */}
+          <g className={styles.siaBrainConnections} stroke="#67e8f9" strokeWidth="1" fill="none" opacity="0.55">
+            <line x1="54" y1="34" x2="108" y2="52" />
+            <line x1="40" y1="62" x2="108" y2="60" />
+            <line x1="58" y1="90" x2="108" y2="68" />
+            <line x1="186" y1="32" x2="132" y2="52" />
+            <line x1="200" y1="60" x2="132" y2="60" />
+            <line x1="182" y1="92" x2="132" y2="68" />
+            <line x1="120" y1="18" x2="120" y2="48" />
+            <line x1="120" y1="72" x2="120" y2="102" />
+          </g>
+
+          {/* Outer nodes · pulse in sequence */}
+          <circle cx="54" cy="34" r="4.5" fill="#67e8f9" className={styles.siaBrainNode1} />
+          <circle cx="40" cy="62" r="5.5" fill="#818cf8" className={styles.siaBrainNode2} />
+          <circle cx="58" cy="90" r="4" fill="#a78bfa" className={styles.siaBrainNode3} />
+          <circle cx="186" cy="32" r="4" fill="#a78bfa" className={styles.siaBrainNode4} />
+          <circle cx="200" cy="60" r="5.5" fill="#67e8f9" className={styles.siaBrainNode5} />
+          <circle cx="182" cy="92" r="4.5" fill="#818cf8" className={styles.siaBrainNode6} />
+          <circle cx="120" cy="18" r="4" fill="#67e8f9" className={styles.siaBrainNode7} />
+          <circle cx="120" cy="102" r="4" fill="#a78bfa" className={styles.siaBrainNode8} />
+
+          {/* Central hub · SIA */}
+          <circle cx="120" cy="60" r="16" fill="rgba(103, 232, 249, 0.28)" className={styles.siaBrainHub} />
+          <circle cx="120" cy="60" r="12" fill="none" stroke="#67e8f9" strokeWidth="1.5" />
+          <text x="120" y="63.5" textAnchor="middle" fontSize="8" fontWeight="800" fill="#ffffff" letterSpacing="0.7">SIA</text>
+        </svg>
+      );
+
     default:
       return null;
   }
@@ -1401,13 +1623,16 @@ function FeatureGrid({ features }: { features: SmartAppFeature[] }) {
 
   /* Use rich layout when at least one feature has full metadata */
   if (richFeatures.length > 0) {
+    /* Featured-count varia conforme total de features visíveis:
+       · ≤4 features (SIA) · só 1 hero + restantes compactos em 1 linha
+       · 6 features (Jornada) · 2 featured + 4 compactos em 2 linhas */
+    const featuredCount = features.length <= 4 ? 1 : 2;
     return (
       <div className={styles.richFeatureGrid}>
         {features.map((feature, idx) => {
           if (feature.title && feature.description && feature.visual) {
             const variantClass = FEATURE_VARIANT_CLASS[feature.visual];
-            /* First two cards are featured (larger, top row) */
-            const featured = idx < 2;
+            const featured = idx < featuredCount;
             return (
               <div
                 key={feature.label}
@@ -2171,7 +2396,14 @@ export default function SmartAppDetail({ product, icon, onBack }: SmartAppDetail
                   ) : product.contentTitle}
                 </h2>
                 <p className={styles.sectionSubtitle}>
-                  {product.contentSubtitle ?? 'Sincronização automática com o sistema de folha mantém sua base de colaboradores sempre atualizada. Endpoints REST disponibilizam dados para consumo em ferramentas de BI ou sistemas proprietários, com monitoramento de volume incluso no plano contratado.'}
+                  {(product.contentSubtitle ?? 'Sincronização automática com o sistema de folha mantém sua base de colaboradores sempre atualizada. Endpoints REST disponibilizam dados para consumo em ferramentas de BI ou sistemas proprietários, com monitoramento de volume incluso no plano contratado.')
+                    .split('\n')
+                    .map((line, i) => (
+                      <Fragment key={i}>
+                        {i > 0 && <br />}
+                        {line}
+                      </Fragment>
+                    ))}
                 </p>
               </div>
 
@@ -2304,8 +2536,9 @@ export default function SmartAppDetail({ product, icon, onBack }: SmartAppDetail
           </section>
 
           {/* Features block — soft gradient background with subtle pattern.
-             Hidden on Marketplace (narrative coberta pelo Ciclo da Recompensa + pricing). */}
-          {product.id !== 'marketplace' && (
+             Hidden em produtos cuja narrativa já é coberta por callout dedicado
+             + pricing · Marketplace (Ciclo da Recompensa) e SIA (Copiloto Callout). */}
+          {product.id !== 'marketplace' && product.id !== 'sia' && (
             <section className={`${styles.sectionBlock} ${styles.sectionBlockSoft}`}>
               <div className={styles.sectionBlockPattern} aria-hidden="true" />
               <div className={styles.sectionBlockInner}>
@@ -2333,6 +2566,11 @@ export default function SmartAppDetail({ product, icon, onBack }: SmartAppDetail
           {product.id === 'jornada' && (
             <section className={`${styles.sectionBlock} ${styles.sectionBlockFlush}`}>
               <JornadaGameCallout />
+            </section>
+          )}
+          {product.id === 'sia' && (
+            <section className={`${styles.sectionBlock} ${styles.sectionBlockFlush}`}>
+              <SiaCopilotCallout />
             </section>
           )}
 

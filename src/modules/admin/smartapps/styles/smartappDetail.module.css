@@ -873,6 +873,41 @@
   grid-column: span 3;
 }
 
+/* Edge case · grid com exatamente 3 children (SIA atual · 1 hero + 2 compactos).
+   Layout em 1 linha · hero span 6 (50%) + 2 compactos span 3 (25% cada). */
+.richFeatureGrid > :nth-child(1):nth-last-child(3) {
+  grid-column: span 6;
+}
+.richFeatureGrid > :nth-child(2):nth-last-child(2),
+.richFeatureGrid > :nth-child(3):nth-last-child(1) {
+  grid-column: span 3;
+}
+
+/* Edge case · grid com exatamente 4 children (1 hero + 3 compactos).
+   Layout em 1 linha · hero span 6 (50%) + 3 compactos span 2 (~17% cada). */
+.richFeatureGrid > :nth-child(1):nth-last-child(4) {
+  grid-column: span 6;
+}
+.richFeatureGrid > :nth-child(2):nth-last-child(3),
+.richFeatureGrid > :nth-child(3):nth-last-child(2),
+.richFeatureGrid > :nth-child(4):nth-last-child(1) {
+  grid-column: span 2;
+}
+
+/* Compactos da grid de 4 children são mais estreitos (span 2 vs span 3 do
+   layout padrão) · imagem proporcionalmente mais baixa pra não esticar. */
+.richFeatureGrid > :nth-child(1):nth-last-child(4) ~ .richFeatureCard .featureVisual {
+  height: 110px;
+}
+
+/* Edge case · grid com 5 children (mantém regra antiga · span 4 cada na
+   linha 2 pra evitar último card "solto"). */
+.richFeatureGrid > :nth-child(3):nth-last-child(3),
+.richFeatureGrid > :nth-child(4):nth-last-child(2),
+.richFeatureGrid > :nth-child(5):nth-last-child(1) {
+  grid-column: span 4;
+}
+
 .richFeatureCard {
   display: flex;
   flex-direction: column;
@@ -4237,6 +4272,150 @@
 }
 
 /* ================================================
+   SIA FEATURE VISUAL GRADIENTS
+   Paleta slate-indigo-cyan · identidade AI/tech.
+   ================================================ */
+.featureVisualPrompt {
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0891b2 100%);
+}
+.featureVisualBrain {
+  background: linear-gradient(135deg, #0f172a 0%, #3730a3 50%, #6366f1 100%);
+}
+
+[data-theme="dark"] .featureVisualPrompt {
+  background: linear-gradient(135deg, #030712 0%, #1e293b 50%, #0369a1 100%);
+}
+[data-theme="dark"] .featureVisualBrain {
+  background: linear-gradient(135deg, #030712 0%, #1e1b4b 50%, #4338ca 100%);
+}
+
+/* ================================================
+   SIA · PROMPT (chat bubbles) animations
+   Typing dots pulsam em sequência, depois fade out
+   e as linhas de texto fazem reveal · loop contínuo.
+   ================================================ */
+
+/* Bubble entrance · user bubble slides from left, AI bubble from right */
+.siaPromptUser {
+  animation: siaPromptUserIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+  transform-box: fill-box;
+  transform-origin: left center;
+}
+@keyframes siaPromptUserIn {
+  from { transform: translateX(-8px); opacity: 0; }
+  to   { transform: translateX(0);    opacity: 1; }
+}
+
+.siaPromptAi {
+  animation: siaPromptAiIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
+  transform-box: fill-box;
+  transform-origin: right center;
+}
+@keyframes siaPromptAiIn {
+  from { transform: translateX(8px);  opacity: 0; }
+  to   { transform: translateX(0);    opacity: 1; }
+}
+
+/* Typing dots · pulse in sequence during "generating" phase,
+   then fade out together when the response lines appear. */
+.siaPromptDot1,
+.siaPromptDot2,
+.siaPromptDot3 {
+  animation: siaPromptDotPulse 3.6s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.siaPromptDot1 { animation-delay: 0.6s; }
+.siaPromptDot2 { animation-delay: 0.75s; }
+.siaPromptDot3 { animation-delay: 0.9s; }
+
+@keyframes siaPromptDotPulse {
+  0%, 10%   { opacity: 0; transform: scale(0.5); }
+  15%, 40%  { opacity: 1; transform: scale(1); }
+  55%, 100% { opacity: 0; transform: scale(0.5); }
+}
+
+/* Response lines · hidden during typing, reveal after dots fade */
+.siaPromptLine1,
+.siaPromptLine2,
+.siaPromptLine3 {
+  animation: siaPromptLineReveal 3.6s ease-out infinite;
+  transform-box: fill-box;
+  transform-origin: left center;
+}
+.siaPromptLine1 { animation-delay: 1.9s; }
+.siaPromptLine2 { animation-delay: 2.05s; }
+.siaPromptLine3 { animation-delay: 2.2s; }
+
+@keyframes siaPromptLineReveal {
+  0%, 48%   { opacity: 0; transform: scaleX(0); }
+  55%, 92%  { opacity: 0.9; transform: scaleX(1); }
+  100%      { opacity: 0; transform: scaleX(1); }
+}
+
+/* ================================================
+   SIA · BRAIN (neural network) animations
+   Nodes pulsam em onda, connections shimmer,
+   central hub breathes · sugere "thinking/processing".
+   ================================================ */
+
+.siaBrainAura {
+  animation: siaBrainAuraPulse 3.6s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes siaBrainAuraPulse {
+  0%, 100% { opacity: 0.14; transform: scale(0.98); }
+  50%      { opacity: 0.26; transform: scale(1.04); }
+}
+
+.siaBrainHub {
+  animation: siaBrainHubBreathe 2.8s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes siaBrainHubBreathe {
+  0%, 100% { opacity: 0.6; transform: scale(1); }
+  50%      { opacity: 1;   transform: scale(1.1); }
+}
+
+.siaBrainConnections {
+  animation: siaBrainConnShimmer 2.8s ease-in-out infinite;
+}
+@keyframes siaBrainConnShimmer {
+  0%, 100% { opacity: 0.35; }
+  50%      { opacity: 0.75; }
+}
+
+/* Nodes pulse in wave · each node fires at a different time */
+.siaBrainNode1,
+.siaBrainNode2,
+.siaBrainNode3,
+.siaBrainNode4,
+.siaBrainNode5,
+.siaBrainNode6,
+.siaBrainNode7,
+.siaBrainNode8 {
+  animation: siaBrainNodePulse 2.4s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+  filter: drop-shadow(0 0 6px currentColor);
+}
+.siaBrainNode1 { animation-delay: 0s;    }
+.siaBrainNode2 { animation-delay: 0.15s; }
+.siaBrainNode3 { animation-delay: 0.3s;  }
+.siaBrainNode4 { animation-delay: 0.45s; }
+.siaBrainNode5 { animation-delay: 0.6s;  }
+.siaBrainNode6 { animation-delay: 0.75s; }
+.siaBrainNode7 { animation-delay: 0.9s;  }
+.siaBrainNode8 { animation-delay: 1.05s; }
+
+@keyframes siaBrainNodePulse {
+  0%, 100% { opacity: 0.55; transform: scale(1);    }
+  50%      { opacity: 1;    transform: scale(1.35); }
+}
+
+/* ================================================
    MARKETPLACE · CYCLE CALLOUT
    "Ciclo da Recompensa" · unique concept · narrates
    the economic loop (Missão → SmartCoin → Aprovação
@@ -4682,11 +4861,577 @@
   .marketCreditsCoinA3,
   .marketCreditsCoinM,
   .marketCreditsButton,
+  .siaPromptUser,
+  .siaPromptAi,
+  .siaPromptDot1,
+  .siaPromptDot2,
+  .siaPromptDot3,
+  .siaPromptLine1,
+  .siaPromptLine2,
+  .siaPromptLine3,
+  .siaBrainAura,
+  .siaBrainHub,
+  .siaBrainConnections,
+  .siaBrainNode1,
+  .siaBrainNode2,
+  .siaBrainNode3,
+  .siaBrainNode4,
+  .siaBrainNode5,
+  .siaBrainNode6,
+  .siaBrainNode7,
+  .siaBrainNode8,
   .marketRedemptionRow1,
   .marketRedemptionRow2,
-  .marketRedemptionRow3 {
+  .marketRedemptionRow3,
+  .siaAurora1,
+  .siaAurora2,
+  .siaAurora3,
+  .siaRing1,
+  .siaRing2,
+  .siaRing3,
+  .siaHub,
+  .siaChatPill {
     animation: none !important;
     transform: none !important;
     opacity: initial !important;
   }
+}
+
+/* =====================================================
+   SIA · COPILOT CALLOUT
+   "Copiloto de liderança" · hub neural central pulsante +
+   chat pills flutuando com cenários reais + aurora gradient
+   + hex grid sutil. Dark por padrão (SIA é tech/AI), com
+   override light mode mais claro e legível.
+   ===================================================== */
+.siaCallout {
+  position: relative;
+  overflow: hidden;
+  /* Padding vertical generoso (9xl) · bastante respiro acima/abaixo do
+     hub e do conteúdo pra o bloco não parecer apertado com os pills flutuando. */
+  padding: var(--sl-spacing-9xl) var(--sl-spacing-5xl);
+  background:
+    radial-gradient(ellipse 70% 50% at 15% 20%, rgba(103, 232, 249, 0.18) 0%, transparent 60%),
+    radial-gradient(ellipse 70% 50% at 85% 80%, rgba(129, 140, 248, 0.22) 0%, transparent 62%),
+    radial-gradient(ellipse 55% 40% at 50% 50%, rgba(167, 139, 250, 0.12) 0%, transparent 60%),
+    linear-gradient(135deg, #0a0d12 0%, #111827 50%, #030712 100%);
+  isolation: isolate;
+  color: #ffffff;
+  min-height: 580px;
+}
+
+[data-theme="light"] .siaCallout {
+  background:
+    radial-gradient(ellipse 70% 50% at 15% 20%, rgba(103, 232, 249, 0.28) 0%, transparent 60%),
+    radial-gradient(ellipse 70% 50% at 85% 80%, rgba(129, 140, 248, 0.22) 0%, transparent 62%),
+    radial-gradient(ellipse 55% 40% at 50% 50%, rgba(167, 139, 250, 0.14) 0%, transparent 60%),
+    linear-gradient(135deg, #f0f9ff 0%, #eef2ff 50%, #f5f3ff 100%);
+  color: var(--sl-text-primary);
+}
+
+/* Aurora blobs · cyan · indigo · violet */
+.siaAurora1,
+.siaAurora2,
+.siaAurora3 {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(100px);
+  pointer-events: none;
+  z-index: 0;
+  animation: siaAuroraShift 20s ease-in-out infinite;
+}
+.siaAurora1 {
+  top: -120px;
+  left: -120px;
+  width: 420px;
+  height: 420px;
+  background: radial-gradient(circle, #67e8f9 0%, transparent 70%);
+  opacity: 0.35;
+}
+.siaAurora2 {
+  bottom: -120px;
+  right: -120px;
+  width: 460px;
+  height: 460px;
+  background: radial-gradient(circle, #818cf8 0%, transparent 70%);
+  opacity: 0.32;
+  animation-delay: -10s;
+}
+.siaAurora3 {
+  top: 40%;
+  left: 50%;
+  width: 300px;
+  height: 300px;
+  background: radial-gradient(circle, #a78bfa 0%, transparent 70%);
+  opacity: 0.2;
+  animation-delay: -5s;
+}
+
+[data-theme="light"] .siaAurora1 { opacity: 0.55; }
+[data-theme="light"] .siaAurora2 { opacity: 0.48; }
+[data-theme="light"] .siaAurora3 { opacity: 0.3; }
+
+@keyframes siaAuroraShift {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33%      { transform: translate(30px, 20px) scale(1.08); }
+  66%      { transform: translate(-20px, 30px) scale(1.04); }
+}
+
+/* Hex grid overlay · subtle tech texture */
+.siaGrid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    linear-gradient(rgba(103, 232, 249, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(103, 232, 249, 0.06) 1px, transparent 1px);
+  background-size: 40px 40px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 50%, #000 0%, transparent 90%);
+  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 50%, #000 0%, transparent 90%);
+}
+
+[data-theme="light"] .siaGrid {
+  background-image:
+    linear-gradient(rgba(99, 102, 241, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(99, 102, 241, 0.08) 1px, transparent 1px);
+}
+
+/* Floating chat pills field · 5-6 leadership scenarios */
+.siaChatField {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 1;
+}
+
+/* Base pill · posicionamento e animação comuns. Position (top/left/right)
+   e animation-duration/delay vêm inline via style prop na JSX. Cada camada
+   (back/mid/front) ajusta font-size, opacity, border, blur e sombra. */
+.siaChatPill {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 9999px;
+  font-family: var(--sl-font-family-body);
+  font-weight: var(--sl-font-medium);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  will-change: transform;
+  animation-name: siaChatFloat;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+/* ===== FRONT LAYER · voz principal · nítida, grande, glow forte ===== */
+.siaChatPillFront {
+  padding: 9px 16px;
+  background-color: rgba(15, 23, 42, 0.88);
+  border: 1px solid rgba(103, 232, 249, 0.55);
+  color: rgba(255, 255, 255, 0.96);
+  font-size: 13px;
+  box-shadow:
+    0 6px 18px rgba(0, 0, 0, 0.4),
+    0 0 20px rgba(103, 232, 249, 0.22);
+  z-index: 3;
+}
+
+[data-theme="light"] .siaChatPillFront {
+  background-color: rgba(255, 255, 255, 0.94);
+  border-color: rgba(99, 102, 241, 0.45);
+  color: var(--sl-text-primary);
+  box-shadow:
+    0 6px 18px rgba(99, 102, 241, 0.22),
+    0 0 16px rgba(103, 232, 249, 0.18);
+}
+
+/* ===== MID LAYER · intermediário ===== */
+.siaChatPillMid {
+  padding: 7px 13px;
+  background-color: rgba(15, 23, 42, 0.7);
+  border: 1px solid rgba(103, 232, 249, 0.32);
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 11px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  z-index: 2;
+}
+
+[data-theme="light"] .siaChatPillMid {
+  background-color: rgba(255, 255, 255, 0.82);
+  border-color: rgba(99, 102, 241, 0.26);
+  color: var(--sl-text-primary);
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.14);
+}
+
+/* ===== BACK LAYER · fundo, sussurrado, pequeno, blur ===== */
+.siaChatPillBack {
+  padding: 5px 10px;
+  background-color: rgba(15, 23, 42, 0.45);
+  border: 1px solid rgba(103, 232, 249, 0.15);
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 9.5px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+  filter: blur(0.5px);
+  transform: scale(0.94);
+  z-index: 1;
+  opacity: 0.72;
+}
+
+[data-theme="light"] .siaChatPillBack {
+  background-color: rgba(255, 255, 255, 0.6);
+  border-color: rgba(99, 102, 241, 0.14);
+  color: var(--sl-text-secondary);
+  box-shadow: 0 2px 8px rgba(99, 102, 241, 0.08);
+}
+
+/* ===== DEEP LAYER · 4ª profundidade · mal visível, bem no fundo ===== */
+.siaChatPillDeep {
+  padding: 4px 9px;
+  background-color: rgba(15, 23, 42, 0.28);
+  border: 1px solid rgba(103, 232, 249, 0.08);
+  color: rgba(255, 255, 255, 0.38);
+  font-size: 8.5px;
+  box-shadow: none;
+  filter: blur(1px);
+  transform: scale(0.82);
+  z-index: 0;
+  opacity: 0.55;
+}
+
+[data-theme="light"] .siaChatPillDeep {
+  background-color: rgba(255, 255, 255, 0.42);
+  border-color: rgba(99, 102, 241, 0.08);
+  color: var(--sl-text-tertiary);
+  box-shadow: none;
+}
+
+/* Parallax motion · front se move mais, back quase parado.
+   Simula perspectiva real (objetos distantes parecem mover menos). */
+@keyframes siaChatFloat {
+  0%, 100% { transform: translate(0, 0); }
+  25%      { transform: translate(-3px, -8px); }
+  50%      { transform: translate(5px, -5px); }
+  75%      { transform: translate(-2px, 7px); }
+}
+
+/* Back layer · amplitude menor (sobrescreve o keyframe mantendo scale 0.94) */
+.siaChatPillBack {
+  animation-name: siaChatFloatBack;
+}
+
+@keyframes siaChatFloatBack {
+  0%, 100% { transform: translate(0, 0) scale(0.94); }
+  50%      { transform: translate(2px, -3px) scale(0.94); }
+}
+
+/* Deep layer · amplitude mínima · mal se move (objetos muito distantes) */
+.siaChatPillDeep {
+  animation-name: siaChatFloatDeep;
+}
+
+@keyframes siaChatFloatDeep {
+  0%, 100% { transform: translate(0, 0) scale(0.82); }
+  50%      { transform: translate(1px, -1.5px) scale(0.82); }
+}
+
+/* ===== CENTRAL SIA NEURAL HUB ===== */
+.siaHubWrapper {
+  position: absolute;
+  /* Hub mais próximo do topo (22→14%) · bloco ficou menor */
+  top: 14%;
+  left: 50%;
+  transform: translate(-50%, 0);
+  z-index: 1;
+  width: 170px;
+  height: 170px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Expanding rings · each pulses outward with delay · infinite */
+.siaRing {
+  position: absolute;
+  border-radius: 50%;
+  border: 1.5px solid #67e8f9;
+  pointer-events: none;
+  opacity: 0;
+  animation: siaRingPulse 3.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.siaRing1 {
+  width: 88px;
+  height: 88px;
+  animation-delay: 0s;
+}
+.siaRing2 {
+  width: 88px;
+  height: 88px;
+  animation-delay: 1.2s;
+}
+.siaRing3 {
+  width: 88px;
+  height: 88px;
+  animation-delay: 2.4s;
+}
+
+@keyframes siaRingPulse {
+  0%   { opacity: 0;    transform: scale(1); }
+  20%  { opacity: 0.85; }
+  100% { opacity: 0;    transform: scale(2.2); }
+}
+
+/* Central orb · gradient + breathe animation · ligeiramente menor que antes (100→88) */
+.siaHub {
+  position: relative;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.4) 0%, transparent 50%),
+    linear-gradient(135deg, #0891b2 0%, #6366f1 50%, #a78bfa 100%);
+  box-shadow:
+    0 0 36px rgba(103, 232, 249, 0.5),
+    0 0 72px rgba(129, 140, 248, 0.3),
+    inset 0 0 18px rgba(255, 255, 255, 0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: siaHubBreathe 4s ease-in-out infinite;
+  isolation: isolate;
+}
+
+.siaHubInner {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.siaHubLabel {
+  font-family: var(--sl-font-family-display);
+  font-size: 21px;
+  font-weight: var(--sl-font-bold);
+  color: #ffffff;
+  letter-spacing: 2px;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+}
+
+@keyframes siaHubBreathe {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow:
+      0 0 36px rgba(103, 232, 249, 0.5),
+      0 0 72px rgba(129, 140, 248, 0.3),
+      inset 0 0 18px rgba(255, 255, 255, 0.15);
+  }
+  50% {
+    transform: scale(1.05);
+    box-shadow:
+      0 0 50px rgba(103, 232, 249, 0.65),
+      0 0 100px rgba(129, 140, 248, 0.45),
+      inset 0 0 22px rgba(255, 255, 255, 0.22);
+  }
+}
+
+/* ===== CONTENT (below hub) ===== */
+.siaContent {
+  position: relative;
+  z-index: 2;
+  max-width: 760px;
+  /* Margin-top 280→210 · hub ficou menor e mais alto */
+  margin: 210px auto 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+  text-align: center;
+}
+
+.siaBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  padding: 7px 16px;
+  background-color: rgba(103, 232, 249, 0.14);
+  border: 1px solid rgba(103, 232, 249, 0.4);
+  border-radius: 9999px;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-bold);
+  letter-spacing: 0.14em;
+  color: #a5f3fc;
+  box-shadow:
+    0 0 20px rgba(103, 232, 249, 0.3),
+    inset 0 0 10px rgba(103, 232, 249, 0.1);
+}
+
+[data-theme="light"] .siaBadge {
+  background-color: rgba(103, 232, 249, 0.12);
+  border-color: rgba(8, 145, 178, 0.35);
+  color: #0e7490;
+  box-shadow:
+    0 2px 10px rgba(8, 145, 178, 0.15),
+    inset 0 0 8px rgba(103, 232, 249, 0.1);
+}
+
+.siaHeading {
+  font-family: var(--sl-font-family-display);
+  font-size: var(--sl-display-sm);
+  font-weight: var(--sl-font-bold);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  color: #ffffff;
+  margin: 0;
+  text-shadow: 0 2px 20px rgba(99, 102, 241, 0.3);
+}
+
+[data-theme="light"] .siaHeading {
+  color: var(--sl-text-primary);
+  text-shadow: 0 2px 20px rgba(99, 102, 241, 0.15);
+}
+
+.siaHeadingAccent {
+  background: linear-gradient(135deg, #67e8f9 0%, #818cf8 50%, #a78bfa 100%);
+  -webkit-background-clip: text;
+          background-clip: text;
+  color: transparent;
+  font-weight: var(--sl-font-bold);
+  font-style: italic;
+  filter: drop-shadow(0 0 16px rgba(103, 232, 249, 0.5));
+}
+
+[data-theme="light"] .siaHeadingAccent {
+  filter: drop-shadow(0 0 12px rgba(103, 232, 249, 0.35));
+}
+
+.siaSubheading {
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-lg);
+  font-weight: var(--sl-font-regular);
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.78);
+  margin: 0;
+  max-width: 620px;
+}
+
+[data-theme="light"] .siaSubheading {
+  color: var(--sl-text-secondary);
+}
+
+.siaStats {
+  display: flex;
+  align-items: stretch;
+  gap: var(--sl-spacing-2xl);
+  margin-top: var(--sl-spacing-md);
+  /* Padding vertical xl · evita que o drop-shadow dos números (glow 12px)
+     encoste nas bordas superior/inferior do card. */
+  padding: var(--sl-spacing-xl) var(--sl-spacing-2xl);
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.7) 0%, rgba(30, 27, 75, 0.8) 100%);
+  border: 1px solid rgba(103, 232, 249, 0.28);
+  border-radius: var(--sl-radius-xl);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.4),
+    0 0 40px rgba(103, 232, 249, 0.15),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+[data-theme="light"] .siaStats {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.88) 0%, rgba(239, 246, 255, 0.9) 100%);
+  border-color: rgba(99, 102, 241, 0.26);
+  box-shadow:
+    0 10px 28px rgba(99, 102, 241, 0.15),
+    0 0 30px rgba(103, 232, 249, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+.siaStat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  min-width: 150px;
+  padding: 4px 0;
+}
+
+.siaStatNumber {
+  font-family: var(--sl-font-family-display);
+  font-size: var(--sl-display-xs);
+  font-weight: var(--sl-font-bold);
+  /* line-height 1.15 · dá um pouco de folga pro glow não colar no label */
+  line-height: 1.15;
+  background: linear-gradient(135deg, #67e8f9 0%, #818cf8 100%);
+  -webkit-background-clip: text;
+          background-clip: text;
+  color: transparent;
+  font-variant-numeric: tabular-nums;
+  filter: drop-shadow(0 0 12px rgba(103, 232, 249, 0.4));
+}
+
+.siaStat:nth-child(3) .siaStatNumber {
+  background: linear-gradient(135deg, #a78bfa 0%, #e879f9 100%);
+  -webkit-background-clip: text;
+          background-clip: text;
+  filter: drop-shadow(0 0 12px rgba(167, 139, 250, 0.5));
+}
+
+.siaStatLabel {
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-medium);
+  color: rgba(255, 255, 255, 0.62);
+  text-align: center;
+  max-width: 160px;
+  line-height: 1.35;
+}
+
+[data-theme="light"] .siaStatLabel {
+  color: var(--sl-text-secondary);
+}
+
+.siaStatDivider {
+  width: 1px;
+  background: linear-gradient(180deg, transparent 0%, rgba(103, 232, 249, 0.3) 50%, transparent 100%);
+  flex-shrink: 0;
+}
+
+/* Responsive · mobile */
+@media (max-width: 860px) {
+  .siaCallout {
+    padding: var(--sl-spacing-5xl) var(--sl-spacing-2xl);
+    min-height: 520px;
+  }
+  .siaHubWrapper {
+    width: 130px;
+    height: 130px;
+    top: 8%;
+  }
+  .siaHub { width: 74px; height: 74px; }
+  .siaHubInner { width: 64px; height: 64px; }
+  .siaHubLabel { font-size: 17px; }
+  .siaRing1, .siaRing2, .siaRing3 { width: 74px; height: 74px; }
+  .siaContent { margin-top: 170px; }
+  .siaStats {
+    flex-direction: column;
+    gap: var(--sl-spacing-md);
+    padding: var(--sl-spacing-md) var(--sl-spacing-2xl);
+  }
+  .siaStatDivider {
+    width: 100%;
+    height: 1px;
+  }
+  /* Mobile · esconde deep + back (mantém front + mid · core visual) */
+  .siaChatPillDeep,
+  .siaChatPillBack { display: none; }
+  .siaChatPillFront { font-size: 11px; padding: 6px 11px; }
+  .siaChatPillMid { font-size: 9.5px; padding: 5px 10px; }
 }

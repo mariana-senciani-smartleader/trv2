@@ -1,9 +1,9 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import { LifeBuoy, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { LifeBuoy } from 'lucide-react';
 import styles from './SideMenuModern.module.css';
 import type { NavItemData, SubMenuItem } from '../../config/navigation/types';
-import { ChevronIcon } from '../../config/icons/sideMenuIcons';
+import { ChevronIcon, PanelLeftCloseIcon, PanelLeftOpenIcon } from '../../config/icons/sideMenuIcons';
 import { useNavigationItems } from '../../hooks/useNavigationItems';
 import { useNavigation } from '../../hooks/useNavigation';
 import { useSidebarVariant } from '../../hooks/useSidebarVariant';
@@ -314,11 +314,9 @@ export default function SideMenuModern() {
         aria-label={isCollapsed ? 'Expandir menu' : 'Recolher menu'}
         title={isCollapsed ? 'Expandir menu' : 'Recolher menu'}
       >
-        {isCollapsed ? (
-          <PanelLeftOpen size={14} strokeWidth={2} />
-        ) : (
-          <PanelLeftClose size={14} strokeWidth={2} />
-        )}
+        <span className={styles.collapseToggleIcon} aria-hidden="true">
+          {isCollapsed ? <PanelLeftOpenIcon /> : <PanelLeftCloseIcon />}
+        </span>
       </button>
       <div className={styles.navSection} ref={navSectionRef} onScroll={checkOverflow}>
         <div className={styles.navGroup}>

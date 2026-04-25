@@ -121,3 +121,36 @@ export function ChevronIcon() {
     </svg>
   );
 }
+
+/* Duo-family icons for SideMenu collapse toggle · match the pattern of
+   module icons (opacity 0.12 fill for the highlight + solid stroke). */
+
+export function PanelLeftCloseIcon() {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+      {/* Duo · painel esquerdo destacado (sidebar atual) */}
+      <rect x="2" y="3" width="6" height="14" rx="1.5" opacity="0.12" fill="currentColor" />
+      {/* Outline · panel completo */}
+      <rect x="2" y="3" width="16" height="14" rx="1.5" stroke="currentColor" strokeWidth="1.5" />
+      {/* Divisor vertical entre sidebar e área de conteúdo */}
+      <line x1="8" y1="3.5" x2="8" y2="16.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      {/* Chevron apontando para esquerda · "fechar sidebar" */}
+      <path d="M14 7.5L11.5 10L14 12.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+export function PanelLeftOpenIcon() {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+      {/* Duo · painel esquerdo destacado */}
+      <rect x="2" y="3" width="6" height="14" rx="1.5" opacity="0.12" fill="currentColor" />
+      {/* Outline · panel completo */}
+      <rect x="2" y="3" width="16" height="14" rx="1.5" stroke="currentColor" strokeWidth="1.5" />
+      {/* Divisor vertical */}
+      <line x1="8" y1="3.5" x2="8" y2="16.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      {/* Chevron apontando para direita · "abrir sidebar" */}
+      <path d="M11.5 7.5L14 10L11.5 12.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
