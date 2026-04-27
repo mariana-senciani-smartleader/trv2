@@ -138,6 +138,33 @@
   text-decoration-color: rgba(139, 92, 246, 0.4);
 }
 
+/* Icon-only button (Component Explorer trigger) */
+.iconButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: rgba(13, 188, 121, 0.08);
+  color: var(--sl-dev-primary);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.12s ease;
+}
+
+.iconButton:hover {
+  background: rgba(13, 188, 121, 0.18);
+  color: var(--sl-dev-primary-light);
+  transform: translateY(-1px);
+}
+
+.iconButton:active {
+  transform: translateY(0);
+}
+
 /* === Animations === */
 @keyframes devBarIn {
   from { opacity: 0; transform: translateX(-50%) translateY(16px); }
