@@ -35,3 +35,7 @@ public/assets/videos/
 *.mov
 *.mp4
 *.webm
+
+# yalc · local package linking (used to consume @sml/ui in dev before publish)
+.yalc/
+yalc.lock
