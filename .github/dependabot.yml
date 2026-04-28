@@ -1,0 +1,40 @@
+version: 2
+
+# Dependabot config para o Smartleader Nutshell.
+#
+# Auth pra @smartleader/* (privados, hospedados em GitHub Packages):
+# adicione um secret de Dependabot chamado `DEPENDABOT_NPM_TOKEN` com um PAT
+# (classic) que tenha o escopo `read:packages`. Setting:
+#   github.com/Smartleader/smartleader-nutshell/settings/secrets/dependabot
+# (ou no nível do org pra reuso · github.com/organizations/Smartleader/settings/secrets/dependabot)
+#
+# O token expira como qualquer PAT. Quando expirar, Dependabot falha
+# silenciosamente · check Insights -> Dependency graph -> Dependabot.
+
+registries:
+  npm-smartleader:
+    type: npm-registry
+    url: https://npm.pkg.github.com
+    token: ${{ secrets.DEPENDABOT_NPM_TOKEN }}
+
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "America/Sao_Paulo"
+    open-pull-requests-limit: 5
+    registries:
+      - npm-smartleader
+    # Agrupa updates dos @smartleader/* em um PR só · o sml-ui linka tudo
+    # junto, faz sentido bumpar junto também.
+    groups:
+      smartleader-ui:
+        patterns:
+          - "@smartleader/*"
+    # Mantém PRs limpos · só descrição padrão do dependabot, sem labels customizadas.
+    commit-message:
+      prefix: "chore(deps)"
+      include: "scope"
