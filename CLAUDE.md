@@ -53,7 +53,8 @@ Claude mantém `.nutshell/` automaticamente conforme o trabalho acontece. Quando
 ## Commands
 
 ```bash
-npm run setup        # Auth pros pacotes @smartleader/* via gh login (1ª vez ou quando token expira)
+npm run setup        # Auto-detecta · usa yalc se sml-ui está em ../sml-ui (zero auth), senão fluxo gh login web
+npm run setup:clean  # Reverte yalc (restaura semver) · rodar antes de commitar mudanças no package.json
 npm install          # Install dependencies
 npm run dev          # Start dev server (Vite)
 npm run build        # Type check + build (tsc -b && vite build)

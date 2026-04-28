@@ -1,22 +1,41 @@
 #!/usr/bin/env node
 /**
- * Setup script for `@smartleader/*` packages auth.
+ * Setup pra os pacotes `@smartleader/*`.
  *
- * Uses GitHub CLI (`gh`) to authenticate and write a project-local `.npmrc`
- * with the token. Designed to be friendly to non-developer users · the only
- * interaction needed is clicking "Authorize" in the browser.
+ * Detecta automaticamente o melhor caminho:
  *
- * Run via `npm run setup` (idempotent · re-run anytime to refresh token).
+ * 1. **Yalc local** · se `../sml-ui` está clonado ao lado, usa yalc · ZERO
+ *    autenticação. Designer/dev não precisa de PAT, gh CLI, nada. Apenas
+ *    `pnpm install` no sml-ui + `yalc publish/add` cria links locais.
+ *    Atenção: yalc reescreve as deps do package.json para `file:.yalc/...`
+ *    nesse modo. Antes de commitar, rode `npm run setup:clean`.
+ *
+ * 2. **GitHub Packages auth** · se `../sml-ui` não existe, faz fallback pro
+ *    fluxo gh auth login web · escreve `.npmrc` local com token. Esse
+ *    caminho exige `gh` CLI instalado.
+ *
+ * Re-rode quando o sml-ui aparecer/desaparecer ao lado · script é idempotente.
  */
 
-const { execSync } = require("node:child_process");
+const { execSync, spawnSync } = require("node:child_process");
 const fs = require("node:fs");
 const path = require("node:path");
 const os = require("node:os");
 
-const NPMRC_PATH = path.join(__dirname, "..", ".npmrc");
+const ROOT = path.resolve(__dirname, "..");
+const NPMRC_PATH = path.join(ROOT, ".npmrc");
+const SML_UI_DIR = path.resolve(ROOT, "..", "sml-ui");
+const SML_UI_PACKAGE_JSON = path.join(SML_UI_DIR, "package.json");
 const SCOPE = "@smartleader";
 const REGISTRY = "https://npm.pkg.github.com";
+
+const YALC_PACKAGES = [
+  { dir: path.join(SML_UI_DIR, "packages/tokens"), name: "@smartleader/ui-tokens" },
+  { dir: path.join(SML_UI_DIR, "packages/utils"), name: "@smartleader/ui-utils" },
+  { dir: path.join(SML_UI_DIR, "packages/components"), name: "@smartleader/ui" },
+];
+
+const YALC_TO_ADD = ["@smartleader/ui-tokens", "@smartleader/ui"];
 
 function step(msg) {
   console.log(`\n→ ${msg}`);
@@ -43,22 +62,118 @@ function tryRun(cmd, opts = {}) {
   }
 }
 
-function detectInstallHint() {
+function detectInstallHint(cmd) {
   const platform = os.platform();
-  if (platform === "darwin") return "brew install gh";
-  if (platform === "linux") {
-    return "sudo apt install gh   (Debian/Ubuntu)\n  ou veja https://github.com/cli/cli/blob/trunk/docs/install_linux.md";
-  }
-  if (platform === "win32") return "winget install --id GitHub.cli";
-  return "https://cli.github.com";
+  const installs = {
+    gh: {
+      darwin: "brew install gh",
+      linux: "sudo snap install gh --classic",
+      win32: "winget install --id GitHub.cli",
+    },
+    yalc: {
+      darwin: "npm install -g yalc",
+      linux: "npm install -g yalc",
+      win32: "npm install -g yalc",
+    },
+  };
+  return installs[cmd]?.[platform] ?? `Veja https://github.com/${cmd === "gh" ? "cli/cli" : "wclr/yalc"}`;
 }
+
+// ────────────────────── Path A · yalc local ──────────────────────
+
+function checkYalcInstalled() {
+  step("Verificando yalc...");
+  const result = tryRun("yalc --version");
+  if (!result.ok) {
+    console.error(`\nO comando "yalc" não foi encontrado.`);
+    console.error(`Instala globalmente:\n  ${detectInstallHint("yalc")}\n`);
+    console.error(`Depois roda este setup de novo:\n  npm run setup\n`);
+    process.exit(1);
+  }
+  ok(`yalc disponível · ${result.out}`);
+}
+
+function ensureSmlUiDepsInstalled() {
+  const lockfile = path.join(SML_UI_DIR, "pnpm-lock.yaml");
+  const nm = path.join(SML_UI_DIR, "node_modules");
+  if (!fs.existsSync(lockfile)) {
+    fail("../sml-ui não tem pnpm-lock.yaml · esse repo está estranho. Verifica se clonou direito.");
+  }
+  if (fs.existsSync(nm)) {
+    ok("Deps do sml-ui já instaladas.");
+    return;
+  }
+  step("Instalando deps do sml-ui (1ª vez · pode demorar)...");
+  const r = spawnSync("pnpm", ["install"], { cwd: SML_UI_DIR, stdio: "inherit" });
+  if (r.status !== 0) fail("`pnpm install` no sml-ui falhou.");
+  ok("Deps instaladas.");
+}
+
+function buildSmlUiTokens() {
+  step("Buildando tokens do sml-ui (gera dist/tokens.css, etc)...");
+  const r = spawnSync("pnpm", ["build:tokens"], { cwd: SML_UI_DIR, stdio: "inherit" });
+  if (r.status !== 0) fail("`pnpm build:tokens` falhou.");
+  ok("Tokens buildados.");
+}
+
+function yalcPublishAll() {
+  for (const pkg of YALC_PACKAGES) {
+    step(`yalc publish · ${pkg.name}`);
+    const r = spawnSync("yalc", ["publish"], { cwd: pkg.dir, stdio: ["inherit", "pipe", "pipe"] });
+    if (r.status !== 0) {
+      console.error(r.stderr?.toString() ?? "");
+      fail(`Falha ao publicar ${pkg.name} no yalc.`);
+    }
+  }
+  ok("Pacotes publicados no yalc store.");
+}
+
+function yalcAddInNutshell() {
+  step("yalc add · linkando packages no Nutshell...");
+  // Limpa qualquer link antigo antes (evita drift)
+  spawnSync("yalc", ["remove", "--all"], { cwd: ROOT, stdio: "pipe" });
+  const r = spawnSync("yalc", ["add", ...YALC_TO_ADD], { cwd: ROOT, stdio: ["inherit", "pipe", "pipe"] });
+  if (r.status !== 0) {
+    console.error(r.stderr?.toString() ?? "");
+    fail("Falha no yalc add.");
+  }
+  ok("Pacotes linkados localmente.");
+}
+
+function setupYalcMode() {
+  console.log("\n  Modo: YALC local (sml-ui detectado em ../sml-ui)\n");
+  console.log("  Vantagem: zero autenticação, mudanças no sml-ui aparecem instantaneamente.\n");
+  checkYalcInstalled();
+  ensureSmlUiDepsInstalled();
+  buildSmlUiTokens();
+  yalcPublishAll();
+  yalcAddInNutshell();
+
+  // Remove .npmrc se existir · não precisa em modo yalc
+  if (fs.existsSync(NPMRC_PATH)) {
+    fs.unlinkSync(NPMRC_PATH);
+    ok(".npmrc local removido (não é necessário em modo yalc).");
+  }
+
+  console.log("\n──────────────────────────────────────────────────────");
+  console.log(" Setup completo · modo yalc.");
+  console.log(" Agora roda `npm install` pra finalizar.");
+  console.log("");
+  console.log(" ⚠ ATENÇÃO · yalc reescreveu deps do package.json para");
+  console.log(" `file:.yalc/...`. NÃO commit isso!");
+  console.log(" Antes de commitar, rode `npm run setup:clean` para");
+  console.log(" restaurar as versões semver.");
+  console.log("──────────────────────────────────────────────────────\n");
+}
+
+// ────────────────────── Path B · GitHub Packages ──────────────────────
 
 function checkGhInstalled() {
   step("Verificando o GitHub CLI...");
   const result = tryRun("gh --version");
   if (!result.ok) {
     console.error(`\nO comando "gh" não foi encontrado.`);
-    console.error(`Instala o GitHub CLI primeiro:\n  ${detectInstallHint()}\n`);
+    console.error(`Instala o GitHub CLI primeiro:\n  ${detectInstallHint("gh")}\n`);
     console.error(`Depois roda este setup de novo:\n  npm run setup\n`);
     process.exit(1);
   }
@@ -73,7 +188,6 @@ function ensureAuthenticated() {
     return;
   }
   console.log("\nVamos te logar no GitHub. O navegador vai abrir · clica em 'Authorize' lá.\n");
-  // Inherit stdio so the gh interactive flow works
   try {
     execSync("gh auth login --scopes read:packages --web", { stdio: "inherit" });
   } catch {
@@ -121,7 +235,7 @@ ${SCOPE}:registry=${REGISTRY}
 }
 
 function ensureGitignored() {
-  const gitignorePath = path.join(__dirname, "..", ".gitignore");
+  const gitignorePath = path.join(ROOT, ".gitignore");
   if (!fs.existsSync(gitignorePath)) return;
   const content = fs.readFileSync(gitignorePath, "utf8");
   if (!/^\.npmrc\s*$/m.test(content)) {
@@ -130,22 +244,34 @@ function ensureGitignored() {
   }
 }
 
-function suggestInstall() {
-  console.log("\n──────────────────────────────────────────────────────");
-  console.log(" Setup completo · agora roda `npm install` pra puxar");
-  console.log(" os pacotes @smartleader/* do GitHub Packages.");
-  console.log("──────────────────────────────────────────────────────\n");
-}
-
-function main() {
-  console.log("\n  Smartleader Nutshell · setup de auth pros pacotes @smartleader\n");
+function setupGhPackagesMode() {
+  console.log("\n  Modo: GitHub Packages (sml-ui não detectado em ../sml-ui)\n");
+  console.log("  Vamos autenticar via GitHub CLI pra baixar os pacotes do registry.\n");
   checkGhInstalled();
   ensureAuthenticated();
   ensurePackagesScope();
   const token = fetchToken();
   writeNpmrc(token);
   ensureGitignored();
-  suggestInstall();
+
+  console.log("\n──────────────────────────────────────────────────────");
+  console.log(" Setup completo · modo GitHub Packages.");
+  console.log(" Agora roda `npm install` pra puxar os pacotes.");
+  console.log("──────────────────────────────────────────────────────\n");
+}
+
+// ────────────────────── Main ──────────────────────
+
+function main() {
+  console.log("\n  Smartleader Nutshell · setup de @smartleader/* packages\n");
+
+  if (fs.existsSync(SML_UI_PACKAGE_JSON)) {
+    setupYalcMode();
+  } else {
+    console.log("Não achei `../sml-ui`. Rode `/nutshell:wake` pra clonar primeiro,");
+    console.log("ou siga sem ele · vamos usar GitHub Packages.\n");
+    setupGhPackagesMode();
+  }
 }
 
 main();

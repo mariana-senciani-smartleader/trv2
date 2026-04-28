@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "setup": "node scripts/setup-npm-auth.cjs",
+    "setup:clean": "node scripts/setup-clean.cjs",
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",

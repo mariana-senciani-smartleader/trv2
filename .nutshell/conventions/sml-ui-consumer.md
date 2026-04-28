@@ -2,78 +2,88 @@
 title: Consumindo @smartleader/ui no Nutshell
 updated: 2026-04-27
 author: Allan Mineiro
-tags: [conventions, packages, gh-packages, auth]
+tags: [conventions, packages, gh-packages, yalc, auth]
 related: [./contexts.md, ../architecture/]
 ---
 
 # Consumindo `@smartleader/ui` no Nutshell
 
-O Nutshell consome 2 pacotes do GitHub Packages privado da org Smartleader:
+O Nutshell consome 2 pacotes do design system Smartleader:
 
-- `@smartleader/ui` · componentes React do design system
-- `@smartleader/ui-tokens` · CSS custom properties + tipos de tokens
+- `@smartleader/ui` · componentes React
+- `@smartleader/ui-tokens` · CSS custom properties + tipos
 
-Esses pacotes são **privados** · só usuários membros do org Smartleader (e os repos autorizados) conseguem instalar.
+São **privados** · só membros do org Smartleader conseguem baixar do GitHub Packages.
 
-## Setup primeira vez · 1 comando
+## 1 comando, 2 modos
 
 ```bash
 npm run setup
 ```
 
-O script `scripts/setup-npm-auth.cjs` faz tudo:
+O script `scripts/setup-npm-auth.cjs` **detecta automaticamente** o melhor caminho:
 
-1. Verifica que [GitHub CLI (`gh`)](https://cli.github.com) está instalado.
-2. Roda `gh auth login --scopes read:packages` se não estiver autenticado · abre o browser, você clica "Authorize".
-3. Pega o token via `gh auth token`.
-4. Escreve `.npmrc` local com o token (gitignored, nunca commitado).
-5. Diz pra rodar `npm install` em seguida.
+### Modo A · Yalc local (preferido para active dev)
 
-Depois disso, **`npm install` simplesmente funciona**.
+**Quando:** o repo `sml-ui` está clonado ao lado em `../sml-ui` (que é o default depois de rodar `/nutshell:wake` · esse comando clona o `sml-ui` se faltar).
 
-### Pré-requisito · GitHub CLI instalado
+**O que faz:**
+1. `pnpm install` no `sml-ui` (se faltarem deps)
+2. `pnpm build:tokens` no `sml-ui`
+3. `yalc publish` em cada package (`tokens`, `utils`, `components`)
+4. `yalc add @smartleader/ui-tokens @smartleader/ui` no Nutshell
+5. Remove `.npmrc` local (não é necessário em modo yalc)
 
-Se o script reclamar que `gh` não está disponível, instala:
+**Vantagens:**
+- **Zero autenticação** · sem PAT, sem `gh` CLI, sem token
+- **Mudanças instantâneas** · editar componente no `sml-ui` aparece direto no Nutshell sem republish
+- **Onboarding em segundos** após o `wake` ter clonado o `sml-ui`
+
+**Atenção · package.json é reescrito**
+
+Yalc reescreve as deps do `package.json` para `file:.yalc/...`. Esse formato funciona local mas **NÃO PODE ser commitado** (consumers que clonam o Nutshell sem ter `sml-ui` ao lado quebram).
+
+**Antes de commitar mudanças que envolvam `package.json`**, rode:
+
+```bash
+npm run setup:clean
+```
+
+Isso roda `yalc remove --all` e restaura as versões semver (`^0.1.0`). Depois pode commitar normalmente. Se quiser voltar pro modo yalc, roda `npm run setup` de novo.
+
+### Modo B · GitHub Packages (CI, consumers read-only)
+
+**Quando:** `sml-ui` não está clonado ao lado.
+
+**O que faz:**
+1. Verifica que [GitHub CLI (`gh`)](https://cli.github.com) está instalado
+2. Roda `gh auth login --scopes read:packages --web` · abre o browser, você clica "Authorize"
+3. Pega o token via `gh auth token`
+4. Escreve `.npmrc` local com o token (gitignored)
+
+**Pré-requisito · gh CLI por plataforma:**
 
 | Plataforma | Comando |
 |---|---|
-| **macOS** | `brew install gh` |
-| **Ubuntu/Debian** | [Veja docs oficiais](https://github.com/cli/cli/blob/trunk/docs/install_linux.md) |
-| **Windows** | `winget install --id GitHub.cli` |
-| **Outras** | `https://cli.github.com` |
+| macOS | `brew install gh` |
+| Ubuntu/Debian | `sudo snap install gh --classic` |
+| Windows | `winget install --id GitHub.cli` |
+| Outras | https://cli.github.com |
 
-## Token expirou · `npm install` deu 401/403
+**Quando o token expirar:** `npm install` falha com 401/403. Roda `npm run setup` de novo, browser abre, re-autoriza, refresh.
 
-GitHub PATs gerados por `gh auth login` têm validade. Se ver erro de auth, **roda o setup de novo**:
+## Quando cada modo é melhor
 
-```bash
-npm run setup
-```
+| Cenário | Modo |
+|---|---|
+| Designer/dev com ambos os repos clonados (default depois do `wake`) | **A · Yalc** · zero auth, edição direta |
+| CI (GitHub Actions no org Smartleader) | nenhum · usa `GITHUB_TOKEN` automático |
+| CI fora do GitHub (Huawei futuro) | **B · GH Packages** com PAT de machine user |
+| Consumer apenas que não quer clonar `sml-ui` | **B · GH Packages** |
 
-Browser abre, você re-autoriza, novo token escrito no `.npmrc`. Pronto.
+## Em CI · zero setup pra consumers internos
 
-## Por que não tem PAT manual no `~/.bashrc`
-
-Considerações pra fluxo "designer-friendly":
-
-- **Sem editar dotfile** · script lida com tudo
-- **Sem renovar manualmente** · 1 comando reseta o token
-- **Por projeto** · `.npmrc` local não polui home, não conflita com outros projetos
-- **Browser-based auth** · pessoa só clica "Authorize", não precisa entender escopos de PAT
-
-A documentação official do GitHub recomenda esse padrão pra projetos privados em GH Packages.
-
-## Arquivos relacionados
-
-- `scripts/setup-npm-auth.cjs` · o script de setup
-- `.npmrc.example` · template documentando o formato
-- `.npmrc` · gerado pelo script · gitignored
-- `.gitignore` · `.npmrc` listado pra nunca ser commitado
-- `package.json` · script `npm run setup` apontando pro arquivo
-
-## Em CI · não precisa do setup
-
-Workflows GitHub Actions no org Smartleader usam o `secrets.GITHUB_TOKEN` direto, sem PAT manual:
+Workflows GitHub Actions no org Smartleader autenticam automaticamente via `GITHUB_TOKEN`:
 
 ```yaml
 permissions:
@@ -91,14 +101,37 @@ steps:
       NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 ```
 
-O `GITHUB_TOKEN` é gerado a cada run, dura só o workflow, nunca expira no sentido convencional. Esse é o fluxo recomendado pra qualquer CI futuro do Nutshell.
+`GITHUB_TOKEN` é gerado por workflow run · nunca expira no sentido tradicional, zero rotação manual.
 
 ## Em produção fora do GitHub (futuro · ex: Huawei)
 
-Quando o Nutshell rodar em CI/CD que não é GitHub Actions (ex: pipeline Huawei), use uma das abordagens:
+Quando o build de produção rodar em CI/CD que não é GitHub Actions:
 
-1. **Machine user** (recomendado) · cria conta `smartleader-bot`, gera PAT pra ela com `read:packages`, guarda como secret no Huawei. Rotação anual feita pelo admin.
-2. **Fine-grained PAT** com escopo específico do org, guardado como secret.
-3. **GitHub App** · padrão enterprise · tokens curtos auto-gerados via API.
+1. **Machine user** (recomendado) · conta GitHub `smartleader-bot`, PAT `read:packages`, guardar como secret no Huawei. Rotação anual.
+2. **Fine-grained PAT** · escopo específico do org como secret.
+3. **GitHub App** · padrão enterprise, tokens curtos auto-gerados via API.
 
-Não é problema imediato · resolvido quando chegar nesse ponto.
+## Arquivos relacionados
+
+- `scripts/setup-npm-auth.cjs` · script de setup com auto-detecção
+- `scripts/setup-clean.cjs` · reverte yalc para semver (rodar antes de commitar)
+- `.npmrc.example` · template documentando o formato manual de auth
+- `.npmrc` · gerado pelo modo B · gitignored
+- `.yalc/` + `yalc.lock` · gerados pelo modo A · gitignored
+- `package.json` · scripts `setup` e `setup:clean`
+
+## Troubleshoot
+
+**`npm install` falha com `ENOENT: file:.yalc/@smartleader/ui`:**
+- Modo yalc esperando os arquivos locais mas eles não existem. Soluções:
+  - Roda `npm run setup` de novo (re-cria os links)
+  - OU se quer modo B, roda `npm run setup:clean` + delete `../sml-ui` + roda `npm run setup`
+
+**`npm install` falha com `401 Unauthorized` ou `403 Forbidden`:**
+- Modo B com token expirado/inválido. Roda `npm run setup` de novo.
+
+**`package.json` tem `file:.yalc/...` e quero commitar:**
+- Roda `npm run setup:clean` antes do commit.
+
+**Quero forçar modo B mesmo com `../sml-ui` ao lado:**
+- Renomeia/move o `sml-ui` temporariamente, roda `npm run setup`, depois restaura.
