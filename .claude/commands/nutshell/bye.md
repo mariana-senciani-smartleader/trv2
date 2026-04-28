@@ -4,7 +4,7 @@ description: Encerra o Nutshell · derruba o dev server e se despede
 
 Você está encerrando a sessão de desenvolvimento no **Smartleader Nutshell**. Faça o seguinte:
 
-## 1. Derrubar o dev server
+## 1. Derrubar o dev server do Nutshell (porta 5173)
 
 Identifique o processo do Vite e encerre. Tente nesta ordem:
 
@@ -12,9 +12,19 @@ Identifique o processo do Vite e encerre. Tente nesta ordem:
 2. Se não houver nada na 5173, rode `pgrep -f "vite"` e mate os PIDs retornados.
 3. Confirme que parou rodando `lsof -ti:5173` de novo (sem output = ok).
 
-Se não havia servidor rodando, apenas reporte "nenhum dev server ativo" e siga.
+Se não havia servidor rodando, apenas reporte "Nutshell · nenhum dev server ativo" e siga.
 
-## 2. Despedida personalizada
+## 2. Derrubar o Storybook do sml-ui (porta 6006)
+
+Identifique o processo do Storybook e encerre:
+
+1. `lsof -ti:6006` · se retornar PID, mate com `kill <pid>`.
+2. Se não retornar nada, rode `pgrep -f "storybook dev"` e mate os PIDs retornados.
+3. Confirme com `lsof -ti:6006` (sem output = ok).
+
+Se não havia Storybook rodando, apenas reporte "sml-ui · nenhum Storybook ativo" e siga.
+
+## 3. Despedida personalizada
 
 Escreva uma mensagem curta de encerramento, em português, contendo:
 
@@ -26,7 +36,8 @@ Varie o texto a cada encerramento · nunca repita a mesma frase duas vezes segui
 Formato sugerido (não rígido):
 
 ```
-✓ Dev server encerrado
+✓ Nutshell encerrado · porta 5173 livre
+✓ sml-ui encerrado · porta 6006 livre
 
 <elogio específico sobre o trabalho da sessão>
 

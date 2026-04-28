@@ -36,6 +36,10 @@ public/assets/videos/
 *.mp4
 *.webm
 
-# yalc · local package linking (used to consume @sml/ui in dev before publish)
+# yalc · local package linking (legado · @smartleader/ui agora vem via GH Packages)
 .yalc/
 yalc.lock
+
+# .npmrc local · contém token de auth pros pacotes @smartleader/* (gerado por
+# scripts/setup-npm-auth.cjs). Nunca commitar.
+.npmrc

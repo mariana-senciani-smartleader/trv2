@@ -1,0 +1,9 @@
+# Template do .npmrc · NÃO é o arquivo real.
+# O `.npmrc` real é gerado por `scripts/setup-npm-auth.cjs` (`npm run setup`)
+# com seu token do GitHub injetado · ele fica gitignored.
+#
+# Este template existe só pra documentar o formato e servir como fallback
+# manual caso queira fazer sem o script.
+
+@smartleader:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=SEU_GITHUB_TOKEN_AQUI

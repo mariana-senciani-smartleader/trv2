@@ -19,20 +19,69 @@ Você está iniciando uma sessão de desenvolvimento no projeto **Smartleader Nu
 
 Rode `claude update` via Bash para garantir que a CLI está na última versão. Se já estiver atualizado, siga em frente sem alarde. Se houver atualização, reporte a nova versão.
 
-## 2. Instalar dependências
+## 2. Instalar dependências do Nutshell
+
+### 2.1 · Verificar auth pros pacotes `@smartleader/*`
+
+Antes do `npm install`, verifique se existe `.npmrc` na raiz do Nutshell:
+
+```bash
+test -f .npmrc && echo "ok" || echo "missing"
+```
+
+- Se `ok` · segue pro 2.2.
+- Se `missing` · avise o usuário em texto curto que precisa rodar `npm run setup` antes (script abre o browser pra autenticar no GitHub via `gh auth login` e gera o `.npmrc` local). Pergunte se quer que você rode esse setup agora · se sim, rode `npm run setup` em foreground (precisa de interação no browser). Se `gh` não estiver instalado, o script já mostra instruções de install.
+
+### 2.2 · `npm install`
 
 Rode `npm install` na raiz do projeto. Isso cobre tanto **first setup** (clone novo) quanto sessões subsequentes (lockfile atualizado). Não pule este passo mesmo que `node_modules` exista · o install é idempotente.
 
-## 3. Subir o servidor de dev
+> Se o install falhar com `401 Unauthorized` ou `403`, o token pode ter expirado. Rode `npm run setup` de novo · ele renova o token via `gh` e regenera o `.npmrc`.
+
+## 3. Subir o servidor de dev do Nutshell
 
 Rode `npm run dev` **em background** (use `run_in_background: true` no Bash). Aguarde a URL local aparecer e reporte para o usuário.
 
-## 4. Saudação final
+## 4. Verificar e subir o sml-ui (Storybook do design system)
 
-Ao terminar, mostre um resumo enxuto em 3 linhas:
+O `sml-ui` é o pacote irmão que hospeda os componentes do `@smartleader/ui` em um Storybook. Convenção: vive em `../sml-ui` (sibling do Nutshell em `/home/allansmineiro/projetos/personal/`).
+
+### 4.1 · Detectar se o repo existe
+
+Verifique se `../sml-ui/package.json` existe via `test -f ../sml-ui/package.json` ou `ls ../sml-ui/package.json`.
+
+### 4.2 · Caso exista (caminho feliz)
+
+1. **Instalar deps**: rode `pnpm install --dir ../sml-ui` (idempotente).
+2. **Subir Storybook em background**: rode `pnpm --dir ../sml-ui storybook` com `run_in_background: true`. O script já usa `--no-open`, então não abre tab no browser sozinho.
+3. **Aguardar prontidão sem bloquear o turno** · o jeito rápido é fazer `tail` no arquivo de output do task em background buscando o marker "Storybook ready" (aparece no exato instante que sobe). Use `Bash` com `run_in_background: true` ou `Monitor` · NUNCA `until ss ...` síncrono no foreground (bloqueia o turno enquanto o Storybook bundleia 300+ stories). Exemplo de comando que termina sozinho:
+
+   ```bash
+   until grep -q "Storybook ready" /tmp/.../<task-id>.output 2>/dev/null; do sleep 1; done
+   ```
+
+4. Reporte a URL `http://localhost:6006/` ao usuário · sem auto-open de browser, ele acessa quando quiser.
+5. Se algum passo falhar (faltam deps Node, pnpm não instalado, build error), reporte o erro em 1-2 linhas e siga · não bloqueie a sessão do Nutshell por causa do Storybook.
+
+### 4.3 · Caso NÃO exista
+
+Avise o usuário em texto curto:
+
+> "Não encontrei o `sml-ui` em `../sml-ui`. O Storybook do design system fica nesse repo · `git@github.com:Smartleader/sml-ui.git`. Sem ele, o Component Explorer no DevFloatingBar mostra fallback offline."
+
+Use `AskUserQuestion` para perguntar se quer que você clone, instale deps e suba o Storybook agora. Opções:
+- **Sim, clonar e configurar (Recomendado)**: roda `git clone git@github.com:Smartleader/sml-ui.git ../sml-ui` + `pnpm install --dir ../sml-ui` + `pnpm --dir ../sml-ui storybook` em background.
+- **Não, sigo só com o Nutshell**: pula esta etapa.
+
+Se o clone falhar (sem permissão SSH, repo privado bloqueado etc), reporte o erro em 1-2 linhas e siga · sessão do Nutshell continua.
+
+## 5. Saudação final
+
+Ao terminar, mostre um resumo enxuto:
 
 - `Claude: <versão · atualizado/já estava ok>`
-- `Deps: <instaladas/ok>`
-- `Dev: <URL local>`
+- `Deps: <Nutshell instalado · sml-ui instalado/skip/erro>`
+- `Nutshell: <URL local>`
+- `sml-ui: <URL Storybook · OFFLINE/skip/erro>`
 
 Encerre com uma saudação curta de boas-vindas à sessão. Sem em dash · use `·`, `:`, `,` ou `.` (invariante do CLAUDE.md).

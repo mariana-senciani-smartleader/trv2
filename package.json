@@ -4,6 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "setup": "node scripts/setup-npm-auth.cjs",
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
@@ -11,8 +12,8 @@
   },
   "dependencies": {
     "@react-pdf/renderer": "^4.5.1",
-    "@sml/ui": "file:.yalc/@sml/ui",
-    "@sml/ui-tokens": "file:.yalc/@sml/ui-tokens",
+    "@smartleader/ui": "^0.1.0",
+    "@smartleader/ui-tokens": "^0.1.0",
     "lucide-react": "^1.7.0",
     "react": "^19.2.4",
     "react-dom": "^19.2.4"

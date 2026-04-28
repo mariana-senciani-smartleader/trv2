@@ -42,6 +42,7 @@ Ler sob demanda conforme o contexto da tarefa:
 | `useEffect`, refs, derived state, `useCallback`/`useMemo` deps | `.nutshell/conventions/react-hooks.md` |
 | Lint warning, política de `eslint-disable`, regras ativas | `.nutshell/conventions/eslint.md` |
 | Decisão arquitetural (stack, CSS, multi-account, dev mode, navegação) | `.nutshell/architecture/` |
+| Consumir `@smartleader/ui` (auth, setup, troubleshoot 401) | `.nutshell/conventions/sml-ui-consumer.md` |
 | Roadmap ou estado atual | `.nutshell/roadmap/` |
 | Fonte externa (Figma, Storybook, Vue legacy) | `.nutshell/references/` |
 
@@ -52,12 +53,15 @@ Claude mantém `.nutshell/` automaticamente conforme o trabalho acontece. Quando
 ## Commands
 
 ```bash
+npm run setup        # Auth pros pacotes @smartleader/* via gh login (1ª vez ou quando token expira)
 npm install          # Install dependencies
 npm run dev          # Start dev server (Vite)
 npm run build        # Type check + build (tsc -b && vite build)
 npm run lint         # ESLint
 npm run preview      # Preview production build
 ```
+
+> Primeira clonagem · roda `npm run setup` antes do `npm install` · ele autentica no GitHub via `gh auth login` e gera o `.npmrc` local. Detalhes em `.nutshell/conventions/sml-ui-consumer.md`.
 
 ## Slash commands (Claude Code)
 

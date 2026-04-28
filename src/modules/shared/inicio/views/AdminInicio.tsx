@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import ModuleHeader from '../../../../components/shared/ModuleHeader/ModuleHeader';
-import { ContentContainer } from '@sml/ui';
+import { ContentContainer } from '@smartleader/ui';
 import AgendaEmptyState from '../components/AgendaEmptyState';
 import CalendarSyncModal from '../components/CalendarSyncModal';
 import styles from '../styles/inicio.module.css';
