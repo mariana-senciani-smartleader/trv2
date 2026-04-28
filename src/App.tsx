@@ -1,10 +1,10 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
-import AppShell from './components/layout/AppShell';
+import AppShell from './components/layout/AppShellConnector';
 import InicioModule from './modules/shared/inicio';
 import SmartAppsModule from './modules/admin/smartapps';
 import WhiteboardWelcomeModal from './components/devmode/WhiteboardWelcomeModal';
 import DevFloatingBar from './components/devmode/DevFloatingBar';
-import AccountTransitionOverlay from './components/layout/AccountTransitionOverlay';
+import { AccountTransitionOverlay } from '@smartleader/ui';
 import type { LinkedAccount } from './contexts/LinkedAccountsContext';
 import { useLinkedAccounts } from './hooks/useLinkedAccounts';
 import { useDevMode } from './hooks/useDevMode';
@@ -87,7 +87,9 @@ export default function App() {
 
       <AccountTransitionOverlay
         departing={departing}
-        targetAccount={switchTarget}
+        targetAvatarUrl={switchTarget?.avatarUrl ?? '/assets/avatar-default.jpg'}
+        brandLogoUrl="/assets/logos/smartleader-squirrel.svg"
+        brandWordmarkUrl="/assets/logos/smartleader-wordmark.svg"
         onReady={handleOverlayReady}
       />
 

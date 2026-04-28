@@ -10,6 +10,19 @@ related: [./sml-ui-consumer.md, ../components/]
 
 Este doc é a referência canônica de **como um componente novo nasce no Nutshell e termina sendo consumido via `@smartleader/ui`**. Política central: **Nutshell empurra · pacote recebe.** Designer/dev cria no Nutshell normalmente · um humano (Allan ou tech lead) faz a promoção pro pacote quando estabilizar.
 
+## Estado atual · 2026-04-28
+
+A migração inicial do shell terminou. **Tudo que era reutilizável foi pro `@smartleader/ui`.**
+
+No pacote: `TopMenu`, `SideMenu` (+ Classic/Modern), `AppShell`, `AvatarDropdown`, `AccountSwitchModal`, `AccountTransitionOverlay`, `PreferencesModal`, `NewsPop`, `SubHeader`, `ContentContainer`, `ModuleHeader`, `SmartAppCard`, `EmptyState`, `SegmentedControl`, `charts`. Tokens em `@smartleader/ui-tokens`.
+
+No Nutshell sobrou só:
+- `src/components/devmode/` · DevFloatingBar, WhiteboardWelcomeModal, ComponentExplorer · **dev-only, nunca migra**
+- `src/components/layout/AppShellConnector.tsx` · pluga hooks/contexts do Nutshell nos componentes do pacote (puramente cola, não tem visual próprio)
+- `src/components/layout/ProfileSwitchModal.tsx` · usado pelo DevFloatingBar (dev-only)
+
+Componente novo que nasce daqui pra frente segue o fluxo das 3 fases abaixo.
+
 ## TL;DR · 3 fases
 
 ```
@@ -235,7 +248,7 @@ git checkout -b refactor/use-pkg-<X>
 grep -rn "from.*components/layout" src --include="*.tsx" | grep -v node_modules
 
 # No Nutshell · listar componentes locais (candidatos a migrar)
-ls src/components/layout src/components/shared
+ls src/components/layout src/components/devmode
 
 # No sml-ui · listar componentes promovidos
 ls packages/components/src | grep -v "^legacy$\|^hooks$\|^index"
