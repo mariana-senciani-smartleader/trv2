@@ -29,7 +29,7 @@ import {
   X,
 } from 'lucide-react';
 import { createPortal } from 'react-dom';
-import ContentContainer from '../../../components/layout/ContentContainer';
+import { ContentContainer } from '@smartleader/ui';
 import type { BillingData, FaqItem, FeatureVisual, PricingPlan, SmartAppFeature, SmartAppProduct, UsageData } from './data';
 import ApiPanel from './panels/ApiPanel';
 import UsagePanel from './panels/UsagePanel';

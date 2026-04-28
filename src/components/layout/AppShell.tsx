@@ -1,7 +1,7 @@
 import { type ReactNode } from 'react';
 import TopMenu from './TopMenu';
 import SideMenu from './SideMenu';
-import SubHeader from './SubHeader';
+import { SubHeader } from '@smartleader/ui';
 import type { LinkedAccount } from '../../contexts/LinkedAccountsContext';
 import styles from './AppShell.module.css';
 

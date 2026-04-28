@@ -1,7 +1,6 @@
 import { useState, useMemo } from 'react';
 import { BarChart3, ShoppingBag, Gamepad2, Sparkles, Plug } from 'lucide-react';
-import ModuleHeader from '../../../components/shared/ModuleHeader/ModuleHeader';
-import SmartAppCard from '../../../components/shared/SmartAppCard/SmartAppCard';
+import { ModuleHeader, SmartAppCard } from '@smartleader/ui';
 import SmartAppDetail from './SmartAppDetail';
 import { SMART_APPS } from './data';
 import type { SmartAppProduct } from './data';

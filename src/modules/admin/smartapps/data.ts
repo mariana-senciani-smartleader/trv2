@@ -1,4 +1,4 @@
-import type { PlanType, ProductStatus } from '../../../components/shared/SmartAppCard/SmartAppCard';
+import type { SmartAppPlan as PlanType, SmartAppStatus as ProductStatus } from '@smartleader/ui';
 
 export interface MediaItem {
   type: 'image' | 'video' | 'youtube';
