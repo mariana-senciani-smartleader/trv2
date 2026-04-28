@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './styles/global.css';
+import '@smartleader/ui/styles.css';
 import { ThemeProvider } from './contexts/ThemeProvider';
 import { SidebarVariantProvider } from './contexts/SidebarVariantProvider';
 import { TopMenuCustomProvider } from './contexts/TopMenuCustomProvider';

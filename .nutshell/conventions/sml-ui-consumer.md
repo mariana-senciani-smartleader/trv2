@@ -15,6 +15,17 @@ O Nutshell consome 2 pacotes do design system Smartleader:
 
 São **privados** · só membros do org Smartleader conseguem baixar do GitHub Packages.
 
+## Imports obrigatórios em `main.tsx`
+
+```tsx
+import './styles/global.css';            // resets do Nutshell
+import '@smartleader/ui/styles.css';     // CSS Modules dos componentes do pacote
+```
+
+Sem o segundo import, os componentes (`ContentContainer`, `ModuleHeader`, etc) renderizam HTML correto mas **sem estilo** · header "quebrado", containers sem fundo. CSS Modules do pacote vivem em `dist/index.css` que é exposto como `@smartleader/ui/styles.css` · consumer importa uma vez no entry, pronto.
+
+Tokens já são carregados via `./styles/global.css` (que faz `@import './tokens.css'`).
+
 ## 1 comando, 2 modos
 
 ```bash
