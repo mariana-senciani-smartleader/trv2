@@ -1,9 +1,8 @@
 import { useState } from 'react';
-import { Shield, Users, User, BookOpen } from 'lucide-react';
+import { Shield, Users, User, Sparkles } from 'lucide-react';
 import { useProfile } from '../../hooks/useProfile';
 import { useDevMode } from '../../hooks/useDevMode';
 import ProfileSwitchModal from '../layout/ProfileSwitchModal';
-import ComponentExplorer from './ComponentExplorer/ComponentExplorer';
 import styles from './DevFloatingBar.module.css';
 
 type ProfileRole = 'admin' | 'leader' | 'collaborator';
@@ -24,12 +23,11 @@ export default function DevFloatingBar() {
   const { isDevMode, modalOpen } = useDevMode();
   const { currentProfile } = useProfile();
   const [switchOpen, setSwitchOpen] = useState(false);
-  const [explorerOpen, setExplorerOpen] = useState(false);
 
   if (!isDevMode) return null;
 
   const { icon: Icon, className: iconClass } = PROFILE_ICONS[currentProfile];
-  const barHidden = modalOpen || switchOpen || explorerOpen;
+  const barHidden = modalOpen || switchOpen;
 
   return (
     <>
@@ -53,26 +51,22 @@ export default function DevFloatingBar() {
             Trocar
           </button>
           <div className={styles.separator} />
-          <button
+          <a
             className={styles.iconButton}
-            type="button"
-            onClick={() => setExplorerOpen(true)}
-            aria-label="Abrir Component Explorer"
-            title="Component Explorer · Storybook"
+            href="http://localhost:6006/"
+            target="_blank"
+            rel="noreferrer"
+            aria-label="Abrir Component System"
+            title="Component System · catálogo do @smartleader/ui (sml-ui · porta 6006)"
           >
-            <BookOpen size={14} strokeWidth={2} />
-          </button>
+            <Sparkles size={14} strokeWidth={2} />
+          </a>
         </div>
       </div>
 
       <ProfileSwitchModal
         open={switchOpen}
         onClose={() => setSwitchOpen(false)}
-      />
-
-      <ComponentExplorer
-        open={explorerOpen}
-        onClose={() => setExplorerOpen(false)}
       />
     </>
   );

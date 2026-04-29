@@ -64,7 +64,7 @@ Esses ficam SEMPRE só no Nutshell · não promove jamais:
 
 - `DevFloatingBar` · ferramenta de dev
 - `WhiteboardWelcomeModal` · onboarding interno do Nutshell
-- `ComponentExplorer` · drawer de busca de componentes do Storybook
+- ~~Component Showcase~~ · saiu do Nutshell em 2026-04-28 · vive agora em `sml-ui/apps/showcase` como app standalone na porta 6006. Acesso via Sparkles no DevFloatingBar (link pra `http://localhost:6006/`).
 - `ProfileSwitchModal` · troca de role · ferramenta do time de design
 
 Quem mexe nesses, mantém local. Não tem promoção.
@@ -121,13 +121,12 @@ git checkout -b feat/promote-<X>
    - Marca os pacotes que mudaram (geralmente `@smartleader/ui` minor)
    - Escreve resumo claro · vai pro CHANGELOG
 
-7. **Valida visual:**
-   ```bash
-   pnpm storybook
-   ```
-   - Abre `:6006`, navega pra `Components/<X>`
-   - Compara com Nutshell (lado a lado)
-   - Testa dark/light, responsive, edge cases
+7. **Valida visual no Component Showcase (sml-ui):**
+   - Adiciona entry no manifest em `apps/showcase/src/manifest/<group>.tsx`
+   - Roda `pnpm showcase` na raiz do sml-ui · abre `http://localhost:6006/`
+   - Navega pro componente · testa exemplos, props table, code copy
+   - Testa dark/light toggle no canvas
+   - Compara com produção (lado a lado)
 
 8. **Commit + push + PR:**
    ```bash
