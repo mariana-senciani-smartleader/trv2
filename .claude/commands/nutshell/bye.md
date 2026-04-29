@@ -1,45 +1,25 @@
 ---
-description: Encerra o Nutshell · derruba o dev server e se despede
+description: Encerra o Nutshell · roda script shell, só aciona Claude se falhar
 ---
 
-Você está encerrando a sessão de desenvolvimento no **Smartleader Nutshell**. Faça o seguinte:
+> 💡 **Dica de economia**: pra rotina diária, use `npm run bye` direto no terminal · zero token.
+> Esse slash command só faz sentido em **recovery** quando porta fica travada e nem `kill -9` resolve.
 
-## 1. Derrubar o dev server do Nutshell (porta 5173)
+---
 
-Identifique o processo do Vite e encerre. Tente nesta ordem:
+## Modo de operação
 
-1. `lsof -ti:5173` (porta padrão do Vite) · se retornar PID, mate com `kill <pid>`.
-2. Se não houver nada na 5173, rode `pgrep -f "vite"` e mate os PIDs retornados.
-3. Confirme que parou rodando `lsof -ti:5173` de novo (sem output = ok).
+1. **Rode o script primeiro**: `bash scripts/dev-bye.sh` em foreground.
+2. **Se exit code = 0**: tudo encerrado, reporta o output ao usuário e encerra.
+3. **Se exit code != 0**: porta ficou travada · aciona recovery.
 
-Se não havia servidor rodando, apenas reporte "Nutshell · nenhum dev server ativo" e siga.
+## Recovery (só em caso de erro)
 
-## 2. Derrubar o Component Showcase do sml-ui (porta 6006)
+Quando o script sair com erro:
 
-Identifique o processo do Showcase (Vite dev server do `apps/showcase`) e encerre:
+1. Identifique qual porta ficou travada (5173 ou 6006).
+2. Investigue: `lsof -ti:<porta>`, `ps aux | grep <pid>`, `pgrep -f vite|showcase`.
+3. Mate processos órfãos · pode precisar `sudo` se for processo de outro user, ou reiniciar terminal.
+4. Reporte em 1-2 linhas o que travou e como resolveu.
 
-1. `lsof -ti:6006` · se retornar PID, mate com `kill <pid>`.
-2. Se não retornar nada, rode `pgrep -f "showcase|@smartleader/showcase"` e mate os PIDs retornados.
-3. Confirme com `lsof -ti:6006` (sem output = ok).
-
-Se não havia Showcase rodando, apenas reporte "sml-ui · nenhum Showcase ativo" e siga.
-
-## 3. Despedida personalizada
-
-Escreva uma mensagem curta de encerramento, em português, contendo:
-
-- **Um elogio específico** sobre o trabalho feito na sessão (referencie o que de fato foi tocado · commits, componentes, decisões · não um elogio genérico).
-- **Uma frase de bom descanso** variando o tom (pode ser "bom descanso", "até a próxima", "boa noite", "vai curtir a vida", etc · escolha conforme o horário e o clima da sessão).
-
-Varie o texto a cada encerramento · nunca repita a mesma frase duas vezes seguidas. Sem em dash · use `·`, `:`, `,` ou `.` (invariante do CLAUDE.md).
-
-Formato sugerido (não rígido):
-
-```
-✓ Nutshell encerrado · porta 5173 livre
-✓ Showcase encerrado · porta 6006 livre
-
-<elogio específico sobre o trabalho da sessão>
-
-<frase de despedida>
-```
+Sem em dash · use `·`, `:`, `,` ou `.` (invariante do CLAUDE.md).
