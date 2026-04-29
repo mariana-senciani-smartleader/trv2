@@ -53,20 +53,29 @@ Claude mantém `.nutshell/` automaticamente conforme o trabalho acontece. Quando
 ## Commands
 
 ```bash
+# Setup
 npm run setup        # Auto-detecta · usa yalc se sml-ui está em ../sml-ui (zero auth), senão fluxo gh login web
 npm run setup:clean  # Reverte yalc (restaura semver) · rodar antes de commitar mudanças no package.json
+
+# Dev day-to-day
 npm install          # Install dependencies
-npm run dev          # Start dev server (Vite)
+npm run dev          # Start dev server Nutshell (Vite · porta 5173)
 npm run build        # Type check + build (tsc -b && vite build)
 npm run lint         # ESLint
 npm run preview      # Preview production build
+
+# Sessão de dev (Nutshell + Component Showcase do sml-ui · zero token Claude)
+npm run wake         # Sobe Nutshell (5173) + Showcase (6006) · idempotente, self-healing
+npm run bye          # Derruba ambos · SIGTERM → SIGKILL fallback · despedida randômica
 ```
 
 > Primeira clonagem · roda `npm run setup` antes do `npm install` · ele autentica no GitHub via `gh auth login` e gera o `.npmrc` local. Detalhes em `.nutshell/conventions/sml-ui-consumer.md`.
+
+> `npm run wake` / `npm run bye` rodam scripts shell idempotentes em `scripts/dev-wake.sh` / `scripts/dev-bye.sh`. Use eles na rotina · zero token. Detectam servidor já rodando, aguardam marker `Local:` no log, tratam erros com exit codes específicos. Showcase (porta 6006) é opcional · se `../sml-ui` não existe, Nutshell sobe sozinho.
 
 ## Slash commands (Claude Code)
 
 Atalhos de sessão versionados em `.claude/commands/nutshell/`. Detalhes em [`.nutshell/conventions/slash-commands.md`](.nutshell/conventions/slash-commands.md).
 
-- `/nutshell:wake` · atualiza Claude CLI, `npm install`, sobe `npm run dev` em background (dev-only, aborta em produção/CI)
-- `/nutshell:bye` · derruba o dev server na porta 5173 e encerra com um elogio + despedida
+- `/nutshell:wake` · **recovery only** · roda `scripts/dev-wake.sh` e diagnostica via Claude se exit code != 0. Pra rotina diária use `npm run wake` (sem token).
+- `/nutshell:bye` · **recovery only** · roda `scripts/dev-bye.sh` e diagnostica se porta ficou travada. Pra rotina diária use `npm run bye` (sem token).
