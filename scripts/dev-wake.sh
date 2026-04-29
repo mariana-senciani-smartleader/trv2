@@ -26,6 +26,20 @@ step() { printf "\033[1;36m→\033[0m %s\n" "$*"; }
 ok()   { printf "  \033[1;32m✓\033[0m %s\n" "$*"; }
 warn() { printf "  \033[1;33m⚠\033[0m %s\n" "$*"; }
 err()  { printf "  \033[1;31m✗\033[0m %s\n" "$*" >&2; }
+ask()  {
+  # ask "pergunta" "Y|N (default)"  →  retorna 0 se sim, 1 se não
+  local prompt="$1" default="${2:-Y}" reply
+  local hint
+  if [ "$default" = "Y" ]; then hint="[Y/n]"; else hint="[y/N]"; fi
+  if [ ! -t 0 ]; then
+    # Sem TTY (rodando em pipe / CI) · respeita default
+    [ "$default" = "Y" ]
+    return $?
+  fi
+  read -r -p "  ❯ $prompt $hint: " reply
+  reply="${reply:-$default}"
+  [[ "$reply" =~ ^[Yy]$ ]]
+}
 
 wait_for_port() {
   local port="$1" log="$2" timeout="${3:-30}"
@@ -41,13 +55,38 @@ wait_for_port() {
   return 1
 }
 
+# === 0. Atualizar Claude Code (silencioso se já estiver atualizado) ===
+step "Claude Code"
+if command -v claude >/dev/null 2>&1; then
+  CLAUDE_OUT=$(claude update 2>&1 || true)
+  if echo "$CLAUDE_OUT" | grep -q "up to date"; then
+    ok "Claude · já atualizado"
+  elif echo "$CLAUDE_OUT" | grep -qE "(updated|installed|Now using)"; then
+    ok "Claude · atualizado"
+  else
+    warn "Claude · update silencioso (sem mudança detectada)"
+  fi
+else
+  warn "Claude CLI não encontrado no PATH · skip"
+fi
+
 # === 1. Auth pros pacotes @smartleader/* ===
 step "Auth pros pacotes @smartleader/*"
 if [ -f .npmrc ]; then
   ok ".npmrc presente"
 else
-  err ".npmrc faltando · rode 'npm run setup' antes (auth via gh/browser)"
-  exit 11
+  warn ".npmrc faltando · auth necessária pra instalar @smartleader/ui"
+  if ask "Rodar 'npm run setup' agora? (abre browser pra gh auth login)" "Y"; then
+    if npm run setup; then
+      ok "Setup concluído · .npmrc gerado"
+    else
+      err "Setup falhou"
+      exit 11
+    fi
+  else
+    err "Auth necessária · rode 'npm run setup' quando puder"
+    exit 11
+  fi
 fi
 
 # === 2. npm install (Nutshell) ===
@@ -78,28 +117,40 @@ fi
 # === 4. Component Showcase (sml-ui) ===
 step "Component Showcase (sml-ui)"
 if [ ! -f "$SML_UI/package.json" ]; then
-  warn "sml-ui não encontrado em $SML_UI · skip Showcase"
-  warn "clone com: git clone git@github.com:Smartleader/sml-ui.git ../sml-ui"
-else
+  warn "sml-ui não encontrado em $SML_UI"
+  warn "É o catálogo dos componentes · botão Sparkles do DevFloatingBar aponta pra lá"
+  if ask "Clonar git@github.com:Smartleader/sml-ui.git pra ../sml-ui agora?" "Y"; then
+    if git clone git@github.com:Smartleader/sml-ui.git "$SML_UI"; then
+      ok "sml-ui clonado em $SML_UI"
+    else
+      err "git clone falhou · checa permissão SSH no GitHub"
+      warn "Sessão Nutshell continua sem o Showcase"
+    fi
+  else
+    warn "Skip sml-ui · Nutshell roda sozinho (Sparkles vai abrir aba sem nada)"
+  fi
+fi
+
+# Re-checa pq pode ter clonado agora
+if [ -f "$SML_UI/package.json" ]; then
   if pnpm install --dir "$SML_UI" --silent 2>&1 | tail -3; then
     ok "deps sml-ui ok"
+
+    if lsof -ti:6006 >/dev/null 2>&1; then
+      ok "Showcase já rodando em http://localhost:6006/"
+    else
+      : > "$SHOWCASE_LOG"
+      nohup pnpm --dir "$SML_UI" showcase > "$SHOWCASE_LOG" 2>&1 &
+      echo $! > "$SHOWCASE_PID"
+      # Showcase tem build:tokens + build:components antes do dev · pode levar mais
+      if wait_for_port 6006 "$SHOWCASE_LOG" 90; then
+        ok "Showcase rodando em http://localhost:6006/"
+      else
+        warn "Showcase não subiu em 90s · log: $SHOWCASE_LOG · sessão Nutshell continua"
+      fi
+    fi
   else
     warn "pnpm install no sml-ui falhou · seguindo sem Showcase"
-    exit 14
-  fi
-
-  if lsof -ti:6006 >/dev/null 2>&1; then
-    ok "Showcase já rodando em http://localhost:6006/"
-  else
-    : > "$SHOWCASE_LOG"
-    nohup pnpm --dir "$SML_UI" showcase > "$SHOWCASE_LOG" 2>&1 &
-    echo $! > "$SHOWCASE_PID"
-    # Showcase tem build:tokens + build:components antes do dev · pode levar mais
-    if wait_for_port 6006 "$SHOWCASE_LOG" 90; then
-      ok "Showcase rodando em http://localhost:6006/"
-    else
-      warn "Showcase não subiu em 90s · log: $SHOWCASE_LOG · sessão Nutshell continua"
-    fi
   fi
 fi
 
