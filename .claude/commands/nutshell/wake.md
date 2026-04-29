@@ -42,9 +42,11 @@ Rode `npm install` na raiz do projeto. Isso cobre tanto **first setup** (clone n
 
 Rode `npm run dev` **em background** (use `run_in_background: true` no Bash). Aguarde a URL local aparecer e reporte para o usuário.
 
-## 4. Verificar e subir o sml-ui (Storybook do design system)
+## 4. Verificar e subir o Component Showcase do sml-ui
 
-O `sml-ui` é o pacote irmão que hospeda os componentes do `@smartleader/ui` em um Storybook. Convenção: vive em `../sml-ui` (sibling do Nutshell em `/home/allansmineiro/projetos/personal/`).
+O `sml-ui` é o pacote irmão que hospeda os componentes do `@smartleader/ui`. Desde 2026-04-28 ele tem um app standalone `apps/showcase` (Airbnb-DLS-inspired, dark mode, iframe pra fullBleed) que substituiu o Storybook. Convenção: o repo vive em `../sml-ui` (sibling do Nutshell em `/home/allansmineiro/projetos/personal/`).
+
+O Showcase é o destino do botão Sparkles (✨) no DevFloatingBar do Nutshell · ele aponta pra `http://localhost:6006/`. Sem o Showcase rodando, esse botão abre uma aba que não conecta.
 
 ### 4.1 · Detectar se o repo existe
 
@@ -53,24 +55,24 @@ Verifique se `../sml-ui/package.json` existe via `test -f ../sml-ui/package.json
 ### 4.2 · Caso exista (caminho feliz)
 
 1. **Instalar deps**: rode `pnpm install --dir ../sml-ui` (idempotente).
-2. **Subir Storybook em background**: rode `pnpm --dir ../sml-ui storybook` com `run_in_background: true`. O script já usa `--no-open`, então não abre tab no browser sozinho.
-3. **Aguardar prontidão sem bloquear o turno** · o jeito rápido é fazer `tail` no arquivo de output do task em background buscando o marker "Storybook ready" (aparece no exato instante que sobe). Use `Bash` com `run_in_background: true` ou `Monitor` · NUNCA `until ss ...` síncrono no foreground (bloqueia o turno enquanto o Storybook bundleia 300+ stories). Exemplo de comando que termina sozinho:
+2. **Subir o Showcase em background**: rode `pnpm --dir ../sml-ui showcase` com `run_in_background: true`. O script roda `pnpm build:tokens && pnpm build:components && pnpm --filter @smartleader/showcase dev` · build dos pré-requisitos rápido, depois Vite na porta 6006 (strict).
+3. **Aguardar prontidão sem bloquear o turno** · faça `tail` no arquivo de output do task em background buscando o marker `Local:` (Vite imprime `➜  Local:   http://localhost:6006/` quando sobe). Use `Bash` com `run_in_background: true` ou `Monitor` · NUNCA `until ss ...` síncrono no foreground.
 
    ```bash
-   until grep -q "Storybook ready" /tmp/.../<task-id>.output 2>/dev/null; do sleep 1; done
+   until grep -qE "Local:.*http://localhost:6006" /tmp/.../<task-id>.output 2>/dev/null; do sleep 1; done
    ```
 
-4. Reporte a URL `http://localhost:6006/` ao usuário · sem auto-open de browser, ele acessa quando quiser.
-5. Se algum passo falhar (faltam deps Node, pnpm não instalado, build error), reporte o erro em 1-2 linhas e siga · não bloqueie a sessão do Nutshell por causa do Storybook.
+4. Reporte a URL `http://localhost:6006/` ao usuário · sem auto-open de browser, ele acessa quando quiser (ou via Sparkles no DevFloatingBar do Nutshell).
+5. Se algum passo falhar (faltam deps Node, pnpm não instalado, build error nos tokens/components), reporte o erro em 1-2 linhas e siga · não bloqueie a sessão do Nutshell por causa do Showcase.
 
 ### 4.3 · Caso NÃO exista
 
 Avise o usuário em texto curto:
 
-> "Não encontrei o `sml-ui` em `../sml-ui`. O Storybook do design system fica nesse repo · `git@github.com:Smartleader/sml-ui.git`. Sem ele, o Component Explorer no DevFloatingBar mostra fallback offline."
+> "Não encontrei o `sml-ui` em `../sml-ui`. O Component Showcase do design system fica nesse repo · `git@github.com:Smartleader/sml-ui.git`. Sem ele, o botão Sparkles no DevFloatingBar abre `localhost:6006` que não tem nada respondendo."
 
-Use `AskUserQuestion` para perguntar se quer que você clone, instale deps e suba o Storybook agora. Opções:
-- **Sim, clonar e configurar (Recomendado)**: roda `git clone git@github.com:Smartleader/sml-ui.git ../sml-ui` + `pnpm install --dir ../sml-ui` + `pnpm --dir ../sml-ui storybook` em background.
+Use `AskUserQuestion` para perguntar se quer que você clone, instale deps e suba o Showcase agora. Opções:
+- **Sim, clonar e configurar (Recomendado)**: roda `git clone git@github.com:Smartleader/sml-ui.git ../sml-ui` + `pnpm install --dir ../sml-ui` + `pnpm --dir ../sml-ui showcase` em background.
 - **Não, sigo só com o Nutshell**: pula esta etapa.
 
 Se o clone falhar (sem permissão SSH, repo privado bloqueado etc), reporte o erro em 1-2 linhas e siga · sessão do Nutshell continua.
@@ -82,6 +84,6 @@ Ao terminar, mostre um resumo enxuto:
 - `Claude: <versão · atualizado/já estava ok>`
 - `Deps: <Nutshell instalado · sml-ui instalado/skip/erro>`
 - `Nutshell: <URL local>`
-- `sml-ui: <URL Storybook · OFFLINE/skip/erro>`
+- `Showcase: <URL · OFFLINE/skip/erro>`
 
 Encerre com uma saudação curta de boas-vindas à sessão. Sem em dash · use `·`, `:`, `,` ou `.` (invariante do CLAUDE.md).

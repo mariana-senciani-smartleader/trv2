@@ -14,15 +14,15 @@ Identifique o processo do Vite e encerre. Tente nesta ordem:
 
 Se não havia servidor rodando, apenas reporte "Nutshell · nenhum dev server ativo" e siga.
 
-## 2. Derrubar o Storybook do sml-ui (porta 6006)
+## 2. Derrubar o Component Showcase do sml-ui (porta 6006)
 
-Identifique o processo do Storybook e encerre:
+Identifique o processo do Showcase (Vite dev server do `apps/showcase`) e encerre:
 
 1. `lsof -ti:6006` · se retornar PID, mate com `kill <pid>`.
-2. Se não retornar nada, rode `pgrep -f "storybook dev"` e mate os PIDs retornados.
+2. Se não retornar nada, rode `pgrep -f "showcase|@smartleader/showcase"` e mate os PIDs retornados.
 3. Confirme com `lsof -ti:6006` (sem output = ok).
 
-Se não havia Storybook rodando, apenas reporte "sml-ui · nenhum Storybook ativo" e siga.
+Se não havia Showcase rodando, apenas reporte "sml-ui · nenhum Showcase ativo" e siga.
 
 ## 3. Despedida personalizada
 
@@ -37,7 +37,7 @@ Formato sugerido (não rígido):
 
 ```
 ✓ Nutshell encerrado · porta 5173 livre
-✓ sml-ui encerrado · porta 6006 livre
+✓ Showcase encerrado · porta 6006 livre
 
 <elogio específico sobre o trabalho da sessão>
 
