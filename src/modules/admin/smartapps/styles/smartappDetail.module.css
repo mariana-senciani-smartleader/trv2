@@ -2010,21 +2010,23 @@
 }
 
 /* Pricing scroller — flex row, horizontal scroll, hidden scrollbar.
-   `safe center` centraliza os cards quando cabem todos (ex: Marketplace
-   com 2 planos), e cai para `start` automaticamente quando o conteúdo
-   estoura (ex: Connector com 6 planos), evitando clip no início. */
+   `flex-start` sempre · primeira card sempre visível encostada na borda
+   esquerda (com padding-left de respiro). Com poucos planos vão sobrar
+   espaço à direita · com 6 planos rola horizontal naturalmente.
+   `scroll-snap-type: proximity` (não mandatory) pra evitar que o browser
+   force a card pra fora da view ao carregar. */
 .pricingGrid {
   display: flex;
-  justify-content: safe center;
+  justify-content: flex-start;
   gap: var(--sl-spacing-xl);
   overflow-x: auto;
   scroll-behavior: smooth;
-  scroll-snap-type: x mandatory;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline-start: var(--sl-spacing-2xl);
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
   /* Top padding gives room for active badge to protrude without being clipped
-     by the scroll container's implicit overflow-y. Symmetric horizontal
-     padding keeps cards respirando nas duas bordas quando há overflow. */
+     by the scroll container's implicit overflow-y. */
   padding-top: 16px;
   padding-left: var(--sl-spacing-2xl);
   padding-right: var(--sl-spacing-2xl);
@@ -2038,6 +2040,12 @@
 .pricingGrid > .pricingCard {
   flex: 0 0 280px;
   scroll-snap-align: start;
+}
+
+/* Modifier · aplicado via JS quando scrollWidth <= clientWidth · centraliza
+   sem riscar com `safe center` (que falha no Chrome em flex+overflow) */
+.pricingGridCentered {
+  justify-content: center;
 }
 
 .pricingCard {
@@ -5185,19 +5193,22 @@
   100% { opacity: 0;    transform: scale(2.2); }
 }
 
-/* Central orb · gradient + breathe animation · ligeiramente menor que antes (100→88) */
+/* ===== CENTRAL SIA NEURAL HUB · circular simples =====
+   Orb redondo com gradient Viola Glacial + label "SIA" usando o mesmo gradient
+   do siaHeadingAccent (cyan-300 · indigo-400 · violet-400) com background-clip text. */
+
+/* Trick · border gradient · 2 backgrounds + 2 origins.
+   Padding-box recebe transparent (centro vazado) · border-box recebe o gradient
+   (cyan → indigo → violet). Aparece só o anel colorido. */
 .siaHub {
   position: relative;
   width: 88px;
   height: 88px;
   border-radius: 50%;
+  border: 2px solid transparent;
   background:
-    radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.4) 0%, transparent 50%),
-    linear-gradient(135deg, #0891b2 0%, #6366f1 50%, #a78bfa 100%);
-  box-shadow:
-    0 0 36px rgba(103, 232, 249, 0.5),
-    0 0 72px rgba(129, 140, 248, 0.3),
-    inset 0 0 18px rgba(255, 255, 255, 0.15);
+    linear-gradient(transparent, transparent) padding-box,
+    linear-gradient(135deg, #67e8f9 0%, #818cf8 50%, #a78bfa 100%) border-box;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -5206,38 +5217,38 @@
 }
 
 .siaHubInner {
+  position: relative;
   width: 76px;
   height: 76px;
   border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.35);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
+/* Label SIA · cor sólida cool-blue + italic + glow cyan sutil */
 .siaHubLabel {
   font-family: var(--sl-font-family-display);
-  font-size: 21px;
+  font-size: 22px;
   font-weight: var(--sl-font-bold);
-  color: #ffffff;
-  letter-spacing: 2px;
-  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+  font-style: italic;
+  letter-spacing: -0.5px;
+  color: #d7e4fd;
+  filter: drop-shadow(0 0 12px rgba(103, 232, 249, 0.55));
 }
 
 @keyframes siaHubBreathe {
   0%, 100% {
     transform: scale(1);
     box-shadow:
-      0 0 36px rgba(103, 232, 249, 0.5),
-      0 0 72px rgba(129, 140, 248, 0.3),
-      inset 0 0 18px rgba(255, 255, 255, 0.15);
+      0 0 24px rgba(103, 232, 249, 0.5),
+      0 0 56px rgba(167, 139, 250, 0.32);
   }
   50% {
     transform: scale(1.05);
     box-shadow:
-      0 0 50px rgba(103, 232, 249, 0.65),
-      0 0 100px rgba(129, 140, 248, 0.45),
-      inset 0 0 22px rgba(255, 255, 255, 0.22);
+      0 0 36px rgba(103, 232, 249, 0.7),
+      0 0 80px rgba(167, 139, 250, 0.5);
   }
 }
 

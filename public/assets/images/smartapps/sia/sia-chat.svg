@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" font-family="Inter, system-ui, sans-serif">
+  <defs>
+    <linearGradient id="bgChat" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f0f4fa"/>
+      <stop offset="1" stop-color="#fafafa"/>
+    </linearGradient>
+    <linearGradient id="siaBrand" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7B2FBE"/>
+      <stop offset="0.5" stop-color="#3B82C4"/>
+      <stop offset="1" stop-color="#00D4C8"/>
+    </linearGradient>
+    <linearGradient id="userBubble" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1570ef"/>
+      <stop offset="1" stop-color="#1849a9"/>
+    </linearGradient>
+    <radialGradient id="siaGlow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#00D4C8" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#00D4C8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="960" height="540" fill="url(#bgChat)"/>
+  <ellipse cx="780" cy="120" rx="260" ry="180" fill="url(#siaGlow)"/>
+
+  <!-- Window chrome -->
+  <rect x="56" y="40" width="848" height="460" rx="16" fill="white" stroke="#e9eaeb"/>
+
+  <!-- Header bar -->
+  <rect x="56" y="40" width="848" height="64" rx="16" fill="#fafafa"/>
+  <rect x="56" y="80" width="848" height="24" fill="#fafafa"/>
+  <line x1="56" y1="104" x2="904" y2="104" stroke="#e9eaeb"/>
+
+  <!-- SIA avatar in header -->
+  <circle cx="92" cy="72" r="18" fill="url(#siaBrand)"/>
+  <text x="92" y="78" text-anchor="middle" font-size="13" font-weight="700" fill="white" letter-spacing="0.08">SIA</text>
+
+  <!-- Header title + status -->
+  <text x="120" y="68" font-size="14" font-weight="700" fill="#181d27">SIA · Copiloto de gestão</text>
+  <circle cx="120" cy="84" r="3" fill="#10b981"/>
+  <circle cx="120" cy="84" r="6" fill="#10b981" opacity="0.25"/>
+  <text x="130" y="87" font-size="10" font-weight="500" fill="#717680">Online · responde em segundos</text>
+
+  <!-- 24/7 Badge -->
+  <rect x="800" y="58" width="84" height="28" rx="14" fill="#f0f4fa" stroke="#00D4C8" stroke-opacity="0.3"/>
+  <text x="842" y="76" text-anchor="middle" font-size="10" font-weight="700" fill="#202939" letter-spacing="0.08">24/7 ATIVA</text>
+
+  <!-- User message (right side) -->
+  <rect x="380" y="132" width="500" height="64" rx="16" fill="url(#userBubble)"/>
+  <rect x="864" y="184" width="14" height="14" fill="url(#userBubble)" transform="rotate(45 871 191)"/>
+  <text x="404" y="156" font-size="12" font-weight="500" fill="white">Como dar feedback sobre uma queda de</text>
+  <text x="404" y="174" font-size="12" font-weight="500" fill="white">produtividade sem desmotivar o colaborador?</text>
+  <text x="864" y="216" text-anchor="end" font-size="9" fill="#98a2b3">há 2s</text>
+
+  <!-- Typing indicator dots (subtle, on SIA side, before response) -->
+  <text x="80" y="234" font-size="9" font-weight="600" fill="#00D4C8" letter-spacing="0.1">SIA</text>
+
+  <!-- SIA response bubble (left side) -->
+  <rect x="80" y="244" width="560" height="220" rx="16" fill="white" stroke="#e9eaeb"/>
+  <rect x="68" y="284" width="14" height="14" fill="white" stroke="#e9eaeb" transform="rotate(45 75 291)"/>
+  <rect x="68" y="285" width="14" height="13" fill="white" stroke-width="0"/>
+
+  <text x="100" y="270" font-size="12" font-weight="700" fill="#181d27">Estrutura sugerida:</text>
+
+  <!-- Item 1 -->
+  <circle cx="108" cy="294" r="10" fill="#f0f4fa"/>
+  <text x="108" y="298" text-anchor="middle" font-size="9" font-weight="700" fill="#202939">1</text>
+  <text x="128" y="298" font-size="11" font-weight="600" fill="#181d27">Comece pelo dado, não pela impressão</text>
+  <text x="128" y="312" font-size="10" fill="#717680">Use os números do último ciclo · evita parecer pessoal</text>
+
+  <!-- Item 2 -->
+  <circle cx="108" cy="338" r="10" fill="#f0f4fa"/>
+  <text x="108" y="342" text-anchor="middle" font-size="9" font-weight="700" fill="#202939">2</text>
+  <text x="128" y="342" font-size="11" font-weight="600" fill="#181d27">Pergunte antes de afirmar</text>
+  <text x="128" y="356" font-size="10" fill="#717680">"O que mudou pra você nas últimas semanas?"</text>
+
+  <!-- Item 3 -->
+  <circle cx="108" cy="382" r="10" fill="#f0f4fa"/>
+  <text x="108" y="386" text-anchor="middle" font-size="9" font-weight="700" fill="#202939">3</text>
+  <text x="128" y="386" font-size="11" font-weight="600" fill="#181d27">Combine próximos passos juntos</text>
+  <text x="128" y="400" font-size="10" fill="#717680">Acordo claro de revisão em 30 dias</text>
+
+  <!-- Smart action chip inside bubble -->
+  <rect x="100" y="420" width="220" height="28" rx="14" fill="#f0f4fa" stroke="#00D4C8" stroke-opacity="0.3"/>
+  <circle cx="116" cy="434" r="5" fill="url(#siaBrand)"/>
+  <text x="128" y="438" font-size="10" font-weight="600" fill="#202939">Criar PDI a partir desta conversa</text>
+  <text x="316" y="438" text-anchor="end" font-size="11" fill="#00D4C8">→</text>
+
+  <text x="624" y="478" text-anchor="end" font-size="9" fill="#98a2b3">há instantes · gerado pela SIA</text>
+
+  <!-- Side panel: contextual suggestions -->
+  <rect x="660" y="244" width="220" height="220" rx="14" fill="#fafafa" stroke="#e9eaeb"/>
+  <text x="676" y="268" font-size="10" font-weight="700" fill="#717680" letter-spacing="0.1">SUGESTÕES CONTEXTUAIS</text>
+
+  <rect x="676" y="282" width="188" height="48" rx="10" fill="white" stroke="#e9eaeb"/>
+  <circle cx="690" cy="306" r="8" fill="#f0f4fa"/>
+  <text x="690" y="310" text-anchor="middle" font-size="10" fill="#202939">💬</text>
+  <text x="706" y="302" font-size="10" font-weight="600" fill="#181d27">Modelo de fala difícil</text>
+  <text x="706" y="316" font-size="9" fill="#717680">Roteiro pra abrir a conversa</text>
+
+  <rect x="676" y="338" width="188" height="48" rx="10" fill="white" stroke="#e9eaeb"/>
+  <circle cx="690" cy="362" r="8" fill="#f0f4fa"/>
+  <text x="690" y="366" text-anchor="middle" font-size="10" fill="#202939">📋</text>
+  <text x="706" y="358" font-size="10" font-weight="600" fill="#181d27">Checklist de preparação</text>
+  <text x="706" y="372" font-size="9" fill="#717680">8 pontos antes do 1:1</text>
+
+  <rect x="676" y="394" width="188" height="48" rx="10" fill="white" stroke="#e9eaeb"/>
+  <circle cx="690" cy="418" r="8" fill="#f0f4fa"/>
+  <text x="690" y="422" text-anchor="middle" font-size="10" fill="#202939">🎯</text>
+  <text x="706" y="414" font-size="10" font-weight="600" fill="#181d27">Plano de retomada</text>
+  <text x="706" y="428" font-size="9" fill="#717680">Marcos de 30/60/90 dias</text>
+</svg>

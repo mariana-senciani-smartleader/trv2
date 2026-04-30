@@ -1687,6 +1687,9 @@ function PricingSection({ plans, activePlanId, onActivePlanChange }: PricingSect
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [atStart, setAtStart] = useState(true);
   const [atEnd, setAtEnd] = useState(false);
+  /* Quando todos os planos cabem no container, centraliza · senão alinha em
+     start (evita clipar a primeira card no Connector com 6 planos) */
+  const [fitsAll, setFitsAll] = useState(false);
 
   /* Plan contract flow — active plan is now controlled by parent */
   const [pendingPlan, setPendingPlan] = useState<PricingPlan | null>(null);
@@ -1773,7 +1776,8 @@ function PricingSection({ plans, activePlanId, onActivePlanChange }: PricingSect
     el.scrollBy({ left: -592, behavior: 'smooth' });
   }
 
-  /* Track scroll position to toggle left/right shadow+arrow visibility */
+  /* Track scroll position to toggle left/right shadow+arrow visibility +
+     detecta overflow pra alternar entre justify-center (cabe) e justify-start (estoura) */
   useEffect(() => {
     const el = scrollerRef.current;
     if (!el) return;
@@ -1781,6 +1785,7 @@ function PricingSection({ plans, activePlanId, onActivePlanChange }: PricingSect
       if (!el) return;
       setAtStart(el.scrollLeft <= 2);
       setAtEnd(el.scrollLeft + el.clientWidth >= el.scrollWidth - 2);
+      setFitsAll(el.scrollWidth <= el.clientWidth + 2);
     }
     check();
     el.addEventListener('scroll', check, { passive: true });
@@ -1789,7 +1794,7 @@ function PricingSection({ plans, activePlanId, onActivePlanChange }: PricingSect
       el.removeEventListener('scroll', check);
       window.removeEventListener('resize', check);
     };
-  }, []);
+  }, [plans.length]);
 
   return (
     <>
@@ -1811,7 +1816,7 @@ function PricingSection({ plans, activePlanId, onActivePlanChange }: PricingSect
         >
           <ChevronLeft size={20} strokeWidth={2.25} />
         </button>
-        <div className={styles.pricingGrid} ref={scrollerRef}>
+        <div className={`${styles.pricingGrid} ${fitsAll ? styles.pricingGridCentered : ''}`} ref={scrollerRef}>
         {plans.map((plan) => {
           const isFree = plan.monthlyPrice === 'Grátis';
           const isCustom = plan.monthlyPrice === 'Sob consulta';

@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" font-family="Inter, system-ui, sans-serif">
+  <defs>
+    <linearGradient id="bgAgent" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f0f4fa"/>
+      <stop offset="1" stop-color="#fafafa"/>
+    </linearGradient>
+    <linearGradient id="siaHub" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7B2FBE"/>
+      <stop offset="0.5" stop-color="#3B82C4"/>
+      <stop offset="1" stop-color="#00D4C8"/>
+    </linearGradient>
+    <radialGradient id="hubGlow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#00D4C8" stop-opacity="0.55"/>
+      <stop offset="0.5" stop-color="#00D4C8" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#00D4C8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="proGold" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#dc6803"/>
+      <stop offset="1" stop-color="#b54708"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="960" height="540" fill="url(#bgAgent)"/>
+
+  <!-- Header -->
+  <rect x="430" y="32" width="100" height="32" rx="16" fill="url(#proGold)"/>
+  <text x="480" y="52" text-anchor="middle" font-size="12" font-weight="700" fill="white" letter-spacing="0.14">SIA PRO</text>
+
+  <text x="480" y="92" text-anchor="middle" font-size="20" font-weight="700" fill="#181d27">Segundo cérebro da sua empresa</text>
+  <text x="480" y="114" text-anchor="middle" font-size="12" fill="#717680">A SIA aprende com a sua base · responde com a voz, a cultura e o tom da sua marca</text>
+
+  <!-- Central hub glow -->
+  <ellipse cx="480" cy="300" rx="200" ry="160" fill="url(#hubGlow)"/>
+
+  <!-- Connection curves from sources to hub · saem da BORDA DIREITA dos boxes (x=280) e entram na borda esquerda do hub (x=408) -->
+  <path d="M 280 221 Q 344 230 408 285" fill="none" stroke="#00D4C8" stroke-opacity="0.5" stroke-width="1.5" stroke-dasharray="3 3">
+    <animate attributeName="stroke-dashoffset" values="12;0" dur="1.2s" repeatCount="indefinite"/>
+  </path>
+  <path d="M 280 301 Q 344 300 408 298" fill="none" stroke="#00D4C8" stroke-opacity="0.5" stroke-width="1.5" stroke-dasharray="3 3">
+    <animate attributeName="stroke-dashoffset" values="12;0" dur="1.4s" repeatCount="indefinite"/>
+  </path>
+  <path d="M 280 381 Q 344 360 408 308" fill="none" stroke="#00D4C8" stroke-opacity="0.5" stroke-width="1.5" stroke-dasharray="3 3">
+    <animate attributeName="stroke-dashoffset" values="12;0" dur="1.1s" repeatCount="indefinite"/>
+  </path>
+  <path d="M 280 461 Q 344 410 408 318" fill="none" stroke="#00D4C8" stroke-opacity="0.5" stroke-width="1.5" stroke-dasharray="3 3">
+    <animate attributeName="stroke-dashoffset" values="12;0" dur="1.3s" repeatCount="indefinite"/>
+  </path>
+
+  <!-- Connection curves from hub to agents · saem da borda direita do hub (x=552) e entram na BORDA ESQUERDA dos boxes (x=680) -->
+  <path d="M 552 282 Q 612 250 680 235" fill="none" stroke="#00D4C8" stroke-opacity="0.5" stroke-width="1.5" stroke-dasharray="3 3">
+    <animate attributeName="stroke-dashoffset" values="12;0" dur="1.0s" repeatCount="indefinite"/>
+  </path>
+  <path d="M 552 300 Q 612 312 680 323" fill="none" stroke="#00D4C8" stroke-opacity="0.5" stroke-width="1.5" stroke-dasharray="3 3">
+    <animate attributeName="stroke-dashoffset" values="12;0" dur="1.25s" repeatCount="indefinite"/>
+  </path>
+  <path d="M 552 318 Q 612 365 680 411" fill="none" stroke="#00D4C8" stroke-opacity="0.5" stroke-width="1.5" stroke-dasharray="3 3">
+    <animate attributeName="stroke-dashoffset" values="12;0" dur="1.15s" repeatCount="indefinite"/>
+  </path>
+
+  <!-- LEFT: Knowledge sources -->
+  <text x="80" y="180" font-size="10" font-weight="700" fill="#717680" letter-spacing="0.12">SUA BASE DE CONHECIMENTO</text>
+
+  <!-- Source 1 -->
+  <rect x="80" y="196" width="200" height="50" rx="10" fill="white" stroke="#e9eaeb"/>
+  <rect x="92" y="208" width="26" height="26" rx="6" fill="#f0f4fa"/>
+  <text x="105" y="227" text-anchor="middle" font-size="13">📜</text>
+  <text x="128" y="220" font-size="11" font-weight="700" fill="#181d27">Políticas internas</text>
+  <text x="128" y="234" font-size="9" fill="#717680">Manual de RH · regimentos</text>
+
+  <!-- Source 2 -->
+  <rect x="80" y="276" width="200" height="50" rx="10" fill="white" stroke="#e9eaeb"/>
+  <rect x="92" y="288" width="26" height="26" rx="6" fill="#f0f4fa"/>
+  <text x="105" y="307" text-anchor="middle" font-size="13">🎯</text>
+  <text x="128" y="300" font-size="11" font-weight="700" fill="#181d27">Valores e cultura</text>
+  <text x="128" y="314" font-size="9" fill="#717680">Manifesto · princípios da marca</text>
+
+  <!-- Source 3 -->
+  <rect x="80" y="356" width="200" height="50" rx="10" fill="white" stroke="#e9eaeb"/>
+  <rect x="92" y="368" width="26" height="26" rx="6" fill="#f0f4fa"/>
+  <text x="105" y="387" text-anchor="middle" font-size="13">📊</text>
+  <text x="128" y="380" font-size="11" font-weight="700" fill="#181d27">Histórico de decisões</text>
+  <text x="128" y="394" font-size="9" fill="#717680">Casos passados · benchmarks</text>
+
+  <!-- Source 4 -->
+  <rect x="80" y="436" width="200" height="50" rx="10" fill="white" stroke="#e9eaeb"/>
+  <rect x="92" y="448" width="26" height="26" rx="6" fill="#f0f4fa"/>
+  <text x="105" y="467" text-anchor="middle" font-size="13">🗂️</text>
+  <text x="128" y="460" font-size="11" font-weight="700" fill="#181d27">Ciclos e rituais</text>
+  <text x="128" y="474" font-size="9" fill="#717680">Estrutura de avaliação própria</text>
+
+  <!-- CENTER: SIA hub · sem ring branco · só o orb -->
+  <circle cx="480" cy="300" r="56" fill="url(#siaHub)"/>
+  <text x="480" y="296" text-anchor="middle" font-size="20" font-weight="800" fill="white" letter-spacing="0.12">SIA</text>
+  <text x="480" y="316" text-anchor="middle" font-size="9" font-weight="600" fill="white" opacity="0.85" letter-spacing="0.15">Assistente</text>
+  <text x="480" y="328" text-anchor="middle" font-size="9" font-weight="600" fill="white" opacity="0.85" letter-spacing="0.15">personalizado</text>
+
+  <!-- RIGHT: Personalized agents in action -->
+  <text x="780" y="180" text-anchor="middle" font-size="10" font-weight="700" fill="#717680" letter-spacing="0.12">RESPOSTAS COM A SUA VOZ</text>
+
+  <!-- Agent reply 1 -->
+  <rect x="680" y="196" width="200" height="78" rx="12" fill="white" stroke="#e9eaeb"/>
+  <circle cx="700" cy="218" r="10" fill="#202939"/>
+  <text x="700" y="222" text-anchor="middle" font-size="8" font-weight="700" fill="white">RH</text>
+  <text x="716" y="216" font-size="9" font-weight="700" fill="#181d27">Colaborador · férias</text>
+  <text x="716" y="228" font-size="8" fill="#717680">"como agendar?"</text>
+  <line x1="692" y1="240" x2="868" y2="240" stroke="#f0f4fa"/>
+  <text x="692" y="256" font-size="9" fill="#181d27">"Pelo Smartleader em Pessoas →</text>
+  <text x="692" y="266" font-size="9" fill="#181d27">Férias, respeitando seu ciclo."</text>
+
+  <!-- Agent reply 2 -->
+  <rect x="680" y="284" width="200" height="78" rx="12" fill="white" stroke="#e9eaeb"/>
+  <circle cx="700" cy="306" r="10" fill="#1570ef"/>
+  <text x="700" y="310" text-anchor="middle" font-size="8" font-weight="700" fill="white">LD</text>
+  <text x="716" y="304" font-size="9" font-weight="700" fill="#181d27">Líder · feedback difícil</text>
+  <text x="716" y="316" font-size="8" fill="#717680">"como abordar?"</text>
+  <line x1="692" y1="328" x2="868" y2="328" stroke="#f0f4fa"/>
+  <text x="692" y="344" font-size="9" fill="#181d27">"No nosso jeito Smartleader,</text>
+  <text x="692" y="354" font-size="9" fill="#181d27">comece pelos dados do ciclo e..."</text>
+
+  <!-- Agent reply 3 -->
+  <rect x="680" y="372" width="200" height="78" rx="12" fill="white" stroke="#e9eaeb"/>
+  <circle cx="700" cy="394" r="10" fill="#7c3aed"/>
+  <text x="700" y="398" text-anchor="middle" font-size="8" font-weight="700" fill="white">PD</text>
+  <text x="716" y="392" font-size="9" font-weight="700" fill="#181d27">Líder · PDI estratégico</text>
+  <text x="716" y="404" font-size="8" fill="#717680">"trilha de desenv?"</text>
+  <line x1="692" y1="416" x2="868" y2="416" stroke="#f0f4fa"/>
+  <text x="692" y="432" font-size="9" fill="#181d27">"Alinhe ao ciclo de carreira da</text>
+  <text x="692" y="442" font-size="9" fill="#181d27">empresa · sugiro 4 marcos..."</text>
+
+  <!-- Caption box · width 280 -->
+  <rect x="340" y="488" width="280" height="36" rx="18" fill="white" stroke="#00D4C8" stroke-opacity="0.3"/>
+  <circle cx="360" cy="506" r="6" fill="url(#siaHub)"/>
+  <text x="374" y="510" font-size="10" font-weight="600" fill="#202939">Cada empresa · uma SIA com a sua marca</text>
+</svg>
