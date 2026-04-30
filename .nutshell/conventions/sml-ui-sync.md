@@ -214,6 +214,58 @@ git checkout -b refactor/use-pkg-<X>
    - Reviewer confere `package.json` está em semver (sem `file:.yalc/`)
    - Merge
 
+## Overrides proibidos · arquivo temporário
+
+**Política**: nenhum CSS, classe, hack ou wrapper no Nutshell que sobrescreva comportamento ou estilo de componente que vive no `@smartleader/ui`. Se o ajuste é num componente do pacote, o ajuste vai no fonte do pacote. **Sem exceção.**
+
+> **Por que** · qualquer override local cria drift visual silencioso entre o que o Nutshell mostra e o que o Showcase do `sml-ui` documenta. Em 2 semanas ninguém lembra que existe um override · em 2 meses outros consumidores do pacote (apps internos, futuros consumidores) não enxergam a mudança. CSS de componente do DS é fonte única, pacote.
+
+### Quem tem o `sml-ui` clonado
+
+Edita direto · `/home/allansmineiro/projetos/personal/sml-ui/packages/components/src/<X>/<X>.module.css`. Comita lá, sobe o build (yalc/changeset), bumpa no Nutshell. Nada toca em `smartleader-nutshell/src/styles/global.css` ou similar.
+
+### Quem **não** tem o `sml-ui` clonado
+
+Não consegue editar o pacote · mas **também não pode** fazer override local. O caminho é:
+
+1. Cria um arquivo em `.sml-ui-pending/` descrevendo a mudança · um `.md` por unidade de mudança
+2. O arquivo contém: data, caminho exato no `sml-ui` (ex: `packages/components/src/SideMenu/SideMenuModern.module.css`), o diff/snippet a aplicar, motivo
+3. Comita normalmente · vai pro repo do Nutshell
+4. Quando alguém com `sml-ui` clonado for trabalhar no Nutshell (Allan, tech lead), aplica todos os pendentes no pacote, build, e **deleta os arquivos correspondentes** de `.sml-ui-pending/`
+
+### Estrutura do arquivo pendente
+
+```markdown
+---
+date: 2026-04-29
+target: packages/components/src/SideMenu/SideMenuModern.module.css
+summary: ícone do menu expandido 16px → 18px
+---
+
+## Diff
+
+\`\`\`diff
+ .navIcon {
+   ...
+-  width: 16px;
+-  height: 16px;
++  width: 18px;
++  height: 18px;
+ }
+\`\`\`
+
+## Motivo
+
+Designer pediu ícones mais densos no menu expandido.
+```
+
+### Anti-patterns
+
+- ❌ Adicionar selector `[class*="..."]` no Nutshell pra sobrescrever classe do pacote (mesmo com comentário "PENDENTE migração")
+- ❌ Criar wrapper local que reaplica estilos do componente do pacote
+- ❌ Editar o `dist/index.css` do `node_modules/@smartleader/ui/` direto (volta ao normal no `npm install`)
+- ❌ Manter `.sml-ui-pending/` por mais que ~1 sprint · se acumular, o arquivo é o sintoma · marca uma janela curta pra o tech lead aplicar tudo
+
 ## Edge cases
 
 | Situação | Como resolver |

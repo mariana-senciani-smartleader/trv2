@@ -25,6 +25,7 @@ A memória viva do Nutshell vive em **`.nutshell/`**, organizada por domínio. E
 9. **Context split obrigatório**: todo Context novo vira `XContext.ts` (types + `createContext`) + `XProvider.tsx` (Provider). Nunca misturar · quebra HMR. Detalhes em `.nutshell/conventions/contexts.md`.
 10. **`setState` em `useEffect` é anti-pattern**: derivar via render/`useMemo` quando possível. `eslint-disable` só com justificativa por escrito. Detalhes em `.nutshell/conventions/react-hooks.md`.
 11. **Lint passa limpo antes de commit**: zero erros, zero warnings novos. Política de `eslint-disable` em `.nutshell/conventions/eslint.md`.
+12. **Zero override local de estilo do `@smartleader/ui`**: nada de CSS no Nutshell ajustando classe/comportamento de componente que vive no pacote · CSS é fonte de verdade no `sml-ui`. Quem tem o repo `sml-ui` aberto edita lá direto. Quem **não tem**, cria um arquivo em `.sml-ui-pending/` descrevendo a mudança intencionada · esse arquivo só existe pra ser aplicado no `sml-ui` na primeira oportunidade. Detalhes em `.nutshell/conventions/sml-ui-sync.md` (seção "Overrides proibidos · arquivo temporário").
 
 ## Guia de navegação por tarefa
 
