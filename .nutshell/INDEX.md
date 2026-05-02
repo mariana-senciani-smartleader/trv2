@@ -47,6 +47,7 @@ Para entender como essa pasta funciona, leia [README.md](README.md). Para o prot
 - [AvatarDropdown](components/avatar-dropdown.md) · user menu + preferências
 - [AccountSwitch](components/account-switch.md) · modal + transition overlay
 - [NewsPop](components/news-pop.md) · pop de novidades ancorado no megafone, 3 variantes random por sessão, animação shake & release
+- [NutBook · 9 grupos](components/nutbook.md) · A Nutshell Component System · catálogo do @smartleader/ui em `sml-ui/apps/nutbook` · order 0-9, regras de promoção, grupo specials
 
 ## Modules · conhecimento por módulo do produto
 
@@ -88,3 +89,7 @@ Para entender como essa pasta funciona, leia [README.md](README.md). Para o prot
 - [Auditoria DS 4 ↔ código · 2026-04-29](references/ds4-audit-2026-04-29.md) · matriz de gaps, decisão dos 5 legacy, backlog P0/P1/P2
 - [Storybook](references/storybook.md) · referência visual do Vue antigo
 - [Legacy Vue](references/legacy-vue.md) · path do projeto Vue + notas
+
+## Handoffs · contexto entre chats
+
+- [2026-05-02 · Modal + Avatar session](handoffs/2026-05-02-modal-avatar.md) · estado pós-sessão Modal API expandida + Avatar Tier 1 · pendências do Modal pra próximo chat

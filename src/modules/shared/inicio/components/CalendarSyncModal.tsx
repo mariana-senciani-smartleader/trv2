@@ -1,5 +1,5 @@
-import { useState, useCallback, useEffect } from 'react';
-import { CalendarDays, X, ChevronRight } from 'lucide-react';
+import { CalendarDays, ChevronRight } from 'lucide-react';
+import { Modal } from '@smartleader/ui';
 import styles from './CalendarSyncModal.module.css';
 
 /* --- Provider SVG icons (inline to avoid extra HTTP requests) --- */
@@ -74,103 +74,59 @@ interface CalendarSyncModalProps {
 }
 
 export default function CalendarSyncModal({ open, onClose }: CalendarSyncModalProps) {
-  const [closing, setClosing] = useState(false);
-
-  const handleClose = useCallback(() => {
-    setClosing(true);
-    setTimeout(() => {
-      setClosing(false);
-      onClose();
-    }, 250);
-  }, [onClose]);
-
-  useEffect(() => {
-    if (!open) return;
-
-    function onKeyDown(e: KeyboardEvent) {
-      if (e.key === 'Escape') handleClose();
-    }
-
-    document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
-  }, [open, handleClose]);
-
-  if (!open) return null;
-
-  return (
-    <div
-      className={`${styles.overlay} ${closing ? styles.overlayClosing : ''}`}
-      onClick={handleClose}
-    >
-      <div
-        className={`${styles.modal} ${closing ? styles.modalClosing : ''}`}
-        onClick={(e) => e.stopPropagation()}
-        role="dialog"
-        aria-modal="true"
-        aria-label="Conectar agenda"
-      >
-        {/* Hero illustration */}
-        <div className={styles.hero}>
-          <button
-            className={styles.closeButton}
-            onClick={handleClose}
-            type="button"
-            aria-label="Fechar"
-          >
-            <X size={18} strokeWidth={1.67} />
-          </button>
-
-          <div className={styles.heroIllustration}>
-            <div className={styles.heroCircleOuter} />
-            <div className={styles.heroCircle} />
-            <CalendarDays size={40} strokeWidth={1.4} className={styles.heroIcon} />
-            <div className={`${styles.sparkle} ${styles.sparkle1}`} />
-            <div className={`${styles.sparkle} ${styles.sparkle2}`} />
-            <div className={`${styles.sparkle} ${styles.sparkle3}`} />
-            <div className={`${styles.sparkle} ${styles.sparkle4}`} />
-          </div>
-        </div>
-
-        {/* Body */}
-        <div className={styles.body}>
-          <div className={styles.headerText}>
-            <h2 className={styles.title}>Conectar sua agenda</h2>
-            <p className={styles.subtitle}>
-              Selecione o provedor da sua agenda para sincronizar seus eventos e compromissos.
-            </p>
-          </div>
-
-          <div className={styles.providers}>
-            {PROVIDERS.map((provider) => {
-              const Icon = provider.icon;
-              return (
-                <button
-                  key={provider.id}
-                  className={styles.providerButton}
-                  type="button"
-                  onClick={handleClose}
-                >
-                  <div className={`${styles.providerIcon} ${provider.iconClass}`}>
-                    <Icon />
-                  </div>
-                  <div className={styles.providerInfo}>
-                    <span className={styles.providerName}>{provider.name}</span>
-                    <span className={styles.providerDesc}>{provider.description}</span>
-                  </div>
-                  <ChevronRight size={16} strokeWidth={1.67} className={styles.providerArrow} />
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Footer */}
-        <div className={styles.footer}>
-          <span className={styles.footerText}>
-            Precisa de ajuda? <span className={styles.footerLink}>Fale com o suporte</span>
-          </span>
-        </div>
+  const hero = (
+    <div className={styles.hero}>
+      <div className={styles.heroIllustration}>
+        <div className={styles.heroCircleOuter} />
+        <div className={styles.heroCircle} />
+        <CalendarDays size={40} strokeWidth={1.4} className={styles.heroIcon} />
+        <div className={`${styles.sparkle} ${styles.sparkle1}`} />
+        <div className={`${styles.sparkle} ${styles.sparkle2}`} />
+        <div className={`${styles.sparkle} ${styles.sparkle3}`} />
+        <div className={`${styles.sparkle} ${styles.sparkle4}`} />
       </div>
     </div>
+  );
+
+  const footerText = (
+    <>
+      Precisa de ajuda? <span className={styles.footerLink}>Fale com o suporte</span>
+    </>
+  );
+
+  return (
+    <Modal
+      open={open}
+      onClose={onClose}
+      title="Conectar sua agenda"
+      subtitle="Selecione o provedor da sua agenda para sincronizar seus eventos e compromissos."
+      headerType="centerAligned"
+      hero={hero}
+      heroFullBleed
+      footerText={footerText}
+    >
+      <div className={styles.providers}>
+        {PROVIDERS.map((provider) => {
+          const Icon = provider.icon;
+          return (
+            <button
+              key={provider.id}
+              className={styles.providerButton}
+              type="button"
+              onClick={onClose}
+            >
+              <div className={`${styles.providerIcon} ${provider.iconClass}`}>
+                <Icon />
+              </div>
+              <div className={styles.providerInfo}>
+                <span className={styles.providerName}>{provider.name}</span>
+                <span className={styles.providerDesc}>{provider.description}</span>
+              </div>
+              <ChevronRight size={16} strokeWidth={1.67} className={styles.providerArrow} />
+            </button>
+          );
+        })}
+      </div>
+    </Modal>
   );
 }

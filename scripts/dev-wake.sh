@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# DEV-ONLY · sobe Nutshell (5173) + Component Showcase (6006) sem precisar do Claude.
+# DEV-ONLY · sobe Nutshell (5173) + NutBook (6006) sem precisar do Claude.
 # Idempotente · pode rodar várias vezes seguidas. Se falhar, exit code != 0 e mensagem
 # diz pra abrir o /nutshell:wake (slash command) que aciona Claude pra diagnosticar.
 #
@@ -114,8 +114,8 @@ else
   fi
 fi
 
-# === 4. Component Showcase (sml-ui) ===
-step "Component Showcase (sml-ui)"
+# === 4. NutBook (sml-ui) ===
+step "NutBook (sml-ui)"
 if [ ! -f "$SML_UI/package.json" ]; then
   warn "sml-ui não encontrado em $SML_UI"
   warn "É o catálogo dos componentes · botão Sparkles do DevFloatingBar aponta pra lá"
@@ -124,7 +124,7 @@ if [ ! -f "$SML_UI/package.json" ]; then
       ok "sml-ui clonado em $SML_UI"
     else
       err "git clone falhou · checa permissão SSH no GitHub"
-      warn "Sessão Nutshell continua sem o Showcase"
+      warn "Sessão Nutshell continua sem o NutBook"
     fi
   else
     warn "Skip sml-ui · Nutshell roda sozinho (Sparkles vai abrir aba sem nada)"
@@ -137,20 +137,20 @@ if [ -f "$SML_UI/package.json" ]; then
     ok "deps sml-ui ok"
 
     if lsof -ti:6006 >/dev/null 2>&1; then
-      ok "Showcase já rodando em http://localhost:6006/"
+      ok "NutBook já rodando em http://localhost:6006/"
     else
       : > "$SHOWCASE_LOG"
-      nohup pnpm --dir "$SML_UI" showcase > "$SHOWCASE_LOG" 2>&1 &
+      nohup pnpm --dir "$SML_UI" nutbook > "$SHOWCASE_LOG" 2>&1 &
       echo $! > "$SHOWCASE_PID"
       # Showcase tem build:tokens + build:components antes do dev · pode levar mais
       if wait_for_port 6006 "$SHOWCASE_LOG" 90; then
-        ok "Showcase rodando em http://localhost:6006/"
+        ok "NutBook rodando em http://localhost:6006/"
       else
-        warn "Showcase não subiu em 90s · log: $SHOWCASE_LOG · sessão Nutshell continua"
+        warn "NutBook não subiu em 90s · log: $SHOWCASE_LOG · sessão Nutshell continua"
       fi
     fi
   else
-    warn "pnpm install no sml-ui falhou · seguindo sem Showcase"
+    warn "pnpm install no sml-ui falhou · seguindo sem NutBook"
   fi
 fi
 
@@ -158,7 +158,7 @@ echo
 printf "\033[1;32m✓ Pronto pra trabalhar\033[0m\n"
 printf "  Nutshell: http://localhost:5173/\n"
 if lsof -ti:6006 >/dev/null 2>&1; then
-  printf "  Showcase: http://localhost:6006/\n"
+  printf "  NutBook: http://localhost:6006/\n"
 fi
 echo
 printf "Pra encerrar: \033[1mnpm run bye\033[0m\n"

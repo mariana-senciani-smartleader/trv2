@@ -65,14 +65,14 @@ npm run build        # Type check + build (tsc -b && vite build)
 npm run lint         # ESLint
 npm run preview      # Preview production build
 
-# Sessão de dev (Nutshell + Component Showcase do sml-ui · zero token Claude)
-npm run wake         # Sobe Nutshell (5173) + Showcase (6006) · idempotente, self-healing
+# Sessão de dev (Nutshell + NutBook do sml-ui · zero token Claude)
+npm run wake         # Sobe Nutshell (5173) + NutBook (6006) · idempotente, self-healing
 npm run bye          # Derruba ambos · SIGTERM → SIGKILL fallback · despedida randômica
 ```
 
 > Primeira clonagem · roda `npm run setup` antes do `npm install` · ele autentica no GitHub via `gh auth login` e gera o `.npmrc` local. Detalhes em `.nutshell/conventions/sml-ui-consumer.md`.
 
-> `npm run wake` / `npm run bye` rodam scripts shell idempotentes em `scripts/dev-wake.sh` / `scripts/dev-bye.sh`. Use eles na rotina · zero token. Detectam servidor já rodando, aguardam marker `Local:` no log, tratam erros com exit codes específicos. Showcase (porta 6006) é opcional · se `../sml-ui` não existe, Nutshell sobe sozinho.
+> `npm run wake` / `npm run bye` rodam scripts shell idempotentes em `scripts/dev-wake.sh` / `scripts/dev-bye.sh`. Use eles na rotina · zero token. Detectam servidor já rodando, aguardam marker `Local:` no log, tratam erros com exit codes específicos. NutBook (porta 6006 · `apps/nutbook` no sml-ui) é opcional · se `../sml-ui` não existe, Nutshell sobe sozinho.
 
 ## Slash commands (Claude Code)
 

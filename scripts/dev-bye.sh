@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Derruba Nutshell (5173) + Component Showcase (6006). Idempotente.
+# Derruba Nutshell (5173) + NutBook (6006). Idempotente.
 # Uso: npm run bye  (ou bash scripts/dev-bye.sh)
 
 set -uo pipefail
@@ -39,7 +39,7 @@ kill_port() {
 }
 
 kill_port 5173 "Nutshell" "vite"
-kill_port 6006 "Showcase" "showcase|@smartleader/showcase"
+kill_port 6006 "NutBook" "nutbook|@smartleader/nutbook|showcase|@smartleader/showcase"
 
 # Despedida randômica · zero LLM
 FAREWELLS=(
