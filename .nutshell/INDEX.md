@@ -58,6 +58,7 @@ Para entender como essa pasta funciona, leia [README.md](README.md). Para o prot
 
 ## Product · regras de produto, copy, tom
 
+- [Mantras · 7 princípios pra questionar decisões](product/mantras.md) · filtro de UX/fluxo · time to value, fluxo > estética, UX invisível, botão único
 - [Tone of voice](product/tone-of-voice.md) · sem em dash, alternativas aceitas
 - [Pesquisas · 7 tipos canônicos](product/pesquisas-types.md) · Pulse, e-NPS, Clima, Preferência, Engajamento, Satisfação, Psicossocial NR-1
 - [Terminology](product/terminology.md) · vocabulário consistente
