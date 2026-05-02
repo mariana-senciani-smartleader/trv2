@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CheckCircle2, Sparkles, Zap } from 'lucide-react';
 import { Button, Modal } from '@smartleader/ui';
 import type { CapPackage } from '../data';
@@ -26,10 +26,17 @@ export default function CapContractModal({ open, packages, onClose, onContracted
   const [step, setStep] = useState<Step>('select');
   const [selectedId, setSelectedId] = useState<string>(packages[1]?.id ?? packages[0]?.id ?? '');
   const [justContractedName, setJustContractedName] = useState<string>('');
+  const prevOpenRef = useRef(open);
 
-  /* Reset state when opening fresh */
+  /* Sync external state · prop `open` voltou a true (transição closed→open) ·
+     resetar a máquina de estados interna pra próxima sessão começar limpa.
+     Conditional unmount foi descartado pra preservar a animação de saída do
+     Modal (sl-modalOut, 0.25s forwards). Comparação via ref garante one-shot
+     por transição · não dispara em mudança de `packages` durante a sessão. */
   useEffect(() => {
-    if (open) {
+    const opened = open && !prevOpenRef.current;
+    prevOpenRef.current = open;
+    if (opened) {
       setStep('select');
       setSelectedId(packages[1]?.id ?? packages[0]?.id ?? '');
     }

@@ -11,18 +11,17 @@ export function NavigationProvider({ children }: { children: ReactNode }) {
     setActiveModuleId(moduleId);
   }, []);
 
-  /* Reset to Inicio when profile changes — the new profile may not have access
-     to the previously active module (e.g., Leader has no SmartApps); 'inicio'
-     is always safe across all profiles.
+  /* Reset to Inicio when profile changes · o novo profile pode não ter acesso
+     ao módulo ativo anterior (ex · Leader não tem SmartApps); 'inicio' é seguro
+     pra todos os profiles.
 
-     Implementation note · we compare via ref pra rodar setState apenas no ciclo
-     em que o profile efetivamente mudou (não a cada render). Não é set-state
-     em loop · é sincronização one-shot quando uma prop externa muda · padrão
-     "sync external state" que justifica o eslint-disable abaixo. */
+     Comparação via ref garante one-shot por transição (não roda a cada render).
+     Padrão "sync external state" · refinado pelo react-hooks 7.1.x · a regra
+     `set-state-in-effect` já não flagga esse caso, então o eslint-disable foi
+     removido. */
   useEffect(() => {
     if (prevProfileRef.current !== currentProfile) {
       prevProfileRef.current = currentProfile;
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setActiveModuleId('inicio');
     }
   }, [currentProfile]);
