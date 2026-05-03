@@ -4,6 +4,8 @@
 
 set -uo pipefail
 
+cd "$(dirname "$0")/.."
+
 ok() { printf "\033[1;32m✓\033[0m %s\n" "$*"; }
 
 kill_port() {
@@ -40,6 +42,12 @@ kill_port() {
 
 kill_port 5173 "Nutshell" "vite"
 kill_port 6006 "NutBook" "nutbook|@smartleader/nutbook|showcase|@smartleader/showcase"
+
+# Lembrete yalc · só se package.json estiver em modo yalc local
+if grep -q "file:.yalc/@smartleader" package.json 2>/dev/null; then
+  echo
+  printf "  \033[1;33m⚠\033[0m yalc ativo · rode \033[1mnpm run setup:clean\033[0m antes de commitar mudança no package.json\n"
+fi
 
 # Despedida randômica · zero LLM
 FAREWELLS=(
