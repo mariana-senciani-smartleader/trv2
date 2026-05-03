@@ -23,6 +23,13 @@ SHOWCASE_LOG="$LOG_DIR/showcase-dev.log"
 NUTSHELL_PID="$LOG_DIR/nutshell-dev.pid"
 SHOWCASE_PID="$LOG_DIR/showcase-dev.pid"
 
+# Detecta modo yalc · package.json com `file:.yalc/@smartleader` é o sinal canônico.
+# Em yalc puro, .npmrc é removido de propósito pelo setup · não confundir com falta de auth.
+IS_YALC_MODE=false
+if grep -q "file:.yalc/@smartleader" package.json 2>/dev/null; then
+  IS_YALC_MODE=true
+fi
+
 step() { printf "\033[1;36m→\033[0m %s\n" "$*"; }
 ok()   { printf "  \033[1;32m✓\033[0m %s\n" "$*"; }
 warn() { printf "  \033[1;33m⚠\033[0m %s\n" "$*"; }
@@ -73,7 +80,9 @@ fi
 
 # === 1. Auth pros pacotes @smartleader/* ===
 step "Auth pros pacotes @smartleader/*"
-if [ -f .npmrc ]; then
+if [ "$IS_YALC_MODE" = true ]; then
+  ok "modo yalc · auth GitHub não necessária"
+elif [ -f .npmrc ]; then
   ok ".npmrc presente"
 else
   warn ".npmrc faltando · auth necessária pra instalar @smartleader/ui"
@@ -87,6 +96,47 @@ else
   else
     err "Auth necessária · rode 'npm run setup' quando puder"
     exit 11
+  fi
+fi
+
+# === 1b. Sync sml-ui → yalc (só em modo yalc, com sml-ui presente) ===
+# Detecta se source do sml-ui mudou desde o último publish pro .yalc.
+# Sem isso: edita CSS no sml-ui, NutBook (HMR sobre source) atualiza, mas
+# Nutshell continua com dist defasado · cache fantasma garantido.
+if [ "$IS_YALC_MODE" = true ] && [ -f "$SML_UI/package.json" ]; then
+  step "Sync sml-ui ↔ .yalc"
+  YALC_PIVOT=".yalc/@smartleader/ui/dist/index.css"
+  if [ ! -f "$YALC_PIVOT" ]; then
+    warn ".yalc vazio · rode 'npm run setup' antes (publica primeira versão)"
+  else
+    NEWER=$(find \
+      "$SML_UI/packages/components/src" \
+      "$SML_UI/packages/tokens/src" \
+      "$SML_UI/packages/utils/src" \
+      -type f -newer "$YALC_PIVOT" 2>/dev/null | head -5)
+    if [ -z "$NEWER" ]; then
+      ok "dist do sml-ui em sincronia com source"
+    else
+      warn "sml-ui source modificado depois do último yalc push:"
+      echo "$NEWER" | sed "s|$SML_UI/|      · |" | head -5
+      if ask "Rebuild + yalc push agora? (~30s)" "Y"; then
+        if (cd "$SML_UI" && pnpm build:tokens && pnpm build:components) >/dev/null 2>&1; then
+          ok "build sml-ui ok"
+          PUSH_FAIL=0
+          for pkg_dir in "$SML_UI/packages/tokens" "$SML_UI/packages/utils" "$SML_UI/packages/components"; do
+            if ! (cd "$pkg_dir" && yalc push --quiet) >/dev/null 2>&1; then
+              warn "yalc push falhou em $(basename "$pkg_dir")"
+              PUSH_FAIL=1
+            fi
+          done
+          [ "$PUSH_FAIL" = 0 ] && ok "yalc push concluído · Nutshell vai pegar dist novo no próximo HMR"
+        else
+          err "build do sml-ui falhou · seguindo com .yalc atual"
+        fi
+      else
+        warn "skip · Nutshell vai consumir .yalc defasado"
+      fi
+    fi
   fi
 fi
 
