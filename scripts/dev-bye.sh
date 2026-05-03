@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Derruba Nutshell (5173) + NutBook (6006). Idempotente.
-# Uso: npm run bye  (ou bash scripts/dev-bye.sh)
+# Uso: npm run nutshell:bye  (ou bash scripts/dev-bye.sh)
 
 set -uo pipefail
 

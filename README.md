@@ -22,32 +22,46 @@ git clone git@github.com:Smartleader/nutshell-smartleader.git
 cd nutshell-smartleader
 ```
 
-**Se voce usa Claude Code** (caminho rapido):
+#### Primeiro run · com Claude Code (recomendado)
 
 ```
 /nutshell:wake
 ```
 
-Esse slash command faz tudo de uma vez: atualiza a CLI, roda `npm install` e sobe o dev server em background. Ao terminar, reporta a URL local.
+Esse slash command roda o script de wake (`scripts/dev-wake.sh`) e o Claude fica disponivel pra te tirar de qualquer enrosco do primeiro setup:
 
-**Sem Claude Code** (caminho manual):
+- auth GitHub pros pacotes `@smartleader/*` (gera o `.npmrc` via `gh auth login`)
+- clone do repo `sml-ui` ao lado (`../sml-ui`) · de onde o NutBook (catalogo dos componentes, porta 6006) e servido
+- `npm install` no Nutshell + `pnpm install` no sml-ui
+- subida do Vite (5173) e do NutBook (6006)
+
+Se algum passo falhar (token expirado, SSH sem permissao, porta travada), o Claude le os logs em `/tmp/nutshell-dev.log` e `/tmp/showcase-dev.log` e diagnostica. No primeiro run vale a pena gastar token aqui · economiza tempo de debug manual.
+
+#### Primeiro run · sem Claude Code (caminho manual)
 
 ```bash
+npm run setup        # auth pros pacotes @smartleader/* (abre browser)
+git clone git@github.com:Smartleader/sml-ui.git ../sml-ui  # opcional · NutBook
 npm install
-npm run dev
+npm run dev          # Vite em http://localhost:5173
 ```
 
-O Vite sobe em [http://localhost:5173](http://localhost:5173) por padrao.
+#### Rotina diaria · depois do primeiro setup ok
+
+```bash
+npm run nutshell:wake  # sobe Nutshell (5173) + NutBook (6006) · zero token Claude
+npm run nutshell:bye   # derruba ambos · idempotente
+```
+
+`npm run nutshell:wake` chama o mesmo script que o slash command, mas sem invocar o Claude. Use ele 99% do tempo · so volta pro `/nutshell:wake` se algum dia o script falhar e voce quiser diagnostico.
 
 ### Encerrar a sessao
 
-Com Claude Code:
-
-```
-/nutshell:bye
+```bash
+npm run nutshell:bye   # rotina · derruba Nutshell + NutBook
 ```
 
-Derruba o dev server na porta 5173 e se despede. Sem Claude Code, `Ctrl+C` no terminal.
+Recovery (porta travada e nem `kill -9` resolveu) · use `/nutshell:bye` no Claude Code pra diagnostico.
 
 ### Primeiro contato com o codigo
 
@@ -77,19 +91,23 @@ Antes de criar ou alterar componentes, leia (em ordem):
 
 | Comando | Descricao |
 |---|---|
+| `npm run setup` | Auth GitHub + gera `.npmrc` pros pacotes `@smartleader/*` |
+| `npm run setup:clean` | Reverte yalc (restaura semver) antes de commitar `package.json` |
 | `npm run dev` | Inicia o dev server (Vite) |
 | `npm run build` | Type check + build de producao (`tsc -b && vite build`) |
 | `npm run lint` | Executa ESLint |
 | `npm run preview` | Preview do build de producao |
+| `npm run nutshell:wake` | Sobe Nutshell (5173) + NutBook (6006) · idempotente, zero token Claude |
+| `npm run nutshell:bye` | Derruba Nutshell + NutBook · SIGTERM com fallback SIGKILL |
 
 ### Slash commands (Claude Code)
 
 Atalhos de sessao versionados em `.claude/commands/nutshell/`. Detalhes em [`.nutshell/conventions/slash-commands.md`](./.nutshell/conventions/slash-commands.md).
 
-| Comando | Descricao |
+| Comando | Quando usar |
 |---|---|
-| `/nutshell:wake` | Atualiza CLI, `npm install`, sobe `npm run dev` em background. **Dev-only**, aborta em producao/CI. |
-| `/nutshell:bye` | Encerra o dev server na porta 5173 com elogio + despedida. |
+| `/nutshell:wake` | **Primeiro run + recovery.** Roda `scripts/dev-wake.sh` e Claude diagnostica erros (auth, clone do sml-ui, NutBook, porta). Dev-only, aborta em producao/CI. |
+| `/nutshell:bye` | **Recovery only.** Use `npm run nutshell:bye` na rotina; volta aqui so se a porta ficar travada. |
 
 ## Memoria do projeto · `.nutshell/`
 

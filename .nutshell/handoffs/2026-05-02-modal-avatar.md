@@ -191,7 +191,7 @@ NÃO existe `--sl-bg-tertiary` · usar `--sl-gray-100`.
 3. **Seguir a ordem sugerida acima** após Modal completo
 4. **Cada novo item** · sempre confrontar Figma vs legacy (se houver) · audit já tem maioria das decisões em `ds4-audit-2026-04-29.md`
 5. **Build sanity** · `cd sml-ui && npm run build` deve passar
-6. **Pra desenvolver** · `cd smartleader-nutshell && npm run wake` (sobe Nutshell + NutBook)
+6. **Pra desenvolver** · `cd smartleader-nutshell && npm run nutshell:wake` (sobe Nutshell + NutBook)
 
 ## Pendências menores (housekeeping)
 

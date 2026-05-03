@@ -2,8 +2,10 @@
 description: Desperta o Nutshell · roda script shell, só aciona Claude se falhar (DEV-ONLY)
 ---
 
-> 💡 **Dica de economia**: pra rotina diária, use `npm run wake` direto no terminal · roda **sem token** do Claude.
-> Esse slash command só faz sentido em **recovery** quando o script falha e você precisa de diagnóstico.
+> 💡 **Quando usar este slash command vs `npm run nutshell:wake`**:
+> - **Primeiro setup** (clone novo · `.npmrc` faltando · `../sml-ui` ainda não clonado · NutBook fora) · use `/nutshell:wake`. Roda o script e Claude diagnostica qualquer erro (auth GitHub, clone via SSH, deps do sml-ui, porta travada).
+> - **Rotina diária** (depois do primeiro setup ok) · use `npm run nutshell:wake` direto no terminal · zero token do Claude.
+> - **Recovery** (script falhou em rotina) · volta pra `/nutshell:wake` aqui pro Claude diagnosticar.
 
 > ⚠️ **Escopo: desenvolvimento local apenas.** Nunca rode em servidor de produção, staging, CI/CD ou container que sirva tráfego real.
 
@@ -24,6 +26,14 @@ description: Desperta o Nutshell · roda script shell, só aciona Claude se falh
 - `13` · Nutshell não subiu em 30s · ler `/tmp/nutshell-dev.log` e diagnosticar
 - `14` · sml-ui deps falharam · ler stderr e diagnosticar
 - outro · imprevisto, ler logs e diagnosticar
+
+### Garantias do primeiro run
+
+O script já cobre o ciclo completo de bootstrap, então no primeiro run faça questão de seguir o fluxo até o fim antes de propor workaround manual:
+
+- Se faltar `.npmrc` · script pergunta antes de rodar `npm run setup` (abre browser pra `gh auth login`).
+- Se `../sml-ui` não existe · script pergunta antes de fazer `git clone git@github.com:Smartleader/sml-ui.git ../sml-ui` · garanta que SSH do GitHub está ok antes de aceitar.
+- Se NutBook (porta 6006) não subir em 90s · sessão Nutshell continua, mas reporte ao usuário e investigue `/tmp/showcase-dev.log`.
 
 ## Recovery (só em caso de erro)
 

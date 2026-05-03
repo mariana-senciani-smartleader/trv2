@@ -2,8 +2,9 @@
 description: Encerra o Nutshell · roda script shell, só aciona Claude se falhar
 ---
 
-> 💡 **Dica de economia**: pra rotina diária, use `npm run bye` direto no terminal · zero token.
-> Esse slash command só faz sentido em **recovery** quando porta fica travada e nem `kill -9` resolve.
+> 💡 **Quando usar este slash command vs `npm run nutshell:bye`**:
+> - **Rotina diária** · use `npm run nutshell:bye` direto no terminal · zero token.
+> - **Recovery** (porta ficou travada e nem `kill -9` resolveu) · use `/nutshell:bye` aqui pro Claude diagnosticar.
 
 ---
 

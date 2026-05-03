@@ -65,18 +65,20 @@ npm run build        # Type check + build (tsc -b && vite build)
 npm run lint         # ESLint
 npm run preview      # Preview production build
 
-# Sessão de dev (Nutshell + NutBook do sml-ui · zero token Claude)
-npm run wake         # Sobe Nutshell (5173) + NutBook (6006) · idempotente, self-healing
-npm run bye          # Derruba ambos · SIGTERM → SIGKILL fallback · despedida randômica
+# Sessão de dev (Nutshell + NutBook do sml-ui · zero token Claude na rotina)
+npm run nutshell:wake  # Sobe Nutshell (5173) + NutBook (6006) · idempotente, self-healing
+npm run nutshell:bye   # Derruba ambos · SIGTERM → SIGKILL fallback · despedida randômica
 ```
 
-> Primeira clonagem · roda `npm run setup` antes do `npm install` · ele autentica no GitHub via `gh auth login` e gera o `.npmrc` local. Detalhes em `.nutshell/conventions/sml-ui-consumer.md`.
+> **Primeiro run depois do clone** · prefira o slash command `/nutshell:wake`. Ele roda o mesmo script de wake mas o Claude fica disponível pra diagnosticar erro de auth (GitHub), clone do `../sml-ui`, deps do NutBook, porta travada · qualquer coisa que normalmente travaria o setup. Sai limpo se o script terminar com exit 0.
 
-> `npm run wake` / `npm run bye` rodam scripts shell idempotentes em `scripts/dev-wake.sh` / `scripts/dev-bye.sh`. Use eles na rotina · zero token. Detectam servidor já rodando, aguardam marker `Local:` no log, tratam erros com exit codes específicos. NutBook (porta 6006 · `apps/nutbook` no sml-ui) é opcional · se `../sml-ui` não existe, Nutshell sobe sozinho.
+> **Rotina diária** (depois do primeiro setup ok) · use `npm run nutshell:wake` / `npm run nutshell:bye` direto no terminal · zero token. Os scripts ficam em `scripts/dev-wake.sh` / `scripts/dev-bye.sh`, são idempotentes, detectam servidor já rodando, aguardam marker `Local:` no log, tratam erros com exit codes específicos. NutBook (porta 6006 · `apps/nutbook` no sml-ui) é opcional · se `../sml-ui` não existe, o script de wake oferece clonar via SSH (`git@github.com:Smartleader/sml-ui.git`); recusando, Nutshell sobe sozinho.
+
+> `npm run setup` continua sendo o passo de auth pros pacotes `@smartleader/*` (gera `.npmrc` via `gh auth login`). O `npm run nutshell:wake` chama ele automaticamente se faltar `.npmrc`. Detalhes em `.nutshell/conventions/sml-ui-consumer.md`.
 
 ## Slash commands (Claude Code)
 
 Atalhos de sessão versionados em `.claude/commands/nutshell/`. Detalhes em [`.nutshell/conventions/slash-commands.md`](.nutshell/conventions/slash-commands.md).
 
-- `/nutshell:wake` · **recovery only** · roda `scripts/dev-wake.sh` e diagnostica via Claude se exit code != 0. Pra rotina diária use `npm run wake` (sem token).
-- `/nutshell:bye` · **recovery only** · roda `scripts/dev-bye.sh` e diagnostica se porta ficou travada. Pra rotina diária use `npm run bye` (sem token).
+- `/nutshell:wake` · **primeiro run + recovery** · roda `scripts/dev-wake.sh` e Claude diagnostica qualquer erro (auth GitHub, clone do sml-ui, deps do NutBook, porta travada). Use no primeiro setup do clone e sempre que o script falhar. Rotina diária com setup ok · use `npm run nutshell:wake` (sem token).
+- `/nutshell:bye` · **recovery only** · roda `scripts/dev-bye.sh` e diagnostica se porta ficou travada. Pra rotina diária use `npm run nutshell:bye` (sem token).

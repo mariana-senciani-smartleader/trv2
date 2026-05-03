@@ -10,8 +10,8 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "wake": "bash scripts/dev-wake.sh",
-    "bye": "bash scripts/dev-bye.sh"
+    "nutshell:wake": "bash scripts/dev-wake.sh",
+    "nutshell:bye": "bash scripts/dev-bye.sh"
   },
   "dependencies": {
     "@react-pdf/renderer": "^4.5.1",

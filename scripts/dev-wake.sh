@@ -3,7 +3,8 @@
 # Idempotente · pode rodar várias vezes seguidas. Se falhar, exit code != 0 e mensagem
 # diz pra abrir o /nutshell:wake (slash command) que aciona Claude pra diagnosticar.
 #
-# Uso: npm run wake  (ou bash scripts/dev-wake.sh)
+# Uso: npm run nutshell:wake  (ou bash scripts/dev-wake.sh)
+# No primeiro run, prefira o slash command /nutshell:wake · Claude diagnostica erros (auth, clone do NutBook, etc).
 
 set -uo pipefail
 
@@ -161,4 +162,4 @@ if lsof -ti:6006 >/dev/null 2>&1; then
   printf "  NutBook: http://localhost:6006/\n"
 fi
 echo
-printf "Pra encerrar: \033[1mnpm run bye\033[0m\n"
+printf "Pra encerrar: \033[1mnpm run nutshell:bye\033[0m\n"

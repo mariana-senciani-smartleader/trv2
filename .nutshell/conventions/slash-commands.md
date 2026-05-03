@@ -12,26 +12,32 @@ Comandos compartilhados do projeto, versionados no repo e disponíveis pra qualq
 
 ## Comandos disponíveis
 
-### `/nutshell:wake` · abrir a sessão
+### `/nutshell:wake` · primeiro run + recovery
 
-Desperta o ambiente de desenvolvimento local. Serve tanto pra **first setup** (clone novo) quanto pra sessões recorrentes.
+Roda `scripts/dev-wake.sh` com o Claude disponível pra diagnosticar qualquer erro. **Use no primeiro setup do clone** · o script cobre auth (`gh auth login` se faltar `.npmrc`), clone do `../sml-ui` (NutBook), `npm install` no Nutshell, `pnpm install` no sml-ui, subida do Vite (5173) e NutBook (6006). Se algo travar, Claude lê os logs e propõe fix.
+
+Sequência do script:
+
+1. `claude update` (silencioso se já atualizado)
+2. Auth · valida `.npmrc` ou roda `npm run setup`
+3. Sync sml-ui ↔ `.yalc` (modo yalc com `../sml-ui` presente)
+4. `npm install` · deps do Nutshell
+5. Sobe Nutshell em background (porta 5173)
+6. Clona `../sml-ui` se faltar · `pnpm install` · sobe NutBook (porta 6006)
+
+**Rotina diária** (depois que o primeiro run deu certo): use `npm run nutshell:wake` direto no terminal · zero token. Volte pro slash command só se o script falhar.
+
+**Guardrail dev-only**: o comando checa sinais de ambiente não-local (`NODE_ENV=production`, `CI=true`) e **aborta** com exit code 10. Nunca rodar em staging, produção, ou pipeline de build.
+
+### `/nutshell:bye` · encerrar a sessão (recovery only)
+
+Roda `scripts/dev-bye.sh` com Claude disponível pra diagnosticar porta travada. **Rotina diária**: use `npm run nutshell:bye` direto · zero token.
 
 Sequência:
 
-1. `claude update` · garante que a CLI está na última versão
-2. `npm install` · idempotente, cobre deps novas ou lockfile atualizado
-3. `npm run dev` em background · sobe o Vite e reporta a URL local
-
-**Guardrail dev-only**: o comando checa sinais de ambiente não-local (`NODE_ENV=production`, hostname de servidor, execução em CI) e **aborta** se detectar. Nunca rodar em staging, produção, ou pipeline de build.
-
-### `/nutshell:bye` · encerrar a sessão
-
-Derruba o dev server e se despede.
-
-Sequência:
-
-1. Encerra processo na porta 5173 (fallback: `pgrep -f vite`)
-2. Mensagem curta com elogio específico da sessão + frase de despedida variada
+1. Encerra processo na porta 5173 (Nutshell · fallback `pgrep -f vite`)
+2. Encerra processo na porta 6006 (NutBook · fallback pattern showcase/nutbook)
+3. Despedida randômica · zero LLM
 
 ## Onde ficam os arquivos
 
