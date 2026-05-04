@@ -262,8 +262,16 @@ function setupGhPackagesMode() {
 
 // ────────────────────── Main ──────────────────────
 
+function installGitHooks() {
+  const hookInstaller = path.join(ROOT, "scripts", "install-git-hooks.cjs");
+  if (!fs.existsSync(hookInstaller)) return;
+  spawnSync("node", [hookInstaller], { cwd: ROOT, stdio: "inherit" });
+}
+
 function main() {
   console.log("\n  Smartleader Nutshell · setup de @smartleader/* packages\n");
+
+  installGitHooks();
 
   if (fs.existsSync(SML_UI_PACKAGE_JSON)) {
     setupYalcMode();

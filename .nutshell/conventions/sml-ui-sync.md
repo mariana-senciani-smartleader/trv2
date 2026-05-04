@@ -1,6 +1,6 @@
 ---
 title: Sincronizando componentes Nutshell ↔ @smartleader/ui
-updated: 2026-04-28
+updated: 2026-05-04
 author: Allan Mineiro
 tags: [conventions, packages, design-system, migration]
 related: [./sml-ui-consumer.md, ../components/]
@@ -213,6 +213,18 @@ git checkout -b refactor/use-pkg-<X>
    - Abre PR
    - Reviewer confere `package.json` está em semver (sem `file:.yalc/`)
    - Merge
+
+## Guardrail · pre-commit hook
+
+Existe um hook em `scripts/git-hooks/pre-commit` que **bloqueia commit** se `package.json` ou `package-lock.json` staged contém `file:.yalc/`. Instalado automaticamente por `npm run setup` via `scripts/install-git-hooks.cjs` · idempotente, pode rodar manual também:
+
+```bash
+node scripts/install-git-hooks.cjs
+```
+
+Quando dispara, mostra mensagem orientando `npm run setup:clean && npm install`. Bypass com `git commit --no-verify` existe mas só faz sentido em emergência · normalmente significa que esqueceu de rodar setup:clean.
+
+Se o hook não dispara, provavelmente o symlink em `.git/hooks/pre-commit` foi sobrescrito · re-rode o installer.
 
 ## Overrides proibidos · arquivo temporário
 
