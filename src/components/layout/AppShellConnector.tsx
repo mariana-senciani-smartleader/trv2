@@ -45,7 +45,7 @@ interface TabItem {
 
 interface AppShellConnectorProps {
   children: ReactNode;
-  subHeaderVariant?: 'tabs' | 'search' | 'none';
+  subHeaderVariant?: 'tabs' | 'none';
   tabs?: TabItem[];
   onSwitchStart?: (account: LinkedAccount) => void;
 }

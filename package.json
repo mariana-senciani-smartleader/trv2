@@ -15,7 +15,7 @@
   },
   "dependencies": {
     "@react-pdf/renderer": "^4.5.1",
-    "@smartleader/ui": "^0.2.1",
+    "@smartleader/ui": "^0.3.0",
     "@smartleader/ui-tokens": "^0.1.0",
     "lucide-react": "^1.7.0",
     "react": "^19.2.4",
