@@ -1819,7 +1819,7 @@ function PricingSection({ plans, activePlanId, onActivePlanChange }: PricingSect
         <div className={`${styles.pricingGrid} ${fitsAll ? styles.pricingGridCentered : ''}`} ref={scrollerRef}>
         {plans.map((plan) => {
           const isFree = plan.monthlyPrice === 'Grátis';
-          const isCustom = plan.monthlyPrice === 'Sob consulta';
+          const isCustom = plan.monthlyPrice === 'Sob consulta' || plan.monthlyPrice === 'Em contrato';
           const showSuffix = !isFree && !isCustom;
           const isActive = plan.id === activePlanId;
           /* Once ANY plan is contracted, Basic loses its special green CTA

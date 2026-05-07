@@ -199,7 +199,8 @@
   background-color: var(--sl-bg-primary);
   border: 1px solid var(--sl-border-secondary);
   border-radius: var(--sl-radius-lg);
-  overflow: hidden;
+  /* Don't clip · LineChart tooltip is absolute and may extend above the
+     plot's top edge on high data points. */
 }
 
 .chartHeader {
@@ -207,7 +208,7 @@
   justify-content: space-between;
   align-items: flex-start;
   gap: var(--sl-spacing-lg);
-  padding: var(--sl-spacing-2xl) var(--sl-spacing-2xl) var(--sl-spacing-md);
+  padding: var(--sl-spacing-2xl) var(--sl-spacing-2xl) 20px;
 }
 
 .chartHeadText {
@@ -276,84 +277,9 @@
 
 .chartBody {
   padding: 0 var(--sl-spacing-2xl) var(--sl-spacing-2xl);
-}
-
-/* --- Area chart: global-ish classes (AreaChart renders with these) --- */
-:global(.area-chart-wrap) {
+  /* Positioning context for the LineChart's hover tooltip overlay. */
   position: relative;
-  width: 100%;
+  /* Prevent flex children from collapsing the chart's intrinsic width. */
+  min-width: 0;
 }
 
-:global(.area-chart-labels) {
-  position: relative;
-  width: 100%;
-  height: 18px;
-  margin-top: 4px;
-}
-
-:global(.area-chart-label) {
-  position: absolute;
-  top: 0;
-  transform: translateX(-50%);
-  font-family: var(--sl-font-family-body);
-  font-size: var(--sl-text-xs);
-  color: var(--sl-text-quaternary);
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-  pointer-events: none;
-}
-
-/* Nudge the first/last labels inward so they don't clip at the edges */
-:global(.area-chart-label:first-child) {
-  transform: translateX(0);
-}
-
-:global(.area-chart-label:last-child) {
-  transform: translateX(-100%);
-}
-
-/* Bar chart styles (component uses global classes by design) */
-:global(.bar-chart) {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sl-spacing-md);
-}
-
-:global(.bar-chart-row) {
-  display: grid;
-  grid-template-columns: minmax(140px, 220px) 1fr auto;
-  gap: var(--sl-spacing-lg);
-  align-items: center;
-}
-
-:global(.bar-chart-label) {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: var(--sl-text-sm);
-  color: var(--sl-text-secondary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-:global(.bar-chart-track) {
-  height: 24px;
-  background-color: var(--sl-bg-secondary);
-  border-radius: var(--sl-radius-sm);
-  overflow: hidden;
-}
-
-:global(.bar-chart-fill) {
-  height: 100%;
-  border-radius: var(--sl-radius-sm);
-  transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-:global(.bar-chart-value) {
-  font-family: var(--sl-font-family-body);
-  font-size: var(--sl-text-sm);
-  font-weight: var(--sl-font-semibold);
-  color: var(--sl-text-secondary);
-  font-variant-numeric: tabular-nums;
-  min-width: 60px;
-  text-align: right;
-}

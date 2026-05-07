@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { AlertTriangle, Plus, TrendingUp, Zap, ShieldAlert } from 'lucide-react';
+import { LineChart, StackedBarChart } from '@smartleader/ui';
 import type { ApiEndpoint, CapPackage, UsageData } from '../data';
-import AreaChart from './charts/AreaChart';
-import BarChart from './charts/BarChart';
 import CapContractModal from './CapContractModal';
 import styles from './usagePanel.module.css';
 
@@ -38,12 +37,6 @@ function formatShortDate(iso: string) {
   return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
 }
 
-function formatDayMonthName(iso: string) {
-  const d = new Date(iso);
-  const month = capitalizeMonth(d.toLocaleDateString('pt-BR', { month: 'short' }));
-  return `${String(d.getDate()).padStart(2, '0')} ${month}`;
-}
-
 function formatMonth(iso: string) {
   const d = new Date(iso);
   return capitalizeMonth(d.toLocaleDateString('pt-BR', { month: 'short' }));
@@ -53,6 +46,70 @@ function formatMonthYear(iso: string) {
   const d = new Date(iso);
   const mm = capitalizeMonth(d.toLocaleDateString('pt-BR', { month: 'short' }));
   return `${mm}/${String(d.getFullYear()).slice(-2)}`;
+}
+
+/* Aggregate daily history into monthly buckets, one point per month.
+   Used by 6M (6 buckets) and 1A (12 buckets) views to avoid plotting
+   hundreds of daily dots. Sums calls/errors and labels with the first day
+   of each month. */
+function aggregateMonthly(
+  daily: { date: string; calls: number; errors: number }[],
+  monthCount: number,
+): { date: string; calls: number; errors: number }[] {
+  if (daily.length === 0) return [];
+  const buckets = new Map<string, { date: string; calls: number; errors: number }>();
+  for (const d of daily) {
+    const dt = new Date(d.date);
+    const key = `${dt.getUTCFullYear()}-${String(dt.getUTCMonth()).padStart(2, '0')}`;
+    const existing = buckets.get(key);
+    if (existing) {
+      existing.calls += d.calls;
+      existing.errors += d.errors;
+    } else {
+      const first = new Date(Date.UTC(dt.getUTCFullYear(), dt.getUTCMonth(), 1));
+      buckets.set(key, {
+        date: first.toISOString(),
+        calls: d.calls,
+        errors: d.errors,
+      });
+    }
+  }
+  return Array.from(buckets.values())
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .slice(-monthCount);
+}
+
+/* Aggregate daily history into ISO-week buckets (Monday-Sunday). Used by 1M
+   to render ~4 weekly points instead of 30 daily dots. The bucket date is
+   the Monday of each week so labels render as the week-start. */
+function aggregateWeekly(
+  daily: { date: string; calls: number; errors: number }[],
+  weekCount: number,
+): { date: string; calls: number; errors: number }[] {
+  if (daily.length === 0) return [];
+  const buckets = new Map<string, { date: string; calls: number; errors: number }>();
+  for (const d of daily) {
+    const dt = new Date(d.date);
+    /* getUTCDay: 0=Sun, 1=Mon, ..., 6=Sat. Offset back to Monday. */
+    const dayIdx = dt.getUTCDay();
+    const offset = dayIdx === 0 ? 6 : dayIdx - 1;
+    const monday = new Date(Date.UTC(dt.getUTCFullYear(), dt.getUTCMonth(), dt.getUTCDate() - offset));
+    const key = monday.toISOString().slice(0, 10);
+    const existing = buckets.get(key);
+    if (existing) {
+      existing.calls += d.calls;
+      existing.errors += d.errors;
+    } else {
+      buckets.set(key, {
+        date: monday.toISOString(),
+        calls: d.calls,
+        errors: d.errors,
+      });
+    }
+  }
+  return Array.from(buckets.values())
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .slice(-weekCount);
 }
 
 /* Build 24 hourly points for the most recent day (1D view).
@@ -99,31 +156,74 @@ export default function UsagePanel({ usage, endpoints, capPackages, onCapContrac
     .map((u) => ({ label: endpointById.get(u.endpointId)?.path ?? u.endpointId, value: u.totalCalls }))
     .sort((a, b) => b.value - a.value);
 
-  /* Build data for the selected range. 1D uses synthetic hourly points
-     from the most recent day; everything else slices daily history. */
+  /* Build the rows for StackedBarChart in `shared` scale mode · all
+     endpoints share the chart's max so widths read proportionally. */
+  const totalEndpointCalls = barData.reduce((sum, d) => sum + d.value, 0);
+  const maxBarValue = Math.max(1, ...barData.map((d) => d.value));
+  /* Round up to a nice scale max so the ticks read cleanly. */
+  const niceStep = maxBarValue > 1000 ? 500 : maxBarValue > 100 ? 100 : 10;
+  const niceMaxBar = Math.ceil(maxBarValue / niceStep) * niceStep;
+  const barRows = barData.map((d) => ({
+    label: d.label,
+    segments: [
+      { name: 'Chamadas', value: d.value, color: 'var(--sl-brand-500)' },
+    ],
+    trailing:
+      totalEndpointCalls > 0
+        ? `${Math.round((d.value / totalEndpointCalls) * 100)}%`
+        : '',
+  }));
+  const barScaleTicks = [0.2, 0.4, 0.6, 0.8, 1].map((p) =>
+    Math.round(niceMaxBar * p),
+  );
+
+  /* Build data for the selected range:
+     - 1D · synthetic hourly points from the most recent day (24 points)
+     - 5D · raw daily slice
+     - 1M / 3M · weekly aggregation (~5 / ~13 weekly points)
+     - 6M / 1A · monthly aggregation (6 / 12 points respectively) */
   const rangeDays = RANGES.find((r) => r.id === range)?.days ?? 30;
   const formatLabel =
     range === '1A' ? formatMonthYear
     : range === '6M' ? formatMonth
-    : range === '3M' ? formatDayMonthName
     : formatShortDate;
 
-  const areaData =
-    range === '1D'
-      ? buildHourlyForLastDay(usage.dailyHistory[usage.dailyHistory.length - 1])
-      : usage.dailyHistory.slice(-rangeDays).map((d) => ({
-          label: formatLabel(d.date),
-          value: d.calls,
-          secondary: d.errors,
-        }));
+  const areaData = (() => {
+    if (range === '1D') {
+      return buildHourlyForLastDay(usage.dailyHistory[usage.dailyHistory.length - 1]);
+    }
+    const dailySlice = usage.dailyHistory.slice(-rangeDays);
+    if (range === '1A' || range === '6M') {
+      const monthCount = range === '1A' ? 12 : 6;
+      return aggregateMonthly(dailySlice, monthCount).map((m) => ({
+        label: formatLabel(m.date),
+        value: m.calls,
+        secondary: m.errors,
+      }));
+    }
+    if (range === '1M' || range === '3M') {
+      /* Group by ISO week (Monday-start) · ~5 weeks for 1M, ~13 for 3M. */
+      const weekCount = range === '1M' ? 5 : 13;
+      return aggregateWeekly(dailySlice, weekCount).map((w) => ({
+        label: formatLabel(w.date),
+        value: w.calls,
+        secondary: w.errors,
+      }));
+    }
+    return dailySlice.map((d) => ({
+      label: formatLabel(d.date),
+      value: d.calls,
+      secondary: d.errors,
+    }));
+  })();
 
   const chartSubtitle =
     range === '1D' ? 'Volume por hora · hoje'
     : range === '5D' ? 'Volume diário · últimos 5 dias'
-    : range === '1M' ? 'Volume diário · últimos 30 dias'
-    : range === '3M' ? 'Volume diário · últimos 3 meses'
-    : range === '6M' ? 'Volume diário agregado · últimos 6 meses'
-    : 'Volume diário agregado · último ano';
+    : range === '1M' ? 'Volume semanal · últimos 30 dias'
+    : range === '3M' ? 'Volume semanal · últimos 3 meses'
+    : range === '6M' ? 'Volume mensal · últimos 6 meses'
+    : 'Volume mensal · último ano';
 
   /* Progress bar color changes based on threshold (success -> warning -> error) */
   const progressColor =
@@ -223,7 +323,11 @@ export default function UsagePanel({ usage, endpoints, capPackages, onCapContrac
             </div>
           </header>
           <div className={styles.chartBody}>
-            <AreaChart data={areaData} height={200} />
+            <LineChart
+              series={[{ name: 'Chamadas', data: areaData.map((d) => d.value), fill: true }]}
+              xLabels={areaData.map((d) => d.label)}
+              height={200}
+            />
           </div>
         </section>
 
@@ -236,7 +340,25 @@ export default function UsagePanel({ usage, endpoints, capPackages, onCapContrac
             </div>
           </header>
           <div className={styles.chartBody}>
-            <BarChart data={barData} />
+            <StackedBarChart
+              rows={barRows}
+              maxValue={niceMaxBar}
+              scaleTicks={barScaleTicks}
+              trackMode="shared"
+              labelWidth={180}
+              labelAlign="start"
+              tooltipExtra={(i) => [
+                {
+                  label: 'Chamadas',
+                  value: formatNumber(barData[i].value),
+                },
+                {
+                  label: '% do total',
+                  value: barRows[i].trailing,
+                },
+              ]}
+              formatTooltipValue={formatNumber}
+            />
           </div>
         </section>
       </div>

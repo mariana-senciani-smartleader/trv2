@@ -1060,9 +1060,9 @@ export const SMART_APPS: SmartAppProduct[] = [
       {
         id: 'basic',
         name: 'Basic',
-        monthlyPrice: 'Grátis',
-        priceSecondary: 'sem cartão de crédito',
-        ctaLabel: 'Ativar grátis',
+        monthlyPrice: 'Em contrato',
+        priceSecondary: 'Plano ativado em seu contrato',
+        ctaLabel: 'Ativar',
         ctaVariant: 'success',
         tagline: 'Ideal para validar a integração técnica e explorar os endpoints do Smartleader.',
         features: [

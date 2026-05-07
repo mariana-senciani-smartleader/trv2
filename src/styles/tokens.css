@@ -4,6 +4,11 @@
      Source of truth: Figma Design System 4.0
      ======================================== */
 
+  /* Tells the browser to render UA controls (number input spinners, native
+     <select> chevrons, scrollbars, date picker calendar) in light mode by
+     default. Overridden to `dark` in the [data-theme="dark"] block. */
+  color-scheme: light;
+
   /* --- Colors: Base --- */
   --sl-color-black: #000000;
   --sl-color-white: #ffffff;
@@ -228,6 +233,11 @@
    Each layer is ~5-8 hex points lighter than the previous.
    ======================================== */
 [data-theme="dark"] {
+  /* Render UA controls (number-input spinners, native select chevrons,
+     scrollbars, date picker) in dark style — without this, native widgets
+     stay light even when the page is dark. */
+  color-scheme: dark;
+
   /* --- Colors: Background (surface layers) --- */
   --sl-bg-primary: #1a1d23;    /* Surface: cards, hero, sidebar */
   --sl-bg-secondary: #22262e;  /* Elevated: popovers, hover states */
