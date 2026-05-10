@@ -1,0 +1,110 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sl-spacing-3xl);
+  padding-bottom: var(--sl-superadmin-section-py);
+}
+
+@media (max-width: 1024px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--sl-spacing-3xl);
+  min-height: 220px;
+  padding: var(--sl-spacing-3xl);
+  background-color: var(--sl-superadmin-card-bg);
+  border: 1px solid var(--sl-superadmin-card-border);
+  border-radius: var(--sl-superadmin-card-radius);
+  box-shadow: var(--sl-superadmin-card-shadow);
+  cursor: pointer;
+  transition:
+    transform var(--sl-superadmin-motion),
+    box-shadow var(--sl-superadmin-motion),
+    border-color var(--sl-superadmin-motion);
+  text-align: left;
+  font-family: var(--sl-font-family-body);
+  color: var(--sl-text-primary);
+  appearance: none;
+}
+
+.card:not([aria-disabled='true']):hover {
+  transform: translateY(-2px);
+  box-shadow: var(--sl-superadmin-card-shadow-hover);
+}
+
+.card[aria-disabled='true'] {
+  cursor: default;
+  opacity: 0.85;
+}
+
+.card:focus-visible {
+  outline: 2px solid var(--sl-brand-600);
+  outline-offset: 2px;
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-spacing-md);
+}
+
+.cardIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: linear-gradient(
+    135deg,
+    var(--sl-dev-grad-superadmin-from) 0%,
+    var(--sl-dev-grad-superadmin-to) 100%
+  );
+  color: #ffffff;
+}
+
+.cardChip {
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-tertiary);
+  padding: 4px 10px;
+  border: 1px solid var(--sl-superadmin-card-border);
+  border-radius: var(--sl-radius-full);
+  letter-spacing: 0.01em;
+}
+
+.cardBody {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cardTitle {
+  margin: 0;
+  font-size: var(--sl-text-xl);
+  font-weight: var(--sl-font-semibold);
+  letter-spacing: -0.011em;
+  color: var(--sl-text-primary);
+}
+
+.cardDesc {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-regular);
+  line-height: 1.5;
+  color: var(--sl-text-secondary);
+  letter-spacing: -0.005em;
+}

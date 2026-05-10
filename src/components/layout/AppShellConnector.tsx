@@ -18,6 +18,7 @@ import { useLinkedAccounts } from '../../hooks/useLinkedAccounts';
 import { useNavigation } from '../../hooks/useNavigation';
 import { useNavigationItems } from '../../hooks/useNavigationItems';
 import { useNewsPop } from '../../hooks/useNewsPop';
+import { useSiaActions } from '@smartleader/ui';
 import { useSidebarVariant } from '../../hooks/useSidebarVariant';
 import { useTheme } from '../../hooks/useTheme';
 import { useTopMenuCustom } from '../../hooks/useTopMenuCustom';
@@ -27,6 +28,10 @@ const ROLE_LABELS = {
   admin: 'Admin',
   leader: 'Líder',
   collaborator: 'Colaborador',
+  /* Defensivo · superadmin nunca renderiza este shell (App.tsx bifurca pra
+     SuperAdminShell), mas AccountSwitchModal pode receber o role num futuro
+     ajuste. Falhar silenciosamente seria pior. */
+  superadmin: 'Super Admin',
 } as const;
 
 const FONT_OPTIONS = [
@@ -64,6 +69,7 @@ export default function AppShellConnector({
   const { activeAccount, otherAccounts, isAdmin, removeAccount } = useLinkedAccounts();
   const { activeModuleId, navigateTo } = useNavigation();
   const { mainNavItems, footerNavItems } = useNavigationItems();
+  const { open: openSia } = useSiaActions();
 
   const [prefsOpen, setPrefsOpen] = useState(false);
   const [accountModalOpen, setAccountModalOpen] = useState(false);
@@ -107,6 +113,7 @@ export default function AppShellConnector({
             actionLabel: accountActionLabel,
             onClick: () => setAccountModalOpen(true),
           },
+          onSiaClick: openSia,
           avisosOpen: newsOpen,
           avisosSlot: (
             <NewsPop

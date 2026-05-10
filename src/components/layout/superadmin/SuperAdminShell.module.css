@@ -1,0 +1,10 @@
+.shell {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100vh;
+  background-color: var(--sl-bg-primary);
+  font-family: var(--sl-font-family-body);
+  color: var(--sl-text-primary);
+  overflow: hidden;
+}

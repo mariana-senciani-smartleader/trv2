@@ -1,10 +1,11 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
 import AppShell from './components/layout/AppShellConnector';
+import SuperAdminShell from './components/layout/superadmin/SuperAdminShell';
 import InicioModule from './modules/shared/inicio';
 import SmartAppsModule from './modules/admin/smartapps';
 import WhiteboardWelcomeModal from './components/devmode/WhiteboardWelcomeModal';
 import DevFloatingBar from './components/devmode/DevFloatingBar';
-import { AccountTransitionOverlay } from '@smartleader/ui';
+import { Sia, AccountTransitionOverlay } from '@smartleader/ui';
 import type { LinkedAccount } from './contexts/LinkedAccountsContext';
 import { useLinkedAccounts } from './hooks/useLinkedAccounts';
 import { useDevMode } from './hooks/useDevMode';
@@ -72,16 +73,26 @@ export default function App() {
     setSwitchTarget(null);
   }, []);
 
+  const isSuperadmin = currentProfile === 'superadmin';
+
   return (
     <>
-      <AppShell subHeaderVariant="none" onSwitchStart={handleSwitchStart}>
-        <ModuleRouter />
-      </AppShell>
+      {isSuperadmin ? (
+        <SuperAdminShell>
+          <ModuleRouter />
+        </SuperAdminShell>
+      ) : (
+        <AppShell subHeaderVariant="none" onSwitchStart={handleSwitchStart}>
+          <ModuleRouter />
+        </AppShell>
+      )}
 
       <WhiteboardWelcomeModal
         open={showWelcome}
         onSelect={() => {}}
       />
+
+      <Sia />
 
       <DevFloatingBar />
 
