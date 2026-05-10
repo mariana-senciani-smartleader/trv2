@@ -11,6 +11,7 @@ import { DevModeProvider } from './contexts/DevModeProvider';
 import { LinkedAccountsProvider } from './contexts/LinkedAccountsProvider';
 import { NavigationProvider } from './contexts/NavigationProvider';
 import { NewsPopProvider } from './contexts/NewsPopProvider';
+import { SiaBridge } from './contexts/SiaBridge';
 import App from './App.tsx';
 
 createRoot(document.getElementById('root')!).render(
@@ -24,7 +25,9 @@ createRoot(document.getElementById('root')!).render(
                 <SidebarVariantProvider>
                   <TopMenuCustomProvider>
                     <NewsPopProvider>
-                      <App />
+                      <SiaBridge>
+                        <App />
+                      </SiaBridge>
                     </NewsPopProvider>
                   </TopMenuCustomProvider>
                 </SidebarVariantProvider>
