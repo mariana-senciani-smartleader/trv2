@@ -1,17 +1,19 @@
 import { useState, useCallback, useEffect } from 'react';
-import { X, ChevronRight, Shield, Users, User, CheckCircle2 } from 'lucide-react';
+import { X, ChevronRight, Crown, Shield, Users, User, CheckCircle2 } from 'lucide-react';
 import { useProfile } from '../../hooks/useProfile';
 import styles from './ProfileSwitchModal.module.css';
 
-type ProfileRole = 'admin' | 'leader' | 'collaborator';
+type ProfileRole = 'superadmin' | 'admin' | 'leader' | 'collaborator';
 
 const PROFILE_ICONS: Record<ProfileRole, { icon: typeof Shield; className: string }> = {
+  superadmin: { icon: Crown, className: styles.profileCardIconSuperadmin },
   admin: { icon: Shield, className: styles.profileCardIconAdmin },
   leader: { icon: Users, className: styles.profileCardIconLeader },
   collaborator: { icon: User, className: styles.profileCardIconCollab },
 };
 
 const PROFILE_LABELS: Record<ProfileRole, string> = {
+  superadmin: 'Super Admin',
   admin: 'Administrador',
   leader: 'Líder',
   collaborator: 'Colaborador',

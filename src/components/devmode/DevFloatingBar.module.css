@@ -98,6 +98,10 @@
   color: #ffffff;
 }
 
+.profileIconSuperadmin {
+  background: linear-gradient(135deg, var(--sl-dev-grad-superadmin-from), var(--sl-dev-grad-superadmin-to));
+}
+
 .profileIconAdmin {
   background: linear-gradient(135deg, var(--sl-dev-grad-admin-from), var(--sl-dev-grad-admin-to));
 }

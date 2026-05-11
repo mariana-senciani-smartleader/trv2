@@ -4,7 +4,12 @@ import { ProfileContext, ALL_PROFILES, type ProfileRole } from './ProfileContext
 function getStoredProfile(): ProfileRole {
   try {
     const stored = localStorage.getItem('sl-profile');
-    if (stored === 'admin' || stored === 'leader' || stored === 'collaborator') return stored;
+    if (
+      stored === 'superadmin' ||
+      stored === 'admin' ||
+      stored === 'leader' ||
+      stored === 'collaborator'
+    ) return stored;
   } catch { /* ignore */ }
   return 'admin';
 }

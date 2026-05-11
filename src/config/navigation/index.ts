@@ -1,11 +1,13 @@
 import { adminNav } from './admin';
 import { leaderNav } from './leader';
 import { collaboratorNav } from './collaborator';
+import { superadminNav } from './superadmin';
 import type { NavigationConfig } from './types';
 
-type ProfileRole = 'admin' | 'leader' | 'collaborator';
+type ProfileRole = 'superadmin' | 'admin' | 'leader' | 'collaborator';
 
 const NAV_MAP: Record<ProfileRole, NavigationConfig> = {
+  superadmin: superadminNav,
   admin: adminNav,
   leader: leaderNav,
   collaborator: collaboratorNav,

@@ -1,19 +1,21 @@
 import { useState } from 'react';
-import { Shield, Users, User, Sparkles } from 'lucide-react';
+import { Crown, Shield, Users, User, Sparkles } from 'lucide-react';
 import { useProfile } from '../../hooks/useProfile';
 import { useDevMode } from '../../hooks/useDevMode';
 import ProfileSwitchModal from '../layout/ProfileSwitchModal';
 import styles from './DevFloatingBar.module.css';
 
-type ProfileRole = 'admin' | 'leader' | 'collaborator';
+type ProfileRole = 'superadmin' | 'admin' | 'leader' | 'collaborator';
 
 const PROFILE_ICONS: Record<ProfileRole, { icon: typeof Shield; className: string }> = {
+  superadmin: { icon: Crown, className: styles.profileIconSuperadmin },
   admin: { icon: Shield, className: styles.profileIconAdmin },
   leader: { icon: Users, className: styles.profileIconLeader },
   collaborator: { icon: User, className: styles.profileIconCollab },
 };
 
 const PROFILE_LABELS: Record<ProfileRole, string> = {
+  superadmin: 'Super Admin',
   admin: 'Admin',
   leader: 'Líder',
   collaborator: 'Colaborador',
