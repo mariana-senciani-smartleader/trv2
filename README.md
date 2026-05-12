@@ -270,6 +270,19 @@ Convencao de branches, workflow de criar feature/modulo (8 passos), arvore de de
 
 **Branch padrao**: `feat/<scope>-<short-name>` (espelha o prefixo de commit). Ex: `feat/pesquisas-pulse-detail`, `fix/avatar-dropdown-overflow`, `chore/bump-sml-ui-0-5-5`.
 
+## Historico · marcos
+
+- **Pre-abril 2026** · Bootstrap React 19 + TS · migracao do Vue.js 2. Shell skeleton (TopMenu, SideMenu, SubHeader, ContentContainer, ModuleHeader) · Dark mode · PreferencesModal · CalendarSyncModal · system theme · Multi-account switching com transition overlay · Dev Mode (Whiteboard Creation, profile-based navigation). Smart Connector como Smartapp piloto (panels Api/Usage/Billing, EndpointDetailModal, PDF receipts, charts SVG). Pesquisas product page.
+- **2026-04-20 a 24 · evolucao dos modulos de produto** · NewsPop (random-variant news overlay) · Inicio split por perfil · Jornada SmartApp page (gamificacao com avatares + emblemas) · Marketplace com cycle states · SmartApp detail (Smart Connector + SIA).
+- **2026-04-25 · invariante 9** · Refactor de Contexts pra `XContext.ts` + `XProvider.tsx` (HMR compatibility).
+- **2026-04-26 a 27** · Consumer de `@sml/ui` (depois `@smartleader/ui`) via yalc · GitHub Packages auth + Dependabot · auto-detect yalc no setup script.
+- **2026-04-28 · Fase 8 · shell migration completa** · Nutshell consome 100% do `@smartleader/ui`. Sobrou local so dev-only (`devmode/`) + AppShellConnector + ProfileSwitchModal.
+- **2026-04-29 a 30** · Wake/bye scripts self-healing · DS 4 audit (13 gaps Figma↔codigo) · SIA visual identity · invariante 12 (zero override local de CSS do pacote).
+- **2026-05-02** · 7 UX mantras como decision filter · namespace `nutshell:*` nos scripts (era `wake`/`bye` solto) · yalc-aware dev-wake com sync detection.
+- **2026-05-04 · `@smartleader/ui` 0.3.0** · UsagePanel migrado pro pacote · AreaChart local descontinuado (consumir LineChart com `fill=true` do pacote).
+- **2026-05-10 a 11** · Superadmin role (Apple-style shell + paleta slate) · SIA consumida do `@smartleader/ui` (skills permanecem como product knowledge do Nutshell) · bumps `@smartleader/ui` 0.4.0 → 0.5.4 · dev-wake hardening (NODE_OPTIONS heap 4GB + setsid + disown).
+- **2026-05-12** · Icon DS 4.0 (1.172 nomes canonicos) referencias + spec · dev-wake hardening v2 (timeout 120s + reporter=append-only · pnpm install visivel) · README modernization (Roadmap → Status atual) + CONTRIBUTING.md com branch convention `feat/<scope>-<short-name>` · remocao de paths absolutos hardcoded em refs.
+
 ## Licenca
 
 Projeto privado · Smartleader.
