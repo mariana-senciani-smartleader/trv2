@@ -12,9 +12,7 @@ Frontend Vue.js 2 atual, em produção. REST API via Laravel (token-based auth).
 
 ## Path local
 
-```
-/home/allansmineiro/projetos/sml/volumes/app
-```
+Repo Vue legado privado · path varia por env (não tem clone padrão lado-a-lado).
 
 ## Relação com o Nutshell
 

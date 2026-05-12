@@ -234,7 +234,7 @@ Se o hook não dispara, provavelmente o symlink em `.git/hooks/pre-commit` foi s
 
 ### Quem tem o `sml-ui` clonado
 
-Edita direto · `/home/allansmineiro/projetos/personal/sml-ui/packages/components/src/<X>/<X>.module.css`. Comita lá, sobe o build (yalc/changeset), bumpa no Nutshell. Nada toca em `smartleader-nutshell/src/styles/global.css` ou similar.
+Edita direto · `../sml-ui/packages/components/src/<X>/<X>.module.css` (assumindo clone lado-a-lado · padrão recomendado). Comita lá, sobe o build (yalc/changeset), bumpa no Nutshell. Nada toca em `src/styles/global.css` ou similar deste repo.
 
 ### Quem **não** tem o `sml-ui` clonado
 
