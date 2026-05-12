@@ -155,8 +155,14 @@ if lsof -ti:5173 >/dev/null 2>&1; then
   ok "Nutshell já rodando em http://localhost:5173/"
 else
   : > "$NUTSHELL_LOG"
-  nohup npm run dev > "$NUTSHELL_LOG" 2>&1 &
-  echo $! > "$NUTSHELL_PID"
+  # NODE_OPTIONS · heap de 4GB previne OOM interno do Vite em sessões longas.
+  # setsid + < /dev/null + disown · destacha 100% do shell parent · SIGTERM
+  # do terminal pai (ex fechar janela WSL2) não propaga pro process group.
+  NODE_OPTIONS="--max-old-space-size=4096" \
+    setsid nohup npm run dev > "$NUTSHELL_LOG" 2>&1 < /dev/null &
+  NUTSHELL_RUN_PID=$!
+  echo "$NUTSHELL_RUN_PID" > "$NUTSHELL_PID"
+  disown "$NUTSHELL_RUN_PID" 2>/dev/null || true
   if wait_for_port 5173 "$NUTSHELL_LOG" 30; then
     ok "Nutshell rodando em http://localhost:5173/"
   else
@@ -191,8 +197,14 @@ if [ -f "$SML_UI/package.json" ]; then
       ok "NutBook já rodando em http://localhost:6006/"
     else
       : > "$SHOWCASE_LOG"
-      nohup pnpm --dir "$SML_UI" nutbook > "$SHOWCASE_LOG" 2>&1 &
-      echo $! > "$SHOWCASE_PID"
+      # Mesmo hardening do Nutshell · NutBook é o mais sujeito a crash
+      # (build:tokens + build:components + dev server, HMR repetido nos
+      # manifests, costuma ser o primeiro a sofrer OOM em WSL2).
+      NODE_OPTIONS="--max-old-space-size=4096" \
+        setsid nohup pnpm --dir "$SML_UI" nutbook > "$SHOWCASE_LOG" 2>&1 < /dev/null &
+      SHOWCASE_RUN_PID=$!
+      echo "$SHOWCASE_RUN_PID" > "$SHOWCASE_PID"
+      disown "$SHOWCASE_RUN_PID" 2>/dev/null || true
       # Showcase tem build:tokens + build:components antes do dev · pode levar mais
       if wait_for_port 6006 "$SHOWCASE_LOG" 90; then
         ok "NutBook rodando em http://localhost:6006/"
