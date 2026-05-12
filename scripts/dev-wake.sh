@@ -141,11 +141,19 @@ if [ "$IS_YALC_MODE" = true ] && [ -f "$SML_UI/package.json" ]; then
 fi
 
 # === 2. npm install (Nutshell) ===
+# Timeout · install não devia passar de 120s · se passar, store/lockfile inconsistente.
+# Sem --silent · com output, dá pra ver se trava em network/registry/peer resolution.
 step "Dependências do Nutshell"
-if npm install --silent 2>&1 | tail -3; then
+if timeout 120 npm install --no-audit --no-fund; then
   ok "deps Nutshell ok"
 else
-  err "npm install falhou · token expirou? Rode 'npm run setup'"
+  rc=$?
+  if [ $rc -eq 124 ]; then
+    err "npm install excedeu 120s · ambiente inconsistente"
+    err "Tenta limpar: rm -rf node_modules package-lock.json && npm install"
+    exit 12
+  fi
+  err "npm install falhou (exit $rc) · token expirou? Rode 'npm run setup'"
   exit 12
 fi
 
@@ -190,7 +198,9 @@ fi
 
 # Re-checa pq pode ter clonado agora
 if [ -f "$SML_UI/package.json" ]; then
-  if pnpm install --dir "$SML_UI" --silent 2>&1 | tail -3; then
+  # --reporter=append-only · linha-a-linha · dá pra ver onde trava (vs spinner mudo).
+  # timeout 120 · pnpm install não devia passar disso · maior = store/lockfile inconsistente.
+  if timeout 120 pnpm install --dir "$SML_UI" --reporter=append-only; then
     ok "deps sml-ui ok"
 
     if lsof -ti:6006 >/dev/null 2>&1; then
@@ -213,7 +223,13 @@ if [ -f "$SML_UI/package.json" ]; then
       fi
     fi
   else
-    warn "pnpm install no sml-ui falhou · seguindo sem NutBook"
+    rc=$?
+    if [ $rc -eq 124 ]; then
+      warn "pnpm install no sml-ui excedeu 120s · seguindo sem NutBook"
+      warn "Tenta manual: cd $SML_UI && pnpm install (sem --silent · pra ver onde trava)"
+    else
+      warn "pnpm install no sml-ui falhou (exit $rc) · seguindo sem NutBook"
+    fi
   fi
 fi
 
