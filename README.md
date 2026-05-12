@@ -2,7 +2,7 @@
 
 Frontend da plataforma Smartleader, migrado de Vue.js 2 para **React 19 + TypeScript**.
 
-O projeto segue a filosofia **"Iniciativa Nutshell"** · tudo que o designer toca no Figma vira codigo real. O Design System 4.0 do Figma e a fonte de verdade para componentes, tokens e comportamentos visuais.
+O projeto segue a filosofia **"Iniciativa Nutshell"** · tudo que o designer toca no Figma vira codigo real. O Design System 4.0 do Figma e a fonte de verdade para componentes, tokens e comportamentos visuais. Componentes canonicos vivem em [`@smartleader/ui`](https://github.com/Smartleader/sml-ui) (pacote npm) · o Nutshell consome.
 
 ---
 
@@ -10,7 +10,7 @@ O projeto segue a filosofia **"Iniciativa Nutshell"** · tudo que o designer toc
 
 ### Pre-requisitos
 
-- [Node.js](https://nodejs.org) >= 18 (testado em 18 e 20)
+- [Node.js](https://nodejs.org) >= 20 (testado em 20 e 24)
 - npm >= 9
 - Acesso ao [Figma DS 4.0](https://www.figma.com/design/x8Hq9BAeFfuLoiU8fwPO6Y/Smartleader-System--4.0-) (opcional mas recomendado)
 - [Claude Code CLI](https://docs.claude.com/claude-code) instalado (opcional, destrava atalhos)
@@ -30,7 +30,7 @@ cd nutshell-smartleader
 
 Esse slash command roda o script de wake (`scripts/dev-wake.sh`) e o Claude fica disponivel pra te tirar de qualquer enrosco do primeiro setup:
 
-- auth GitHub pros pacotes `@smartleader/*` (gera o `.npmrc` via `gh auth login`)
+- auth GitHub pros pacotes `@smartleader/*` (gera o `.npmrc` via `gh auth login`) · OU detecta `../sml-ui` clonado ao lado e configura yalc (zero auth)
 - clone do repo `sml-ui` ao lado (`../sml-ui`) · de onde o NutBook (catalogo dos componentes, porta 6006) e servido
 - `npm install` no Nutshell + `pnpm install` no sml-ui
 - subida do Vite (5173) e do NutBook (6006)
@@ -40,7 +40,7 @@ Se algum passo falhar (token expirado, SSH sem permissao, porta travada), o Clau
 #### Primeiro run · sem Claude Code (caminho manual)
 
 ```bash
-npm run setup        # auth pros pacotes @smartleader/* (abre browser)
+npm run setup        # auth pros pacotes @smartleader/* (auto-detecta yalc se ../sml-ui existe)
 git clone git@github.com:Smartleader/sml-ui.git ../sml-ui  # opcional · NutBook
 npm install
 npm run dev          # Vite em http://localhost:5173
@@ -80,18 +80,19 @@ Antes de criar ou alterar componentes, leia (em ordem):
 | [React](https://react.dev) | 19 | UI library |
 | [TypeScript](https://www.typescriptlang.org) | 6 | Tipagem estatica |
 | [Vite](https://vite.dev) | 8 | Build tool e dev server |
-| [CSS Modules](https://github.com/css-modules/css-modules) | nativo | Estilos scoped por componente |
-| [Lucide React](https://lucide.dev) | 1.7 | Icones genericos |
+| [@smartleader/ui](https://github.com/Smartleader/sml-ui) | 0.5.x | Pacote canonico de componentes (DS 4.0) |
+| CSS Modules | nativo | Estilos scoped por componente |
+| [Lucide React](https://lucide.dev) | 1.7 | Icones genericos (+ base do `Icon` Tier 1) |
 | [@react-pdf/renderer](https://react-pdf.org) | 4.5 | Geracao de PDFs (Smart Connector receipts) |
 | [ESLint](https://eslint.org) | 9 | Linting |
 
-> **Sem Tailwind.** O projeto usa design tokens proprios via CSS Custom Properties (`--sl-*`).
+> **Sem Tailwind.** O projeto usa design tokens proprios via CSS Custom Properties (`--sl-*`). Tokens vivem em `@smartleader/ui-tokens` · Nutshell so consome.
 
 ## Scripts
 
 | Comando | Descricao |
 |---|---|
-| `npm run setup` | Auth GitHub + gera `.npmrc` pros pacotes `@smartleader/*` |
+| `npm run setup` | Auth GitHub + gera `.npmrc` pros pacotes `@smartleader/*` (auto-detecta yalc se `../sml-ui` existe) |
 | `npm run setup:clean` | Reverte yalc (restaura semver) antes de commitar `package.json` |
 | `npm run dev` | Inicia o dev server (Vite) |
 | `npm run build` | Type check + build de producao (`tsc -b && vite build`) |
@@ -99,6 +100,8 @@ Antes de criar ou alterar componentes, leia (em ordem):
 | `npm run preview` | Preview do build de producao |
 | `npm run nutshell:wake` | Sobe Nutshell (5173) + NutBook (6006) · idempotente, zero token Claude |
 | `npm run nutshell:bye` | Derruba Nutshell + NutBook · SIGTERM com fallback SIGKILL |
+
+Pre-commit hook (instalado pelo `npm run setup`) bloqueia commits com `package.json` apontando pra `file:.yalc/...` · garante que dependencias yalc-tainted nao vao pro git.
 
 ### Slash commands (Claude Code)
 
@@ -120,75 +123,70 @@ Toda decisao arquitetural, pattern, componente, convencao e regra de produto est
 ├── architecture/             # Decisoes (stack, CSS, multi-account, dev mode)
 ├── design-system/            # Tokens, dark mode, tipografia, responsive
 ├── patterns/                 # Modal, chart, empty state, animations, popovers
-├── components/               # Specs do shell (TopMenu, SideMenu, AppShell, etc)
-├── modules/                  # Conhecimento por modulo (Smart Connector, Pesquisas)
-├── product/                  # Tom de voz, terminologia, regras de produto
-├── conventions/              # TS, a11y, forms, CSS, git, slash commands
-├── roadmap/                  # Phases e estado atual
-└── references/               # Fontes externas (Figma, Storybook, Vue legacy)
+├── components/               # Specs dos modulos (TopMenu, SideMenu, charts, Icon, SIA, etc)
+├── modules/                  # Conhecimento por modulo (Smart Connector, Pesquisas, Jornada)
+├── product/                  # Tom de voz, terminologia, mantras, regras de produto
+├── conventions/              # TS, a11y, forms, CSS, git, contexts, hooks, lint, slash commands
+├── handoffs/                 # Notes de sessao entre conversas
+└── references/               # Fontes externas (Figma, Storybook, Vue legacy, audits)
 ```
 
 ## Estrutura do Projeto
+
+Shell migrou 100% pro `@smartleader/ui` em 2026-04-28. O que sobrou aqui no Nutshell e fino · provider stack, configuracao por perfil, modulos de produto e dev-mode.
 
 ```
 smartleader-nutshell/
 ├── .claude/commands/nutshell/            # Slash commands (wake, bye)
 ├── .nutshell/                            # Memoria viva do projeto
-├── public/assets/logos/                  # SVGs da marca (esquilo, wordmark, logo)
+├── scripts/                              # dev-wake, dev-bye, setup-npm-auth, hooks
+├── public/assets/                        # Logos da marca + assets Jornada (avatares + emblemas)
 ├── src/
 │   ├── main.tsx                          # Entry point (provider stack)
-│   ├── App.tsx                           # Root + DevMode + TransitionOverlay
+│   ├── App.tsx                           # Root + DevMode + AppShellConnector
 │   ├── config/
-│   │   ├── navigation/{admin,leader,collaborator}.tsx  # Nav items por perfil
+│   │   ├── navigation/{admin,leader,collaborator,superadmin}.tsx  # Nav items por perfil
 │   │   └── icons/sideMenuIcons.tsx       # Icones SVG dos modulos
-│   ├── contexts/                         # 8 contexts (Theme, Profile, LinkedAccounts,
-│   │                                     #   DevMode, FontFamily, SidebarVariant,
-│   │                                     #   TopMenuCustom, Navigation)
-│   ├── hooks/                            # 9 hooks (useTheme, useProfile, useLinkedAccounts,
+│   ├── contexts/                         # Theme, Profile, LinkedAccounts, DevMode,
+│   │                                     #   FontFamily, SidebarVariant, TopMenuCustom, Navigation
+│   ├── hooks/                            # useTheme, useProfile, useLinkedAccounts,
 │   │                                     #   useDevMode, useFontFamily, useNavigation,
-│   │                                     #   useNavigationItems, useSidebarVariant, useTopMenuCustom)
+│   │                                     #   useNavigationItems, useSidebarVariant, useTopMenuCustom
 │   ├── styles/tokens.css                 # Design tokens (:root + dark + --sl-dev-*)
 │   ├── components/
-│   │   ├── layout/                       # Shell, TopMenu, SideMenu (Classic/Modern),
-│   │   │                                 #   AvatarDropdown, PreferencesModal,
-│   │   │                                 #   AccountSwitchModal, AccountTransitionOverlay,
-│   │   │                                 #   ProfileSwitchModal
-│   │   ├── devmode/                      # WhiteboardWelcomeModal, DevFloatingBar
-│   │   └── shared/ModuleHeader/
+│   │   ├── layout/                       # AppShellConnector, ProfileSwitchModal (dev-only)
+│   │   └── devmode/                      # WhiteboardWelcomeModal, DevFloatingBar (dev-only)
 │   └── modules/
 │       ├── shared/inicio/                # Modulo Inicio (compartilhado)
-│       ├── admin/
-│       │   └── smartapps/                # SmartAppDetail + data.ts + panels/
-│       │       ├── panels/               # ApiPanel, UsagePanel, BillingPanel,
-│       │       │                         #   EndpointDetailModal, CapContractModal,
-│       │       │                         #   Receipt, BillingEntryDetailModal
-│       │       └── panels/charts/        # AreaChart, BarChart (SVG)
-│       ├── leader/                       # Modulos exclusivos lider (a migrar)
-│       └── collaborator/                 # Modulos exclusivos colaborador (a migrar)
+│       ├── admin/smartapps/              # Smart Connector + panels (Api, Usage, Billing,
+│       │                                 #   EndpointDetailModal, CapContractModal, Receipt)
+│       ├── leader/                       # Modulos exclusivos lider
+│       └── collaborator/                 # Modulos exclusivos colaborador
 ├── CLAUDE.md                             # Indice de invariantes + navegacao
 ├── index.html
-├── package.json
-├── tsconfig.json
-├── vite.config.ts
-└── eslint.config.js
+├── package.json                          # @smartleader/ui consumido via npm (ou yalc em dev)
+└── vite.config.ts
 ```
+
+Componentes do shell (`TopMenu`, `SideMenu`, `Modal`, `Avatar`, `Spotlight`, etc.) sao todos importados de `@smartleader/ui` · nao tem mais copia local.
 
 ## Arquitetura
 
 ### App Shell
 
-O layout principal e composto por:
+O layout principal e composto via `<AppShell>` do `@smartleader/ui`:
 
 - **TopMenu** · Header fixo (66px) com logo, busca SIA, icones de notificacao e avatar do usuario
-- **SideMenu** · Sidebar fixa (95px) com 10 modulos de navegacao + Smartapps, submenus em popover e sistema de overflow responsivo
-- **Content area** · Area principal com fundo cinza (`--sl-gray-100`) onde os modulos renderizam seu conteudo
+- **SideMenu** · Sidebar fixa com modulos de navegacao (Classic ou Modern · escolha do usuario), submenus em popover e sistema de overflow responsivo
+- **Content area** · Onde os modulos renderizam · fundo cinza (`--sl-gray-100`)
 
 ### CSS Architecture
 
 - **CSS Modules** para isolamento de estilos por componente (`.module.css`)
-- **CSS Custom Properties** com prefixo `--sl-` para todos os design tokens
-- **Sem classes globais** dentro de modulos · estilos compartilhados ficam em `src/styles/` ou `src/components/shared/`
+- **CSS Custom Properties** com prefixo `--sl-` para todos os design tokens (servidos por `@smartleader/ui-tokens`)
+- **Sem classes globais** dentro de modulos · estilos compartilhados ficam em `src/styles/` ou viram componente em `@smartleader/ui`
 - Classes em `camelCase` (ex: `.navItem`, `.menuIcon`)
+- **Zero override local** de estilo do `@smartleader/ui` · CSS e fonte de verdade no pacote (invariante 12 do `CLAUDE.md`)
 
 ### Dark Mode
 
@@ -201,43 +199,23 @@ O tema escuro e nativo do projeto e funciona via:
 5. Todos os componentes que usam `var(--sl-*)` reagem automaticamente
 6. Persistido no `localStorage` (key `sl-theme`)
 
-Seletor de tema na modal de Preferencias: 3 cards (Sistema, Claro, Escuro).
-
-### Modais
-
-O projeto estabelece dois padroes de modal reutilizaveis:
-
-- **Modal com sidebar** (referencia: `PreferencesModal`) · header + sidebar nav + content scrollavel + footer. Sizing: `height: min(80vh, 720px)`, `min-height: 400px`. Altura fixa evita que a modal pule de tamanho ao trocar de tab.
-- **Modal simples** (referencia: `CalendarSyncModal`) · hero com ilustracao animada + body + footer. Width: 480px. Animacao de entrada com spring feel (scale + translate + overshoot).
-
-Ambas usam: overlay z-index 300, fechar via click no overlay / botao X / Escape, estado `closing` para animacao de saida.
-
-### Empty States
-
-Padrao para estados vazios (funcionalidade nao conectada/configurada):
-
-- Ilustracao animada (icone Lucide + circulo pulsante + dots flutuantes)
-- Titulo + subtitulo descritivo
-- Botao CTA primario
-- Dentro de `ContentContainer` para manter o card visual
-
-Referencia: `AgendaEmptyState`.
+Seletor de tema na modal de Preferencias (`PreferencesModal` do `@smartleader/ui`): 3 cards (Sistema, Claro, Escuro).
 
 ### Multi-Account Switching
 
-Sistema de troca entre contas vinculadas (mesma ou diferentes empresas):
+Sistema de troca entre contas vinculadas (mesma ou diferentes empresas) usa componentes do `@smartleader/ui`:
 
-- **AccountSwitchModal** (480px) · lista de contas com header fixo, body scrollavel, footer fixo (admin only)
+- **AccountSwitchModal** · lista de contas com header fixo, body scrollavel, footer fixo (admin only)
 - **AccountTransitionOverlay** · transicao animada full-screen sem page reload: esquilo Smartleader com efeito grayscale→cor, sweep bar laranja, progress shimmer
-- **LinkedAccountsContext** · gerencia contas vinculadas com persist em localStorage
+- **LinkedAccountsContext** (local) · gerencia contas vinculadas com persist em localStorage
 
 ### Navegacao por Perfil
 
-Os menus do SideMenu sao filtrados por perfil (Admin/Lider/Colaborador):
+Os menus do SideMenu sao filtrados por perfil (Admin/Lider/Colaborador/Superadmin):
 
-- `src/config/navigation/{admin,leader,collaborator}.tsx` · arquivos independentes por perfil
+- `src/config/navigation/{admin,leader,collaborator,superadmin}.tsx` · arquivos independentes por perfil
 - `useNavigationItems()` hook retorna itens filtrados automaticamente
-- Admin: 10 modulos + Smartapps · Lider: 9 modulos · Colaborador: 4 modulos
+- Em modulo split por perfil, edita apenas a view do perfil ativo · `useProfile` + `localStorage.sl-profile` decide
 
 ### Dev Mode · Nutshell Whiteboard Creation
 
@@ -246,38 +224,27 @@ Modo de desenvolvimento para o time interno (detectado via `import.meta.env.DEV`
 - **WhiteboardWelcomeModal** · welcome com selecao de perfil, identidade dev-green (#0dbc79)
 - **DevFloatingBar** · pill flutuante no bottom-center com perfil ativo e botao trocar
 - Tokens `--sl-dev-*` com paleta verde terminal exclusiva do dev mode
+- Superadmin role (paleta slate) acessivel via DevFloatingBar pra QA cross-tenant
 
-### Smart Connector (Smartapp)
+## Modulos vivos
 
-Primeiro Smartapp com fluxo pos-contratacao completo, em `src/modules/admin/smartapps/`:
+| Modulo | Status | Notas |
+|---|---|---|
+| **Inicio** | shared (todos os perfis) | Onboarding + atalhos · base da experiencia |
+| **Smart Connector** | admin · em producao | Primeiro Smartapp · pos-contratacao, panels (Api/Usage/Billing), `EndpointDetailModal`, PDF receipts |
+| **Pesquisas** | em construcao | 7 tipos canonicos: Pulse, e-NPS, Clima, Preferencia, Engajamento, Satisfacao, Psicossocial (NR-1). "Externa" e modo de distribuicao, nao tipo |
+| **Jornada** | em construcao | Gamificacao · missoes, emblemas, SmartCoin (renomeavel pela empresa). 9 modulos conectados (Login, Perfil, Metas, Feedback, PDI, Treinamento, Desempenho, Inicio, Personalizadas) |
+| **SIA · Smartleader IA** | em producao | IA conversacional consumida de `@smartleader/ui` · persona unica + ecossistema de skills plugaveis (system + custom com KB). Setup em `docs/sia-setup.md` |
 
-- **Panels**: `ApiPanel`, `UsagePanel`, `BillingPanel` com graficos SVG proprios
-- **EndpointDetailModal** interativo com exemplos em 6 linguagens
-- **Receipt** (PDF via `@react-pdf/renderer`) para extratos de billing
-- Charts custom: `AreaChart`, `BarChart` com labels HTML fora do SVG
-
-### Pesquisas (product page)
-
-Product page do modulo Pesquisas com identidade propria:
-
-- 6 rich features com visuais animados proprios (nao reutilizados)
-- `PesquisasVoiceCallout` com emojis flutuantes
-- 4 SVGs mockup de tipos de pesquisa
-- FAQ
-- Variante `sectionBlockFlush` para blocks sem padding horizontal
-
-### Responsividade
-
-- SideMenu usa `clamp()` com `vh` para compressao fluida · sem media queries
-- Layout do content e fluido com `max-width: 1440px` + `margin: 0 auto`
-- Sistema de overflow no SideMenu: `ResizeObserver` calcula itens visiveis e mostra excedentes em popover
+Detalhes por modulo em `.nutshell/modules/` e `.nutshell/components/`.
 
 ## Design System
 
 O Design System 4.0 do Figma e a fonte de verdade:
 
 - **Figma DS 4.0**: [Smartleader System 4.0](https://www.figma.com/design/x8Hq9BAeFfuLoiU8fwPO6Y/Smartleader-System--4.0-)
-- **Storybook (Vue, referencia visual)**: [Netlify](https://astounding-sable-748b83.netlify.app/?path=/docs/introduction--docs)
+- **NutBook (catalogo visual)**: `http://localhost:6006` (sobe junto com `npm run nutshell:wake`)
+- **Storybook (Vue, referencia historica)**: [Netlify](https://astounding-sable-748b83.netlify.app/?path=/docs/introduction--docs)
 
 > Se houver conflito entre codigo e Figma, **o Figma prevalece**.
 
@@ -287,25 +254,21 @@ O Design System 4.0 do Figma e a fonte de verdade:
 - **Variaveis e funcoes** em ingles · **textos de UI** em portugues
 - **Tipagem estrita** · sem `any`, sem `@ts-ignore`, sem `as` pra silenciar erro
 - **Cores** sempre via tokens (`var(--sl-*)`) · nunca hex hardcoded
-- **Icones do SideMenu**: SVGs custom duo-color · icones genericos: Lucide React
+- **Dark mode obrigatorio** em todo componente novo
+- **Icones** · `<Icon>` do `@smartleader/ui` pros 1.172 nomes do DS 4.0 · Lucide React direto pra casos fora do catalogo
 - **Sem em dash** (`—`) em textos autorados em portugues · usar `·`, `:`, `,`, `.`, ou `-` (hifen)
 
 Detalhes completos em [`.nutshell/conventions/`](./.nutshell/conventions/).
 
-## Roadmap
+## Status atual
 
-- [x] **Phase 1** · Shell skeleton (TopMenu, SideMenu, SubHeader, ContentContainer, ModuleHeader)
-- [x] **Phase 1.5** · Dark mode, submenus, responsive sidebar, overflow system
-- [x] **Phase 1.6** · PreferencesModal, CalendarSyncModal, AgendaEmptyState, font family
-- [x] **Phase 1.7** · System theme preference, TopMenu icons from Figma DS 4.0
-- [x] **Phase 1.8** · Multi-account switching, animated transition overlay
-- [x] **Phase 1.9** · Dev mode (Whiteboard Creation, profile-based navigation)
-- [x] **Phase 1.10** · Smart Connector panels (Api, Usage, Billing, EndpointDetailModal, PDF receipts, SVG charts)
-- [x] **Phase 1.11** · Pesquisas product page (rich features, voice callout, mockup SVGs, FAQ)
-- [ ] **Phase 2** · Migracao do modulo Inicio (em andamento)
-- [ ] **Phase 3** · Modulos adicionais + migracao completa do Vue.js
+Shell 100% migrado pro `@smartleader/ui`. Foco atual: evolucao dos modulos de produto · **Pesquisas** (7 tipos canonicos), **Jornada** (gamificacao com SmartCoin + 9 modulos conectados), **Smart Connector** (Smartapp piloto em producao). SIA migrou pro pacote em 2026-05. Detalhes em [`.nutshell/roadmap/current-phase.md`](./.nutshell/roadmap/current-phase.md).
 
-Estado atual detalhado em [`.nutshell/roadmap/current-phase.md`](./.nutshell/roadmap/current-phase.md).
+## Contribuir
+
+Convencao de branches, workflow de criar feature/modulo (8 passos), arvore de decisao local vs `@smartleader/ui`, quality gates e padroes obrigatorios (TS estrito, tokens, dark mode, names em ingles, sem em dash) detalhados em [`CONTRIBUTING.md`](./CONTRIBUTING.md).
+
+**Branch padrao**: `feat/<scope>-<short-name>` (espelha o prefixo de commit). Ex: `feat/pesquisas-pulse-detail`, `fix/avatar-dropdown-overflow`, `chore/bump-sml-ui-0-5-5`.
 
 ## Licenca
 
