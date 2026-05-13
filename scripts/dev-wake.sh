@@ -198,6 +198,19 @@ fi
 
 # Re-checa pq pode ter clonado agora
 if [ -f "$SML_UI/package.json" ]; then
+  # Figma token check · informativo · não bloqueia. Token é necessário só pra
+  # regen de ícones (raro · só Design Squad quando atualiza Figma DS).
+  if [ -f "$SML_UI/scripts/check-figma-token.cjs" ]; then
+    if node "$SML_UI/scripts/check-figma-token.cjs" 2>/dev/null; then
+      ok "Figma token configurado em sml-ui/.env.local"
+    else
+      warn "sml-ui/.env.local sem FIGMA_TOKEN · scripts de regen de ícones não rodarão"
+      warn "Pra configurar (opcional · só pra regenerar Icon duos):"
+      warn "  cd $SML_UI && cp .env.example .env.local && edita"
+      warn "  Instruções completas no .env.example"
+    fi
+  fi
+
   # --reporter=append-only · linha-a-linha · dá pra ver onde trava (vs spinner mudo).
   # timeout 120 · pnpm install não devia passar disso · maior = store/lockfile inconsistente.
   if timeout 120 pnpm install --dir "$SML_UI" --reporter=append-only; then

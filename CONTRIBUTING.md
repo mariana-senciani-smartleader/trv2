@@ -91,6 +91,28 @@ Detalhes completos em [`.nutshell/conventions/`](./.nutshell/conventions/) · 15
 - Componente reutilizável · checar se já existe no `@smartleader/ui` antes de criar local
 - Use o Figma MCP pra extrair tokens, medidas e comportamentos exatos
 
+### Figma token · `.env.local` no sml-ui
+
+Necessário **apenas** pra regenerar os 1.170+ duos do `Icon` component (raro · só Design Squad quando atualiza o Figma DS 4.0). Dev day-to-day não precisa.
+
+**Setup uma vez** (cada dev):
+
+```bash
+cd ../sml-ui
+cp .env.example .env.local
+# edita .env.local · cola FIGMA_TOKEN=figd_xxxxx (gerado em https://www.figma.com/settings)
+```
+
+**`npm run nutshell:wake` valida automaticamente** se o token está configurado · só avisa se faltar, não bloqueia o wake.
+
+Boas práticas obrigatórias (detalhes em [`../sml-ui/CONTRIBUTING.md`](../sml-ui/CONTRIBUTING.md) e [`../sml-ui/.env.example`](../sml-ui/.env.example)):
+
+- **Expiração 30 dias** · curto reduz risco
+- **Scope mínimo** · `File content` · `Read-only` (sem write, sem outras permissões)
+- **Nunca compartilhar** o token (cada dev gera o seu)
+- **Revogar** quando não usar mais
+- **CI/CD** usa secrets do GitHub Actions, não `.env.local`
+
 ## Produto · tom de voz e mantras
 
 - **Tone of voice** · `.nutshell/product/tone-of-voice.md` (ponto médio · sem em dash · PT-BR direto)

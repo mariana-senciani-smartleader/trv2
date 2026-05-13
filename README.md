@@ -46,6 +46,20 @@ npm install
 npm run dev          # Vite em http://localhost:5173
 ```
 
+#### Figma token (opcional · so quem regenera icones)
+
+Se voce vai rodar scripts de regen do `Icon` (ex `extract-figma-duos.py`), configure o `FIGMA_TOKEN` em `../sml-ui/.env.local`:
+
+```bash
+cd ../sml-ui
+cp .env.example .env.local
+# edita .env.local · cola FIGMA_TOKEN=figd_xxxxx
+```
+
+Como gerar o token e boas praticas (expiracao 30 dias, scope minimo `File content · Read-only`, nunca compartilhar, revogar apos uso) em [`../sml-ui/.env.example`](../sml-ui/.env.example) e [`../sml-ui/CONTRIBUTING.md`](../sml-ui/CONTRIBUTING.md).
+
+`npm run nutshell:wake` valida o token automaticamente e avisa se faltar · nao bloqueia o wake. Dev common que so consome componentes nao precisa.
+
 #### Rotina diaria · depois do primeiro setup ok
 
 ```bash
