@@ -1,6 +1,6 @@
 ---
 title: Icon (DS 4.0 Tier 1)
-updated: 2026-05-12
+updated: 2026-05-13
 author: Allan Mineiro
 tags: [components, icon, ds-4, foundations]
 related: [../references/figma-ds-4.md, ../conventions/sml-ui-sync.md]
@@ -8,51 +8,95 @@ related: [../references/figma-ds-4.md, ../conventions/sml-ui-sync.md]
 
 # Icon · `@smartleader/ui`
 
-Primitivo de ícone com 1.172 nomes canônicos do Figma DS 4.0 type-safe. Primeiro componente registrado no grupo `Foundations` da NutBook (antes só vivia tokens lá).
+Primitivo de ícone com 1.172 nomes canônicos do Figma DS 4.0 type-safe. Primeiro componente registrado no grupo `Foundations` da NutBook (antes só vivia tokens lá). Suporta 2 variants visuais via prop `variant` · single (Lucide stroke) e duo (custom SVG fill).
 
-Figma source · [DS 4.0 node 3463:407484 · "1.100+ Smartleader UI Icons"](https://www.figma.com/design/x8Hq9BAeFfuLoiU8fwPO6Y/Smartleader-System--4.0-?node-id=3463-407484)
+Figma sources:
+- Single · [DS 4.0 node 3463:407484 · "1.100+ Smartleader UI Icons"](https://www.figma.com/design/x8Hq9BAeFfuLoiU8fwPO6Y/Smartleader-System--4.0-?node-id=3463-407484)
+- Duo · [DS 4.0 node 18521:817 · página duo color icons](https://www.figma.com/design/x8Hq9BAeFfuLoiU8fwPO6Y/Smartleader-System--4.0-?node-id=18521-817)
+
+## Cobertura final · 2026-05-13
+
+| Variant | Mapeado | Total | % |
+|---|---:|---:|---:|
+| **Single (Lucide React 1.x)** | 1.172 | 1.172 | **100%** |
+| **Duo (custom SVG fill)** | 1.170 | 1.172 | **99.83%** |
+
+**Single 100%** via 943 aliases hand-curated + suffix-flip + strip-NN rule + direct kebab→Pascal. 15 mappings finais lossy aceitos (brands sem logos no Lucide · `figma→Frame`, `youtube→Play`, `train→TrainFront`, etc.). Coverage detalhada em `.nutshell/references/figma-icons-lucide-coverage.{md,json}`.
+
+**Duo 99.83%** · extraídos da página oficial Figma DS 4.0 via Figma REST API (script Python `sml-ui/scripts/extract-figma-duos.py`). 15 SideMenu duos migrados do Nutshell (`Inicio`, `Jornada`, `Marketplace`, etc) + 1.155 baixados em batches do canvas 18521:817. 2 ícones (`globe-slated-01/02`) sem versão duo no Figma · fallback automático pra single.
 
 ## Arquitetura
 
-Híbrido Lucide + custom (decisão Allan 2026-05-12):
+**Lucide é first-class · duo é fallback-aware:**
 
-- **585 ícones (49.9%)** mapeiam direto pra Lucide React 1.x via auto-mapping (heurística kebab→PascalCase + 80 aliases hand-curated).
-- **587 ícones (50.1%)** ainda sem Lucide equivalente · renderiza placeholder dashed square com question mark. Backlog fase 2 · custom SVGs extraídos do Figma.
+1. Override manual (`iconMap.overrides.ts`) → Lucide específico (escape hatch)
+2. Variant `duo` + duo registrado → SVG custom (lazy-loaded)
+3. Variant `single` (default) ou fallback → Lucide auto-mapped
+4. Sem nada → placeholder dashed (defensive · nunca aparece em runtime hoje)
 
-Type union é completa · todos os 1.172 nomes são válidos no `name` prop, mesmo os que renderizam placeholder. Auto-complete + narrow funciona em consumers.
+**Bundle · lazy-loaded duos:**
+
+Cada arquivo `Icon/duo/<name>.tsx` é `React.lazy(() => import(...))` no `duoIconMap.generated.ts`. Bundle inicial do `@smartleader/ui` só inclui o mapa de chunks · cada duo SVG (~3-15KB) é baixado under-demand quando user renderiza `<Icon variant="duo" />`. Vite/Rollup gera 1 chunk por arquivo.
+
+Resultado:
+- `dist/index.js` (sml-ui) · 828KB / **203KB gzip** (era 3.8MB pre-lazy)
+- NutBook bundle · 1.77MB / **481KB gzip** (era 4.6MB pre-lazy)
+- Single icons (Lucide) · externalize via peer dep · zero cost se consumer já usa Lucide
 
 ## Arquivos
 
 ```
 sml-ui/packages/components/src/Icon/
-├── Icon.tsx                # <Icon /> · forwardRef · 1 SVG fallback inline
-├── Icon.module.css         # só placeholder styling (opacity + color)
-├── types.ts                # IconName, IconProps
-├── resolveIcon.ts          # overrides → generated → unmapped
-├── iconMap.overrides.ts    # manual · vazio inicialmente
-├── iconMap.generated.ts    # auto · 585 imports Lucide + map
-├── _data.generated.ts      # ICON_NAMES (1172) + ICON_CATEGORIES (19) as const
-└── index.ts                # barrel
+├── Icon.tsx                    # <Icon /> · forwardRef · Suspense wrapper pra duo
+├── Icon.module.css             # placeholder styling (opacity + color)
+├── types.ts                    # IconName, IconVariant, IconProps
+├── resolveIcon.ts              # chain: override → duo → lucide → unmapped
+├── iconMap.overrides.ts        # manual · vazio inicialmente
+├── iconMap.generated.ts        # auto · 514 Lucide imports static + map (1.172)
+├── duoIconMap.generated.ts     # auto · React.lazy() pra 1.170 duos · auto-discovery
+├── _data.generated.ts          # ICON_NAMES + ICON_CATEGORIES as const
+├── duo/                        # 1.170 .tsx · 1 SVG fill por ícone
+│   ├── home-01.tsx
+│   ├── flag-04.tsx
+│   ├── ...
+│   └── youtube.tsx
+└── index.ts                    # barrel
 ```
 
-## Regenerar dados
+## Regenerar
 
-Quando muda a referência (Figma DS update) ou as regras do mapper:
+**Quando muda Figma DS (nomes, paths, nodeIds):**
 
 ```bash
 cd ../sml-ui
+
+# 1. Single mapping · regenera figma-icons-lucide-coverage.{json,md}
+python3 scripts/generate-icon-coverage.py
+
+# 2. Extrair duos novos (requer FIGMA_TOKEN com scope file_content:read)
+export FIGMA_TOKEN=fig_...
+python3 scripts/extract-figma-duos.py    # idempotente · pula os que já existem
+
+# 3. Regen TS files (ICON_NAMES + iconMap + duoIconMap auto-discovery)
 python3 scripts/generate-icon-data.py
+
+# 4. Validate
+cd packages/components && npm run typecheck
+cd ../../apps/nutbook && npm run typecheck
+
+# 5. Push pro Nutshell
+cd ../../packages/components && yalc push
 ```
 
-Lê de:
-- `smartleader-nutshell/.nutshell/references/figma-icons-3463-407484.json` · 1.172 nomes verbatim
-- `smartleader-nutshell/.nutshell/references/figma-icons-lucide-coverage.json` · Figma→Lucide map
-
-Reescreve `_data.generated.ts` + `iconMap.generated.ts`. `iconMap.overrides.ts` é hand-edit (não tocado pelo script).
+**Inputs · `smartleader-nutshell/.nutshell/references/`:**
+- `figma-icons-3463-407484.json` · 1.172 nomes verbatim do single
+- `figma-icons-nodeids.json` · single name → nodeId
+- `figma-icons-duo-nodeids.json` · duo name → nodeId (1.171 entries · diff de 1 com single)
+- `figma-icons-lucide-coverage.json` · Figma→Lucide map (regenerado pelo coverage script)
 
 ## Política de overrides
 
-Quando aparecer auto-match ruim OU usuário precisa de um ícone unmapped urgente:
+Pra trocar mapping específico:
 
 ```ts
 // sml-ui/packages/components/src/Icon/iconMap.overrides.ts
@@ -61,50 +105,29 @@ import type { LucideIconComponent } from "./iconMap.generated.js";
 import type { IconName } from "./types.js";
 
 export const ICON_OVERRIDES: Partial<Record<IconName, LucideIconComponent>> = {
-  "announcement-01": Megaphone,  // fallback temporário até existir SVG custom
+  "announcement-01": Megaphone,  // sobrescreve mapping default
 };
 ```
 
 Override tem precedência sobre generated. Logado em `data-icon-source="override"` no SVG render.
 
-## Cobertura por categoria
-
-| Categoria | Lucide | Total | % |
-|---|---:|---:|---:|
-| Arrows | ~85 | 92 | ~92% |
-| General | ~140 | 193 | ~73% |
-| Communication | ~40 | 58 | ~69% |
-| Users | ~28 | 41 | ~68% |
-| Files | ~38 | 57 | ~67% |
-| Editor | ~65 | 104 | ~63% |
-| Security | ~22 | 36 | ~61% |
-| Education | ~18 | 31 | ~58% |
-| Media & devices | ~60 | 108 | ~56% |
-| Finance & eCommerce | ~42 | 79 | ~53% |
-| Weather | ~25 | 52 | ~48% |
-| Maps & travel | ~22 | 45 | ~49% |
-| Time | ~13 | 28 | ~46% |
-| Shapes | ~11 | 25 | ~44% |
-| Images | ~12 | 29 | ~41% |
-| Alerts & feedback | ~9 | 26 | ~35% |
-| Development | ~15 | 57 | ~26% |
-| Layout | ~8 | 63 | ~13% |
-| **Charts** | **0** | **49** | **0%** |
-
-Charts/Layout têm gap estrutural · vocabulário UUI não compõe no Lucide (`bar-chart-square-up`, `layout-alt-01..04`). Numbered variants (`foo-01..08`) só têm um equivalente Lucide quando muito · 231 nomes com sufixo `-NN` são gap natural.
-
-Cobertura precisa em `.nutshell/references/figma-icons-lucide-coverage.{md,json}`.
+Pra trocar duo · adicionar/substituir arquivo em `Icon/duo/<name>.tsx`. Auto-discovery pega no próximo regen.
 
 ## API
 
 ```tsx
-import { Icon, ICON_CATEGORIES, type IconName } from '@smartleader/ui';
+import { Icon, ICON_CATEGORIES, type IconName, type IconVariant } from '@smartleader/ui';
 
+// Single (default) · Lucide stroke clean
 <Icon name="arrow-up" />                                    // size=24, currentColor
 <Icon name="rocket-01" size={20} />                         // size em px
 <Icon name="zap" color="var(--sl-warning-500)" />           // cor explícita
 <Icon name="zap" strokeWidth={1.5} />                       // stroke decimal
 <Icon name="alert-triangle" title="Atenção" />              // role="img" + screen reader
+
+// Duo · SVG fill com 0.12 opacity + main shape · padrão SideMenu
+<Icon name="home-01" variant="duo" />
+<Icon name="users-02" variant="duo" size={32} color="var(--sl-brand-500)" />
 
 // Decorativo (default) · aria-hidden, screen reader pula
 <button>
@@ -114,31 +137,42 @@ import { Icon, ICON_CATEGORIES, type IconName } from '@smartleader/ui';
 // Iterar catálogo
 {ICON_CATEGORIES.map((cat) => (
   <section key={cat.name}>
-    {cat.icons.map((name) => <Icon name={name} />)}  {/* name narrow pra IconName */}
+    {cat.icons.map((name) => <Icon name={name} variant="duo" />)}
   </section>
 ))}
 ```
 
+**Quando usar cada variant:**
+- `single` · inline em botões, formulários, badges, texto · peso visual leve
+- `duo` · SideMenu, empty states, onboarding, hero icons · peso visual
+
 ## Acessibilidade
 
-- Sem `title` · ícone é decorativo · `aria-hidden` automático.
-- Com `title` · vira `role="img"` · screen reader anuncia o texto.
-- Cor herda via `currentColor` por default · respeita o foreground do parent (dark mode safe).
-
-## Bundle
-
-Vite externaliza `lucide-react` como peer no `@smartleader/ui`. Quando consumer importa `<Icon />`, o bundler do consumer puxa os 301 Lucide components únicos do mapping (~30-40 KB gzipped). Quem nunca usa Icon não paga · tree-shake remove o módulo todo.
+- Sem `title` · ícone é decorativo · `aria-hidden` automático
+- Com `title` · vira `role="img"` · screen reader anuncia o texto
+- Cor herda via `currentColor` por default · respeita o foreground do parent (dark mode safe)
 
 ## NutBook
 
-Entry `Foundations / Icon` · 6 exemplos · `Catálogo completo` é o showcase replicando a página doc Figma (search por nome, click pra copiar snippet `<Icon name="..." />`, badge laranja pros unmapped).
+Entry `Foundations / Icon` (primeiro do grupo) com 6 tabs:
 
-## Backlog
+1. **Catálogo** · gallery 1.172 ícones em 19 categorias com search + toggle single/duo + click-to-copy snippet
+2. **Sizes** · 14/16/20/24/32/48 grid
+3. **Cor e stroke** · tokens cor + decimal strokeWidth
+4. **Variant · single/duo** · side-by-side com explicação de quando usar cada
+5. **Acessibilidade** · decorativo vs `title`
+6. **Lossy mappings** · 15 brands/transit/etc que mapeiam pra Lucide próximo (não exato)
 
-- **Fase 2** · custom SVGs pros 587 unmapped · prioridade Charts (0%) e Layout (13%).
-- **Suffix-flip rule** · `check-square` ↔ `SquareCheck` no auto-mapping subiria coverage pra ~65%.
-- **Numbered variants policy** · `bell-01..04` poderiam todos apontar pro mesmo `Bell` (lossy) OU ganhar SVGs próprios (fiel ao Figma) · decisão pendente quando começarem a aparecer demanda real.
+Toggle Duo no header da gallery filtra · mostra só os 1.170 ícones que têm duo registrado.
 
 ## Sync com sml-ui
 
 Componente vive em `sml-ui` (não tem cópia no Nutshell). Yalc pega mudanças live. Política Nutshell-empurra · qualquer evolução nasce aqui na decisão de design e o código nasce direto no `sml-ui`.
+
+⚠ **Bug histórico do yalc** (fixado 2026-05-13): `yalc push` em `packages/components` auto-injetava `@smartleader/ui` como self-dep. Root cause: `~/.yalc/installations.json` listava `packages/components` como consumer. Fix · removido do registry global + pre-commit hook versionado em `sml-ui/scripts/git-hooks/pre-commit` (instalado via postinstall) bloqueia commits com `file:.yalc/`.
+
+## Trade-offs documentados
+
+- **15 mappings lossy** (single) · brands sem logos no Lucide vão pro semantic match (`figma→Frame`, `youtube→Play`, `chrome-cast→Cast`). Se paridade visual exata for crítica, usar `iconMap.overrides.ts` com SVG custom.
+- **2 ícones sem duo** · `globe-slated-01/02` · Figma DS 4.0 não tem versão duo. Fallback automático pra single.
+- **3 ícones extras só na página duo do Figma** · `align-top-arrow-01/02` foram renomeados pra `align-top-01/02` (assumido mesmo glyph entre páginas). `check-double` deletado · não tem equivalent single.
