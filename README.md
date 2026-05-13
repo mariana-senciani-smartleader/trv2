@@ -117,6 +117,47 @@ Antes de criar ou alterar componentes, leia (em ordem):
 
 Pre-commit hook (instalado pelo `npm run setup`) bloqueia commits com `package.json` apontando pra `file:.yalc/...` · garante que dependencias yalc-tainted nao vao pro git.
 
+### Yalc · modo dev local vs registry
+
+O Nutshell consome `@smartleader/ui` em dois modos:
+
+| Modo | Quando | `package.json` aponta pra |
+|---|---|---|
+| **YALC LOCAL** | Dev day-to-day com `../sml-ui` clonado ao lado · pega mudanças do sml-ui sem precisar publicar | `file:.yalc/@smartleader/ui` |
+| **REGISTRY** | Sem `../sml-ui` adjacente OU antes de commit · usa versao publicada no GitHub Packages | `^0.6.0` (semver) |
+
+`npm run nutshell:wake` mostra no banner inicial qual modo está ativo + os comandos pra alternar. `npm run nutshell:bye` lembra de rodar `setup:clean` se yalc estiver ativo (antes de commitar mudanças no `package.json`).
+
+**Fluxo completo (yalc):**
+
+```bash
+# 1. Primeiro setup (apos clone · cada dev faz uma vez)
+npm run setup        # ativa yalc se ../sml-ui existe
+npm install          # finaliza · resolve as deps yalc
+
+# 2. Dia a dia
+npm run nutshell:wake    # banner mostra "Modo YALC LOCAL"
+npm run nutshell:bye
+
+# 3. Antes de commitar mudanças no package.json
+npm run setup:clean      # restaura semver (^0.6.0)
+git add package.json package-lock.json
+git commit               # pre-commit hook valida que nao tem file:.yalc/
+
+# 4. Voltar pro yalc depois do commit
+npm run setup            # re-ativa yalc
+npm install              # finaliza
+```
+
+**Pra desligar yalc permanentemente** (consumir do registry sempre):
+
+```bash
+npm run setup:clean      # restaura semver
+# nao rode npm run setup de novo · agora consome do GitHub Packages
+```
+
+Detalhes do bug histórico do yalc self-inject (já fixado · 3 layers) em `.nutshell/conventions/sml-ui-sync.md`.
+
 ### Slash commands (Claude Code)
 
 Atalhos de sessao versionados em `.claude/commands/nutshell/`. Detalhes em [`.nutshell/conventions/slash-commands.md`](./.nutshell/conventions/slash-commands.md).

@@ -46,7 +46,16 @@ kill_port 6006 "NutBook" "nutbook|@smartleader/nutbook|showcase|@smartleader/sho
 # Lembrete yalc · só se package.json estiver em modo yalc local
 if grep -q "file:.yalc/@smartleader" package.json 2>/dev/null; then
   echo
-  printf "  \033[1;33m⚠\033[0m yalc ativo · rode \033[1mnpm run setup:clean\033[0m antes de commitar mudança no package.json\n"
+  printf "\033[1;33m═══════════════════════════════════════════════════════════════\033[0m\n"
+  printf "  \033[1;33m⚠ YALC ATIVO\033[0m · antes de commitar mudança no package.json:\n"
+  printf "\n"
+  printf "    \033[1m\$ npm run setup:clean\033[0m   \033[2m# restaura semver no package.json\033[0m\n"
+  printf "    \033[1m\$ git add package.json package-lock.json\033[0m\n"
+  printf "    \033[1m\$ git commit\033[0m\n"
+  printf "\n"
+  printf "  \033[2mPra voltar pro yalc depois do commit:\033[0m\n"
+  printf "    \033[1m\$ npm run setup && npm install\033[0m\n"
+  printf "\033[1;33m═══════════════════════════════════════════════════════════════\033[0m\n"
 fi
 
 # Despedida randômica · zero LLM

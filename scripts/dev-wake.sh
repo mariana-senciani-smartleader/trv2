@@ -63,6 +63,23 @@ wait_for_port() {
   return 1
 }
 
+# === Banner inicial · modo detectado + comandos relacionados ===
+echo
+printf "\033[1;36m══════════════════════════════════════════════════════════════════\033[0m\n"
+if [ "$IS_YALC_MODE" = true ]; then
+  printf "  \033[1;32m●\033[0m Modo \033[1mYALC LOCAL\033[0m · package.json aponta pra file:.yalc/\n"
+  printf "    @smartleader/ui consumido do sml-ui adjacente (HMR live)\n"
+  printf "    \033[2mPra alternar:\033[0m\n"
+  printf "      \033[1mnpm run setup\033[0m         · re-ativa yalc (puxa mudanças do sml-ui)\n"
+  printf "      \033[1mnpm run setup:clean\033[0m   · desativa yalc (antes de commitar)\n"
+else
+  printf "  \033[1;34m●\033[0m Modo \033[1mREGISTRY\033[0m · package.json em semver (\033[1m^0.6.0\033[0m, etc.)\n"
+  printf "    @smartleader/ui consumido do GitHub Packages (publicado)\n"
+  printf "    \033[2mPra alternar pra dev local com sml-ui:\033[0m\n"
+  printf "      \033[1mnpm run setup\033[0m         · ativa yalc se ../sml-ui existe\n"
+fi
+printf "\033[1;36m══════════════════════════════════════════════════════════════════\033[0m\n"
+
 # === 0. Atualizar Claude Code (silencioso se já estiver atualizado) ===
 step "Claude Code"
 if command -v claude >/dev/null 2>&1; then
@@ -119,6 +136,9 @@ if [ "$IS_YALC_MODE" = true ] && [ -f "$SML_UI/package.json" ]; then
     else
       warn "sml-ui source modificado depois do último yalc push:"
       echo "$NEWER" | sed "s|$SML_UI/|      · |" | head -5
+      printf "    \033[2mOpções:\033[0m\n"
+      printf "      \033[1mY\033[0m · rebuild sml-ui (build:tokens + build:components) + yalc push · Nutshell pega dist novo\n"
+      printf "      \033[1mN\033[0m · skip · Nutshell consome o .yalc defasado (HMR não pega mudança)\n"
       if ask "Rebuild + yalc push agora? (~30s)" "Y"; then
         if (cd "$SML_UI" && pnpm build:tokens && pnpm build:components) >/dev/null 2>&1; then
           ok "build sml-ui ok"
