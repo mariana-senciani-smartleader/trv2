@@ -1,16 +1,17 @@
-/* === Floating bar === */
+/* === Floating toolbar · Figma-style · ícones only com tooltip custom ===
+   Sempre visível (sem collapse hover) · compacta, prática. */
 .bar {
   position: fixed;
-  bottom: 20px;
+  bottom: 24px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 400;
   display: flex;
   align-items: center;
-  gap: 0;
-  height: 44px;
-  padding: 0 18px;
-  border-radius: var(--sl-dev-radius-bar);
+  gap: 4px;
+  height: 48px;
+  padding: 6px 8px;
+  border-radius: 12px;
   background: var(--sl-dev-bar-bg);
   backdrop-filter: blur(var(--sl-dev-bar-blur)) saturate(1.4);
   -webkit-backdrop-filter: blur(var(--sl-dev-bar-blur)) saturate(1.4);
@@ -21,29 +22,6 @@
     0px 0px 16px -4px rgba(13, 188, 121, 0.2);
   animation: devBarIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
   transition: opacity 0.2s ease;
-  cursor: default;
-}
-
-/* Expandable content — collapsed by default, revealed on hover */
-.barContent {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  max-width: 0;
-  opacity: 0;
-  overflow: hidden;
-  margin-left: 0;
-  white-space: nowrap;
-  transition:
-    max-width 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-    opacity 0.25s ease,
-    margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.bar:hover .barContent {
-  max-width: 500px;
-  opacity: 1;
-  margin-left: 12px;
 }
 
 .barHidden {
@@ -51,131 +29,106 @@
   pointer-events: none;
 }
 
-/* Status dot */
-.statusDot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background-color: var(--sl-dev-primary);
-  flex-shrink: 0;
-  animation: devModePulse 2.5s ease-in-out infinite;
-}
-
-/* Mode label */
-.modeLabel {
-  font-family: var(--sl-font-family-body);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--sl-dev-accent-muted);
-  white-space: nowrap;
-}
-
-/* Separator */
+/* Separator vertical entre grupos */
 .separator {
   width: 1px;
-  height: 16px;
+  height: 22px;
   background-color: var(--sl-dev-border-default);
   flex-shrink: 0;
+  margin: 0 2px;
 }
 
-/* Profile indicator */
-.profileIndicator {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.profileIcon {
-  width: 18px;
-  height: 18px;
-  border-radius: 6px;
-  display: flex;
+/* === Toolbar buttons · Figma-style 36x36 com tooltip === */
+.toolBtn {
+  position: relative;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
-  color: #ffffff;
-}
-
-.profileIconSuperadmin {
-  background: linear-gradient(135deg, var(--sl-dev-grad-superadmin-from), var(--sl-dev-grad-superadmin-to));
-}
-
-.profileIconAdmin {
-  background: linear-gradient(135deg, var(--sl-dev-grad-admin-from), var(--sl-dev-grad-admin-to));
-}
-
-.profileIconLeader {
-  background: linear-gradient(135deg, var(--sl-dev-grad-leader-from), var(--sl-dev-grad-leader-to));
-}
-
-.profileIconCollab {
-  background: linear-gradient(135deg, var(--sl-dev-grad-collab-from), var(--sl-dev-grad-collab-to));
-}
-
-.profileName {
-  font-family: var(--sl-font-family-body);
-  font-size: 12px;
-  font-weight: 500;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
   color: var(--sl-dev-text-secondary);
-  white-space: nowrap;
-}
-
-/* Switch button */
-.switchButton {
-  font-family: var(--sl-font-family-body);
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--sl-dev-accent);
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 0;
-  white-space: nowrap;
-  transition: color 0.15s ease;
-}
-
-.switchButton:hover {
-  color: var(--sl-dev-primary-light);
-  text-decoration: underline;
-  text-decoration-color: rgba(139, 92, 246, 0.4);
-}
-
-/* Icon-only button (Component Explorer trigger) */
-.iconButton {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  padding: 0;
-  border: none;
-  border-radius: 6px;
-  background: rgba(13, 188, 121, 0.08);
-  color: var(--sl-dev-primary);
   cursor: pointer;
   flex-shrink: 0;
   transition: background 0.15s ease, color 0.15s ease, transform 0.12s ease;
 }
 
-.iconButton:hover {
-  background: rgba(13, 188, 121, 0.18);
-  color: var(--sl-dev-primary-light);
-  transform: translateY(-1px);
+.toolBtn:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--sl-dev-text-primary);
 }
 
-.iconButton:active {
-  transform: translateY(0);
+.toolBtn:active {
+  transform: scale(0.96);
+}
+
+.toolBtn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.toolBtn:disabled:hover {
+  background: transparent;
+  color: var(--sl-dev-text-secondary);
+}
+
+/* === Tooltip custom · estilo Figma · escuro com seta pra baixo === */
+.tooltipHost {
+  position: relative;
+}
+
+.tooltipHost::before,
+.tooltipHost::after {
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s ease, transform 0.15s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.tooltipHost::before {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  padding: 6px 10px;
+  background-color: #1a1a22;
+  color: #f4f4f6;
+  font-family: var(--sl-font-family-body);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  border-radius: 6px;
+  white-space: nowrap;
+  box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.5);
+  z-index: 10;
+}
+
+.tooltipHost::after {
+  content: '';
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 5px solid #1a1a22;
+  z-index: 10;
+}
+
+.tooltipHost:hover::before,
+.tooltipHost:hover::after {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+  transition-delay: 0.2s;
 }
 
 /* === Animations === */
 @keyframes devBarIn {
   from { opacity: 0; transform: translateX(-50%) translateY(16px); }
   to   { opacity: 1; transform: translateX(-50%) translateY(0); }
-}
-
-@keyframes devModePulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(13, 188, 121, 0.5); }
-  50%      { box-shadow: 0 0 0 5px rgba(13, 188, 121, 0); }
 }
