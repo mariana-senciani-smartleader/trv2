@@ -1,0 +1,94 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-sm);
+  padding: var(--sl-spacing-md);
+  border-radius: var(--sl-radius-lg);
+  background: var(--sl-bg-secondary);
+  border: 1px solid var(--sl-border-secondary);
+}
+
+[data-theme='dark'] .list {
+  background: var(--sl-bg-tertiary);
+}
+
+.itemRow {
+  display: grid;
+  grid-template-columns: 24px 1fr 32px;
+  gap: var(--sl-spacing-sm);
+  align-items: start;
+}
+
+.index {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 32px;
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+.itemBody {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.inlineRow {
+  display: grid;
+  grid-template-columns: 1fr 96px;
+  gap: var(--sl-spacing-sm);
+}
+
+.durationInput {
+  text-align: center;
+}
+
+.removeBtn {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--sl-radius-md);
+  border: 1px solid var(--sl-border-secondary);
+  background: var(--sl-bg-primary);
+  color: var(--sl-text-secondary);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.16s ease, color 0.16s ease, background-color 0.16s ease;
+}
+
+.removeBtn:hover {
+  border-color: color-mix(in srgb, #ef4444 40%, var(--sl-border-secondary));
+  color: #b91c1c;
+  background: color-mix(in srgb, #ef4444 8%, var(--sl-bg-primary));
+}
+
+.addBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  padding: var(--sl-spacing-sm) var(--sl-spacing-lg);
+  border-radius: var(--sl-radius-md);
+  border: 1px dashed color-mix(in srgb, #a855f7 40%, var(--sl-border-secondary));
+  background: transparent;
+  color: #7e22ce;
+  cursor: pointer;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.addBtn:hover {
+  background: color-mix(in srgb, #a855f7 8%, transparent);
+  border-color: #a855f7;
+}
+
+[data-theme='dark'] .addBtn {
+  color: #d8b4fe;
+}

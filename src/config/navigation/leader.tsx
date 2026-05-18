@@ -1,3 +1,4 @@
+import { Icon } from '@smartleader/ui';
 import type { NavigationConfig } from './types';
 import {
   InicioIcon,
@@ -88,5 +89,11 @@ export const leaderNav: NavigationConfig = {
     },
     { id: 'pesquisas', label: 'Pesquisas', icon: <PesquisaIcon /> },
   ],
-  footerNavItems: [],
+  footerNavItems: [
+    {
+      id: 'smartboarding',
+      label: 'Smartboarding',
+      icon: <Icon name="heart-hand" variant="duo" />,
+    },
+  ],
 };

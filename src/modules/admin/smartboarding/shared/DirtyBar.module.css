@@ -1,0 +1,96 @@
+.bar {
+  position: sticky;
+  bottom: var(--sl-spacing-2xl);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-spacing-xl);
+  padding: var(--sl-spacing-lg) var(--sl-spacing-2xl);
+  border-radius: var(--sl-radius-2xl);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, #a855f7 12%, var(--sl-bg-primary)),
+    color-mix(in srgb, #ec4899 8%, var(--sl-bg-primary))
+  );
+  border: 1px solid color-mix(in srgb, #a855f7 40%, transparent);
+  box-shadow:
+    0 12px 32px -8px rgba(124, 58, 237, 0.28),
+    0 0 0 1px color-mix(in srgb, #a855f7 18%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  animation: dirtyIn 0.32s cubic-bezier(0.32, 0.72, 0, 1);
+  z-index: 50;
+}
+
+[data-theme="dark"] .bar {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, #a855f7 22%, var(--sl-bg-primary)),
+    color-mix(in srgb, #ec4899 14%, var(--sl-bg-primary))
+  );
+  box-shadow:
+    0 16px 40px -10px rgba(124, 58, 237, 0.55),
+    0 0 0 1px color-mix(in srgb, #a855f7 28%, transparent);
+}
+
+@keyframes dirtyIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar { animation: none; }
+}
+
+.label {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-primary);
+}
+
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background-color: color-mix(in srgb, #a855f7 18%, transparent);
+  color: #7e22ce;
+  flex-shrink: 0;
+}
+
+[data-theme="dark"] .icon {
+  background-color: color-mix(in srgb, #a855f7 28%, transparent);
+  color: #d8b4fe;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  flex-shrink: 0;
+}
+
+@media (max-width: 640px) {
+  .bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--sl-spacing-md);
+  }
+  .actions {
+    justify-content: stretch;
+  }
+  .actions > * {
+    flex: 1;
+  }
+}

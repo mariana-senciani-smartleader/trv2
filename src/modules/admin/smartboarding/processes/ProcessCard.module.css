@@ -1,0 +1,205 @@
+.card {
+  display: grid;
+  grid-template-columns: 40px 1fr auto;
+  gap: var(--sl-spacing-md);
+  align-items: center;
+  padding: var(--sl-spacing-lg) var(--sl-spacing-xl);
+  border-radius: var(--sl-radius-xl);
+  background: var(--sl-bg-primary);
+  border: 1px solid var(--sl-border-secondary);
+  transition: border-color 0.18s cubic-bezier(0.32, 0.72, 0, 1),
+    box-shadow 0.18s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.card:hover {
+  border-color: color-mix(in srgb, #a855f7 32%, var(--sl-border-secondary));
+  box-shadow: 0 6px 14px -8px rgba(124, 58, 237, 0.18);
+}
+
+[data-theme='dark'] .card {
+  background: var(--sl-bg-secondary);
+}
+
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--sl-radius-lg);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, #a855f7 18%, transparent),
+    color-mix(in srgb, #ec4899 12%, transparent)
+  );
+  color: #7e22ce;
+  flex-shrink: 0;
+}
+
+[data-theme='dark'] .icon {
+  color: #d8b4fe;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, #a855f7 28%, transparent),
+    color-mix(in srgb, #ec4899 18%, transparent)
+  );
+}
+
+.body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+}
+
+.name {
+  margin: 0;
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+  letter-spacing: -0.01em;
+}
+
+.statusBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 18px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: var(--sl-font-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.statusBadge[data-on='true'] {
+  background: color-mix(in srgb, #16a34a 14%, transparent);
+  color: #15803d;
+}
+
+.statusBadge[data-on='false'] {
+  background: color-mix(in srgb, #94a3b8 14%, transparent);
+  color: var(--sl-text-tertiary);
+}
+
+[data-theme='dark'] .statusBadge[data-on='true'] {
+  background: color-mix(in srgb, #22c55e 22%, transparent);
+  color: #86efac;
+}
+
+.statusDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.description {
+  margin: 2px 0 0 0;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}
+
+.metaRow {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  margin-top: 4px;
+  flex-wrap: wrap;
+}
+
+.metaPill {
+  font-size: var(--sl-text-xs);
+  padding: 2px 8px;
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-bg-secondary);
+  border: 1px solid var(--sl-border-secondary);
+  color: var(--sl-text-secondary);
+}
+
+[data-theme='dark'] .metaPill {
+  background: var(--sl-bg-tertiary);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  flex-shrink: 0;
+}
+
+.toggleBtn {
+  position: relative;
+  width: 38px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--sl-bg-tertiary);
+  cursor: pointer;
+  transition: background-color 0.22s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.toggleBtn[data-on='true'] {
+  background: linear-gradient(90deg, #a855f7, #ec4899);
+}
+
+.toggleThumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.18);
+  transition: transform 0.22s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.toggleBtn[data-on='true'] .toggleThumb {
+  transform: translateX(16px);
+}
+
+.iconBtn {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--sl-radius-md);
+  border: 1px solid var(--sl-border-secondary);
+  background: var(--sl-bg-primary);
+  color: var(--sl-text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    background-color 0.16s ease,
+    color 0.16s ease,
+    border-color 0.16s ease;
+}
+
+.iconBtn:hover {
+  background: color-mix(in srgb, #a855f7 8%, var(--sl-bg-primary));
+  border-color: color-mix(in srgb, #a855f7 32%, var(--sl-border-secondary));
+  color: #7e22ce;
+}
+
+[data-theme='dark'] .iconBtn {
+  background: var(--sl-bg-secondary);
+}
+
+[data-theme='dark'] .iconBtn:hover {
+  color: #d8b4fe;
+}
+
+.iconBtnDanger:hover {
+  background: color-mix(in srgb, #ef4444 10%, var(--sl-bg-primary));
+  border-color: color-mix(in srgb, #ef4444 36%, var(--sl-border-secondary));
+  color: #b91c1c;
+}

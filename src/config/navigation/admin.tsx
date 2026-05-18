@@ -11,6 +11,7 @@ import {
   SucessaoIcon,
   PesquisaIcon,
   SmartappsIcon,
+  SmartBoardingIcon,
 } from '../icons/sideMenuIcons';
 
 export const adminNav: NavigationConfig = {
@@ -123,5 +124,6 @@ export const adminNav: NavigationConfig = {
   ],
   footerNavItems: [
     { id: 'smartapps', label: 'Smartapps', icon: <SmartappsIcon /> },
+    { id: 'smartboarding', label: 'Smartboarding', icon: <SmartBoardingIcon /> },
   ],
 };

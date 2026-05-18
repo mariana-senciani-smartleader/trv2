@@ -1,0 +1,119 @@
+.docs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-lg);
+}
+
+.dropzone {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-spacing-lg);
+  padding: var(--sl-spacing-xl);
+  border: 1px dashed var(--sl-border-primary);
+  border-radius: var(--sl-radius-lg);
+  background-color: var(--sl-bg-secondary);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.dropzone:hover {
+  border-color: var(--sl-brand-500);
+  background-color: var(--sl-brand-25);
+}
+
+.dropzoneInfo {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+  flex: 1;
+}
+
+.dropzoneIcon {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--sl-radius-md);
+  background-color: var(--sl-brand-50);
+  color: var(--sl-brand-700);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.dropzoneLabel {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.dropzoneTitle {
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.dropzoneDesc {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+}
+
+.dropzoneStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-medium);
+  padding: 4px 10px;
+  border-radius: var(--sl-radius-full);
+  white-space: nowrap;
+  line-height: 1;
+}
+
+.statusPending {
+  background-color: color-mix(in srgb, var(--sl-warning-500) 12%, transparent);
+  color: var(--sl-warning-700);
+  border: 1px solid color-mix(in srgb, var(--sl-warning-500) 30%, transparent);
+}
+
+[data-theme="dark"] .statusPending {
+  color: #fbbf24;
+}
+
+.statusDone {
+  background-color: color-mix(in srgb, #a855f7 12%, transparent);
+  color: #7e22ce;
+  border: 1px solid color-mix(in srgb, #a855f7 30%, transparent);
+}
+
+[data-theme="dark"] .statusDone {
+  color: #d8b4fe;
+}
+
+.statusGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.hiddenInput {
+  display: none;
+}
+
+.removeBtn {
+  background: none;
+  border: none;
+  color: var(--sl-text-tertiary);
+  cursor: pointer;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  border-radius: var(--sl-radius-sm);
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.removeBtn:hover {
+  color: var(--sl-error-600);
+  background-color: var(--sl-error-50);
+}
