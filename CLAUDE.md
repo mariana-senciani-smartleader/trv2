@@ -82,3 +82,16 @@ Atalhos de sessão versionados em `.claude/commands/nutshell/`. Detalhes em [`.n
 
 - `/nutshell:wake` · **primeiro run + recovery** · roda `scripts/dev-wake.sh` e Claude diagnostica qualquer erro (auth GitHub, clone do sml-ui, deps do NutBook, porta travada). Use no primeiro setup do clone e sempre que o script falhar. Rotina diária com setup ok · use `npm run nutshell:wake` (sem token).
 - `/nutshell:bye` · **recovery only** · roda `scripts/dev-bye.sh` e diagnostica se porta ficou travada. Pra rotina diária use `npm run nutshell:bye` (sem token).
+
+## Claude Code · agent default (`.claude/settings.json`)
+
+`.claude/settings.json` é **versionado** e fixa `"agent": "claude"`. Sem isso, plugins do marketplace Claude Code (ex. `brand-squad`) injetam `agent: <chief>` como default global e qualquer `claude` rodado dentro do repo abre em modo read-only. **Não remover.**
+
+Precedência de settings que o Claude Code mergeia (do menor pro maior, último vence):
+
+1. Defaults dos plugins (`~/.claude/plugins/cache/*/settings.json`) · causa do bug do brand-chief
+2. User settings (`~/.claude/settings.json`) · sua máquina, todos os projetos
+3. **Project shared** (`.claude/settings.json`) · versionado, todos os devs do repo
+4. **Project local** (`.claude/settings.local.json`) · gitignored, suas permissões pessoais
+
+`permissions.allow` é unificado (não substituído) entre os 4 níveis, então o `.local.json` adiciona às permissões do shared sem precisar repetir.
