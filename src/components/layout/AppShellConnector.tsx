@@ -9,15 +9,19 @@ import {
 import {
   AppShell,
   AccountSwitchModal,
+  CommunicationHub,
+  Icon,
   NewsPop,
   PreferencesModal,
 } from '@smartleader/ui';
+import type { CommunicationHubItem } from '@smartleader/ui';
 import type { LinkedAccount } from '../../contexts/LinkedAccountsContext';
 import { useFontFamily } from '../../hooks/useFontFamily';
 import { useLinkedAccounts } from '../../hooks/useLinkedAccounts';
 import { useNavigation } from '../../hooks/useNavigation';
 import { useNavigationItems } from '../../hooks/useNavigationItems';
 import { useNewsPop } from '../../hooks/useNewsPop';
+import { useProfile } from '../../hooks/useProfile';
 import { useSiaActions } from '@smartleader/ui';
 import { useSidebarVariant } from '../../hooks/useSidebarVariant';
 import { useTheme } from '../../hooks/useTheme';
@@ -70,6 +74,63 @@ export default function AppShellConnector({
   const { activeModuleId, navigateTo } = useNavigation();
   const { mainNavItems, footerNavItems } = useNavigationItems();
   const { open: openSia } = useSiaActions();
+  const { currentProfile } = useProfile();
+
+  const communicationItems: CommunicationHubItem[] = [
+    {
+      id: 'ouvidoria',
+      label: 'Abrir chamado na Ouvidoria',
+      icon: (
+        <img
+          src="/assets/logos/smartleader-ouvidoria.svg"
+          alt=""
+          aria-hidden="true"
+        />
+      ),
+      onClick: () => navigateTo('ouvidoria'),
+    },
+    {
+      id: 'rh',
+      label: 'Falar com o RH',
+      icon: (
+        <img
+          src="/assets/logos/smartleader-rh.svg"
+          alt=""
+          aria-hidden="true"
+        />
+      ),
+      onClick: () => navigateTo('rh-contato'),
+    },
+    {
+      id: 'smartleader',
+      label: 'Falar com a Smartleader',
+      icon: (
+        <img
+          src="/assets/logos/smartleader-squirrel.svg"
+          alt=""
+          aria-hidden="true"
+        />
+      ),
+      href: 'https://wa.me/5511963033550',
+      external: true,
+    },
+    {
+      id: 'comunidade',
+      label: 'Comunidade Smartleader',
+      icon: (
+        <img
+          src="/assets/logos/smartleader-community.svg"
+          alt=""
+          aria-hidden="true"
+        />
+      ),
+      href: 'https://community.smartleader.com.br',
+      external: true,
+      requiresRole: ['admin'],
+    },
+  ];
+
+  const userFirstName = activeAccount.name?.split(' ')[0];
 
   const [prefsOpen, setPrefsOpen] = useState(false);
   const [accountModalOpen, setAccountModalOpen] = useState(false);
@@ -133,6 +194,14 @@ export default function AppShellConnector({
           onSelect: navigateTo,
           isCollapsed,
           onToggleCollapsed: toggleCollapsed,
+          supportSlot: (
+            <CommunicationHub
+              items={communicationItems}
+              role={currentProfile}
+              userName={userFirstName}
+              headerIcon={<Icon name="headphones-03" variant="duo" size={24} />}
+            />
+          ),
         }}
         subHeader={{ variant: subHeaderVariant, tabs }}
       >

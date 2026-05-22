@@ -1,31 +1,19 @@
+import { Icon } from '@smartleader/ui';
 import type { NavigationConfig } from './types';
-import {
-  InicioIcon,
-  JornadaIcon,
-  MarketplaceIcon,
-  EquipeIcon,
-  OkrIcon,
-  DesempenhoIcon,
-  FeedbackIcon,
-  TreinamentoIcon,
-  SucessaoIcon,
-  PesquisaIcon,
-  SmartappsIcon,
-} from '../icons/sideMenuIcons';
 
 export const adminNav: NavigationConfig = {
   mainNavItems: [
-    { id: 'inicio', label: 'Inicio', icon: <InicioIcon /> },
+    { id: 'inicio', label: 'Inicio', icon: <Icon name="home-01" variant="duo" /> },
     {
-      id: 'jornada', label: 'Jornada', icon: <JornadaIcon />,
+      id: 'jornada', label: 'Jornada', icon: <Icon name="flag-04" variant="duo" />,
       subMenu: [
         { id: 'jornada-ciclos', label: 'Ciclos' },
         { id: 'jornada-moeda', label: 'Configurar Moeda' },
       ],
     },
-    { id: 'marketplace', label: 'Marketplace', icon: <MarketplaceIcon /> },
+    { id: 'marketplace', label: 'Marketplace', icon: <Icon name="shopping-bag-03" variant="duo" /> },
     {
-      id: 'equipe', label: 'Equipe', icon: <EquipeIcon />,
+      id: 'equipe', label: 'Equipe', icon: <Icon name="users-02" variant="duo" />,
       subMenu: [
         { id: 'colaboradores', label: 'Colaboradores' },
         { id: 'matrizes', label: 'Matrizes' },
@@ -36,7 +24,7 @@ export const adminNav: NavigationConfig = {
       ],
     },
     {
-      id: 'metas', label: 'Metas', icon: <OkrIcon />,
+      id: 'metas', label: 'Metas', icon: <Icon name="target-01" variant="duo" />,
       subMenu: [
         {
           id: 'metas-group', label: 'Metas',
@@ -50,7 +38,7 @@ export const adminNav: NavigationConfig = {
       ],
     },
     {
-      id: 'feedback', label: 'Feedback', icon: <FeedbackIcon />,
+      id: 'feedback', label: 'Feedback', icon: <Icon name="message-circle-01" variant="duo" />,
       subMenu: [
         {
           id: 'resultados-fb', label: 'Resultados',
@@ -71,7 +59,7 @@ export const adminNav: NavigationConfig = {
       ],
     },
     {
-      id: 'desempenho', label: 'Desempenho', icon: <DesempenhoIcon />,
+      id: 'desempenho', label: 'Desempenho', icon: <Icon name="bar-chart-04" variant="duo" />,
       subMenu: [
         { id: 'formularios', label: 'Formulários' },
         { id: 'avaliacoes', label: 'Avaliações' },
@@ -90,7 +78,7 @@ export const adminNav: NavigationConfig = {
       ],
     },
     {
-      id: 'treinamento', label: 'Treinamento', icon: <TreinamentoIcon />,
+      id: 'treinamento', label: 'Treinamento', icon: <Icon name="graduation-hat-01" variant="duo" />,
       subMenu: [
         {
           id: 'resultados-tr', label: 'Resultados',
@@ -118,10 +106,18 @@ export const adminNav: NavigationConfig = {
         { id: 'facilitador', label: 'Facilitador', badge: 'Novo' },
       ],
     },
-    { id: 'sucessao', label: 'Sucessão', icon: <SucessaoIcon /> },
-    { id: 'pesquisas', label: 'Pesquisas', icon: <PesquisaIcon /> },
+    { id: 'sucessao', label: 'Sucessão', icon: <Icon name="user-plus-01" variant="duo" /> },
+    { id: 'pesquisas', label: 'Pesquisas', icon: <Icon name="clipboard-check" variant="duo" /> },
+    {
+      id: 'ouvidoria', label: 'Ouvidoria', icon: <Icon name="headphones-03" variant="duo" />,
+      subMenu: [
+        { id: 'ouvidoria-resultados', label: 'Resultados' },
+        { id: 'ouvidoria-tickets', label: 'Tickets' },
+        { id: 'ouvidoria-config', label: 'Configurações' },
+      ],
+    },
   ],
   footerNavItems: [
-    { id: 'smartapps', label: 'Smartapps', icon: <SmartappsIcon /> },
+    { id: 'smartapps', label: 'Smartapps', icon: <Icon name="grid-01" variant="duo" /> },
   ],
 };
