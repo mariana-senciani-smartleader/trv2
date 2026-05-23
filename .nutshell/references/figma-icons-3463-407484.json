@@ -5,7 +5,7 @@
     "pageTitle": "1,100+ Smartleader UI Icons",
     "extractedAt": "2026-05-12",
     "iconSize": 24,
-    "totalIcons": 1175,
+    "totalIcons": 1176,
     "categoryOrder": "board-layout-y-then-x"
   },
   "categories": [
@@ -621,7 +621,7 @@
     },
     {
       "name": "Layout",
-      "count": 64,
+      "count": 65,
       "icons": [
         "align-bottom-01",
         "align-bottom-02",
@@ -679,6 +679,7 @@
         "maximize-02",
         "minimize-01",
         "minimize-02",
+        "nine-box-01",
         "rows-01",
         "rows-02",
         "rows-03",
