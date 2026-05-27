@@ -1,0 +1,23 @@
+<svg width="40" height="34" viewBox="0 0 40 34" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Comunidade Smartleader · globo">
+  <!--
+    Símbolo da Comunidade Smartleader · círculo azul brand com globo creme.
+    Brand-600 (#1570ef) referencia o azul predominante na community page
+    (community.smartleader.com.br). Globo = conexão global / online.
+    Linhas de meridiano/equador + curva interna pra dar profundidade 3D.
+  -->
+
+  <!-- Círculo de fundo brand-600 -->
+  <circle cx="20" cy="17" r="14" fill="#1570ef" stroke="#0f1925" stroke-width="1.5" />
+
+  <!-- Globo interno · creme -->
+  <circle cx="20" cy="17" r="8" fill="#FFEDC0" stroke="#0f1925" stroke-width="1.2" />
+
+  <!-- Equador · linha horizontal -->
+  <line x1="12" y1="17" x2="28" y2="17" stroke="#0f1925" stroke-width="1" stroke-linecap="round" />
+
+  <!-- Meridiano vertical · centro -->
+  <line x1="20" y1="9" x2="20" y2="25" stroke="#0f1925" stroke-width="1" stroke-linecap="round" />
+
+  <!-- Meridiano curvo · profundidade 3D do globo -->
+  <ellipse cx="20" cy="17" rx="3.5" ry="8" fill="none" stroke="#0f1925" stroke-width="1" />
+</svg>

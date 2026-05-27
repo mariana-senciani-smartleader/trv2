@@ -1,7 +1,9 @@
 import { type ReactNode, useState } from 'react';
 import {
+  Compass,
   Key,
   LogOut,
+  Network,
   Settings,
   SlidersHorizontal,
   User,
@@ -9,15 +11,19 @@ import {
 import {
   AppShell,
   AccountSwitchModal,
+  CommunicationHub,
+  Icon,
   NewsPop,
   PreferencesModal,
 } from '@smartleader/ui';
+import type { CommunicationHubItem } from '@smartleader/ui';
 import type { LinkedAccount } from '../../contexts/LinkedAccountsContext';
 import { useFontFamily } from '../../hooks/useFontFamily';
 import { useLinkedAccounts } from '../../hooks/useLinkedAccounts';
 import { useNavigation } from '../../hooks/useNavigation';
 import { useNavigationItems } from '../../hooks/useNavigationItems';
 import { useNewsPop } from '../../hooks/useNewsPop';
+import { useProfile } from '../../hooks/useProfile';
 import { useSiaActions } from '@smartleader/ui';
 import { useSidebarVariant } from '../../hooks/useSidebarVariant';
 import { useTheme } from '../../hooks/useTheme';
@@ -70,6 +76,50 @@ export default function AppShellConnector({
   const { activeModuleId, navigateTo } = useNavigation();
   const { mainNavItems, footerNavItems } = useNavigationItems();
   const { open: openSia } = useSiaActions();
+  const { currentProfile } = useProfile();
+
+  const communicationItems: CommunicationHubItem[] = [
+    {
+      id: 'ouvidoria',
+      label: 'Abrir chamado na Ouvidoria',
+      icon: <Icon name="message-chat-circle" variant="duo" size={20} />,
+      iconColor: 'var(--sl-sia-tone-blue)',
+      onClick: () => navigateTo('ouvidoria'),
+    },
+    {
+      id: 'rh',
+      label: 'Falar com o RH',
+      icon: <Icon name="heart-circle" variant="duo" size={20} />,
+      iconColor: 'var(--sl-error-500)',
+      onClick: () => navigateTo('rh-contato'),
+    },
+    {
+      id: 'smartleader',
+      label: 'Falar com a Smartleader',
+      /* Esquilo · brand mark · img preserva cores próprias · só tinge o bg. */
+      icon: (
+        <img
+          src="/assets/logos/smartleader-squirrel.svg"
+          alt=""
+          aria-hidden="true"
+        />
+      ),
+      iconColor: 'var(--sl-sia-tone-orange)',
+      href: 'https://wa.me/5511963033550',
+      external: true,
+    },
+    {
+      id: 'comunidade',
+      label: 'Comunidade Smartleader',
+      icon: <Icon name="globe-06" variant="duo" size={20} />,
+      iconColor: 'var(--sl-sia-tone-violet)',
+      href: 'https://community.smartleader.com.br',
+      external: true,
+      requiresRole: ['admin'],
+    },
+  ];
+
+  const userFirstName = activeAccount.name?.split(' ')[0];
 
   const [prefsOpen, setPrefsOpen] = useState(false);
   const [accountModalOpen, setAccountModalOpen] = useState(false);
@@ -82,6 +132,7 @@ export default function AppShellConnector({
 
   const avatarPrimaryItems = [
     { label: 'Meu Perfil', icon: <User /> },
+    { label: 'Minha Carreira', icon: <Compass /> },
     { label: 'Estratégia', icon: <Settings /> },
     { label: 'Alterar senha', icon: <Key /> },
   ];
@@ -113,6 +164,15 @@ export default function AppShellConnector({
             actionLabel: accountActionLabel,
             onClick: () => setAccountModalOpen(true),
           },
+          /* Colaborador acessa o organograma direto pelo header · saiu do
+             sidemenu pra não ocupar espaço de menu lateral. */
+          leftAction: currentProfile === 'collaborator'
+            ? {
+                icon: <Network size={22} color="#F9FAFB" strokeWidth={1.5} />,
+                ariaLabel: 'Organograma',
+                onClick: () => navigateTo('hierarquia'),
+              }
+            : undefined,
           onSiaClick: openSia,
           avisosOpen: newsOpen,
           avisosSlot: (
@@ -133,6 +193,14 @@ export default function AppShellConnector({
           onSelect: navigateTo,
           isCollapsed,
           onToggleCollapsed: toggleCollapsed,
+          supportSlot: (
+            <CommunicationHub
+              items={communicationItems}
+              role={currentProfile}
+              userName={userFirstName}
+              headerIcon={<Icon name="headphones-03" variant="duo" size={24} />}
+            />
+          ),
         }}
         subHeader={{ variant: subHeaderVariant, tabs }}
       >

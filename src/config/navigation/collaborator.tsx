@@ -1,16 +1,12 @@
+import { Icon } from '@smartleader/ui';
 import type { NavigationConfig } from './types';
-import {
-  InicioIcon,
-  OkrIcon,
-  FeedbackIcon,
-  TreinamentoIcon,
-} from '../icons/sideMenuIcons';
 
 export const collaboratorNav: NavigationConfig = {
   mainNavItems: [
-    { id: 'inicio', label: 'Inicio', icon: <InicioIcon /> },
+    { id: 'inicio', label: 'Inicio', icon: <Icon name="home-01" variant="duo" /> },
+    { id: 'reunioes', label: 'Reuniões', icon: <Icon name="calendar-check-01" variant="duo" /> },
     {
-      id: 'metas', label: 'Metas', icon: <OkrIcon />,
+      id: 'metas', label: 'Metas', icon: <Icon name="target-01" variant="duo" />,
       subMenu: [
         {
           id: 'metas-group', label: 'Metas',
@@ -19,10 +15,11 @@ export const collaboratorNav: NavigationConfig = {
             { id: 'metas-pendencias', label: 'Pendências' },
           ],
         },
+        { id: 'okrs', label: 'OKRs' },
       ],
     },
     {
-      id: 'feedback', label: 'Feedback', icon: <FeedbackIcon />,
+      id: 'feedback', label: 'Feedback', icon: <Icon name="message-circle-01" variant="duo" />,
       subMenu: [
         {
           id: 'feedbacks-group', label: 'Feedbacks',
@@ -31,13 +28,38 @@ export const collaboratorNav: NavigationConfig = {
             { id: 'fb-solicitados', label: 'Solicitados' },
           ],
         },
+        { id: 'assinaturas', label: 'Assinaturas' },
       ],
     },
     {
-      id: 'treinamento', label: 'Treinamento', icon: <TreinamentoIcon />,
+      id: 'desempenho', label: 'Desempenho', icon: <Icon name="bar-chart-04" variant="duo" />,
       subMenu: [
-        { id: 'turmas', label: 'Turmas' },
+        { id: 'avaliacoes', label: 'Avaliações' },
+        { id: 'avaliacoes-expressas', label: 'Av. Expressa' },
+        { id: 'pdi', label: 'PDI' },
+      ],
+    },
+    {
+      id: 'treinamento', label: 'Treinamento', icon: <Icon name="graduation-hat-01" variant="duo" />,
+      subMenu: [
+        { id: 'universidade-corporativa', label: 'Uni. Corporativa' },
+        { id: 'tr-conteudos', label: 'Conteúdos' },
         { id: 'trilhas', label: 'Trilhas' },
+        { id: 'tr-relatorios', label: 'Relatórios' },
+      ],
+    },
+    {
+      id: 'gamificacao', label: 'Gamificação', icon: <Icon name="trophy-01" variant="duo" />,
+      subMenu: [
+        { id: 'jornada', label: 'Jornada' },
+        { id: 'marketplace', label: 'Marketplace' },
+      ],
+    },
+    {
+      id: 'ouvidoria', label: 'Ouvidoria', icon: <Icon name="headphones-03" variant="duo" />,
+      subMenu: [
+        { id: 'ouvidoria-resultados', label: 'Resultados' },
+        { id: 'ouvidoria-tickets', label: 'Tickets' },
       ],
     },
   ],

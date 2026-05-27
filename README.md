@@ -182,6 +182,12 @@ Atalhos de sessao versionados em `.claude/commands/nutshell/`. Detalhes em [`.nu
 | `/nutshell:wake` | **Primeiro run + recovery.** Roda `scripts/dev-wake.sh` e Claude diagnostica erros (auth, clone do sml-ui, NutBook, porta). Dev-only, aborta em producao/CI. |
 | `/nutshell:bye` | **Recovery only.** Use `npm run nutshell:bye` na rotina; volta aqui so se a porta ficar travada. |
 
+### Claude Code · agent default (`.claude/settings.json`)
+
+O repo versiona um `.claude/settings.json` fixando `"agent": "claude"`. Sem isso, plugins do marketplace Claude Code (ex. `brand-squad`) podem injetar um `agent: <chief>` como default global e qualquer `claude` rodado dentro do projeto abre em modo read-only. **Nao remover.**
+
+Suas preferencias pessoais (permissoes de Bash, hooks locais) continuam em `.claude/settings.local.json` (gitignored) · prioridade maior, mergeado por cima. `permissions.allow` e unificado entre os dois.
+
 ## Memoria do projeto · `.nutshell/`
 
 Toda decisao arquitetural, pattern, componente, convencao e regra de produto esta documentada em `.nutshell/`, organizada por dominio. O [CLAUDE.md](./CLAUDE.md) e um indice fino que aponta pra la.
