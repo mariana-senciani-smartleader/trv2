@@ -1,0 +1,269 @@
+/* ============================================================
+   Settings tab · master toggle + frequency sections + save area
+   ============================================================ */
+
+.shell {
+  max-width: 720px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xl);
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-sm);
+}
+
+.introTitleRow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+}
+
+.introTitle {
+  font-size: var(--sl-text-lg);
+  font-weight: 600;
+  color: var(--sl-text-primary);
+  margin: 0;
+}
+
+.introSubtitle {
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-secondary);
+  margin: 0;
+}
+
+.sectionCard {
+  border-radius: var(--sl-radius-xl);
+  border: 1px solid var(--sl-border-secondary);
+  background-color: var(--sl-bg-primary);
+  padding: var(--sl-spacing-xl);
+}
+
+.masterCard {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sl-spacing-lg);
+}
+
+.masterIcon {
+  color: var(--sl-text-quaternary);
+  margin-top: 2px;
+}
+
+.masterTextBlock {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sl-spacing-md);
+  flex: 1;
+  min-width: 0;
+}
+
+.masterText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xs);
+}
+
+.masterTitle {
+  font-size: var(--sl-text-sm);
+  font-weight: 600;
+  color: var(--sl-text-primary);
+  margin: 0;
+}
+
+.masterHint {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-quaternary);
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* Frequency section */
+.frequencySection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-lg);
+  transition: opacity 0.2s ease;
+}
+
+.frequencyDisabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.frequencyHeader {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+}
+
+.frequencyHeaderIcon {
+  color: var(--sl-text-quaternary);
+  flex-shrink: 0;
+}
+
+.frequencyTitle {
+  font-size: var(--sl-text-sm);
+  font-weight: 600;
+  color: var(--sl-text-primary);
+  margin: 0;
+}
+
+.frequencyDescription {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-quaternary);
+  margin: 0;
+}
+
+.frequencyList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+}
+
+.frequencyOption {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sl-spacing-md);
+  padding: var(--sl-spacing-md);
+  border-radius: var(--sl-radius-md);
+  border: 1px solid var(--sl-border-secondary);
+  background-color: var(--sl-bg-primary);
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.frequencyOption:hover {
+  background-color: var(--sl-bg-secondary);
+}
+
+.frequencyOptionSelected {
+  border-color: var(--sl-brand-500);
+  background-color: var(--sl-brand-25);
+}
+
+.frequencyRadio {
+  margin: 2px 0 0;
+  accent-color: var(--sl-brand-600);
+  flex-shrink: 0;
+}
+
+.frequencyOptionText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.frequencyOptionLabel {
+  font-size: var(--sl-text-sm);
+  font-weight: 500;
+  color: var(--sl-text-primary);
+}
+
+.frequencyOptionHint {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-quaternary);
+  line-height: 1.5;
+}
+
+/* Save area */
+.saveArea {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Toast container (mirrors reports tab) */
+.toastWrap {
+  position: fixed;
+  bottom: var(--sl-spacing-3xl);
+  right: var(--sl-spacing-3xl);
+  z-index: 1100;
+  pointer-events: none;
+}
+
+.toastWrap > * {
+  pointer-events: auto;
+  min-width: 280px;
+  max-width: 420px;
+  animation: settingsToastEnter 0.2s ease-out;
+}
+
+@keyframes settingsToastEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 600px) {
+  .masterCard {
+    flex-direction: column;
+  }
+}
+
+/* ============ V5 · inline rows · fullwidth · sem cards / ícones ============ */
+.shellV5 {
+  display: flex;
+  flex-direction: column;
+  /* sem max-width · ocupa a largura disponível do MetasModuleContent */
+}
+
+.introV5 {
+  padding: 0 0 var(--sl-spacing-xl);
+  border-bottom: 1px solid var(--sl-border-secondary);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-sm);
+}
+
+.sectionRowV5 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-spacing-lg);
+  padding: var(--sl-spacing-xl) 0;
+  border-bottom: 1px solid var(--sl-border-secondary);
+}
+
+.sectionRowV5Stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+  padding: var(--sl-spacing-xl) 0;
+  border-bottom: 1px solid var(--sl-border-secondary);
+}
+
+.frequencyOptionV5 {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sl-spacing-md);
+  padding: var(--sl-spacing-md) 0;
+  border: 0;
+  background: transparent;
+  border-radius: 0;
+  border-top: 1px solid var(--sl-border-secondary);
+  cursor: pointer;
+}
+
+.frequencyOptionV5:first-of-type {
+  border-top: 0;
+}
+
+.frequencyOptionV5Selected .frequencyOptionLabel {
+  color: var(--sl-brand-700);
+  font-weight: 600;
+}
+
+.saveAreaV5 {
+  display: flex;
+  justify-content: flex-end;
+  padding: var(--sl-spacing-xl) 0 0;
+}

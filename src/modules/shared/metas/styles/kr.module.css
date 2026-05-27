@@ -1,0 +1,621 @@
+/* ============================================================
+   KR rows, subsection header, mini progress, KR expanded panel
+   ============================================================ */
+
+.subsectionHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  padding: var(--sl-spacing-md) var(--sl-spacing-xl);
+  background-color: var(--sl-bg-secondary);
+  border-top: 1px solid var(--sl-border-secondary);
+  border-bottom: 1px solid var(--sl-border-secondary);
+}
+
+/* V2 · divider mais forte para separar ramos (KRs vs OKRs do Time) */
+.subsectionHeaderStrongV2 {
+  border-top-color: var(--sl-border-primary);
+  border-bottom-color: var(--sl-border-primary);
+}
+
+.subsectionCount {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 var(--sl-spacing-sm);
+  border-radius: var(--sl-radius-xs);
+  border: 1px solid var(--sl-border-secondary);
+  background-color: var(--sl-bg-primary);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--sl-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.subsectionLabel {
+  font-size: var(--sl-text-xs);
+  font-weight: 500;
+  color: var(--sl-text-quaternary);
+}
+
+.subsectionLabelV2 {
+  font-weight: 700;
+  color: var(--sl-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 11px;
+}
+
+/* KR row */
+.krRow {
+  display: grid;
+  grid-template-columns: 1fr 100px 260px 40px;
+  align-items: center;
+  gap: var(--sl-spacing-xl);
+  padding: var(--sl-spacing-lg) var(--sl-spacing-xl);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.krRow:hover {
+  background-color: var(--sl-bg-secondary);
+}
+
+.krRowSelected {
+  background-color: var(--sl-bg-secondary);
+}
+
+/* V2 · KR como card stand-alone (bg-primary + border + radius) */
+.krRowCardV2 {
+  background-color: var(--sl-bg-primary);
+  border-radius: var(--sl-radius-xl);
+  border: 1px solid var(--sl-border-secondary);
+}
+
+.krRowCardV2:hover {
+  background-color: var(--sl-bg-primary);
+}
+
+.krRowCardV2.krRowSelected {
+  background-color: var(--sl-bg-primary);
+}
+
+/* V2 · .krRow interno acompanha o radius do wrapper · sem isso o bg
+   de :hover / .krRowSelected pinta um retângulo que clipa os cantos.
+   Padrão idêntico ao .okrCardHeader em hierarchy.module.css. */
+.krRowCardV2 .krRow {
+  border-top-left-radius: var(--sl-radius-xl);
+  border-top-right-radius: var(--sl-radius-xl);
+}
+
+.krRowCardV2 .krRow:last-child {
+  border-bottom-left-radius: var(--sl-radius-xl);
+  border-bottom-right-radius: var(--sl-radius-xl);
+}
+
+.krRowLeft {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  min-width: 0;
+}
+
+.krIcon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.krIconRoot {
+  color: var(--sl-brand-600);
+}
+
+.krIconChild {
+  color: #7a5af8;
+}
+
+/* KR raiz que vive dentro de um OKR de Time · adota o roxo do ramo */
+.krIconTeam {
+  color: #7a5af8;
+}
+
+.krTitle {
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin: 0;
+}
+
+.krMeta {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-quaternary);
+  margin: 2px 0 0;
+}
+
+.restrictedBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+  padding: 2px var(--sl-spacing-sm);
+  border-radius: var(--sl-radius-sm);
+  background-color: var(--sl-warning-100);
+  color: var(--sl-warning-700);
+  font-size: 10px;
+  font-weight: 500;
+  margin-top: 4px;
+}
+
+/* Mini progress */
+.miniProgress {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+  width: 100%;
+}
+
+.miniProgressTrack {
+  flex: 1;
+  height: 6px;
+  border-radius: var(--sl-radius-full);
+  background-color: var(--sl-gray-200);
+  overflow: hidden;
+}
+
+.miniProgressFill {
+  height: 100%;
+  border-radius: var(--sl-radius-full);
+  background-color: var(--sl-brand-500);
+  transition: width 0.3s ease;
+}
+
+/* Variante team · roxo para OKRs/KRs de time (usado no V4) */
+.miniProgressFillTeam {
+  background-color: #7a5af8;
+}
+
+.miniProgressLabel {
+  font-size: var(--sl-text-sm);
+  font-weight: 500;
+  color: var(--sl-text-secondary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-align: right;
+  min-width: 64px;
+}
+
+/* KR expanded panel */
+.krExpandedWrapper {
+  padding: var(--sl-spacing-md) var(--sl-spacing-xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+}
+
+.krDetailCard {
+  border-radius: var(--sl-radius-lg);
+  border: 1px solid var(--sl-border-secondary);
+  background-color: var(--sl-bg-secondary);
+  padding: var(--sl-spacing-xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xl);
+}
+
+/* V2 · painel de detalhes do KR sem casca · solto no expanded panel */
+.krDetailCardV2 {
+  border: 0;
+  background-color: transparent;
+  padding: 0;
+}
+
+/* V4 · painel de detalhes do KR em linha única
+   (responsável · gestor · % · meta · check-in) · sem barra de progresso */
+.krDetailRowV4 {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--sl-spacing-2xl);
+}
+
+.compactItemV4 {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xs);
+}
+
+.compactCheckInV4 {
+  margin-left: auto;
+}
+
+.ownershipRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--sl-spacing-lg);
+}
+
+.ownershipBlock {
+  display: grid;
+  grid-template-columns: auto auto;
+  column-gap: var(--sl-spacing-3xl);
+  row-gap: var(--sl-spacing-xs);
+}
+
+.ownershipLabel {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: 500;
+  color: var(--sl-text-quaternary);
+  margin: 0;
+}
+
+.ownershipValue {
+  font-size: var(--sl-text-sm);
+  font-weight: 500;
+  color: var(--sl-text-primary);
+  margin: 0;
+}
+
+.statusBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+}
+
+.statusRow {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+}
+
+.statusLabel {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-quaternary);
+  font-variant-numeric: tabular-nums;
+  min-width: 120px;
+  text-align: right;
+}
+
+.typeRow {
+  font-size: 11px;
+  color: var(--sl-text-quaternary);
+}
+
+.typeValue {
+  color: var(--sl-text-primary);
+  font-weight: 500;
+}
+
+/* Check-in inline form */
+.checkInForm {
+  border-radius: var(--sl-radius-lg);
+  border: 1px solid var(--sl-brand-500);
+  background-color: var(--sl-brand-25);
+  padding: var(--sl-spacing-xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-lg);
+}
+
+.checkInTitle {
+  font-size: var(--sl-text-sm);
+  font-weight: 600;
+  color: var(--sl-text-primary);
+  margin: 0;
+}
+
+/* History collapsible */
+.historyToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font-size: var(--sl-text-xs);
+  font-weight: 500;
+  color: var(--sl-text-quaternary);
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.historyToggle:hover {
+  color: var(--sl-text-primary);
+}
+
+.historyChevron {
+  transition: transform 0.15s ease;
+}
+
+.historyOpen .historyChevron {
+  transform: rotate(180deg);
+}
+
+.historyList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xs);
+  margin-top: var(--sl-spacing-md);
+}
+
+.historyItem {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
+  border-radius: var(--sl-radius-sm);
+  border: 1px solid var(--sl-border-secondary);
+  background-color: var(--sl-bg-primary);
+  font-size: var(--sl-text-xs);
+}
+
+.historyDate {
+  color: var(--sl-text-quaternary);
+  font-variant-numeric: tabular-nums;
+}
+
+.historyComment {
+  color: var(--sl-text-quaternary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.historyDelta {
+  color: var(--sl-text-primary);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+/* OrgOkr pill */
+.orgPill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  padding: var(--sl-spacing-xs) var(--sl-spacing-md);
+  border-radius: var(--sl-radius-full);
+  background-color: var(--sl-brand-50);
+  color: var(--sl-brand-700);
+  font-size: var(--sl-text-xs);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+/* Krs pill · variante azul (default · KRs dentro de OKR Org) · separador V5 acima das KR rows */
+.krsPill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  padding: var(--sl-spacing-xs) var(--sl-spacing-md);
+  border-radius: var(--sl-radius-full);
+  background-color: var(--sl-brand-50);
+  color: var(--sl-brand-700);
+  font-size: var(--sl-text-xs);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+/* Krs pill · variante roxa (KRs dentro de OKR de Time) · sobrescreve cores · mantém o resto */
+.krsPillTeam {
+  background-color: color-mix(in srgb, #7a5af8 10%, var(--sl-bg-primary));
+  color: #7a5af8;
+}
+
+/* TeamOkr pill · variante roxa de OrgPill · divide team OKRs aninhados em V5 */
+.teamPill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  padding: var(--sl-spacing-xs) var(--sl-spacing-md);
+  border-radius: var(--sl-radius-full);
+  background-color: color-mix(in srgb, #7a5af8 10%, var(--sl-bg-primary));
+  color: #7a5af8;
+  font-size: var(--sl-text-xs);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+/* Cycle progress ring */
+.cycleRing {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cycleRingLabel {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--sl-text-xs);
+  font-weight: 600;
+  color: var(--sl-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 900px) {
+  .krRow {
+    grid-template-columns: 1fr auto;
+  }
+
+  .krRow > *:nth-child(2),
+  .krRow > *:nth-child(3) {
+    display: none;
+  }
+
+  .ownershipBlock {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* V5 · KrDetailModalV5 · conteúdo flat sem card/box · só layout vertical */
+.detailCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-lg);
+}
+
+/* V5 · modais ligeiramente maiores que o xl nativo (720) */
+.modalLargeV5 {
+  max-width: 760px !important;
+}
+
+/* V5 · chevron clicável (toggle expand) · sem aparência de botão */
+/* V5 · spacer invisível com a mesma largura do chevron (16px) · usado em KRs sem
+   filhos pra manter o key icon na mesma posição que KRs com chevron (cascata uniforme) */
+.chevronSpacer {
+  width: 16px;
+  flex-shrink: 0;
+}
+
+.chevronButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  color: inherit;
+}
+
+.chevronButton:focus-visible {
+  outline: 2px solid var(--sl-brand-500);
+  outline-offset: 2px;
+  border-radius: var(--sl-radius-xs);
+}
+
+/* V5 · linha do KR/ChildKR inteira é clicável (row tem role=button) ·
+   ::title não precisa de underline pra indicar clicabilidade */
+
+.detailBreadcrumb {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-sm);
+}
+
+.detailBreadcrumbRow,
+.detailBreadcrumbRowChild {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  font-size: var(--sl-text-sm);
+  flex-wrap: wrap;
+}
+
+.detailBreadcrumbRowChild {
+  padding-left: var(--sl-spacing-lg);
+}
+
+.detailBreadcrumbChevron {
+  color: var(--sl-text-quaternary);
+  flex-shrink: 0;
+}
+
+.detailBreadcrumbTitle {
+  color: var(--sl-text-primary);
+  font-weight: 600;
+}
+
+.detailBreadcrumbSeparator,
+.detailBreadcrumbResponsible {
+  color: var(--sl-text-quaternary);
+}
+
+/* V7 · árvore de ancestralidade mais leve: linhas ancestrais menores e sem
+   bold; só o KR atual (folha) mantém o título em bold e tamanho cheio. */
+.detailBreadcrumbAncestorRow {
+  font-size: var(--sl-text-xs);
+}
+
+.detailBreadcrumbTitleAncestor {
+  color: var(--sl-text-primary);
+  font-weight: 500;
+}
+
+.detailBreadcrumbToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  margin-left: auto;
+  white-space: nowrap;
+  flex-shrink: 0;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font-size: var(--sl-text-xs);
+  font-weight: 500;
+  color: var(--sl-text-quaternary);
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.detailBreadcrumbToggle:hover {
+  color: var(--sl-text-primary);
+}
+
+.detailBreadcrumbToggleChevron {
+  transition: transform 0.15s ease;
+}
+
+.detailBreadcrumbToggleChevronOpen {
+  transform: rotate(180deg);
+}
+
+.detailKrTitleBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.detailKrTitle {
+  font-size: var(--sl-text-lg);
+  font-weight: 700;
+  color: var(--sl-text-primary);
+  margin: 0;
+}
+
+.detailKrSubtitle {
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-quaternary);
+  margin: 0;
+}
+
+.detailGrid2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sl-spacing-lg);
+}
+
+.detailFieldLabel {
+  font-size: var(--sl-text-xs);
+  font-weight: 500;
+  color: var(--sl-text-quaternary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin: 0 0 var(--sl-spacing-xs);
+}
+
+.detailFieldValue {
+  font-size: var(--sl-text-md);
+  font-weight: 600;
+  color: var(--sl-text-primary);
+  margin: 0;
+}
+
+.detailDivider {
+  border: 0;
+  border-top: 1px solid var(--sl-border-secondary);
+  margin: 0;
+}

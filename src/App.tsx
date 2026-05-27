@@ -2,6 +2,7 @@ import { useState, useRef, useCallback, useEffect } from 'react';
 import AppShell from './components/layout/AppShellConnector';
 import SuperAdminShell from './components/layout/superadmin/SuperAdminShell';
 import InicioModule from './modules/shared/inicio';
+import MetasModule from './modules/shared/metas';
 import SmartAppsModule from './modules/admin/smartapps';
 import WhiteboardWelcomeModal from './components/devmode/WhiteboardWelcomeModal';
 import DevFloatingBar from './components/devmode/DevFloatingBar';
@@ -12,15 +13,21 @@ import { useDevMode } from './hooks/useDevMode';
 import { useNavigation } from './hooks/useNavigation';
 import { useProfile } from './hooks/useProfile';
 
+const METAS_NAV_IDS = new Set([
+  'metas',
+  'metas-lista',
+  'metas-ciclos',
+  'metas-pendencias',
+  'plano-de-metas',
+  'okrs',
+]);
+
 function ModuleRouter() {
   const { activeModuleId } = useNavigation();
 
-  switch (activeModuleId) {
-    case 'smartapps':
-      return <SmartAppsModule />;
-    default:
-      return <InicioModule />;
-  }
+  if (activeModuleId === 'smartapps') return <SmartAppsModule />;
+  if (METAS_NAV_IDS.has(activeModuleId)) return <MetasModule />;
+  return <InicioModule />;
 }
 
 export default function App() {

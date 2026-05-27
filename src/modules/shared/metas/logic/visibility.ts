@@ -1,0 +1,228 @@
+import type { OKR, KeyResult } from '../types';
+import type { ProfileRole } from '../../../../contexts/ProfileContext';
+import type { MetasLeaderView } from '../../../../contexts/MetasLeaderViewContext';
+
+/**
+ * Visibilidade do módulo Metas por perfil de visualização.
+ *
+ * O perfil global do Nutshell (admin/leader/collaborator) é resolvido aqui num
+ * "view profile" mais granular: quando é Líder, um sub-seletor escolhe entre
+ * Líder de OKR de Org e Líder de OKR de Time.
+ *
+ * Como o perfil não guarda identidade, fixamos uma persona por perfil (Opção B):
+ *   - leader-org   → Roberta Souza (responsável do OKR de Org okr-2, com 2 OKRs de Time abaixo)
+ *   - leader-team  → Mariana Costa (responsável do OKR de Time okr-3 · Marketing)
+ *   - collaborator → Fernanda Alves (responsável do KR filho kr-7)
+ *
+ * Regras:
+ *   - OKRs de Org são públicos: o BOX aparece pra todos. Mas os filhos (KRs e
+ *     OKRs de Time) só aparecem se estiverem no domínio da persona — não vaza
+ *     KR/OKR de outras pessoas. Os botões "+ Criar" aparecem pra todos (qualquer
+ *     um pode vincular KR/OKR de Time aos OKRs de Org públicos).
+ *   - Domínio: tudo abaixo do(s) OKR(s) que a persona é responsável (Líder), ou
+ *     o time/contribuição da persona (Colaborador). Derivado da árvore.
+ */
+export type MetasViewProfile = 'admin' | 'leader-org' | 'leader-team' | 'collaborator';
+
+const VIEW_PERSONA: Partial<Record<MetasViewProfile, string>> = {
+  'leader-org': 'Roberta Souza',
+  'leader-team': 'Mariana Costa',
+  collaborator: 'Fernanda Alves',
+};
+
+/** Resolve o perfil global + sub-escolha de líder no perfil de visualização do Metas. */
+export function resolveViewProfile(profile: ProfileRole, leaderView: MetasLeaderView): MetasViewProfile {
+  if (profile === 'leader') return leaderView === 'team' ? 'leader-team' : 'leader-org';
+  if (profile === 'collaborator') return 'collaborator';
+  return 'admin'; // admin + superadmin
+}
+
+export function personaForViewProfile(view: MetasViewProfile): string | null {
+  return VIEW_PERSONA[view] ?? null;
+}
+
+export function isAllAccessView(view: MetasViewProfile): boolean {
+  return view === 'admin';
+}
+
+function okrResponsible(okr: OKR): string {
+  return okr.responsible ?? okr.owner;
+}
+
+/** Expande um conjunto de OKRs raiz com todos os descendentes (via parentOkrId). */
+function expandSubtree(rootIds: Set<string>, okrs: OKR[]): Set<string> {
+  const result = new Set(rootIds);
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const o of okrs) {
+      if (o.parentOkrId && result.has(o.parentOkrId) && !result.has(o.id)) {
+        result.add(o.id);
+        changed = true;
+      }
+    }
+  }
+  return result;
+}
+
+/** OKRs em que a persona é responsável (raízes do seu domínio). */
+function ownedOkrIds(persona: string, okrs: OKR[]): Set<string> {
+  return new Set(okrs.filter(o => okrResponsible(o) === persona).map(o => o.id));
+}
+
+/** Setor do OKR de Time mais próximo subindo a cadeia de parentOkrId. */
+function nearestTeamSector(okrId: string, okrs: OKR[]): string | undefined {
+  let current = okrs.find(o => o.id === okrId);
+  const seen = new Set<string>();
+  while (current && !seen.has(current.id)) {
+    seen.add(current.id);
+    if (current.ownerType === 'team' && current.sector) return current.sector;
+    current = current.parentOkrId ? okrs.find(o => o.id === current!.parentOkrId) : undefined;
+  }
+  return undefined;
+}
+
+/** Times (setores) a que a persona pertence: setor dos KRs/OKRs que é responsável. */
+function personaTeamSectors(persona: string, okrs: OKR[], krs: KeyResult[]): Set<string> {
+  const sectors = new Set<string>();
+  for (const kr of krs) {
+    if (kr.responsible === persona) {
+      const sector = nearestTeamSector(kr.okrId, okrs);
+      if (sector) sectors.add(sector);
+    }
+  }
+  for (const o of okrs) {
+    if (okrResponsible(o) === persona && o.ownerType === 'team' && o.sector) {
+      sectors.add(o.sector);
+    }
+  }
+  return sectors;
+}
+
+/** OKRs que formam o domínio da persona (onde ela "manda" / contribui), já expandido. */
+function domainOkrIds(view: MetasViewProfile, persona: string, okrs: OKR[], krs: KeyResult[]): Set<string> {
+  const roots = new Set<string>();
+
+  // OKR de Time "Outro" · squad multidisciplinar · público a TODOS os perfis
+  // (qualquer um vê e pode criar KR ligado a ele).
+  for (const o of okrs) {
+    if (o.ownerType === 'team' && o.sector === 'Outro') roots.add(o.id);
+  }
+
+  if (view === 'leader-org' || view === 'leader-team') {
+    for (const id of ownedOkrIds(persona, okrs)) roots.add(id);
+  } else {
+    // Colaborador: OKRs de Time do seu setor + OKRs com KR próprio.
+    const teamSectors = personaTeamSectors(persona, okrs, krs);
+    for (const o of okrs) {
+      if (o.ownerType === 'team' && o.sector !== undefined && teamSectors.has(o.sector)) roots.add(o.id);
+    }
+    for (const kr of krs) {
+      if (kr.responsible === persona) roots.add(kr.okrId);
+    }
+  }
+
+  return expandSubtree(roots, okrs);
+}
+
+export interface MetasVisibility {
+  okrIds: Set<string>;
+  krIds: Set<string>;
+}
+
+/**
+ * Conjunto de OKRs/KRs visíveis. `null` = vê tudo (Admin).
+ * OKRs de Org entram sempre (box público); os filhos só se no domínio da persona.
+ */
+export function computeMetasVisibility(
+  view: MetasViewProfile,
+  okrs: OKR[],
+  krs: KeyResult[],
+): MetasVisibility | null {
+  if (isAllAccessView(view)) return null;
+  const persona = personaForViewProfile(view);
+  if (!persona) return null;
+
+  const okrIds = new Set<string>();
+  // Box dos OKRs de Org é público a todos.
+  for (const o of okrs) {
+    if (o.ownerType === 'organization') okrIds.add(o.id);
+  }
+  // Domínio da persona (OKRs de Time abaixo do seu / do seu time).
+  const domain = domainOkrIds(view, persona, okrs, krs);
+  for (const id of domain) okrIds.add(id);
+
+  // KR visível só se o OKR dele está no domínio (não no box público de Org) ou é responsável.
+  const krIds = new Set<string>();
+  for (const kr of krs) {
+    if (domain.has(kr.okrId) || kr.responsible === persona) krIds.add(kr.id);
+  }
+
+  return { okrIds, krIds };
+}
+
+/**
+ * KRs relevantes ao usuário logado pra a tela Overview (listas de KR). `null` =
+ * Admin (todos). Diferente de computeMetasVisibility: aqui é por RESPONSABILIDADE
+ * (não há boxes públicos de Org). Os gráficos da Overview seguem globais.
+ *   - Líder: KRs do seu subtree (dele + subordinados diretos/indiretos).
+ *   - Colaborador: só os KRs em que é responsável.
+ */
+export function overviewVisibleKrIds(
+  view: MetasViewProfile,
+  okrs: OKR[],
+  krs: KeyResult[],
+): Set<string> | null {
+  if (isAllAccessView(view)) return null;
+  const persona = personaForViewProfile(view);
+  if (!persona) return null;
+
+  const result = new Set<string>();
+  if (view === 'collaborator') {
+    for (const kr of krs) {
+      if (kr.responsible === persona) result.add(kr.id);
+    }
+    return result;
+  }
+  // Líder (org/time): tudo abaixo do(s) OKR(s) que é responsável + os próprios.
+  const subtree = expandSubtree(ownedOkrIds(persona, okrs), okrs);
+  for (const kr of krs) {
+    if (subtree.has(kr.okrId) || kr.responsible === persona) result.add(kr.id);
+  }
+  return result;
+}
+
+/**
+ * Pode encerrar (desativar) um OKR/KR? Só Admin, o dono (responsável · proxy de
+ * "quem criou") ou o gestor — quem tem o item no seu subtree de responsabilidade.
+ */
+export function canCloseOkr(view: MetasViewProfile, okr: OKR, okrs: OKR[]): boolean {
+  if (isAllAccessView(view)) return true;
+  const persona = personaForViewProfile(view);
+  if (!persona) return false;
+  if (okrResponsible(okr) === persona) return true;
+  return expandSubtree(ownedOkrIds(persona, okrs), okrs).has(okr.id);
+}
+
+export function canCloseKr(
+  view: MetasViewProfile,
+  kr: KeyResult,
+  okrs: OKR[],
+  krs: KeyResult[],
+): boolean {
+  if (isAllAccessView(view)) return true;
+  const persona = personaForViewProfile(view);
+  if (!persona) return false;
+  if (kr.responsible === persona) return true;
+  if (expandSubtree(ownedOkrIds(persona, okrs), okrs).has(kr.okrId)) return true;
+  // Gestor via KR pai.
+  let current: KeyResult | undefined = kr;
+  const seen = new Set<string>();
+  while (current?.parentKrId && !seen.has(current.id)) {
+    seen.add(current.id);
+    const parent = krs.find(k => k.id === current!.parentKrId);
+    if (parent?.responsible === persona) return true;
+    current = parent;
+  }
+  return false;
+}

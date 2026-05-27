@@ -12,6 +12,9 @@ import { LinkedAccountsProvider } from './contexts/LinkedAccountsProvider';
 import { NavigationProvider } from './contexts/NavigationProvider';
 import { NewsPopProvider } from './contexts/NewsPopProvider';
 import { SiaBridge } from './contexts/SiaBridge';
+import { MetasProvider } from './contexts/MetasProvider';
+import { MetasOkrVersionProvider } from './contexts/MetasOkrVersionProvider';
+import { MetasLeaderViewProvider } from './contexts/MetasLeaderViewProvider';
 import App from './App.tsx';
 
 createRoot(document.getElementById('root')!).render(
@@ -26,7 +29,13 @@ createRoot(document.getElementById('root')!).render(
                   <TopMenuCustomProvider>
                     <NewsPopProvider>
                       <SiaBridge>
-                        <App />
+                        <MetasProvider>
+                          <MetasOkrVersionProvider>
+                            <MetasLeaderViewProvider>
+                              <App />
+                            </MetasLeaderViewProvider>
+                          </MetasOkrVersionProvider>
+                        </MetasProvider>
                       </SiaBridge>
                     </NewsPopProvider>
                   </TopMenuCustomProvider>

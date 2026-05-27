@@ -1,0 +1,201 @@
+import type { Cycle, KeyResult, OKR } from '../types';
+import { calculateOKRProgress, getKRUpdateStatus } from './progress';
+import { daysSince } from './format';
+import { getTeamLabel } from './teams';
+
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+const TEAM_STATUS_OK_THRESHOLD = 70;
+const TEAM_STATUS_WARN_THRESHOLD = 40;
+
+export type TeamStatusTone = 'ok' | 'warn' | 'late';
+
+export interface TeamStat {
+  team: string;
+  percent: number;
+  tone: TeamStatusTone;
+  /** V7 · true quando o grupo é um time/área (sector) · false p/ "Organização". */
+  isTeam?: boolean;
+}
+
+/**
+ * Mock estático de progresso semanal · ver Migration Map §12.1 (D1 sugestão A).
+ * Substituir por derivação real de check-ins em fase futura.
+ */
+const MOCK_WEEKLY_PROGRESS: Record<number, number> = {
+  1: 20,
+  2: 25,
+  3: 26,
+  4: 29,
+  5: 33,
+  6: 40,
+  7: 55,
+};
+
+export interface BurnUpData {
+  xLabels: string[];
+  reference: number[];
+  realized: number[];
+  /** Total de semanas do ciclo inteiro · pode diferir das xLabels (que truncam). */
+  totalWeeks: number;
+}
+
+/**
+ * Burn-up · monta as séries até a última semana com dado mock.
+ *
+ * Truncar (em vez de preencher faltantes com null/NaN) é necessário porque
+ * o `LineChart` do `@smartleader/ui` espera `data: number[]` e calcula o
+ * domínio Y via `Math.max(0, ...flatten(data))` · qualquer NaN/undefined
+ * propaga para todos os ticks (vira `NaN%`). Visualmente comunica "evolução
+ * até a semana atual", próximo ao que o V4 fazia com `connectNulls={false}`.
+ */
+export function computeBurnUpData(cycle: Cycle, isV7 = false): BurnUpData {
+  const start = new Date(cycle.startDate);
+  const end = new Date(cycle.endDate);
+  const totalWeeks = Math.max(1, Math.ceil((end.getTime() - start.getTime()) / WEEK_MS));
+
+  const mockWeeks = Object.keys(MOCK_WEEKLY_PROGRESS)
+    .map(k => Number(k))
+    .filter(n => Number.isFinite(n) && n >= 1 && n <= totalWeeks);
+  const lastDefinedWeek = mockWeeks.length > 0 ? Math.max(...mockWeeks) : 0;
+  const currentWeek = Math.max(lastDefinedWeek, 1);
+
+  // Realizado · vai só até a semana atual (último dado mock). Idêntico nas duas
+  // variantes · é a linha verde que comunica "estamos na semana N".
+  const realized: number[] = [0];
+  let lastRealized = 0;
+  for (let i = 1; i <= currentWeek; i++) {
+    const value = MOCK_WEEKLY_PROGRESS[i];
+    if (typeof value === 'number') lastRealized = value;
+    realized.push(lastRealized);
+  }
+
+  // V7 · eixo cobre o ciclo inteiro (S0..S{totalWeeks}) e a Referência sobe de
+  // 0 a 100% ao longo de todo o ciclo (referência até o atingimento total). O
+  // Realizado (array mais curto) para na semana atual · o LineChart plota cada
+  // série pelo próprio índice (x = i * passo, passo derivado das xLabels), então
+  // a linha verde termina em S{currentWeek} mesmo com o eixo indo até S{totalWeeks}.
+  // Outras versões · trunca o eixo na semana atual (comportamento original).
+  const axisWeeks = isV7 ? totalWeeks : currentWeek;
+
+  const xLabels = ['S0', ...Array.from({ length: axisWeeks }, (_, i) => `S${i + 1}`)];
+  const reference = [
+    0,
+    ...Array.from({ length: axisWeeks }, (_, i) =>
+      Math.round(((i + 1) / totalWeeks) * 100),
+    ),
+  ];
+
+  return { xLabels, reference, realized, totalWeeks };
+}
+
+export function computeTeamStats(cycleOkrs: OKR[], parentKrs: KeyResult[]): TeamStat[] {
+  const teams = [...new Set(cycleOkrs.map(o => o.owner))];
+  return teams.map(team => {
+    const teamOkrs = cycleOkrs.filter(o => o.owner === team);
+    const teamKrs = parentKrs.filter(kr => teamOkrs.some(o => o.id === kr.okrId));
+    const updated = teamKrs.filter(kr => getKRUpdateStatus(kr) === 'updated').length;
+    const total = teamKrs.length;
+    const percent = total > 0 ? Math.round((updated / total) * 100) : 0;
+    const tone: TeamStatusTone =
+      percent >= TEAM_STATUS_OK_THRESHOLD
+        ? 'ok'
+        : percent >= TEAM_STATUS_WARN_THRESHOLD
+          ? 'warn'
+          : 'late';
+    return { team, percent, tone };
+  });
+}
+
+/**
+ * V7 · agrupa por time/área (o `sector` do OKR de Time · OKRs de Organização
+ * caem em "Organização"), refletindo o chip de time da tela de OKRs · em vez de
+ * agrupar por owner-pessoa como o computeTeamStats original.
+ */
+export function computeTeamStatsV7(cycleOkrs: OKR[], parentKrs: KeyResult[]): TeamStat[] {
+  const groups = new Map<string, { okrIds: Set<string>; isTeam: boolean }>();
+  cycleOkrs.forEach(okr => {
+    const isTeam = okr.ownerType === 'team';
+    // "Outro" vira "Outro 1/2/..." (enumerado por criação) · squads separados no gráfico.
+    const key = isTeam ? (getTeamLabel(okr, cycleOkrs) ?? okr.owner) : 'Organização';
+    const group = groups.get(key) ?? { okrIds: new Set<string>(), isTeam };
+    group.okrIds.add(okr.id);
+    groups.set(key, group);
+  });
+
+  return [...groups.entries()].map(([team, { okrIds, isTeam }]) => {
+    const teamKrs = parentKrs.filter(kr => okrIds.has(kr.okrId));
+    const updated = teamKrs.filter(kr => getKRUpdateStatus(kr) === 'updated').length;
+    const total = teamKrs.length;
+    const percent = total > 0 ? Math.round((updated / total) * 100) : 0;
+    const tone: TeamStatusTone =
+      percent >= TEAM_STATUS_OK_THRESHOLD
+        ? 'ok'
+        : percent >= TEAM_STATUS_WARN_THRESHOLD
+          ? 'warn'
+          : 'late';
+    return { team, percent, tone, isTeam };
+  });
+}
+
+/** Dias desde o último check-in (ou criação, se nunca atualizou). */
+function krStaleDays(kr: KeyResult, now: Date): number {
+  const sinceCheckin = daysSince(kr.lastCheckinDate, now);
+  return Number.isFinite(sinceCheckin) ? sinceCheckin : daysSince(kr.createdAt, now);
+}
+
+/** KRs sem atualização, ordenados do mais atrasado pro menos. */
+export function computePendingKrs(parentKrs: KeyResult[], now: Date = new Date()): KeyResult[] {
+  return parentKrs
+    .filter(kr => getKRUpdateStatus(kr, now) !== 'updated')
+    .sort((a, b) => krStaleDays(b, now) - krStaleDays(a, now));
+}
+
+export interface ResponsibleEntry {
+  key: string;
+  name: string;
+  team: string;
+  days: number;
+  count: number;
+}
+
+export function computeResponsibleMap(
+  pendingKrs: KeyResult[],
+  cycleOkrs: OKR[],
+  now: Date = new Date(),
+): ResponsibleEntry[] {
+  const map = new Map<string, ResponsibleEntry>();
+
+  pendingKrs.forEach(kr => {
+    const okr = cycleOkrs.find(o => o.id === kr.okrId);
+    const team = okr?.owner ?? '';
+    const key = `${kr.responsible}__${team}`;
+    const sinceCheckin = daysSince(kr.lastCheckinDate, now);
+    const sinceCreated = daysSince(kr.createdAt, now);
+    const days = Number.isFinite(sinceCheckin) ? sinceCheckin : sinceCreated;
+    const existing = map.get(key);
+    if (existing) {
+      existing.count += 1;
+      existing.days = Math.max(existing.days, days);
+    } else {
+      map.set(key, { key, name: kr.responsible, team, days, count: 1 });
+    }
+  });
+
+  return [...map.values()].sort((a, b) => b.count - a.count || b.days - a.days);
+}
+
+/**
+ * Apenas KRs raiz, do ciclo, ativos. Pra alimentar Overview helpers.
+ */
+export function filterParentKrs(cycleKrs: KeyResult[]): KeyResult[] {
+  return cycleKrs.filter(kr => kr.active && !kr.parentKrId);
+}
+
+export function computeAverageOrgProgress(orgOkrs: OKR[], cycleKrs: KeyResult[]): number {
+  if (orgOkrs.length === 0) return 0;
+  const sum = orgOkrs.reduce(
+    (acc, okr) => acc + calculateOKRProgress(okr.id, cycleKrs),
+    0,
+  );
+  return Math.round(sum / orgOkrs.length);
+}

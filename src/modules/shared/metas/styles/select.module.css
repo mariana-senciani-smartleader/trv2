@@ -1,0 +1,93 @@
+/* MetasSelect · CSS Module próprio · gap de DS */
+
+.root {
+  position: relative;
+  display: inline-flex;
+  width: 100%;
+}
+
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-spacing-md);
+  width: 100%;
+  height: 40px;
+  padding: 0 var(--sl-spacing-lg);
+  background-color: var(--sl-bg-primary);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-md);
+  color: var(--sl-text-primary);
+  font-size: var(--sl-text-sm);
+  font-family: inherit;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s ease;
+}
+
+.trigger:hover:not(:disabled) {
+  border-color: var(--sl-border-primary);
+}
+
+.trigger:focus-visible {
+  outline: 2px solid var(--sl-brand-500);
+  outline-offset: 1px;
+  border-color: var(--sl-brand-500);
+}
+
+.trigger:disabled {
+  background-color: var(--sl-bg-secondary);
+  color: var(--sl-text-placeholder);
+  cursor: not-allowed;
+}
+
+.placeholder {
+  color: var(--sl-text-placeholder);
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 80;
+  background-color: var(--sl-bg-primary);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-md);
+  box-shadow: 0 8px 24px rgba(16, 24, 40, 0.12);
+  max-height: 240px;
+  overflow-y: auto;
+  padding: var(--sl-spacing-xs);
+  list-style: none;
+  margin: 0;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
+  background: transparent;
+  border: 0;
+  border-radius: var(--sl-radius-sm);
+  color: var(--sl-text-primary);
+  font-size: var(--sl-text-sm);
+  font-family: inherit;
+  cursor: pointer;
+  text-align: left;
+  transition: background-color 0.1s ease;
+}
+
+.option:hover,
+.option[aria-selected='true'] {
+  background-color: var(--sl-bg-secondary);
+}
+
+.option[aria-selected='true'] {
+  color: var(--sl-brand-700);
+  font-weight: 500;
+}
+
+[data-theme='dark'] .menu {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}

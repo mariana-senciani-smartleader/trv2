@@ -1,0 +1,130 @@
+.body {
+  max-width: var(--sl-container-max-width);
+  margin: 0 auto;
+  padding-top: var(--sl-spacing-xl);
+  padding-bottom: var(--sl-spacing-5xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-2xl);
+}
+
+/* Banner full-width · margens negativas escapam o padding (4xl = 32px) do
+   `.content` do AppShell · cobre lateral E topo, então o banner cola no
+   TopMenu sem gap. Mesmo trick do hero do `ModuleHeader`.
+   `margin-bottom: 4xl` cancela o `margin-top: -4xl` do hero do ModuleHeader
+   (`_hero_*` no DS) · sem isso o hero sobe 32px e cola o título "Desempenho"
+   embaixo da barra. Com o cancelamento, o `padding-top: 3xl` do hero vira o
+   respiro até o título. `z-index: 1` faz o banner pintar por cima do hero
+   (bg branco) pra o cinza do `padding-bottom` aparecer. */
+.cycleClosedBanner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-spacing-md);
+  position: relative;
+  z-index: 1;
+  margin: calc(-1 * var(--sl-spacing-4xl)) calc(-1 * var(--sl-spacing-4xl)) var(--sl-spacing-4xl);
+  padding: var(--sl-spacing-xs) var(--sl-spacing-4xl);
+  /* Altura fixa = mesma da barra do Admin (que é definida pela altura do botão
+     Reabrir). Sem isso, a barra de Líder/Colab (sem botão) encolhe pra altura do
+     texto e fica sutil demais. */
+  min-height: 46px;
+  background-color: var(--sl-gray-100);
+  border-bottom: 1px solid var(--sl-border-primary);
+}
+
+.cycleClosedBannerInfo {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  color: var(--sl-text-secondary);
+  font-size: var(--sl-text-sm);
+}
+
+.cycleClosedBannerIcon {
+  width: 16px;
+  height: 16px;
+  color: var(--sl-text-primary);
+  flex-shrink: 0;
+}
+
+.cycleClosedBannerButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
+  background-color: var(--sl-bg-primary);
+  border: 1px solid var(--sl-border-primary);
+  border-radius: var(--sl-radius-md);
+  color: var(--sl-text-secondary);
+  font-size: var(--sl-text-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.cycleClosedBannerButton:hover {
+  background-color: var(--sl-gray-50);
+}
+
+.cycleClosedBannerButton:focus-visible {
+  outline: 2px solid var(--sl-brand-500);
+  outline-offset: 2px;
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  flex-wrap: nowrap;
+}
+
+.versionSelectWrap {
+  width: 140px;
+  flex-shrink: 0;
+}
+
+.headerActions > button {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.toastWrap {
+  position: fixed;
+  bottom: var(--sl-spacing-3xl);
+  right: var(--sl-spacing-3xl);
+  z-index: 1100;
+  pointer-events: none;
+}
+
+.toastWrap > * {
+  pointer-events: auto;
+  min-width: 280px;
+  max-width: 420px;
+  animation: metasToastEnter 0.2s ease-out;
+}
+
+@keyframes metasToastEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 768px) {
+  .body {
+    padding-left: var(--sl-spacing-xl);
+    padding-right: var(--sl-spacing-xl);
+    gap: var(--sl-spacing-xl);
+  }
+
+  .cycleClosedBanner {
+    margin: calc(-1 * var(--sl-spacing-xl)) calc(-1 * var(--sl-spacing-xl)) 0;
+    padding: var(--sl-spacing-lg) var(--sl-spacing-xl);
+    flex-wrap: wrap;
+  }
+}

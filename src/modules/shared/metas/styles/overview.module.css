@@ -1,0 +1,716 @@
+/* ============================================================
+   Overview tab · dashboard, burn-up, team status, pending lists
+   ============================================================ */
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-2xl);
+}
+
+.topGrid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: var(--sl-spacing-xl);
+}
+
+.card {
+  border-radius: var(--sl-radius-xl);
+  border: 1px solid var(--sl-border-secondary);
+  background-color: var(--sl-bg-primary);
+  padding: var(--sl-spacing-xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-lg);
+}
+
+.cardHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sl-spacing-md);
+}
+
+.sectionTitleGroup {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+}
+
+.sectionTitleBar {
+  width: 4px;
+  height: 20px;
+  border-radius: var(--sl-radius-full);
+  background-color: var(--sl-brand-500);
+  flex-shrink: 0;
+}
+
+.sectionTitleBarWarn {
+  background-color: var(--sl-warning-500);
+}
+
+.sectionTitleBarError {
+  background-color: var(--sl-error-500);
+}
+
+.sectionTitle {
+  font-size: var(--sl-text-sm);
+  font-weight: 600;
+  color: var(--sl-text-primary);
+  margin: 0;
+}
+
+.sectionSubtitle {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-quaternary);
+  margin: 2px 0 0;
+}
+
+.cyclePill {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--sl-spacing-xs) var(--sl-spacing-md);
+  border-radius: var(--sl-radius-full);
+  background-color: var(--sl-brand-50);
+  color: var(--sl-brand-700);
+  font-size: var(--sl-text-xs);
+  font-weight: 500;
+}
+
+/* Team status list */
+.teamList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xl);
+  padding-top: var(--sl-spacing-md);
+}
+
+.teamRow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+}
+
+.teamName {
+  font-size: var(--sl-text-sm);
+  font-weight: 500;
+  color: var(--sl-text-primary);
+  margin: 0;
+}
+
+/* V7 · chip do time/área (sector) · mesma identidade roxa do chip da tela OKR.
+   Usado no "Status por time" e nos boxes de KRs pendentes. */
+.teamTag {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 4px;
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border-radius: var(--sl-radius-full);
+  background-color: color-mix(in srgb, #7a5af8 10%, var(--sl-bg-primary));
+  color: #7a5af8;
+  font-size: var(--sl-text-xs);
+  font-weight: 500;
+  line-height: 16px;
+}
+
+.teamProgress {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+}
+
+.teamProgressTrack {
+  flex: 1;
+  height: 10px;
+  border-radius: var(--sl-radius-full);
+  background-color: var(--sl-gray-200);
+  overflow: hidden;
+}
+
+.teamProgressFill {
+  height: 100%;
+  border-radius: var(--sl-radius-full);
+  transition: width 0.3s ease;
+}
+
+.teamProgressFillOk {
+  background-color: var(--sl-success-500);
+}
+
+.teamProgressFillWarn {
+  background-color: var(--sl-warning-500);
+}
+
+.teamProgressFillLate {
+  background-color: var(--sl-error-500);
+}
+
+/* ============================================================
+   V7 · animações de "construção" da Overview ao entrar na tela
+   ============================================================ */
+
+/* Barra de time · preenche da esquerda (0 → valor atual). O `to` da keyframe
+   herda a largura inline (width: X%), então cada barra para no seu valor. */
+@keyframes teamFillV7 {
+  from { width: 0; }
+}
+.teamProgressFillV7 {
+  animation: teamFillV7 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ============================================================
+   Gráfico próprio de Saúde do Ciclo (BurnUpChartV7) · réplica fiel do
+   LineChart do @smartleader/ui (HTML pros eixos/legenda/grid · SVG só pro
+   plot), com a linha Realizado desenhada via stroke-dashoffset. Valores
+   espelhados do ChartShell do DS (mesmos tokens · fonte/espaçamento idênticos).
+   ============================================================ */
+.chartV7 {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--sl-spacing-2xl) + 15px);
+  width: 100%;
+}
+.chartV7Legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sl-spacing-md) var(--sl-spacing-lg);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.chartV7LegendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+}
+.chartV7Dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.chartV7LegendLabel {
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-secondary);
+}
+.chartV7PlotColumn {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.chartV7PlotArea {
+  position: relative;
+  width: 100%;
+  height: 220px;
+}
+.chartV7YAxis {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.chartV7YAxisRow {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  height: 18px;
+  transform: translateY(-50%);
+}
+.chartV7YAxisValue {
+  width: 40px;
+  flex-shrink: 0;
+  text-align: right;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+  font-variant-numeric: tabular-nums;
+  line-height: 18px;
+}
+.chartV7YAxisLine {
+  flex: auto;
+  height: 1px;
+  background-image: linear-gradient(
+    to right,
+    var(--sl-border-secondary) 0,
+    var(--sl-border-secondary) 4px,
+    transparent 4px,
+    transparent 8px
+  );
+  background-repeat: repeat-x;
+  background-size: 8px 1px;
+}
+/* Wrapper em div (não replaced element) · honra o inset corretamente. O SVG
+   preenche o div com width/height 100% pra não vazar pela altura intrínseca. */
+.chartV7PlotInner {
+  position: absolute;
+  inset: 0 0 0 56px;
+}
+.chartV7Plot {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* Eixo X alinhado aos pontos · cada tick posicionado em i/(n-1) (mesma fração
+   dos pontos do plot), em vez de space-between (que desalinhava dos pontos). */
+.chartV7XAxis {
+  position: relative;
+  height: 18px;
+  margin: var(--sl-spacing-sm) 0 0 56px;
+}
+.chartV7XAxisTick {
+  position: absolute;
+  top: 0;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+  font-variant-numeric: tabular-nums;
+  line-height: 18px;
+  white-space: nowrap;
+}
+.chartV7RefLine {
+  fill: none;
+  stroke: var(--sl-brand-500);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Linha Realizado · desenhada da esquerda pra direita ao longo da diagonal real
+   (pathLength normalizado · stroke-dashoffset 1 → 0) em ~3s. */
+@keyframes drawRealizedV7 {
+  to { stroke-dashoffset: 0; }
+}
+.chartV7RealizedLine {
+  fill: none;
+  stroke: var(--sl-success-500);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: drawRealizedV7 3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+/* Tooltip · réplica do tooltip do LineChart do DS. */
+/* Crosshair vertical (pontilhado) e marcadores (círculos) no ponto sob o hover. */
+.chartV7Crosshair {
+  stroke: var(--sl-border-primary);
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+  pointer-events: none;
+}
+.chartV7HoverDot {
+  position: absolute;
+  box-sizing: border-box;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--sl-bg-primary);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 5;
+  pointer-events: none;
+}
+
+.chartV7Tooltip {
+  position: absolute;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 180px;
+  padding: 8px 12px;
+  background: var(--sl-bg-primary);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-md);
+  box-shadow: 0 4px 8px -2px #1018281a, 0 2px 4px -2px #1018280f;
+  font-family: var(--sl-font-family-body);
+  font-size: 12px;
+  line-height: 18px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.chartV7TooltipTitle {
+  margin-bottom: 2px;
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+.chartV7TooltipRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.chartV7TooltipLabel {
+  flex: auto;
+  min-width: 0;
+  color: var(--sl-text-tertiary);
+  font-weight: var(--sl-font-medium);
+}
+.chartV7TooltipValue {
+  flex-shrink: 0;
+  color: var(--sl-text-primary);
+  font-weight: var(--sl-font-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .teamProgressFillV7 {
+    animation: none;
+  }
+  .chartV7RealizedLine {
+    stroke-dashoffset: 0;
+    animation: none;
+  }
+}
+
+.teamPercent {
+  font-size: var(--sl-text-sm);
+  font-weight: 500;
+  color: var(--sl-text-primary);
+  font-variant-numeric: tabular-nums;
+  min-width: 48px;
+  text-align: right;
+}
+
+/* Pending KR card */
+.pendingList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+}
+
+.pendingCard {
+  display: grid;
+  grid-template-columns: 1fr auto auto auto;
+  align-items: center;
+  gap: var(--sl-spacing-xl);
+  padding: var(--sl-spacing-lg) var(--sl-spacing-xl);
+  border-radius: var(--sl-radius-lg);
+  border: 1px solid var(--sl-border-secondary);
+  background-color: var(--sl-bg-primary);
+  transition: box-shadow 0.15s ease;
+}
+
+.pendingCard:hover {
+  box-shadow: 0 4px 12px rgba(16, 24, 40, 0.06);
+}
+
+.pendingCardLeft {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xs);
+  min-width: 0;
+}
+
+.pendingTitleRow {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+  flex-wrap: wrap;
+}
+
+.pendingTitle {
+  font-size: var(--sl-text-sm);
+  font-weight: 500;
+  color: var(--sl-text-primary);
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pendingResponsible {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sl-spacing-xs);
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-quaternary);
+  margin: 0;
+}
+
+.pendingProgressWrap {
+  width: 160px;
+}
+
+.pendingValue {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-quaternary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  min-width: 100px;
+  text-align: right;
+}
+
+.pendingActions {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+}
+
+.pendingIconButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--sl-radius-md);
+  background: transparent;
+  border: 0;
+  color: var(--sl-text-quaternary);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.pendingIconButton:hover {
+  background-color: var(--sl-bg-secondary);
+  color: var(--sl-text-secondary);
+}
+
+.pendingIconButton:focus-visible {
+  outline: 2px solid var(--sl-brand-500);
+  outline-offset: 1px;
+}
+
+.daysBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+  font-size: var(--sl-text-xs);
+  font-weight: 600;
+  color: var(--sl-warning-700);
+}
+
+.daysBadgeLate {
+  color: var(--sl-error-600);
+}
+
+.pendingEmpty {
+  text-align: center;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-quaternary);
+  padding: var(--sl-spacing-xl);
+}
+
+/* Responsible cards */
+.responsibleCard {
+  display: grid;
+  grid-template-columns: 1fr auto auto auto;
+  align-items: center;
+  gap: var(--sl-spacing-2xl);
+  padding: var(--sl-spacing-lg) var(--sl-spacing-xl);
+  border-radius: var(--sl-radius-lg);
+  border: 1px solid var(--sl-border-secondary);
+  background-color: var(--sl-bg-primary);
+}
+
+.responsibleInfo {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.responsibleName {
+  font-size: var(--sl-text-sm);
+  font-weight: 500;
+  color: var(--sl-text-primary);
+  margin: 0;
+}
+
+.responsibleTeam {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-quaternary);
+  margin: 2px 0 0;
+}
+
+.responsibleCount {
+  font-size: var(--sl-text-sm);
+  font-weight: 600;
+  color: var(--sl-text-primary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Modal detail · KR list inside responsible detail */
+.modalKrList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+  padding-top: var(--sl-spacing-md);
+}
+
+.modalKrCard {
+  border-radius: var(--sl-radius-lg);
+  border: 1px solid var(--sl-border-secondary);
+  background-color: var(--sl-bg-secondary);
+  padding: var(--sl-spacing-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+}
+
+.modalKrHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-spacing-md);
+  flex-wrap: wrap;
+}
+
+.modalKrTitle {
+  font-size: var(--sl-text-sm);
+  font-weight: 500;
+  color: var(--sl-text-primary);
+  margin: 0;
+}
+
+.modalKrOkrName {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-quaternary);
+  margin: 0;
+}
+
+.modalKrRow {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+}
+
+.modalKrProgress {
+  flex: 1;
+}
+
+.modalKrValue {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-quaternary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.modalKrActions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* KR detail modal · 2 columns big values */
+.detailValueGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sl-spacing-lg);
+}
+
+.detailValueBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+  padding: var(--sl-spacing-lg);
+  border-radius: var(--sl-radius-md);
+  border: 1px solid var(--sl-border-secondary);
+  background-color: var(--sl-bg-secondary);
+}
+
+.detailValueLabel {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-quaternary);
+  margin: 0;
+}
+
+.detailValue {
+  font-size: var(--sl-text-lg);
+  font-weight: 600;
+  color: var(--sl-text-primary);
+  font-variant-numeric: tabular-nums;
+  margin: 0;
+}
+
+.detailMeta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+}
+
+.detailMetaRow {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.detailEyebrow {
+  font-size: var(--sl-text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--sl-text-quaternary);
+  margin: 0;
+}
+
+.detailValueText {
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-primary);
+  font-weight: 500;
+  margin: 0;
+}
+
+@media (max-width: 900px) {
+  .topGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .pendingCard {
+    grid-template-columns: 1fr auto;
+    row-gap: var(--sl-spacing-md);
+  }
+
+  .pendingCard > *:nth-child(2),
+  .pendingCard > *:nth-child(3) {
+    grid-column: 1 / -1;
+  }
+
+  .responsibleCard {
+    grid-template-columns: 1fr auto;
+    row-gap: var(--sl-spacing-sm);
+  }
+}
+
+/* Paginação do "Status de atualização por time" · canto superior direito da seção. */
+.teamPager {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+}
+
+.teamPagerButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--sl-border-primary);
+  border-radius: var(--sl-radius-md);
+  background-color: var(--sl-bg-primary);
+  color: var(--sl-text-secondary);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.teamPagerButton:hover:not(:disabled) {
+  background-color: var(--sl-gray-50);
+}
+
+.teamPagerButton:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.teamPagerLabel {
+  min-width: 32px;
+  text-align: center;
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+  font-variant-numeric: tabular-nums;
+}

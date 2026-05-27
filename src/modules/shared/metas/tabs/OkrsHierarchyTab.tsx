@@ -1,0 +1,562 @@
+import { useState } from 'react';
+import { Button } from '@smartleader/ui';
+import { ArrowDown, Flag, Funnel, Plus, Search, Users } from 'lucide-react';
+import { useMetas } from '../../../../hooks/useMetas';
+import { useMetasOkrVersion } from '../../../../hooks/useMetasOkrVersion';
+import { useMetasViewProfile } from '../../../../hooks/useMetasViewProfile';
+import type { KeyResult, OKR } from '../types';
+import { calculateOKRProgress } from '../logic/progress';
+import { computeSearchVisibility } from '../logic/filters';
+import { computeMetasVisibility, personaForViewProfile } from '../logic/visibility';
+import { MAX_ACTIVE_CYCLES } from '../logic/constants';
+import CycleProgressRing from '../components/CycleProgressRing';
+import MetasSelect from '../components/MetasSelect';
+import OkrCard from '../components/OkrCard';
+import OrgOkrPill from '../components/OrgOkrPill';
+import CycleFormModal from '../components/modals/CycleFormModal';
+import OkrFormModal from '../components/modals/OkrFormModal';
+import KrFormModal from '../components/modals/KrFormModal';
+import ChildKrFormModal from '../components/modals/ChildKrFormModal';
+import CheckInFormModal from '../components/modals/CheckInFormModal';
+import ConfirmCloseCycleModal from '../components/modals/ConfirmCloseCycleModal';
+import BlockedActionModal from '../components/modals/BlockedActionModal';
+import CycleLockedModal from '../components/modals/CycleLockedModal';
+import ConfirmDeleteOkrModal from '../components/modals/ConfirmDeleteOkrModal';
+import ConfirmDeleteKrModal from '../components/modals/ConfirmDeleteKrModal';
+import KrDetailModalV5 from '../components/modals/KrDetailModalV5';
+import KrDetailModalV7 from '../components/modals/KrDetailModalV7';
+import OkrDetailModalV7 from '../components/modals/OkrDetailModalV7';
+import hierarchyStyles from '../styles/hierarchy.module.css';
+
+export default function OkrsHierarchyTab() {
+  const {
+    cycles,
+    activeCycle,
+    setActiveCycleId,
+    okrs,
+    krs,
+    reopenCycle,
+    closeCycle,
+  } = useMetas();
+
+  const { version } = useMetasOkrVersion();
+  const viewProfile = useMetasViewProfile();
+  // Admin vê e interage com tudo · Líder(es)/Colaborador têm visibilidade restrita.
+  const isAdmin = viewProfile === 'admin';
+  const isCollaborator = viewProfile === 'collaborator';
+  // V3 herda o visual da V2 · V4 tem renderização própria (V1 base + sobreposições) · V5 herda layout V4
+  const isV2 = version === 'v2' || version === 'v3';
+  const isV4 = version === 'v4' || version === 'v5' || version === 'v6' || version === 'v7';
+  const isV5 = version === 'v5' || version === 'v6' || version === 'v7';
+  const isV7 = version === 'v7';
+
+  const [selectedOkrIds, setSelectedOkrIds] = useState<Set<string>>(new Set());
+  const [selectedKrIds, setSelectedKrIds] = useState<Set<string>>(new Set());
+  const [searchQuery, setSearchQuery] = useState('');
+  const [myOkrsOnly, setMyOkrsOnly] = useState(false);
+
+  /* Modals */
+  const [cycleModalOpen, setCycleModalOpen] = useState(false);
+  const [okrModalOpen, setOkrModalOpen] = useState(false);
+  const [editingOkr, setEditingOkr] = useState<OKR | null>(null);
+  const [krModalOpen, setKrModalOpen] = useState(false);
+  const [krModalOkrId, setKrModalOkrId] = useState<string>('');
+  const [editingKr, setEditingKr] = useState<KeyResult | null>(null);
+  const [childKrModalOpen, setChildKrModalOpen] = useState(false);
+  const [childKrModalParent, setChildKrModalParent] = useState<KeyResult | null>(null);
+  const [editingChildKr, setEditingChildKr] = useState<KeyResult | null>(null);
+  const [closeConfirmOpen, setCloseConfirmOpen] = useState(false);
+  const [blockedModalOpen, setBlockedModalOpen] = useState(false);
+  const [lockedModalOpen, setLockedModalOpen] = useState(false);
+  const [deleteOkrTarget, setDeleteOkrTarget] = useState<OKR | null>(null);
+  const [deleteKrTarget, setDeleteKrTarget] = useState<KeyResult | null>(null);
+  /* V5 · clique no row abre detalhe · check-in via modal · criação via quick-add inline (OkrCard/KrRow) */
+  const [detailKr, setDetailKr] = useState<KeyResult | null>(null);
+  const [detailOkr, setDetailOkr] = useState<OKR | null>(null);
+  const [checkInKr, setCheckInKr] = useState<KeyResult | null>(null);
+
+  /* Usuário atual · persona fixa do perfil (Líder/Colaborador) ou 'Você' (Admin). */
+  const currentUser = personaForViewProfile(viewProfile) ?? 'Você';
+
+  /* Empty state */
+  if (!activeCycle) {
+    return (
+      <div className={hierarchyStyles.orgEmpty}>
+        Nenhum ciclo ativo. Crie um ciclo para começar.
+      </div>
+    );
+  }
+
+  const isCycleClosed = activeCycle.status === 'closed';
+  const cycleOkrs = okrs.filter(o => o.cycleId === activeCycle.id && o.active);
+  const cycleKrs = krs.filter(kr => cycleOkrs.some(o => o.id === kr.okrId) && kr.active);
+
+  const { visibleOkrIds, visibleKrIds } = computeSearchVisibility(searchQuery, cycleOkrs, cycleKrs);
+  const hasActiveSearch = searchQuery.trim().length > 0;
+
+  // Filtro por perfil (null = Admin vê tudo). Aplica antes do "Meus OKRs" e da busca.
+  const profileVis = computeMetasVisibility(viewProfile, cycleOkrs, cycleKrs);
+
+  const isOkrVisible = (o: OKR) => {
+    if (profileVis && !profileVis.okrIds.has(o.id)) return false;
+    if (myOkrsOnly && (o.responsible ?? o.owner) !== currentUser) return false;
+    if (!hasActiveSearch) return true;
+    return visibleOkrIds.has(o.id);
+  };
+
+  const isKrVisible = (kr: KeyResult) => {
+    if (profileVis && !profileVis.krIds.has(kr.id)) return false;
+    if (!hasActiveSearch) return true;
+    return visibleKrIds.has(kr.id);
+  };
+
+  const orgOkrs = cycleOkrs.filter(o => o.ownerType === 'organization' && isOkrVisible(o));
+  const teamOkrs = cycleOkrs.filter(o => o.ownerType === 'team' && isOkrVisible(o));
+
+  const cycleProgress = cycleOkrs.length === 0
+    ? 0
+    : Math.round(
+        cycleOkrs.reduce((sum, o) => sum + calculateOKRProgress(o.id, cycleKrs), 0) /
+          cycleOkrs.length,
+      );
+
+  const activeCycles = cycles.filter(c => c.status === 'active');
+  const canCreateCycle = activeCycles.length < MAX_ACTIVE_CYCLES;
+
+  const toggleOkrSelection = (id: string) =>
+    setSelectedOkrIds(prev => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+
+  const toggleKrSelection = (id: string) =>
+    setSelectedKrIds(prev => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+
+  const handleEditOkr = (okr: OKR) => {
+    setEditingOkr(okr);
+    setOkrModalOpen(true);
+  };
+
+  const handleEditKr = (kr: KeyResult) => {
+    setEditingKr(kr);
+    setKrModalOkrId(kr.okrId);
+    setKrModalOpen(true);
+  };
+
+  const handleEditChildKr = (kr: KeyResult) => {
+    const parent = krs.find(k => k.id === kr.parentKrId);
+    if (!parent) return;
+    setEditingChildKr(kr);
+    setChildKrModalParent(parent);
+    setChildKrModalOpen(true);
+  };
+
+  /* Ciclo encerrado · qualquer ação de escrita abre um modal. Admin pode reabrir
+     (BlockedActionModal); Líder/Colaborador só recebem o aviso de ações
+     indisponíveis (CycleLockedModal). A visualização continua livre. */
+  const requestBlocked = () => {
+    if (isAdmin) setBlockedModalOpen(true);
+    else setLockedModalOpen(true);
+  };
+
+  /* V5 · criação acontece via quick-add inline; edição inline dentro do KrDetailModalV5;
+     KrFormModal/ChildKrFormModal continuam sendo usados pelo menu três-pontos do row. */
+  const handleCheckInFromDetail = (kr: KeyResult) => {
+    setDetailKr(null);
+    if (isCycleClosed) {
+      requestBlocked();
+      return;
+    }
+    setCheckInKr(kr);
+  };
+
+  /* When searching, matched items appear auto-expanded · união com seleção manual */
+  const effectiveSelectedOkrIds = hasActiveSearch
+    ? new Set([...selectedOkrIds, ...visibleOkrIds])
+    : selectedOkrIds;
+
+  const effectiveSelectedKrIds = hasActiveSearch
+    ? new Set([...selectedKrIds, ...visibleKrIds])
+    : selectedKrIds;
+
+  const cycleBarMarkup = (
+    <div className={`${hierarchyStyles.cycleBar} ${isV2 ? hierarchyStyles.cycleBarV2 : ''}`.trim()}>
+      <div className={hierarchyStyles.cycleBarStart}>
+        <span className={isCycleClosed ? hierarchyStyles.dimmed : undefined}>
+          <CycleProgressRing value={cycleProgress} />
+        </span>
+        {/* Dropdown de ciclo permanece colorido/ativo mesmo com ciclo encerrado:
+            é o que permite navegar pra outro ciclo. */}
+        <div style={{ minWidth: 200 }}>
+          <MetasSelect
+            value={activeCycle.id}
+            onChange={setActiveCycleId}
+            options={activeCycles.map(c => ({ value: c.id, label: c.name }))}
+            triggerText={`Ciclo: ${activeCycle.name}`}
+            ariaLabel="Selecionar ciclo"
+          />
+        </div>
+      </div>
+      {/* Criar/Encerrar ciclo são ações restritas ao Admin. */}
+      {isAdmin && (
+        <div className={`${hierarchyStyles.cycleBarActions} ${isCycleClosed ? hierarchyStyles.dimmed : ''}`.trim()}>
+          <Button
+            variant="secondary"
+            size="md"
+            iconLeading={<Plus size={16} strokeWidth={2} />}
+            onClick={() => setCycleModalOpen(true)}
+            disabled={!canCreateCycle}
+          >
+            Criar ciclo
+          </Button>
+          <Button
+            variant="destructive-secondary"
+            size="md"
+            iconLeading={<Flag size={16} strokeWidth={2} />}
+            onClick={() => setCloseConfirmOpen(true)}
+            disabled={isCycleClosed}
+          >
+            Encerrar ciclo
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+
+  const toolbarMarkup = (
+    <div className={`${hierarchyStyles.toolbar} ${isV2 ? hierarchyStyles.toolbarV2 : ''} ${isCycleClosed ? hierarchyStyles.dimmed : ''}`.trim()}>
+      <div className={hierarchyStyles.toolbarSearchWrapper}>
+        <Search size={16} className={hierarchyStyles.toolbarSearchIcon} aria-hidden="true" />
+        <input
+          type="search"
+          className={hierarchyStyles.toolbarSearchInput}
+          placeholder="Pesquisar OKR ou KR..."
+          value={searchQuery}
+          onChange={e => setSearchQuery(e.target.value)}
+        />
+      </div>
+      <Button
+        variant="secondary"
+        size="md"
+        iconLeading={<Funnel size={16} strokeWidth={2} />}
+        disabled
+      >
+        {isV4 ? 'Smartfilter' : 'Filtro Smart'}
+      </Button>
+      {/* Colaborador já vê só o que é seu · o toggle "Meus OKRs" não faz sentido. */}
+      {!isCollaborator && (
+        <label className={isV4 ? hierarchyStyles.toolbarToggleSwitchV4 : hierarchyStyles.toolbarToggle}>
+          <input
+            type="checkbox"
+            checked={myOkrsOnly}
+            onChange={e => setMyOkrsOnly(e.target.checked)}
+          />
+          Meus OKRs
+        </label>
+      )}
+      <div className={hierarchyStyles.toolbarSpacer} />
+      <Button
+        variant="primary"
+        size="md"
+        iconLeading={<Plus size={16} strokeWidth={2} />}
+        onClick={() => {
+          if (isCycleClosed) {
+            requestBlocked();
+            return;
+          }
+          setEditingOkr(null);
+          setOkrModalOpen(true);
+        }}
+      >
+        Criar OKR
+      </Button>
+    </div>
+  );
+
+  return (
+    <div className={hierarchyStyles.shellWrapper}>
+      <div
+        className={`${hierarchyStyles.shell} ${isV2 ? hierarchyStyles.shellV2 : ''}`.trim()}
+      >
+        {isV2 ? (
+          <div className={hierarchyStyles.cycleControlsCardV2}>
+            {cycleBarMarkup}
+            {toolbarMarkup}
+          </div>
+        ) : (
+          <>
+            {cycleBarMarkup}
+            {toolbarMarkup}
+          </>
+        )}
+
+        {isV4 ? (
+          <>
+            {/* V4 · Org OKRs section · tabela com headers de coluna */}
+            <div className={`${hierarchyStyles.tableSectionV4} ${isCycleClosed ? hierarchyStyles.dimmed : ''}`.trim()}>
+              <div className={hierarchyStyles.tableSectionV4Header}>
+                <OrgOkrPill />
+                <span className={hierarchyStyles.orgSectionCount}>{orgOkrs.length}</span>
+              </div>
+              <div className={hierarchyStyles.tableColumnsV4}>
+                <span className={hierarchyStyles.tableColumnLabelV4}>
+                  Título <ArrowDown size={12} strokeWidth={2} aria-hidden="true" />
+                </span>
+                <span className={hierarchyStyles.tableColumnLabelV4}>
+                  Responsável <ArrowDown size={12} strokeWidth={2} aria-hidden="true" />
+                </span>
+                <span className={hierarchyStyles.tableColumnLabelV4}>
+                  Progresso <ArrowDown size={12} strokeWidth={2} aria-hidden="true" />
+                </span>
+                <span className={hierarchyStyles.tableColumnLabelV4}>
+                  Ações <ArrowDown size={12} strokeWidth={2} aria-hidden="true" />
+                </span>
+              </div>
+              {orgOkrs.length === 0 ? (
+                <p className={hierarchyStyles.orgEmpty}>
+                  {hasActiveSearch
+                    ? 'Nenhum OKR encontrado para essa busca'
+                    : 'Nenhum OKR de organização neste ciclo'}
+                </p>
+              ) : (
+                orgOkrs.map(okr => (
+                  <OkrCard
+                    key={okr.id}
+                    okr={okr}
+                    cycleOkrs={cycleOkrs}
+                    cycleKrs={cycleKrs}
+                    selectedOkrIds={effectiveSelectedOkrIds}
+                    toggleOkrSelection={toggleOkrSelection}
+                    selectedKrIds={effectiveSelectedKrIds}
+                    toggleKrSelection={toggleKrSelection}
+                    isOkrVisible={isOkrVisible}
+                    isKrVisible={isKrVisible}
+                    onEditOkr={handleEditOkr}
+                    onDeleteOkr={setDeleteOkrTarget}
+                    onEditKr={handleEditKr}
+                    onDeleteKr={setDeleteKrTarget}
+                    onEditChildKr={handleEditChildKr}
+                    onDeleteChildKr={setDeleteKrTarget}
+                    onOpenKrDetail={isV5 ? setDetailKr : undefined}
+                    onOpenOkrDetail={isV7 ? setDetailOkr : undefined}
+                    disabled={isCycleClosed}
+                    onBlockedWrite={requestBlocked}
+                  />
+                ))
+              )}
+            </div>
+
+            {/* V4 puro · Team OKRs em seção separada com breadcrumb · V5 aninha dentro do pai */}
+            {!isV5 && (
+              <div className={`${hierarchyStyles.tableSectionV4} ${isCycleClosed ? hierarchyStyles.dimmed : ''}`.trim()}>
+                <div className={hierarchyStyles.tableSectionV4Header}>
+                  <span className={hierarchyStyles.teamPillV4}>
+                    <Users size={14} strokeWidth={2} aria-hidden="true" />
+                    OKRs de Time
+                  </span>
+                  <span className={hierarchyStyles.orgSectionCount}>{teamOkrs.length}</span>
+                </div>
+                <div className={hierarchyStyles.tableColumnsV4}>
+                  <span className={hierarchyStyles.tableColumnLabelV4}>
+                    Título <ArrowDown size={12} strokeWidth={2} aria-hidden="true" />
+                  </span>
+                  <span className={hierarchyStyles.tableColumnLabelV4}>
+                    Responsável <ArrowDown size={12} strokeWidth={2} aria-hidden="true" />
+                  </span>
+                  <span className={hierarchyStyles.tableColumnLabelV4}>
+                    Progresso <ArrowDown size={12} strokeWidth={2} aria-hidden="true" />
+                  </span>
+                  <span className={hierarchyStyles.tableColumnLabelV4}>
+                    Ações <ArrowDown size={12} strokeWidth={2} aria-hidden="true" />
+                  </span>
+                </div>
+                {teamOkrs.length === 0 ? (
+                  <p className={hierarchyStyles.orgEmpty}>
+                    {hasActiveSearch
+                      ? 'Nenhum OKR encontrado para essa busca'
+                      : 'Nenhum OKR de time neste ciclo'}
+                  </p>
+                ) : (
+                  teamOkrs.map(okr => (
+                    <OkrCard
+                      key={okr.id}
+                      okr={okr}
+                      cycleOkrs={cycleOkrs}
+                      cycleKrs={cycleKrs}
+                      selectedOkrIds={effectiveSelectedOkrIds}
+                      toggleOkrSelection={toggleOkrSelection}
+                      selectedKrIds={effectiveSelectedKrIds}
+                      toggleKrSelection={toggleKrSelection}
+                      isOkrVisible={isOkrVisible}
+                      isKrVisible={isKrVisible}
+                      onEditOkr={handleEditOkr}
+                      onDeleteOkr={setDeleteOkrTarget}
+                      onEditKr={handleEditKr}
+                      onDeleteKr={setDeleteKrTarget}
+                      onEditChildKr={handleEditChildKr}
+                      onDeleteChildKr={setDeleteKrTarget}
+                      onOpenKrDetail={isV5 ? setDetailKr : undefined}
+                      disabled={isCycleClosed}
+                    />
+                  ))
+                )}
+              </div>
+            )}
+          </>
+        ) : (
+          /* V1/V2/V3 · seção única com OKRs raiz (team OKRs aninhados dentro) */
+          <div className={`${hierarchyStyles.orgSection} ${isV2 ? hierarchyStyles.orgSectionV2 : ''} ${isCycleClosed ? hierarchyStyles.dimmed : ''}`.trim()}>
+            <div className={hierarchyStyles.orgSectionHeader}>
+              <OrgOkrPill />
+              <span className={hierarchyStyles.orgSectionCount}>{orgOkrs.length}</span>
+            </div>
+            {orgOkrs.length === 0 ? (
+              <p className={hierarchyStyles.orgEmpty}>
+                {hasActiveSearch
+                  ? 'Nenhum OKR encontrado para essa busca'
+                  : 'Nenhum OKR de organização neste ciclo'}
+              </p>
+            ) : (
+              <div className={`${hierarchyStyles.orgList} ${isV2 ? hierarchyStyles.orgListV2 : ''}`.trim()}>
+                {orgOkrs.map(okr => (
+                  <OkrCard
+                    key={okr.id}
+                    okr={okr}
+                    cycleOkrs={cycleOkrs}
+                    cycleKrs={cycleKrs}
+                    selectedOkrIds={effectiveSelectedOkrIds}
+                    toggleOkrSelection={toggleOkrSelection}
+                    selectedKrIds={effectiveSelectedKrIds}
+                    toggleKrSelection={toggleKrSelection}
+                    isOkrVisible={isOkrVisible}
+                    isKrVisible={isKrVisible}
+                    onEditOkr={handleEditOkr}
+                    onDeleteOkr={setDeleteOkrTarget}
+                    onEditKr={handleEditKr}
+                    onDeleteKr={setDeleteKrTarget}
+                    onEditChildKr={handleEditChildKr}
+                    onDeleteChildKr={setDeleteKrTarget}
+                    onOpenKrDetail={isV5 ? setDetailKr : undefined}
+                    onOpenOkrDetail={isV7 ? setDetailOkr : undefined}
+                    disabled={isCycleClosed}
+                    onBlockedWrite={requestBlocked}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Modals */}
+      <CycleFormModal open={cycleModalOpen} onClose={() => setCycleModalOpen(false)} />
+      <OkrFormModal
+        open={okrModalOpen}
+        onClose={() => {
+          setOkrModalOpen(false);
+          setEditingOkr(null);
+        }}
+        cycleId={activeCycle.id}
+        editing={editingOkr}
+      />
+      <KrFormModal
+        open={krModalOpen}
+        onClose={() => {
+          setKrModalOpen(false);
+          setEditingKr(null);
+          setKrModalOkrId('');
+        }}
+        okrId={krModalOkrId}
+        editing={editingKr}
+      />
+      {childKrModalParent && (
+        <ChildKrFormModal
+          open={childKrModalOpen}
+          onClose={() => {
+            setChildKrModalOpen(false);
+            setEditingChildKr(null);
+            setChildKrModalParent(null);
+          }}
+          parentKr={childKrModalParent}
+          editing={editingChildKr}
+        />
+      )}
+      <ConfirmCloseCycleModal
+        open={closeConfirmOpen}
+        onClose={() => setCloseConfirmOpen(false)}
+        cycleName={activeCycle.name}
+        onConfirm={() => closeCycle(activeCycle.id)}
+      />
+      <BlockedActionModal
+        open={blockedModalOpen}
+        onClose={() => setBlockedModalOpen(false)}
+        cycleName={activeCycle.name}
+        onReopen={() => reopenCycle(activeCycle.id)}
+      />
+      <CycleLockedModal
+        open={lockedModalOpen}
+        onClose={() => setLockedModalOpen(false)}
+        cycleName={activeCycle.name}
+      />
+      <ConfirmDeleteOkrModal
+        open={deleteOkrTarget !== null}
+        onClose={() => setDeleteOkrTarget(null)}
+        okr={deleteOkrTarget}
+      />
+      <ConfirmDeleteKrModal
+        open={deleteKrTarget !== null}
+        onClose={() => setDeleteKrTarget(null)}
+        kr={deleteKrTarget}
+      />
+
+      {/* V5 · detalhe e check-in via modal · criação acontece inline em OkrCard/KrRow */}
+      {isV5 && (
+        <>
+          {isV7 ? (
+            <KrDetailModalV7
+              open={detailKr !== null}
+              onClose={() => setDetailKr(null)}
+              kr={detailKr}
+              okrs={cycleOkrs}
+              krs={cycleKrs}
+              onCheckIn={handleCheckInFromDetail}
+              className={isCycleClosed ? hierarchyStyles.dimmedModal : undefined}
+            />
+          ) : (
+            <KrDetailModalV5
+              open={detailKr !== null}
+              onClose={() => setDetailKr(null)}
+              kr={detailKr}
+              okrs={cycleOkrs}
+              krs={cycleKrs}
+              onCheckIn={handleCheckInFromDetail}
+              className={isCycleClosed ? hierarchyStyles.dimmedModal : undefined}
+            />
+          )}
+          <CheckInFormModal
+            open={checkInKr !== null}
+            onClose={() => setCheckInKr(null)}
+            kr={checkInKr}
+          />
+          {isV7 && (
+            <OkrDetailModalV7
+              open={detailOkr !== null}
+              onClose={() => setDetailOkr(null)}
+              okr={detailOkr}
+              okrs={cycleOkrs}
+              krs={cycleKrs}
+              className={isCycleClosed ? hierarchyStyles.dimmedModal : undefined}
+            />
+          )}
+        </>
+      )}
+    </div>
+  );
+}

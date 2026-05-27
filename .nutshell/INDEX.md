@@ -52,6 +52,7 @@ Para entender como essa pasta funciona, leia [README.md](README.md). Para o prot
 ## Modules · conhecimento por módulo do produto
 
 - [Início](modules/inicio.md) · feed + agenda + vagas · dispatcher por role (admin/leader/collaborator)
+- [Metas](modules/metas.md) · OKRs portados do Lovable · 4 inner-tabs (Overview · Hierarchy · Reports · Settings) · 13 modais · MetasContext com 12 CRUD · dispatcher por role
 - [Smart Connector](modules/smart-connector.md) · panels pós contratação + EndpointDetailModal interativo
 - [Pesquisas](modules/pesquisas.md) · product page + voice callout + 6 feature visuals
 - [Jornada](modules/jornada.md) · SmartApp gamificado, always dark, game callout + 6 feature visuals + paleta lilás/neon
@@ -94,3 +95,4 @@ Para entender como essa pasta funciona, leia [README.md](README.md). Para o prot
 ## Handoffs · contexto entre chats
 
 - [2026-05-02 · Modal + Avatar session](handoffs/2026-05-02-modal-avatar.md) · estado pós-sessão Modal API expandida + Avatar Tier 1 · pendências do Modal pra próximo chat
+- [2026-05-18 · OKR Migration Map](handoffs/2026-05-18-okr-migration-map.md) · Fase 0 do port Lovable → Nutshell · inventário completo de regras, fluxos, modais, gaps de DS e 15 decisões de produto

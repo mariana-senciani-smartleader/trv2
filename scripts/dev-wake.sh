@@ -23,6 +23,13 @@ SHOWCASE_LOG="$LOG_DIR/showcase-dev.log"
 NUTSHELL_PID="$LOG_DIR/nutshell-dev.pid"
 SHOWCASE_PID="$LOG_DIR/showcase-dev.pid"
 
+# DETACH · destacha 100% do shell parent. setsid (Linux/WSL2) cria nova sessão;
+# macOS não tem setsid, mas nohup + disown já blinda contra SIGTERM do TTY.
+DETACH="nohup"
+if command -v setsid >/dev/null 2>&1; then
+  DETACH="setsid nohup"
+fi
+
 # Detecta modo yalc · package.json com `file:.yalc/@smartleader` é o sinal canônico.
 # Em yalc puro, .npmrc é removido de propósito pelo setup · não confundir com falta de auth.
 IS_YALC_MODE=false
@@ -47,6 +54,19 @@ ask()  {
   read -r -p "  ❯ $prompt $hint: " reply
   reply="${reply:-$default}"
   [[ "$reply" =~ ^[Yy]$ ]]
+}
+
+# run_with_timeout SECS CMD ARGS... · usa `timeout` (Linux) ou `gtimeout` (coreutils no macOS).
+# Sem nenhum dos dois, roda sem limite · macOS sem coreutils não tem fallback nativo.
+run_with_timeout() {
+  local secs="$1"; shift
+  if command -v timeout >/dev/null 2>&1; then
+    timeout "$secs" "$@"
+  elif command -v gtimeout >/dev/null 2>&1; then
+    gtimeout "$secs" "$@"
+  else
+    "$@"
+  fi
 }
 
 wait_for_port() {
@@ -164,7 +184,7 @@ fi
 # Timeout · install não devia passar de 120s · se passar, store/lockfile inconsistente.
 # Sem --silent · com output, dá pra ver se trava em network/registry/peer resolution.
 step "Dependências do Nutshell"
-if timeout 120 npm install --no-audit --no-fund; then
+if run_with_timeout 120 npm install --no-audit --no-fund; then
   ok "deps Nutshell ok"
 else
   rc=$?
@@ -187,7 +207,7 @@ else
   # setsid + < /dev/null + disown · destacha 100% do shell parent · SIGTERM
   # do terminal pai (ex fechar janela WSL2) não propaga pro process group.
   NODE_OPTIONS="--max-old-space-size=4096" \
-    setsid nohup npm run dev > "$NUTSHELL_LOG" 2>&1 < /dev/null &
+    $DETACH npm run dev > "$NUTSHELL_LOG" 2>&1 < /dev/null &
   NUTSHELL_RUN_PID=$!
   echo "$NUTSHELL_RUN_PID" > "$NUTSHELL_PID"
   disown "$NUTSHELL_RUN_PID" 2>/dev/null || true
@@ -233,7 +253,7 @@ if [ -f "$SML_UI/package.json" ]; then
 
   # --reporter=append-only · linha-a-linha · dá pra ver onde trava (vs spinner mudo).
   # timeout 120 · pnpm install não devia passar disso · maior = store/lockfile inconsistente.
-  if timeout 120 pnpm install --dir "$SML_UI" --reporter=append-only; then
+  if run_with_timeout 120 pnpm install --dir "$SML_UI" --reporter=append-only; then
     ok "deps sml-ui ok"
 
     if lsof -ti:6006 >/dev/null 2>&1; then
@@ -244,7 +264,7 @@ if [ -f "$SML_UI/package.json" ]; then
       # (build:tokens + build:components + dev server, HMR repetido nos
       # manifests, costuma ser o primeiro a sofrer OOM em WSL2).
       NODE_OPTIONS="--max-old-space-size=4096" \
-        setsid nohup pnpm --dir "$SML_UI" nutbook > "$SHOWCASE_LOG" 2>&1 < /dev/null &
+        $DETACH pnpm --dir "$SML_UI" nutbook > "$SHOWCASE_LOG" 2>&1 < /dev/null &
       SHOWCASE_RUN_PID=$!
       echo "$SHOWCASE_RUN_PID" > "$SHOWCASE_PID"
       disown "$SHOWCASE_RUN_PID" 2>/dev/null || true

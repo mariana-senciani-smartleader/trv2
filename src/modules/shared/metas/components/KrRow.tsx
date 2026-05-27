@@ -1,0 +1,299 @@
+import { useState } from 'react';
+import { ChevronRight, KeyRound, Plus } from 'lucide-react';
+import type { KeyResult, OKR } from '../types';
+import { calculateKRProgress } from '../logic/progress';
+import { isKrComplete } from '../logic/completeness';
+import { getManagerForKr } from '../logic/managers';
+import { formatKrValue } from '../logic/format';
+import { useMetas } from '../../../../hooks/useMetas';
+import { useMetasOkrVersion } from '../../../../hooks/useMetasOkrVersion';
+import { useMetasViewProfile } from '../../../../hooks/useMetasViewProfile';
+import { canCloseKr } from '../logic/visibility';
+import ChildKrRow from './ChildKrRow';
+import InlineChildKrForm from './forms/InlineChildKrForm';
+import QuickAddInline from './forms/QuickAddInline';
+import KrAvatarsWithTooltips from './KrAvatarsWithTooltips';
+import KrExpandedPanel from './KrExpandedPanel';
+import MetasDropdownMenu from './MetasDropdownMenu';
+import MiniProgress from './MiniProgress';
+import hierarchyStyles from '../styles/hierarchy.module.css';
+import krStyles from '../styles/kr.module.css';
+
+interface KrRowProps {
+  kr: KeyResult;
+  okrs: OKR[];
+  krs: KeyResult[];
+  variant?: 'kr' | 'kr-team';
+  selectedKrIds: Set<string>;
+  toggleKrSelection: (id: string) => void;
+  onEditKr: (kr: KeyResult) => void;
+  onEditChildKr: (kr: KeyResult) => void;
+  onDeleteKr: (kr: KeyResult) => void;
+  onDeleteChildKr: (kr: KeyResult) => void;
+  /* V5 · clique no row abre modal de detalhe · undefined em outras versões */
+  onOpenKrDetail?: (kr: KeyResult) => void;
+  isKrVisible: (kr: KeyResult) => boolean;
+  disabled?: boolean;
+  onBlockedWrite?: () => void;
+}
+
+export default function KrRow({
+  kr,
+  okrs,
+  krs,
+  variant = 'kr',
+  selectedKrIds,
+  toggleKrSelection,
+  onEditKr,
+  onEditChildKr,
+  onDeleteKr,
+  onDeleteChildKr,
+  onOpenKrDetail,
+  isKrVisible,
+  disabled,
+  onBlockedWrite,
+}: KrRowProps) {
+  const { updateKR, addKR } = useMetas();
+  const { version } = useMetasOkrVersion();
+  const viewProfile = useMetasViewProfile();
+  // Encerrar KR só por quem é dono ou gestor (acima na árvore).
+  const canEndKr = canCloseKr(viewProfile, kr, okrs, krs);
+  // V3 herda o visual da V2 · V4 cai no fallback V1 · V5 substitui painel inline por modal
+  const isV2 = version === 'v2' || version === 'v3';
+  const isV5 = version === 'v5' || version === 'v6' || version === 'v7';
+  const isV7 = version === 'v7';
+  const [creatingChild, setCreatingChild] = useState(false);
+
+  // Ciclo encerrado · qualquer escrita pede reabertura em vez de executar.
+  const guardWrite = (action: () => void) => () => {
+    if (disabled) {
+      onBlockedWrite?.();
+      return;
+    }
+    action();
+  };
+
+  const handleRowActivate = () => {
+    if (isV5 && onOpenKrDetail) {
+      // V7 · incompleto (criado inline) · abre a edição. Completo (ou V5/V6) · detalhe.
+      if (isV7 && !isKrComplete(kr)) {
+        guardWrite(() => onEditKr(kr))();
+        return;
+      }
+      onOpenKrDetail(kr);
+      return;
+    }
+    toggleKrSelection(kr.id);
+  };
+
+  const manager = getManagerForKr(kr, okrs, krs);
+  const progress = calculateKRProgress(kr);
+  // V5 · cascata uniforme · KRs de org e team usam o mesmo indent (48px) relativo
+  // ao card pai · alinha key icons na mesma posição visual em ambos contextos.
+  const indentClass = isV2
+    ? ''
+    : isV5
+      ? hierarchyStyles.indentKr
+      : variant === 'kr-team'
+        ? hierarchyStyles.indentKrTeam
+        : hierarchyStyles.indentKr;
+  const isSelected = selectedKrIds.has(kr.id);
+  const children = krs.filter(
+    c => c.parentKrId === kr.id && c.active && isKrVisible(c),
+  );
+  const hasChildren = children.length > 0;
+  const label = hasChildren
+    ? `${progress}%`
+    : formatKrValue(kr.currentValue, kr.targetValue, kr.unit);
+
+  return (
+    <div className={isV2 ? krStyles.krRowCardV2 : ''}>
+      <div
+        role="button"
+        tabIndex={0}
+        className={`${krStyles.krRow} ${indentClass} ${isSelected ? krStyles.krRowSelected : ''}`.trim().replace(/\s+/g, ' ')}
+        onClick={handleRowActivate}
+        onKeyDown={event => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            handleRowActivate();
+          }
+        }}
+      >
+        <div className={krStyles.krRowLeft}>
+          {isV5 ? (
+            hasChildren ? (
+              <button
+                type="button"
+                aria-label={isSelected ? 'Colapsar KRs filhos' : 'Expandir KRs filhos'}
+                aria-expanded={isSelected}
+                className={krStyles.chevronButton}
+                onClick={event => {
+                  event.stopPropagation();
+                  toggleKrSelection(kr.id);
+                }}
+              >
+                <ChevronRight
+                  className={`${hierarchyStyles.chevron} ${isSelected ? hierarchyStyles.chevronOpen : ''}`}
+                  aria-hidden="true"
+                />
+              </button>
+            ) : (
+              /* Spacer invisível · reserva o espaço do chevron · key icon mantém posição
+                 alinhada entre KRs raiz com e sem filhos (mesma cascata em org/team) */
+              <span className={krStyles.chevronSpacer} aria-hidden="true" />
+            )
+          ) : (
+            <ChevronRight
+              className={`${hierarchyStyles.chevron} ${isSelected ? hierarchyStyles.chevronOpen : ''}`}
+              aria-hidden="true"
+            />
+          )}
+          <KeyRound
+            className={`${krStyles.krIcon} ${variant === 'kr-team' ? krStyles.krIconTeam : krStyles.krIconRoot}`}
+            aria-hidden="true"
+          />
+          <div>
+            <p className={krStyles.krTitle}>{kr.title}</p>
+            {hasChildren && (
+              <p className={krStyles.krMeta}>
+                {children.length} {children.length === 1 ? 'KR Filho' : 'KRs Filhos'}
+              </p>
+            )}
+          </div>
+        </div>
+        <KrAvatarsWithTooltips responsible={kr.responsible} manager={manager} />
+        <MiniProgress
+          value={progress}
+          label={label}
+          tone={isV5 && variant === 'kr-team' ? 'team' : 'brand'}
+        />
+        <div onClick={event => event.stopPropagation()}>
+          <MetasDropdownMenu
+            items={[
+              { label: 'Editar', onClick: guardWrite(() => onEditKr(kr)) },
+              {
+                label: 'Criar KR filho',
+                onClick: guardWrite(() => setCreatingChild(true)),
+              },
+              ...(canEndKr
+                ? [{ label: 'Encerrar KR', onClick: guardWrite(() => updateKR(kr.id, { active: false })) }]
+                : []),
+              { label: 'Excluir', onClick: guardWrite(() => onDeleteKr(kr)), danger: true },
+            ]}
+          />
+        </div>
+      </div>
+
+      {isV5 ? (
+        <>
+          {isSelected && children.length > 0 && (
+            <div className={isV2 ? hierarchyStyles.childKrListV2 : ''}>
+              {children.map(childKr => (
+                <ChildKrRow
+                  key={childKr.id}
+                  kr={childKr}
+                  okrs={okrs}
+                  krs={krs}
+                  selected={selectedKrIds.has(childKr.id)}
+                  onToggle={() => toggleKrSelection(childKr.id)}
+                  onEdit={() => onEditChildKr(childKr)}
+                  onDelete={() => onDeleteChildKr(childKr)}
+                  onOpenKrDetail={onOpenKrDetail}
+                  disabled={disabled}
+                  onBlockedWrite={onBlockedWrite}
+                  parentVariant={variant}
+                />
+              ))}
+            </div>
+          )}
+          {creatingChild && !disabled && (
+            <QuickAddInline
+              placeholder="Nome do Key Result Filho..."
+              onSave={title => {
+                if (isV7) {
+                  // V7 · salva o nome e já abre a edição pra preencher o resto.
+                  const newId = addKR({
+                    okrId: kr.okrId,
+                    parentKrId: kr.id,
+                    title,
+                    responsible: '',
+                    targetValue: 0,
+                    initialValue: 0,
+                    type: 'growth',
+                  });
+                  setCreatingChild(false);
+                  onEditChildKr({
+                    id: newId,
+                    okrId: kr.okrId,
+                    parentKrId: kr.id,
+                    title,
+                    responsible: '',
+                    targetValue: 0,
+                    currentValue: 0,
+                    initialValue: 0,
+                    type: 'growth',
+                    active: true,
+                    createdAt: new Date().toISOString(),
+                  });
+                  return;
+                }
+                addKR({
+                  okrId: kr.okrId,
+                  parentKrId: kr.id,
+                  title,
+                  responsible: 'Você',
+                  targetValue: 0,
+                  initialValue: 0,
+                  type: 'growth',
+                });
+                setCreatingChild(false);
+              }}
+              onCancel={() => setCreatingChild(false)}
+            />
+          )}
+        </>
+      ) : (
+        isSelected && (
+            <>
+              <KrExpandedPanel kr={kr} okrs={okrs} krs={krs} disabled={disabled} onBlockedWrite={onBlockedWrite} />
+              {children.length > 0 && (
+                <div className={isV2 ? hierarchyStyles.childKrListV2 : ''}>
+                  {children.map(childKr => (
+                    <ChildKrRow
+                      key={childKr.id}
+                      kr={childKr}
+                      okrs={okrs}
+                      krs={krs}
+                      selected={selectedKrIds.has(childKr.id)}
+                      onToggle={() => toggleKrSelection(childKr.id)}
+                      onEdit={() => onEditChildKr(childKr)}
+                      onDelete={() => onDeleteChildKr(childKr)}
+                      disabled={disabled}
+                      onBlockedWrite={onBlockedWrite}
+                      parentVariant={variant}
+                    />
+                  ))}
+                </div>
+              )}
+              {creatingChild && (
+                <InlineChildKrForm parentKr={kr} onClose={() => setCreatingChild(false)} />
+              )}
+              {!creatingChild && (
+                <div className={`${isV2 ? hierarchyStyles.inlineCreateNarrowV2 : hierarchyStyles.indentChild} ${hierarchyStyles.inlineCreate}`}>
+                  <button
+                    type="button"
+                    className={hierarchyStyles.inlineCreateButton}
+                    onClick={guardWrite(() => setCreatingChild(true))}
+                  >
+                    <Plus size={16} strokeWidth={2} aria-hidden="true" />
+                    Criar Key Result Filho
+                  </button>
+                </div>
+              )}
+            </>
+          )
+      )}
+    </div>
+  );
+}

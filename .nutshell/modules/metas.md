@@ -1,0 +1,460 @@
+---
+title: Módulo Metas
+updated: 2026-05-18
+author: Heverton Andrade + Claude
+tags: [modules, metas, okr, roles, profile, ports]
+related:
+  - ../handoffs/2026-05-18-okr-migration-briefing.md
+  - ../handoffs/2026-05-18-okr-migration-map.md
+  - ../conventions/contexts.md
+  - ../patterns/modal.md
+  - ../patterns/charts.md
+  - ./inicio.md
+---
+
+# Módulo Metas · OKRs portados do Lovable, role-aware
+
+Migração do projeto OKR (Lovable + vibe coding) para o Nutshell. Apenas a **lógica de comportamento e funcionalidades** foi aproveitada · estrutura, componentes e DS antigos foram refeitos do zero. Última migração externa do produto · a partir daqui, features futuras nascem direto no Nutshell.
+
+A top-tab `OKRs` é o conteúdo migrado. As top-tabs `Metas` e `Plano de metas` ainda são `EmptyState` placeholder · serão preenchidas em fase posterior.
+
+## Estrutura de pastas
+
+```
+src/modules/shared/metas/
+├── index.tsx                              · dispatcher · lê useProfile, renderiza a view do role ativo
+├── types.ts                               · domain model (Cycle, OKR, KeyResult, CheckIn)
+├── data.ts                                · seed (1 ciclo · 5 OKRs · 13 KRs · 3 check-ins)
+├── views/
+│   ├── AdminMetas.tsx                     · cada view só repassa para MetasModuleContent
+│   ├── LeaderMetas.tsx
+│   └── CollaboratorMetas.tsx
+├── tabs/
+│   ├── OkrsOverviewTab.tsx                · dashboard, burn-up, status por time, pendentes
+│   ├── OkrsHierarchyTab.tsx               · árvore CRUD hierárquica (OKR · KR · KR filho)
+│   ├── OkrsReportsTab.tsx                 · 2 níveis · 7 tipos + tabela mock
+│   └── OkrsSettingsTab.tsx                · master toggle + frequências por perfil
+├── components/
+│   ├── MetasModuleContent.tsx             · orquestração ModuleHeader + SubHeader + slot actions (Select V1/V2 + botão Configurações V2)
+│   ├── OkrsSettingsModal.tsx              · modal V2 (sidebar Notificações · Frequências)
+│   ├── MetasEmptyTab.tsx                  · wrapper EmptyState para top-tabs vazias
+│   ├── CycleClosedBanner.tsx              · banner topo quando ciclo encerrado
+│   ├── CycleProgressRing.tsx              · SVG anel de progresso
+│   ├── MiniProgress.tsx                   · barra horizontal pequena
+│   ├── OrgOkrPill.tsx                     · pill "OKRs DA ORGANIZAÇÃO"
+│   ├── TeamOkrPill.tsx                    · pill roxa "OKRs DO TIME" · separador V5 acima dos team OKRs aninhados
+│   ├── KrsPill.tsx                        · pill azul "KRs" · separador V5 acima das KR rows com toggle expand/collapse
+│   ├── SubsectionHeader.tsx               · contador + label dentro de cards
+│   ├── KrAvatarsWithTooltips.tsx          · stack Responsável + Gestor
+│   ├── KrExpandedPanel.tsx                · painel ownership + status + check-in + histórico
+│   ├── KrRow.tsx                          · linha KR raiz (recursivo nos filhos)
+│   ├── ChildKrRow.tsx                     · linha KR filho com badge Restrito
+│   ├── OkrCard.tsx                        · card de OKR (org ou time), recursivo nos team children
+│   ├── MetasSelect.tsx                    · Select custom · gap DS (ver `.sml-ui-pending/`)
+│   ├── MetasDropdownMenu.tsx              · DropdownMenu 3-dots · gap DS (ver `.sml-ui-pending/`)
+│   ├── OverviewSection.tsx                · cabeçalho com pill colorida
+│   ├── BurnUpChart.tsx                    · LineChart do @smartleader/ui com 2 séries
+│   ├── TeamStatusList.tsx                 · barras coloridas por time
+│   ├── PendingKrCard.tsx                  · card individual de KR sem atualização
+│   ├── ResponsiblePendingCard.tsx         · card agrupado por responsável
+│   ├── ReportTypesList.tsx                · lista de 7 tipos (nível 1 dos Reports)
+│   ├── SettingsFrequencySection.tsx       · seção radio (Colaborador ou Líder)
+│   ├── forms/                             · formulários inline (dentro de cards expandidos)
+│   │   ├── InlineCheckInForm.tsx
+│   │   ├── InlineKrForm.tsx
+│   │   ├── InlineChildKrForm.tsx
+│   │   └── InlineTeamOkrForm.tsx
+│   └── modals/                            · 13 modais (form + confirm + info)
+│       ├── CycleFormModal.tsx
+│       ├── OkrFormModal.tsx
+│       ├── KrFormModal.tsx
+│       ├── ChildKrFormModal.tsx
+│       ├── CheckInFormModal.tsx
+│       ├── ConfirmCloseCycleModal.tsx
+│       ├── BlockedActionModal.tsx
+│       ├── ConfirmDeleteOkrModal.tsx
+│       ├── ConfirmDeleteKrModal.tsx
+│       ├── ConfirmDeleteReportModal.tsx
+│       ├── KrDetailModal.tsx
+│       └── ResponsibleDetailModal.tsx
+├── logic/
+│   ├── progress.ts                        · calculateKRProgress, getKRUpdateStatus, calculateOKRProgress
+│   ├── managers.ts                        · getManagerForKr (porta de lib/avatars.ts)
+│   ├── format.ts                          · getInitials, formatCompact, formatKrValue, daysSince, formatDateBR
+│   ├── filters.ts                         · computeSearchVisibility (search com expansão de ancestrais)
+│   ├── constants.ts                       · SECTORS, KR_UNITS, MAX_ACTIVE_CYCLES, KR_HISTORY_PREVIEW_LIMIT
+│   ├── overview.ts                        · burnup mock, teamStats, pendingMap
+│   ├── reports.ts                         · REPORT_TYPES, MOCK_REPORTS
+│   └── settings.ts                        · FREQUENCY_OPTIONS, DEFAULT_FREQUENCY
+└── styles/
+    ├── metas.module.css                   · shell e banner ciclo encerrado
+    ├── hierarchy.module.css               · header, toolbar, OKR card
+    ├── kr.module.css                      · KR row, MiniProgress, painel expandido, avatar stack
+    ├── forms.module.css                   · inline forms, fields, checkbox, radio
+    ├── select.module.css                  · MetasSelect (gap DS)
+    ├── dropdown.module.css                · MetasDropdownMenu (gap DS)
+    ├── overview.module.css                · dashboard, burn-up, team status, cards pendentes
+    ├── reports.module.css                 · types list, toolbar, tabela, toast
+    └── settings.module.css                · master toggle, sections, save area
+```
+
+Total · **64 arquivos · ~6970 LOC**.
+
+## Como o dispatcher funciona
+
+```tsx
+const { currentProfile } = useProfile();
+
+if (currentProfile === 'admin') return <AdminMetas />;
+if (currentProfile === 'leader') return <LeaderMetas />;
+return <CollaboratorMetas />;
+```
+
+Atualmente as três views só repassam para `MetasModuleContent` · ainda não há divergência por role. Quando aparecer, segue o pattern do [`inicio.md`](./inicio.md): mover lógica para dentro da view específica.
+
+`superadmin` não foi tratado · o `superadmin` usa o `SuperAdminShell` que tem rotas próprias.
+
+## Conexão com a navegação
+
+O `ModuleRouter` em `src/App.tsx` plugou 6 `activeModuleId` da `useNavigation()` ao módulo Metas:
+
+```ts
+const METAS_NAV_IDS = new Set([
+  'metas',
+  'metas-lista',
+  'metas-ciclos',
+  'metas-pendencias',
+  'plano-de-metas',
+  'okrs',
+]);
+```
+
+`MetasModuleContent` resolve a top-tab ativa por mapeamento (`NAV_ID_TO_TOP_TAB`), e o clique nas top-tabs do `ModuleHeader` chama `navigateTo('metas' | 'plano-de-metas' | 'okrs')` para manter o `activeModuleId` global sincronizado.
+
+## Tabs
+
+### Top-tabs (ModuleHeader)
+
+| Tab | Status | Conteúdo |
+|---|---|---|
+| Metas | placeholder | `EmptyState` (futuro: lista, ciclos, pendências de metas) |
+| Plano de metas | placeholder | `EmptyState` (futuro: plano anual) |
+| OKRs | implementada | `SubHeader` (variant `tabs`) com 4 inner-tabs · painel "morde" a aba ativa |
+
+### Inner-tabs (SubHeader dentro de OKRs)
+
+| Tab | Componente | Status |
+|---|---|---|
+| Overview | `OkrsOverviewTab` | dashboard + burn-up + team status + pendentes + responsáveis |
+| KR/OKR/Ciclo | `OkrsHierarchyTab` | árvore CRUD hierárquica completa · core do produto |
+| Relatórios | `OkrsReportsTab` | 2 níveis (tipos · tabela) |
+| Configurações | `OkrsSettingsTab` | master toggle + 2 sections × 4 frequências · só aparece na **V1** (ver §Versões da jornada) |
+
+## Versões da jornada (V1 · V2 · V3 · V4 · V5 · V6)
+
+A jornada de Configurações de OKR tem seis variações conviventes, alternáveis por um `MetasSelect` à direita do `ModuleHeader` (slot `actions`) · visível só quando `topTab === 'okrs'`.
+
+| Aspecto | V1 (default) | V2 | V3 | V4 | V5 | V6 |
+|---|---|---|---|---|---|---|
+| Configurações | Inner-tab no `SubHeader` (`OkrsSettingsTab`) | Botão no `ModuleHeader.actions` (`OkrsSettingsModal`) | Idem V2 | Idem V2 | Inner-tab inline · **fullwidth, sem cards, sem ícones** (`isV5` guards em `OkrsSettingsTab` + `SettingsFrequencySection`) | Idem V5 (clone inicial) |
+| Label da inner-tab hierarchy | `KR/OKR/Ciclo` | (oculta · só Overview/Reports) | `KR/OKR/Ciclo` | `KR/OKR/Ciclo` | **`OKR`** (alias derivado em `innerTabOptions`) | Idem V5 |
+| Layout da hierarquia | Árvore única, OKRs de time aninhados | Idem V1 + rail/pocket V2 + cards elevation | Idem V2 (alias visual) | Duas tabelas separadas (org · team) com headers de coluna | Tabela única (org) · OKRs de time aninhados dentro do pai entre "Criar Key Result" e "Criar OKR de Time" · sem seção Team separada | Idem V5, mas o body do OKR pai usa **abas** `KRs` / `OKR de Time` (SegmentedControl) no lugar das pills-toggle |
+| Detalhe do KR | Painel inline (`KrExpandedPanel`) | Idem V1 | Idem V1 | Idem V1 | **Modal** (`KrDetailModalV5`) com layout em card · breadcrumb ORG/KR (Tag azul do sml-ui) + título grande + grid 2×2 (Responsável/Gestor/Atual/Meta) + barra de progresso fullwidth + histórico collapsible | Idem V5 |
+| Criação (KR, KR filho, OKR de time) | Forms inline cheios (`Inline*Form`) | Idem V1 | Idem V1 | Idem V1 | **Quick-add inline** minimalista (`QuickAddInline`) · só nome + Save/Cancel | Idem V5 |
+| Editar campos (título, responsável, target, type, unit) | Menu três-pontos `Editar` → `KrFormModal`/`ChildKrFormModal` | Idem V1 | Idem V1 | Idem V1 | **Exclusivamente pelo menu três-pontos** → `KrFormModal`/`ChildKrFormModal` · modal de detalhe é só leitura (Voltar/Check-in) | Idem V5 |
+| Check-in | `<InlineCheckInForm>` no painel expandido | Idem V1 | Idem V1 | Idem V1 | Botão `Check-in` no modal de detalhe → `CheckInFormModal` | Idem V5 |
+
+V5 herda o layout de linha de V4 (`okrCardRowV4` · sem chrome de card · divider inferior) mas reorganiza a hierarquia: **OKRs de time vivem aninhados dentro do card do OKR pai**, entre os botões "Criar Key Result" e "Criar OKR de Time" · não há mais a seção separada "OKRs DO TIME" que existe em V4. O breadcrumb do pai (`teamBreadcrumbV4`) fica oculto quando o team OKR está aninhado (informação duplicada com o título do pai acima). O comportamento ClickUp-style continua igual: criar é um quick-add inline com só o nome (defaults `responsible='Você'`, `targetValue=0`, `initialValue=0`, `type='growth'`); clicar no nome do item criado abre o modal de detalhe; preencher o resto via botão `Editar` que abre o `KrFormModal` completo.
+
+### Flag `isV5` · estratégia "quick-add + modal"
+
+Em `OkrCard.tsx` e `KrRow.tsx`, quando `isV5 && creatingKr/creatingTeamOkr/creatingChild` é `true`, renderiza `<QuickAddInline>` (placeholder + Save/Cancel) em vez de `<Inline*Form>`. O save chama `addKR`/`addOKR` direto com defaults sensíveis · o usuário completa o resto depois via `KrDetailModalV5 → Editar`. O `KrDetailModalV5` recebe `onEdit` e `onCheckIn` callbacks que vivem em `OkrsHierarchyTab.tsx` · `handleEditFromDetail` roteia entre `KrFormModal` (KR raiz) e `ChildKrFormModal` (KR filho) baseado em `parentKrId`. Em outras versões os botões "Criar X" continuam abrindo `<Inline*Form>` cheios · zero regressão.
+
+**`isV5` agora cobre V5 e V6** (`version === 'v5' || version === 'v6'`) · mesma estratégia de `isV4` que inclui V5. V6 nasceu como clone visual de V5 para servir de sandbox de iteração · qualquer divergência futura introduz `const isV6 = version === 'v6'` específico nos pontos relevantes, mantendo V5 intocado.
+
+### V6 · abas KRs / OKR de Time no body do OKR pai
+
+Primeira divergência de V6 sobre V5 (`const isV6 = version === 'v6'` em `OkrCard.tsx`). No body do OKR pai expandido, V6 troca as duas pills-toggle de V5 por um `SegmentedControl` do `@smartleader/ui` com duas abas: `KRs {count}` e `OKR de Time {count}`. Estado local `activeCardTab: 'krs' | 'team'` (default `'krs'`) controla a seção visível via helpers `showKrsContent` / `showTeamContent`:
+
+- `showKrsContent = isV6 ? (isTeam || activeCardTab === 'krs') : (!isV5 || krsSectionExpanded)`
+- `showTeamContent = isV6 ? activeCardTab === 'team' : (!isV5 || teamSectionExpanded)`
+
+As abas aparecem **só no OKR pai (org)** · OKR de time aninhado não tem sub-times, então mostra os KRs direto (`isTeam` força `showKrsContent`). As pills V5 ganharam guard `isV5 && !isV6`. O dropdown "Criar KR" seta `activeCardTab='krs'` (V6) e `krsSectionExpanded=true` (V5) juntos · cada versão usa o seu. Classes `.tabBarV6` (padding-left 44px · cascata com okrIcon) e `.tabCount` em `hierarchy.module.css`. `krsSectionExpanded`/`teamSectionExpanded` continuam existindo (V5) · ignorados em V6.
+
+### Persistência
+
+A versão escolhida vive em `localStorage` (`sl-metas-okr-version` · `'v1' | 'v2' | 'v3' | 'v4' | 'v5' | 'v6'`, default `'v1'`). Toda a infra está em:
+
+- `src/contexts/MetasOkrVersionContext.ts` (types + `createContext`)
+- `src/contexts/MetasOkrVersionProvider.tsx` (state + `useEffect` para localStorage)
+- `src/hooks/useMetasOkrVersion.ts` (consumer)
+
+Provider registrado em `src/main.tsx` dentro de `<MetasProvider>` · acima de `<App />`.
+
+### Fallback do innerTab
+
+Se o usuário estiver no inner-tab `settings` e trocar V1 → V2, o render usa `effectiveInnerTab = 'overview'` silenciosamente · não abre a modal automaticamente. O state `innerTab` no `MetasModuleContent` continua `'settings'` (preservado), só não é renderizado · ao voltar pra V1, a aba Configurações volta selecionada.
+
+### Toast unificado
+
+Na V1, o toast de "Configurações salvas" vive dentro de `OkrsSettingsTab`. Na V2, a modal **chama `onSaved(payload)`** antes de fechar · `MetasModuleContent` é quem renderiza o `<Notification>` ao nível do body (fora da modal) · evita que o toast desmonte junto com a modal. Mesmas strings de copy em ambas as versões.
+
+## Estado · MetasContext
+
+Provider em `src/contexts/MetasProvider.tsx`, contexto em `src/contexts/MetasContext.ts`, hook consumer em `src/hooks/useMetas.ts` · split obrigatório conforme [`conventions/contexts.md`](../conventions/contexts.md).
+
+Registrado em `src/main.tsx` dentro do `SiaBridge` (próximo a `<App />`) · permite consumir todos os contexts upstream em fase futura (ex.: `ProfileContext`).
+
+**12 operações CRUD:**
+
+| Tipo | Operações |
+|---|---|
+| Cycles | `addCycle`, `closeCycle`, `reopenCycle`, `setActiveCycleId` |
+| OKRs | `addOKR`, `updateOKR`, `deleteOKR` (cascade KRs), `deactivateOKR` (soft) |
+| KRs | `addKR`, `updateKR`, `deleteKR` (cascade sub-KRs + check-ins) |
+| CheckIns | `addCheckIn` (auto-atualiza `currentValue` + `lastCheckinDate` do KR alvo) |
+
+**Validação inline:** `addOKR` e `updateOKR` lançam `Error` se `ownerType === 'team' && !parentOkrId` · regra de negócio do produto (D4 do Migration Map).
+
+**Persistência:** memória apenas (D8 sugestão A). Refresh perde tudo · seed inicial reaparece. Evoluir para `localStorage` ou backend em fase futura.
+
+## Lógica pura (logic/)
+
+Todas as funções puras vivem em `logic/` · sem JSX, sem hooks, fácil de testar.
+
+| Arquivo | Responsabilidade |
+|---|---|
+| `progress.ts` | `calculateKRProgress` (growth/redução clamped 0-100), `getKRUpdateStatus` (≤7 updated · ≤14 late · senão pending), `calculateOKRProgress` (média de KRs raiz ativos) |
+| `managers.ts` | `getManagerForKr` · sub-KR → `parentKr.responsible`, KR raiz → `okr.responsible ?? okr.owner` |
+| `format.ts` | `getInitials`, `formatCompact` (1.5M, 320K), `formatKrValue`, `daysSince`, `formatDateBR` |
+| `filters.ts` | `computeSearchVisibility` · match case-insensitive em título e responsável + expande ancestrais (não descendentes) |
+| `constants.ts` | Setores hardcoded (9), unidades (`%, R$, U$, UN, Kg, dias, horas, min, bugs` · ampliado do V4), `MAX_ACTIVE_CYCLES = 2`, `KR_HISTORY_PREVIEW_LIMIT = 5` |
+| `overview.ts` | `computeBurnUpData` (mock estático · ver §pendências), `computeTeamStats` (com tone ok/warn/late), `computePendingKrs`, `computeResponsibleMap` |
+| `reports.ts` | `REPORT_TYPES` (7), `MOCK_REPORTS` (10 rows · 3 custom + 7 pré-definidos), `REPORTS_TOTAL_PAGES = 10` |
+| `settings.ts` | `FREQUENCY_OPTIONS` (4) com hint diferenciado por perfil, `DEFAULT_FREQUENCY = 'semanal'`, `frequencyLabel` |
+
+## Padrões adotados
+
+### Modal com `key` em vez de `setState in effect`
+
+Todos os modais que carregam dados de uma entidade (Cycle, OKR, KR, KR filho, CheckIn) seguem este pattern:
+
+```tsx
+export default function FooFormModal({ open, onClose, editing }) {
+  return (
+    <Modal open={open} onClose={onClose} title={editing ? 'Editar' : 'Criar'}>
+      {open && <FooFormBody key={editing?.id ?? 'new'} editing={editing} onClose={onClose} />}
+    </Modal>
+  );
+}
+
+function FooFormBody({ editing, onClose }) {
+  const [title, setTitle] = useState(editing?.title ?? '');
+  // ... resto do form
+}
+```
+
+Remontagem via `key` resolve o lint `react-hooks/set-state-in-effect` e mantém HMR funcional. Discussão em [`conventions/react-hooks.md`](../conventions/react-hooks.md).
+
+### Forms · inline vs modal (replica V4 · ambos)
+
+Cada CRUD tem **dois caminhos** (decisão D7 do Migration Map):
+
+| Operação | Inline (preferencial) | Modal (alternativo) |
+|---|---|---|
+| Criar OKR | `Criar OKR` toolbar abre modal | `OkrFormModal` |
+| Criar OKR de Time | `Criar OKR de Time` inline | indisponível atual |
+| Criar KR | `Criar Key Result` botão inline ou dropdown 3-dots | `KrFormModal` |
+| Criar KR filho | `Criar Key Result Filho` inline ou dropdown 3-dots | `ChildKrFormModal` |
+| Check-in | inline no painel expandido OU modal pelo Overview | `CheckInFormModal` (Overview) |
+
+Inline forms vivem em `components/forms/` · modais em `components/modals/`.
+
+### Confirmação destrutiva (D2/D3 do Migration Map)
+
+Todo `delete*` passa por modal de confirmação:
+
+| Ação | Modal | Hint adicional |
+|---|---|---|
+| Excluir OKR | `ConfirmDeleteOkrModal` | conta KRs vinculados que serão removidos |
+| Excluir KR | `ConfirmDeleteKrModal` | conta sub-KRs e menciona check-ins |
+| Excluir KR filho | `ConfirmDeleteKrModal` (mesmo modal) | só check-ins |
+| Excluir relatório(s) | `ConfirmDeleteReportModal` | texto dinâmico 1 vs N |
+
+`deactivateOKR` (soft-delete via dropdown "Encerrar OKR") **não** pede confirmação · é reversível mudando `active: false`.
+
+### Ciclo encerrado · bloqueio visual
+
+Quando `activeCycle.status === 'closed'`:
+
+1. `OkrsHierarchyTab` renderiza overlay invisível (`<button>` absolute inset-0 cursor-not-allowed)
+2. Conteúdo da árvore recebe `filter: grayscale(0.8) + opacity: 0.7 + pointer-events: none`
+3. Clique no overlay abre `BlockedActionModal` ("Esse ciclo está encerrado · Reabrir?")
+4. `CycleClosedBanner` é renderizável em `MetasModuleContent` quando inner-tab é `hierarchy`
+
+`disabled` flag desce em cascata para `OkrCard` → `KrRow` → `ChildKrRow` → `KrExpandedPanel` · cada nível desativa botões locais.
+
+### Hierarquia visual V2 · rail + pocket + reforço de labels
+
+A árvore de OKRs (`OkrsHierarchyTab`) ganha um tratamento visual mais claro **apenas quando V2 está ativa**. V1 continua idêntica · não afeta usuários que não selecionaram V2 ainda.
+
+O que muda na V2:
+
+| Elemento | Mudança |
+|---|---|
+| Body do OKR Organização expandido | Recebe **rail vertical azul** (`brand-200`, 1px) à esquerda, alinhado com a coluna do chevron · funciona como guia da árvore |
+| Bloco de Descrição | Divider inferior reforçado (`border-primary` em vez de `border-secondary`) e label "DESCRIÇÃO" ganha peso 600 + cor `text-tertiary` |
+| Subseção "KRs" (label) | Mesmo reforço da label · 600 + `text-tertiary` |
+| Subseção "OKRs do Time" | Divider top/bottom reforçado (`border-primary`) · separa visualmente os dois ramos |
+| Lista de OKRs de Time | Envolvida em **pocket cinza** (`bg-secondary` + `radius-lg` + padding pequeno) · os cards brancos do time "pousam dentro" da moldura, marcando claramente "filhos do OKR pai" |
+
+Implementação · classes V2-specific em `hierarchy.module.css` (`descriptionBlockV2`, `descriptionLabelV2`, `railWrapperV2`, `railWrapperV2Active`, `teamPocketV2`) e `kr.module.css` (`subsectionHeaderStrongV2`, `subsectionLabelV2`). Ativação por `useMetasOkrVersion()` em `OkrCard.tsx`. `SubsectionHeader` ganhou props opcionais `tone` (`'default' | 'strong'`) e `emphasized` (boolean).
+
+Roxo `#7a5af8` (KR Filho e OKR de Time) **permanece** · diferencia o "outro ramo" sem precisar de mais cor. A clareza nasce da estrutura (rail + pocket), não da paleta.
+
+### Cards soltos V2 · remove o shell e usa elevation
+
+Camada visual adicional que **substitui o shell externo** da `OkrsHierarchyTab` quando V2 está ativa · cycle bar + toolbar viram um único card "controles do ciclo" no topo, e cada OKR raiz vira card stand-alone sobre fundo `bg-secondary`. V1 continua com o shell arredondado de borda + radius `3xl`.
+
+O que muda na V2:
+
+| Elemento | Mudança |
+|---|---|
+| Shell externo (`shell`) | Border, radius e background **removidos** · vira contêiner transparente · cards ficam soltos direto dentro do `SubHeader` do módulo |
+| Cycle bar + Toolbar | Agrupados em um único card `cycleControlsCardV2` (bg-primary + radius-2xl + `shadow-card`) no topo |
+| OKR raiz | Border substituída por `box-shadow: var(--sl-shadow-card)` + radius-2xl · "solto" sobre o fundo |
+| OKR de Time aninhado | Renderizado direto como filho do `okrCardBodyV2` (sem `teamPocketV2` cinza nem `subOkrList`) · ganha `bg-primary` + `shadow-card` · mesmo tratamento de card dos KRs |
+| Bloco de Descrição | Vira sub-card com `bg-secondary` + `radius-lg` + margin interna · destaca-se do corpo do OKR |
+| Gap entre OKRs raiz | Aumenta de `spacing-lg` (12px) para `spacing-2xl` (20px) · respiro coerente com a separação em cards |
+
+Implementação · classes em `hierarchy.module.css`: `shellWrapperV2`, `shellV2`, `cycleControlsCardV2`, `cycleBarV2`, `toolbarV2`, `orgSectionV2`, `orgListV2`, `okrCardElevated`, `okrCardNestedElevated`, `descriptionCardV2`. Ativação por `useMetasOkrVersion()` em `OkrsHierarchyTab.tsx` e `OkrCard.tsx`.
+
+Tokens novos em `src/styles/tokens.css`:
+
+- `--sl-shadow-card` · sombra default de card (light + dark)
+- `--sl-shadow-card-hover` · sombra hover (reservada para uso futuro)
+
+São tokens candidatos a uso global · qualquer card que ganhar elevation no produto deve consumi-los em vez de redefinir box-shadow inline.
+
+### CycleProgressRing · SVG inline
+
+Componente SVG puro (sem deps), 56x56 com `stroke-dasharray` + `stroke-dashoffset` + `transition: stroke-dashoffset 300ms ease`. Mostra média de `calculateOKRProgress` de todos os OKRs ativos do ciclo.
+
+## Gaps de DS · MetasSelect e MetasDropdownMenu
+
+`Select` e `DropdownMenu` do `@smartleader/ui` ainda não foram portados do DS 4.0 (`⏳ NOT DONE` em [`references/figma-ds-4.md`](../references/figma-ds-4.md)). Construímos versões locais ao módulo:
+
+- `components/MetasSelect.tsx` + `styles/select.module.css`
+- `components/MetasDropdownMenu.tsx` + `styles/dropdown.module.css`
+
+Spec completo da pendência: [`.sml-ui-pending/2026-05-18-dropdown-select-metas.md`](../../.sml-ui-pending/2026-05-18-dropdown-select-metas.md).
+
+Quando subir Select/Dropdown no DS, basta:
+
+```bash
+grep -rn "MetasSelect\|MetasDropdownMenu" src/modules/shared/metas
+```
+
+trocar pelos imports do pacote e deletar os 4 arquivos locais.
+
+## Componentes do `@smartleader/ui` aproveitados
+
+- `Modal` (size, actions, maxHeight=viewport, key body pra reset)
+- `ModuleHeader` (top-tabs com label + active + onTabChange + slot `actions` à direita do título · usado pelo Select V1/V2 + botão Configurações da V2)
+- `SubHeader` (inner-tabs OKRs · variant `tabs` · aba ativa conecta com o painel abaixo)
+- `Button` (primary, secondary, destructive-primary, destructive-secondary)
+- `Input` (label, required, hint, error, prefix, suffix)
+- `Tooltip` (avatars, Pré-definido, botão Excluir disabled)
+- `Avatar` + `AvatarGroup` (`size="sm"`, `ring`) · `src` resolvido por `logic/avatars.ts` · ver §Avatares
+- `ContentContainer` (wrappers de tabs vazias)
+- `EmptyState` (placeholder das inner-tabs durante Fase 2 e top-tabs Metas/Plano de metas)
+- `LineChart` (burn-up Overview · multi-series via tokens)
+- `Pagination` (Reports)
+- `Checkbox` (Reports · indeterminate)
+- `Toggle` (Settings master)
+- `Notification` (toast Reports e Settings · variant success, auto-dismiss 3s via useEffect)
+
+## Avatares
+
+Fotos vivem em `public/assets/avatars/` (153 JPG · ~6.9 MB). Foram **copiadas do NutBook** do `sml-ui` (`apps/nutbook/public/assets/avatars/`) · fonte canônica do DS. A galeria é servida estaticamente · não entra no bundle JS.
+
+Resolução de URL: `logic/avatars.ts` exporta `getAvatarUrl(name)` que faz hash FNV-1a determinístico do nome e mapeia para um dos 153 slugs. Características:
+
+- Mesmo nome sempre rende a mesma foto (estabilidade entre reloads e usuários)
+- Nome vazio ou `'Organização'` → `undefined` · `<Avatar>` cai em iniciais (fallback nativo do DS)
+- Sem deps externas, sem chamadas de rede em runtime
+
+Consumidores atuais:
+- `KrAvatarsWithTooltips.tsx` · Responsável + Gestor de cada KR (2 avatares)
+- `OkrCard.tsx` · Responsável de cada OKR
+
+Para sincronizar com o NutBook quando ele ganhar fotos novas:
+
+```bash
+cp -R ../../sml-ui/apps/nutbook/public/assets/avatars/. public/assets/avatars/
+ls public/assets/avatars/ | sed 's/\.jpg$//' | sort
+```
+
+Cole a saída do segundo comando no array `AVATAR_SLUGS` de `logic/avatars.ts`.
+
+## Workflow de edição
+
+**Regra de ouro:** ao editar Metas, sempre direcionar a mudança para a view do role que está ativo no Nutshell (`localStorage.sl-profile`). Atualmente todas as views renderizam o mesmo `MetasModuleContent` · quando divergirem por role, mover lógica para dentro da view específica (igual ao módulo Início).
+
+Para mudança transversal (lógica de domínio, helper, componente shared) · editar `logic/`, `components/`, `tabs/` ou `styles/`.
+
+## Decisões em aberto
+
+Documentadas em [`handoffs/2026-05-18-okr-migration-map.md §13`](../handoffs/2026-05-18-okr-migration-map.md). Algumas adotadas durante a implementação:
+
+| ID | Tema | Adotado |
+|---|---|---|
+| D1 | Burn-up · dados | A · mock estático `{1:20, 2:25, ..., 7:55}` em `logic/overview.ts` |
+| D2 | Confirmar excluir OKR | A · modal `ConfirmDeleteOkrModal` |
+| D3 | Confirmar excluir KR | A · modal `ConfirmDeleteKrModal` |
+| D4 | OKR de time exige pai | A · validação no Provider (throw) |
+| D5 | Persistência Settings | pendente · atual useState local |
+| D6 | Restricted KR | A · badge visual, sem RBAC |
+| D7 | Inline + modal | A · ambos |
+| D8 | Persistência geral | A · memória |
+| D9 | Histórico check-ins | A · 5 itens preview |
+| D10 | Unidades | B · ampliado (`dias, horas, min, bugs`) |
+| D11 | Setor "RH" vs "Recursos Humanos" | A · `Recursos Humanos` |
+| D12 | Smartfilter | A · placeholder disabled |
+| D13 | Filtro "Meus OKRs" | C · `responsible \|\| owner` |
+| D14 | Org OKR pode ter responsible | A · campo separado |
+| D15 | Top-tabs Metas/Plano de metas | A · EmptyState placeholder |
+
+## Pendências para fase futura
+
+1. **Burn-up real** · derivar de `checkIns` agrupados por semana · TODO em `logic/overview.ts:MOCK_WEEKLY_PROGRESS`
+2. **localStorage** · persistir cycles/okrs/krs/checkIns no `MetasProvider` (D8 evolução)
+3. **ProfileContext** · substituir `currentUser = 'Você'` hardcoded em `OkrsHierarchyTab` (D13 final)
+4. **Settings persistence** · subir frequências para backend ou ProfileContext (D5)
+5. **Visibilidade restrita** · enforcement via Profile (D6 evolução)
+6. **Top-tabs Metas/Plano de metas** · construir conteúdo real (D15)
+7. **Reports geração real** · 7 tipos com dados derivados de `MetasContext` (hoje só mostra rows mock)
+8. **`#7a5af8` violet** · documentar token violet no Nutshell ou substituir por `color-mix` em todos os lugares (`OkrCard.okrIconTeam` já usa)
+9. **Dropdown e Select no DS** · trocar `MetasSelect` e `MetasDropdownMenu` por componentes do `@smartleader/ui` quando portados
+
+## Gotchas
+
+- **`SubHeader` reseta para Overview** ao trocar de top-tab (state local na inner-tab) · não persiste última posição.
+- **Search auto-expand** · quando há query, `effectiveSelectedOkrIds` e `effectiveSelectedKrIds` unem `selectedOkrIds/selectedKrIds` com `visibleOkrIds/visibleKrIds` · matched items aparecem expandidos mesmo sem clique manual.
+- **`activeCycleId` muda automaticamente** após `addCycle` · novo ciclo vira o ativo. Comportamento herdado do V4.
+- **`MetasProvider` deve consumir Profile no futuro** · está posicionado dentro de `ProfileProvider` em `main.tsx` · ordem correta já garantida.
+- **Inline forms expandem cards** · ao clicar em "Criar KR" via dropdown 3-dots, o OKR pai é forçado a expandir (`toggleOkrSelection(okr.id)`) antes do form aparecer. Isso evita o form ficar invisível.
+- **Modal `key` é por entidade** · `<FooBody key={editing?.id ?? 'new'} />` · se mudar de "editar OKR-A" para "editar OKR-B" sem fechar o modal, o body remonta corretamente.
+
+## Stack do módulo
+
+| Camada | Tecnologia |
+|---|---|
+| State | React `useState` + `useMemo` + `useCallback` · zero Redux/Zustand |
+| Context | `MetasContext.ts` + `MetasProvider.tsx` + `useMetas.ts` (split obrigatório) |
+| Styling | CSS Modules + tokens (`var(--sl-*)`) · zero Tailwind |
+| Charts | `LineChart` SVG do `@smartleader/ui` (Recharts foi descartado · ver D1) |
+| Forms | nativos HTML + `Input` do DS + `MetasSelect` local |
+| A11y | role/aria nas linhas clicáveis, keyboard nav (Enter/Space), `aria-expanded`, `aria-haspopup`, `aria-label` em botões icon-only |
+| Dark mode | automático via `data-theme="dark"` no `<html>` · zero CSS adicional |
+| Responsive | media queries (768px, 900px, 600px) reduzem padding e simplificam grids |

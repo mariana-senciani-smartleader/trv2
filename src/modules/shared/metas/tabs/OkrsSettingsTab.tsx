@@ -1,0 +1,136 @@
+import { useEffect, useRef, useState } from 'react';
+import { Bell, BellOff, Crown, User } from 'lucide-react';
+import { Button, Notification, Toggle } from '@smartleader/ui';
+import {
+  DEFAULT_FREQUENCY,
+  frequencyLabel,
+  type Frequency,
+} from '../logic/settings';
+import { useMetasOkrVersion } from '../../../../hooks/useMetasOkrVersion';
+import SettingsFrequencySection from '../components/SettingsFrequencySection';
+import styles from '../styles/settings.module.css';
+
+const TOAST_DURATION_MS = 3000;
+
+interface ToastState {
+  id: number;
+  title: string;
+  message?: string;
+}
+
+export default function OkrsSettingsTab() {
+  const { version } = useMetasOkrVersion();
+  const isV5 = version === 'v5' || version === 'v6' || version === 'v7';
+  const [notificationsEnabled, setNotificationsEnabled] = useState(true);
+  const [collaboratorFreq, setCollaboratorFreq] = useState<Frequency>(DEFAULT_FREQUENCY);
+  const [leaderFreq, setLeaderFreq] = useState<Frequency>(DEFAULT_FREQUENCY);
+  const [toast, setToast] = useState<ToastState | null>(null);
+  const toastTimer = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (!toast) return;
+    if (toastTimer.current) window.clearTimeout(toastTimer.current);
+    toastTimer.current = window.setTimeout(() => setToast(null), TOAST_DURATION_MS);
+    return () => {
+      if (toastTimer.current) window.clearTimeout(toastTimer.current);
+    };
+  }, [toast]);
+
+  const handleSave = () => {
+    if (!notificationsEnabled) {
+      setToast({
+        id: Date.now(),
+        title: 'Configurações salvas',
+        message: 'Todas as notificações do módulo de OKR estão desativadas.',
+      });
+      return;
+    }
+    setToast({
+      id: Date.now(),
+      title: 'Configurações salvas',
+      message: `Colaborador: ${frequencyLabel(collaboratorFreq)} · Líder: ${frequencyLabel(leaderFreq)}`,
+    });
+  };
+
+  return (
+    <div className={isV5 ? styles.shellV5 : styles.shell}>
+      <div className={isV5 ? styles.introV5 : styles.intro}>
+        {isV5 ? (
+          <h2 className={styles.introTitle}>Notificações de check-in</h2>
+        ) : (
+          <div className={styles.introTitleRow}>
+            <Bell size={20} strokeWidth={2} aria-hidden="true" />
+            <h2 className={styles.introTitle}>Notificações de check-in</h2>
+          </div>
+        )}
+        <p className={styles.introSubtitle}>
+          Defina a frequência com que colaboradores e líderes serão lembrados de realizar os check-ins dos KRs.
+        </p>
+      </div>
+
+      <section className={isV5 ? styles.sectionRowV5 : `${styles.sectionCard} ${styles.masterCard}`}>
+        <div className={styles.masterTextBlock}>
+          {!isV5 && (
+            <span className={styles.masterIcon} aria-hidden="true">
+              {notificationsEnabled ? (
+                <Bell size={16} strokeWidth={2} />
+              ) : (
+                <BellOff size={16} strokeWidth={2} />
+              )}
+            </span>
+          )}
+          <div className={styles.masterText}>
+            <h3 className={styles.masterTitle}>Ativar notificações do módulo de OKR</h3>
+            <p className={styles.masterHint}>
+              Quando desativado, nenhuma notificação de OKR será enviada a colaboradores ou líderes, independentemente da frequência configurada.
+            </p>
+          </div>
+        </div>
+        <Toggle
+          checked={notificationsEnabled}
+          onChange={setNotificationsEnabled}
+          aria-label="Ativar notificações do módulo de OKR"
+        />
+      </section>
+
+      <SettingsFrequencySection
+        profile="collaborator"
+        icon={<User size={16} strokeWidth={2} />}
+        title="Colaborador"
+        description="Frequência com que o colaborador será notificado para realizar o check-in."
+        value={collaboratorFreq}
+        onChange={setCollaboratorFreq}
+        disabled={!notificationsEnabled}
+        isV5={isV5}
+      />
+
+      <SettingsFrequencySection
+        profile="leader"
+        icon={<Crown size={16} strokeWidth={2} />}
+        title="Líder"
+        description="Frequência com que o líder será notificado sobre os liderados que não realizaram o check-in."
+        value={leaderFreq}
+        onChange={setLeaderFreq}
+        disabled={!notificationsEnabled}
+        isV5={isV5}
+      />
+
+      <div className={isV5 ? styles.saveAreaV5 : styles.saveArea}>
+        <Button variant="primary" size="md" onClick={handleSave}>
+          Salvar configurações
+        </Button>
+      </div>
+
+      {toast && (
+        <div className={styles.toastWrap}>
+          <Notification
+            variant="success"
+            title={toast.title}
+            message={toast.message}
+            onDismiss={() => setToast(null)}
+          />
+        </div>
+      )}
+    </div>
+  );
+}
