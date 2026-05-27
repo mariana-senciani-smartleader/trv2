@@ -68,8 +68,13 @@ export const adminNav: NavigationConfig = {
         { id: 'pdi', label: 'PDI' },
       ],
     },
-    { id: 'matrizes', label: 'Matrizes', icon: <Icon name="nine-box-01" variant="duo" /> },
-    { id: 'sucessao', label: 'Sucessão', icon: <Icon name="user-plus-01" variant="duo" /> },
+    {
+      id: 'potencial', label: 'Potencial', icon: <Icon name="rocket-02" variant="duo" />,
+      subMenu: [
+        { id: 'matrizes', label: 'Matrizes' },
+        { id: 'sucessao', label: 'Sucessão' },
+      ],
+    },
     {
       id: 'treinamento', label: 'Treinamento', icon: <Icon name="graduation-hat-01" variant="duo" />,
       subMenu: [
@@ -101,13 +106,18 @@ export const adminNav: NavigationConfig = {
     },
     { id: 'pesquisas', label: 'Pesquisas', icon: <Icon name="clipboard-check" variant="duo" /> },
     {
-      id: 'jornada', label: 'Jornada', icon: <Icon name="flag-04" variant="duo" />,
+      id: 'gamificacao', label: 'Gamificação', icon: <Icon name="trophy-01" variant="duo" />,
       subMenu: [
-        { id: 'jornada-ciclos', label: 'Ciclos' },
-        { id: 'jornada-moeda', label: 'Configurar Moeda' },
+        {
+          id: 'jornada', label: 'Jornada',
+          children: [
+            { id: 'jornada-ciclos', label: 'Ciclos' },
+            { id: 'jornada-moeda', label: 'Configurar Moeda' },
+          ],
+        },
+        { id: 'marketplace', label: 'Marketplace' },
       ],
     },
-    { id: 'marketplace', label: 'Marketplace', icon: <Icon name="shopping-bag-03" variant="duo" /> },
     {
       id: 'ouvidoria', label: 'Ouvidoria', icon: <Icon name="headphones-03" variant="duo" />,
       subMenu: [

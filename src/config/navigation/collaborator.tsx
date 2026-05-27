@@ -18,8 +18,6 @@ export const collaboratorNav: NavigationConfig = {
         { id: 'okrs', label: 'OKRs' },
       ],
     },
-    { id: 'minha-carreira', label: 'Minha Carreira', icon: <Icon name="compass-03" variant="duo" /> },
-    { id: 'hierarquia', label: 'Organograma', icon: <Icon name="hierarchy-01" variant="duo" /> },
     {
       id: 'feedback', label: 'Feedback', icon: <Icon name="message-circle-01" variant="duo" />,
       subMenu: [
@@ -50,8 +48,13 @@ export const collaboratorNav: NavigationConfig = {
         { id: 'tr-relatorios', label: 'Relatórios' },
       ],
     },
-    { id: 'jornada', label: 'Jornada', icon: <Icon name="flag-04" variant="duo" /> },
-    { id: 'marketplace', label: 'Marketplace', icon: <Icon name="shopping-bag-03" variant="duo" /> },
+    {
+      id: 'gamificacao', label: 'Gamificação', icon: <Icon name="trophy-01" variant="duo" />,
+      subMenu: [
+        { id: 'jornada', label: 'Jornada' },
+        { id: 'marketplace', label: 'Marketplace' },
+      ],
+    },
     {
       id: 'ouvidoria', label: 'Ouvidoria', icon: <Icon name="headphones-03" variant="duo" />,
       subMenu: [

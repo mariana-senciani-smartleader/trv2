@@ -11,11 +11,12 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "nutshell:wake": "bash scripts/dev-wake.sh",
-    "nutshell:bye": "bash scripts/dev-bye.sh"
+    "nutshell:bye": "bash scripts/dev-bye.sh",
+    "sml-ui:push": "bash scripts/sml-ui-push.sh"
   },
   "dependencies": {
     "@react-pdf/renderer": "^4.5.1",
-    "@smartleader/ui": "^0.8.0",
+    "@smartleader/ui": "^0.9.0",
     "@smartleader/ui-tokens": "^0.1.0",
     "lucide-react": "^1.16.0",
     "react": "^19.2.6",
