@@ -128,7 +128,7 @@ export const adminNav: NavigationConfig = {
     },
   ],
   footerNavItems: [
-    { id: 'smartapps', label: 'Smartapps', icon: <Icon name="grid-01" variant="duo" /> },
     { id: 'smartboarding', label: 'Smartboarding', icon: <Icon name="heart-hand" variant="duo" /> },
+    { id: 'smartapps', label: 'Smartapps', icon: <Icon name="grid-01" variant="duo" /> },
   ],
 };

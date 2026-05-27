@@ -89,11 +89,5 @@ export const leaderNav: NavigationConfig = {
       ],
     },
   ],
-  footerNavItems: [
-    {
-      id: 'smartboarding',
-      label: 'Smartboarding',
-      icon: <Icon name="heart-hand" variant="duo" />,
-    },
-  ],
+  footerNavItems: [],
 };
