@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Button } from '@smartleader/ui';
 import { ArrowDown, Flag, Funnel, Plus, Search, Users } from 'lucide-react';
 import { useMetas } from '../../../../hooks/useMetas';
@@ -8,6 +8,7 @@ import type { KeyResult, OKR } from '../types';
 import { calculateOKRProgress } from '../logic/progress';
 import { computeSearchVisibility } from '../logic/filters';
 import { computeMetasVisibility, personaForViewProfile } from '../logic/visibility';
+// persona já importado acima · usado tb pro pre-fill do quick-add (Líder/Colab veem o stub).
 import { MAX_ACTIVE_CYCLES } from '../logic/constants';
 import CycleProgressRing from '../components/CycleProgressRing';
 import MetasSelect from '../components/MetasSelect';
@@ -23,6 +24,8 @@ import BlockedActionModal from '../components/modals/BlockedActionModal';
 import CycleLockedModal from '../components/modals/CycleLockedModal';
 import ConfirmDeleteOkrModal from '../components/modals/ConfirmDeleteOkrModal';
 import ConfirmDeleteKrModal from '../components/modals/ConfirmDeleteKrModal';
+import ConfirmCloseOkrModal from '../components/modals/ConfirmCloseOkrModal';
+import ConfirmCloseKrModal from '../components/modals/ConfirmCloseKrModal';
 import KrDetailModalV5 from '../components/modals/KrDetailModalV5';
 import KrDetailModalV7 from '../components/modals/KrDetailModalV7';
 import OkrDetailModalV7 from '../components/modals/OkrDetailModalV7';
@@ -37,6 +40,10 @@ export default function OkrsHierarchyTab() {
     krs,
     reopenCycle,
     closeCycle,
+    addKR,
+    addOKR,
+    deleteKR,
+    deleteOKR,
   } = useMetas();
 
   const { version } = useMetasOkrVersion();
@@ -65,11 +72,18 @@ export default function OkrsHierarchyTab() {
   const [childKrModalOpen, setChildKrModalOpen] = useState(false);
   const [childKrModalParent, setChildKrModalParent] = useState<KeyResult | null>(null);
   const [editingChildKr, setEditingChildKr] = useState<KeyResult | null>(null);
+  /* V7 quick-add · stub criado inline aparece na árvore enquanto o modal está aberto.
+     Se o modal fechar sem salvar (Voltar/X/click-outside) o stub é deletado · evita órfão. */
+  const draftKrIdRef = useRef<string | null>(null);
+  const draftChildKrIdRef = useRef<string | null>(null);
+  const draftOkrIdRef = useRef<string | null>(null);
   const [closeConfirmOpen, setCloseConfirmOpen] = useState(false);
   const [blockedModalOpen, setBlockedModalOpen] = useState(false);
   const [lockedModalOpen, setLockedModalOpen] = useState(false);
   const [deleteOkrTarget, setDeleteOkrTarget] = useState<OKR | null>(null);
   const [deleteKrTarget, setDeleteKrTarget] = useState<KeyResult | null>(null);
+  const [closeOkrTarget, setCloseOkrTarget] = useState<OKR | null>(null);
+  const [closeKrTarget, setCloseKrTarget] = useState<KeyResult | null>(null);
   /* V5 · clique no row abre detalhe · check-in via modal · criação via quick-add inline (OkrCard/KrRow) */
   const [detailKr, setDetailKr] = useState<KeyResult | null>(null);
   const [detailOkr, setDetailOkr] = useState<OKR | null>(null);
@@ -156,6 +170,79 @@ export default function OkrsHierarchyTab() {
     setEditingChildKr(kr);
     setChildKrModalParent(parent);
     setChildKrModalOpen(true);
+  };
+
+  /* V7 quick-add · cria stub mínimo (aparece na árvore enquanto o modal está aberto)
+     e abre o modal em edit mode. O ref guarda o id pra deletar se fechar sem salvar.
+     Pre-fill do responsável/owner com a persona quando não-Admin · senão a regra de
+     visibilidade (kr.responsible === persona / OKR no domínio) esconderia o stub. */
+  const currentPersona = personaForViewProfile(viewProfile);
+
+  const handleCreateKrFromInline = (okrId: string, title: string) => {
+    const stub = {
+      okrId,
+      title,
+      responsible: currentPersona ?? '',
+      targetValue: 0,
+      initialValue: 0,
+      type: 'growth' as const,
+    };
+    const newId = addKR(stub);
+    draftKrIdRef.current = newId;
+    setEditingKr({
+      id: newId,
+      ...stub,
+      currentValue: 0,
+      active: true,
+      createdAt: new Date().toISOString(),
+    });
+    setKrModalOkrId(okrId);
+    setKrModalOpen(true);
+  };
+
+  const handleCreateChildKrFromInline = (parentKrId: string, okrId: string, title: string) => {
+    const parent = krs.find(k => k.id === parentKrId);
+    if (!parent) return;
+    const stub = {
+      okrId,
+      parentKrId,
+      title,
+      responsible: currentPersona ?? '',
+      targetValue: 0,
+      initialValue: 0,
+      type: 'growth' as const,
+    };
+    const newId = addKR(stub);
+    draftChildKrIdRef.current = newId;
+    setEditingChildKr({
+      id: newId,
+      ...stub,
+      currentValue: 0,
+      active: true,
+      createdAt: new Date().toISOString(),
+    });
+    setChildKrModalParent(parent);
+    setChildKrModalOpen(true);
+  };
+
+  const handleCreateTeamOkrFromInline = (parentOkrId: string, cycleId: string, title: string) => {
+    const stub = {
+      cycleId,
+      title,
+      owner: currentPersona ?? '',
+      ownerType: 'team' as const,
+      parentOkrId,
+      responsible: currentPersona ?? undefined,
+    };
+    const newId = addOKR(stub);
+    draftOkrIdRef.current = newId;
+    setEditingOkr({
+      id: newId,
+      ...stub,
+      active: true,
+      createdAt: new Date().toISOString(),
+    });
+    setOkrModalOpen(true);
   };
 
   /* Ciclo encerrado · qualquer ação de escrita abre um modal. Admin pode reabrir
@@ -340,10 +427,16 @@ export default function OkrsHierarchyTab() {
                     isKrVisible={isKrVisible}
                     onEditOkr={handleEditOkr}
                     onDeleteOkr={setDeleteOkrTarget}
+                    onCloseOkr={setCloseOkrTarget}
                     onEditKr={handleEditKr}
                     onDeleteKr={setDeleteKrTarget}
+                    onCloseKr={setCloseKrTarget}
                     onEditChildKr={handleEditChildKr}
                     onDeleteChildKr={setDeleteKrTarget}
+                    onCloseChildKr={setCloseKrTarget}
+                    onCreateKrFromInline={isV7 ? handleCreateKrFromInline : undefined}
+                    onCreateChildKrFromInline={isV7 ? handleCreateChildKrFromInline : undefined}
+                    onCreateTeamOkrFromInline={isV7 ? handleCreateTeamOkrFromInline : undefined}
                     onOpenKrDetail={isV5 ? setDetailKr : undefined}
                     onOpenOkrDetail={isV7 ? setDetailOkr : undefined}
                     disabled={isCycleClosed}
@@ -398,10 +491,16 @@ export default function OkrsHierarchyTab() {
                       isKrVisible={isKrVisible}
                       onEditOkr={handleEditOkr}
                       onDeleteOkr={setDeleteOkrTarget}
+                      onCloseOkr={setCloseOkrTarget}
                       onEditKr={handleEditKr}
                       onDeleteKr={setDeleteKrTarget}
+                      onCloseKr={setCloseKrTarget}
                       onEditChildKr={handleEditChildKr}
                       onDeleteChildKr={setDeleteKrTarget}
+                      onCloseChildKr={setCloseKrTarget}
+                      onCreateKrFromInline={isV7 ? handleCreateKrFromInline : undefined}
+                      onCreateChildKrFromInline={isV7 ? handleCreateChildKrFromInline : undefined}
+                      onCreateTeamOkrFromInline={isV7 ? handleCreateTeamOkrFromInline : undefined}
                       onOpenKrDetail={isV5 ? setDetailKr : undefined}
                       disabled={isCycleClosed}
                     />
@@ -439,10 +538,16 @@ export default function OkrsHierarchyTab() {
                     isKrVisible={isKrVisible}
                     onEditOkr={handleEditOkr}
                     onDeleteOkr={setDeleteOkrTarget}
+                    onCloseOkr={setCloseOkrTarget}
                     onEditKr={handleEditKr}
                     onDeleteKr={setDeleteKrTarget}
+                    onCloseKr={setCloseKrTarget}
                     onEditChildKr={handleEditChildKr}
                     onDeleteChildKr={setDeleteKrTarget}
+                    onCloseChildKr={setCloseKrTarget}
+                    onCreateKrFromInline={isV7 ? handleCreateKrFromInline : undefined}
+                    onCreateChildKrFromInline={isV7 ? handleCreateChildKrFromInline : undefined}
+                    onCreateTeamOkrFromInline={isV7 ? handleCreateTeamOkrFromInline : undefined}
                     onOpenKrDetail={isV5 ? setDetailKr : undefined}
                     onOpenOkrDetail={isV7 ? setDetailOkr : undefined}
                     disabled={isCycleClosed}
@@ -459,7 +564,14 @@ export default function OkrsHierarchyTab() {
       <CycleFormModal open={cycleModalOpen} onClose={() => setCycleModalOpen(false)} />
       <OkrFormModal
         open={okrModalOpen}
+        onSaved={() => {
+          draftOkrIdRef.current = null;
+        }}
         onClose={() => {
+          if (draftOkrIdRef.current) {
+            deleteOKR(draftOkrIdRef.current);
+            draftOkrIdRef.current = null;
+          }
           setOkrModalOpen(false);
           setEditingOkr(null);
         }}
@@ -468,7 +580,14 @@ export default function OkrsHierarchyTab() {
       />
       <KrFormModal
         open={krModalOpen}
+        onSaved={() => {
+          draftKrIdRef.current = null;
+        }}
         onClose={() => {
+          if (draftKrIdRef.current) {
+            deleteKR(draftKrIdRef.current);
+            draftKrIdRef.current = null;
+          }
           setKrModalOpen(false);
           setEditingKr(null);
           setKrModalOkrId('');
@@ -479,7 +598,14 @@ export default function OkrsHierarchyTab() {
       {childKrModalParent && (
         <ChildKrFormModal
           open={childKrModalOpen}
+          onSaved={() => {
+            draftChildKrIdRef.current = null;
+          }}
           onClose={() => {
+            if (draftChildKrIdRef.current) {
+              deleteKR(draftChildKrIdRef.current);
+              draftChildKrIdRef.current = null;
+            }
             setChildKrModalOpen(false);
             setEditingChildKr(null);
             setChildKrModalParent(null);
@@ -514,6 +640,16 @@ export default function OkrsHierarchyTab() {
         open={deleteKrTarget !== null}
         onClose={() => setDeleteKrTarget(null)}
         kr={deleteKrTarget}
+      />
+      <ConfirmCloseOkrModal
+        open={closeOkrTarget !== null}
+        onClose={() => setCloseOkrTarget(null)}
+        okr={closeOkrTarget}
+      />
+      <ConfirmCloseKrModal
+        open={closeKrTarget !== null}
+        onClose={() => setCloseKrTarget(null)}
+        kr={closeKrTarget}
       />
 
       {/* V5 · detalhe e check-in via modal · criação acontece inline em OkrCard/KrRow */}

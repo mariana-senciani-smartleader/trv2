@@ -15,6 +15,7 @@ import { SiaBridge } from './contexts/SiaBridge';
 import { MetasProvider } from './contexts/MetasProvider';
 import { MetasOkrVersionProvider } from './contexts/MetasOkrVersionProvider';
 import { MetasLeaderViewProvider } from './contexts/MetasLeaderViewProvider';
+import { MetasCustomUnitsProvider } from './contexts/MetasCustomUnitsProvider';
 import App from './App.tsx';
 
 createRoot(document.getElementById('root')!).render(
@@ -32,7 +33,9 @@ createRoot(document.getElementById('root')!).render(
                         <MetasProvider>
                           <MetasOkrVersionProvider>
                             <MetasLeaderViewProvider>
-                              <App />
+                              <MetasCustomUnitsProvider>
+                                <App />
+                              </MetasCustomUnitsProvider>
                             </MetasLeaderViewProvider>
                           </MetasOkrVersionProvider>
                         </MetasProvider>

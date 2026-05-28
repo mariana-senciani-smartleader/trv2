@@ -34,10 +34,20 @@ interface OkrCardProps {
   isKrVisible: (kr: KeyResult) => boolean;
   onEditOkr: (okr: OKR) => void;
   onDeleteOkr: (okr: OKR) => void;
+  /* Roteia "Encerrar OKR" para um modal de confirmação (handler na tab). */
+  onCloseOkr?: (okr: OKR) => void;
   onEditKr: (kr: KeyResult) => void;
   onDeleteKr: (kr: KeyResult) => void;
+  /* Roteia "Encerrar KR" para um modal de confirmação. */
+  onCloseKr?: (kr: KeyResult) => void;
   onEditChildKr: (kr: KeyResult) => void;
   onDeleteChildKr: (kr: KeyResult) => void;
+  onCloseChildKr?: (kr: KeyResult) => void;
+  /* V7 · quick-add inline · abre modal pré-preenchido sem persistir.
+     Cancelar o modal não deixa órfão. */
+  onCreateKrFromInline?: (okrId: string, title: string) => void;
+  onCreateChildKrFromInline?: (parentKrId: string, okrId: string, title: string) => void;
+  onCreateTeamOkrFromInline?: (parentOkrId: string, cycleId: string, title: string) => void;
   /* V5 · clique no row de KR abre modal de detalhe · undefined em outras versões */
   onOpenKrDetail?: (kr: KeyResult) => void;
   /* V7 · clique no box do OKR de Time abre o modal de detalhe (seta expande) */
@@ -60,10 +70,16 @@ export default function OkrCard(props: OkrCardProps) {
     isKrVisible,
     onEditOkr,
     onDeleteOkr,
+    onCloseOkr,
     onEditKr,
     onDeleteKr,
+    onCloseKr,
     onEditChildKr,
     onDeleteChildKr,
+    onCloseChildKr,
+    onCreateKrFromInline,
+    onCreateChildKrFromInline,
+    onCreateTeamOkrFromInline,
     onOpenKrDetail,
     onOpenOkrDetail,
     nested = false,
@@ -83,8 +99,8 @@ export default function OkrCard(props: OkrCardProps) {
   const { deactivateOKR, addKR, addOKR } = useMetas();
   const { version } = useMetasOkrVersion();
   const viewProfile = useMetasViewProfile();
-  // Encerrar OKR só por quem é dono ou gestor (acima na árvore).
-  const canEndOkr = canCloseOkr(viewProfile, okr, cycleOkrs);
+  // Encerrar/Excluir OKR · Admin, criador (responsável), ou Líder com OKR no subtree.
+  const canManageOkr = canCloseOkr(viewProfile, okr, cycleOkrs);
   // V3 herda o visual da V2 · V4 tem renderização própria · V5 herda layout V4
   const isV2 = version === 'v2' || version === 'v3';
   const isV4 = version === 'v4' || version === 'v5' || version === 'v6' || version === 'v7';
@@ -109,7 +125,9 @@ export default function OkrCard(props: OkrCardProps) {
   // V7 · card incompleto (criado inline, sem dados preenchidos) · clicar reabre
   // a edição pra terminar de preencher. Completo (ou outras versões) · expande/detalha.
   const handleHeaderActivate = () => {
-    if (isV7 && !okrComplete) {
+    // V7 · card incompleto + tem permissão · reabre edit pra completar.
+    // Sem permissão · cai pro detalhe/expand (read-only).
+    if (isV7 && !okrComplete && canManageOkr) {
       guardWrite(() => onEditOkr(okr))();
       return;
     }
@@ -161,7 +179,7 @@ export default function OkrCard(props: OkrCardProps) {
         }}
       >
         <div className={hierarchyStyles.okrCardHeaderLeft}>
-          {(!isV5 || okrKrs.length > 0 || teamChildren.length > 0) && (
+          {(!isV5 || okrKrs.length > 0 || teamChildren.length > 0 || opensDetailModal) && (
             opensDetailModal ? (
               <button
                 type="button"
@@ -225,7 +243,9 @@ export default function OkrCard(props: OkrCardProps) {
         <div onClick={event => event.stopPropagation()}>
           <MetasDropdownMenu
             items={[
-              { label: 'Editar', onClick: guardWrite(() => onEditOkr(okr)) },
+              ...(canManageOkr
+                ? [{ label: 'Editar', onClick: guardWrite(() => onEditOkr(okr)) }]
+                : []),
               {
                 label: 'Criar KR',
                 onClick: guardWrite(() => {
@@ -237,10 +257,21 @@ export default function OkrCard(props: OkrCardProps) {
                   setCreatingKr(true);
                 }),
               },
-              ...(canEndOkr
-                ? [{ label: 'Encerrar OKR', onClick: guardWrite(() => deactivateOKR(okr.id)) }]
+              ...(canManageOkr
+                ? [{
+                    label: 'Encerrar OKR',
+                    onClick: guardWrite(() =>
+                      onCloseOkr ? onCloseOkr(okr) : deactivateOKR(okr.id),
+                    ),
+                  }]
                 : []),
-              { label: 'Excluir', onClick: guardWrite(() => onDeleteOkr(okr)), danger: true },
+              ...(canManageOkr
+                ? [{
+                    label: 'Excluir',
+                    onClick: guardWrite(() => onDeleteOkr(okr)),
+                    danger: true,
+                  }]
+                : []),
             ]}
           />
         </div>
@@ -319,8 +350,11 @@ export default function OkrCard(props: OkrCardProps) {
               toggleKrSelection={toggleKrSelection}
               onEditKr={onEditKr}
               onDeleteKr={onDeleteKr}
+              onCloseKr={onCloseKr}
               onEditChildKr={onEditChildKr}
               onDeleteChildKr={onDeleteChildKr}
+              onCloseChildKr={onCloseChildKr}
+              onCreateChildKrFromInline={onCreateChildKrFromInline}
               onOpenKrDetail={onOpenKrDetail}
               isKrVisible={isKrVisible}
               disabled={disabled}
@@ -332,29 +366,10 @@ export default function OkrCard(props: OkrCardProps) {
               <QuickAddInline
                 placeholder="Nome do Key Result..."
                 onSave={title => {
-                  if (isV7) {
-                    // V7 · salva o nome e já abre a edição pra preencher o resto.
-                    const newId = addKR({
-                      okrId: okr.id,
-                      title,
-                      responsible: '',
-                      targetValue: 0,
-                      initialValue: 0,
-                      type: 'growth',
-                    });
+                  if (isV7 && onCreateKrFromInline) {
+                    // V7 · não persiste nada · só abre modal pré-preenchido.
                     setCreatingKr(false);
-                    onEditKr({
-                      id: newId,
-                      okrId: okr.id,
-                      title,
-                      responsible: '',
-                      targetValue: 0,
-                      currentValue: 0,
-                      initialValue: 0,
-                      type: 'growth',
-                      active: true,
-                      createdAt: new Date().toISOString(),
-                    });
+                    onCreateKrFromInline(okr.id, title);
                     return;
                   }
                   addKR({
@@ -435,23 +450,10 @@ export default function OkrCard(props: OkrCardProps) {
                   <QuickAddInline
                     placeholder="Nome do OKR de Time..."
                     onSave={title => {
-                      if (isV7) {
-                        // V7 · salva o nome e já abre a edição pra preencher o resto.
-                        const data = {
-                          cycleId: okr.cycleId,
-                          title,
-                          owner: 'Você',
-                          ownerType: 'team' as const,
-                          parentOkrId: okr.id,
-                        };
-                        const newId = addOKR(data);
+                      if (isV7 && onCreateTeamOkrFromInline) {
+                        // V7 · não persiste nada · só abre modal pré-preenchido.
                         setCreatingTeamOkr(false);
-                        onEditOkr({
-                          ...data,
-                          id: newId,
-                          active: true,
-                          createdAt: new Date().toISOString(),
-                        });
+                        onCreateTeamOkrFromInline(okr.id, okr.cycleId, title);
                         return;
                       }
                       addOKR({

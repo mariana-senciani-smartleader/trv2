@@ -30,6 +30,11 @@ interface KrRowProps {
   onEditChildKr: (kr: KeyResult) => void;
   onDeleteKr: (kr: KeyResult) => void;
   onDeleteChildKr: (kr: KeyResult) => void;
+  /* Roteia "Encerrar KR" para um modal de confirmação. */
+  onCloseKr?: (kr: KeyResult) => void;
+  onCloseChildKr?: (kr: KeyResult) => void;
+  /* V7 · quick-add inline de KR filho · abre modal pré-preenchido sem persistir. */
+  onCreateChildKrFromInline?: (parentKrId: string, okrId: string, title: string) => void;
   /* V5 · clique no row abre modal de detalhe · undefined em outras versões */
   onOpenKrDetail?: (kr: KeyResult) => void;
   isKrVisible: (kr: KeyResult) => boolean;
@@ -48,6 +53,9 @@ export default function KrRow({
   onEditChildKr,
   onDeleteKr,
   onDeleteChildKr,
+  onCloseKr,
+  onCloseChildKr,
+  onCreateChildKrFromInline,
   onOpenKrDetail,
   isKrVisible,
   disabled,
@@ -56,8 +64,8 @@ export default function KrRow({
   const { updateKR, addKR } = useMetas();
   const { version } = useMetasOkrVersion();
   const viewProfile = useMetasViewProfile();
-  // Encerrar KR só por quem é dono ou gestor (acima na árvore).
-  const canEndKr = canCloseKr(viewProfile, kr, okrs, krs);
+  // Encerrar/Excluir KR · Admin, criador (responsável), ou Líder via subtree/cadeia de pai.
+  const canManageKr = canCloseKr(viewProfile, kr, okrs, krs);
   // V3 herda o visual da V2 · V4 cai no fallback V1 · V5 substitui painel inline por modal
   const isV2 = version === 'v2' || version === 'v3';
   const isV5 = version === 'v5' || version === 'v6' || version === 'v7';
@@ -75,8 +83,8 @@ export default function KrRow({
 
   const handleRowActivate = () => {
     if (isV5 && onOpenKrDetail) {
-      // V7 · incompleto (criado inline) · abre a edição. Completo (ou V5/V6) · detalhe.
-      if (isV7 && !isKrComplete(kr)) {
+      // V7 · incompleto + tem permissão · reabre edit. Sem permissão · detalhe.
+      if (isV7 && !isKrComplete(kr) && canManageKr) {
         guardWrite(() => onEditKr(kr))();
         return;
       }
@@ -171,15 +179,28 @@ export default function KrRow({
         <div onClick={event => event.stopPropagation()}>
           <MetasDropdownMenu
             items={[
-              { label: 'Editar', onClick: guardWrite(() => onEditKr(kr)) },
+              ...(canManageKr
+                ? [{ label: 'Editar', onClick: guardWrite(() => onEditKr(kr)) }]
+                : []),
               {
                 label: 'Criar KR filho',
                 onClick: guardWrite(() => setCreatingChild(true)),
               },
-              ...(canEndKr
-                ? [{ label: 'Encerrar KR', onClick: guardWrite(() => updateKR(kr.id, { active: false })) }]
+              ...(canManageKr
+                ? [{
+                    label: 'Encerrar KR',
+                    onClick: guardWrite(() =>
+                      onCloseKr ? onCloseKr(kr) : updateKR(kr.id, { active: false }),
+                    ),
+                  }]
                 : []),
-              { label: 'Excluir', onClick: guardWrite(() => onDeleteKr(kr)), danger: true },
+              ...(canManageKr
+                ? [{
+                    label: 'Excluir',
+                    onClick: guardWrite(() => onDeleteKr(kr)),
+                    danger: true,
+                  }]
+                : []),
             ]}
           />
         </div>
@@ -199,6 +220,7 @@ export default function KrRow({
                   onToggle={() => toggleKrSelection(childKr.id)}
                   onEdit={() => onEditChildKr(childKr)}
                   onDelete={() => onDeleteChildKr(childKr)}
+                  onCloseChildKr={onCloseChildKr ? () => onCloseChildKr(childKr) : undefined}
                   onOpenKrDetail={onOpenKrDetail}
                   disabled={disabled}
                   onBlockedWrite={onBlockedWrite}
@@ -211,31 +233,10 @@ export default function KrRow({
             <QuickAddInline
               placeholder="Nome do Key Result Filho..."
               onSave={title => {
-                if (isV7) {
-                  // V7 · salva o nome e já abre a edição pra preencher o resto.
-                  const newId = addKR({
-                    okrId: kr.okrId,
-                    parentKrId: kr.id,
-                    title,
-                    responsible: '',
-                    targetValue: 0,
-                    initialValue: 0,
-                    type: 'growth',
-                  });
+                if (isV7 && onCreateChildKrFromInline) {
+                  // V7 · não persiste nada · só abre modal pré-preenchido.
                   setCreatingChild(false);
-                  onEditChildKr({
-                    id: newId,
-                    okrId: kr.okrId,
-                    parentKrId: kr.id,
-                    title,
-                    responsible: '',
-                    targetValue: 0,
-                    currentValue: 0,
-                    initialValue: 0,
-                    type: 'growth',
-                    active: true,
-                    createdAt: new Date().toISOString(),
-                  });
+                  onCreateChildKrFromInline(kr.id, kr.okrId, title);
                   return;
                 }
                 addKR({
@@ -269,6 +270,7 @@ export default function KrRow({
                       onToggle={() => toggleKrSelection(childKr.id)}
                       onEdit={() => onEditChildKr(childKr)}
                       onDelete={() => onDeleteChildKr(childKr)}
+                      onCloseChildKr={onCloseChildKr ? () => onCloseChildKr(childKr) : undefined}
                       disabled={disabled}
                       onBlockedWrite={onBlockedWrite}
                       parentVariant={variant}

@@ -2,9 +2,9 @@ import { useState } from 'react';
 import { Button, Input } from '@smartleader/ui';
 import { KeyRound } from 'lucide-react';
 import type { KeyResult, KRType } from '../../types';
-import { KR_UNITS } from '../../logic/constants';
 import { useMetas } from '../../../../../hooks/useMetas';
 import MetasSelect from '../MetasSelect';
+import UnitSelect from '../UnitSelect';
 import formStyles from '../../styles/forms.module.css';
 
 interface InlineChildKrFormProps {
@@ -39,7 +39,7 @@ export default function InlineChildKrForm({ parentKr, onClose }: InlineChildKrFo
       initialValue: parseFloat(initialValue || '0'),
       targetValue: parseFloat(targetValue),
       type,
-      unit: unit || undefined,
+      unit: unit || 'Unidades',
       restricted,
     });
     onClose();
@@ -90,12 +90,7 @@ export default function InlineChildKrForm({ parentKr, onClose }: InlineChildKrFo
       <div className={formStyles.formGrid2}>
         <div className={formStyles.formField}>
           <span className={formStyles.formLabel}>Unidade de medida</span>
-          <MetasSelect
-            value={unit}
-            onChange={setUnit}
-            options={KR_UNITS.map(u => ({ value: u, label: u }))}
-            placeholder="Selecione"
-          />
+          <UnitSelect value={unit} onChange={setUnit} />
         </div>
         <div className={formStyles.formField}>
           <span className={formStyles.formLabel}>Tipo</span>

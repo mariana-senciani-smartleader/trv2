@@ -23,6 +23,8 @@ interface ChildKrRowProps {
   onToggle: () => void;
   onEdit: () => void;
   onDelete: () => void;
+  /* Roteia "Encerrar KR" pra modal de confirmação (handler já vinculado ao KR). */
+  onCloseChildKr?: () => void;
   /* V5 · clique abre modal de detalhe · undefined em outras versões */
   onOpenKrDetail?: (kr: KeyResult) => void;
   disabled?: boolean;
@@ -38,6 +40,7 @@ export default function ChildKrRow({
   onToggle,
   onEdit,
   onDelete,
+  onCloseChildKr,
   onOpenKrDetail,
   disabled,
   onBlockedWrite,
@@ -46,8 +49,8 @@ export default function ChildKrRow({
   const { updateKR } = useMetas();
   const { version } = useMetasOkrVersion();
   const viewProfile = useMetasViewProfile();
-  // Encerrar KR só por quem é dono ou gestor (acima na árvore).
-  const canEndKr = canCloseKr(viewProfile, kr, okrs, krs);
+  // Encerrar/Excluir KR · Admin, criador (responsável), ou Líder via subtree/cadeia de pai.
+  const canManageKr = canCloseKr(viewProfile, kr, okrs, krs);
   // V3 herda o visual da V2 · V4 cai no fallback V1 · V5 substitui painel inline por modal
   const isV2 = version === 'v2' || version === 'v3';
   const isV5 = version === 'v5' || version === 'v6' || version === 'v7';
@@ -66,8 +69,8 @@ export default function ChildKrRow({
 
   const handleActivate = () => {
     if (isV5 && onOpenKrDetail) {
-      // V7 · incompleto (criado inline) · abre a edição. Completo (ou V5/V6) · detalhe.
-      if (isV7 && !isKrComplete(kr)) {
+      // V7 · incompleto + tem permissão · reabre edit. Sem permissão · detalhe.
+      if (isV7 && !isKrComplete(kr) && canManageKr) {
         guardWrite(onEdit)();
         return;
       }
@@ -129,11 +132,20 @@ export default function ChildKrRow({
         <div onClick={event => event.stopPropagation()}>
           <MetasDropdownMenu
             items={[
-              { label: 'Editar', onClick: guardWrite(onEdit) },
-              ...(canEndKr
-                ? [{ label: 'Encerrar KR', onClick: guardWrite(() => updateKR(kr.id, { active: false })) }]
+              ...(canManageKr
+                ? [{ label: 'Editar', onClick: guardWrite(onEdit) }]
                 : []),
-              { label: 'Excluir', onClick: guardWrite(onDelete), danger: true },
+              ...(canManageKr
+                ? [{
+                    label: 'Encerrar KR',
+                    onClick: guardWrite(() =>
+                      onCloseChildKr ? onCloseChildKr() : updateKR(kr.id, { active: false }),
+                    ),
+                  }]
+                : []),
+              ...(canManageKr
+                ? [{ label: 'Excluir', onClick: guardWrite(onDelete), danger: true }]
+                : []),
             ]}
           />
         </div>

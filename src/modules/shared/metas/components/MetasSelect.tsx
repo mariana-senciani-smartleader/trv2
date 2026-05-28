@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { ChevronDown } from 'lucide-react';
 import styles from '../styles/select.module.css';
 
@@ -6,6 +6,8 @@ export interface MetasSelectOption {
   value: string;
   label: ReactNode;
   disabled?: boolean;
+  /** Renderiza um divider sutil acima desta option (separa grupos visualmente). */
+  separatorBefore?: boolean;
 }
 
 interface MetasSelectProps {
@@ -74,21 +76,26 @@ export default function MetasSelect({
       {open && (
         <ul className={styles.menu} role="listbox" id={listboxId}>
           {options.map(option => (
-            <li key={option.value} role="presentation">
-              <button
-                type="button"
-                role="option"
-                aria-selected={option.value === value}
-                className={styles.option}
-                disabled={option.disabled}
-                onClick={() => {
-                  onChange(option.value);
-                  setOpen(false);
-                }}
-              >
-                {option.label}
-              </button>
-            </li>
+            <Fragment key={option.value}>
+              {option.separatorBefore && (
+                <li className={styles.separator} role="separator" aria-hidden="true" />
+              )}
+              <li role="presentation">
+                <button
+                  type="button"
+                  role="option"
+                  aria-selected={option.value === value}
+                  className={styles.option}
+                  disabled={option.disabled}
+                  onClick={() => {
+                    onChange(option.value);
+                    setOpen(false);
+                  }}
+                >
+                  {option.label}
+                </button>
+              </li>
+            </Fragment>
           ))}
         </ul>
       )}

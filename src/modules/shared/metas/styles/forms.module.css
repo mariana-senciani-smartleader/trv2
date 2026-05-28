@@ -63,6 +63,10 @@
   opacity: 0.5;
 }
 
+.requiredMark {
+  color: var(--sl-brand-600);
+}
+
 .textarea {
   width: 100%;
   min-height: 80px;

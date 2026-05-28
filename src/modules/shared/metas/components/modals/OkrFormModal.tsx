@@ -15,6 +15,8 @@ interface OkrFormModalProps {
   onClose: () => void;
   cycleId: string;
   editing?: OKR | null;
+  /** V7 quick-add · chamado quando o Save persiste (antes do onClose). */
+  onSaved?: () => void;
 }
 
 const ORG_RESPONSIBLE = 'Organização';
@@ -22,10 +24,12 @@ const ORG_RESPONSIBLE = 'Organização';
 function OkrFormBody({
   cycleId,
   editing,
+  onSaved,
   onClose,
 }: {
   cycleId: string;
   editing: OKR | null;
+  onSaved?: () => void;
   onClose: () => void;
 }) {
   const { addOKR, updateOKR, okrs } = useMetas();
@@ -34,7 +38,7 @@ function OkrFormBody({
   const isV7 = version === 'v7';
   const [title, setTitle] = useState(editing?.title ?? '');
   const [responsible, setResponsible] = useState(
-    editing?.owner ?? ORG_RESPONSIBLE,
+    editing?.owner && editing.owner !== ORG_RESPONSIBLE ? editing.owner : '',
   );
   const [ownerType, setOwnerType] = useState<'organization' | 'team'>(
     editing?.ownerType ?? 'organization',
@@ -72,6 +76,7 @@ function OkrFormBody({
     } else {
       addOKR(payload);
     }
+    onSaved?.();
     onClose();
   };
 
@@ -81,6 +86,7 @@ function OkrFormBody({
         label="Nome"
         required
         value={title}
+        maxLength={200}
         onChange={e => setTitle(e.target.value)}
       />
 
@@ -102,7 +108,6 @@ function OkrFormBody({
               setOwnerType('organization');
               setSector('');
               setParentOkrId('');
-              if (!responsible) setResponsible(ORG_RESPONSIBLE);
             }}
           />
           Organização
@@ -114,7 +119,6 @@ function OkrFormBody({
             checked={ownerType === 'team'}
             onChange={() => {
               setOwnerType('team');
-              if (responsible === ORG_RESPONSIBLE) setResponsible('');
             }}
           />
           Time
@@ -160,6 +164,7 @@ function OkrFormBody({
           id="okr-form-desc"
           className={formStyles.textarea}
           value={description}
+          maxLength={700}
           onChange={e => setDescription(e.target.value)}
         />
       </div>
@@ -176,7 +181,13 @@ function OkrFormBody({
   );
 }
 
-export default function OkrFormModal({ open, onClose, cycleId, editing }: OkrFormModalProps) {
+export default function OkrFormModal({
+  open,
+  onClose,
+  cycleId,
+  editing,
+  onSaved,
+}: OkrFormModalProps) {
   const { version } = useMetasOkrVersion();
   const isV5 = version === 'v5' || version === 'v6' || version === 'v7';
   return (
@@ -193,6 +204,7 @@ export default function OkrFormModal({ open, onClose, cycleId, editing }: OkrFor
           key={editing?.id ?? 'new'}
           cycleId={cycleId}
           editing={editing ?? null}
+          onSaved={onSaved}
           onClose={onClose}
         />
       )}

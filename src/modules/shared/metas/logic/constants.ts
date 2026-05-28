@@ -13,9 +13,23 @@ export const SECTORS = [
 
 export type Sector = (typeof SECTORS)[number];
 
-export const KR_UNITS = ['%', 'R$', 'U$', 'UN', 'Kg', 'dias', 'horas', 'min', 'bugs'] as const;
+export const KR_UNITS = [
+  '%',
+  'R$',
+  'U$',
+  'Unidades',
+  'Pontos',
+  'Horas',
+  'Dias',
+  'Leads',
+  'Clientes',
+  'Vendas',
+  'Contratos',
+  'NPS',
+  'Kg',
+] as const;
 
-export type KrUnit = (typeof KR_UNITS)[number];
+export type KrUnit = string;
 
 export const MAX_ACTIVE_CYCLES = 2;
 export const KR_HISTORY_PREVIEW_LIMIT = 5;

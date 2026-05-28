@@ -83,6 +83,14 @@
   background-color: var(--sl-bg-secondary);
 }
 
+.separator {
+  list-style: none;
+  height: 1px;
+  margin: var(--sl-spacing-xs) 0;
+  background-color: var(--sl-border-secondary);
+  opacity: 0.6;
+}
+
 .option[aria-selected='true'] {
   color: var(--sl-brand-700);
   font-weight: 500;

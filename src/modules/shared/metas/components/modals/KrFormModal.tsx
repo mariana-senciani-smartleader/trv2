@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { Button, Input, Modal } from '@smartleader/ui';
 import type { KeyResult, KRType } from '../../types';
-import { KR_UNITS, SECTORS } from '../../logic/constants';
+import { SECTORS } from '../../logic/constants';
 import { useMetas } from '../../../../../hooks/useMetas';
 import { useMetasOkrVersion } from '../../../../../hooks/useMetasOkrVersion';
 import MetasSelect from '../MetasSelect';
+import UnitSelect from '../UnitSelect';
 import formStyles from '../../styles/forms.module.css';
 import krStyles from '../../styles/kr.module.css';
 
@@ -15,6 +16,8 @@ interface KrFormModalProps {
   onClose: () => void;
   okrId: string;
   editing?: KeyResult | null;
+  /** V7 quick-add · chamado quando o Save persiste (antes do onClose). */
+  onSaved?: () => void;
 }
 
 const TYPE_OPTIONS = [
@@ -25,16 +28,17 @@ const TYPE_OPTIONS = [
 function KrFormBody({
   okrId,
   editing,
+  onSaved,
   onClose,
 }: {
   okrId: string;
   editing: KeyResult | null;
+  onSaved?: () => void;
   onClose: () => void;
 }) {
   const { addKR, updateKR } = useMetas();
   const { version } = useMetasOkrVersion();
   const isV5 = version === 'v5' || version === 'v6' || version === 'v7';
-  const isV7 = version === 'v7';
   const [title, setTitle] = useState(editing?.title ?? '');
   const [responsible, setResponsible] = useState(editing?.responsible ?? '');
   const [sector, setSector] = useState(editing?.sector ?? '');
@@ -47,9 +51,7 @@ function KrFormBody({
   const [unit, setUnit] = useState(editing?.unit ?? '');
   const [type, setType] = useState<KRType>(editing?.type ?? 'growth');
 
-  // V7 · unidade obrigatória (alinhado ao critério de "completo"). Outras versões não.
-  const isValid =
-    title.trim() && responsible.trim() && targetValue.trim() && (!isV7 || unit);
+  const isValid = title.trim() && responsible.trim() && targetValue.trim();
 
   const handleSave = () => {
     if (!isValid) return;
@@ -59,7 +61,7 @@ function KrFormBody({
       sector: sector || undefined,
       initialValue: parseFloat(initialValue || '0'),
       targetValue: parseFloat(targetValue),
-      unit: unit || undefined,
+      unit: unit || 'Unidades',
       type,
     };
     if (editing) {
@@ -67,6 +69,7 @@ function KrFormBody({
     } else {
       addKR({ okrId, ...data });
     }
+    onSaved?.();
     onClose();
   };
 
@@ -76,6 +79,7 @@ function KrFormBody({
         label="Nome"
         required
         value={title}
+        maxLength={200}
         onChange={e => setTitle(e.target.value)}
       />
       <Input
@@ -86,7 +90,9 @@ function KrFormBody({
       />
 
       <div className={formStyles.formField}>
-        <span className={formStyles.formLabel}>Setor / Área</span>
+        <span className={formStyles.formLabel}>
+          Setor / Área <span className={formStyles.requiredMark}>*</span>
+        </span>
         <MetasSelect
           value={sector}
           onChange={setSector}
@@ -100,8 +106,24 @@ function KrFormBody({
       <p className={formStyles.metricLabel}>Definição de métrica</p>
 
       <div className={formStyles.formGrid2}>
+        <div className={formStyles.formField}>
+          <span className={formStyles.formLabel}>Tipo</span>
+          <MetasSelect
+            value={type}
+            onChange={v => setType(v as KRType)}
+            options={TYPE_OPTIONS.map(o => ({ value: o.value, label: o.label }))}
+          />
+        </div>
+        <div className={formStyles.formField}>
+          <span className={formStyles.formLabel}>Unidade de medida</span>
+          <UnitSelect value={unit} onChange={setUnit} />
+        </div>
+      </div>
+
+      <div className={formStyles.formGrid2}>
         <Input
           label="Valor inicial"
+          required
           type="number"
           value={initialValue}
           onChange={e => setInitialValue(e.target.value)}
@@ -113,26 +135,6 @@ function KrFormBody({
           value={targetValue}
           onChange={e => setTargetValue(e.target.value)}
         />
-      </div>
-
-      <div className={formStyles.formGrid2}>
-        <div className={formStyles.formField}>
-          <span className={formStyles.formLabel}>Unidade de medida</span>
-          <MetasSelect
-            value={unit}
-            onChange={setUnit}
-            options={KR_UNITS.map(u => ({ value: u, label: u }))}
-            placeholder="Selecione"
-          />
-        </div>
-        <div className={formStyles.formField}>
-          <span className={formStyles.formLabel}>Tipo</span>
-          <MetasSelect
-            value={type}
-            onChange={v => setType(v as KRType)}
-            options={TYPE_OPTIONS.map(o => ({ value: o.value, label: o.label }))}
-          />
-        </div>
       </div>
 
       <div className={isV5 ? formStyles.formActionsSpread : formStyles.formActions}>
@@ -147,7 +149,13 @@ function KrFormBody({
   );
 }
 
-export default function KrFormModal({ open, onClose, okrId, editing }: KrFormModalProps) {
+export default function KrFormModal({
+  open,
+  onClose,
+  okrId,
+  editing,
+  onSaved,
+}: KrFormModalProps) {
   const { version } = useMetasOkrVersion();
   const isV5 = version === 'v5' || version === 'v6' || version === 'v7';
   return (
@@ -164,6 +172,7 @@ export default function KrFormModal({ open, onClose, okrId, editing }: KrFormMod
           key={editing?.id ?? `new-${okrId}`}
           okrId={okrId}
           editing={editing ?? null}
+          onSaved={onSaved}
           onClose={onClose}
         />
       )}

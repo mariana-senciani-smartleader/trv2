@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { Button, Input, Modal } from '@smartleader/ui';
 import type { KeyResult, KRType } from '../../types';
-import { KR_UNITS } from '../../logic/constants';
 import { useMetas } from '../../../../../hooks/useMetas';
 import { useMetasOkrVersion } from '../../../../../hooks/useMetasOkrVersion';
 import MetasSelect from '../MetasSelect';
+import UnitSelect from '../UnitSelect';
 import formStyles from '../../styles/forms.module.css';
 import krStyles from '../../styles/kr.module.css';
 
@@ -13,6 +13,8 @@ interface ChildKrFormModalProps {
   onClose: () => void;
   parentKr: KeyResult;
   editing?: KeyResult | null;
+  /** V7 quick-add · chamado quando o Save persiste (antes do onClose). */
+  onSaved?: () => void;
 }
 
 const TYPE_OPTIONS = [
@@ -23,16 +25,17 @@ const TYPE_OPTIONS = [
 function ChildKrFormBody({
   parentKr,
   editing,
+  onSaved,
   onClose,
 }: {
   parentKr: KeyResult;
   editing: KeyResult | null;
+  onSaved?: () => void;
   onClose: () => void;
 }) {
   const { addKR, updateKR } = useMetas();
   const { version } = useMetasOkrVersion();
   const isV5 = version === 'v5' || version === 'v6' || version === 'v7';
-  const isV7 = version === 'v7';
   const [title, setTitle] = useState(editing?.title ?? '');
   const [responsible, setResponsible] = useState(editing?.responsible ?? '');
   const [initialValue, setInitialValue] = useState(
@@ -45,8 +48,7 @@ function ChildKrFormBody({
   const [type, setType] = useState<KRType>(editing?.type ?? 'growth');
   const [restricted, setRestricted] = useState(editing?.restricted ?? false);
 
-  const isValid =
-    title.trim() && responsible.trim() && targetValue.trim() && (!isV7 || unit);
+  const isValid = title.trim() && responsible.trim() && targetValue.trim();
 
   const handleSave = () => {
     if (!isValid) return;
@@ -55,7 +57,7 @@ function ChildKrFormBody({
       responsible: responsible.trim(),
       initialValue: parseFloat(initialValue || '0'),
       targetValue: parseFloat(targetValue),
-      unit: unit || undefined,
+      unit: unit || 'Unidades',
       type,
       restricted,
     };
@@ -64,6 +66,7 @@ function ChildKrFormBody({
     } else {
       addKR({ okrId: parentKr.okrId, parentKrId: parentKr.id, ...data });
     }
+    onSaved?.();
     onClose();
   };
 
@@ -73,6 +76,7 @@ function ChildKrFormBody({
         label="Nome"
         required
         value={title}
+        maxLength={200}
         onChange={e => setTitle(e.target.value)}
       />
       <Input
@@ -87,8 +91,24 @@ function ChildKrFormBody({
       <p className={formStyles.metricLabel}>Definição de métrica</p>
 
       <div className={formStyles.formGrid2}>
+        <div className={formStyles.formField}>
+          <span className={formStyles.formLabel}>Tipo</span>
+          <MetasSelect
+            value={type}
+            onChange={v => setType(v as KRType)}
+            options={TYPE_OPTIONS.map(o => ({ value: o.value, label: o.label }))}
+          />
+        </div>
+        <div className={formStyles.formField}>
+          <span className={formStyles.formLabel}>Unidade de medida</span>
+          <UnitSelect value={unit} onChange={setUnit} />
+        </div>
+      </div>
+
+      <div className={formStyles.formGrid2}>
         <Input
           label="Valor inicial"
+          required
           type="number"
           value={initialValue}
           onChange={e => setInitialValue(e.target.value)}
@@ -100,26 +120,6 @@ function ChildKrFormBody({
           value={targetValue}
           onChange={e => setTargetValue(e.target.value)}
         />
-      </div>
-
-      <div className={formStyles.formGrid2}>
-        <div className={formStyles.formField}>
-          <span className={formStyles.formLabel}>Unidade de medida</span>
-          <MetasSelect
-            value={unit}
-            onChange={setUnit}
-            options={KR_UNITS.map(u => ({ value: u, label: u }))}
-            placeholder="Selecione"
-          />
-        </div>
-        <div className={formStyles.formField}>
-          <span className={formStyles.formLabel}>Tipo</span>
-          <MetasSelect
-            value={type}
-            onChange={v => setType(v as KRType)}
-            options={TYPE_OPTIONS.map(o => ({ value: o.value, label: o.label }))}
-          />
-        </div>
       </div>
 
       <label className={formStyles.checkboxRow}>
@@ -153,6 +153,7 @@ export default function ChildKrFormModal({
   onClose,
   parentKr,
   editing,
+  onSaved,
 }: ChildKrFormModalProps) {
   const { version } = useMetasOkrVersion();
   const isV5 = version === 'v5' || version === 'v6' || version === 'v7';
@@ -170,6 +171,7 @@ export default function ChildKrFormModal({
           key={editing?.id ?? `new-${parentKr.id}`}
           parentKr={parentKr}
           editing={editing ?? null}
+          onSaved={onSaved}
           onClose={onClose}
         />
       )}

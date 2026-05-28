@@ -193,15 +193,22 @@ export function overviewVisibleKrIds(
 }
 
 /**
- * Pode encerrar (desativar) um OKR/KR? Só Admin, o dono (responsável · proxy de
- * "quem criou") ou o gestor — quem tem o item no seu subtree de responsabilidade.
+ * Pode encerrar OU excluir um OKR/KR (mesma regra pros dois)?
+ *   - Admin: qualquer um.
+ *   - Líder (org/time): o que criou (responsável · proxy de "quem criou") + o que
+ *     foi criado por liderados diretos/indiretos (subtree de OKR + cadeia de KR pai).
+ *   - Colaborador: estrito · só o que ele mesmo criou (responsable === persona).
  */
 export function canCloseOkr(view: MetasViewProfile, okr: OKR, okrs: OKR[]): boolean {
   if (isAllAccessView(view)) return true;
   const persona = personaForViewProfile(view);
   if (!persona) return false;
   if (okrResponsible(okr) === persona) return true;
-  return expandSubtree(ownedOkrIds(persona, okrs), okrs).has(okr.id);
+  // Líder também pega o subtree (OKRs criados por liderados diretos/indiretos).
+  if (view === 'leader-org' || view === 'leader-team') {
+    return expandSubtree(ownedOkrIds(persona, okrs), okrs).has(okr.id);
+  }
+  return false;
 }
 
 export function canCloseKr(
@@ -214,8 +221,9 @@ export function canCloseKr(
   const persona = personaForViewProfile(view);
   if (!persona) return false;
   if (kr.responsible === persona) return true;
+  if (view !== 'leader-org' && view !== 'leader-team') return false;
+  // Líder · KRs sob OKRs que ele criou + KRs sob KRs que ele criou (cadeia de pai).
   if (expandSubtree(ownedOkrIds(persona, okrs), okrs).has(kr.okrId)) return true;
-  // Gestor via KR pai.
   let current: KeyResult | undefined = kr;
   const seen = new Set<string>();
   while (current?.parentKrId && !seen.has(current.id)) {
