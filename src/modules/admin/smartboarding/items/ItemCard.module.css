@@ -1,6 +1,6 @@
 .card {
   display: grid;
-  grid-template-columns: 40px 1fr auto;
+  grid-template-columns: 1fr auto;
   gap: var(--sl-spacing-md);
   align-items: center;
   padding: var(--sl-spacing-lg) var(--sl-spacing-xl);
@@ -13,8 +13,8 @@
 }
 
 .card:hover {
-  border-color: color-mix(in srgb, #a855f7 32%, var(--sl-border-secondary));
-  box-shadow: 0 6px 14px -8px rgba(124, 58, 237, 0.18);
+  border-color: color-mix(in srgb, var(--sl-brand-500) 32%, var(--sl-border-secondary));
+  box-shadow: 0 6px 14px -8px rgba(10, 13, 18, 0.10);
 }
 
 [data-theme='dark'] .card {
@@ -28,21 +28,37 @@
   width: 40px;
   height: 40px;
   border-radius: var(--sl-radius-lg);
-  background: color-mix(in srgb, #a855f7 12%, transparent);
-  color: #7e22ce;
+  background: color-mix(in srgb, var(--sl-brand-500) 12%, transparent);
+  color: var(--sl-brand-700);
   flex-shrink: 0;
 }
 
 [data-theme='dark'] .icon {
-  background: color-mix(in srgb, #a855f7 22%, transparent);
-  color: #d8b4fe;
+  background: color-mix(in srgb, var(--sl-brand-500) 22%, transparent);
+  color: var(--sl-brand-300);
 }
 
+/* .body é um <button> · clicar abre o ItemEditorModal (onEdit).
+   Mantém o layout flex column + reset de estilos de botão nativo. */
 .body {
   min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 4px;
+  align-items: stretch;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  border-radius: var(--sl-radius-md);
+}
+
+.body:focus-visible {
+  outline: 2px solid var(--sl-brand-500);
+  outline-offset: 4px;
 }
 
 .header {
@@ -76,23 +92,23 @@
 }
 
 .badge[data-variant='official'] {
-  background: color-mix(in srgb, #a855f7 14%, transparent);
-  color: #7e22ce;
+  background: color-mix(in srgb, var(--sl-brand-500) 14%, transparent);
+  color: var(--sl-brand-700);
 }
 
 .badge[data-variant='custom'] {
-  background: color-mix(in srgb, #ec4899 14%, transparent);
-  color: #be185d;
+  background: color-mix(in srgb, var(--sl-brand-400) 14%, transparent);
+  color: var(--sl-brand-800);
 }
 
 [data-theme='dark'] .badge[data-variant='official'] {
-  background: color-mix(in srgb, #a855f7 24%, transparent);
-  color: #d8b4fe;
+  background: color-mix(in srgb, var(--sl-brand-500) 24%, transparent);
+  color: var(--sl-brand-300);
 }
 
 [data-theme='dark'] .badge[data-variant='custom'] {
-  background: color-mix(in srgb, #ec4899 24%, transparent);
-  color: #f9a8d4;
+  background: color-mix(in srgb, var(--sl-brand-400) 24%, transparent);
+  color: var(--sl-brand-200);
 }
 
 .metaRow {
@@ -150,9 +166,9 @@
 }
 
 .iconBtn:hover {
-  background: color-mix(in srgb, #a855f7 8%, var(--sl-bg-primary));
-  border-color: color-mix(in srgb, #a855f7 32%, var(--sl-border-secondary));
-  color: #7e22ce;
+  background: color-mix(in srgb, var(--sl-brand-500) 8%, var(--sl-bg-primary));
+  border-color: color-mix(in srgb, var(--sl-brand-500) 32%, var(--sl-border-secondary));
+  color: var(--sl-brand-700);
 }
 
 [data-theme='dark'] .iconBtn {
@@ -160,8 +176,8 @@
 }
 
 [data-theme='dark'] .iconBtn:hover {
-  background: color-mix(in srgb, #a855f7 16%, var(--sl-bg-secondary));
-  color: #d8b4fe;
+  background: color-mix(in srgb, var(--sl-brand-500) 16%, var(--sl-bg-secondary));
+  color: var(--sl-brand-300);
 }
 
 .iconBtnDanger:hover {

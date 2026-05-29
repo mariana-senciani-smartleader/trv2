@@ -5,41 +5,6 @@
   padding-bottom: var(--sl-spacing-7xl);
 }
 
-.toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sl-spacing-md);
-  flex-wrap: wrap;
-}
-
-.toolbarLeft {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.toolbarTitle {
-  font-size: var(--sl-text-lg);
-  font-weight: var(--sl-font-semibold);
-  color: var(--sl-text-primary);
-  letter-spacing: -0.01em;
-  margin: 0;
-}
-
-.toolbarHint {
-  font-size: var(--sl-text-sm);
-  color: var(--sl-text-tertiary);
-  margin: 0;
-}
-
-.toolbarActions {
-  display: flex;
-  align-items: center;
-  gap: var(--sl-spacing-md);
-  flex-wrap: wrap;
-}
-
 .groupSection {
   display: flex;
   flex-direction: column;
@@ -69,10 +34,15 @@
   height: 24px;
   padding: 0 var(--sl-spacing-sm);
   border-radius: 999px;
-  background: color-mix(in srgb, #a855f7 12%, transparent);
-  color: #a855f7;
+  background: color-mix(in srgb, var(--sl-brand-500) 10%, transparent);
+  color: var(--sl-brand-700);
   font-size: var(--sl-text-xs);
   font-weight: var(--sl-font-semibold);
+}
+
+[data-theme='dark'] .groupBadge {
+  background: color-mix(in srgb, var(--sl-brand-500) 20%, transparent);
+  color: var(--sl-brand-300);
 }
 
 .list {
@@ -110,6 +80,6 @@
 }
 
 [data-theme='dark'] .emptyState {
-  background: color-mix(in srgb, #a855f7 4%, var(--sl-bg-secondary));
-  border-color: color-mix(in srgb, #a855f7 24%, var(--sl-border-secondary));
+  background: var(--sl-bg-secondary);
+  border-color: var(--sl-border-secondary);
 }

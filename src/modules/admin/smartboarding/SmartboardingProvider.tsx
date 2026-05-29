@@ -52,7 +52,7 @@ export function SmartboardingProvider({ children }: { children: ReactNode }) {
   );
   const [saved, setSaved] = useState<SmartboardingState>(initial);
   const [draft, setDraft] = useState<SmartboardingState>(initial);
-  const [activeTab, setActiveTab] = useState<SmartboardingTab>('processes');
+  const [activeTab, setActiveTab] = useState<SmartboardingTab>('admittees');
 
   const isDirty = !statesEqual(draft, saved);
 
@@ -145,7 +145,11 @@ export function SmartboardingProvider({ children }: { children: ReactNode }) {
       name: p.name,
       description: p.description,
       assignedRoles: [...p.assignedRoles],
+      assignedContractTypes: p.assignedContractTypes
+        ? [...p.assignedContractTypes]
+        : undefined,
       itemIds: [...p.itemIds],
+      itemConfigs: p.itemConfigs ? { ...p.itemConfigs } : undefined,
       enabled: p.enabled,
       createdAt: now,
       updatedAt: now,
@@ -166,7 +170,15 @@ export function SmartboardingProvider({ children }: { children: ReactNode }) {
             assignedRoles: partial.assignedRoles
               ? [...partial.assignedRoles]
               : process.assignedRoles,
+            assignedContractTypes:
+              partial.assignedContractTypes !== undefined
+                ? [...partial.assignedContractTypes]
+                : process.assignedContractTypes,
             itemIds: partial.itemIds ? [...partial.itemIds] : process.itemIds,
+            itemConfigs:
+              partial.itemConfigs !== undefined
+                ? { ...partial.itemConfigs }
+                : process.itemConfigs,
             updatedAt: new Date().toISOString(),
           };
         }),

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Button } from '@smartleader/ui';
 import { Plus } from 'lucide-react';
 import { useSmartboarding } from '../useSmartboarding';
+import { PanelHeader } from '../shared/PanelHeader';
 import { ProcessCard } from './ProcessCard';
 import { ProcessEditorModal } from './ProcessEditorModal';
 import styles from '../styles/smartboarding.module.css';
@@ -12,14 +13,11 @@ export function ProcessesPanel() {
 
   return (
     <div>
-      <div className={styles.toolbar}>
-        <div className={styles.toolbarLeft}>
-          <h2 className={styles.toolbarTitle}>Processos de onboarding</h2>
-          <p className={styles.toolbarHint}>
-            Cada processo é uma sequência de itens aplicada a um conjunto de cargos · vendedores, gerentes, etc.
-          </p>
-        </div>
-        <div className={styles.toolbarActions}>
+      <PanelHeader
+        variant="title"
+        title="Onboarding & Admissão Digital"
+        hint="Sequência de itens que vai da admissão digital ao onboarding, aplicada por conjunto de cargos"
+        actions={
           <Button
             variant="primary"
             size="sm"
@@ -28,8 +26,8 @@ export function ProcessesPanel() {
           >
             Novo processo
           </Button>
-        </div>
-      </div>
+        }
+      />
 
       {draft.processes.length === 0 ? (
         <div className={styles.emptyState}>

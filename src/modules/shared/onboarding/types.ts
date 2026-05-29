@@ -1,4 +1,10 @@
 import type { FC } from 'react';
+import type { SignatureItemConfig } from './signature/config';
+
+/* Re-export · mantém types.ts como barrel do domínio. Detalhes do config
+   de assinatura ficam em signature/config.ts (config admin) e os contratos
+   runtime do conjunto probatório em signature/runtime.ts. */
+export type { SignatureItemConfig } from './signature/config';
 
 export type OnboardingStepId =
   | 'welcome'
@@ -34,6 +40,7 @@ export type OnboardingStepKind =
   | 'psychosocial-survey'
   | 'checklist'
   | 'training'
+  | 'personal-fields'
   | (string & {});
 
 export type StepCategory = 'canonical-required' | 'canonical-optional';
@@ -54,6 +61,16 @@ export interface OnboardingStepProps<TValue = unknown> {
   onChange: (data: TValue) => void;
   onComplete: (data?: TValue) => void;
   onSkip?: () => void;
+  /* Config resolvido do item NESTE processo · injetado pelo builder
+     (buildFlowFromProcess) pros steps config-driven. Item-scoped pra
+     personal-fields (item.config), process-scoped pra digital-signature
+     (process.itemConfigs[itemId]). Steps narrow via type guard. */
+  itemConfig?: ItemConfig;
+  /* Posição real no fluxo resolvido · injetada pelo builder pros steps
+     config-driven (eyebrow "Passo X de Y"). Undefined nos steps legados
+     que ainda hardcodam o número. */
+  stepNumber?: number;
+  totalSteps?: number;
 }
 
 export interface OnboardingStepDef {
@@ -143,11 +160,23 @@ export type ItemKind = OnboardingStepKind;
 /* Grupo do item · 2 categorias canônicas que estruturam o catálogo. */
 export type ItemGroup = 'admissao-digital' | 'onboarding';
 
-/* Config específica por kind · discriminated union. Documento aceita
-   tipo (CPF/RG/comprovante/...). Outros kinds podem ter shape próprio. */
+/* Slot de documento · uma linha de upload no passo de documentos. */
+export interface DocumentSlot {
+  id: string;
+  label: string;            // "Identidade (RG ou CNH)"
+  description?: string;     // "PDF ou imagem · frente e verso"
+  documentType: string;     // chave do tipo (RG/comprovante-residencia/...)
+  required: boolean;
+}
+
+/* Config específica por kind · discriminated union. Documento coleta uma
+   lista de slots (multi-documento). `documentType` é legado (editor antigo
+   de tipo único) · mantido opcional pra retrocompat com configs persistidos.
+   `slots` ausente/vazio → o player usa DEFAULT_DOCUMENT_SLOTS. */
 export interface DocumentItemConfig {
   kind: 'document-upload';
-  documentType: string;
+  documentType?: string;
+  slots?: DocumentSlot[];
 }
 
 export interface ChecklistItemConfig {
@@ -160,10 +189,41 @@ export interface TrainingItemConfig {
   trainings: TrainingItem[];
 }
 
+/* Campos pessoais · perfil que o colaborador preenche em algum step do
+   processo. O admin decide quais dos campos default ficam ligados; a UX
+   de cada campo (input, textarea, lista) é resolvida no player (Fase 2). */
+export type PersonalFieldId =
+  | 'estado-civil'
+  | 'escolaridade'
+  | 'data-nascimento'
+  | 'sobre-mim'
+  | 'formacao'
+  | 'experiencias'
+  | 'idiomas'
+  | 'certificacoes'
+  | 'projetos'
+  | 'voluntariado'
+  | 'artigos';
+
+export interface PersonalFieldSpec {
+  id: PersonalFieldId;
+  enabled: boolean;
+}
+
+export interface PersonalFieldsItemConfig {
+  kind: 'personal-fields';
+  /* Ordem do array = ordem de exibição no player. */
+  fields: PersonalFieldSpec[];
+  /* Instrução opcional no topo do form. */
+  instruction?: string;
+}
+
 export type ItemConfig =
   | DocumentItemConfig
   | ChecklistItemConfig
   | TrainingItemConfig
+  | SignatureItemConfig
+  | PersonalFieldsItemConfig
   | { kind: string; [key: string]: unknown };
 
 export interface OnboardingItem {
@@ -182,15 +242,37 @@ export interface OnboardingItem {
   updatedAt: string;
 }
 
+/* Tipos canônicos de vínculo do mercado brasileiro · usados pra segmentar
+   processos por tipo de contrato (além do role/cargo). */
+export type ContractType =
+  | 'clt'
+  | 'pj'
+  | 'estagiario'
+  | 'jovem-aprendiz'
+  | 'temporario'
+  | 'trainee'
+  | 'autonomo'
+  | 'terceirizado'
+  | 'socio';
+
 /* Processo de onboarding · fluxo nomeado pra um grupo de pessoas (vendedores,
    gerentes, etc). Referencia items do catálogo por id, ordem da sequência
-   determina ordem do player. `assignedRoles: ['*']` = universal. */
+   determina ordem do player. `assignedRoles: ['*']` = universal por role.
+   `assignedContractTypes` vazio/undefined = universal por vínculo. */
 export interface OnboardingProcess {
   id: string;
   name: string;
   description?: string;
   assignedRoles: string[];                 // ['vendedor', 'sdr'] · ['*'] universal
+  /* Restrição por tipo de contrato · combina com assignedRoles via AND.
+     Array vazio (ou undefined) = sem restrição (qualquer tipo de vínculo). */
+  assignedContractTypes?: ContractType[];
   itemIds: string[];                       // sequência ordenada · referencia OnboardingItem.id
+  /* Config por item · ESCOPADO ao processo. O item é só o tipo; o envelope
+     de assinatura (documentos, signatários, auth, cláusula) muda por público
+     (diretores vs coordenadores), então vive aqui. Chave = itemId · itemIds
+     deduplica, logo no máximo 1 entrada por item. */
+  itemConfigs?: Record<string, ItemConfig>;
   enabled: boolean;
   createdAt: string;
   updatedAt: string;
@@ -200,4 +282,72 @@ export interface OnboardingProcess {
 export interface SmartboardingState {
   items: OnboardingItem[];
   processes: OnboardingProcess[];
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+ * Admissões (F1) · pessoas convidadas pra um processo de onboarding.
+ * Persistido em chave separada (sl-smartboarding-admittees-v1) · não entra
+ * no draft/dirty do catálogo · convidar é ação imediata, não rascunho.
+ * ────────────────────────────────────────────────────────────────────────── */
+
+/* Estágio do convite/onboarding de uma pessoa. */
+export type InviteStatus =
+  | 'aguardando'   // convite criado, ainda não começou
+  | 'em-andamento' // colaborador entrou e está preenchendo
+  | 'concluido'    // terminou o fluxo
+  | 'cancelado';   // RH cancelou o convite
+
+/* Como o convite chega até a pessoa. */
+export type InviteMethod = 'email' | 'link';
+
+export interface AdmitteeInvite {
+  method: InviteMethod;
+  /* Token opaco do link · /onboarding?invite=<hash>. Gerado via Web Crypto.
+     Vale pros dois métodos (email também carrega o hash no link). */
+  hash: string;
+  /* Marca quando o convite foi "enviado" (mock até o backend). */
+  sentAt?: string;
+}
+
+/* Pessoa convidada pro onboarding. Campos obrigatórios = mínimo pra emitir
+   o convite e casar com um processo; opcionais = enriquecimento de RH.
+   `directLeader` é texto livre (stopgap até Combobox Tier 1 no @smartleader/ui
+   permitir busca num diretório de pessoas · ver reference_ds4_audit). */
+export interface Admittee {
+  id: string;
+
+  /* Obrigatórios */
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  document: string;          // CPF
+  role: string;              // cargo
+  area: string;              // área / departamento
+  directLeader: string;      // líder direto (nome · texto livre por ora)
+  isLeader: boolean;         // esta pessoa lidera outras
+  admissionDate: string;     // ISO date (yyyy-mm-dd)
+
+  /* Opcionais */
+  contractType?: ContractType;
+  registration?: string;     // matrícula
+  unit?: string;             // unidade
+  directorate?: string;      // diretoria
+  regional?: string;
+  shift?: string;            // turno
+  cell?: string;             // célula
+
+  /* Atribuição de processo · explícito vence; ausente = resolve por
+     role + contractType (AND) na hora de exibir. */
+  processId?: string;
+
+  status: InviteStatus;
+  invite: AdmitteeInvite;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/* State persistido em sl-smartboarding-admittees-v1. */
+export interface AdmitteesState {
+  admittees: Admittee[];
 }

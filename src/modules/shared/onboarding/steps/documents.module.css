@@ -53,6 +53,11 @@
   color: var(--sl-text-primary);
 }
 
+.optional {
+  font-weight: var(--sl-font-regular, 400);
+  color: var(--sl-text-tertiary);
+}
+
 .dropzoneDesc {
   font-size: var(--sl-text-xs);
   color: var(--sl-text-tertiary);

@@ -1,5 +1,4 @@
-import { Icon } from '@smartleader/ui';
-import { Pencil, Trash2 } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 import type { OnboardingProcess } from '../../../shared/onboarding/types';
 import { useSmartboarding } from '../useSmartboarding';
 import styles from './ProcessCard.module.css';
@@ -29,11 +28,12 @@ export function ProcessCard({ process, onEdit }: ProcessCardProps) {
 
   return (
     <li className={styles.card}>
-      <span className={styles.icon} aria-hidden="true">
-        <Icon name="heart-hand" variant="duo" size={20} />
-      </span>
-
-      <div className={styles.body}>
+      <button
+        type="button"
+        className={styles.body}
+        onClick={onEdit}
+        aria-label={`Editar ${process.name}`}
+      >
         <div className={styles.header}>
           <h4 className={styles.name}>{process.name}</h4>
           <span
@@ -55,7 +55,7 @@ export function ProcessCard({ process, onEdit }: ProcessCardProps) {
             {process.itemIds.length} {process.itemIds.length === 1 ? 'item' : 'items'}
           </span>
         </div>
-      </div>
+      </button>
 
       <div className={styles.actions}>
         <button
@@ -70,15 +70,6 @@ export function ProcessCard({ process, onEdit }: ProcessCardProps) {
           aria-checked={process.enabled}
         >
           <span className={styles.toggleThumb} aria-hidden="true" />
-        </button>
-        <button
-          type="button"
-          className={styles.iconBtn}
-          onClick={onEdit}
-          aria-label={`Editar ${process.name}`}
-          title="Editar"
-        >
-          <Pencil size={14} strokeWidth={2.2} />
         </button>
         <button
           type="button"

@@ -1,5 +1,6 @@
 import { createContext } from 'react';
 import type {
+  ContractType,
   ItemConfig,
   ItemGroup,
   ItemKind,
@@ -27,11 +28,15 @@ export interface ProcessDraft {
   name: string;
   description?: string;
   assignedRoles: string[];
+  /* Restrição por vínculo · vazio = qualquer tipo. */
+  assignedContractTypes?: ContractType[];
   itemIds: string[];
+  /* Config por item escopado ao processo · ex assinatura digital. */
+  itemConfigs?: Record<string, ItemConfig>;
   enabled: boolean;
 }
 
-export type SmartboardingTab = 'processes' | 'items';
+export type SmartboardingTab = 'processes' | 'items' | 'admittees';
 
 export interface SmartboardingContextValue {
   /* State persistido · saved é snapshot do último save (pra dirty); draft é o
@@ -72,7 +77,7 @@ export const SmartboardingContext = createContext<SmartboardingContextValue>({
   saved: EMPTY_STATE,
   draft: EMPTY_STATE,
   isDirty: false,
-  activeTab: 'processes',
+  activeTab: 'admittees',
   setActiveTab: NOOP,
   createItem: () => '',
   updateItem: NOOP,

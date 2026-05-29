@@ -2,24 +2,31 @@ import { Modal, Button } from '@smartleader/ui';
 import { useSmartboarding } from '../useSmartboarding';
 
 interface ResetConfirmModalProps {
-  open: boolean;
+  /** itemId do item oficial a restaurar · null = modal fechado. */
+  itemId: string | null;
   onClose: () => void;
 }
 
-export function ResetConfirmModal({ open, onClose }: ResetConfirmModalProps) {
-  const { reset } = useSmartboarding();
+/**
+ * Confirma o reset de um item oficial · volta texto, mídia e config aos
+ * valores default seedados de CANONICAL_STEPS. Só itens oficiais aparecem
+ * aqui (o ItemCard só mostra o botão de restaurar pra isOfficial=true).
+ */
+export function ResetConfirmModal({ itemId, onClose }: ResetConfirmModalProps) {
+  const { resetOfficialItem, getItem } = useSmartboarding();
+  const item = itemId ? getItem(itemId) : undefined;
 
   function handleConfirm() {
-    reset();
+    if (itemId) resetOfficialItem(itemId);
     onClose();
   }
 
   return (
     <Modal
-      open={open}
+      open={itemId !== null}
       onClose={onClose}
-      title="Resetar todas as customizações?"
-      subtitle="Todos os textos, ordens e steps desligados voltam pro padrão. Esta ação não pode ser desfeita."
+      title={item ? `Restaurar "${item.name}" ao padrão?` : 'Restaurar item ao padrão?'}
+      subtitle="O texto, mídia e config voltam aos valores oficiais. Esta ação não pode ser desfeita."
       size="sm"
       featuredIconVariant="warning"
       actions={
@@ -28,7 +35,7 @@ export function ResetConfirmModal({ open, onClose }: ResetConfirmModalProps) {
             Cancelar
           </Button>
           <Button variant="destructive-primary" onClick={handleConfirm}>
-            Resetar tudo
+            Restaurar
           </Button>
         </>
       }

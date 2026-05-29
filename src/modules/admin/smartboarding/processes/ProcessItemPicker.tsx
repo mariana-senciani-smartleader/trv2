@@ -84,7 +84,7 @@ function ProcessItemPickerBody({
       onClose={onClose}
       title="Adicionar itens ao processo"
       subtitle="Selecione um ou mais itens do catálogo · ordem pode ser ajustada depois"
-      size="lg"
+      size="xl"
       maxHeight="85vh"
       actions={
         <>

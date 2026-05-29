@@ -12,14 +12,17 @@ import {
   GROUP_LABELS,
   KIND_LABELS,
   defaultConfigFor,
+  kindUsesMedia,
   TITLE_MAX_CHARS,
   BODY_MAX_CHARS,
   NAME_MAX_CHARS,
-  isMediaUrlValid,
 } from '../data';
+import { MediaPickerField } from '../shared/MediaPickerField';
+import { ItemPreview } from '../shared/ItemPreview';
 import { ChecklistConfigEditor } from './configs/ChecklistConfigEditor';
 import { TrainingConfigEditor } from './configs/TrainingConfigEditor';
 import { DocumentConfigEditor } from './configs/DocumentConfigEditor';
+import { PersonalFieldsConfigEditor } from './configs/PersonalFieldsConfigEditor';
 import styles from './ItemEditorModal.module.css';
 
 interface ItemEditorModalProps {
@@ -89,12 +92,11 @@ function ItemEditorModalBody({ itemId, onClose }: BodyProps) {
   const titleOver = form.title.length > TITLE_MAX_CHARS;
   const bodyOver = form.body.length > BODY_MAX_CHARS;
   const nameOver = form.name.length > NAME_MAX_CHARS;
-  const mediaInvalid = !isMediaUrlValid(form.mediaUrl);
   const nameEmpty = form.name.trim() === '';
   const titleEmpty = form.title.trim() === '';
 
   const canSave =
-    !titleOver && !bodyOver && !nameOver && !mediaInvalid && !nameEmpty && !titleEmpty;
+    !titleOver && !bodyOver && !nameOver && !nameEmpty && !titleEmpty;
 
   function handleKindChange(kind: ItemKind) {
     const opt = KIND_OPTIONS.find((o) => o.kind === kind);
@@ -114,7 +116,11 @@ function ItemEditorModalBody({ itemId, onClose }: BodyProps) {
       name: form.name.trim(),
       title: form.title.trim(),
       body: form.body.trim() || undefined,
-      mediaUrl: form.mediaUrl.trim() || undefined,
+      /* Só persiste mediaUrl pros kinds que renderizam vídeo · evita dado
+         órfão em items que não usam mídia. */
+      mediaUrl: kindUsesMedia(form.kind)
+        ? form.mediaUrl.trim() || undefined
+        : undefined,
       config: form.config,
     };
     if (isNew) {
@@ -144,8 +150,9 @@ function ItemEditorModalBody({ itemId, onClose }: BodyProps) {
           ? 'Item oficial · grupo e tipo são fixos · texto e mídia podem ser editados.'
           : 'Defina grupo, tipo e conteúdo · admin combina items em processos.'
       }
-      size="md"
-      maxHeight="80vh"
+      size="xl"
+      maxHeight="85vh"
+      className={styles.wideModal}
       actions={
         <>
           <Button variant="secondary" onClick={onClose}>
@@ -161,6 +168,7 @@ function ItemEditorModalBody({ itemId, onClose }: BodyProps) {
         </>
       }
     >
+      <div className={styles.layout}>
       <div className={styles.form}>
         <fieldset className={styles.row}>
           <legend className={styles.label}>Grupo</legend>
@@ -234,7 +242,7 @@ function ItemEditorModalBody({ itemId, onClose }: BodyProps) {
 
         <label className={styles.row}>
           <span className={styles.label}>
-            Subtítulo / instrução
+            Instrução ao Colaborador
             <span className={styles.counter} data-over={bodyOver}>
               {form.body.length}/{BODY_MAX_CHARS}
             </span>
@@ -248,17 +256,19 @@ function ItemEditorModalBody({ itemId, onClose }: BodyProps) {
           />
         </label>
 
-        <label className={styles.row}>
-          <span className={styles.label}>Mídia (URL opcional)</span>
-          <input
-            type="url"
-            className={styles.input}
-            data-invalid={mediaInvalid}
-            value={form.mediaUrl}
-            placeholder="https://..."
-            onChange={(e) => setForm((p) => ({ ...p, mediaUrl: e.target.value }))}
-          />
-        </label>
+        {kindUsesMedia(form.kind) && (
+          <div className={styles.row}>
+            <span className={styles.label}>Vídeo do step</span>
+            <MediaPickerField
+              value={form.mediaUrl}
+              onChange={(v) => setForm((p) => ({ ...p, mediaUrl: v }))}
+            />
+            <span className={styles.hint}>
+              Cole link de YouTube, Vimeo ou MP4 · ou envie um arquivo do
+              computador (vale só nesta sessão até conectarmos servidor de mídia).
+            </span>
+          </div>
+        )}
 
         {form.kind === 'document-upload' && (
           <DocumentConfigEditor
@@ -278,6 +288,23 @@ function ItemEditorModalBody({ itemId, onClose }: BodyProps) {
             onChange={(c) => setForm((p) => ({ ...p, config: c }))}
           />
         )}
+        {form.kind === 'personal-fields' && (
+          <PersonalFieldsConfigEditor
+            config={form.config}
+            onChange={(c) => setForm((p) => ({ ...p, config: c }))}
+          />
+        )}
+      </div>
+
+      <div className={styles.previewCol}>
+        <ItemPreview
+          kindLabel={KIND_LABELS[form.kind] ?? form.kind}
+          title={form.title}
+          body={form.body}
+          mediaUrl={form.mediaUrl}
+          showMedia={kindUsesMedia(form.kind)}
+        />
+      </div>
       </div>
     </Modal>
   );

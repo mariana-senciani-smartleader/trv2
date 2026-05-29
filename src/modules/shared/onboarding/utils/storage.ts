@@ -7,6 +7,7 @@ import type {
   ItemGroup,
   ItemConfig,
   SmartboardingState,
+  AdmitteesState,
 } from '../types';
 
 const PROGRESS_KEY = 'sl-onboarding-v1';
@@ -90,6 +91,7 @@ const OFFICIAL_ITEM_GROUPS: Record<string, ItemGroup> = {
   documents: 'admissao-digital',
   'digital-signature': 'admissao-digital',
   'terms-of-acceptance': 'admissao-digital',
+  'personal-fields': 'admissao-digital',
   'personality-snapshot': 'onboarding',
   'communication-style': 'onboarding',
   'psychosocial-pulse': 'onboarding',
@@ -106,6 +108,7 @@ const OFFICIAL_ITEM_NAMES: Record<string, string> = {
   documents: 'Documentos da admissão',
   'digital-signature': 'Assinatura digital',
   'terms-of-acceptance': 'Termos de aceite',
+  'personal-fields': 'Campos pessoais',
   'personality-snapshot': 'Personalidade · Big Five',
   'communication-style': 'Estilo de comunicação',
   'psychosocial-pulse': 'Pulso psicossocial · NR-1',
@@ -265,7 +268,91 @@ export function loadOrInitSmartboarding(
   canonicalSteps: OnboardingStepDef[],
 ): SmartboardingState {
   const existing = loadSmartboarding();
-  if (existing && existing.items.length > 0) return existing;
+  if (existing && existing.items.length > 0) {
+    /* Reconciliação · backfill de officials novos que entraram no
+       CANONICAL_STEPS depois que o state já estava persistido. Sem isso,
+       items oficiais novos (ex: personal-fields adicionado em 2026-05-28)
+       só apareceriam pra usuários com state vazio. Não toca em processes
+       · admin precisa adicionar o item novo aos processos manualmente. */
+    const existingIds = new Set(existing.items.map((i) => i.id));
+    const missing = canonicalSteps.filter((s) => !existingIds.has(s.id));
+
+    /* Normaliza grupo dos officials existentes · trata drift quando o
+       OFFICIAL_ITEM_GROUPS muda no código (ex: 'personal-fields' moveu de
+       'onboarding' pra 'admissao-digital'). Custom items não são tocados. */
+    let groupDrift = false;
+    const normalizedItems: OnboardingItem[] = existing.items.map((item) => {
+      if (!item.isOfficial) return item;
+      const canonicalGroup = OFFICIAL_ITEM_GROUPS[item.id];
+      if (canonicalGroup && canonicalGroup !== item.group) {
+        groupDrift = true;
+        return { ...item, group: canonicalGroup };
+      }
+      return item;
+    });
+
+    if (missing.length === 0 && !groupDrift) return existing;
+
+    const now = new Date().toISOString();
+    const backfilled: OnboardingItem[] = missing.map((step) => ({
+      id: step.id,
+      kind: step.kind,
+      group: OFFICIAL_ITEM_GROUPS[step.id] ?? 'onboarding',
+      name: OFFICIAL_ITEM_NAMES[step.id] ?? step.id,
+      title: step.defaultContent.title,
+      body: step.defaultContent.body,
+      mediaUrl: step.defaultContent.media,
+      isOfficial: true,
+      createdAt: now,
+      updatedAt: now,
+    }));
+    return { ...existing, items: [...normalizedItems, ...backfilled] };
+  }
   const legacy = loadOverrides();
   return migrateLegacyToSmartboarding(canonicalSteps, legacy);
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+ * Admissões (F1) · persistência separada do catálogo. CRUD imediato · sem
+ * draft/dirty (convidar alguém é ação, não rascunho).
+ * ────────────────────────────────────────────────────────────────────────── */
+
+export const ADMITTEES_KEY = 'sl-smartboarding-admittees-v1';
+export const ADMITTEES_CHANGED_EVENT = 'sl-smartboarding-admittees-changed';
+
+export function loadAdmittees(): AdmitteesState {
+  try {
+    const raw = localStorage.getItem(ADMITTEES_KEY);
+    if (!raw) return { admittees: [] };
+    return JSON.parse(raw) as AdmitteesState;
+  } catch {
+    return { admittees: [] };
+  }
+}
+
+export function saveAdmittees(state: AdmitteesState): void {
+  try {
+    localStorage.setItem(ADMITTEES_KEY, JSON.stringify(state));
+    window.dispatchEvent(new CustomEvent(ADMITTEES_CHANGED_EVENT));
+  } catch {
+    /* ignore · localStorage full or unavailable */
+  }
+}
+
+export function clearAdmittees(): void {
+  try {
+    localStorage.removeItem(ADMITTEES_KEY);
+    window.dispatchEvent(new CustomEvent(ADMITTEES_CHANGED_EVENT));
+  } catch {
+    /* ignore */
+  }
+}
+
+/* Token opaco do convite · 16 bytes aleatórios em hex (32 chars). Web Crypto
+   garante aleatoriedade criptográfica · síncrono, sem precisar de await.
+   O hash vai no link /onboarding?invite=<hash> (email e link compartilham). */
+export function generateInviteHash(): string {
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
 }

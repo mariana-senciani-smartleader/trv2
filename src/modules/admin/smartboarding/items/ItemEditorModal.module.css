@@ -1,7 +1,42 @@
+/* Override do max-width do Modal xl (720px) · split com preview precisa
+   de mais espaço · 1000px dá ~600px pra form + 300px pro preview com
+   folga. !important porque .sizeXl é definido em CSS Module externo. */
+.wideModal {
+  max-width: 1000px !important;
+}
+
+/* Layout split · form esquerda, preview ao vivo direita sticky. Em
+   telas estreitas (mobile) empilha vertical. */
+.layout {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sl-spacing-2xl);
+}
+
 .form {
+  flex: 1 1 0;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--sl-spacing-xl);
+  gap: var(--sl-spacing-2xl);
+}
+
+.previewCol {
+  flex: 0 0 300px;
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+}
+
+@media (max-width: 768px) {
+  .layout {
+    flex-direction: column;
+  }
+  .previewCol {
+    position: static;
+    flex: 1 1 auto;
+    width: 100%;
+  }
 }
 
 .row {
@@ -50,8 +85,8 @@
 
 .input:focus,
 .textarea:focus {
-  border-color: color-mix(in srgb, #a855f7 56%, var(--sl-border-secondary));
-  box-shadow: 0 0 0 3px color-mix(in srgb, #a855f7 16%, transparent);
+  border-color: color-mix(in srgb, var(--sl-brand-500) 56%, var(--sl-border-secondary));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sl-brand-500) 16%, transparent);
 }
 
 .input[data-invalid='true'] {
@@ -111,8 +146,8 @@
 }
 
 .radioPill input:checked {
-  border-color: #a855f7;
-  background: radial-gradient(circle, #a855f7 0 4px, transparent 5px);
+  border-color: var(--sl-brand-500);
+  background: radial-gradient(circle, var(--sl-brand-500) 0 4px, transparent 5px);
 }
 
 .radioPill input:disabled {
@@ -121,17 +156,17 @@
 }
 
 .radioPill:hover:not(:has(input:disabled)) {
-  border-color: color-mix(in srgb, #a855f7 40%, var(--sl-border-secondary));
+  border-color: color-mix(in srgb, var(--sl-brand-500) 40%, var(--sl-border-secondary));
   color: var(--sl-text-primary);
 }
 
 .radioPill:has(input:checked) {
-  border-color: #a855f7;
-  background: color-mix(in srgb, #a855f7 8%, var(--sl-bg-primary));
+  border-color: var(--sl-brand-500);
+  background: color-mix(in srgb, var(--sl-brand-500) 8%, var(--sl-bg-primary));
   color: var(--sl-text-primary);
   font-weight: var(--sl-font-medium);
 }
 
 [data-theme='dark'] .radioPill:has(input:checked) {
-  background: color-mix(in srgb, #a855f7 18%, var(--sl-bg-secondary));
+  background: color-mix(in srgb, var(--sl-brand-500) 18%, var(--sl-bg-secondary));
 }

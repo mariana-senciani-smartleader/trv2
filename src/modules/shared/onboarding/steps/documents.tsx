@@ -1,22 +1,13 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { FileText, Upload, X, Check } from 'lucide-react';
 import { StepFrame } from '../player/StepFrame';
-import type { OnboardingStepProps } from '../types';
+import type {
+  DocumentSlot,
+  ItemConfig,
+  OnboardingStepProps,
+} from '../types';
+import { DEFAULT_DOCUMENT_SLOTS } from '../documentSlots';
 import styles from './documents.module.css';
-
-type DocId = 'rg-cpf' | 'address-proof' | 'work-card';
-
-interface DocSlot {
-  id: DocId;
-  title: string;
-  desc: string;
-}
-
-const DOC_SLOTS: DocSlot[] = [
-  { id: 'rg-cpf', title: 'Identidade (RG ou CNH)', desc: 'PDF ou imagem · frente e verso' },
-  { id: 'address-proof', title: 'Comprovante de residência', desc: 'Conta de luz, água ou internet · até 90 dias' },
-  { id: 'work-card', title: 'Carteira de trabalho digital', desc: 'PDF gerado no app gov.br' },
-];
 
 interface DocFileMeta {
   name: string;
@@ -25,13 +16,27 @@ interface DocFileMeta {
   uploadedAt: string;
 }
 
-type DocsValue = Partial<Record<DocId, DocFileMeta>>;
+/* Chaveado por slot.id · slots são config-driven, ids arbitrários. */
+type DocsValue = Record<string, DocFileMeta>;
+
+function isDocumentConfig(
+  config: ItemConfig | undefined,
+): config is { kind: 'document-upload'; slots?: DocumentSlot[] } {
+  return Boolean(config && config.kind === 'document-upload');
+}
 
 export default function DocumentsStep(props: OnboardingStepProps<DocsValue>) {
+  /* Slots vêm do config do item · fallback nos 3 default quando não
+     configurado (item oficial recém-seedado ou sem customização). */
+  const slots = useMemo<ReadonlyArray<DocumentSlot>>(() => {
+    const config = isDocumentConfig(props.itemConfig) ? props.itemConfig : undefined;
+    return config?.slots?.length ? config.slots : DEFAULT_DOCUMENT_SLOTS;
+  }, [props.itemConfig]);
+
   const [docs, setDocs] = useState<DocsValue>(props.value ?? {});
 
   const handleFile = useCallback(
-    (slotId: DocId) => (e: React.ChangeEvent<HTMLInputElement>) => {
+    (slotId: string) => (e: React.ChangeEvent<HTMLInputElement>) => {
       const file = e.target.files?.[0];
       if (!file) return;
       const next: DocsValue = {
@@ -50,7 +55,7 @@ export default function DocumentsStep(props: OnboardingStepProps<DocsValue>) {
   );
 
   const handleRemove = useCallback(
-    (slotId: DocId) => () => {
+    (slotId: string) => () => {
       const next: DocsValue = { ...docs };
       delete next[slotId];
       setDocs(next);
@@ -59,21 +64,27 @@ export default function DocumentsStep(props: OnboardingStepProps<DocsValue>) {
     [docs, props],
   );
 
-  const allUploaded = DOC_SLOTS.every((s) => docs[s.id]);
+  /* Só os obrigatórios travam o avanço · opcionais podem ficar pra depois. */
+  const pendingRequired = slots.filter((s) => s.required && !docs[s.id]).length;
+  const allRequiredUploaded = pendingRequired === 0;
+
+  const continueLabel = allRequiredUploaded
+    ? 'Continuar'
+    : `Envie ${pendingRequired} ${pendingRequired === 1 ? 'documento' : 'documentos'}`;
 
   return (
     <StepFrame
-      stepNumber={6}
-      totalSteps={13}
+      stepNumber={props.stepNumber ?? 6}
+      totalSteps={props.totalSteps ?? 13}
       title={props.content.title}
       body={props.content.body}
       onContinue={() => props.onComplete(docs)}
-      continueDisabled={!allUploaded}
-      continueLabel={allUploaded ? 'Continuar' : 'Envie os 3 documentos'}
+      continueDisabled={!allRequiredUploaded}
+      continueLabel={continueLabel}
       hint="Aceitamos PDF, JPG ou PNG · até 10 MB cada"
     >
       <div className={styles.docs}>
-        {DOC_SLOTS.map((slot) => {
+        {slots.map((slot) => {
           const file = docs[slot.id];
           const inputId = `doc-${slot.id}`;
           return (
@@ -83,9 +94,16 @@ export default function DocumentsStep(props: OnboardingStepProps<DocsValue>) {
                   {file ? <FileText size={20} /> : <Upload size={20} />}
                 </div>
                 <div className={styles.dropzoneLabel}>
-                  <span className={styles.dropzoneTitle}>{slot.title}</span>
+                  <span className={styles.dropzoneTitle}>
+                    {slot.label}
+                    {!slot.required && (
+                      <span className={styles.optional}> · opcional</span>
+                    )}
+                  </span>
                   <span className={styles.dropzoneDesc}>
-                    {file ? `${file.name} · ${(file.size / 1024).toFixed(0)} KB` : slot.desc}
+                    {file
+                      ? `${file.name} · ${(file.size / 1024).toFixed(0)} KB`
+                      : slot.description ?? 'PDF ou imagem'}
                   </span>
                 </div>
               </div>
@@ -102,13 +120,15 @@ export default function DocumentsStep(props: OnboardingStepProps<DocsValue>) {
                       e.preventDefault();
                       handleRemove(slot.id)();
                     }}
-                    aria-label={`Remover ${slot.title}`}
+                    aria-label={`Remover ${slot.label}`}
                   >
                     <X size={14} strokeWidth={2.5} />
                   </button>
                 </span>
               ) : (
-                <span className={`${styles.dropzoneStatus} ${styles.statusPending}`}>Pendente</span>
+                <span className={`${styles.dropzoneStatus} ${styles.statusPending}`}>
+                  {slot.required ? 'Pendente' : 'Opcional'}
+                </span>
               )}
               <input
                 id={inputId}
@@ -117,7 +137,7 @@ export default function DocumentsStep(props: OnboardingStepProps<DocsValue>) {
                 accept=".pdf,image/*"
                 className={styles.hiddenInput}
                 onChange={handleFile(slot.id)}
-                aria-label={`Enviar ${slot.title}`}
+                aria-label={`Enviar ${slot.label}`}
               />
             </label>
           );

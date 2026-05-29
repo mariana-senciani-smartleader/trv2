@@ -7,6 +7,7 @@ import MeetTheTeamStep from './steps/meet-the-team';
 import DocumentsStep from './steps/documents';
 import DigitalSignatureStep from './steps/digital-signature';
 import TermsOfAcceptanceStep from './steps/terms-of-acceptance';
+import PersonalFieldsStep from './steps/personal-fields';
 import PersonalitySnapshotStep from './steps/personality-snapshot';
 import CommunicationStyleStep from './steps/communication-style';
 import PsychosocialPulseStep from './steps/psychosocial-pulse';
@@ -109,6 +110,18 @@ export const CANONICAL_STEPS: OnboardingStepDef[] = [
     },
     Component: TermsOfAcceptanceStep as OnboardingStepDef['Component'],
     canSkip: false,
+  },
+  {
+    id: 'personal-fields',
+    kind: 'personal-fields',
+    category: 'canonical-optional',
+    defaultContent: {
+      title: 'Conta um pouco *sobre você*',
+      body:
+        'Esta etapa coleta dados pessoais e profissionais pra o time te conhecer melhor · estado civil, escolaridade, data de nascimento, formação, experiências, idiomas, certificações, projetos, voluntariado e artigos publicados.\n\nVocê pode pular se preferir e voltar depois · os campos ficam no seu perfil e podem ser editados a qualquer momento.',
+    },
+    Component: PersonalFieldsStep as OnboardingStepDef['Component'],
+    canSkip: true,
   },
   {
     id: 'personality-snapshot',

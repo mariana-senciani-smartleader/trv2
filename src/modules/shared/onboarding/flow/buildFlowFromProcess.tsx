@@ -8,10 +8,33 @@ import type {
   ResolvedStep,
   ChecklistItem,
   TrainingItem,
+  ItemConfig,
 } from '../types';
 import { CANONICAL_STEPS } from '../registry';
 import { ChecklistStep } from '../steps/checklist';
 import { TrainingStep } from '../steps/training';
+
+/* Resolve o config aplicável a um item oficial NESTE processo. Assinatura é
+   process-scoped (envelope muda por público · vive em itemConfigs); os
+   demais kinds config-driven (personal-fields) são item-scoped. Retorna
+   undefined quando não há config · o step cai no comportamento default. */
+function resolveItemConfig(
+  item: OnboardingItem,
+  process: OnboardingProcess,
+): ItemConfig | undefined {
+  if (item.kind === 'digital-signature') {
+    return process.itemConfigs?.[item.id] ?? item.config;
+  }
+  return item.config;
+}
+
+/* Kinds oficiais que consomem itemConfig no player · fora dessa lista o
+   Component roda sem wrapper (evita re-render extra à toa). */
+const CONFIG_DRIVEN_KINDS: ReadonlySet<string> = new Set([
+  'personal-fields',
+  'digital-signature',
+  'document-upload',
+]);
 
 /* buildFlowFromProcess · Fase 2.5
  * Resolve um OnboardingFlow a partir de items do catálogo + sequência do
@@ -120,6 +143,21 @@ export function buildFlowFromProcess(
     let def: OnboardingStepDef | null;
     if (item.isOfficial) {
       def = canonicalById.get(item.id) ?? null;
+      /* Steps oficiais config-driven · envolve o Component pra injetar o
+         itemConfig resolvido deste processo (mesmo idioma dos custom steps). */
+      if (def && CONFIG_DRIVEN_KINDS.has(def.kind)) {
+        const Base = def.Component;
+        const itemConfig = resolveItemConfig(item, process);
+        const Wrapped: FC<OnboardingStepProps> = (props) => (
+          <Base
+            {...props}
+            itemConfig={itemConfig}
+            stepNumber={stepNumber}
+            totalSteps={totalSteps}
+          />
+        );
+        def = { ...def, Component: Wrapped };
+      }
     } else {
       def = customItemToDef(item, stepNumber, totalSteps);
     }

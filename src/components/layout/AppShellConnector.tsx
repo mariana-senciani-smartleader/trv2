@@ -199,6 +199,7 @@ export default function AppShellConnector({
               role={currentProfile}
               userName={userFirstName}
               headerIcon={<Icon name="headphones-03" variant="duo" size={24} />}
+              compact
             />
           ),
         }}

@@ -1,13 +1,14 @@
 import { useState, useMemo } from 'react';
 import { Button } from '@smartleader/ui';
-import { Plus } from 'lucide-react';
+import { Plus, Calendar } from 'lucide-react';
 import type { ItemGroup, OnboardingItem } from '../../../shared/onboarding/types';
 import { useSmartboarding } from '../useSmartboarding';
 import { GROUP_LABELS } from '../data';
+import { PanelHeader } from '../shared/PanelHeader';
 import { ItemCard } from './ItemCard';
 import { ItemEditorModal } from './ItemEditorModal';
 import { ResetConfirmModal } from '../shared/ResetConfirmModal';
-import { RotateCcw } from 'lucide-react';
+import { DeleteConfirmModal } from '../shared/DeleteConfirmModal';
 import styles from '../styles/smartboarding.module.css';
 
 const GROUP_ORDER: ItemGroup[] = ['admissao-digital', 'onboarding'];
@@ -15,37 +16,46 @@ const GROUP_ORDER: ItemGroup[] = ['admissao-digital', 'onboarding'];
 export function ItemsPanel() {
   const { draft } = useSmartboarding();
   const [editingId, setEditingId] = useState<string | 'new' | null>(null);
-  const [resetOpen, setResetOpen] = useState(false);
+  /* itemId selecionado pra reset · null = modal fechado. */
+  const [resetItemId, setResetItemId] = useState<string | null>(null);
+  /* itemId selecionado pra delete · null = modal fechado. */
+  const [deleteItemId, setDeleteItemId] = useState<string | null>(null);
+  const [search, setSearch] = useState('');
 
   const grouped = useMemo(() => {
+    const term = search.trim().toLowerCase();
     const byGroup: Record<ItemGroup, OnboardingItem[]> = {
       'admissao-digital': [],
       onboarding: [],
     };
-    draft.items.forEach((item) => {
-      byGroup[item.group].push(item);
-    });
+    draft.items
+      .filter((item) =>
+        !term ||
+        item.name.toLowerCase().includes(term) ||
+        item.title.toLowerCase().includes(term),
+      )
+      .forEach((item) => {
+        byGroup[item.group].push(item);
+      });
     return byGroup;
-  }, [draft.items]);
+  }, [draft.items, search]);
 
   return (
     <div>
-      <div className={styles.toolbar}>
-        <div className={styles.toolbarLeft}>
-          <h2 className={styles.toolbarTitle}>Catálogo de itens</h2>
-          <p className={styles.toolbarHint}>
-            Cada item é um tipo de passo que admin combina nos processos · oficiais não podem ser removidos.
-          </p>
-        </div>
-        <div className={styles.toolbarActions}>
-          <Button
-            variant="destructive-tertiary"
-            size="sm"
-            iconLeading={<RotateCcw size={14} strokeWidth={2.2} />}
-            onClick={() => setResetOpen(true)}
-          >
-            Resetar tudo
-          </Button>
+      <PanelHeader
+        variant="filter"
+        searchPlaceholder="Buscar por item..."
+        searchValue={search}
+        onSearchChange={setSearch}
+        filters={[
+          { label: 'Grupo' },
+          { label: 'Tipo' },
+          {
+            label: 'Grupo',
+            iconLeading: <Calendar size={14} strokeWidth={2} />,
+          },
+        ]}
+        actions={
           <Button
             variant="primary"
             size="sm"
@@ -54,8 +64,8 @@ export function ItemsPanel() {
           >
             Novo item
           </Button>
-        </div>
-      </div>
+        }
+      />
 
       {GROUP_ORDER.map((group) => {
         const list = grouped[group];
@@ -77,6 +87,8 @@ export function ItemsPanel() {
                     key={item.id}
                     item={item}
                     onEdit={() => setEditingId(item.id)}
+                    onReset={() => setResetItemId(item.id)}
+                    onDelete={() => setDeleteItemId(item.id)}
                   />
                 ))}
               </ul>
@@ -89,7 +101,14 @@ export function ItemsPanel() {
         itemId={editingId}
         onClose={() => setEditingId(null)}
       />
-      <ResetConfirmModal open={resetOpen} onClose={() => setResetOpen(false)} />
+      <ResetConfirmModal
+        itemId={resetItemId}
+        onClose={() => setResetItemId(null)}
+      />
+      <DeleteConfirmModal
+        itemId={deleteItemId}
+        onClose={() => setDeleteItemId(null)}
+      />
     </div>
   );
 }
