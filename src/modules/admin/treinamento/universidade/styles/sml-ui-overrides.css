@@ -50,4 +50,32 @@
   --sl-border-primary: hsl(var(--border));
   --sl-border-secondary: hsl(var(--border));
   --sl-border-tertiary: hsl(var(--border) / 0.5);
+
+  /* ── Academy tokens (--uc-*) · ponte pro tema local ──────────────────
+     Os componentes academy do @smartleader/ui (UniversityHero, etc.) usam
+     `hsl(var(--uc-*))` — esses tokens vêm com a paleta fixa da academia em
+     academy-theme.css. Aqui mapeamos cada `--uc-*` pro TRIPLET HSL cru do
+     var local correspondente (SEM wrapper hsl(), porque os componentes já
+     fazem `hsl(var(--uc-*))`). Assim o DS herda o tema vivo da Universidade
+     e flipa junto com qualquer theme-{empresa}/light/dark do tema local.
+     Mesma razão da ponte `--sl-*` acima. ── */
+  --uc-background: var(--background);
+  --uc-foreground: var(--foreground);
+  --uc-card: var(--card);
+  --uc-card-foreground: var(--card-foreground);
+  --uc-popover: var(--popover);
+  --uc-popover-foreground: var(--popover-foreground);
+  --uc-primary: var(--primary);
+  --uc-primary-foreground: var(--primary-foreground);
+  --uc-secondary: var(--secondary);
+  --uc-secondary-foreground: var(--secondary-foreground);
+  --uc-muted: var(--muted);
+  --uc-muted-foreground: var(--muted-foreground);
+  --uc-accent: var(--accent);
+  --uc-accent-foreground: var(--accent-foreground);
+  --uc-destructive: var(--destructive);
+  --uc-destructive-foreground: var(--destructive-foreground);
+  --uc-border: var(--border);
+  --uc-input: var(--input);
+  --uc-ring: var(--ring);
 }

@@ -31,6 +31,7 @@ import { EditableImageProvider, useEditableImage } from "@/components/editable-i
 import { EditableSection, EditableSectionProvider } from "@/components/editable-section-context"
 import { ACADEMY_SECTIONS } from "@/lib/studio/academy-sections"
 import type { AcademyContentState } from "@/lib/studio/studio-types"
+import { UniversityHero, LibraryToolbar, FeaturedCarousel, FeaturedContentCard, FeaturedTrailCard as UIFeaturedTrailCard, TrailCard as UITrailCard, type TrailLevel } from "@smartleader/ui"
 
 /* --------- Featured content carousel (Destaques — auto-scroll infinito suave) --------- */
 function FeaturedContentCarousel({
@@ -461,276 +462,166 @@ export function HeroSection({
 
   const heroSection = (
     <EditableSection sectionId="hero" label="Banner" pinned>
-      <section className="relative w-full uc-animate uc-fade-in uc-delay-0">
-        {/* Background image — contextual to selected company when set */}
-        <div className="absolute inset-0">
-          <Image
-            key={heroImage}
-            src={heroImage}
-            alt={academy ? academy.name : "Desenvolvimento de lideres"}
-            fill
-            sizes="100vw"
-            className="object-cover object-center"
-            priority
-            unoptimized={heroBgIsDataUrl}
+      {/* Hidden file input — acionado por onPickBackground do UniversityHero */}
+      {studioEditMode && (
+        <input
+          ref={heroBgInputRef}
+          type="file"
+          accept="image/*"
+          className="hidden"
+          onChange={(e) => {
+            const file = e.target.files?.[0]
+            if (file) handleHeroBackgroundUpload(file)
+            e.target.value = ""
+          }}
+        />
+      )}
+      <UniversityHero
+        className="uc-animate uc-fade-in uc-delay-0"
+        backgroundImage={heroImage}
+        alt={academy ? academy.name : "Desenvolvimento de lideres"}
+        seriesLogo={
+          isVivara ? (
+            <Image
+              src="/images/life-vivara-logo.png"
+              alt="Life by Vivara"
+              width={140}
+              height={60}
+              className="h-12 w-auto object-contain"
+              style={isVivaraLight ? { filter: "invert(0)" } : { filter: "invert(1)" }}
+            />
+          ) : (
+            <Image
+              src="/images/icon-logo.png"
+              alt="Smartleader"
+              width={36}
+              height={36}
+              className="h-9 w-9 object-contain"
+            />
+          )
+        }
+        showSeriesBadge={showSeriesBadge}
+        renderSeriesLabel={
+          isVivara
+            ? () => null
+            : () => (
+                <EditableText
+                  textKey="hero.seriesLabel"
+                  defaultValue={controlledHero?.seriesLabel ?? "Series"}
+                  className="text-foreground/80 text-base tracking-[0.4em] font-light uppercase"
+                />
+              )
+        }
+        title={controlledHero?.title ?? defaultTitle}
+        renderTitle={() => (
+          <EditableText
+            textKey="hero.title"
+            defaultValue={controlledHero?.title ?? defaultTitle}
+            className="text-2xl sm:text-5xl md:text-6xl lg:text-[4rem] block"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-background/90 via-background/50 to-transparent" />
-          <div className="absolute inset-0 bg-gradient-to-t from-background via-background/15 to-transparent" />
-          <div className="absolute inset-0 bg-gradient-to-b from-background/25 via-transparent to-transparent" />
-        </div>
-
-        {/* Edit overlay para trocar foto de fundo (só studio edit mode) */}
-        {studioEditMode && (
-          <div className="absolute top-3 left-3 z-20 flex items-center gap-2">
-            <input
-              ref={heroBgInputRef}
-              type="file"
-              accept="image/*"
-              className="hidden"
-              onChange={(e) => {
-                const file = e.target.files?.[0]
-                if (file) handleHeroBackgroundUpload(file)
-                e.target.value = ""
-              }}
-            />
-            <button
-              type="button"
-              onClick={() => heroBgInputRef.current?.click()}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-white bg-violet-600/90 hover:bg-violet-600 backdrop-blur-md border border-white/15 shadow-xl transition-colors"
-              title="Trocar foto de fundo"
-            >
-              <ImagePlus className="h-3.5 w-3.5" />
-              Trocar foto de fundo
-            </button>
-            {controlledHero?.backgroundImage && (
-              <button
-                type="button"
-                onClick={resetHeroBackground}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-white bg-black/60 hover:bg-black/80 backdrop-blur-md border border-white/15 shadow-xl transition-colors"
-                title="Voltar à foto original"
-              >
-                <RotateCcw className="h-3.5 w-3.5" />
-                Voltar
-              </button>
-            )}
-          </div>
         )}
-
-        {/* Hero content */}
-        <div className="relative z-10 flex flex-col pt-8 md:pt-10 pb-4 md:pb-10 px-4 md:px-8 mx-auto w-full max-w-[1440px]">
-          <div className="max-w-2xl">
-            {/* Series badge / Life Vivara logo */}
-            {showSeriesBadge && (
-              <div className="flex items-center gap-3 mb-3 md:mb-5 uc-animate uc-slide-right uc-delay-0">
-                {isVivara ? (
-                  <Image
-                    src="/images/life-vivara-logo.png"
-                    alt="Life by Vivara"
-                    width={140}
-                    height={60}
-                    className="h-12 w-auto object-contain"
-                    style={isVivaraLight ? { filter: "invert(0)" } : { filter: "invert(1)" }}
-                  />
-                ) : (
-                  <>
-                    <Image
-                      src="/images/icon-logo.png"
-                      alt="Smartleader"
-                      width={36}
-                      height={36}
-                      className="h-9 w-9 object-contain"
-                    />
-                    <EditableText
-                      textKey="hero.seriesLabel"
-                      defaultValue={controlledHero?.seriesLabel ?? "Series"}
-                      className="text-foreground/80 text-base tracking-[0.4em] font-light uppercase"
-                    />
-                  </>
-                )}
-              </div>
-            )}
-
-            {/* Title */}
-            <h1 className="text-foreground font-extrabold leading-[1.0] mb-2 md:mb-5 uc-animate uc-fade-up uc-delay-1">
-              <EditableText
-                textKey="hero.title"
-                defaultValue={controlledHero?.title ?? defaultTitle}
-                className="text-2xl sm:text-5xl md:text-6xl lg:text-[4rem] block"
-              />
-              {!academy && (
-                <span className="flex items-center gap-6 mt-1">
-                  <EditableText
-                    textKey="hero.titleLine2"
-                    defaultValue="de lideres"
-                    className="text-2xl sm:text-5xl md:text-6xl lg:text-[4rem]"
-                  />
-                  <span className="hidden sm:block w-28 h-[3px] bg-foreground mt-3" />
-                </span>
-              )}
-            </h1>
-
-            {/* Top 10 badge */}
-            {showTopBadge && (
-              <div className="flex items-center gap-2.5 mb-5 uc-animate uc-fade-up uc-delay-2">
+        titleLine2={!academy ? "de lideres" : undefined}
+        renderTitleLine2={
+          !academy
+            ? () => (
                 <EditableText
-                  textKey="hero.topBadge.text"
-                  defaultValue={controlledHero?.topBadgeText ?? "TOP 10"}
-                  className="flex items-center justify-center bg-primary text-primary-foreground text-[11px] font-bold rounded px-2 py-1 leading-none"
+                  textKey="hero.titleLine2"
+                  defaultValue="de lideres"
+                  className="text-2xl sm:text-5xl md:text-6xl lg:text-[4rem]"
                 />
-                <EditableText
-                  textKey="hero.topBadge.subtitle"
-                  defaultValue={controlledHero?.topBadgeSubtitle ?? "#1 entre seus colaboradores"}
-                  className="text-foreground text-sm md:text-lg font-semibold"
-                />
-              </div>
-            )}
-
-            {/* Description */}
-            <EditableText
-              textKey="hero.description"
-              defaultValue={controlledHero?.description ?? defaultDescription}
-              as="p"
-              multiline
-              className="text-foreground/75 text-sm md:text-base leading-relaxed max-w-lg mb-4 md:mb-6 line-clamp-3 md:line-clamp-none uc-animate uc-fade-up uc-delay-2"
-            />
-
-            {/* Buttons */}
-            <div className="flex items-center gap-2 md:gap-3 uc-animate uc-fade-up uc-delay-3">
-              {showPrimaryButton && (
-                <button
-                  type="button"
-                  onClick={handleHeroPlay}
-                  className="flex items-center justify-center gap-2 rounded-full border border-foreground/30 bg-transparent px-5 md:px-8 py-2.5 md:py-3 text-xs md:text-sm font-medium text-foreground hover:bg-foreground/10 transition-colors"
-                >
-                  <Play className="h-4 w-4 fill-foreground" />
-                  <EditableText
-                    textKey="hero.button.primary"
-                    defaultValue={controlledHero?.primaryButtonText ?? "Play Right now"}
-                    className="hidden sm:inline"
-                  />
-                  <span className="sm:hidden">Play</span>
-                </button>
-              )}
-              {showSecondaryButton && (
-                <button
-                  type="button"
-                  onClick={handleMoreInfo}
-                  className="flex items-center justify-center gap-2 rounded-full bg-secondary/80 border border-border px-5 md:px-8 py-2.5 md:py-3 text-xs md:text-sm font-medium text-foreground hover:bg-secondary transition-colors"
-                >
-                  <Info className="h-4 w-4" />
-                  <EditableText
-                    textKey="hero.button.secondary"
-                    defaultValue={controlledHero?.secondaryButtonText ?? "More info"}
-                    className="hidden sm:inline"
-                  />
-                  <span className="sm:hidden">Info</span>
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
-      </section>
+              )
+            : undefined
+        }
+        showTopBadge={showTopBadge}
+        topBadgeText={controlledHero?.topBadgeText ?? "TOP 10"}
+        renderTopBadgeText={() => (
+          <EditableText
+            textKey="hero.topBadge.text"
+            defaultValue={controlledHero?.topBadgeText ?? "TOP 10"}
+            className="flex items-center justify-center bg-primary text-primary-foreground text-[11px] font-bold rounded px-2 py-1 leading-none"
+          />
+        )}
+        topBadgeSubtitle={controlledHero?.topBadgeSubtitle ?? "#1 entre seus colaboradores"}
+        renderTopBadgeSubtitle={() => (
+          <EditableText
+            textKey="hero.topBadge.subtitle"
+            defaultValue={controlledHero?.topBadgeSubtitle ?? "#1 entre seus colaboradores"}
+            className="text-foreground text-sm md:text-lg font-semibold"
+          />
+        )}
+        description={controlledHero?.description ?? defaultDescription}
+        renderDescription={() => (
+          <EditableText
+            textKey="hero.description"
+            defaultValue={controlledHero?.description ?? defaultDescription}
+            as="p"
+            multiline
+            className="text-foreground/75 text-sm md:text-base leading-relaxed max-w-lg mb-4 md:mb-6 line-clamp-3 md:line-clamp-none uc-animate uc-fade-up uc-delay-2"
+          />
+        )}
+        showPrimaryButton={showPrimaryButton}
+        primaryButtonText={controlledHero?.primaryButtonText ?? "Play Right now"}
+        renderPrimaryLabel={() => (
+          <EditableText
+            textKey="hero.button.primary"
+            defaultValue={controlledHero?.primaryButtonText ?? "Play Right now"}
+          />
+        )}
+        onPrimary={handleHeroPlay}
+        showSecondaryButton={showSecondaryButton}
+        secondaryButtonText={controlledHero?.secondaryButtonText ?? "More info"}
+        renderSecondaryLabel={() => (
+          <EditableText
+            textKey="hero.button.secondary"
+            defaultValue={controlledHero?.secondaryButtonText ?? "More info"}
+          />
+        )}
+        onSecondary={handleMoreInfo}
+        editable={studioEditMode}
+        onPickBackground={() => heroBgInputRef.current?.click()}
+        onResetBackground={resetHeroBackground}
+        canResetBackground={Boolean(controlledHero?.backgroundImage)}
+      />
     </EditableSection>
   )
 
   // Sub-componentes de cada seção (renderizados ordenados via effectiveSectionOrder)
   const tabsRow = (
     <EditableSection sectionId="tabs" label="Abas (Conteúdo / Trilhas / Favoritos)">
-      <div className="flex flex-wrap items-center gap-3 mb-6 uc-animate uc-fade-up uc-delay-4">
-            {/* Conteúdo / Trilhas tabs */}
-            <div className="flex items-center gap-1 rounded-lg bg-secondary/60 border border-border p-0.5 md:p-0.5">
-              <button
-                type="button"
-                onClick={() => setActiveTab("conteudo")}
-                className={`flex items-center gap-1.5 px-5 md:px-4 py-2.5 md:py-1.5 rounded-lg md:rounded-md text-sm md:text-sm font-medium transition-all ${
-                  activeTab === "conteudo"
-                    ? "bg-primary text-primary-foreground shadow-sm"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                <BookOpen className="h-4 w-4 md:h-3.5 md:w-3.5" />
-                <EditableText
-                  textKey="tabs.conteudo"
-                  defaultValue={controlledTabs?.conteudoLabel ?? "Conteúdo"}
-                />
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab("trilhas")}
-                className={`flex items-center gap-1.5 px-5 md:px-4 py-2.5 md:py-1.5 rounded-lg md:rounded-md text-sm md:text-sm font-medium transition-all ${
-                  activeTab === "trilhas"
-                    ? "bg-primary text-primary-foreground shadow-sm"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                <Route className="h-4 w-4 md:h-3.5 md:w-3.5" />
-                <EditableText
-                  textKey="tabs.trilhas"
-                  defaultValue={controlledTabs?.trilhasLabel ?? "Trilhas"}
-                />
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab("favoritos")}
-                className={`flex items-center gap-1.5 px-5 md:px-4 py-2.5 md:py-1.5 rounded-lg md:rounded-md text-sm md:text-sm font-medium transition-all ${
-                  activeTab === "favoritos"
-                    ? "bg-primary text-primary-foreground shadow-sm"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                <Heart className="h-4 w-4 md:h-3.5 md:w-3.5" />
-                <EditableText
-                  textKey="tabs.favoritos"
-                  defaultValue={controlledTabs?.favoritosLabel ?? "Meus Favoritos"}
-                />
-              </button>
-            </div>
-
-            {/* Filtro por progresso (dropdown) — só na aba Conteúdo */}
-            {activeTab === "conteudo" && (
-              <div className="flex items-center gap-2">
-                <ListFilter className="h-4 w-4 text-muted-foreground shrink-0" />
-                <select
-                  value={progressFilter}
-                  onChange={(e) => setProgressFilter(e.target.value as ProgressFilter)}
-                  className={cn(
-                    "rounded-lg border border-border bg-secondary/60 px-3 py-2 text-sm font-medium text-foreground",
-                    "focus:outline-none focus:ring-2 focus:ring-primary/50"
-                  )}
-                  aria-label="Exibir conteúdos"
-                >
-                  <option value="all">Todos</option>
-                  <option value="in_progress">Em andamento</option>
-                  <option value="not_started">Não concluídos</option>
-                </select>
-              </div>
-            )}
-
-            {/* Edit + Add buttons */}
-            <div className="flex items-center gap-2 ml-auto">
-              <button
-                type="button"
-                onClick={() => setIsEditMode(!isEditMode)}
-                className={`flex items-center gap-1.5 rounded-full px-3 md:px-4 py-1.5 text-xs md:text-sm font-medium border transition-colors ${
-                  isEditMode
-                    ? "bg-primary text-primary-foreground border-primary"
-                    : "bg-card border-border text-foreground hover:bg-accent"
-                }`}
-              >
-                <Pencil className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">{isEditMode ? "Concluir" : "Editar ordem"}</span>
-                <span className="sm:hidden">{isEditMode ? "OK" : "Editar"}</span>
-              </button>
-              <button
-                type="button"
-                className="flex items-center gap-1.5 rounded-full px-3 md:px-4 py-1.5 text-xs md:text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
-              >
-                <Plus className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">Adicionar conteúdo</span>
-                <span className="sm:hidden">Adicionar</span>
-              </button>
-            </div>
-          </div>
+      <LibraryToolbar
+        className="mb-6 uc-animate uc-fade-up uc-delay-4"
+        activeTab={activeTab}
+        onTabChange={setActiveTab}
+        conteudoLabel={controlledTabs?.conteudoLabel ?? "Conteúdo"}
+        trilhasLabel={controlledTabs?.trilhasLabel ?? "Trilhas"}
+        favoritosLabel={controlledTabs?.favoritosLabel ?? "Meus Favoritos"}
+        renderConteudoLabel={() => (
+          <EditableText
+            textKey="tabs.conteudo"
+            defaultValue={controlledTabs?.conteudoLabel ?? "Conteúdo"}
+          />
+        )}
+        renderTrilhasLabel={() => (
+          <EditableText
+            textKey="tabs.trilhas"
+            defaultValue={controlledTabs?.trilhasLabel ?? "Trilhas"}
+          />
+        )}
+        renderFavoritosLabel={() => (
+          <EditableText
+            textKey="tabs.favoritos"
+            defaultValue={controlledTabs?.favoritosLabel ?? "Meus Favoritos"}
+          />
+        )}
+        filterValue={progressFilter}
+        onFilterChange={(v) => setProgressFilter(v as ProgressFilter)}
+        isEditMode={isEditMode}
+        onToggleEdit={() => setIsEditMode(!isEditMode)}
+        editLabel="Editar ordem"
+        doneLabel="Concluir"
+        addLabel="Adicionar conteúdo"
+        onAdd={() => {}}
+      />
     </EditableSection>
   )
 
@@ -751,14 +642,27 @@ export function HeroSection({
           as="p"
           className="text-muted-foreground text-sm mb-4"
         />
-        <FeaturedContentCarousel
-          items={destacadosLideranca}
-          onSelect={handleSelect}
-          isVivaraLight={isVivaraLight}
-          companyTheme={companyTheme}
-          isFavorite={isFavorite}
-          onToggleFavorite={(c) => toggleFavorite(c.id)}
-        />
+        <FeaturedCarousel>
+          {destacadosLideranca.map((content, idx) => (
+            <FeaturedContentCard
+              key={content.id}
+              thumbnail={
+                companyTheme === "vivara" && content.jewelryThumbnail
+                  ? content.jewelryThumbnail
+                  : getCompanyThumbnail(companyTheme, idx % destacadosLideranca.length) || content.heroImage
+              }
+              title={content.title}
+              subtitle={content.subtitle}
+              episodeCount={content.episodes.length}
+              viewerCount={content.match * 24}
+              showFavoriteButton
+              isFavorite={isFavorite(content.id)}
+              onToggleFavorite={() => toggleFavorite(content.id)}
+              onSelect={() => handleSelect(content)}
+              priorityImage={idx < 3}
+            />
+          ))}
+        </FeaturedCarousel>
       </div>
     </EditableSection>
   )
@@ -1034,100 +938,37 @@ interface FeaturedTrailCardProps {
 
 function FeaturedTrailCard({ trail, defaultThumbnail, onSelect }: FeaturedTrailCardProps) {
   const { url: thumbUrl } = useEditableImage(`trilha.${trail.id}.thumbnail`, defaultThumbnail)
-  const isDataUrl = thumbUrl.startsWith("data:")
   return (
-    <div
-      onClick={onSelect}
-      className="group relative rounded-2xl overflow-hidden mb-8 cursor-pointer uc-animate uc-fade-up uc-delay-5"
-    >
-      <div className="relative aspect-[16/7] md:aspect-[16/5]">
-        <Image
-          key={thumbUrl}
-          src={thumbUrl}
-          alt={trail.title}
-          fill
-          className="object-cover transition-transform duration-500 group-hover:scale-105"
-          unoptimized={isDataUrl}
+    <UIFeaturedTrailCard
+      thumbnail={thumbUrl}
+      title={trail.title}
+      description={trail.description}
+      level={trail.level}
+      tags={trail.tags}
+      courses={trail.courses}
+      duration={trail.duration}
+      enrolled={trail.enrolled}
+      progress={trail.progress ?? 0}
+      badgeLabel="Destaque"
+      onSelect={onSelect}
+      renderTitle={() => (
+        <EditableText
+          textKey={`trilha.${trail.id}.title`}
+          defaultValue={trail.title}
+          as="h2"
+          className="text-white font-extrabold text-xl md:text-2xl mb-1.5 text-balance"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent" />
-        <div className="absolute top-4 left-4 flex items-center gap-2">
-          <EditableText
-            textKey={`trilha.${trail.id}.featured.badge`}
-            defaultValue="Destaque"
-            className="text-[10px] font-bold uppercase tracking-wider bg-primary text-primary-foreground px-2.5 py-1 rounded-full"
-          />
-          <span className="text-[10px] font-medium uppercase tracking-wider bg-white/15 backdrop-blur-sm text-white px-2.5 py-1 rounded-full">
-            {trail.level}
-          </span>
-        </div>
-        <div className="absolute bottom-0 left-0 right-0 p-4 md:p-6">
-          <div className="flex flex-wrap items-center gap-2 mb-2">
-            {trail.tags.map((tag) => (
-              <span
-                key={tag}
-                className="text-[10px] font-medium text-white/70 bg-white/10 backdrop-blur-sm rounded-full px-2.5 py-0.5"
-              >
-                {tag}
-              </span>
-            ))}
-          </div>
-          <EditableText
-            textKey={`trilha.${trail.id}.title`}
-            defaultValue={trail.title}
-            as="h2"
-            className="text-white font-extrabold text-xl md:text-2xl mb-1.5 text-balance"
-          />
-          <EditableText
-            textKey={`trilha.${trail.id}.description`}
-            defaultValue={trail.description}
-            as="p"
-            multiline
-            className="text-white/70 text-xs md:text-sm max-w-xl mb-3 leading-relaxed"
-          />
-          <div className="flex flex-wrap items-center gap-4">
-            <div className="flex items-center gap-4 text-xs text-white/60">
-              <span className="flex items-center gap-1.5">
-                <BookOpen className="h-3.5 w-3.5" />
-                {trail.courses} conteúdos
-              </span>
-              <span className="flex items-center gap-1.5">
-                <Clock className="h-3.5 w-3.5" />
-                {trail.duration}
-              </span>
-              <span className="flex items-center gap-1.5">
-                <Users className="h-3.5 w-3.5" />
-                {trail.enrolled.toLocaleString("pt-BR")} inscritos
-              </span>
-            </div>
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation()
-                onSelect()
-              }}
-              className="flex items-center gap-2 text-sm font-semibold bg-primary text-primary-foreground rounded-full px-5 py-2 hover:bg-primary/90 transition-colors"
-            >
-              <Play className="h-4 w-4 fill-current" />
-              {(trail.progress ?? 0) > 0 ? "Continuar trilha" : "Iniciar trilha"}
-            </button>
-          </div>
-          {(trail.progress ?? 0) > 0 && (
-            <div className="mt-3 max-w-xs">
-              <div className="flex items-center justify-between text-[10px] text-white/50 mb-1">
-                <span>{trail.progress}% concluido</span>
-                <span>{trail.courses} conteúdos</span>
-              </div>
-              <div className="h-1 bg-white/10 rounded-full overflow-hidden">
-                <div
-                  className="h-full bg-primary rounded-full transition-all"
-                  style={{ width: `${trail.progress}%` }}
-                />
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
+      )}
+      renderDescription={() => (
+        <EditableText
+          textKey={`trilha.${trail.id}.description`}
+          defaultValue={trail.description}
+          as="p"
+          multiline
+          className="text-white/70 text-xs md:text-sm max-w-xl mb-3 leading-relaxed"
+        />
+      )}
+    />
   )
 }
 
@@ -1139,98 +980,27 @@ interface TrailGridCardProps {
 
 function TrailGridCard({ trail, defaultThumbnail, onSelect }: TrailGridCardProps) {
   const { url: thumbUrl } = useEditableImage(`trilha.${trail.id}.thumbnail`, defaultThumbnail)
-  const isDataUrl = thumbUrl.startsWith("data:")
   return (
-    <div
+    <UITrailCard
+      thumbnail={thumbUrl}
+      title={trail.title}
+      description={trail.description}
+      tags={trail.tags}
+      level={trail.level as TrailLevel}
+      courses={trail.courses}
+      duration={trail.duration}
+      enrolled={trail.enrolled}
+      progress={trail.progress ?? 0}
       onClick={onSelect}
-      className="group relative rounded-xl overflow-hidden bg-card border border-border hover:border-primary/30 hover:shadow-lg hover:shadow-primary/5 transition-all cursor-pointer flex flex-col"
-    >
-      <div className="relative aspect-[16/10] overflow-hidden">
-        <Image
-          key={thumbUrl}
-          src={thumbUrl}
-          alt={trail.title}
-          fill
-          className="object-cover transition-transform duration-500 group-hover:scale-105"
-          unoptimized={isDataUrl}
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
-
-        <div className="absolute top-3 left-3">
-          <span
-            className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${
-              trail.level === "Avancado"
-                ? "bg-red-500/80 text-white"
-                : trail.level === "Intermediario"
-                  ? "bg-amber-500/80 text-white"
-                  : "bg-emerald-500/80 text-white"
-            }`}
-          >
-            {trail.level}
-          </span>
-        </div>
-
-        {(trail.progress ?? 0) > 0 && (
-          <div className="absolute top-3 right-3">
-            <svg className="h-9 w-9" viewBox="0 0 36 36">
-              <path
-                d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                fill="none"
-                stroke="rgba(255,255,255,0.15)"
-                strokeWidth="3"
-              />
-              <path
-                d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                fill="none"
-                stroke="currentColor"
-                className="text-primary"
-                strokeWidth="3"
-                strokeDasharray={`${trail.progress}, 100`}
-                strokeLinecap="round"
-              />
-              <text
-                x="18"
-                y="20"
-                textAnchor="middle"
-                className="fill-white text-[8px] font-bold"
-              >
-                {trail.progress}%
-              </text>
-            </svg>
-          </div>
-        )}
-
-        <div className="absolute bottom-3 left-3 right-3 flex items-center gap-1">
-          {Array.from({ length: trail.courses }).map((_, i) => {
-            const completed = Math.round(((trail.progress ?? 0) / 100) * trail.courses)
-            return (
-              <div
-                key={i}
-                className={`h-1 flex-1 rounded-full ${i < completed ? "bg-primary" : "bg-white/20"}`}
-              />
-            )
-          })}
-        </div>
-      </div>
-
-      <div className="flex-1 flex flex-col p-4">
-        <div className="flex flex-wrap gap-1.5 mb-2">
-          {trail.tags.map((tag) => (
-            <span
-              key={tag}
-              className="text-[10px] font-medium text-muted-foreground bg-secondary rounded-full px-2 py-0.5"
-            >
-              {tag}
-            </span>
-          ))}
-        </div>
-
+      renderTitle={() => (
         <EditableText
           textKey={`trilha.${trail.id}.title`}
           defaultValue={trail.title}
           as="h3"
-          className="text-foreground font-bold text-sm mb-1.5 group-hover:text-primary transition-colors line-clamp-2 text-balance"
+          className="text-foreground font-bold text-sm mb-1.5 line-clamp-2 text-balance"
         />
+      )}
+      renderDescription={() => (
         <EditableText
           textKey={`trilha.${trail.id}.description`}
           defaultValue={trail.description}
@@ -1238,43 +1008,7 @@ function TrailGridCard({ trail, defaultThumbnail, onSelect }: TrailGridCardProps
           multiline
           className="text-muted-foreground text-xs leading-relaxed mb-3 line-clamp-2 flex-1"
         />
-
-        <div className="flex items-center gap-3 text-[10px] text-muted-foreground mb-3">
-          <span className="flex items-center gap-1">
-            <BookOpen className="h-3 w-3" />
-            {trail.courses} conteúdos
-          </span>
-          <span className="flex items-center gap-1">
-            <Clock className="h-3 w-3" />
-            {trail.duration}
-          </span>
-          <span className="flex items-center gap-1">
-            <Users className="h-3 w-3" />
-            {trail.enrolled.toLocaleString("pt-BR")}
-          </span>
-        </div>
-
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation()
-            onSelect()
-          }}
-          className="w-full flex items-center justify-center gap-2 text-xs font-semibold rounded-lg py-2.5 transition-colors border border-border hover:border-primary/40 hover:bg-primary/10 text-foreground group-hover:border-primary/40 group-hover:text-primary"
-        >
-          {(trail.progress ?? 0) > 0 ? (
-            <>
-              Continuar
-              <ArrowRight className="h-3.5 w-3.5" />
-            </>
-          ) : (
-            <>
-              Iniciar trilha
-              <ArrowRight className="h-3.5 w-3.5" />
-            </>
-          )}
-        </button>
-      </div>
-    </div>
+      )}
+    />
   )
 }
