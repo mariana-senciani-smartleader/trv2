@@ -163,6 +163,78 @@ export const AVATAR_SLUGS: readonly string[] = [
   'zuzanna-burke',
 ];
 
+/* Pools por gênero · derivados do AVATAR_SLUGS pelo primeiro nome (inglês) da
+   foto. Nomes masculinos recebem fotos masculinas e vice-versa. Unissex
+   ambíguos (Alex, Andi, Bailey, Jordan, Riley...) ficam de fora pra não arriscar
+   mismatch de gênero. */
+const FEMALE_SLUGS: readonly string[] = [
+  'abby-smith', 'adriana-o-sullivan', 'aliah-lane', 'alisa-hester', 'amanda-carr',
+  'amanda-lowery', 'amelie-cooper', 'amelie-laurent', 'anita-cruz', 'annie-simmons',
+  'annie-stanley', 'ava-bentley', 'ava-wright', 'aysha-becker', 'bec-ferguson',
+  'belle-woods', 'brianna-ware', 'caitlyn-king', 'candice', 'demi', 'elisa-nishikawa',
+  'elsie-roy', 'erica-wyatt', 'eva-bond', 'eve-leroy', 'evelyn-harrison', 'fleur-cook',
+  'florence-shaw', 'freya-browning', 'genevieve-mclean', 'harriet-rojas', 'heather-kelly',
+  'isla-allison', 'isla-anderson', 'isobel-fuller', 'jaya-willis', 'kaitlin-hale',
+  'kari-rasmussen', 'kate-morrison', 'katherine-moss', 'katy-fuller', 'kelly-williams',
+  'kelsey-lowe', 'kyla-clay', 'lana', 'laura-palmer', 'lily-rose-chedjou', 'lori-bryson',
+  'lucy-bond', 'lula-meyers', 'maddison-gillespie', 'madeleine-pitts', 'mathilde-lewis',
+  'megan-sims', 'mia-ward', 'mollie-hall', 'mollie-morgan', 'molly-vaughan', 'nala-goins',
+  'natali', 'nicola-harris', 'pippa-wilkinson', 'priya-shepard', 'rhea-levine',
+  'rhianna-shepard', 'rosalee-melvin', 'sally-mason', 'sara-woodman', 'sarah-page',
+  'sienna-hewitt', 'sophia-perez', 'zahra-christensen', 'zara-bush', 'zaynab-donnelly',
+  'zoe-silva', 'zuzanna-burke',
+];
+
+const MALE_SLUGS: readonly string[] = [
+  'abraham-baker', 'adem-lane', 'adil-floyd', 'alec-whitten', 'ali-mahdi', 'ammar-foley',
+  'archie-young', 'ashton-blackwell', 'ashwin-santiago', 'bruno', 'byron-robertson',
+  'cohen-lozano', 'dillan-nguyen', 'drew-cano', 'eduard-franz', 'elijah-johnson',
+  'ethan-campbell', 'ethan-valdez', 'frank-whitaker', 'franklin-mays', 'harry-bender',
+  'hasan-johns', 'jackson-reed', 'james-dunn', 'jay-shepard', 'johnny-bell',
+  'jonathan-kelly', 'josh-knight', 'joshua-wilson', 'julius-vaughan', 'kaden-scott',
+  'koray-okumus', 'levi-rocha', 'leyton-fields', 'liam-hood', 'lyle-kauffman', 'marco-kelly',
+  'marvin-robbins', 'mason-phillips', 'maxwell-tan', 'mikey-lawrence', 'nic-fassbender',
+  'nicolas-trevino', 'nicolas-wang', 'nikolas-gibbons', 'noah-pierre', 'olly-schroeder',
+  'orlando-diggs', 'owen-garcia', 'owen-harding', 'rayhan-zua', 'rich-wilson', 'ryan-fox',
+  'stefan-sears', 'youssef-roberson', 'zachary-collins', 'zahir-mays', 'zaid-schwartz',
+];
+
+/* Primeiros nomes pt-BR conhecidos · garante acerto onde a heurística "-a = F"
+   falha (ex.: Tatiane termina em "e" mas é feminino). */
+const FEMALE_FIRST_NAMES = new Set([
+  'ana', 'roberta', 'mariana', 'marina', 'juliana', 'julia', 'patricia', 'tatiane',
+  'fernanda', 'camila', 'tatiana', 'adriane', 'simone', 'daniele', 'daniela', 'aline',
+  'andreia', 'andrea', 'rafaela', 'gabriela', 'beatriz', 'carolina', 'larissa', 'leticia',
+  'luana', 'vanessa', 'renata', 'priscila', 'bruna', 'jaqueline', 'isabel', 'isabela',
+  'raquel',
+]);
+
+const MALE_FIRST_NAMES = new Set([
+  'roberto', 'rafael', 'carlos', 'pedro', 'bruno', 'lucas', 'diego', 'andre', 'felipe',
+  'rodrigo', 'gabriel', 'guilherme', 'matheus', 'thiago', 'tiago', 'vinicius', 'raphael',
+  'joao', 'jose', 'luis', 'luiz',
+]);
+
+function normalizeFirstName(fullName: string): string {
+  const first = fullName.trim().split(/\s+/)[0] ?? '';
+  return first.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+}
+
+/** Gênero do nome pt-BR · listas conhecidas + heurística "termina em a = F". */
+function isFemaleName(fullName: string): boolean {
+  const first = normalizeFirstName(fullName);
+  if (FEMALE_FIRST_NAMES.has(first)) return true;
+  if (MALE_FIRST_NAMES.has(first)) return false;
+  return first.endsWith('a');
+}
+
+/* Overrides explícitos nome → slug · pra fixar a foto de pessoas específicas
+   (ex.: quando o hash cai num rosto de gênero/aparência indesejada, ou pra
+   pinar fotos "oficiais" no futuro). Tem prioridade sobre o pool por gênero. */
+const NAME_AVATAR_OVERRIDES: Record<string, string> = {
+  'Lucas Ferreira': 'elijah-johnson',
+};
+
 const ORGANIZATION_OWNER_KEYS = new Set([
   'Organização',
   'organização',
@@ -199,6 +271,10 @@ export function getAvatarUrl(name?: string | null): string | undefined {
   const trimmed = name.trim();
   if (!trimmed) return undefined;
   if (ORGANIZATION_OWNER_KEYS.has(trimmed)) return undefined;
-  const slug = AVATAR_SLUGS[hashName(trimmed) % AVATAR_SLUGS.length];
+  const override = NAME_AVATAR_OVERRIDES[trimmed];
+  if (override) return `/assets/avatars/${override}.jpg`;
+  /* Foto do gênero correspondente ao nome · estável por nome (mesmo hash). */
+  const pool = isFemaleName(trimmed) ? FEMALE_SLUGS : MALE_SLUGS;
+  const slug = pool[hashName(trimmed) % pool.length];
   return `/assets/avatars/${slug}.jpg`;
 }

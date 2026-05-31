@@ -132,7 +132,8 @@ function OkrDetailModalV7Body({
           </div>
         </div>
 
-        <MiniProgress value={progress} hideLabel tone={isTeam ? 'team' : 'brand'} />
+        {/* Barra de progresso dentro do modal é sempre azul (brand). */}
+        <MiniProgress value={progress} hideLabel tone="brand" />
 
         {okr.description && (
           <div>
@@ -156,6 +157,7 @@ export default function OkrDetailModalV7({ open, onClose, okr, okrs, krs, classN
     <Modal
       open={open}
       onClose={onClose}
+      dismissible={false}
       title="Detalhe do OKR"
       size="xl"
       className={`${krStyles.modalLargeV5} ${className ?? ''}`.trim()}

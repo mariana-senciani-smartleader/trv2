@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Button, Input, Modal } from '@smartleader/ui';
 import type { KeyResult } from '../../types';
 import { calculateKRProgress } from '../../logic/progress';
-import { formatKrValue } from '../../logic/format';
+import { selectOnFocus } from '../../logic/selectOnFocus';
+import { unitInputAddons } from '../../logic/unitInputAddons';
 import { useMetas } from '../../../../../hooks/useMetas';
 import { useMetasOkrVersion } from '../../../../../hooks/useMetasOkrVersion';
 import MiniProgress from '../MiniProgress';
@@ -19,13 +20,11 @@ interface CheckInFormModalProps {
 }
 
 function CheckInFormBody({ kr, onClose }: { kr: KeyResult; onClose: () => void }) {
-  const { addCheckIn, okrs } = useMetas();
+  const { addCheckIn } = useMetas();
   const { version } = useMetasOkrVersion();
   const isV5 = version === 'v5' || version === 'v6' || version === 'v7';
-  /* V5 · KR de OKR de time herda roxo na barra de progresso */
-  const isTeamOkr = okrs.find(o => o.id === kr.okrId)?.ownerType === 'team';
-  const progressTone = isV5 && isTeamOkr ? 'team' : 'brand';
-  const [value, setValue] = useState('');
+  // Barra de progresso dentro do modal é sempre azul (brand), mesmo em OKR de time.
+  const [value, setValue] = useState(String(kr.currentValue));
   const [comment, setComment] = useState('');
 
   const isValid = value.trim() !== '' && !Number.isNaN(parseFloat(value));
@@ -59,11 +58,8 @@ function CheckInFormBody({ kr, onClose }: { kr: KeyResult; onClose: () => void }
 
       <div className={overviewStyles.modalKrRow}>
         <div className={overviewStyles.modalKrProgress}>
-          <MiniProgress value={progress} label={`${progress}%`} tone={progressTone} />
+          <MiniProgress value={progress} label={`${progress}%`} tone="brand" />
         </div>
-        <span className={overviewStyles.modalKrValue}>
-          {formatKrValue(kr.currentValue, kr.targetValue, kr.unit)}
-        </span>
       </div>
 
       {isV5 && <hr className={krStyles.detailDivider} />}
@@ -71,11 +67,12 @@ function CheckInFormBody({ kr, onClose }: { kr: KeyResult; onClose: () => void }
       <Input
         label="Novo valor"
         required
+        {...unitInputAddons(kr.unit ?? '')}
         type="number"
         value={value}
         onChange={e => setValue(e.target.value)}
-        placeholder={`Atual: ${kr.currentValue}${kr.unit ? ` ${kr.unit}` : ''}`}
-        suffix={kr.unit}
+        onFocus={selectOnFocus}
+        autoFocus
       />
 
       <div className={formStyles.formField}>
@@ -110,6 +107,7 @@ export default function CheckInFormModal({ open, onClose, kr }: CheckInFormModal
     <Modal
       open={open}
       onClose={onClose}
+      dismissible={false}
       title="Check-in"
       size={isV5 ? 'xl' : 'md'}
       className={isV5 ? krStyles.modalLargeV5 : undefined}

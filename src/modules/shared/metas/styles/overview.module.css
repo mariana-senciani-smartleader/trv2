@@ -14,6 +14,73 @@
   gap: var(--sl-spacing-xl);
 }
 
+/* Linha "Meta consolidada" + "Responsáveis por KRs sem atualização".
+   Espelha o topo (2fr 1fr · largo|estreito) de forma invertida: estreito|largo.
+   `order` coloca a Meta à esquerda (col estreita) mesmo vindo depois no DOM. */
+.responsiblesGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: var(--sl-spacing-xl);
+  /* stretch (default) · os dois cards ficam com a mesma altura. */
+  align-items: stretch;
+}
+
+.metaCard {
+  order: -1;
+}
+
+@media (max-width: 900px) {
+  .responsiblesGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Barra do gráfico de meta consolidada · cor brand (resultado, não status). */
+.consolidatedFill {
+  background-color: var(--sl-brand-500);
+}
+
+.selfTag {
+  color: var(--sl-text-quaternary);
+  font-weight: 400;
+}
+
+/* Ranking de meta consolidada · avatar + nome/barra · placar de pessoas.
+   flex:1 + space-between fazem as linhas preencherem a altura do card (que
+   estica pra igualar o card de Responsáveis ao lado), sem vão embaixo. */
+.goalsList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-lg);
+  padding-top: var(--sl-spacing-md);
+  flex: 1;
+  justify-content: space-between;
+}
+
+.goalRow {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+}
+
+.goalBody {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-sm);
+}
+
+.goalName {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  font-weight: 500;
+  color: var(--sl-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .card {
   border-radius: var(--sl-radius-xl);
   border: 1px solid var(--sl-border-secondary);
@@ -386,8 +453,11 @@
 }
 
 .pendingCard {
+  /* Colunas fixas (igual ao card de Responsáveis) · título e dias com largura
+     fixa garantem que "X dias sem atualização" caia no MESMO x em todas as
+     linhas. O cluster (métricas + ações) vai pra coluna flexível à direita. */
   display: grid;
-  grid-template-columns: 1fr auto auto auto;
+  grid-template-columns: 420px 220px 1fr;
   align-items: center;
   gap: var(--sl-spacing-xl);
   padding: var(--sl-spacing-lg) var(--sl-spacing-xl);
@@ -397,6 +467,19 @@
   transition: box-shadow 0.15s ease;
 }
 
+/* Dias centralizado dentro da própria coluna fixa · mesmo x entre linhas. */
+.pendingDays {
+  justify-self: center;
+}
+
+/* Cluster da direita · métricas + ações ancorados à direita. */
+.pendingRight {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--sl-spacing-xl);
+}
+
 .pendingCard:hover {
   box-shadow: 0 4px 12px rgba(16, 24, 40, 0.06);
 }
@@ -404,8 +487,13 @@
 .pendingCardLeft {
   display: flex;
   flex-direction: column;
-  gap: var(--sl-spacing-xs);
+  gap: var(--sl-spacing-sm);
   min-width: 0;
+}
+
+/* Chip de time abaixo do título · não estica (largura natural). */
+.pendingChip {
+  align-self: flex-start;
 }
 
 .pendingTitleRow {
@@ -434,8 +522,25 @@
   margin: 0;
 }
 
+/* Avatares · barra · porcentagem com o MESMO gap (lg) entre os três · simetria
+   real (o % vem solto aqui, sem o min-width do label do MiniProgress que inflava
+   o espaço visível barra↔%). */
+.pendingProgressGroup {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+}
+
 .pendingProgressWrap {
   width: 160px;
+}
+
+.pendingPercent {
+  font-size: var(--sl-text-sm);
+  font-weight: 500;
+  color: var(--sl-text-secondary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .pendingValue {
@@ -499,19 +604,49 @@
 
 /* Responsible cards */
 .responsibleCard {
+  /* Colunas fixas pra info e dias · garante que "X dias sem atualização" caia
+     no MESMO x em todas as linhas (centralização lateral consistente). O resto
+     vira um cluster à direita (avatares + contagem + CTA). */
   display: grid;
-  grid-template-columns: 1fr auto auto auto;
+  grid-template-columns: 180px 200px 1fr;
   align-items: center;
-  gap: var(--sl-spacing-2xl);
+  gap: var(--sl-spacing-lg);
   padding: var(--sl-spacing-lg) var(--sl-spacing-xl);
   border-radius: var(--sl-radius-lg);
   border: 1px solid var(--sl-border-secondary);
   background-color: var(--sl-bg-primary);
+  transition: box-shadow 0.15s ease;
+}
+
+/* Hover · mesma sombra dos boxes de KRs sem atualização. */
+.responsibleCard:hover {
+  box-shadow: 0 4px 12px rgba(16, 24, 40, 0.06);
+}
+
+/* Dias centralizado dentro da própria coluna fixa · mesmo x entre linhas. */
+.responsibleDays {
+  justify-self: center;
+}
+
+.responsibleRight {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--sl-spacing-lg);
+}
+
+.responsibleAvatars {
+  display: inline-flex;
+  flex-shrink: 0;
+  /* mais respiro entre os avatares e a contagem de KRs. */
+  margin-right: var(--sl-spacing-xl);
 }
 
 .responsibleInfo {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sl-spacing-xs);
   min-width: 0;
 }
 
@@ -667,7 +802,8 @@
   }
 
   .pendingCard > *:nth-child(2),
-  .pendingCard > *:nth-child(3) {
+  .pendingCard > *:nth-child(3),
+  .pendingCard > *:nth-child(4) {
     grid-column: 1 / -1;
   }
 

@@ -249,12 +249,7 @@
   border: 0;
   background: transparent;
   border-radius: 0;
-  border-top: 1px solid var(--sl-border-secondary);
   cursor: pointer;
-}
-
-.frequencyOptionV5:first-of-type {
-  border-top: 0;
 }
 
 .frequencyOptionV5Selected .frequencyOptionLabel {

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Button, Input } from '@smartleader/ui';
 import type { KeyResult } from '../../types';
 import { useMetas } from '../../../../../hooks/useMetas';
+import { unitInputAddons } from '../../logic/unitInputAddons';
 import formStyles from '../../styles/forms.module.css';
 import krStyles from '../../styles/kr.module.css';
 
@@ -36,11 +37,11 @@ export default function InlineCheckInForm({ kr, onClose }: InlineCheckInFormProp
       <Input
         label="Novo valor"
         required
+        {...unitInputAddons(kr.unit ?? '')}
         type="number"
         value={value}
         onChange={e => setValue(e.target.value)}
         placeholder={`Atual: ${kr.currentValue}${kr.unit ? ` ${kr.unit}` : ''}`}
-        suffix={kr.unit}
       />
 
       <div className={formStyles.formField}>

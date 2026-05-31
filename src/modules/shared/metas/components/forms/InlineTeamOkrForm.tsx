@@ -1,9 +1,12 @@
 import { useState } from 'react';
 import { Button, Input } from '@smartleader/ui';
-import { Target } from 'lucide-react';
+import { Target, Type } from 'lucide-react';
 import { SECTORS } from '../../logic/constants';
 import { useMetas } from '../../../../../hooks/useMetas';
+import { useMetasViewProfile } from '../../../../../hooks/useMetasViewProfile';
+import { currentUserName } from '../../logic/visibility';
 import MetasSelect from '../MetasSelect';
+import ResponsibleSelect from '../ResponsibleSelect';
 import formStyles from '../../styles/forms.module.css';
 
 interface InlineTeamOkrFormProps {
@@ -18,8 +21,9 @@ export default function InlineTeamOkrForm({
   onClose,
 }: InlineTeamOkrFormProps) {
   const { addOKR } = useMetas();
+  const viewProfile = useMetasViewProfile();
   const [title, setTitle] = useState('');
-  const [owner, setOwner] = useState('');
+  const [owner, setOwner] = useState(currentUserName(viewProfile));
   const [sector, setSector] = useState('');
   const [description, setDescription] = useState('');
 
@@ -53,15 +57,15 @@ export default function InlineTeamOkrForm({
       <Input
         label="Nome do OKR de Time"
         required
+        iconLeading={<Type size={16} />}
         value={title}
         onChange={e => setTitle(e.target.value)}
       />
 
-      <Input
-        label="Responsável"
-        required
+      <ResponsibleSelect
         value={owner}
-        onChange={e => setOwner(e.target.value)}
+        onChange={setOwner}
+        required
         hint="Líder/gestor que receberá notificações de KRs não atualizados"
       />
 

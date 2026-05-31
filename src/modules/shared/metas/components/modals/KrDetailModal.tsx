@@ -30,6 +30,7 @@ export default function KrDetailModal({
     <Modal
       open={open}
       onClose={onClose}
+      dismissible={false}
       title="Detalhe"
       size="md"
       maxHeight="viewport"

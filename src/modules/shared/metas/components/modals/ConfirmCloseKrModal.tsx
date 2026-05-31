@@ -23,6 +23,7 @@ export default function ConfirmCloseKrModal({ open, onClose, kr }: ConfirmCloseK
     <Modal
       open={open}
       onClose={onClose}
+      dismissible={false}
       title={isChild ? 'Encerrar KR filho?' : 'Encerrar KR?'}
       size="md"
       actions={

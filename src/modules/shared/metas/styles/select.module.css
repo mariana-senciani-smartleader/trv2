@@ -91,6 +91,38 @@
   opacity: 0.6;
 }
 
+/* Linha de option com ação de remover (X) · unidade customizada do Admin. */
+.optionRow {
+  display: flex;
+  align-items: center;
+}
+
+.optionRow > .option {
+  flex: 1;
+  min-width: 0;
+}
+
+.optionRemove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  margin-right: var(--sl-spacing-xs);
+  background: transparent;
+  border: 0;
+  border-radius: var(--sl-radius-sm);
+  color: var(--sl-text-quaternary);
+  cursor: pointer;
+  transition: color 0.1s ease, background-color 0.1s ease;
+}
+
+.optionRemove:hover {
+  color: var(--sl-error-600);
+  background-color: var(--sl-error-50);
+}
+
 .option[aria-selected='true'] {
   color: var(--sl-brand-700);
   font-weight: 500;

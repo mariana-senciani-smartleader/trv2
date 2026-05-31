@@ -1,9 +1,15 @@
 import { useState } from 'react';
+import { Type } from 'lucide-react';
 import { Button, Input, Modal } from '@smartleader/ui';
 import type { KeyResult, KRType } from '../../types';
 import { useMetas } from '../../../../../hooks/useMetas';
 import { useMetasOkrVersion } from '../../../../../hooks/useMetasOkrVersion';
+import { useMetasViewProfile } from '../../../../../hooks/useMetasViewProfile';
+import { currentUserName } from '../../logic/visibility';
+import { selectOnFocus } from '../../logic/selectOnFocus';
+import { unitInputAddons } from '../../logic/unitInputAddons';
 import MetasSelect from '../MetasSelect';
+import ResponsibleSelect from '../ResponsibleSelect';
 import UnitSelect from '../UnitSelect';
 import formStyles from '../../styles/forms.module.css';
 import krStyles from '../../styles/kr.module.css';
@@ -35,9 +41,12 @@ function ChildKrFormBody({
 }) {
   const { addKR, updateKR } = useMetas();
   const { version } = useMetasOkrVersion();
+  const viewProfile = useMetasViewProfile();
   const isV5 = version === 'v5' || version === 'v6' || version === 'v7';
   const [title, setTitle] = useState(editing?.title ?? '');
-  const [responsible, setResponsible] = useState(editing?.responsible ?? '');
+  const [responsible, setResponsible] = useState(
+    editing?.responsible ?? currentUserName(viewProfile),
+  );
   const [initialValue, setInitialValue] = useState(
     editing ? String(editing.initialValue) : '',
   );
@@ -75,16 +84,12 @@ function ChildKrFormBody({
       <Input
         label="Nome"
         required
+        iconLeading={<Type size={16} />}
         value={title}
         maxLength={200}
         onChange={e => setTitle(e.target.value)}
       />
-      <Input
-        label="Responsável"
-        required
-        value={responsible}
-        onChange={e => setResponsible(e.target.value)}
-      />
+      <ResponsibleSelect value={responsible} onChange={setResponsible} required />
 
       {isV5 && <hr className={krStyles.detailDivider} />}
 
@@ -109,16 +114,20 @@ function ChildKrFormBody({
         <Input
           label="Valor inicial"
           required
+          {...unitInputAddons(unit)}
           type="number"
           value={initialValue}
           onChange={e => setInitialValue(e.target.value)}
+          onFocus={selectOnFocus}
         />
         <Input
           label="Valor final"
           required
+          {...unitInputAddons(unit)}
           type="number"
           value={targetValue}
           onChange={e => setTargetValue(e.target.value)}
+          onFocus={selectOnFocus}
         />
       </div>
 
@@ -161,6 +170,7 @@ export default function ChildKrFormModal({
     <Modal
       open={open}
       onClose={onClose}
+      dismissible={false}
       title={editing ? 'Editar KR filho' : 'Criar KR filho'}
       size={isV5 ? 'xl' : 'md'}
       maxHeight="viewport"

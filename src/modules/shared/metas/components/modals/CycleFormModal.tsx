@@ -1,7 +1,9 @@
 import { useState } from 'react';
+import { Type } from 'lucide-react';
 import { Button, Input, Modal } from '@smartleader/ui';
 import { useMetas } from '../../../../../hooks/useMetas';
 import { useMetasOkrVersion } from '../../../../../hooks/useMetasOkrVersion';
+import MetasPeriodPicker, { type DateRange } from '../MetasPeriodPicker';
 import formStyles from '../../styles/forms.module.css';
 import krStyles from '../../styles/kr.module.css';
 
@@ -15,19 +17,18 @@ function CycleFormBody({ onClose }: { onClose: () => void }) {
   const { version } = useMetasOkrVersion();
   const isV5 = version === 'v5' || version === 'v6' || version === 'v7';
   const [name, setName] = useState('');
-  const [startDate, setStartDate] = useState('');
-  const [endDate, setEndDate] = useState('');
+  const [period, setPeriod] = useState<DateRange>({ start: null, end: null });
   const [description, setDescription] = useState('');
 
-  const isValid = name.trim() && startDate && endDate;
+  const isValid = Boolean(name.trim() && period.start && period.end);
 
   const handleSave = () => {
-    if (!isValid) return;
+    if (!name.trim() || !period.start || !period.end) return;
     addCycle({
       name: name.trim(),
       description: description.trim() || undefined,
-      startDate: new Date(startDate).toISOString(),
-      endDate: new Date(endDate).toISOString(),
+      startDate: period.start.toISOString(),
+      endDate: period.end.toISOString(),
       status: 'active',
     });
     onClose();
@@ -38,25 +39,17 @@ function CycleFormBody({ onClose }: { onClose: () => void }) {
       <Input
         label="Nome"
         required
+        iconLeading={<Type size={16} />}
         value={name}
         onChange={e => setName(e.target.value)}
       />
-      <div className={formStyles.formGrid2}>
-        <Input
-          label="Início"
-          required
-          type="date"
-          value={startDate}
-          onChange={e => setStartDate(e.target.value)}
-        />
-        <Input
-          label="Término"
-          required
-          type="date"
-          value={endDate}
-          onChange={e => setEndDate(e.target.value)}
-        />
-      </div>
+      <MetasPeriodPicker
+        label="Período"
+        required
+        value={period}
+        onChange={setPeriod}
+        hint="Selecione data de início e fim."
+      />
       {isV5 && <hr className={krStyles.detailDivider} />}
       <div className={formStyles.formField}>
         <label className={formStyles.formLabel} htmlFor="cycle-form-desc">
@@ -88,6 +81,7 @@ export default function CycleFormModal({ open, onClose }: CycleFormModalProps) {
     <Modal
       open={open}
       onClose={onClose}
+      dismissible={false}
       title="Criar ciclo"
       size={isV5 ? 'xl' : 'md'}
       className={isV5 ? krStyles.modalLargeV5 : undefined}

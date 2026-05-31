@@ -21,6 +21,7 @@ export default function ConfirmCloseOkrModal({ open, onClose, okr }: ConfirmClos
     <Modal
       open={open}
       onClose={onClose}
+      dismissible={false}
       title="Encerrar OKR?"
       size="md"
       actions={

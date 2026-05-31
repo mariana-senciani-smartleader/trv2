@@ -8,6 +8,17 @@
   gap: var(--sl-spacing-2xl);
 }
 
+/* Painel do conteúdo do módulo OKR · reproduz o `.panel` do SubHeader que
+   envolvia o conteúdo quando OKR vivia dentro de Metas. Sem ele, os cards
+   internos flutuavam sobre o cinza do shell e apareciam "respiros" entre as
+   seções. Radius completo pois aqui não está conectado a uma linha de abas. */
+.okrsPanel {
+  background-color: var(--sl-bg-primary);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+  padding: var(--sl-spacing-3xl);
+}
+
 /* Banner full-width · margens negativas escapam o padding (4xl = 32px) do
    `.content` do AppShell · cobre lateral E topo, então o banner cola no
    TopMenu sem gap. Mesmo trick do hero do `ModuleHeader`.

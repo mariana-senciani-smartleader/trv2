@@ -32,6 +32,7 @@ export default function ResponsibleDetailModal({
     <Modal
       open={open}
       onClose={onClose}
+      dismissible={false}
       title={`KRs pendentes · ${name}`}
       subtitle={`${team} · ${pendingKrs.length} ${pendingKrs.length === 1 ? 'KR' : 'KRs'} sem atualização`}
       size="lg"

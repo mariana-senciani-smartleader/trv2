@@ -63,9 +63,6 @@ export default function OkrsSettingsTab() {
             <h2 className={styles.introTitle}>Notificações de check-in</h2>
           </div>
         )}
-        <p className={styles.introSubtitle}>
-          Defina a frequência com que colaboradores e líderes serão lembrados de realizar os check-ins dos KRs.
-        </p>
       </div>
 
       <section className={isV5 ? styles.sectionRowV5 : `${styles.sectionCard} ${styles.masterCard}`}>

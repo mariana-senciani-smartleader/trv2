@@ -2,6 +2,7 @@ import type { NavigationConfig } from './types';
 import {
   InicioIcon,
   OkrIcon,
+  OkrModuleIcon,
   FeedbackIcon,
   TreinamentoIcon,
 } from '../icons/sideMenuIcons';
@@ -21,6 +22,7 @@ export const collaboratorNav: NavigationConfig = {
         },
       ],
     },
+    { id: 'okr', label: 'OKR', icon: <OkrModuleIcon /> },
     {
       id: 'feedback', label: 'Feedback', icon: <FeedbackIcon />,
       subMenu: [

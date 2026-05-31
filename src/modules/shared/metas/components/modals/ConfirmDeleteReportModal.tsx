@@ -21,6 +21,7 @@ export default function ConfirmDeleteReportModal({
     <Modal
       open={open}
       onClose={onClose}
+      dismissible={false}
       title={single ? 'Excluir relatório?' : 'Excluir relatórios?'}
       size="md"
       actions={

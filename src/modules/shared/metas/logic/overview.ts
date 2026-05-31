@@ -2,6 +2,7 @@ import type { Cycle, KeyResult, OKR } from '../types';
 import { calculateOKRProgress, getKRUpdateStatus } from './progress';
 import { daysSince } from './format';
 import { getTeamLabel } from './teams';
+import { getManagerForKr } from './managers';
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 const TEAM_STATUS_OK_THRESHOLD = 70;
@@ -48,7 +49,11 @@ export interface BurnUpData {
  * propaga para todos os ticks (vira `NaN%`). Visualmente comunica "evolução
  * até a semana atual", próximo ao que o V4 fazia com `connectNulls={false}`.
  */
-export function computeBurnUpData(cycle: Cycle, isV7 = false): BurnUpData {
+export function computeBurnUpData(
+  cycle: Cycle,
+  isV7 = false,
+  currentProgress?: number,
+): BurnUpData {
   const start = new Date(cycle.startDate);
   const end = new Date(cycle.endDate);
   const totalWeeks = Math.max(1, Math.ceil((end.getTime() - start.getTime()) / WEEK_MS));
@@ -67,6 +72,12 @@ export function computeBurnUpData(cycle: Cycle, isV7 = false): BurnUpData {
     const value = MOCK_WEEKLY_PROGRESS[i];
     if (typeof value === 'number') lastRealized = value;
     realized.push(lastRealized);
+  }
+
+  // Último ponto Realizado = progresso REAL do ciclo (quando fornecido), pra a
+  // "Saúde do Ciclo" bater com o anel da tela OKR. Sem isso, terminava no mock.
+  if (currentProgress != null && realized.length > 0) {
+    realized[realized.length - 1] = Math.round(currentProgress);
   }
 
   // V7 · eixo cobre o ciclo inteiro (S0..S{totalWeeks}) e a Referência sobe de
@@ -153,7 +164,14 @@ export function computePendingKrs(parentKrs: KeyResult[], now: Date = new Date()
 export interface ResponsibleEntry {
   key: string;
   name: string;
+  /** Owner do OKR · mantido pra compat (chave de agrupamento e filtro do modal). */
   team: string;
+  /** Rótulo do chip de time · setor (Marketing/Suporte/Outro N) ou "Organização". */
+  teamLabel: string;
+  /** true = OKR de time (chip roxo) · false = Organização (chip brand). */
+  isTeam: boolean;
+  /** Gestor do responsável (avatar secundário com tooltip). */
+  manager?: string;
   days: number;
   count: number;
 }
@@ -161,6 +179,7 @@ export interface ResponsibleEntry {
 export function computeResponsibleMap(
   pendingKrs: KeyResult[],
   cycleOkrs: OKR[],
+  cycleKrs: KeyResult[],
   now: Date = new Date(),
 ): ResponsibleEntry[] {
   const map = new Map<string, ResponsibleEntry>();
@@ -177,7 +196,23 @@ export function computeResponsibleMap(
       existing.count += 1;
       existing.days = Math.max(existing.days, days);
     } else {
-      map.set(key, { key, name: kr.responsible, team, days, count: 1 });
+      const isTeam = okr?.ownerType === 'team';
+      const teamLabel = okr
+        ? isTeam
+          ? getTeamLabel(okr, cycleOkrs) ?? 'Time'
+          : 'Organização'
+        : '';
+      const manager = getManagerForKr(kr, cycleOkrs, cycleKrs);
+      map.set(key, {
+        key,
+        name: kr.responsible,
+        team,
+        teamLabel,
+        isTeam: Boolean(isTeam),
+        manager,
+        days,
+        count: 1,
+      });
     }
   });
 
@@ -189,6 +224,17 @@ export function computeResponsibleMap(
  */
 export function filterParentKrs(cycleKrs: KeyResult[]): KeyResult[] {
   return cycleKrs.filter(kr => kr.active && !kr.parentKrId);
+}
+
+/**
+ * Progresso consolidado do ciclo · média do progresso de TODOS os OKRs do ciclo
+ * (org + time). Fonte única usada pelo anel da tela OKR e pela linha "Realizado"
+ * da Saúde do Ciclo no Overview · garante que os dois mostrem o mesmo número.
+ */
+export function computeCycleProgress(cycleOkrs: OKR[], cycleKrs: KeyResult[]): number {
+  if (cycleOkrs.length === 0) return 0;
+  const sum = cycleOkrs.reduce((acc, o) => acc + calculateOKRProgress(o.id, cycleKrs), 0);
+  return Math.round(sum / cycleOkrs.length);
 }
 
 export function computeAverageOrgProgress(orgOkrs: OKR[], cycleKrs: KeyResult[]): number {

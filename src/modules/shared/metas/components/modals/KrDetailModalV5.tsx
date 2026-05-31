@@ -46,7 +46,8 @@ function KrDetailModalV5Body({
   const isTeamOkr = okr?.ownerType === 'team';
   const pillColor = isTeamOkr ? 'purple' : 'brand';
   const pillLabel = isTeamOkr ? 'TIME' : 'ORG';
-  const progressTone = isTeamOkr ? 'team' : 'brand';
+  // Barra de progresso dentro do modal é sempre azul (brand), mesmo em OKR de time.
+  const progressTone = 'brand' as const;
   const linkLabel = isTeamOkr && okr ? (getTeamLabel(okr, okrs) ?? 'Time') : 'Organização';
   const typeLabel = kr.type === 'growth' ? 'Crescimento' : 'Redução';
   const manager = getManagerForKr(kr, okrs, krs);
@@ -179,6 +180,7 @@ export default function KrDetailModalV5({
     <Modal
       open={open}
       onClose={onClose}
+      dismissible={false}
       title="Detalhe do KR"
       size="xl"
       className={`${krStyles.modalLargeV5} ${className ?? ''}`.trim()}

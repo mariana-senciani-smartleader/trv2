@@ -5,6 +5,7 @@ import {
   MarketplaceIcon,
   EquipeIcon,
   OkrIcon,
+  OkrModuleIcon,
   FeedbackIcon,
   DesempenhoIcon,
   TreinamentoIcon,
@@ -36,9 +37,9 @@ export const leaderNav: NavigationConfig = {
             { id: 'metas-pendencias', label: 'Pendências' },
           ],
         },
-        { id: 'okrs', label: 'OKRs' },
       ],
     },
+    { id: 'okr', label: 'OKR', icon: <OkrModuleIcon /> },
     {
       id: 'feedback', label: 'Feedback', icon: <FeedbackIcon />,
       subMenu: [

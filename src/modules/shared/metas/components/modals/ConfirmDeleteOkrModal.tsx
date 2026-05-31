@@ -27,6 +27,7 @@ export default function ConfirmDeleteOkrModal({
     <Modal
       open={open}
       onClose={onClose}
+      dismissible={false}
       title="Excluir OKR?"
       size="md"
       actions={

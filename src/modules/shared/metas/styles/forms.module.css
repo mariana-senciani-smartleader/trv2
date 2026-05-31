@@ -36,7 +36,10 @@
 
 .formGrid2 {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  /* minmax(0, 1fr) (em vez de 1fr) deixa as colunas encolherem abaixo do
+     min-content · sem isso, um suffix longo (nome de unidade) força o input a
+     transbordar o modal. A caixa fica fixa e o valor encolhe pra dentro dela. */
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: var(--sl-spacing-md);
 }
 

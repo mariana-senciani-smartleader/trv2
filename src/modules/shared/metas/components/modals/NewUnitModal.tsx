@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Type } from 'lucide-react';
 import { Button, Input, Modal } from '@smartleader/ui';
 import { useMetasCustomUnits } from '../../../../../hooks/useMetasCustomUnits';
 import { KR_UNITS } from '../../logic/constants';
@@ -31,6 +32,7 @@ function NewUnitBody({ onClose, onSave }: { onClose: () => void; onSave: (name: 
       <Input
         label="Nome da unidade"
         required
+        iconLeading={<Type size={16} />}
         value={name}
         maxLength={MAX_LENGTH}
         onChange={e => setName(e.target.value)}
@@ -56,7 +58,7 @@ function NewUnitBody({ onClose, onSave }: { onClose: () => void; onSave: (name: 
 
 export default function NewUnitModal({ open, onClose, onSave }: NewUnitModalProps) {
   return (
-    <Modal open={open} onClose={onClose} title="Nova unidade de medida" size="sm">
+    <Modal open={open} onClose={onClose} dismissible={false} title="Nova unidade de medida" size="sm">
       {open && <NewUnitBody onClose={onClose} onSave={onSave} />}
     </Modal>
   );

@@ -1,10 +1,14 @@
 import { useState } from 'react';
+import { Type } from 'lucide-react';
 import { Button, Input, Modal } from '@smartleader/ui';
 import type { OKR } from '../../types';
 import { SECTORS } from '../../logic/constants';
 import { useMetas } from '../../../../../hooks/useMetas';
 import { useMetasOkrVersion } from '../../../../../hooks/useMetasOkrVersion';
+import { useMetasViewProfile } from '../../../../../hooks/useMetasViewProfile';
+import { currentUserName } from '../../logic/visibility';
 import MetasSelect from '../MetasSelect';
+import ResponsibleSelect from '../ResponsibleSelect';
 import formStyles from '../../styles/forms.module.css';
 import krStyles from '../../styles/kr.module.css';
 
@@ -34,11 +38,16 @@ function OkrFormBody({
 }) {
   const { addOKR, updateOKR, okrs } = useMetas();
   const { version } = useMetasOkrVersion();
+  const viewProfile = useMetasViewProfile();
   const isV5 = version === 'v5' || version === 'v6' || version === 'v7';
   const isV7 = version === 'v7';
   const [title, setTitle] = useState(editing?.title ?? '');
   const [responsible, setResponsible] = useState(
-    editing?.owner && editing.owner !== ORG_RESPONSIBLE ? editing.owner : '',
+    editing
+      ? editing.owner && editing.owner !== ORG_RESPONSIBLE
+        ? editing.owner
+        : ''
+      : currentUserName(viewProfile),
   );
   const [ownerType, setOwnerType] = useState<'organization' | 'team'>(
     editing?.ownerType ?? 'organization',
@@ -85,16 +94,15 @@ function OkrFormBody({
       <Input
         label="Nome"
         required
+        iconLeading={<Type size={16} />}
         value={title}
         maxLength={200}
         onChange={e => setTitle(e.target.value)}
       />
 
-      <Input
-        label="Responsável"
-        required
+      <ResponsibleSelect
         value={responsible}
-        onChange={e => setResponsible(e.target.value)}
+        onChange={setResponsible}
         hint="Líder/gestor que receberá notificações de KRs não atualizados"
       />
 
@@ -194,6 +202,7 @@ export default function OkrFormModal({
     <Modal
       open={open}
       onClose={onClose}
+      dismissible={false}
       title={editing ? 'Editar OKR' : 'Criar OKR'}
       size={isV5 ? 'xl' : 'md'}
       maxHeight="viewport"

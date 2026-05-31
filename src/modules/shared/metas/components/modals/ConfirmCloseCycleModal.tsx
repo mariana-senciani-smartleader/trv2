@@ -17,6 +17,7 @@ export default function ConfirmCloseCycleModal({
     <Modal
       open={open}
       onClose={onClose}
+      dismissible={false}
       title="Encerrar ciclo?"
       size="md"
       actions={

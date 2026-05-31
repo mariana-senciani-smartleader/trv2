@@ -5,6 +5,8 @@ import styles from '../styles/overview.module.css';
 
 interface BurnUpChartV7Props {
   cycle: Cycle;
+  /** Progresso real do ciclo · vira o último ponto da linha "Realizado". */
+  currentProgress?: number;
 }
 
 /* Plot em coordenadas próprias (igual ao LineChart do DS · 1000×400, esticado
@@ -21,8 +23,8 @@ const Y_TICKS = [100, 80, 60, 40, 20, 0];
  * (stroke-dashoffset). Referência (azul, cheia 0→100%) e eixos ficam estáticos.
  * Respeita prefers-reduced-motion.
  */
-export default function BurnUpChartV7({ cycle }: BurnUpChartV7Props) {
-  const { xLabels, reference, realized } = computeBurnUpData(cycle, true);
+export default function BurnUpChartV7({ cycle, currentProgress }: BurnUpChartV7Props) {
+  const { xLabels, reference, realized } = computeBurnUpData(cycle, true, currentProgress);
   const [hover, setHover] = useState<number | null>(null);
   const n = xLabels.length;
 

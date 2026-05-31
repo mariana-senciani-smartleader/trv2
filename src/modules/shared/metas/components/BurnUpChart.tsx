@@ -4,10 +4,12 @@ import { computeBurnUpData } from '../logic/overview';
 
 interface BurnUpChartProps {
   cycle: Cycle;
+  /** Progresso real do ciclo · vira o último ponto da linha "Realizado". */
+  currentProgress?: number;
 }
 
-export default function BurnUpChart({ cycle }: BurnUpChartProps) {
-  const { xLabels, reference, realized } = computeBurnUpData(cycle);
+export default function BurnUpChart({ cycle, currentProgress }: BurnUpChartProps) {
+  const { xLabels, reference, realized } = computeBurnUpData(cycle, false, currentProgress);
 
   return (
     <LineChart

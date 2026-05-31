@@ -18,6 +18,7 @@ export default function CycleLockedModal({ open, onClose, cycleName }: CycleLock
     <Modal
       open={open}
       onClose={onClose}
+      dismissible={false}
       closeButton={false}
       size="sm"
       featuredIcon={<Lock size={24} strokeWidth={2} aria-hidden="true" />}

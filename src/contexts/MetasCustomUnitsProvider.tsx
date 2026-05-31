@@ -36,8 +36,15 @@ export function MetasCustomUnitsProvider({ children }: { children: ReactNode }) 
     });
   }, []);
 
+  /* Remove só unidades customizadas (criadas pelo Admin). KRs já criados guardam
+     a unidade como string própria, então não são afetados · ela só some da lista
+     de seleção pra novos KRs. */
+  const removeCustomUnit = useCallback((name: string) => {
+    setCustomUnits(prev => prev.filter(u => u.toLowerCase() !== name.trim().toLowerCase()));
+  }, []);
+
   return (
-    <MetasCustomUnitsContext.Provider value={{ customUnits, addCustomUnit }}>
+    <MetasCustomUnitsContext.Provider value={{ customUnits, addCustomUnit, removeCustomUnit }}>
       {children}
     </MetasCustomUnitsContext.Provider>
   );

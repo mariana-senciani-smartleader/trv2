@@ -5,7 +5,7 @@ import { useMetas } from '../../../../hooks/useMetas';
 import { useMetasOkrVersion } from '../../../../hooks/useMetasOkrVersion';
 import { useMetasViewProfile } from '../../../../hooks/useMetasViewProfile';
 import type { KeyResult, OKR } from '../types';
-import { calculateOKRProgress } from '../logic/progress';
+import { computeCycleProgress } from '../logic/overview';
 import { computeSearchVisibility } from '../logic/filters';
 import { computeMetasVisibility, personaForViewProfile } from '../logic/visibility';
 // persona já importado acima · usado tb pro pre-fill do quick-add (Líder/Colab veem o stub).
@@ -88,6 +88,8 @@ export default function OkrsHierarchyTab() {
   const [detailKr, setDetailKr] = useState<KeyResult | null>(null);
   const [detailOkr, setDetailOkr] = useState<OKR | null>(null);
   const [checkInKr, setCheckInKr] = useState<KeyResult | null>(null);
+  /* KR de detalhe a restaurar quando o check-in (aberto a partir dele) fechar. */
+  const [checkInReturnKrId, setCheckInReturnKrId] = useState<string | null>(null);
 
   /* Usuário atual · persona fixa do perfil (Líder/Colaborador) ou 'Você' (Admin). */
   const currentUser = personaForViewProfile(viewProfile) ?? 'Você';
@@ -127,12 +129,7 @@ export default function OkrsHierarchyTab() {
   const orgOkrs = cycleOkrs.filter(o => o.ownerType === 'organization' && isOkrVisible(o));
   const teamOkrs = cycleOkrs.filter(o => o.ownerType === 'team' && isOkrVisible(o));
 
-  const cycleProgress = cycleOkrs.length === 0
-    ? 0
-    : Math.round(
-        cycleOkrs.reduce((sum, o) => sum + calculateOKRProgress(o.id, cycleKrs), 0) /
-          cycleOkrs.length,
-      );
+  const cycleProgress = computeCycleProgress(cycleOkrs, cycleKrs);
 
   const activeCycles = cycles.filter(c => c.status === 'active');
   const canCreateCycle = activeCycles.length < MAX_ACTIVE_CYCLES;
@@ -256,12 +253,23 @@ export default function OkrsHierarchyTab() {
   /* V5 · criação acontece via quick-add inline; edição inline dentro do KrDetailModalV5;
      KrFormModal/ChildKrFormModal continuam sendo usados pelo menu três-pontos do row. */
   const handleCheckInFromDetail = (kr: KeyResult) => {
+    const prevId = detailKr?.id ?? null;
     setDetailKr(null);
     if (isCycleClosed) {
       requestBlocked();
       return;
     }
+    // Check-in aberto a partir do detalhe · ao fechar volta pro detalhe.
+    setCheckInReturnKrId(prevId);
     setCheckInKr(kr);
+  };
+
+  // Fecha o check-in e reabre o modal de detalhe anterior com o KR atualizado.
+  const closeCheckIn = () => {
+    const id = checkInReturnKrId;
+    setCheckInKr(null);
+    setCheckInReturnKrId(null);
+    if (id) setDetailKr(krs.find(k => k.id === id) ?? null);
   };
 
   /* When searching, matched items appear auto-expanded · união com seleção manual */
@@ -678,7 +686,7 @@ export default function OkrsHierarchyTab() {
           )}
           <CheckInFormModal
             open={checkInKr !== null}
-            onClose={() => setCheckInKr(null)}
+            onClose={closeCheckIn}
             kr={checkInKr}
           />
           {isV7 && (

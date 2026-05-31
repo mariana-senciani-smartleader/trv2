@@ -120,7 +120,7 @@ export const mockKRs: KeyResult[] = [
     type: 'growth',
     unit: 'R$',
     active: true,
-    lastCheckinDate: daysAgo(2),
+    lastCheckinDate: daysAgo(11),
     createdAt: cycleStart,
   },
   {
@@ -351,7 +351,7 @@ export const mockKRs: KeyResult[] = [
     unit: '%',
     sector: 'Suporte',
     active: true,
-    lastCheckinDate: daysAgo(4),
+    lastCheckinDate: daysAgo(11),
     createdAt: cycleStart,
   },
 ];

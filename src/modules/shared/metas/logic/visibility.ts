@@ -41,6 +41,15 @@ export function personaForViewProfile(view: MetasViewProfile): string | null {
   return VIEW_PERSONA[view] ?? null;
 }
 
+/**
+ * Nome do usuário "logado" pra pré-preencher o Responsável ao criar OKR/KR.
+ * Como o perfil não guarda identidade, usamos a persona do perfil. Admin não tem
+ * persona fixa · cai no líder de Org (Roberta Souza) como default razoável.
+ */
+export function currentUserName(view: MetasViewProfile): string {
+  return personaForViewProfile(view) ?? 'Roberta Souza';
+}
+
 export function isAllAccessView(view: MetasViewProfile): boolean {
   return view === 'admin';
 }

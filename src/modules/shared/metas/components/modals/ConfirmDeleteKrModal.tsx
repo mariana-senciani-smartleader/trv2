@@ -23,6 +23,7 @@ export default function ConfirmDeleteKrModal({ open, onClose, kr }: ConfirmDelet
     <Modal
       open={open}
       onClose={onClose}
+      dismissible={false}
       title={kr.parentKrId ? 'Excluir KR filho?' : 'Excluir KR?'}
       size="md"
       actions={

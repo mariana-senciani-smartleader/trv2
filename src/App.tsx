@@ -3,6 +3,7 @@ import AppShell from './components/layout/AppShellConnector';
 import SuperAdminShell from './components/layout/superadmin/SuperAdminShell';
 import InicioModule from './modules/shared/inicio';
 import MetasModule from './modules/shared/metas';
+import OkrsModule from './modules/shared/okrs';
 import SmartAppsModule from './modules/admin/smartapps';
 import WhiteboardWelcomeModal from './components/devmode/WhiteboardWelcomeModal';
 import DevFloatingBar from './components/devmode/DevFloatingBar';
@@ -19,13 +20,13 @@ const METAS_NAV_IDS = new Set([
   'metas-ciclos',
   'metas-pendencias',
   'plano-de-metas',
-  'okrs',
 ]);
 
 function ModuleRouter() {
   const { activeModuleId } = useNavigation();
 
   if (activeModuleId === 'smartapps') return <SmartAppsModule />;
+  if (activeModuleId === 'okr') return <OkrsModule />;
   if (METAS_NAV_IDS.has(activeModuleId)) return <MetasModule />;
   return <InicioModule />;
 }

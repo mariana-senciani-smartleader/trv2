@@ -17,6 +17,7 @@ export default function BlockedActionModal({
     <Modal
       open={open}
       onClose={onClose}
+      dismissible={false}
       title="Esse ciclo está encerrado"
       size="md"
       actions={

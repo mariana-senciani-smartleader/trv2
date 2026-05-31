@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Bell, BellOff, Clock, Crown, Settings, User, X } from 'lucide-react';
 import { Toggle } from '@smartleader/ui';
 import {
@@ -39,13 +39,7 @@ function OkrsSettingsModalBody({
   const [collaboratorFreq, setCollaboratorFreq] = useState<Frequency>(DEFAULT_FREQUENCY);
   const [leaderFreq, setLeaderFreq] = useState<Frequency>(DEFAULT_FREQUENCY);
 
-  useEffect(() => {
-    const handler = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', handler);
-    return () => window.removeEventListener('keydown', handler);
-  }, [onClose]);
+  // Não fecha por Escape nem clique fora · só pelo X ou por uma action (item 6).
 
   const handleSave = () => {
     if (!notificationsEnabled) {
@@ -68,7 +62,7 @@ function OkrsSettingsModalBody({
   ];
 
   return (
-    <div className={styles.overlay} onClick={onClose} role="presentation">
+    <div className={styles.overlay} role="presentation">
       <div
         className={styles.modal}
         role="dialog"
