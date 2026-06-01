@@ -161,13 +161,48 @@ export function computeMetasVisibility(
   const domain = domainOkrIds(view, persona, okrs, krs);
   for (const id of domain) okrIds.add(id);
 
-  // KR visível só se o OKR dele está no domínio (não no box público de Org) ou é responsável.
   const krIds = new Set<string>();
-  for (const kr of krs) {
-    if (domain.has(kr.okrId) || kr.responsible === persona) krIds.add(kr.id);
+  if (view === 'collaborator') {
+    // Colaborador NÃO vê todos os KRs do domínio · só:
+    //  - os seus (responsável);
+    //  - o KR pai que ele desdobra (ele tem um KR filho abaixo dele);
+    //  - os KRs irmãos do mesmo desdobramento (mesmo pai), exceto se marcados
+    //    com Visibilidade restrita (`restricted`).
+    const parentsHeDesdobra = new Set<string>();
+    for (const kr of krs) {
+      if (kr.responsible === persona && kr.parentKrId) parentsHeDesdobra.add(kr.parentKrId);
+    }
+    for (const kr of krs) {
+      if (kr.responsible === persona) {
+        krIds.add(kr.id); // próprio
+      } else if (parentsHeDesdobra.has(kr.id)) {
+        krIds.add(kr.id); // pai que ele desdobra
+      } else if (kr.parentKrId && parentsHeDesdobra.has(kr.parentKrId) && !kr.restricted) {
+        krIds.add(kr.id); // irmão de desdobramento · só se não for restrito
+      }
+    }
+  } else {
+    // Líder · vê todos os KRs do seu domínio (subtree) + os próprios.
+    for (const kr of krs) {
+      if (domain.has(kr.okrId) || kr.responsible === persona) krIds.add(kr.id);
+    }
   }
 
   return { okrIds, krIds };
+}
+
+/**
+ * Pode fazer check-in (atualizar o valor) deste KR?
+ *   - Admin/Líder: comportamento atual (sem restrição extra aqui).
+ *   - Colaborador: EXCLUSIVO dos KRs em que é responsável. KRs de colega que ele
+ *     só visualiza (desdobramento) não recebem check-in dele.
+ */
+export function canCheckInKr(view: MetasViewProfile, kr: KeyResult): boolean {
+  if (isAllAccessView(view)) return true;
+  const persona = personaForViewProfile(view);
+  if (!persona) return true;
+  if (view === 'collaborator') return kr.responsible === persona;
+  return true;
 }
 
 /**

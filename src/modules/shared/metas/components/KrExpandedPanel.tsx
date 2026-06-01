@@ -8,6 +8,8 @@ import { formatDateBR, formatKrValue } from '../logic/format';
 import { KR_HISTORY_PREVIEW_LIMIT } from '../logic/constants';
 import { useMetas } from '../../../../hooks/useMetas';
 import { useMetasOkrVersion } from '../../../../hooks/useMetasOkrVersion';
+import { useMetasViewProfile } from '../../../../hooks/useMetasViewProfile';
+import { canCheckInKr } from '../logic/visibility';
 import MiniProgress from './MiniProgress';
 import InlineCheckInForm from './forms/InlineCheckInForm';
 import styles from '../styles/kr.module.css';
@@ -23,6 +25,9 @@ interface KrExpandedPanelProps {
 export default function KrExpandedPanel({ kr, okrs, krs, disabled, onBlockedWrite }: KrExpandedPanelProps) {
   const { checkIns } = useMetas();
   const { version } = useMetasOkrVersion();
+  const viewProfile = useMetasViewProfile();
+  // Check-in só pra quem é responsável (colaborador não faz check-in de KR de colega).
+  const canCheckIn = canCheckInKr(viewProfile, kr);
   // V3 herda o visual da V2 · V4 tem isV4 próprio para o single-line layout
   const isV2 = version === 'v2' || version === 'v3';
   const isV4 = version === 'v4';
@@ -67,7 +72,7 @@ export default function KrExpandedPanel({ kr, okrs, krs, disabled, onBlockedWrit
               {formatKrValue(kr.currentValue, kr.targetValue, kr.unit)}
             </p>
           </div>
-          {!checkingIn && (
+          {!checkingIn && canCheckIn && (
             <div className={styles.compactCheckInV4}>
               <Button variant="primary" size="sm" onClick={handleStartCheckIn}>
                 Check-in
@@ -84,7 +89,7 @@ export default function KrExpandedPanel({ kr, okrs, krs, disabled, onBlockedWrit
               <p className={styles.ownershipValue}>{kr.responsible}</p>
               <p className={styles.ownershipValue}>{manager ?? '·'}</p>
             </div>
-            {!checkingIn && (
+            {!checkingIn && canCheckIn && (
               <Button variant="primary" size="sm" onClick={handleStartCheckIn}>
                 Check-in
               </Button>

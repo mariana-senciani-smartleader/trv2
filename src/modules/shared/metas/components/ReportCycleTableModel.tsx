@@ -226,7 +226,7 @@ export default function ReportCycleTableModel({
           <TableCardHeader
             title="Ciclos"
             badge={`${totalRecords} ciclos`}
-            subtitle="Resultado consolidado por ciclo."
+            subtitle="Resultado detalhado do ciclo."
             actions={
               <>
                 <Button size="sm" iconLeading={<Download size={16} strokeWidth={2} />}>

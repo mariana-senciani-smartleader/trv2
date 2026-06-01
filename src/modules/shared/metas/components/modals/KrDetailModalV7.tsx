@@ -3,6 +3,8 @@ import { Button, Modal, Tag } from '@smartleader/ui';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import type { KeyResult, OKR } from '../../types';
 import { useMetas } from '../../../../../hooks/useMetas';
+import { useMetasViewProfile } from '../../../../../hooks/useMetasViewProfile';
+import { canCheckInKr } from '../../logic/visibility';
 import { calculateKRProgress } from '../../logic/progress';
 import { getManagerForKr } from '../../logic/managers';
 import { getTeamLabel } from '../../logic/teams';
@@ -109,6 +111,9 @@ function KrDetailModalV7Body({
   disabled?: boolean;
 }) {
   const { checkIns } = useMetas();
+  const viewProfile = useMetasViewProfile();
+  // Check-in só pra quem é responsável (colaborador não faz check-in de KR de colega).
+  const canCheckIn = canCheckInKr(viewProfile, kr);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [treeOpen, setTreeOpen] = useState(false);
 
@@ -264,14 +269,16 @@ function KrDetailModalV7Body({
         <Button variant="secondary" size="md" onClick={onClose}>
           Voltar
         </Button>
-        <Button
-          variant="primary"
-          size="md"
-          onClick={() => onCheckIn(kr)}
-          disabled={disabled}
-        >
-          Check-in
-        </Button>
+        {canCheckIn && (
+          <Button
+            variant="primary"
+            size="md"
+            onClick={() => onCheckIn(kr)}
+            disabled={disabled}
+          >
+            Check-in
+          </Button>
+        )}
       </div>
     </>
   );

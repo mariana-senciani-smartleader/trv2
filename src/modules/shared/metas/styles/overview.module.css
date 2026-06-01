@@ -46,15 +46,15 @@
 }
 
 /* Ranking de meta consolidada · avatar + nome/barra · placar de pessoas.
-   flex:1 + space-between fazem as linhas preencherem a altura do card (que
-   estica pra igualar o card de Responsáveis ao lado), sem vão embaixo. */
+   Linhas no topo com gap fixo (flex-start) · com poucos liderados não espalha
+   verticalmente (antes usava space-between, que esticava os vãos). */
 .goalsList {
   display: flex;
   flex-direction: column;
   gap: var(--sl-spacing-lg);
   padding-top: var(--sl-spacing-md);
   flex: 1;
-  justify-content: space-between;
+  justify-content: flex-start;
 }
 
 .goalRow {
