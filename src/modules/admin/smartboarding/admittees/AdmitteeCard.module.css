@@ -1,0 +1,237 @@
+.card {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: var(--sl-spacing-md);
+  align-items: center;
+  padding: var(--sl-spacing-lg) var(--sl-spacing-xl);
+  border-radius: var(--sl-radius-xl);
+  background: var(--sl-bg-primary);
+  border: 1px solid var(--sl-border-secondary);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.card:hover {
+  border-color: var(--sl-brand-300);
+  box-shadow: 0 4px 12px -4px rgba(10, 13, 18, 0.1);
+}
+
+[data-theme='dark'] .card {
+  background: var(--sl-bg-secondary);
+}
+
+[data-theme='dark'] .card:hover {
+  box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.28);
+}
+
+/* Avatar de iniciais · brand-tinted, casa com o .icon do ProcessCard. */
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--sl-brand-500) 10%, transparent);
+  color: var(--sl-brand-700);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  letter-spacing: 0.02em;
+  flex-shrink: 0;
+}
+
+[data-theme='dark'] .avatar {
+  background: color-mix(in srgb, var(--sl-brand-500) 20%, transparent);
+  color: var(--sl-brand-300);
+}
+
+/* .body é <button> · click abre o editor. */
+.body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: stretch;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  border-radius: var(--sl-radius-md);
+}
+
+.body:focus-visible {
+  outline: 2px solid var(--sl-brand-500);
+  outline-offset: 4px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  flex-wrap: wrap;
+}
+
+.name {
+  margin: 0;
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+  letter-spacing: -0.01em;
+}
+
+.leaderTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 10px;
+  font-weight: var(--sl-font-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--sl-brand-500) 12%, transparent);
+  color: var(--sl-brand-700);
+}
+
+[data-theme='dark'] .leaderTag {
+  color: var(--sl-brand-300);
+}
+
+/* Badge de status · cor vem inline via --status-color (data.ts). */
+.statusBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 18px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: var(--sl-font-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--status-color);
+  background: color-mix(in srgb, var(--status-color) 14%, transparent);
+}
+
+.statusDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.metaRow {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  margin-top: 4px;
+  flex-wrap: wrap;
+}
+
+.metaPill {
+  font-size: var(--sl-text-xs);
+  padding: 2px 8px;
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-bg-secondary);
+  border: 1px solid var(--sl-border-secondary);
+  color: var(--sl-text-secondary);
+}
+
+[data-theme='dark'] .metaPill {
+  background: var(--sl-bg-tertiary);
+}
+
+.metaMuted {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  flex-shrink: 0;
+}
+
+/* Select de status · native, estilizado pra casar com inputs do DS. */
+.statusSelect {
+  height: 32px;
+  padding: 0 28px 0 10px;
+  border-radius: var(--sl-radius-md);
+  border: 1px solid var(--sl-border-secondary);
+  background: var(--sl-bg-primary);
+  color: var(--sl-text-secondary);
+  font: inherit;
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-medium);
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M3 4.5L6 7.5L9 4.5' stroke='%23717680' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 9px center;
+  transition: border-color 0.16s ease;
+}
+
+.statusSelect:hover {
+  border-color: var(--sl-brand-300);
+}
+
+.statusSelect:focus-visible {
+  outline: none;
+  border-color: var(--sl-brand-500);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sl-brand-500) 16%, transparent);
+}
+
+[data-theme='dark'] .statusSelect {
+  background-color: var(--sl-bg-secondary);
+}
+
+.iconBtn {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--sl-radius-md);
+  border: 1px solid var(--sl-border-secondary);
+  background: var(--sl-bg-primary);
+  color: var(--sl-text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.iconBtn:hover {
+  background: var(--sl-bg-secondary);
+  border-color: var(--sl-brand-300);
+  color: var(--sl-text-primary);
+}
+
+[data-theme='dark'] .iconBtn {
+  background: var(--sl-bg-secondary);
+}
+
+[data-theme='dark'] .iconBtn:hover {
+  background: var(--sl-bg-tertiary);
+}
+
+.iconBtnOk {
+  border-color: color-mix(in srgb, #17b26a 50%, var(--sl-border-secondary));
+  color: #15803d;
+}
+
+[data-theme='dark'] .iconBtnOk {
+  color: #6ce9a6;
+}
+
+.iconBtnDanger:hover {
+  background: color-mix(in srgb, #ef4444 10%, var(--sl-bg-primary));
+  border-color: color-mix(in srgb, #ef4444 40%, var(--sl-border-secondary));
+  color: #b91c1c;
+}
+
+[data-theme='dark'] .iconBtnDanger:hover {
+  background: color-mix(in srgb, #ef4444 18%, var(--sl-bg-secondary));
+  color: #fecaca;
+}

@@ -5,6 +5,7 @@ import InicioModule from './modules/shared/inicio';
 import MetasModule from './modules/shared/metas';
 import OkrsModule from './modules/shared/okrs';
 import SmartAppsModule from './modules/admin/smartapps';
+import SmartboardingModule from './modules/admin/smartboarding';
 import WhiteboardWelcomeModal from './components/devmode/WhiteboardWelcomeModal';
 import DevFloatingBar from './components/devmode/DevFloatingBar';
 import { Sia, AccountTransitionOverlay } from '@smartleader/ui';
@@ -13,6 +14,8 @@ import { useLinkedAccounts } from './hooks/useLinkedAccounts';
 import { useDevMode } from './hooks/useDevMode';
 import { useNavigation } from './hooks/useNavigation';
 import { useProfile } from './hooks/useProfile';
+import { useOnboarding } from './hooks/useOnboarding';
+import { SmartBoarding } from './modules/shared/onboarding/SmartBoarding';
 
 const METAS_NAV_IDS = new Set([
   'metas',
@@ -26,6 +29,7 @@ function ModuleRouter() {
   const { activeModuleId } = useNavigation();
 
   if (activeModuleId === 'smartapps') return <SmartAppsModule />;
+  if (activeModuleId === 'smartboarding') return <SmartboardingModule />;
   if (activeModuleId === 'okr') return <OkrsModule />;
   if (METAS_NAV_IDS.has(activeModuleId)) return <MetasModule />;
   return <InicioModule />;
@@ -35,6 +39,7 @@ export default function App() {
   const { showWelcome } = useDevMode();
   const { switchAccount } = useLinkedAccounts();
   const { currentProfile } = useProfile();
+  const { active: onboardingActive } = useOnboarding();
   const [switchTarget, setSwitchTarget] = useState<LinkedAccount | null>(null);
   const [departing, setDeparting] = useState(false);
   const switchTargetRef = useRef<LinkedAccount | null>(null);
@@ -82,6 +87,18 @@ export default function App() {
   }, []);
 
   const isSuperadmin = currentProfile === 'superadmin';
+
+  /* Smart Boarding assume a tela inteira · escapa do AppShell, da Sia e dos
+     overlays de troca de conta. DevFloatingBar fica disponível pra trocar
+     profile e voltar ao shell. */
+  if (onboardingActive) {
+    return (
+      <>
+        <SmartBoarding />
+        <DevFloatingBar />
+      </>
+    );
+  }
 
   return (
     <>

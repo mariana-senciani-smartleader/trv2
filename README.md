@@ -10,10 +10,25 @@ O projeto segue a filosofia **"Iniciativa Nutshell"** · tudo que o designer toc
 
 ### Pre-requisitos
 
-- [Node.js](https://nodejs.org) >= 20 (testado em 20 e 24)
-- npm >= 9
-- Acesso ao [Figma DS 4.0](https://www.figma.com/design/x8Hq9BAeFfuLoiU8fwPO6Y/Smartleader-System--4.0-) (opcional mas recomendado)
-- [Claude Code CLI](https://docs.claude.com/claude-code) instalado (opcional, destrava atalhos)
+Se voce nunca instalou alguma dessas ferramentas, segue um guia rapido pra cada uma · todas tem instalador visual (next-next-finish) pra Windows e macOS.
+
+#### Obrigatorios
+
+| Ferramenta | Pra que serve | Como instalar |
+|---|---|---|
+| **Git** | Versionamento de codigo · baixar e atualizar o projeto | Instalador oficial em [git-scm.com/downloads](https://git-scm.com/downloads). Windows · baixe o `.exe` e clique Next em tudo. macOS · `.dmg`. Linux · `apt install git` (Ubuntu/Debian) ou `dnf install git` (Fedora). Depois de instalar, confirme abrindo terminal e digitando `git --version` · deve aparecer um numero |
+| **Node.js** >= 20 | Roda o JavaScript do projeto (testado em 20 e 24) | Site oficial · [nodejs.org](https://nodejs.org). Baixe a versao **LTS** (a esquerda na pagina), clique no instalador, Next em tudo. Confirme com `node --version` · deve aparecer `v20.x.x` ou maior. O `npm` ja vem junto · confirme com `npm --version` (>= 9) |
+| **GitHub CLI (`gh`)** | Autentica voce no GitHub pra baixar nossos pacotes privados `@smartleader/*` | Instalador em [cli.github.com](https://cli.github.com). Windows · `.msi`. macOS · via [Homebrew](https://brew.sh) `brew install gh` ou pelo instalador `.pkg`. Linux · instrucoes por distro na pagina. Depois rode `gh auth login` e siga os passos no navegador (precisa ter conta no GitHub com acesso ao time Smartleader) |
+
+#### Opcionais
+
+| Ferramenta | Pra que serve | Como instalar |
+|---|---|---|
+| **Claude Code CLI** | Destrava atalhos (`/nutshell:wake`) e diagnostico automatico de erros de setup. Recomendado pro primeiro run | Instrucoes oficiais em [docs.claude.com/claude-code](https://docs.claude.com/claude-code) |
+| **Acesso ao Figma DS 4.0** | Consultar designs originais (recomendado pra quem cria UI) | Conta no [Figma](https://figma.com) com acesso ao team Smartleader. Arquivo · [Smartleader System 4.0](https://www.figma.com/design/x8Hq9BAeFfuLoiU8fwPO6Y/Smartleader-System--4.0-) |
+| **VS Code ou outro editor** | Editar codigo confortavelmente | [VS Code](https://code.visualstudio.com) e a recomendacao do time · instalador simples Windows/Mac/Linux |
+
+> **Travou em algum desses passos?** Cada link oficial tem screenshots e troubleshooting. Se o problema for nosso (`@smartleader/*` nao baixa, porta travada, `gh auth` falha), rode `/nutshell:wake` no Claude Code · ele le os logs e diagnostica.
 
 ### Clonar e rodar · fluxo recomendado
 
@@ -166,6 +181,12 @@ Atalhos de sessao versionados em `.claude/commands/nutshell/`. Detalhes em [`.nu
 |---|---|
 | `/nutshell:wake` | **Primeiro run + recovery.** Roda `scripts/dev-wake.sh` e Claude diagnostica erros (auth, clone do sml-ui, NutBook, porta). Dev-only, aborta em producao/CI. |
 | `/nutshell:bye` | **Recovery only.** Use `npm run nutshell:bye` na rotina; volta aqui so se a porta ficar travada. |
+
+### Claude Code · agent default (`.claude/settings.json`)
+
+O repo versiona um `.claude/settings.json` fixando `"agent": "claude"`. Sem isso, plugins do marketplace Claude Code (ex. `brand-squad`) podem injetar um `agent: <chief>` como default global e qualquer `claude` rodado dentro do projeto abre em modo read-only. **Nao remover.**
+
+Suas preferencias pessoais (permissoes de Bash, hooks locais) continuam em `.claude/settings.local.json` (gitignored) · prioridade maior, mergeado por cima. `permissions.allow` e unificado entre os dois.
 
 ## Memoria do projeto · `.nutshell/`
 
@@ -323,7 +344,30 @@ Shell 100% migrado pro `@smartleader/ui`. Foco atual: evolucao dos modulos de pr
 
 Convencao de branches, workflow de criar feature/modulo (8 passos), arvore de decisao local vs `@smartleader/ui`, quality gates e padroes obrigatorios (TS estrito, tokens, dark mode, names em ingles, sem em dash) detalhados em [`CONTRIBUTING.md`](./CONTRIBUTING.md).
 
-**Branch padrao**: `feat/<scope>-<short-name>` (espelha o prefixo de commit). Ex: `feat/pesquisas-pulse-detail`, `fix/avatar-dropdown-overflow`, `chore/bump-sml-ui-0-5-5`.
+### Branch naming · padroes e finalidades
+
+Cria branch nova **para cada elemento** (modulo, tela, fluxo, fix, refactor). Nome **espelha o prefixo do commit**, em kebab-case lowercase, com scope-first (modulo/componente afetado). Padrao geral · `<prefixo>/<scope>-<short-name>`.
+
+| Prefixo | Finalidade · quando usar | Exemplos |
+|---|---|---|
+| `feat/` | **Feature nova** · qualquer coisa que adiciona capacidade ao produto · modulo novo, tela nova, fluxo novo, integracao nova, componente novo. Use quando o resultado expande o que a Smartleader oferece pro usuario | `feat/pesquisas-pulse-detail`<br/>`feat/jornada-mission-modal`<br/>`feat/onboarding-collaborator-flow`<br/>`feat/superadmin-tenant-switch` |
+| `fix/` | **Correcao de bug** · comportamento errado, crash, overflow, regressao, edge case que o usuario reporta ou voce descobre. Use quando ja existia mas estava quebrado | `fix/wake-pnpm-silent`<br/>`fix/avatar-dropdown-overflow`<br/>`fix/sidebar-overflow-popover` |
+| `refactor/` | **Refatoracao sem mudar comportamento** · reorganizar arquivos, simplificar logica, extrair hook, melhorar performance sem mudar UX. Se o usuario nota a diferenca, e `feat`, nao `refactor` | `refactor/profile-context-split`<br/>`refactor/navigation-config`<br/>`refactor/onboarding-step-engine` |
+| `style/` | **CSS, tokens locais, tipografia** · mudancas puramente visuais sem mexer em logica. Pode ser ajuste de paleta, espacamento, fonte, animacao | `style/jornada-palette-tweaks`<br/>`style/dev-floating-bar`<br/>`style/dark-mode-borders` |
+| `docs/` | **Documentacao** · README, `.nutshell/`, comentarios significativos, ADRs. Mudanca que nao afeta o build/runtime, so a documentacao | `docs/icon-coverage-report`<br/>`docs/contributing`<br/>`docs/onboarding-step-types` |
+| `chore/` | **Build, deps, scripts, hooks** · tudo que mexe na infra do projeto sem mexer no produto. Bump de dependencia, ajuste de script `npm run`, novo hook git, atualizacao de CI | `chore/bump-sml-ui-0-5-5`<br/>`chore/dev-wake-timeout`<br/>`chore/eslint-yalc-ignore` |
+
+**Regras gerais**:
+
+- **kebab-case** · palavras separadas por `-` (nao `_` nem espaco nem camelCase)
+- **lowercase** · sempre em minusculas
+- **ingles** · igual codigo · texto de UI fica em PT-BR mas branch/commit em EN
+- **curto** · ate 4-5 palavras depois do prefixo
+- **scope-first** · primeiro o modulo/componente afetado, depois o detalhe (`feat/pesquisas-pulse-detail` · nao `feat/pulse-detail-pesquisas`)
+
+> **Em duvida entre 2 prefixos?** Pergunta · "o usuario nota a diferenca?" · se sim, e `feat` ou `fix`. Se nao, e `refactor`, `style`, `docs` ou `chore`.
+
+Workflow completo de criar feature/modulo (8 passos), arvore de decisao local vs `@smartleader/ui`, quality gates e padroes obrigatorios em [`CONTRIBUTING.md`](./CONTRIBUTING.md).
 
 ## Historico · marcos
 

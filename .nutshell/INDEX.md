@@ -48,6 +48,7 @@ Para entender como essa pasta funciona, leia [README.md](README.md). Para o prot
 - [AccountSwitch](components/account-switch.md) · modal + transition overlay
 - [NewsPop](components/news-pop.md) · pop de novidades ancorado no megafone, 3 variantes random por sessão, animação shake & release
 - [NutBook · 9 grupos](components/nutbook.md) · A Nutshell Component System · catálogo do @smartleader/ui em `sml-ui/apps/nutbook` · order 0-9, regras de promoção, grupo specials
+- [Smartboarding · arquitetura técnica](components/smartboarding.md) · Context split · catálogo de items + processos por role · 13 oficiais não-deletáveis · migrador legacy transparente
 
 ## Modules · conhecimento por módulo do produto
 
@@ -56,6 +57,7 @@ Para entender como essa pasta funciona, leia [README.md](README.md). Para o prot
 - [Smart Connector](modules/smart-connector.md) · panels pós contratação + EndpointDetailModal interativo
 - [Pesquisas](modules/pesquisas.md) · product page + voice callout + 6 feature visuals
 - [Jornada](modules/jornada.md) · SmartApp gamificado, always dark, game callout + 6 feature visuals + paleta lilás/neon
+- [Smartboarding](modules/smartboarding.md) · onboarding fullscreen · player do colaborador (13 steps · Big Five + NR-1) + configurador admin com catálogo de items e processos por role/grupo
 
 ## Product · regras de produto, copy, tom
 
@@ -96,3 +98,5 @@ Para entender como essa pasta funciona, leia [README.md](README.md). Para o prot
 
 - [2026-05-02 · Modal + Avatar session](handoffs/2026-05-02-modal-avatar.md) · estado pós-sessão Modal API expandida + Avatar Tier 1 · pendências do Modal pra próximo chat
 - [2026-05-18 · OKR Migration Map](handoffs/2026-05-18-okr-migration-map.md) · Fase 0 do port Lovable → Nutshell · inventário completo de regras, fluxos, modais, gaps de DS e 15 decisões de produto
+- [2026-05-16 · Smart Boarding Configurador](handoffs/2026-05-16-onboarding-configurador.md) · Fase 2 inicial · single-flow · superseded
+- [2026-05-16 · Smartboarding refactor](handoffs/2026-05-16-smartboarding-refactor.md) · Fase 2.5 · catálogo de items + processos por role · rename "Smart Boarding" → "Smartboarding"

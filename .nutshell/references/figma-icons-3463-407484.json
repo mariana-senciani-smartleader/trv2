@@ -5,7 +5,7 @@
     "pageTitle": "1,100+ Smartleader UI Icons",
     "extractedAt": "2026-05-12",
     "iconSize": 24,
-    "totalIcons": 1173,
+    "totalIcons": 1176,
     "categoryOrder": "board-layout-y-then-x"
   },
   "categories": [
@@ -474,7 +474,7 @@
     },
     {
       "name": "Media & devices",
-      "count": 108,
+      "count": 109,
       "icons": [
         "airplay",
         "airpods",
@@ -502,6 +502,7 @@
         "hard-drive",
         "headphones-01",
         "headphones-02",
+        "headphones-03",
         "keyboard-01",
         "keyboard-02",
         "laptop-01",
@@ -620,7 +621,7 @@
     },
     {
       "name": "Layout",
-      "count": 63,
+      "count": 65,
       "icons": [
         "align-bottom-01",
         "align-bottom-02",
@@ -655,6 +656,7 @@
         "grid-dots-right",
         "grid-dots-top",
         "grid-dots-vertical-center",
+        "hierarchy-01",
         "intersect-circle",
         "intersect-square",
         "layer-single",
@@ -677,6 +679,7 @@
         "maximize-02",
         "minimize-01",
         "minimize-02",
+        "nine-box-01",
         "rows-01",
         "rows-02",
         "rows-03",

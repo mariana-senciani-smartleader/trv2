@@ -1,0 +1,283 @@
+.shell {
+  position: fixed;
+  inset: 0;
+  z-index: 600;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--sl-bg-primary);
+  color: var(--sl-text-primary);
+  font-family: var(--sl-font-family-body);
+  overflow: hidden;
+  animation: shellIn 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes shellIn {
+  from { opacity: 0; transform: scale(0.985); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+/* Paleta cósmica suave · lilás + magenta apenas · base quase neutra.
+   Cores presentes mas discretas · não competem com o conteúdo. */
+.glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    /* lilás · topo esquerdo · sutil */
+    radial-gradient(
+      ellipse 75% 60% at 10% 15%,
+      rgba(168, 85, 247, 0.14) 0%,
+      transparent 65%
+    ),
+    /* magenta · inferior direito · sutil */
+    radial-gradient(
+      ellipse 70% 55% at 92% 95%,
+      rgba(236, 72, 153, 0.12) 0%,
+      transparent 62%
+    ),
+    /* base linear quase branca com hint cromático */
+    linear-gradient(135deg, #fdfbff 0%, #ffffff 50%, #fff9fb 100%);
+  opacity: 1;
+}
+
+[data-theme="dark"] .glow {
+  background:
+    radial-gradient(
+      ellipse 75% 60% at 10% 15%,
+      rgba(168, 85, 247, 0.22) 0%,
+      transparent 65%
+    ),
+    radial-gradient(
+      ellipse 70% 55% at 92% 95%,
+      rgba(236, 72, 153, 0.18) 0%,
+      transparent 62%
+    ),
+    linear-gradient(135deg, #0f0a18 0%, #131017 50%, #160d14 100%);
+  opacity: 1;
+}
+
+/* Bloom blob único · halo suave + drift lento · só 1 camada pra não pesar */
+.bloomA {
+  position: absolute;
+  top: -160px;
+  left: -140px;
+  width: 460px;
+  height: 460px;
+  border-radius: 50%;
+  filter: blur(120px);
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(circle, #c084fc 0%, transparent 70%);
+  opacity: 0.16;
+}
+
+.bloomB {
+  position: absolute;
+  bottom: -160px;
+  right: -120px;
+  width: 520px;
+  height: 520px;
+  border-radius: 50%;
+  filter: blur(120px);
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(circle, #f0abfc 0%, transparent 70%);
+  opacity: 0.14;
+}
+
+[data-theme="dark"] .bloomA { opacity: 0.28; }
+[data-theme="dark"] .bloomB { opacity: 0.24; }
+
+@media (prefers-reduced-motion: reduce) {
+  .shell {
+    animation: none;
+  }
+}
+
+.exitModalBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 700;
+  background-color: rgba(15, 19, 26, 0.55);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sl-spacing-3xl);
+  animation: backdropIn 0.18s ease-out;
+}
+
+@keyframes backdropIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.exitModal {
+  width: 100%;
+  max-width: 420px;
+  background-color: var(--sl-bg-primary);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-2xl);
+  padding: var(--sl-spacing-4xl);
+  box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.24);
+}
+
+.exitTitle {
+  font-size: var(--sl-text-xl);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+  margin: 0 0 var(--sl-spacing-md);
+}
+
+.exitBody {
+  font-size: var(--sl-text-md);
+  color: var(--sl-text-secondary);
+  margin: 0 0 var(--sl-spacing-2xl);
+  line-height: 1.5;
+}
+
+.exitActions {
+  display: flex;
+  gap: var(--sl-spacing-md);
+  justify-content: flex-end;
+}
+
+.btnGhost,
+.btnPrimary {
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  padding: 10px 18px;
+  border-radius: var(--sl-radius-md);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.btnGhost {
+  background-color: transparent;
+  border-color: var(--sl-border-primary);
+  color: var(--sl-text-primary);
+}
+
+.btnGhost:hover {
+  background-color: var(--sl-bg-secondary);
+}
+
+.btnPrimary {
+  background-color: var(--sl-brand-600);
+  color: var(--sl-color-white);
+}
+
+.btnPrimary:hover {
+  background-color: var(--sl-brand-700);
+}
+
+/* Placeholder pra Admin/Superadmin · fase 2 ainda não implementada. */
+.placeholder {
+  position: relative;
+  z-index: 1;
+  max-width: 620px;
+  margin: 0 auto;
+  padding: var(--sl-spacing-8xl) var(--sl-spacing-5xl);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sl-spacing-xl);
+  min-height: 100vh;
+  justify-content: center;
+}
+
+.placeholderIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #a855f7;
+  filter: drop-shadow(0 0 16px rgba(168, 85, 247, 0.4));
+  margin-bottom: var(--sl-spacing-md);
+}
+
+.placeholderBadge {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 var(--sl-spacing-lg);
+  border-radius: var(--sl-radius-full);
+  background-color: rgba(168, 85, 247, 0.10);
+  border: 1px solid rgba(168, 85, 247, 0.32);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #7e22ce;
+  width: fit-content;
+}
+
+[data-theme="dark"] .placeholderBadge {
+  background-color: rgba(168, 85, 247, 0.18);
+  border-color: rgba(168, 85, 247, 0.45);
+  color: #d8b4fe;
+}
+
+.placeholderTitle {
+  font-family: 'Fraunces', 'Georgia', serif;
+  font-size: var(--sl-display-md);
+  font-weight: 700;
+  color: var(--sl-text-primary);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  margin: 0;
+}
+
+.placeholderAccent {
+  font-style: normal;
+  background: linear-gradient(
+    110deg,
+    #4c1d95 0%,
+    #6d28d9 22%,
+    #a855f7 48%,
+    #d946ef 68%,
+    #ec4899 84%,
+    #f97316 100%
+  );
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+[data-theme="dark"] .placeholderAccent {
+  background: linear-gradient(
+    110deg,
+    #7c3aed 0%,
+    #a78bfa 22%,
+    #c084fc 48%,
+    #e879f9 68%,
+    #f472b6 84%,
+    #fb923c 100%
+  );
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.placeholderBody {
+  font-size: 15px;
+  color: var(--sl-text-secondary);
+  line-height: 1.4;
+  margin: 0;
+  max-width: 100%;
+}
+
+.placeholder .btnPrimary {
+  margin-top: var(--sl-spacing-2xl);
+  background-color: var(--sl-bg-primary);
+  border: 1px solid var(--sl-border-primary);
+  color: var(--sl-text-primary);
+  padding: 12px 22px;
+}
+
+.placeholder .btnPrimary:hover {
+  background-color: var(--sl-bg-secondary);
+  border-color: var(--sl-text-primary);
+}

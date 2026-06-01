@@ -23,9 +23,10 @@ dist-ssr
 *.sln
 *.sw?
 
-# Claude Code · ignora config pessoal, versiona comandos compartilhados do projeto
+# Claude Code · ignora config pessoal, versiona comandos + settings shared do projeto
 .claude/*
 !.claude/commands/
+!.claude/settings.json
 
 # Obsidian local config (vault settings, workspace state) — never commit, it's per-user
 .obsidian/

@@ -1,0 +1,64 @@
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-2xl, 32px);
+}
+
+.fieldChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sl-spacing-sm);
+}
+
+/* Chip toggle · checkbox + label · mesma família visual dos chips do
+   SignatureConfigEditor (multiselect de auth) pra coerência DS. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  padding: var(--sl-spacing-sm) var(--sl-spacing-lg);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-secondary);
+  user-select: none;
+  white-space: nowrap;
+  transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
+}
+
+.chip input {
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 5px;
+  border: 1.5px solid var(--sl-border-secondary);
+  margin: 0;
+  background: var(--sl-bg-primary);
+  flex-shrink: 0;
+}
+
+.chip input:checked {
+  border-color: var(--sl-brand-500);
+  background: var(--sl-brand-500);
+}
+
+.chip:hover {
+  border-color: color-mix(in srgb, var(--sl-brand-500) 40%, var(--sl-border-secondary));
+  color: var(--sl-text-primary);
+}
+
+.chip:has(input:checked) {
+  border-color: var(--sl-brand-500);
+  background: color-mix(in srgb, var(--sl-brand-500) 8%, var(--sl-bg-primary));
+  color: var(--sl-text-primary);
+  font-weight: var(--sl-font-medium);
+}
+
+[data-theme='dark'] .chip input {
+  background: var(--sl-bg-secondary);
+}
+
+[data-theme='dark'] .chip:has(input:checked) {
+  background: color-mix(in srgb, var(--sl-brand-500) 18%, var(--sl-bg-secondary));
+}
