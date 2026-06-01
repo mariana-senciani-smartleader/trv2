@@ -121,20 +121,44 @@ export default function OkrsHierarchyTab() {
   // Filtro por perfil (null = Admin vê tudo). Aplica antes do "Meus OKRs" e da busca.
   const profileVis = computeMetasVisibility(viewProfile, cycleOkrs, cycleKrs);
 
+  /* "Meus OKRs": os OKRs em que sou responsável/dono. No V5+ o OKR de Time
+     aninha sob o OKR de Org pai · sob o toggle mostro meus OKRs SOLTOS no topo
+     (sem o pai org), e os KRs visíveis são só os do(s) MEU(S) OKR(s). */
+  const mineOkrIds = myOkrsOnly
+    ? new Set(
+        cycleOkrs
+          .filter(o => (o.responsible ?? o.owner) === currentUser)
+          .map(o => o.id),
+      )
+    : null;
+  // Meus OKRs (qualquer tipo) achatados no topo · usado no V5+ que aninha time no pai.
+  const myFlatOkrs = mineOkrIds
+    ? cycleOkrs.filter(
+        o => mineOkrIds.has(o.id) && (!hasActiveSearch || visibleOkrIds.has(o.id)),
+      )
+    : [];
+
   const isOkrVisible = (o: OKR) => {
     if (profileVis && !profileVis.okrIds.has(o.id)) return false;
-    if (myOkrsOnly && (o.responsible ?? o.owner) !== currentUser) return false;
+    if (mineOkrIds && !mineOkrIds.has(o.id)) return false;
     if (!hasActiveSearch) return true;
     return visibleOkrIds.has(o.id);
   };
 
   const isKrVisible = (kr: KeyResult) => {
     if (profileVis && !profileVis.krIds.has(kr.id)) return false;
+    if (mineOkrIds && !mineOkrIds.has(kr.okrId)) return false;
     if (!hasActiveSearch) return true;
     return visibleKrIds.has(kr.id);
   };
 
-  const orgOkrs = cycleOkrs.filter(o => o.ownerType === 'organization' && isOkrVisible(o));
+  // V5+ aninha o OKR de Time sob o pai org. Sob "Meus OKRs", mostro meus OKRs
+  // SOLTOS no topo (inclui o OKR de Time, sem o pai org). No V4 puro a seção de
+  // time própria já cobre · orgOkrs segue normal.
+  const orgOkrs =
+    myOkrsOnly && isV5
+      ? myFlatOkrs
+      : cycleOkrs.filter(o => o.ownerType === 'organization' && isOkrVisible(o));
   const teamOkrs = cycleOkrs.filter(o => o.ownerType === 'team' && isOkrVisible(o));
 
   const cycleProgress = computeCycleProgress(cycleOkrs, cycleKrs);

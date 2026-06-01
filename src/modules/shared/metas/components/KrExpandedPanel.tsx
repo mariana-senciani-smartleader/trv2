@@ -10,6 +10,7 @@ import { useMetas } from '../../../../hooks/useMetas';
 import { useMetasOkrVersion } from '../../../../hooks/useMetasOkrVersion';
 import { useMetasViewProfile } from '../../../../hooks/useMetasViewProfile';
 import { canCheckInKr } from '../logic/visibility';
+import { krHasChildren } from '../logic/overview';
 import MiniProgress from './MiniProgress';
 import InlineCheckInForm from './forms/InlineCheckInForm';
 import styles from '../styles/kr.module.css';
@@ -27,7 +28,8 @@ export default function KrExpandedPanel({ kr, okrs, krs, disabled, onBlockedWrit
   const { version } = useMetasOkrVersion();
   const viewProfile = useMetasViewProfile();
   // Check-in só pra quem é responsável (colaborador não faz check-in de KR de colega).
-  const canCheckIn = canCheckInKr(viewProfile, kr);
+  // KR pai (com desdobramentos) NÃO faz check-in · o resultado vem dos filhos.
+  const canCheckIn = canCheckInKr(viewProfile, kr) && !krHasChildren(kr.id, krs);
   // V3 herda o visual da V2 · V4 tem isV4 próprio para o single-line layout
   const isV2 = version === 'v2' || version === 'v3';
   const isV4 = version === 'v4';

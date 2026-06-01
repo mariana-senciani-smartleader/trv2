@@ -231,6 +231,31 @@ export function filterParentKrs(cycleKrs: KeyResult[]): KeyResult[] {
 }
 
 /**
+ * KRs folha (ativos, sem filhos ativos) · os únicos que recebem check-in. O KR
+ * pai com desdobramentos NÃO faz check-in (resultado/status vêm dos filhos), por
+ * isso só as folhas entram nas listas de pendência da Overview (KRs sem
+ * atualização · Responsáveis por KRs sem atualização). Inclui KR raiz sem filhos
+ * e KRs filhos · exclui o pai que tem filhos.
+ */
+export function filterLeafKrs(cycleKrs: KeyResult[]): KeyResult[] {
+  const parentsWithChildren = new Set(
+    cycleKrs
+      .filter(kr => kr.active && kr.parentKrId)
+      .map(kr => kr.parentKrId as string),
+  );
+  return cycleKrs.filter(kr => kr.active && !parentsWithChildren.has(kr.id));
+}
+
+/**
+ * true se o KR tem ao menos um filho ativo · logo é pai (com desdobramentos) e
+ * NÃO faz check-in (o check-in é feito nos filhos). Usado pra esconder o CTA de
+ * Check-in do KR pai no detalhe e na árvore.
+ */
+export function krHasChildren(krId: string, cycleKrs: KeyResult[]): boolean {
+  return cycleKrs.some(kr => kr.active && kr.parentKrId === krId);
+}
+
+/**
  * Progresso consolidado do ciclo · média do progresso de TODOS os OKRs do ciclo
  * (org + time). Fonte única usada pelo anel da tela OKR e pela linha "Realizado"
  * da Saúde do Ciclo no Overview · garante que os dois mostrem o mesmo número.

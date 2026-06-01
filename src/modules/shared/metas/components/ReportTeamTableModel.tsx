@@ -9,11 +9,10 @@ import {
   type SortDirection,
   type TableColumn,
 } from '@smartleader/ui';
-import { Download, SlidersHorizontal, Trash2 } from 'lucide-react';
+import { Download, SlidersHorizontal } from 'lucide-react';
 import { useMetas } from '../../../../hooks/useMetas';
 import { computeTeamReportRows, type TeamReportRow } from '../logic/reports';
 import { ProgressCell } from './ReportTableModel';
-import ConfirmDeleteRowModal from './modals/ConfirmDeleteRowModal';
 import styles from '../styles/reportTableModel.module.css';
 
 /**
@@ -78,11 +77,7 @@ export default function ReportTeamTableModel({
   onOpenColumns,
 }: ReportTeamTableModelProps) {
   const { activeCycle, okrs, krs } = useMetas();
-  /* Sem "deleteTeam" · a lixeira esconde a linha do relatório (não exclui nada). */
-  const [hiddenNames, setHiddenNames] = useState<Set<string>>(new Set());
-  const [removeTarget, setRemoveTarget] = useState<TeamReportRow | null>(null);
   const [page, setPage] = useState(1);
-  const [selected, setSelected] = useState<string[]>([]);
   const [sortKey, setSortKey] = useState<string | undefined>(undefined);
   const [sortDirection, setSortDirection] = useState<SortDirection | undefined>(undefined);
 
@@ -95,33 +90,11 @@ export default function ReportTeamTableModel({
     [krs, cycleOkrs],
   );
   const rows = useMemo(
-    () => computeTeamReportRows(cycleOkrs, cycleKrs).filter(r => !hiddenNames.has(r.name)),
-    [cycleOkrs, cycleKrs, hiddenNames],
+    () => computeTeamReportRows(cycleOkrs, cycleKrs),
+    [cycleOkrs, cycleKrs],
   );
 
-  const columns = useMemo<TableColumn<TeamReportRow>[]>(
-    () => [
-      ...TEAM_BASE_COLUMNS,
-      {
-        key: 'actions',
-        header: '',
-        align: 'right',
-        render: row => (
-          <div className={styles.rowActions}>
-            <button
-              type="button"
-              className={styles.rowActionBtn}
-              aria-label="Excluir"
-              onClick={() => setRemoveTarget(row)}
-            >
-              <Trash2 size={16} strokeWidth={2} />
-            </button>
-          </div>
-        ),
-      },
-    ],
-    [],
-  );
+  const columns = TEAM_BASE_COLUMNS;
 
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase();
@@ -155,68 +128,47 @@ export default function ReportTeamTableModel({
   };
 
   return (
-    <>
-      <Table<TeamReportRow>
-        columns={columns}
-        data={pagedData}
-        rowKey="name"
-        size="xs"
-        selectable
-        selectedRowIds={selected}
-        onSelectionChange={setSelected}
-        sortKey={sortKey}
-        sortDirection={sortDirection}
-        onSortChange={handleSortChange}
-        header={
-          <TableCardHeader
-            title="Times"
-            badge={`${totalRecords} times`}
-            subtitle="Resultado dos times no ciclo."
-            actions={
-              <>
-                <Button size="sm" iconLeading={<Download size={16} strokeWidth={2} />}>
-                  Baixar Relatório
-                </Button>
-                {onOpenColumns && (
-                  <button
-                    type="button"
-                    className={styles.iconBtn}
-                    aria-label="Visibilidade das colunas"
-                    onClick={onOpenColumns}
-                  >
-                    <SlidersHorizontal size={18} strokeWidth={2} />
-                  </button>
-                )}
-              </>
-            }
-          />
-        }
-        pagination={
-          <Pagination
-            page={pageSafe}
-            totalPages={totalPages}
-            onPageChange={setPage}
-            variant="aligned-right"
-            resultsLabel={`Resultados: ${rangeStart}-${rangeEnd} de ${totalRecords}`}
-          />
-        }
-      />
-
-      <ConfirmDeleteRowModal
-        open={removeTarget !== null}
-        title="Remover time do relatório?"
-        itemLabel={removeTarget?.name}
-        onClose={() => setRemoveTarget(null)}
-        onConfirm={() => {
-          if (removeTarget) {
-            setHiddenNames(prev => {
-              const next = new Set(prev);
-              next.add(removeTarget.name);
-              return next;
-            });
+    <Table<TeamReportRow>
+      columns={columns}
+      data={pagedData}
+      rowKey="name"
+      size="xs"
+      sortKey={sortKey}
+      sortDirection={sortDirection}
+      onSortChange={handleSortChange}
+      header={
+        <TableCardHeader
+          title="Times"
+          badge={`${totalRecords} times`}
+          subtitle="Resultado dos times no ciclo."
+          actions={
+            <>
+              <Button size="sm" iconLeading={<Download size={16} strokeWidth={2} />}>
+                Baixar Relatório
+              </Button>
+              {onOpenColumns && (
+                <button
+                  type="button"
+                  className={styles.iconBtn}
+                  aria-label="Visibilidade das colunas"
+                  onClick={onOpenColumns}
+                >
+                  <SlidersHorizontal size={18} strokeWidth={2} />
+                </button>
+              )}
+            </>
           }
-        }}
-      />
-    </>
+        />
+      }
+      pagination={
+        <Pagination
+          page={pageSafe}
+          totalPages={totalPages}
+          onPageChange={setPage}
+          variant="aligned-right"
+          resultsLabel={`Resultados: ${rangeStart}-${rangeEnd} de ${totalRecords}`}
+        />
+      }
+    />
   );
 }

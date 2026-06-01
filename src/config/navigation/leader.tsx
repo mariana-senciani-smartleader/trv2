@@ -16,9 +16,9 @@ export const leaderNav: NavigationConfig = {
             { id: 'metas-pendencias', label: 'Pendências' },
           ],
         },
+        { id: 'okr', label: 'OKR' },
       ],
     },
-    { id: 'okr', label: 'OKR', icon: <Icon name="target-03" variant="duo" /> },
     {
       id: 'equipe', label: 'Equipe', icon: <Icon name="users-02" variant="duo" />,
       subMenu: [

@@ -28,6 +28,14 @@ export default function BurnUpChartV7({ cycle, currentProgress }: BurnUpChartV7P
   const [hover, setHover] = useState<number | null>(null);
   const n = xLabels.length;
 
+  /* "Hoje" = onde a linha Realizado termina (última semana com dado). Só marca
+   * quando há futuro à frente (realized não cobre o ciclo inteiro). */
+  const todayIndex = realized.length - 1;
+  const showToday = todayIndex >= 1 && todayIndex < n - 1;
+  const todayPct = showToday && n > 1 ? (todayIndex / (n - 1)) * 100 : 0;
+  const todayAlign =
+    todayPct > 88 ? 'translateX(-100%)' : todayPct < 12 ? 'translateX(0)' : 'translateX(-50%)';
+
   const xAt = (i: number) => (n > 1 ? (i / (n - 1)) * VB_W : 0);
   const yAt = (v: number) => VB_H - (v / 100) * VB_H;
   const toPoints = (arr: number[]) =>
@@ -100,6 +108,16 @@ export default function BurnUpChartV7({ cycle, currentProgress }: BurnUpChartV7P
                 pathLength={1}
                 vectorEffect="non-scaling-stroke"
               />
+              {showToday && (
+                <line
+                  className={styles.chartV7TodayLine}
+                  x1={xAt(todayIndex).toFixed(2)}
+                  y1={0}
+                  x2={xAt(todayIndex).toFixed(2)}
+                  y2={VB_H}
+                  vectorEffect="non-scaling-stroke"
+                />
+              )}
               {hover !== null && (
                 <line
                   className={styles.chartV7Crosshair}
@@ -111,6 +129,16 @@ export default function BurnUpChartV7({ cycle, currentProgress }: BurnUpChartV7P
                 />
               )}
             </svg>
+
+            {showToday && (
+              <span
+                className={styles.chartV7TodayLabel}
+                style={{ left: `${todayPct}%`, transform: todayAlign }}
+                aria-hidden="true"
+              >
+                Hoje
+              </span>
+            )}
 
             {hover !== null && hoverInfo && (
               <>

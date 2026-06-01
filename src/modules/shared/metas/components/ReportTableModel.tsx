@@ -10,12 +10,11 @@ import {
   type SortDirection,
   type TableColumn,
 } from '@smartleader/ui';
-import { Download, SlidersHorizontal, Trash2 } from 'lucide-react';
+import { Download, SlidersHorizontal } from 'lucide-react';
 import { useMetas } from '../../../../hooks/useMetas';
 import { useMetasViewProfile } from '../../../../hooks/useMetasViewProfile';
 import { computeCollaboratorReportRows, type CollaboratorReportRow } from '../logic/reports';
 import { getAvatarUrl } from '../logic/avatars';
-import ConfirmDeleteRowModal from './modals/ConfirmDeleteRowModal';
 import styles from '../styles/reportTableModel.module.css';
 
 /**
@@ -129,11 +128,7 @@ export default function ReportTableModel({
 }: ReportTableModelProps) {
   const { activeCycle, okrs, krs } = useMetas();
   const viewProfile = useMetasViewProfile();
-  /* Sem "deleteCollaborator" · a lixeira esconde a linha do relatório (não exclui nada). */
-  const [hiddenNames, setHiddenNames] = useState<Set<string>>(new Set());
-  const [removeTarget, setRemoveTarget] = useState<CollaboratorReportRow | null>(null);
   const [page, setPage] = useState(1);
-  const [selected, setSelected] = useState<string[]>([]);
   const [sortKey, setSortKey] = useState<string | undefined>(undefined);
   const [sortDirection, setSortDirection] = useState<SortDirection | undefined>(undefined);
 
@@ -146,36 +141,11 @@ export default function ReportTableModel({
     [krs, cycleOkrs],
   );
   const rows = useMemo(
-    () =>
-      computeCollaboratorReportRows(viewProfile, cycleOkrs, cycleKrs).filter(
-        r => !hiddenNames.has(r.name),
-      ),
-    [viewProfile, cycleOkrs, cycleKrs, hiddenNames],
+    () => computeCollaboratorReportRows(viewProfile, cycleOkrs, cycleKrs),
+    [viewProfile, cycleOkrs, cycleKrs],
   );
 
-  const columns = useMemo<TableColumn<CollaboratorReportRow>[]>(
-    () => [
-      ...BASE_COLUMNS,
-      {
-        key: 'actions',
-        header: '',
-        align: 'right',
-        render: row => (
-          <div className={styles.rowActions}>
-            <button
-              type="button"
-              className={styles.rowActionBtn}
-              aria-label="Excluir"
-              onClick={() => setRemoveTarget(row)}
-            >
-              <Trash2 size={16} strokeWidth={2} />
-            </button>
-          </div>
-        ),
-      },
-    ],
-    [],
-  );
+  const columns = BASE_COLUMNS;
 
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase();
@@ -209,68 +179,47 @@ export default function ReportTableModel({
   };
 
   return (
-    <>
-      <Table<CollaboratorReportRow>
-        columns={columns}
-        data={pagedData}
-        rowKey="name"
-        size="xs"
-        selectable
-        selectedRowIds={selected}
-        onSelectionChange={setSelected}
-        sortKey={sortKey}
-        sortDirection={sortDirection}
-        onSortChange={handleSortChange}
-        header={
-          <TableCardHeader
-            title="Colaboradores"
-            badge={`${totalRecords} pessoas`}
-            subtitle="Meta consolidada por colaborador no ciclo."
-            actions={
-              <>
-                <Button size="sm" iconLeading={<Download size={16} strokeWidth={2} />}>
-                  Baixar Relatório
-                </Button>
-                {onOpenColumns && (
-                  <button
-                    type="button"
-                    className={styles.iconBtn}
-                    aria-label="Visibilidade das colunas"
-                    onClick={onOpenColumns}
-                  >
-                    <SlidersHorizontal size={18} strokeWidth={2} />
-                  </button>
-                )}
-              </>
-            }
-          />
-        }
-        pagination={
-          <Pagination
-            page={pageSafe}
-            totalPages={totalPages}
-            onPageChange={setPage}
-            variant="aligned-right"
-            resultsLabel={`Resultados: ${rangeStart}-${rangeEnd} de ${totalRecords}`}
-          />
-        }
-      />
-
-      <ConfirmDeleteRowModal
-        open={removeTarget !== null}
-        title="Remover colaborador do relatório?"
-        itemLabel={removeTarget?.name}
-        onClose={() => setRemoveTarget(null)}
-        onConfirm={() => {
-          if (removeTarget) {
-            setHiddenNames(prev => {
-              const next = new Set(prev);
-              next.add(removeTarget.name);
-              return next;
-            });
+    <Table<CollaboratorReportRow>
+      columns={columns}
+      data={pagedData}
+      rowKey="name"
+      size="xs"
+      sortKey={sortKey}
+      sortDirection={sortDirection}
+      onSortChange={handleSortChange}
+      header={
+        <TableCardHeader
+          title="Colaboradores"
+          badge={`${totalRecords} pessoas`}
+          subtitle="Meta consolidada por colaborador no ciclo."
+          actions={
+            <>
+              <Button size="sm" iconLeading={<Download size={16} strokeWidth={2} />}>
+                Baixar Relatório
+              </Button>
+              {onOpenColumns && (
+                <button
+                  type="button"
+                  className={styles.iconBtn}
+                  aria-label="Visibilidade das colunas"
+                  onClick={onOpenColumns}
+                >
+                  <SlidersHorizontal size={18} strokeWidth={2} />
+                </button>
+              )}
+            </>
           }
-        }}
-      />
-    </>
+        />
+      }
+      pagination={
+        <Pagination
+          page={pageSafe}
+          totalPages={totalPages}
+          onPageChange={setPage}
+          variant="aligned-right"
+          resultsLabel={`Resultados: ${rangeStart}-${rangeEnd} de ${totalRecords}`}
+        />
+      }
+    />
   );
 }

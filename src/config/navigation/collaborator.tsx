@@ -15,9 +15,9 @@ export const collaboratorNav: NavigationConfig = {
             { id: 'metas-pendencias', label: 'Pendências' },
           ],
         },
+        { id: 'okr', label: 'OKR' },
       ],
     },
-    { id: 'okr', label: 'OKR', icon: <Icon name="target-03" variant="duo" /> },
     {
       id: 'feedback', label: 'Feedback', icon: <Icon name="message-circle-01" variant="duo" />,
       subMenu: [

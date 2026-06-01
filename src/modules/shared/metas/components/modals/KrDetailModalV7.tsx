@@ -6,6 +6,7 @@ import { useMetas } from '../../../../../hooks/useMetas';
 import { useMetasViewProfile } from '../../../../../hooks/useMetasViewProfile';
 import { canCheckInKr } from '../../logic/visibility';
 import { calculateKRProgress } from '../../logic/progress';
+import { krHasChildren } from '../../logic/overview';
 import { getManagerForKr } from '../../logic/managers';
 import { getTeamLabel } from '../../logic/teams';
 import { formatDateBR } from '../../logic/format';
@@ -113,7 +114,8 @@ function KrDetailModalV7Body({
   const { checkIns } = useMetas();
   const viewProfile = useMetasViewProfile();
   // Check-in só pra quem é responsável (colaborador não faz check-in de KR de colega).
-  const canCheckIn = canCheckInKr(viewProfile, kr);
+  // KR pai (com desdobramentos) NÃO faz check-in · o resultado vem dos filhos.
+  const canCheckIn = canCheckInKr(viewProfile, kr) && !krHasChildren(kr.id, krs);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [treeOpen, setTreeOpen] = useState(false);
 

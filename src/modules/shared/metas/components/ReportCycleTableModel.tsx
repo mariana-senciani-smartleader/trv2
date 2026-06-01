@@ -9,11 +9,10 @@ import {
   type SortDirection,
   type TableColumn,
 } from '@smartleader/ui';
-import { Download, SlidersHorizontal, Trash2 } from 'lucide-react';
+import { Download, SlidersHorizontal } from 'lucide-react';
 import { useMetas } from '../../../../hooks/useMetas';
 import { computeCycleReportRows, type CycleReportRow } from '../logic/reports';
 import { ProgressCell } from './ReportTableModel';
-import ConfirmDeleteRowModal from './modals/ConfirmDeleteRowModal';
 import styles from '../styles/reportTableModel.module.css';
 
 /**
@@ -140,42 +139,17 @@ export default function ReportCycleTableModel({
   onOpenColumns,
 }: ReportCycleTableModelProps) {
   const { cycles, okrs, krs } = useMetas();
-  const [deleteTarget, setDeleteTarget] = useState<CycleReportRow | null>(null);
-  /* Sem deleteCycle no contexto · a lixeira esconde a linha do relatório (não apaga o ciclo). */
-  const [hiddenIds, setHiddenIds] = useState<Set<string>>(new Set());
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<string[]>([]);
   // Sem sort por coluna por padrão · mantém a ordem do array (atual → mais antigo).
   const [sortKey, setSortKey] = useState<string | undefined>(undefined);
   const [sortDirection, setSortDirection] = useState<SortDirection | undefined>(undefined);
 
-  const columns = useMemo<TableColumn<CycleReportRow>[]>(
-    () => [
-      ...CYCLE_BASE_COLUMNS,
-      {
-        key: 'actions',
-        header: '',
-        align: 'right',
-        render: row => (
-          <div className={styles.rowActions}>
-            <button
-              type="button"
-              className={styles.rowActionBtn}
-              aria-label="Excluir"
-              onClick={() => setDeleteTarget(row)}
-            >
-              <Trash2 size={16} strokeWidth={2} />
-            </button>
-          </div>
-        ),
-      },
-    ],
-    [],
-  );
+  const columns = CYCLE_BASE_COLUMNS;
 
   const rows = useMemo(
-    () => computeCycleReportRows(cycles, okrs, krs).filter(r => !hiddenIds.has(r.id)),
-    [cycles, okrs, krs, hiddenIds],
+    () => computeCycleReportRows(cycles, okrs, krs),
+    [cycles, okrs, krs],
   );
 
   const filtered = useMemo(() => {
@@ -210,68 +184,50 @@ export default function ReportCycleTableModel({
   };
 
   return (
-    <>
-      <Table<CycleReportRow>
-        columns={columns}
-        data={pagedData}
-        rowKey="id"
-        size="xs"
-        selectable
-        selectedRowIds={selected}
-        onSelectionChange={setSelected}
-        sortKey={sortKey}
-        sortDirection={sortDirection}
-        onSortChange={handleSortChange}
-        header={
-          <TableCardHeader
-            title="Ciclos"
-            badge={`${totalRecords} ciclos`}
-            subtitle="Resultado detalhado do ciclo."
-            actions={
-              <>
-                <Button size="sm" iconLeading={<Download size={16} strokeWidth={2} />}>
-                  Baixar Relatório
-                </Button>
-                {onOpenColumns && (
-                  <button
-                    type="button"
-                    className={styles.iconBtn}
-                    aria-label="Visibilidade das colunas"
-                    onClick={onOpenColumns}
-                  >
-                    <SlidersHorizontal size={18} strokeWidth={2} />
-                  </button>
-                )}
-              </>
-            }
-          />
-        }
-        pagination={
-          <Pagination
-            page={pageSafe}
-            totalPages={totalPages}
-            onPageChange={setPage}
-            variant="aligned-right"
-            resultsLabel={`Resultados: ${rangeStart}-${rangeEnd} de ${totalRecords}`}
-          />
-        }
-      />
-
-      <ConfirmDeleteRowModal
-        open={deleteTarget !== null}
-        title="Excluir ciclo?"
-        itemLabel={deleteTarget?.name}
-        onClose={() => setDeleteTarget(null)}
-        onConfirm={() => {
-          if (deleteTarget) {
-            setHiddenIds(prev => {
-              const next = new Set(prev);
-              next.add(deleteTarget.id);
-              return next;
-            });
+    <Table<CycleReportRow>
+      columns={columns}
+      data={pagedData}
+      rowKey="id"
+      size="xs"
+      selectable
+      selectedRowIds={selected}
+      onSelectionChange={setSelected}
+      sortKey={sortKey}
+      sortDirection={sortDirection}
+      onSortChange={handleSortChange}
+      header={
+        <TableCardHeader
+          title="Ciclos"
+          badge={`${totalRecords} ciclos`}
+          subtitle="Resultado detalhado do ciclo."
+          actions={
+            <>
+              <Button size="sm" iconLeading={<Download size={16} strokeWidth={2} />}>
+                Baixar Relatório
+              </Button>
+              {onOpenColumns && (
+                <button
+                  type="button"
+                  className={styles.iconBtn}
+                  aria-label="Visibilidade das colunas"
+                  onClick={onOpenColumns}
+                >
+                  <SlidersHorizontal size={18} strokeWidth={2} />
+                </button>
+              )}
+            </>
           }
-        }}
-      />
-    </>
+        />
+      }
+      pagination={
+        <Pagination
+          page={pageSafe}
+          totalPages={totalPages}
+          onPageChange={setPage}
+          variant="aligned-right"
+          resultsLabel={`Resultados: ${rangeStart}-${rangeEnd} de ${totalRecords}`}
+        />
+      }
+    />
   );
 }

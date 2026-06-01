@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Button } from '@smartleader/ui';
-import { ChevronLeft, ChevronRight, Funnel } from 'lucide-react';
+import { Button, Pagination } from '@smartleader/ui';
+import { Funnel } from 'lucide-react';
 import { useMetas } from '../../../../hooks/useMetas';
 import { useMetasOkrVersion } from '../../../../hooks/useMetasOkrVersion';
 import { useMetasViewProfile } from '../../../../hooks/useMetasViewProfile';
@@ -11,6 +11,7 @@ import {
   computeTeamStats,
   computeTeamStatsV7,
   computeCycleProgress,
+  filterLeafKrs,
   filterParentKrs,
   type ResponsibleEntry,
 } from '../logic/overview';
@@ -47,10 +48,6 @@ export default function OkrsOverviewTab() {
   const [checkInKr, setCheckInKr] = useState<KeyResult | null>(null);
   const [detailKr, setDetailKr] = useState<KeyResult | null>(null);
   const [responsibleDetail, setResponsibleDetail] = useState<ResponsibleEntry | null>(null);
-  // Modal a restaurar quando o check-in (aberto a partir de outro modal) fechar.
-  const [checkInReturn, setCheckInReturn] = useState<
-    { kind: 'responsible'; entry: ResponsibleEntry } | { kind: 'detail'; krId: string } | null
-  >(null);
   const [blockedModalOpen, setBlockedModalOpen] = useState(false);
   const [lockedModalOpen, setLockedModalOpen] = useState(false);
   const [teamPage, setTeamPage] = useState(0);
@@ -87,9 +84,12 @@ export default function OkrsOverviewTab() {
   );
 
   const overviewKrIds = overviewVisibleKrIds(viewProfile, cycleOkrs, cycleKrs);
+  // Pendências são por KR FOLHA · o KR pai (com desdobramentos) não faz check-in;
+  // quem aparece em "KRs sem atualização" e "Responsáveis" são os filhos/folhas.
+  const leafKrs = filterLeafKrs(cycleKrs);
   const pendingBaseKrs = overviewKrIds
-    ? cycleKrs.filter(kr => overviewKrIds.has(kr.id))
-    : parentKrs;
+    ? leafKrs.filter(kr => overviewKrIds.has(kr.id))
+    : leafKrs;
   const pendingKrs = computePendingKrs(pendingBaseKrs);
   const responsibles = computeResponsibleMap(pendingKrs, cycleOkrs, cycleKrs);
 
@@ -113,6 +113,9 @@ export default function OkrsOverviewTab() {
   );
 
   const detailOkr = detailKr ? cycleOkrs.find(o => o.id === detailKr.okrId) : undefined;
+  /* O Detalhe empilha SOB o Check-in (não fecha). Enquanto aberto, reflete o
+     dado fresco do contexto · ex.: currentValue atualizado após um check-in. */
+  const detailKrFresh = detailKr ? cycleKrs.find(k => k.id === detailKr.id) ?? detailKr : null;
 
   // Ciclo encerrado · sem input de dados. Check-in vira pedido de reabertura
   // (Admin) ou aviso de ações indisponíveis (Líder/Colaborador). Tudo em cinza.
@@ -129,41 +132,28 @@ export default function OkrsOverviewTab() {
     setCheckInKr(kr);
   };
 
-  // Check-in aberto a partir do modal de Responsáveis · ao fechar volta pra ele.
+  /* Check-in empilha SOBRE o modal de origem (Responsáveis/Detalhe) · o pai
+     continua aberto atrás, com os backdrops sobrepostos (sem trocar/remover o
+     fundo · sem flash). Ao fechar o check-in, o pai já está visível · nada a
+     restaurar. */
   const handleResponsibleCheckIn = (kr: KeyResult) => {
     if (isCycleClosed) {
       requestBlocked();
       return;
     }
-    const entry = responsibleDetail;
-    setResponsibleDetail(null);
-    setCheckInReturn(entry ? { kind: 'responsible', entry } : null);
     setCheckInKr(kr);
   };
 
-  // Check-in aberto a partir do modal de detalhe do KR · ao fechar volta pra ele.
   const handleDetailCheckIn = (kr: KeyResult) => {
     if (isCycleClosed) {
       requestBlocked();
       return;
     }
-    const prev = detailKr;
-    setDetailKr(null);
-    setCheckInReturn(prev ? { kind: 'detail', krId: prev.id } : null);
     setCheckInKr(kr);
   };
 
-  // Fecha o check-in e restaura o modal imediatamente anterior, se houver.
   const closeCheckIn = () => {
-    const ret = checkInReturn;
     setCheckInKr(null);
-    setCheckInReturn(null);
-    if (ret?.kind === 'responsible') {
-      setResponsibleDetail(ret.entry);
-    } else if (ret?.kind === 'detail') {
-      // Reabre com o KR fresco do contexto (currentValue já atualizado pós check-in).
-      setDetailKr(krs.find(k => k.id === ret.krId) ?? null);
-    }
   };
 
   return (
@@ -188,35 +178,17 @@ export default function OkrsOverviewTab() {
             title="Status de atualização por time"
             subtitle="% de KRs atualizados na última semana"
             tone="warn"
-            trailing={
-              totalTeamPages > 1 ? (
-                <div className={styles.teamPager}>
-                  <button
-                    type="button"
-                    className={styles.teamPagerButton}
-                    onClick={() => setTeamPage(p => Math.max(0, p - 1))}
-                    disabled={teamPageSafe === 0}
-                    aria-label="Página anterior"
-                  >
-                    <ChevronLeft size={16} strokeWidth={2} aria-hidden="true" />
-                  </button>
-                  <span className={styles.teamPagerLabel}>
-                    {teamPageSafe + 1} / {totalTeamPages}
-                  </span>
-                  <button
-                    type="button"
-                    className={styles.teamPagerButton}
-                    onClick={() => setTeamPage(p => Math.min(totalTeamPages - 1, p + 1))}
-                    disabled={teamPageSafe >= totalTeamPages - 1}
-                    aria-label="Próxima página"
-                  >
-                    <ChevronRight size={16} strokeWidth={2} aria-hidden="true" />
-                  </button>
-                </div>
-              ) : undefined
-            }
           />
           <TeamStatusList teams={pagedTeams} animate={isV7} />
+          {totalTeamPages > 1 && (
+            <Pagination
+              className={styles.cardPager}
+              variant="default"
+              page={teamPageSafe + 1}
+              totalPages={totalTeamPages}
+              onPageChange={p => setTeamPage(p - 1)}
+            />
+          )}
         </div>
       </div>
 
@@ -227,33 +199,6 @@ export default function OkrsOverviewTab() {
               title="Responsáveis por KRs sem atualização"
               subtitle="KRs sem atualização agrupados por colaborador responsável"
               tone="warn"
-              trailing={
-                totalResponsiblePages > 1 ? (
-                  <div className={styles.teamPager}>
-                    <button
-                      type="button"
-                      className={styles.teamPagerButton}
-                      onClick={() => setResponsiblesPage(p => Math.max(0, p - 1))}
-                      disabled={responsiblePageSafe === 0}
-                      aria-label="Página anterior"
-                    >
-                      <ChevronLeft size={16} strokeWidth={2} aria-hidden="true" />
-                    </button>
-                    <span className={styles.teamPagerLabel}>
-                      {responsiblePageSafe + 1} / {totalResponsiblePages}
-                    </span>
-                    <button
-                      type="button"
-                      className={styles.teamPagerButton}
-                      onClick={() => setResponsiblesPage(p => Math.min(totalResponsiblePages - 1, p + 1))}
-                      disabled={responsiblePageSafe >= totalResponsiblePages - 1}
-                      aria-label="Próxima página"
-                    >
-                      <ChevronRight size={16} strokeWidth={2} aria-hidden="true" />
-                    </button>
-                  </div>
-                ) : undefined
-              }
             />
             {responsibles.length === 0 ? (
               <p className={styles.pendingEmpty}>Todos os KRs estão atualizados.</p>
@@ -268,6 +213,15 @@ export default function OkrsOverviewTab() {
                 ))}
               </div>
             )}
+            {totalResponsiblePages > 1 && (
+              <Pagination
+                className={styles.cardPager}
+                variant="default"
+                page={responsiblePageSafe + 1}
+                totalPages={totalResponsiblePages}
+                onPageChange={p => setResponsiblesPage(p - 1)}
+              />
+            )}
           </div>
 
           <div className={`${styles.card} ${styles.metaCard}`}>
@@ -275,35 +229,17 @@ export default function OkrsOverviewTab() {
               title="Meta consolidada por colaborador"
               subtitle="Média dos KRs sob responsabilidade direta e indireta"
               tone="brand"
-              trailing={
-                totalGoalPages > 1 ? (
-                  <div className={styles.teamPager}>
-                    <button
-                      type="button"
-                      className={styles.teamPagerButton}
-                      onClick={() => setGoalsPage(p => Math.max(0, p - 1))}
-                      disabled={goalPageSafe === 0}
-                      aria-label="Página anterior"
-                    >
-                      <ChevronLeft size={16} strokeWidth={2} aria-hidden="true" />
-                    </button>
-                    <span className={styles.teamPagerLabel}>
-                      {goalPageSafe + 1} / {totalGoalPages}
-                    </span>
-                    <button
-                      type="button"
-                      className={styles.teamPagerButton}
-                      onClick={() => setGoalsPage(p => Math.min(totalGoalPages - 1, p + 1))}
-                      disabled={goalPageSafe >= totalGoalPages - 1}
-                      aria-label="Próxima página"
-                    >
-                      <ChevronRight size={16} strokeWidth={2} aria-hidden="true" />
-                    </button>
-                  </div>
-                ) : undefined
-              }
             />
             <ConsolidatedGoalsChart entries={pagedGoals} />
+            {totalGoalPages > 1 && (
+              <Pagination
+                className={styles.cardPager}
+                variant="default"
+                page={goalPageSafe + 1}
+                totalPages={totalGoalPages}
+                onPageChange={p => setGoalsPage(p - 1)}
+              />
+            )}
           </div>
         </div>
       )}
@@ -368,7 +304,7 @@ export default function OkrsOverviewTab() {
         <KrDetailModalV7
           open={detailKr !== null}
           onClose={() => setDetailKr(null)}
-          kr={detailKr}
+          kr={detailKrFresh}
           okrs={cycleOkrs}
           krs={cycleKrs}
           onCheckIn={handleDetailCheckIn}
@@ -378,7 +314,7 @@ export default function OkrsOverviewTab() {
         <KrDetailModalV5
           open={detailKr !== null}
           onClose={() => setDetailKr(null)}
-          kr={detailKr}
+          kr={detailKrFresh}
           okrs={cycleOkrs}
           krs={cycleKrs}
           onCheckIn={handleDetailCheckIn}
@@ -388,7 +324,7 @@ export default function OkrsOverviewTab() {
         <KrDetailModal
           open={detailKr !== null}
           onClose={() => setDetailKr(null)}
-          kr={detailKr}
+          kr={detailKrFresh}
           okr={detailOkr}
           onCheckIn={() => detailKr && handleDetailCheckIn(detailKr)}
           className={isCycleClosed ? hierarchyStyles.dimmedModal : undefined}
