@@ -9,8 +9,15 @@ export interface MetasContextValue {
   activeCycle: Cycle | null;
   setActiveCycleId: (id: string) => void;
   addCycle: (cycle: Omit<Cycle, 'id' | 'createdAt'>) => string;
+  /** Cria um novo ciclo clonando OKRs/KRs/responsáveis do ciclo de origem com o
+   *  atingimento zerado (currentValue → initialValue, sem check-ins). */
+  copyCycle: (sourceCycleId: string, cycle: Omit<Cycle, 'id' | 'createdAt'>) => string;
   closeCycle: (id: string) => void;
   reopenCycle: (id: string) => void;
+  /** Ids de ciclos escondidos só do dropdown de seleção (não afeta dados/relatório). */
+  hiddenDropdownCycleIds: Set<string>;
+  /** Esconde um ciclo do dropdown · não exclui o ciclo. */
+  hideCycleFromDropdown: (id: string) => void;
   addOKR: (okr: Omit<OKR, 'id' | 'createdAt' | 'active'>) => string;
   updateOKR: (id: string, data: Partial<Omit<OKR, 'id' | 'createdAt'>>) => void;
   deleteOKR: (id: string) => void;

@@ -24,10 +24,31 @@ export default function TeamStatusList({ teams, animate = false }: TeamStatusLis
 
   return (
     <div className={styles.teamList}>
-      {teams.map(({ team, percent, tone }, index) => (
+      {teams.map(({ team, percent, tone, updated, total }, index) => (
         <div key={team} className={styles.teamRow}>
           <p className={styles.teamName}>{team}</p>
           <div className={styles.teamProgress}>
+            <div className={`${styles.chartV7Tooltip} ${styles.rowTooltip}`} role="tooltip">
+              <span className={styles.chartV7TooltipTitle}>{team}</span>
+              {total > 0 ? (
+                <>
+                  <div className={styles.chartV7TooltipRow}>
+                    <span className={styles.chartV7TooltipLabel}>Atualizados</span>
+                    <span className={styles.chartV7TooltipValue}>
+                      {updated} de {total} {total === 1 ? 'KR' : 'KRs'}
+                    </span>
+                  </div>
+                  <div className={styles.chartV7TooltipRow}>
+                    <span className={styles.chartV7TooltipLabel}>Pendentes</span>
+                    <span className={styles.chartV7TooltipValue}>{total - updated}</span>
+                  </div>
+                </>
+              ) : (
+                <div className={styles.chartV7TooltipRow}>
+                  <span className={styles.chartV7TooltipLabel}>Sem KRs neste time</span>
+                </div>
+              )}
+            </div>
             <div className={styles.teamProgressTrack}>
               <div
                 className={`${styles.teamProgressFill} ${TONE_FILL_CLASS[tone]} ${animate ? styles.teamProgressFillV7 : ''}`.trim()}

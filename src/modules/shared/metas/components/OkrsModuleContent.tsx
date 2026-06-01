@@ -11,7 +11,6 @@ import { useMetasOkrVersion } from '../../../../hooks/useMetasOkrVersion';
 import { useProfile } from '../../../../hooks/useProfile';
 import { useMetasLeaderView } from '../../../../hooks/useMetasLeaderView';
 import { useMetasViewProfile } from '../../../../hooks/useMetasViewProfile';
-import type { MetasOkrVersion } from '../../../../contexts/MetasOkrVersionContext';
 import type { MetasLeaderView } from '../../../../contexts/MetasLeaderViewContext';
 import CycleClosedBanner from './CycleClosedBanner';
 import MetasSelect from './MetasSelect';
@@ -36,16 +35,6 @@ const LEADER_VIEW_OPTIONS = [
   { value: 'team', label: 'Líder de Time' },
 ];
 
-const VERSION_OPTIONS = [
-  { value: 'v1', label: 'Versão 1' },
-  { value: 'v2', label: 'Versão 2' },
-  { value: 'v3', label: 'Versão 3' },
-  { value: 'v4', label: 'Versão 4' },
-  { value: 'v5', label: 'Versão 5' },
-  { value: 'v6', label: 'Versão 6' },
-  { value: 'v7', label: 'Versão 7' },
-];
-
 const TOAST_DURATION_MS = 3000;
 
 interface ToastState extends SettingsToastPayload {
@@ -67,7 +56,7 @@ function renderTab(tab: OkrTab) {
 
 export default function OkrsModuleContent() {
   const { activeCycle, reopenCycle } = useMetas();
-  const { version, setVersion } = useMetasOkrVersion();
+  const { version } = useMetasOkrVersion();
   const { currentProfile } = useProfile();
   const { leaderView, setLeaderView } = useMetasLeaderView();
   const viewProfile = useMetasViewProfile();
@@ -142,15 +131,6 @@ export default function OkrsModuleContent() {
           />
         </div>
       )}
-      <div className={styles.versionSelectWrap}>
-        <MetasSelect
-          value={version}
-          onChange={v => setVersion(v as MetasOkrVersion)}
-          options={VERSION_OPTIONS}
-          triggerText={VERSION_OPTIONS.find(opt => opt.value === version)?.label ?? version}
-          ariaLabel="Selecionar versão da jornada de OKR"
-        />
-      </div>
       {version === 'v2' && (
         <Button
           variant="secondary"
@@ -170,13 +150,19 @@ export default function OkrsModuleContent() {
         <CycleClosedBanner onReopen={() => reopenCycle(activeCycle.id)} canReopen={isAdmin} />
       )}
 
-      <ModuleHeader
-        title="Módulo de OKR"
-        subtitle="Planeje, apure e tome decisões com base em resultados objetivos"
-        tabs={moduleTabs}
-        onTabChange={handleTabChange}
-        actions={headerActions}
-      />
+      <div className={styles.headerWrap}>
+        <ModuleHeader
+          title="Módulo de OKR"
+          subtitle="Planeje, apure e tome decisões com base em resultados objetivos"
+          tabs={moduleTabs}
+          onTabChange={handleTabChange}
+        />
+        {/* Controles do módulo · sobrepostos no canto superior direito do hero
+            (o ModuleHeader novo do DS não renderiza `actions` sem busca). */}
+        <div className={styles.heroToolbar}>
+          <div className={styles.heroToolbarInner}>{headerActions}</div>
+        </div>
+      </div>
 
       <div className={styles.body}>
         <div className={styles.okrsPanel}>{renderTab(effectiveTab)}</div>
@@ -191,10 +177,11 @@ export default function OkrsModuleContent() {
       {toast && (
         <div className={styles.toastWrap}>
           <Notification
-            variant="success"
+            type="icon"
+            color="success"
             title={toast.title}
-            message={toast.message}
-            onDismiss={() => setToast(null)}
+            description={toast.message}
+            onClose={() => setToast(null)}
           />
         </div>
       )}

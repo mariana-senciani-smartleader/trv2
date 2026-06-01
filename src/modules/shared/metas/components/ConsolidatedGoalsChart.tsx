@@ -28,7 +28,7 @@ export default function ConsolidatedGoalsChart({ entries }: ConsolidatedGoalsCha
 
   return (
     <div className={styles.goalsList}>
-      {entries.map(({ name, percent, isSelf }) => (
+      {entries.map(({ name, percent, isSelf, directCount, indirectCount }, index) => (
         <div key={name} className={styles.goalRow}>
           <Avatar
             size="sm"
@@ -42,10 +42,30 @@ export default function ConsolidatedGoalsChart({ entries }: ConsolidatedGoalsCha
               {isSelf && <span className={styles.selfTag}> · Você</span>}
             </p>
             <div className={styles.teamProgress}>
+              <div className={`${styles.chartV7Tooltip} ${styles.rowTooltip}`} role="tooltip">
+                <span className={styles.chartV7TooltipTitle}>
+                  {name}
+                  {isSelf && ' · Você'}
+                </span>
+                <div className={styles.chartV7TooltipRow}>
+                  <span className={styles.chartV7TooltipLabel}>Base</span>
+                  <span className={styles.chartV7TooltipValue}>
+                    {directCount + indirectCount} {directCount + indirectCount === 1 ? 'KR' : 'KRs'}
+                  </span>
+                </div>
+                <div className={styles.chartV7TooltipRow}>
+                  <span className={styles.chartV7TooltipLabel}>Diretos</span>
+                  <span className={styles.chartV7TooltipValue}>{directCount}</span>
+                </div>
+                <div className={styles.chartV7TooltipRow}>
+                  <span className={styles.chartV7TooltipLabel}>Indiretos</span>
+                  <span className={styles.chartV7TooltipValue}>{indirectCount}</span>
+                </div>
+              </div>
               <div className={styles.teamProgressTrack}>
                 <div
-                  className={`${styles.teamProgressFill} ${styles.consolidatedFill}`}
-                  style={{ width: `${percent}%` }}
+                  className={`${styles.teamProgressFill} ${styles.consolidatedFill} ${styles.teamProgressFillV7}`}
+                  style={{ width: `${percent}%`, animationDelay: `${index * 0.08}s` }}
                 />
               </div>
               <span className={styles.teamPercent}>{percent}%</span>

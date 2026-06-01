@@ -183,6 +183,7 @@
 }
 
 .teamProgress {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--sl-spacing-lg);
@@ -426,6 +427,28 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Tooltip de linha (Status por time · Meta consolidada) · reaproveita a caixa do
+   tooltip da Saúde do Ciclo (.chartV7Tooltip*), só muda ancoragem e reveal no
+   hover da linha. CSS-only · sem estado (invariante #10).
+   Ancorado em .teamProgress (container da barra) e centralizado sobre ela. */
+.teamRow,
+.goalRow {
+  position: relative;
+}
+.rowTooltip {
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(100% + 6px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.12s ease;
+}
+.teamRow:hover .rowTooltip,
+.goalRow:hover .rowTooltip {
+  opacity: 1;
+  visibility: visible;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .teamProgressFillV7 {
     animation: none;
@@ -433,6 +456,9 @@
   .chartV7RealizedLine {
     stroke-dashoffset: 0;
     animation: none;
+  }
+  .rowTooltip {
+    transition: none;
   }
 }
 
@@ -532,7 +558,7 @@
 }
 
 .pendingProgressWrap {
-  width: 160px;
+  width: 120px;
 }
 
 .pendingPercent {

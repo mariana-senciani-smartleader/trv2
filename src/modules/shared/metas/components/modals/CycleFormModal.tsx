@@ -10,10 +10,18 @@ import krStyles from '../../styles/kr.module.css';
 interface CycleFormModalProps {
   open: boolean;
   onClose: () => void;
+  /** Quando setado, salvar CLONA esse ciclo (OKRs/KRs/responsáveis · atingimento zerado). */
+  copyFromCycleId?: string;
 }
 
-function CycleFormBody({ onClose }: { onClose: () => void }) {
-  const { addCycle } = useMetas();
+function CycleFormBody({
+  onClose,
+  copyFromCycleId,
+}: {
+  onClose: () => void;
+  copyFromCycleId?: string;
+}) {
+  const { addCycle, copyCycle } = useMetas();
   const { version } = useMetasOkrVersion();
   const isV5 = version === 'v5' || version === 'v6' || version === 'v7';
   const [name, setName] = useState('');
@@ -24,13 +32,14 @@ function CycleFormBody({ onClose }: { onClose: () => void }) {
 
   const handleSave = () => {
     if (!name.trim() || !period.start || !period.end) return;
-    addCycle({
+    const base = {
       name: name.trim(),
       description: description.trim() || undefined,
       startDate: period.start.toISOString(),
       endDate: period.end.toISOString(),
-      status: 'active',
-    });
+    };
+    if (copyFromCycleId) copyCycle(copyFromCycleId, { ...base, status: 'active' });
+    else addCycle({ ...base, status: 'active' });
     onClose();
   };
 
@@ -74,7 +83,7 @@ function CycleFormBody({ onClose }: { onClose: () => void }) {
   );
 }
 
-export default function CycleFormModal({ open, onClose }: CycleFormModalProps) {
+export default function CycleFormModal({ open, onClose, copyFromCycleId }: CycleFormModalProps) {
   const { version } = useMetasOkrVersion();
   const isV5 = version === 'v5' || version === 'v6' || version === 'v7';
   return (
@@ -82,11 +91,11 @@ export default function CycleFormModal({ open, onClose }: CycleFormModalProps) {
       open={open}
       onClose={onClose}
       dismissible={false}
-      title="Criar ciclo"
+      title={copyFromCycleId ? 'Copiar ciclo' : 'Criar ciclo'}
       size={isV5 ? 'xl' : 'md'}
       className={isV5 ? krStyles.modalLargeV5 : undefined}
     >
-      {open && <CycleFormBody onClose={onClose} />}
+      {open && <CycleFormBody onClose={onClose} copyFromCycleId={copyFromCycleId} />}
     </Modal>
   );
 }

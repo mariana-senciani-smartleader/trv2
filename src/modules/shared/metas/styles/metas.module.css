@@ -83,6 +83,38 @@
   outline-offset: 2px;
 }
 
+/* Controles do módulo (seletor de versão, sub-seletor de líder, settings v2) ·
+   viviam na prop `actions` do ModuleHeader, mas o ModuleHeader novo do DS só
+   renderiza `actions` junto da linha de busca. Como o módulo OKR não tem busca,
+   sobrepomos os controles no canto superior direito do hero · alinhados ao
+   título (top = padding-top 3xl do hero) e à borda direita do conteúdo
+   (container max-width centralizado, igual ao .heroContent do ModuleHeader). */
+.headerWrap {
+  position: relative;
+}
+
+.heroToolbar {
+  position: absolute;
+  top: var(--sl-spacing-3xl);
+  left: 0;
+  right: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.heroToolbarInner {
+  width: 100%;
+  max-width: var(--sl-container-max-width);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.heroToolbarInner > * {
+  pointer-events: auto;
+}
+
 .headerActions {
   display: flex;
   align-items: center;

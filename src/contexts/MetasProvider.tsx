@@ -23,6 +23,8 @@ export function MetasProvider({ children }: { children: ReactNode }) {
   const [krs, setKrs] = useState<KeyResult[]>(mockKRs);
   const [checkIns, setCheckIns] = useState<CheckIn[]>(mockCheckIns);
   const [activeCycleId, setActiveCycleId] = useState<string>(mockCycles[0]?.id ?? '');
+  /* Ciclos escondidos só do dropdown de seleção · NÃO afeta os dados nem o relatório. */
+  const [hiddenDropdownCycleIds, setHiddenDropdownCycleIds] = useState<Set<string>>(new Set());
 
   const activeCycle = useMemo(
     () => cycles.find(c => c.id === activeCycleId) ?? null,
@@ -43,6 +45,18 @@ export function MetasProvider({ children }: { children: ReactNode }) {
 
   const reopenCycle = useCallback((id: string) => {
     setCycles(prev => prev.map(c => (c.id === id ? { ...c, status: 'active' } : c)));
+  }, []);
+
+  /**
+   * Esconde um ciclo APENAS do dropdown de seleção · não exclui nada. O ciclo
+   * continua nos dados (`cycles`) e no Relatório Completo do Ciclo.
+   */
+  const hideCycleFromDropdown = useCallback((id: string) => {
+    setHiddenDropdownCycleIds(prev => {
+      const next = new Set(prev);
+      next.add(id);
+      return next;
+    });
   }, []);
 
   const addOKR = useCallback((data: Omit<OKR, 'id' | 'createdAt' | 'active'>): string => {
@@ -127,6 +141,80 @@ export function MetasProvider({ children }: { children: ReactNode }) {
     return newId;
   }, []);
 
+  /**
+   * Clona um ciclo · cria o novo ciclo (data do form) e copia os OKRs/KRs ativos
+   * de origem com responsáveis e metas (targets) preservados, mas atingimento
+   * zerado (currentValue volta ao initialValue via addKR · sem check-ins).
+   * Remapeia parentOkrId/parentKrId pros novos ids (pais antes dos filhos).
+   */
+  const copyCycle = useCallback(
+    (sourceCycleId: string, data: Omit<Cycle, 'id' | 'createdAt'>): string => {
+      const newCycleId = addCycle(data);
+
+      const sourceOkrs = okrs.filter(o => o.cycleId === sourceCycleId && o.active);
+      const sourceOkrIds = new Set(sourceOkrs.map(o => o.id));
+      const okrIdMap = new Map<string, string>();
+      const pendingOkrs = [...sourceOkrs];
+      let okrGuard = pendingOkrs.length * pendingOkrs.length + 1;
+      while (pendingOkrs.length > 0 && okrGuard-- > 0) {
+        const okr = pendingOkrs.shift()!;
+        const needsParent = okr.parentOkrId != null && sourceOkrIds.has(okr.parentOkrId);
+        if (needsParent && !okrIdMap.has(okr.parentOkrId!)) {
+          pendingOkrs.push(okr); // pai ainda não clonado · tenta de novo depois
+          continue;
+        }
+        const newId = addOKR({
+          cycleId: newCycleId,
+          title: okr.title,
+          description: okr.description,
+          owner: okr.owner,
+          ownerType: okr.ownerType,
+          responsible: okr.responsible,
+          sector: okr.sector,
+          parentOkrId: okr.parentOkrId ? okrIdMap.get(okr.parentOkrId) : undefined,
+        });
+        okrIdMap.set(okr.id, newId);
+      }
+
+      const sourceKrs = krs.filter(kr => sourceOkrIds.has(kr.okrId) && kr.active);
+      const sourceKrIds = new Set(sourceKrs.map(k => k.id));
+      const krIdMap = new Map<string, string>();
+      const pendingKrs = [...sourceKrs];
+      let krGuard = pendingKrs.length * pendingKrs.length + 1;
+      while (pendingKrs.length > 0 && krGuard-- > 0) {
+        const kr = pendingKrs.shift()!;
+        const newOkrId = okrIdMap.get(kr.okrId);
+        if (!newOkrId) continue;
+        const needsParent = kr.parentKrId != null && sourceKrIds.has(kr.parentKrId);
+        if (needsParent && !krIdMap.has(kr.parentKrId!)) {
+          pendingKrs.push(kr);
+          continue;
+        }
+        const newId = addKR({
+          okrId: newOkrId,
+          title: kr.title,
+          responsible: kr.responsible,
+          targetValue: kr.targetValue,
+          initialValue: kr.initialValue,
+          type: kr.type,
+          unit: kr.unit,
+          sector: kr.sector,
+          parentKrId: kr.parentKrId ? krIdMap.get(kr.parentKrId) : undefined,
+          restricted: kr.restricted,
+        });
+        // Atingimento zerado (0%) conforme a fórmula de progresso:
+        //  - growth · progresso = current/target → current = 0.
+        //  - reduction · progresso = (initial-current)/(initial-target) → current = initial
+        //    (já é o default do addKR, não precisa ajustar).
+        if (kr.type === 'growth') updateKR(newId, { currentValue: 0 });
+        krIdMap.set(kr.id, newId);
+      }
+
+      return newCycleId;
+    },
+    [okrs, krs, addCycle, addOKR, addKR, updateKR],
+  );
+
   const value = useMemo(
     () => ({
       cycles,
@@ -136,8 +224,11 @@ export function MetasProvider({ children }: { children: ReactNode }) {
       activeCycle,
       setActiveCycleId,
       addCycle,
+      copyCycle,
       closeCycle,
       reopenCycle,
+      hiddenDropdownCycleIds,
+      hideCycleFromDropdown,
       addOKR,
       updateOKR,
       deleteOKR,
@@ -154,8 +245,11 @@ export function MetasProvider({ children }: { children: ReactNode }) {
       checkIns,
       activeCycle,
       addCycle,
+      copyCycle,
       closeCycle,
       reopenCycle,
+      hiddenDropdownCycleIds,
+      hideCycleFromDropdown,
       addOKR,
       updateOKR,
       deleteOKR,

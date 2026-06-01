@@ -31,5 +31,4 @@ export const KR_UNITS = [
 
 export type KrUnit = string;
 
-export const MAX_ACTIVE_CYCLES = 2;
 export const KR_HISTORY_PREVIEW_LIMIT = 5;

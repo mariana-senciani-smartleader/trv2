@@ -14,6 +14,10 @@ export interface TeamStat {
   team: string;
   percent: number;
   tone: TeamStatusTone;
+  /** KRs atualizados na última semana · numerador da fração do tooltip. */
+  updated: number;
+  /** Total de KRs do time no ciclo · denominador da fração do tooltip. */
+  total: number;
   /** V7 · true quando o grupo é um time/área (sector) · false p/ "Organização". */
   isTeam?: boolean;
 }
@@ -113,7 +117,7 @@ export function computeTeamStats(cycleOkrs: OKR[], parentKrs: KeyResult[]): Team
         : percent >= TEAM_STATUS_WARN_THRESHOLD
           ? 'warn'
           : 'late';
-    return { team, percent, tone };
+    return { team, percent, tone, updated, total };
   });
 }
 
@@ -144,7 +148,7 @@ export function computeTeamStatsV7(cycleOkrs: OKR[], parentKrs: KeyResult[]): Te
         : percent >= TEAM_STATUS_WARN_THRESHOLD
           ? 'warn'
           : 'late';
-    return { team, percent, tone, isTeam };
+    return { team, percent, tone, updated, total, isTeam };
   });
 }
 

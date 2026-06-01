@@ -39,17 +39,37 @@ function ancestorResponsibles(kr: KeyResult, okrs: OKR[], krs: KeyResult[]): Set
   return result;
 }
 
+interface ConsolidatedStats {
+  percent: number;
+  /** KRs onde a pessoa é a responsável direta (responsible). */
+  directCount: number;
+  /** KRs herdados da árvore (ancestral) · responsabilidade indireta. */
+  indirectCount: number;
+}
+
 /**
  * Resultado consolidado de um colaborador · média do progresso dos KRs sob sua
- * responsabilidade direta (responsible) e indireta (ancestral na árvore).
+ * responsabilidade direta (responsible) e indireta (ancestral na árvore), com a
+ * quebra direto/indireto que alimenta o tooltip da Overview.
  */
-function consolidatedPercent(name: string, okrs: OKR[], krs: KeyResult[]): number {
-  const own = krs.filter(
-    kr => kr.responsible === name || ancestorResponsibles(kr, okrs, krs).has(name),
-  );
-  if (own.length === 0) return 0;
-  const sum = own.reduce((acc, kr) => acc + calculateKRProgress(kr), 0);
-  return Math.round(sum / own.length);
+function consolidatedStats(name: string, okrs: OKR[], krs: KeyResult[]): ConsolidatedStats {
+  let directCount = 0;
+  let indirectCount = 0;
+  let sum = 0;
+  krs.forEach(kr => {
+    const isDirect = kr.responsible === name;
+    const isIndirect = !isDirect && ancestorResponsibles(kr, okrs, krs).has(name);
+    if (!isDirect && !isIndirect) return;
+    if (isDirect) directCount += 1;
+    else indirectCount += 1;
+    sum += calculateKRProgress(kr);
+  });
+  const total = directCount + indirectCount;
+  return {
+    percent: total === 0 ? 0 : Math.round(sum / total),
+    directCount,
+    indirectCount,
+  };
 }
 
 function allCollaborators(krs: KeyResult[], okrs: OKR[]): string[] {
@@ -68,6 +88,10 @@ export interface ConsolidatedEntry {
   name: string;
   percent: number;
   isSelf: boolean;
+  /** KRs sob responsabilidade direta · base do tooltip. */
+  directCount: number;
+  /** KRs sob responsabilidade indireta (herdados da árvore) · base do tooltip. */
+  indirectCount: number;
 }
 
 /**
@@ -96,11 +120,16 @@ export function computeConsolidatedGoals(
     names = [...set];
   }
 
-  const entries: ConsolidatedEntry[] = names.map(name => ({
-    name,
-    percent: consolidatedPercent(name, okrs, krs),
-    isSelf: persona != null && name === persona,
-  }));
+  const entries: ConsolidatedEntry[] = names.map(name => {
+    const { percent, directCount, indirectCount } = consolidatedStats(name, okrs, krs);
+    return {
+      name,
+      percent,
+      directCount,
+      indirectCount,
+      isSelf: persona != null && name === persona,
+    };
+  });
 
   /* Líder sempre primeiro; depois maior → menor (desempate por nome pt-BR). */
   entries.sort((a, b) => {

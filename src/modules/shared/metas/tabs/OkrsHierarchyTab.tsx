@@ -1,20 +1,21 @@
 import { useRef, useState } from 'react';
 import { Button } from '@smartleader/ui';
-import { ArrowDown, Flag, Funnel, Plus, Search, Users } from 'lucide-react';
+import { ArrowDown, Copy, Flag, Funnel, Plus, Search, Users } from 'lucide-react';
 import { useMetas } from '../../../../hooks/useMetas';
 import { useMetasOkrVersion } from '../../../../hooks/useMetasOkrVersion';
 import { useMetasViewProfile } from '../../../../hooks/useMetasViewProfile';
-import type { KeyResult, OKR } from '../types';
+import type { Cycle, KeyResult, OKR } from '../types';
 import { computeCycleProgress } from '../logic/overview';
 import { computeSearchVisibility } from '../logic/filters';
 import { computeMetasVisibility, personaForViewProfile } from '../logic/visibility';
 // persona já importado acima · usado tb pro pre-fill do quick-add (Líder/Colab veem o stub).
-import { MAX_ACTIVE_CYCLES } from '../logic/constants';
 import CycleProgressRing from '../components/CycleProgressRing';
 import MetasSelect from '../components/MetasSelect';
 import OkrCard from '../components/OkrCard';
 import OrgOkrPill from '../components/OrgOkrPill';
 import CycleFormModal from '../components/modals/CycleFormModal';
+import CopyCycleModal from '../components/modals/CopyCycleModal';
+import RemoveCycleModal from '../components/modals/RemoveCycleModal';
 import OkrFormModal from '../components/modals/OkrFormModal';
 import KrFormModal from '../components/modals/KrFormModal';
 import ChildKrFormModal from '../components/modals/ChildKrFormModal';
@@ -40,6 +41,8 @@ export default function OkrsHierarchyTab() {
     krs,
     reopenCycle,
     closeCycle,
+    hideCycleFromDropdown,
+    hiddenDropdownCycleIds,
     addKR,
     addOKR,
     deleteKR,
@@ -64,6 +67,11 @@ export default function OkrsHierarchyTab() {
 
   /* Modals */
   const [cycleModalOpen, setCycleModalOpen] = useState(false);
+  /* Cópia de ciclo · explicação → form de criação em modo cópia. */
+  const [copyCycleExplainOpen, setCopyCycleExplainOpen] = useState(false);
+  const [cycleCopyFromId, setCycleCopyFromId] = useState<string | null>(null);
+  /* Ciclo a esconder do dropdown (X nos encerrados · Admin · não exclui o ciclo). */
+  const [cycleToHide, setCycleToHide] = useState<Cycle | null>(null);
   const [okrModalOpen, setOkrModalOpen] = useState(false);
   const [editingOkr, setEditingOkr] = useState<OKR | null>(null);
   const [krModalOpen, setKrModalOpen] = useState(false);
@@ -131,8 +139,8 @@ export default function OkrsHierarchyTab() {
 
   const cycleProgress = computeCycleProgress(cycleOkrs, cycleKrs);
 
-  const activeCycles = cycles.filter(c => c.status === 'active');
-  const canCreateCycle = activeCycles.length < MAX_ACTIVE_CYCLES;
+  // Dropdown lista TODOS os ciclos (ativos + encerrados) · do mais recente pro mais antigo.
+  const cyclesByRecent = [...cycles].sort((a, b) => b.startDate.localeCompare(a.startDate));
 
   const toggleOkrSelection = (id: string) =>
     setSelectedOkrIds(prev => {
@@ -293,7 +301,22 @@ export default function OkrsHierarchyTab() {
           <MetasSelect
             value={activeCycle.id}
             onChange={setActiveCycleId}
-            options={activeCycles.map(c => ({ value: c.id, label: c.name }))}
+            options={cyclesByRecent
+              // Esconde os removidos do dropdown · mantém sempre o ciclo selecionado.
+              .filter(c => c.id === activeCycle.id || !hiddenDropdownCycleIds.has(c.id))
+              .map(c => ({
+                value: c.id,
+                // Encerrado · cinza (referência a ciclo desabilitado pra input de dados).
+                label:
+                  c.status === 'closed' ? (
+                    <span style={{ color: 'var(--sl-text-quaternary)' }}>{c.name}</span>
+                  ) : (
+                    c.name
+                  ),
+                // X só nos encerrados e só pro Admin · remove do dropdown (não exclui).
+                onRemove: isAdmin && c.status === 'closed' ? () => setCycleToHide(c) : undefined,
+                removeLabel: `Remover ${c.name} do dropdown`,
+              }))}
             triggerText={`Ciclo: ${activeCycle.name}`}
             ariaLabel="Selecionar ciclo"
           />
@@ -306,10 +329,20 @@ export default function OkrsHierarchyTab() {
             variant="secondary"
             size="md"
             iconLeading={<Plus size={16} strokeWidth={2} />}
-            onClick={() => setCycleModalOpen(true)}
-            disabled={!canCreateCycle}
+            onClick={() => {
+              setCycleCopyFromId(null);
+              setCycleModalOpen(true);
+            }}
           >
             Criar ciclo
+          </Button>
+          <Button
+            variant="secondary"
+            size="md"
+            iconLeading={<Copy size={16} strokeWidth={2} />}
+            onClick={() => setCopyCycleExplainOpen(true)}
+          >
+            Copiar ciclo
           </Button>
           <Button
             variant="destructive-secondary"
@@ -569,7 +602,32 @@ export default function OkrsHierarchyTab() {
       </div>
 
       {/* Modals */}
-      <CycleFormModal open={cycleModalOpen} onClose={() => setCycleModalOpen(false)} />
+      <CopyCycleModal
+        open={copyCycleExplainOpen}
+        sourceCycleName={activeCycle.name}
+        onClose={() => setCopyCycleExplainOpen(false)}
+        onConfirm={() => {
+          setCopyCycleExplainOpen(false);
+          setCycleCopyFromId(activeCycle.id);
+          setCycleModalOpen(true);
+        }}
+      />
+      <CycleFormModal
+        open={cycleModalOpen}
+        onClose={() => {
+          setCycleModalOpen(false);
+          setCycleCopyFromId(null);
+        }}
+        copyFromCycleId={cycleCopyFromId ?? undefined}
+      />
+      <RemoveCycleModal
+        open={cycleToHide !== null}
+        cycleName={cycleToHide?.name}
+        onClose={() => setCycleToHide(null)}
+        onConfirm={() => {
+          if (cycleToHide) hideCycleFromDropdown(cycleToHide.id);
+        }}
+      />
       <OkrFormModal
         open={okrModalOpen}
         onSaved={() => {

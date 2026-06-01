@@ -121,10 +121,11 @@ export default function OkrsSettingsTab() {
       {toast && (
         <div className={styles.toastWrap}>
           <Notification
-            variant="success"
+            type="icon"
+            color="success"
             title={toast.title}
-            message={toast.message}
-            onDismiss={() => setToast(null)}
+            description={toast.message}
+            onClose={() => setToast(null)}
           />
         </div>
       )}
