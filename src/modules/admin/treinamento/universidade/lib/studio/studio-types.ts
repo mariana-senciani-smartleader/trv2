@@ -1,3 +1,5 @@
+import type { LandingCustomizerState } from "../landing-customizer"
+
 export type BlockType =
   | "hero"
   | "course-carousel"
@@ -114,6 +116,8 @@ export interface UniversityLandingState {
    * que ordem aparecem no slide.
    */
   featuredTrailIds?: string[]
+  /** Paleta / fonte / cantos do customizer flutuante da landing. */
+  customizer?: LandingCustomizerState
 }
 
 /**

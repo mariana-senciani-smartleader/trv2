@@ -5,6 +5,8 @@ import { ArrowDown, ArrowUp, Eye, EyeOff, Pin } from "lucide-react"
 
 interface EditableSectionContextValue {
   isEditing: boolean
+  /** Quando true, só permite reordenar seções (sem ocultar/mostrar). */
+  reorderOnly: boolean
   isVisible: (sectionId: string) => boolean
   toggleVisibility: (sectionId: string) => void
   moveSection: (sectionId: string, direction: "up" | "down") => void
@@ -17,6 +19,8 @@ const EditableSectionContext = createContext<EditableSectionContextValue | null>
 
 interface EditableSectionProviderProps {
   isEditing: boolean
+  /** Quando true, habilita apenas setas de reordenar (sem toggles de visibilidade). */
+  reorderOnly?: boolean
   /** Map sectionId -> bool. undefined = visível por padrão. */
   visibility?: Record<string, boolean>
   onVisibilityChange?: (next: Record<string, boolean>) => void
@@ -28,6 +32,7 @@ interface EditableSectionProviderProps {
 
 export function EditableSectionProvider({
   isEditing,
+  reorderOnly = false,
   visibility,
   onVisibilityChange,
   orderedSectionIds,
@@ -79,13 +84,14 @@ export function EditableSectionProvider({
   const value = useMemo<EditableSectionContextValue>(
     () => ({
       isEditing,
+      reorderOnly,
       isVisible,
       toggleVisibility,
       moveSection,
       getSectionIndex,
       totalSections: orderedSectionIds.length,
     }),
-    [isEditing, isVisible, toggleVisibility, moveSection, getSectionIndex, orderedSectionIds.length],
+    [isEditing, reorderOnly, isVisible, toggleVisibility, moveSection, getSectionIndex, orderedSectionIds.length],
   )
 
   return (
@@ -131,13 +137,14 @@ export function EditableSection({ sectionId, label, pinned = false, children }: 
   // Pinned: força visibilidade. Caso contrário, consulta o contexto.
   const visible = pinned ? true : ctx.isVisible(sectionId)
   const editing = ctx.isEditing
+  const fullSectionEdit = editing && !ctx.reorderOnly
 
   // Modo readonly + escondido: não renderiza nada
-  if (!editing && !visible) return null
+  if (!fullSectionEdit && !visible) return null
 
-  // Modo edit + escondido: placeholder com botão para reativar
+  // Modo edit completo + escondido: placeholder com botão para reativar
   // (impossível para pinned, mas guardamos a checagem por segurança)
-  if (editing && !visible) {
+  if (fullSectionEdit && !visible) {
     return (
       <div className="my-4 mx-4 md:mx-0 px-5 py-4 rounded-xl border border-dashed border-foreground/20 bg-foreground/5 flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
@@ -163,11 +170,19 @@ export function EditableSection({ sectionId, label, pinned = false, children }: 
     )
   }
 
-  // Modo edit + visível: wrapper com toolbar flutuante (mover, esconder)
+  // Modo edit + visível: wrapper com toolbar flutuante (mover e/ou esconder)
   if (editing && visible) {
     const idx = ctx.getSectionIndex(sectionId)
     const canMoveUp = idx > 0
     const canMoveDown = idx >= 0 && idx < ctx.totalSections - 1
+    const showReorderControls = !pinned && idx >= 0
+    const showVisibilityControls = fullSectionEdit && !pinned
+    const showPinnedBadge = fullSectionEdit && pinned
+
+    if (!showReorderControls && !showVisibilityControls && !showPinnedBadge) {
+      return <>{children}</>
+    }
+
     return (
       <div
         className="relative group/section"
@@ -179,8 +194,7 @@ export function EditableSection({ sectionId, label, pinned = false, children }: 
             hovered ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-1 pointer-events-none"
           }`}
         >
-          {pinned ? (
-            // Pinned: apenas indicador "Fixo", sem controles de mover/ocultar.
+          {showPinnedBadge ? (
             <span
               className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-black/70 text-white/90 text-[11px] font-medium backdrop-blur-md border border-white/20 shadow-xl"
               title={`${label} é uma seção fixa: ancorada no topo, não pode ser ocultada nem reordenada.`}
@@ -190,7 +204,7 @@ export function EditableSection({ sectionId, label, pinned = false, children }: 
             </span>
           ) : (
             <>
-              {idx >= 0 && (
+              {showReorderControls && (
                 <div className="inline-flex items-center rounded-full bg-black/70 backdrop-blur-md border border-white/20 shadow-xl overflow-hidden">
                   <button
                     type="button"
@@ -221,18 +235,20 @@ export function EditableSection({ sectionId, label, pinned = false, children }: 
                   </button>
                 </div>
               )}
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation()
-                  ctx.toggleVisibility(sectionId)
-                }}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-black/70 hover:bg-black/90 text-white text-[11px] font-medium backdrop-blur-md border border-white/20 shadow-xl transition-colors"
-                title={`Ocultar ${label}`}
-              >
-                <EyeOff className="h-3 w-3" />
-                Ocultar
-              </button>
+              {showVisibilityControls && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    ctx.toggleVisibility(sectionId)
+                  }}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-black/70 hover:bg-black/90 text-white text-[11px] font-medium backdrop-blur-md border border-white/20 shadow-xl transition-colors"
+                  title={`Ocultar ${label}`}
+                >
+                  <EyeOff className="h-3 w-3" />
+                  Ocultar
+                </button>
+              )}
             </>
           )}
         </div>

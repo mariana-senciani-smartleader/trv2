@@ -90,32 +90,12 @@ export const adminNav: NavigationConfig = {
       ],
     },
     {
-      id: 'treinamento', label: 'Treinamento', icon: <TreinamentoIcon />,
+      id: 'universidade-corporativa', label: 'Universidade', icon: <TreinamentoIcon />,
       subMenu: [
-        {
-          id: 'resultados-tr', label: 'Resultados',
-          children: [
-            { id: 'tr-overview', label: 'Overview' },
-            { id: 'tr-relatorios', label: 'Relatórios' },
-          ],
-        },
-        { id: 'turmas', label: 'Turmas' },
-        {
-          id: 'conteudos-group', label: 'Conteúdos',
-          children: [
-            { id: 'tr-conteudos', label: 'Conteúdos' },
-            { id: 'tr-validacoes', label: 'Validações' },
-          ],
-        },
-        { id: 'trilhas', label: 'Trilhas' },
-        {
-          id: 'avaliacoes-tr', label: 'Avaliações',
-          children: [
-            { id: 'tr-reacao', label: 'Reação' },
-            { id: 'tr-eficacia', label: 'Eficácia' },
-          ],
-        },
-        { id: 'facilitador', label: 'Facilitador', badge: 'Novo' },
+        { id: 'uc-academias', label: 'Academias' },
+        { id: 'uc-conteudos', label: 'Conteúdos' },
+        { id: 'uc-pessoas', label: 'Pessoas' },
+        { id: 'uc-acesso', label: 'Acesso & Permissões' },
       ],
     },
     { id: 'sucessao', label: 'Sucessão', icon: <SucessaoIcon /> },

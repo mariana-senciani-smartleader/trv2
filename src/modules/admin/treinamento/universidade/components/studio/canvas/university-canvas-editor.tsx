@@ -5,6 +5,10 @@ import { FavoritesProvider } from "@/components/favorites-context"
 import { academies, academyCategories } from "@/lib/academy-data"
 import type { Academy } from "@/lib/academy-data"
 import { themePresets } from "@/lib/theme-presets"
+import {
+  mergeCustomizerOntoThemeStyle,
+  type LandingCustomizerState,
+} from "@/lib/landing-customizer"
 import type { PageConfig } from "@/lib/studio/studio-types"
 
 const VIEWPORT_WIDTH: Record<string, string> = {
@@ -60,14 +64,6 @@ function buildOrderedMap(savedIds?: Record<string, string[]>): Record<string, Ac
   return map
 }
 
-function serializeOrderedMap(map: Record<string, Academy[]>): Record<string, string[]> {
-  const out: Record<string, string[]> = {}
-  for (const [k, list] of Object.entries(map)) {
-    out[k] = list.map((a) => a.id)
-  }
-  return out
-}
-
 export function UniversityCanvasEditor({
   config,
   onUpdate,
@@ -75,116 +71,9 @@ export function UniversityCanvasEditor({
 }: UniversityCanvasEditorProps) {
   const landing = config.landing ?? {}
 
-  // Reconstroi a partir do estado persistido. Memoizado por orderedMap salvo.
   const orderedMap = useMemo(
     () => buildOrderedMap(landing.orderedMap),
     [landing.orderedMap],
-  )
-
-  const handleCategoryNamesChange = useCallback(
-    (next: Record<string, string>) => {
-      onUpdate({
-        ...config,
-        landing: { ...landing, categoryNames: next },
-      })
-    },
-    [config, landing, onUpdate],
-  )
-
-  const handleCategoryDescsChange = useCallback(
-    (next: Record<string, string>) => {
-      onUpdate({
-        ...config,
-        landing: { ...landing, categoryDescs: next },
-      })
-    },
-    [config, landing, onUpdate],
-  )
-
-  const handleOrderedMapChange = useCallback(
-    (next: Record<string, Academy[]>) => {
-      onUpdate({
-        ...config,
-        landing: {
-          ...landing,
-          orderedMap: serializeOrderedMap(next),
-        },
-      })
-    },
-    [config, landing, onUpdate],
-  )
-
-  const handleLogoChange = useCallback(
-    (url: string) => {
-      // String vazia significa "voltar ao logo original" — remove o override.
-      const updatedLanding: typeof landing = { ...landing }
-      if (!url) {
-        delete updatedLanding.customLogoUrl
-      } else {
-        updatedLanding.customLogoUrl = url
-      }
-      onUpdate({ ...config, landing: updatedLanding })
-    },
-    [config, landing, onUpdate],
-  )
-
-  const handleHeroTitleChange = useCallback(
-    (next: string) => {
-      onUpdate({ ...config, landing: { ...landing, heroTitle: next } })
-    },
-    [config, landing, onUpdate],
-  )
-
-  const handleHeroSubtitleChange = useCallback(
-    (next: string) => {
-      onUpdate({ ...config, landing: { ...landing, heroSubtitle: next } })
-    },
-    [config, landing, onUpdate],
-  )
-
-  const handleHeroStatsChange = useCallback(
-    (next: { label: string; value: string; icon?: string }[]) => {
-      onUpdate({ ...config, landing: { ...landing, heroStats: next } })
-    },
-    [config, landing, onUpdate],
-  )
-
-  const handleHeroBackgroundChange = useCallback(
-    (next: string) => {
-      // String vazia significa "voltar ao original" — remove o override.
-      const updatedLanding: typeof landing = { ...landing }
-      if (!next) {
-        delete updatedLanding.heroBackgroundImage
-      } else {
-        updatedLanding.heroBackgroundImage = next
-      }
-      onUpdate({ ...config, landing: updatedLanding })
-    },
-    [config, landing, onUpdate],
-  )
-
-  const handleTextOverridesChange = useCallback(
-    (next: Record<string, string>) => {
-      onUpdate({ ...config, landing: { ...landing, textOverrides: next } })
-    },
-    [config, landing, onUpdate],
-  )
-
-  const handleContentImageOverridesChange = useCallback(
-    (next: Record<string, string>) => {
-      onUpdate({
-        ...config,
-        landing: { ...landing, contentImageOverrides: next },
-      })
-    },
-    [config, landing, onUpdate],
-  )
-
-  const handleSectionVisibilityChange = useCallback(
-    (next: Record<string, boolean>) => {
-      onUpdate({ ...config, landing: { ...landing, sectionVisibility: next } })
-    },
-    [config, landing, onUpdate],
   )
 
   const handleSectionOrderChange = useCallback(
@@ -194,73 +83,57 @@ export function UniversityCanvasEditor({
     [config, landing, onUpdate],
   )
 
-  const handleFeatureFlagsChange = useCallback(
-    (next: NonNullable<typeof landing.featureFlags>) => {
-      onUpdate({ ...config, landing: { ...landing, featureFlags: next } })
-    },
-    [config, landing, onUpdate],
-  )
-
-  const handleFeaturedTrailIdsChange = useCallback(
-    (next: string[]) => {
-      onUpdate({ ...config, landing: { ...landing, featuredTrailIds: next } })
-    },
-    [config, landing, onUpdate],
-  )
-
   const theme = config.themeId ? themePresets.find((t) => t.id === config.themeId) : null
-  const themeStyle = theme?.vars as React.CSSProperties | undefined
+  const themeStyle = mergeCustomizerOntoThemeStyle(
+    theme?.vars as React.CSSProperties | undefined,
+    landing.customizer,
+  )
 
   const widthClass = VIEWPORT_WIDTH[viewport] ?? VIEWPORT_WIDTH.desktop
 
+  const handleCustomizerChange = useCallback(
+    (next: LandingCustomizerState) => {
+      onUpdate({ ...config, landing: { ...landing, customizer: next } })
+    },
+    [config, landing, onUpdate],
+  )
+
   return (
     <div className="flex-1 min-h-0 overflow-y-auto bg-muted/30">
-      <div className="mx-auto transition-all duration-300 ease-in-out min-h-full" style={themeStyle}>
+      <div
+        className="universidade-root mx-auto transition-all duration-300 ease-in-out min-h-full"
+        style={themeStyle}
+      >
         <div
           className={`mx-auto min-h-full ${widthClass} ${
             themeStyle ? "bg-background text-foreground" : ""
           }`}
         >
-          {/* FavoritesProvider é necessário porque a UniversityLanding renderiza
-              VideoDetailModal incondicionalmente, e este chama useFavorites(). */}
           <FavoritesProvider>
-            <div className="uc-page-wrapper relative w-full">
-              <UniversityLanding
-                isEditMode
-                hideEditBanner
-                onSelectAcademy={() => {
-                  /* selecionar academia no editor não navega */
-                }}
-                customLogoUrl={landing.customLogoUrl ?? null}
-                onUploadLogo={handleLogoChange}
-                controlledCategoryNames={landing.categoryNames}
-                onCategoryNamesChange={handleCategoryNamesChange}
-                controlledCategoryDescs={landing.categoryDescs}
-                onCategoryDescsChange={handleCategoryDescsChange}
-                controlledOrderedMap={orderedMap}
-                onOrderedMapChange={handleOrderedMapChange}
-                controlledHeroTitle={landing.heroTitle}
-                onHeroTitleChange={handleHeroTitleChange}
-                controlledHeroSubtitle={landing.heroSubtitle}
-                onHeroSubtitleChange={handleHeroSubtitleChange}
-                controlledHeroStats={landing.heroStats}
-                onHeroStatsChange={handleHeroStatsChange}
-                controlledHeroBackgroundImage={landing.heroBackgroundImage}
-                onHeroBackgroundImageChange={handleHeroBackgroundChange}
-                controlledTextOverrides={landing.textOverrides}
-                onTextOverridesChange={handleTextOverridesChange}
-                controlledContentImageOverrides={landing.contentImageOverrides}
-                onContentImageOverridesChange={handleContentImageOverridesChange}
-                controlledSectionVisibility={landing.sectionVisibility}
-                onSectionVisibilityChange={handleSectionVisibilityChange}
-                controlledSectionOrder={landing.sectionOrder}
-                onSectionOrderChange={handleSectionOrderChange}
-                controlledFeatureFlags={landing.featureFlags}
-                onFeatureFlagsChange={handleFeatureFlagsChange}
-                controlledFeaturedTrailIds={landing.featuredTrailIds}
-                onFeaturedTrailIdsChange={handleFeaturedTrailIdsChange}
-              />
-            </div>
+            <UniversityLanding
+              reorderOnlyMode
+              hideEditBanner
+              onSelectAcademy={() => {
+                /* selecionar academia no editor não navega */
+              }}
+              customLogoUrl={landing.customLogoUrl ?? null}
+              controlledCategoryNames={landing.categoryNames}
+              controlledCategoryDescs={landing.categoryDescs}
+              controlledOrderedMap={orderedMap}
+              controlledHeroTitle={landing.heroTitle}
+              controlledHeroSubtitle={landing.heroSubtitle}
+              controlledHeroStats={landing.heroStats}
+              controlledHeroBackgroundImage={landing.heroBackgroundImage}
+              controlledTextOverrides={landing.textOverrides}
+              controlledContentImageOverrides={landing.contentImageOverrides}
+              controlledSectionVisibility={landing.sectionVisibility}
+              controlledSectionOrder={landing.sectionOrder}
+              onSectionOrderChange={handleSectionOrderChange}
+              controlledFeatureFlags={landing.featureFlags}
+              controlledFeaturedTrailIds={landing.featuredTrailIds}
+              controlledCustomizer={landing.customizer}
+              onCustomizerChange={handleCustomizerChange}
+            />
           </FavoritesProvider>
         </div>
       </div>

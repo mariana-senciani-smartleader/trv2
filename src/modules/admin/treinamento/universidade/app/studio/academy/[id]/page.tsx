@@ -2,21 +2,8 @@
 import { useEffect, useState, useCallback, useRef } from "react"
 import { useParams, useRouter } from "next/navigation"
 import Link from "next/link"
-import {
-  ArrowLeft,
-  Monitor,
-  Tablet,
-  Smartphone,
-  Eye,
-  Save,
-  Upload,
-  Check,
-  Loader2,
-  Undo2,
-  Redo2,
-  History,
-  CircleDot,
-} from "lucide-react"
+import { StudioEditorToolbar } from "@smartleader/ui"
+import { Check, Loader2 } from "lucide-react"
 import {
   loadAcademy,
   saveAcademy,
@@ -436,159 +423,40 @@ export default function AcademyCanvasPage() {
       className={`flex flex-col h-screen overflow-hidden ${themeStyle ? "bg-background text-foreground" : "bg-[#0a0a0f] text-gray-100"}`}
       style={themeStyle}
     >
-      <StudioHeader compact />
-      <div className="flex flex-col flex-1 min-h-0 overflow-hidden pt-12">
-      {/* Editor toolbar */}
-      <header className="h-[58px] shrink-0 border-b border-border bg-background/80 backdrop-blur-sm flex items-center justify-between px-4 md:px-5">
-        <div className="flex items-center gap-2 md:gap-3 min-w-0">
-          <Link
-            href="/studio"
-            className="p-1.5 md:p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors shrink-0"
-          >
-            <ArrowLeft className="h-4 w-4" />
-          </Link>
-
-          <div className="flex items-center gap-2.5">
-            {editingName ? (
-              <input
-                ref={nameInputRef}
-                value={nameValue}
-                onChange={(e) => setNameValue(e.target.value)}
-                onBlur={handleNameSubmit}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") handleNameSubmit()
-                  if (e.key === "Escape") {
-                    setNameValue(academy.name)
-                    setEditingName(false)
-                  }
-                }}
-                className="text-sm font-semibold text-foreground bg-muted border border-border rounded-lg px-2.5 py-1 focus:outline-none focus:border-primary w-56"
-              />
-            ) : (
-              <button
-                onClick={() => setEditingName(true)}
-                className="text-sm font-semibold text-foreground hover:text-primary transition-colors truncate max-w-[200px]"
-                title="Clique para editar o nome"
-              >
-                {academy.name}
-              </button>
-            )}
-            <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${status.className}`}>
-              {status.label}
-            </span>
-          </div>
-        </div>
-
-        <div className="flex items-center justify-center gap-2 flex-shrink-0">
-          <button
-            onClick={handleUndo}
-            disabled={!undoState || !canUndo(undoState)}
-            className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-            title="Desfazer (Ctrl+Z)"
-          >
-            <Undo2 className="h-4 w-4" />
-          </button>
-          <button
-            onClick={handleRedo}
-            disabled={!undoState || !canRedo(undoState)}
-            className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-            title="Refazer (Ctrl+Shift+Z)"
-          >
-            <Redo2 className="h-4 w-4" />
-          </button>
-
-          <div className="w-px h-8 bg-border mx-1" />
-
-          {/* Viewport toggles */}
-          <div className="flex items-center gap-0.5 bg-muted rounded-lg p-0.5">
-            <button
-              onClick={() => setViewport("desktop")}
-              className={`p-1.5 rounded-md transition-colors ${viewport === "desktop" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
-              title="Desktop"
-            >
-              <Monitor className="h-4 w-4" />
-            </button>
-            <button
-              onClick={() => setViewport("tablet")}
-              className={`p-1.5 rounded-md transition-colors ${viewport === "tablet" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
-              title="Tablet"
-            >
-              <Tablet className="h-4 w-4" />
-            </button>
-            <button
-              onClick={() => setViewport("mobile")}
-              className={`p-1.5 rounded-md transition-colors ${viewport === "mobile" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
-              title="Mobile"
-            >
-              <Smartphone className="h-4 w-4" />
-            </button>
-          </div>
-
-          <button
-            onClick={() => setShowVersionHistory(true)}
-            className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-            title="Histórico de versões"
-            aria-label="Histórico de versões"
-          >
-            <History className="h-4 w-4" />
-          </button>
-
-          <div className="w-px h-8 bg-border mx-1" />
-
-          {/* Save indicator */}
-          {saveStatus === "dirty" && (
-            <span
-              className="flex items-center gap-1.5 text-xs text-amber-500 mr-2"
-              aria-live="polite"
-              title="Alterações não salvas"
-            >
-              <CircleDot className="h-3 w-3" />
-              <span className="hidden md:inline">Alterações não salvas</span>
-              <span className="md:hidden">Não salvo</span>
-            </span>
-          )}
-          {saveStatus === "saving" && (
-            <span className="flex items-center gap-1.5 text-xs text-muted-foreground mr-2" aria-live="polite">
-              <Loader2 className="h-3 w-3 animate-spin" />
-              Salvando...
-            </span>
-          )}
-          {saveStatus === "saved" && (
-            <span className="flex items-center gap-1.5 text-xs text-emerald-500 mr-2" aria-live="polite">
-              <Check className="h-3 w-3" />
-              Salvo
-            </span>
-          )}
-
-          <button
-            onClick={() => {
-              markOnboardingStep("previewOpened")
-              window.open(`/studio/preview/${id}`, "_blank", "noopener,noreferrer")
-            }}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-          >
-            <Eye className="h-3.5 w-3.5" />
-            Preview
-          </button>
-
-          <button
-            onClick={handleSave}
-            disabled={saveStatus !== "dirty" && saveStatus !== "saving"}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-muted-foreground bg-muted hover:bg-muted/80 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-          >
-            <Save className="h-3.5 w-3.5" />
-            Salvar
-          </button>
-
-          <button
-            onClick={() => setShowPublishModal(true)}
-            className="flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-semibold text-primary-foreground bg-primary hover:opacity-90 transition-all shadow-lg"
-          >
-            <Upload className="h-3.5 w-3.5" />
-            Publicar
-          </button>
-        </div>
-      </header>
+      <StudioHeader compact embedded>
+        <span aria-hidden />
+      </StudioHeader>
+      <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
+      <StudioEditorToolbar
+        name={academy.name}
+        editingName={editingName}
+        nameValue={nameValue}
+        statusLabel={status.label}
+        statusClassName={status.className}
+        onNameChange={setNameValue}
+        onNameSubmit={handleNameSubmit}
+        onNameEditStart={() => setEditingName(true)}
+        onNameEditCancel={() => {
+          setNameValue(academy.name)
+          setEditingName(false)
+        }}
+        canUndo={Boolean(undoState && canUndo(undoState))}
+        canRedo={Boolean(undoState && canRedo(undoState))}
+        onUndo={handleUndo}
+        onRedo={handleRedo}
+        viewport={viewport as "desktop" | "tablet" | "mobile"}
+        onViewportChange={setViewport}
+        onHistory={() => setShowVersionHistory(true)}
+        saveStatus={saveStatus}
+        onPreview={() => {
+          markOnboardingStep("previewOpened")
+          window.open(`/studio/preview/${id}`, "_blank", "noopener,noreferrer")
+        }}
+        onSave={handleSave}
+        onPublish={() => setShowPublishModal(true)}
+        showBack
+        onBack={() => router.push("/studio")}
+      />
 
       {/* Main content: left panel | canvas | right panel */}
       <div className="flex flex-1 min-h-0 overflow-hidden">
@@ -611,6 +479,7 @@ export default function AcademyCanvasPage() {
               themeId={config.themeId ?? null}
               onThemeChange={(themeId) => updateConfig({ ...config, themeId })}
               landingMode
+              landingReorderOnly
               onLandingVisibilityChange={(next) =>
                 updateConfig({
                   ...config,

@@ -17,15 +17,22 @@ import {
   ArrowUpRight,
   CheckCircle,
   GripVertical,
-  Sun,
-  X,
   Trash2,
   Trophy,
   Shield,
+  X,
   ImagePlus,
   Plus,
 } from "lucide-react"
-import { AcademyShowcase, PromoSection, TrailCard } from "@smartleader/ui"
+import {
+  AcademyShowcase,
+  PromoSection,
+  TrailCard,
+  LandingCustomizerToolbar,
+  PALETTE_COLORS,
+  FONT_OPTIONS,
+  computePrimaryColor,
+} from "@smartleader/ui"
 import type { AcademyShowcaseItem } from "@smartleader/ui"
 import { dispatchOpenSearchModal, OPEN_VIDEO_CONTENT_EVENT } from "@/lib/search-modal-events"
 import {
@@ -62,30 +69,12 @@ import { learningTrails, videoContents, trendingContents, extraContents } from "
 import type { LearningTrail, VideoContent } from "@/lib/content-data"
 import { AlertCenter } from "@/components/alert-center"
 import { LANDING_SECTIONS } from "@/lib/studio/landing-sections"
-
-// ─── Customizer constants ─────────────────────────────────────────────────────
-const PALETTE_COLORS = [
-  // warm
-  "0 80% 60%",   "14 88% 55%",  "24 90% 55%",  "38 92% 50%",  "84 72% 42%",
-  // greens
-  "142 70% 42%", "158 80% 38%", "172 68% 38%", "192 78% 42%", "202 85% 48%",
-  // blues/purples
-  "217 88% 58%", "231 80% 60%", "250 84% 64%", "265 78% 58%", "288 78% 58%",
-  // pinks/grays
-  "315 74% 57%", "340 76% 50%", "210 18% 38%", "220 9% 50%",  "240 4% 30%",
-  // neutrals
-  "20 8% 35%",   "210 6% 42%",  "200 8% 50%",  "195 10% 60%", "185 10% 22%",
-]
-const FONT_OPTIONS = [
-  { label: "Inter",             value: "Inter" },
-  { label: "Geist",             value: "Geist" },
-  { label: "Roboto",            value: "Roboto" },
-  { label: "Open Sans",         value: "Open Sans" },
-  { label: "Lato",              value: "Lato" },
-  { label: "Montserrat",        value: "Montserrat" },
-  { label: "Plus Jakarta Sans", value: "Plus Jakarta Sans" },
-  { label: "DM Sans",           value: "DM Sans" },
-]
+import {
+  buildLandingPageStyle,
+  DEFAULT_CUSTOMIZER,
+  LIGHT_MODE_CSS_VARS,
+  type LandingCustomizerState,
+} from "@/lib/landing-customizer"
 
 // ─── Featured content for top hero carousel ───────────────────────────────────
 // `academySlug` liga o card à academia interna (mesmo comportamento do "Feita para você")
@@ -1681,6 +1670,11 @@ interface UniversityLandingProps {
   onOrderedMapChange?: (next: Record<string, Academy[]>) => void
   /** Esconde a barra de tutorial/edit-mode interna da landing (usado pelo studio). */
   hideEditBanner?: boolean
+  /**
+   * Modo studio reduzido: apenas reordenar seções (sem edição inline de
+   * textos, imagens ou cards). O customizer flutuante permanece visível.
+   */
+  reorderOnlyMode?: boolean
   /** Modo controlado: override do título principal do hero. */
   controlledHeroTitle?: string
   onHeroTitleChange?: (next: string) => void
@@ -1731,6 +1725,9 @@ interface UniversityLandingProps {
    */
   controlledFeaturedTrailIds?: string[]
   onFeaturedTrailIdsChange?: (next: string[]) => void
+  /** Modo controlado: paleta / fonte / cantos do customizer flutuante. */
+  controlledCustomizer?: LandingCustomizerState
+  onCustomizerChange?: (next: LandingCustomizerState) => void
 }
 
 const DEFAULT_FEATURE_FLAGS = { recommendations: true } as const
@@ -1742,6 +1739,7 @@ export function UniversityLanding({
   controlledCategoryDescs, onCategoryDescsChange,
   controlledOrderedMap, onOrderedMapChange,
   hideEditBanner = false,
+  reorderOnlyMode = false,
   controlledHeroTitle, onHeroTitleChange,
   controlledHeroSubtitle, onHeroSubtitleChange,
   controlledHeroStats, onHeroStatsChange,
@@ -1752,6 +1750,7 @@ export function UniversityLanding({
   controlledSectionOrder, onSectionOrderChange,
   controlledFeatureFlags,
   controlledFeaturedTrailIds, onFeaturedTrailIdsChange,
+  controlledCustomizer, onCustomizerChange,
 }: UniversityLandingProps) {
   const isAlife    = company?.theme === "alife"
   const isAM       = company?.theme === "am"
@@ -1808,14 +1807,27 @@ export function UniversityLanding({
     [controlledFeatureFlags, internalFeatureFlags],
   )
   const recommendationsEnabled = effectiveFeatureFlags.recommendations !== false
+  const inlineEditEnabled = isEditMode && !reorderOnlyMode
+  const customizerEnabled = inlineEditEnabled || reorderOnlyMode
+  const sectionReorderEnabled = isEditMode || reorderOnlyMode
   const [coverFlowCenter, setCoverFlowCenter] = useState(0)
 
   // ── Customizer ────────────────────────────────────────────────────────────
-  const [baseColor,        setBaseColor]        = useState("")          // base HSL "H S% L%" from grid
-  const [colorBrightness,  setColorBrightness]  = useState(50)         // 0=dark … 100=light
-  const [customFont,       setCustomFont]       = useState("")          // font family
-  const [customRadius,     setCustomRadius]     = useState(0.5)        // rem
-  const [themeMode,        setThemeMode]        = useState<"dark" | "light">("dark")
+  const [internalCustomizer, setInternalCustomizer] = useState<LandingCustomizerState>({})
+  const effectiveCustomizer = controlledCustomizer ?? internalCustomizer
+  const baseColor = effectiveCustomizer.baseColor ?? ""
+  const colorBrightness = effectiveCustomizer.colorBrightness ?? DEFAULT_CUSTOMIZER.colorBrightness
+  const customFont = effectiveCustomizer.customFont ?? ""
+  const customRadius = effectiveCustomizer.customRadius ?? DEFAULT_CUSTOMIZER.customRadius
+  const themeMode = effectiveCustomizer.themeMode ?? DEFAULT_CUSTOMIZER.themeMode
+  const updateCustomizer = useCallback(
+    (patch: Partial<LandingCustomizerState>) => {
+      const next = { ...effectiveCustomizer, ...patch }
+      onCustomizerChange?.(next)
+      setInternalCustomizer(next)
+    },
+    [effectiveCustomizer, onCustomizerChange],
+  )
   const [customizerPanel,  setCustomizerPanel]  = useState<"color" | "font" | "corner" | null>(null)
   const [fontSearch,       setFontSearch]       = useState("")
   const customizerRef = useRef<HTMLDivElement>(null)
@@ -1827,7 +1839,7 @@ export function UniversityLanding({
   }, [orderedMap])
   const progressMap = useMemo(() => getAllProgress(allAcademyIds), [allAcademyIds])
 
-  useEffect(() => { if (!isEditMode) setDragState(null) }, [isEditMode])
+  useEffect(() => { if (!inlineEditEnabled) setDragState(null) }, [inlineEditEnabled])
 
   useEffect(() => () => {
     if (recommendationsCloseRef.current) clearTimeout(recommendationsCloseRef.current)
@@ -1898,61 +1910,30 @@ export function UniversityLanding({
     return () => document.removeEventListener("mousedown", handler)
   }, [customizerPanel])
 
-  // Compute the final primary color factoring in brightness slider
-  const computedPrimary = useMemo(() => {
-    if (!baseColor) return ""
-    const [h, s, lStr] = baseColor.split(" ")
-    const baseL = parseInt(lStr)
-    const finalL = colorBrightness <= 50
-      ? 15 + (baseL - 15) * (colorBrightness / 50)
-      : baseL + (90 - baseL) * ((colorBrightness - 50) / 50)
-    return `${h} ${s} ${Math.round(finalL)}%`
-  }, [baseColor, colorBrightness])
+  const computedPrimary = useMemo(
+    () => computePrimaryColor(baseColor, colorBrightness),
+    [baseColor, colorBrightness],
+  )
 
-  // Light/Dark mode: apply vars globally to html + body (same pattern as page.tsx)
+  // Light/Dark mode: no learner, aplica vars em html/body (page.tsx). No studio
+  // (reorderOnlyMode), fica escopado ao .uc-page-wrapper via pageCustomStyle.
   useEffect(() => {
+    if (reorderOnlyMode) return
+
     const html = document.documentElement
     const body = document.body
-
-    const LIGHT_VARS: Record<string, string> = {
-      "--background":                  "0 0% 98%",
-      "--foreground":                  "210 29% 10%",
-      "--card":                        "0 0% 100%",
-      "--card-foreground":             "210 29% 10%",
-      "--popover":                     "0 0% 100%",
-      "--popover-foreground":          "210 29% 10%",
-      "--primary":                     computedPrimary || "24 90% 55%",
-      "--primary-foreground":          "0 0% 100%",
-      "--secondary":                   "210 20% 90%",
-      "--secondary-foreground":        "210 20% 18%",
-      "--muted":                       "210 20% 93%",
-      "--muted-foreground":            "210 10% 42%",
-      "--accent":                      "210 20% 90%",
-      "--accent-foreground":           "210 29% 10%",
-      "--destructive":                 "0 84.2% 60.2%",
-      "--destructive-foreground":      "0 0% 98%",
-      "--border":                      "210 15% 84%",
-      "--input":                       "210 15% 87%",
-      "--ring":                        computedPrimary || "24 90% 55%",
-      "--sidebar-background":          "0 0% 100%",
-      "--sidebar-foreground":          "210 10% 42%",
-      "--sidebar-primary":             "210 29% 10%",
-      "--sidebar-primary-foreground":  "0 0% 100%",
-      "--sidebar-accent":              "210 20% 95%",
-      "--sidebar-accent-foreground":   "210 29% 10%",
-      "--sidebar-border":              "210 15% 88%",
-      "--sidebar-ring":                computedPrimary || "24 90% 55%",
-    }
-
-    const allKeys = Object.keys(LIGHT_VARS)
+    const allKeys = Object.keys(LIGHT_MODE_CSS_VARS)
 
     if (themeMode === "light") {
-      for (const [key, val] of Object.entries(LIGHT_VARS)) {
-        html.style.setProperty(key, val)
-        body.style.setProperty(key, val)
+      for (const [key, val] of Object.entries(LIGHT_MODE_CSS_VARS)) {
+        const resolved =
+          key === "--primary" || key === "--ring" || key === "--sidebar-ring"
+            ? computedPrimary || val
+            : val
+        html.style.setProperty(key, resolved)
+        body.style.setProperty(key, resolved)
       }
     } else {
-      // Remove overrides → CSS from globals.css (dark) takes back over
       for (const key of allKeys) {
         html.style.removeProperty(key)
         body.style.removeProperty(key)
@@ -1965,20 +1946,20 @@ export function UniversityLanding({
         body.style.removeProperty(key)
       }
     }
-  }, [themeMode, computedPrimary])
+  }, [themeMode, computedPrimary, reorderOnlyMode])
 
-  // Build CSS variable overrides for the whole page wrapper
-  const pageCustomStyle = useMemo<React.CSSProperties>(() => {
-    const s: Record<string, string> = {}
-    if (computedPrimary) s["--primary"] = computedPrimary
-    s["--radius"] = `${customRadius}rem`
-    if (customFont) s.fontFamily = `"${customFont}", sans-serif`
-    return s as React.CSSProperties
-  }, [computedPrimary, customFont, customRadius])
+  const pageCustomStyle = useMemo(
+    () =>
+      buildLandingPageStyle({
+        computedPrimary,
+        customRadius,
+        customFont,
+        themeMode,
+        scopedLightMode: reorderOnlyMode,
+      }),
+    [computedPrimary, customFont, customRadius, themeMode, reorderOnlyMode],
+  )
 
-  const filteredFonts = fontSearch
-    ? FONT_OPTIONS.filter(f => f.label.toLowerCase().includes(fontSearch.toLowerCase()))
-    : FONT_OPTIONS
 
   useEffect(() => {
     // Reseta apenas o state INTERNO; o controlador externo (studio) preserva
@@ -2131,17 +2112,18 @@ export function UniversityLanding({
 
   return (
     <EditableTextProvider
-      isEditing={isEditMode}
+      isEditing={inlineEditEnabled}
       overrides={controlledTextOverrides}
       onOverridesChange={onTextOverridesChange}
     >
     <EditableImageProvider
-      isEditing={isEditMode}
+      isEditing={inlineEditEnabled}
       overrides={controlledContentImageOverrides}
       onOverridesChange={onContentImageOverridesChange}
     >
     <EditableSectionProvider
-      isEditing={isEditMode}
+      isEditing={sectionReorderEnabled}
+      reorderOnly={reorderOnlyMode}
       visibility={controlledSectionVisibility}
       onVisibilityChange={onSectionVisibilityChange}
       orderedSectionIds={effectiveSectionOrder}
@@ -2186,7 +2168,7 @@ export function UniversityLanding({
           title={controlledHeroTitle}
           subtitle={controlledHeroSubtitle}
           stats={controlledHeroStats}
-          isEditing={isEditMode}
+          isEditing={inlineEditEnabled}
           onTitleChange={onHeroTitleChange}
           onSubtitleChange={onHeroSubtitleChange}
           onStatsChange={onHeroStatsChange}
@@ -2204,11 +2186,11 @@ export function UniversityLanding({
         // que faz a primeira linha de academias aparecer sobre o hero. Essa
         // sobreposição é puramente decorativa na página real e atrapalha a
         // edição de KPIs e título do hero no canvas.
-        style={{ marginTop: isEditMode ? 24 : "-95px" }}
+        style={{ marginTop: inlineEditEnabled ? 24 : "-95px" }}
       >
 
         {/* Edit mode banner */}
-        {isEditMode && !hideEditBanner && (
+        {inlineEditEnabled && !hideEditBanner && (
           <div className="flex items-center gap-3 mb-5 px-4 py-3 rounded-xl bg-primary/10 border border-primary/20">
             <Pencil className="h-5 w-5 text-primary flex-shrink-0" />
             <div>
@@ -2265,7 +2247,7 @@ export function UniversityLanding({
                     title={categoryNames[cat.id] ?? cat.name}
                     description={categoryDescs[cat.id] ?? cat.description}
                     onSelect={onSelectAcademy}
-                    isEditMode={isEditMode}
+                    isEditMode={inlineEditEnabled}
                     dragState={dragState}
                     onDragStart={handleDragStart}
                     onDragOver={handleDragOver}
@@ -2298,7 +2280,7 @@ export function UniversityLanding({
                   <FeaturedTrailCard
                     trail={learningTrails[0]}
                     onSelect={setSelectedTrail}
-                    studioEditMode={isEditMode}
+                    studioEditMode={inlineEditEnabled}
                     controlledTrailIds={controlledFeaturedTrailIds}
                     onTrailIdsChange={onFeaturedTrailIdsChange}
                   />
@@ -2400,218 +2382,26 @@ export function UniversityLanding({
       onClose={() => setSelectedContent(null)}
     />
 
-    {/* ═══════════════════════════════════════════════════════════════════════
-        FLOATING CUSTOMIZER TOOLBAR — only visible in edit/admin mode
-    ════════════════════════════════════════════════════════════════════════ */}
-    {isEditMode && <div ref={customizerRef} className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[200]" style={{ pointerEvents: "auto" }}>
-
-      {/* ── Panel: Color palette ────────────────────────────────────────── */}
-      {customizerPanel === "color" && (() => {
-        const [h, s] = baseColor ? baseColor.split(" ") : ["24", "90%"]
-        const trackGradient = `linear-gradient(to bottom, hsl(${h} ${s} 92%), hsl(${h} ${s} 58%), hsl(${h} ${s} 12%))`
-        const thumbTop = `${100 - colorBrightness}%`
-        return (
-          <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-3 w-[320px] rounded-2xl bg-black/80 backdrop-blur-2xl border border-white/10 shadow-2xl p-5">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-white font-bold text-base">Color palette</h3>
-              <button onClick={() => setCustomizerPanel(null)} className="text-white/40 hover:text-white transition-colors">
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-            <div className="flex gap-4 items-stretch">
-              {/* Color grid */}
-              <div className="grid grid-cols-5 gap-2 flex-1">
-                {PALETTE_COLORS.map((hsl) => (
-                  <button
-                    key={hsl}
-                    onClick={() => { setBaseColor(hsl); setColorBrightness(50) }}
-                    className="w-9 h-9 rounded-full transition-all duration-150 hover:scale-110 focus:outline-none flex-shrink-0"
-                    style={{
-                      background: `hsl(${hsl})`,
-                      boxShadow: baseColor === hsl
-                        ? `0 0 0 2px #fff, 0 0 0 4px hsl(${hsl})`
-                        : undefined,
-                    }}
-                  />
-                ))}
-              </div>
-
-              {/* Vertical brightness slider */}
-              <div className="flex flex-col items-center gap-2 flex-shrink-0">
-                <div
-                  className="relative w-6 rounded-full overflow-visible cursor-pointer flex-1"
-                  style={{ background: trackGradient, minHeight: "188px" }}
-                  onPointerDown={(e) => {
-                    e.currentTarget.setPointerCapture(e.pointerId)
-                    const rect = e.currentTarget.getBoundingClientRect()
-                    setColorBrightness(Math.round(100 - Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100))))
-                  }}
-                  onPointerMove={(e) => {
-                    if (e.buttons !== 1) return
-                    const rect = e.currentTarget.getBoundingClientRect()
-                    setColorBrightness(Math.round(100 - Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100))))
-                  }}
-                >
-                  {/* Thumb */}
-                  <div
-                    className="absolute left-1/2 -translate-x-1/2 w-7 h-7 rounded-xl border-[3px] border-white shadow-lg transition-top duration-75 pointer-events-none"
-                    style={{
-                      top: thumbTop,
-                      transform: "translate(-50%, -50%)",
-                      background: `hsl(${computedPrimary || "24 90% 55%"})`,
-                    }}
-                  />
-                </div>
-                {baseColor && (
-                  <button
-                    onClick={() => { setBaseColor(""); setColorBrightness(50) }}
-                    className="text-white/40 hover:text-white text-[10px] transition-colors"
-                  >
-                    Reset
-                  </button>
-                )}
-              </div>
-            </div>
-          </div>
-        )
-      })()}
-
-      {/* ── Panel: Font family ──────────────────────────────────────────── */}
-      {customizerPanel === "font" && (
-        <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-3 w-72 rounded-2xl bg-black/80 backdrop-blur-2xl border border-white/10 shadow-2xl overflow-hidden">
-          <div className="p-4 pb-0">
-            <div className="flex items-center justify-between mb-3">
-              <div className="flex items-center gap-2 bg-white/10 rounded-lg px-3 py-2 flex-1 mr-2">
-                <Search className="h-3.5 w-3.5 text-white/50 flex-shrink-0" />
-                <input
-                  value={fontSearch}
-                  onChange={e => setFontSearch(e.target.value)}
-                  placeholder="Heading font"
-                  className="bg-transparent text-white placeholder-white/40 text-sm flex-1 outline-none"
-                />
-              </div>
-              <button onClick={() => setCustomizerPanel(null)} className="text-white/40 hover:text-white transition-colors">
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-            <div className="flex gap-3 text-xs border-b border-white/10 pb-2 mb-1">
-              {["All", "Sans", "Serif", "Display"].map(cat => (
-                <button key={cat} className="text-white/60 hover:text-white transition-colors font-medium pb-1 border-b-2 border-transparent data-[active=true]:border-white data-[active=true]:text-white"
-                  data-active={cat === "All" ? "true" : undefined}>
-                  {cat}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="max-h-52 overflow-y-auto px-2 py-2">
-            {filteredFonts.map(font => (
-              <button
-                key={font.value}
-                onClick={() => { setCustomFont(font.value); setFontSearch("") }}
-                className="w-full text-left px-3 py-2.5 rounded-xl text-base hover:bg-white/10 transition-colors flex items-center justify-between"
-                style={{ fontFamily: `"${font.value}", sans-serif`, color: customFont === font.value ? "#fff" : "rgba(255,255,255,0.65)" }}
-              >
-                {font.label}
-                {customFont === font.value && <CheckCircle className="h-3.5 w-3.5 text-white flex-shrink-0" />}
-              </button>
-            ))}
-          </div>
-          {customFont && (
-            <div className="border-t border-white/10 px-4 py-2 flex justify-end">
-              <button onClick={() => setCustomFont("")} className="text-white/40 hover:text-white text-xs transition-colors">
-                Reset
-              </button>
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* ── Panel: Corner style ─────────────────────────────────────────── */}
-      {customizerPanel === "corner" && (
-        <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-3 w-72 rounded-2xl bg-black/80 backdrop-blur-2xl border border-white/10 shadow-2xl p-5">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-white font-bold text-base">Corner style</h3>
-            <button onClick={() => setCustomizerPanel(null)} className="text-white/40 hover:text-white transition-colors">
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-          <div className="border-t border-white/10 pt-4">
-            <div className="flex items-center gap-3">
-              <div className="w-5 h-5 border-2 border-white/40 flex-shrink-0" style={{ borderRadius: "0px" }} />
-              <input
-                type="range"
-                min={0}
-                max={1.5}
-                step={0.05}
-                value={customRadius}
-                onChange={e => setCustomRadius(Number(e.target.value))}
-                className="flex-1 h-1 rounded-full cursor-pointer accent-white"
-                style={{ background: `linear-gradient(to right, white ${(customRadius / 1.5) * 100}%, rgba(255,255,255,0.15) 0%)` }}
-              />
-              <div className="w-5 h-5 border-2 border-white/40 flex-shrink-0 rounded-full" />
-            </div>
-            <div className="flex justify-between text-white/30 text-[10px] mt-1.5 px-1">
-              <span>Sharp</span>
-              <span>Round</span>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ── Toolbar pill ─────────────────────────────────────────────────── */}
-      <div className="flex items-center gap-1 px-2.5 py-2 rounded-[18px] backdrop-blur-2xl bg-black/60 border border-white/10 shadow-2xl">
-        {/* Dark / Light mode toggle */}
-        <button
-          onClick={() => setThemeMode(m => m === "dark" ? "light" : "dark")}
-          className={`w-9 h-9 flex items-center justify-center rounded-[12px] transition-all ${themeMode === "light" ? "bg-white text-black" : "text-white/50 hover:text-white hover:bg-white/10"}`}
-          title={themeMode === "dark" ? "Mudar para Light" : "Mudar para Dark"}
-        >
-          <Sun className="h-4 w-4" />
-        </button>
-
-        {/* Color */}
-        <button
-          onClick={() => setCustomizerPanel(customizerPanel === "color" ? null : "color")}
-          className={`w-9 h-9 flex items-center justify-center rounded-[12px] transition-all ${customizerPanel === "color" ? "bg-white/20 ring-2 ring-white/30" : "hover:bg-white/10"}`}
-          title="Cor do tema"
-        >
-          <div
-            className="w-5 h-5 rounded-full shadow-md"
-            style={{ background: `hsl(${computedPrimary || "24 90% 55%"})` }}
-          />
-        </button>
-
-        {/* Font */}
-        <button
-          onClick={() => setCustomizerPanel(customizerPanel === "font" ? null : "font")}
-          className={`w-9 h-9 flex items-center justify-center rounded-[12px] transition-all font-bold text-base ${customizerPanel === "font" ? "bg-white/20 text-white ring-2 ring-white/30" : "text-white/50 hover:text-white hover:bg-white/10"}`}
-          title="Fonte"
-          style={customFont ? { fontFamily: `"${customFont}", sans-serif` } : undefined}
-        >
-          H
-        </button>
-
-        {/* Text / body font — same as heading for now */}
-        <button
-          className="w-9 h-9 flex items-center justify-center rounded-[12px] text-white/50 hover:text-white hover:bg-white/10 transition-all font-medium text-sm"
-          title="Fonte do texto"
-        >
-          T
-        </button>
-
-        {/* Corner */}
-        <button
-          onClick={() => setCustomizerPanel(customizerPanel === "corner" ? null : "corner")}
-          className={`w-9 h-9 flex items-center justify-center rounded-[12px] transition-all ${customizerPanel === "corner" ? "bg-white/20 text-white ring-2 ring-white/30" : "text-white/50 hover:text-white hover:bg-white/10"}`}
-          title="Arredondamento"
-        >
-          <div
-            className="w-5 h-5 border-[2px] border-current"
-            style={{ borderRadius: `${Math.round(customRadius * 8)}px` }}
-          />
-        </button>
+    {customizerEnabled && (
+      <div
+        ref={customizerRef}
+        className={`fixed left-1/2 -translate-x-1/2 z-[200] ${reorderOnlyMode ? "bottom-[88px]" : "bottom-6"}`}
+        style={{ pointerEvents: "auto" }}
+      >
+        <LandingCustomizerToolbar
+          activePanel={customizerPanel}
+          onPanelChange={setCustomizerPanel}
+          customizer={effectiveCustomizer}
+          onCustomizerChange={updateCustomizer}
+          reorderOnlyMode={reorderOnlyMode}
+          fontSearch={fontSearch}
+          onFontSearchChange={setFontSearch}
+          paletteColors={PALETTE_COLORS}
+          fontOptions={FONT_OPTIONS}
+          computedPrimary={computedPrimary}
+        />
       </div>
-    </div>}
+    )}
     </>
     </EditableSectionProvider>
     </EditableImageProvider>

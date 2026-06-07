@@ -1,9 +1,10 @@
 /**
  * Shim para `next/navigation` · hooks de routing do Next.js mapeados pra
- * stubs SPA compativeis. O Nutshell nao tem URL routing por hora (usa
- * NavigationContext interno) · entao searchParams/router viram no-ops
- * sensatos pra nao quebrar codigo migrado do sml_uc.
+ * SPA reativa dentro do Nutshell. push/replace disparam `uc-navigate` e
+ * popstate para re-render dos consumidores via useSyncExternalStore.
  */
+
+import { useSyncExternalStore } from 'react';
 
 export interface ReadonlyURLSearchParams {
   get(name: string): string | null;
@@ -17,21 +18,72 @@ export interface ReadonlyURLSearchParams {
   [Symbol.iterator](): IterableIterator<[string, string]>;
 }
 
-/* Le da URL real do window · permite deep-link `?academy=foo` continuar
-   funcionando, mas mudancas via router.push nao re-disparam o hook (SPA
-   nao reage a History API sem listener · ok pra MVP). */
+export const UC_NAVIGATE_EVENT = 'uc-navigate';
+export const NUTSHELL_NAVIGATE_HOME_EVENT = 'nutshell-navigate-home';
+
+function readSearch(): string {
+  if (typeof window === 'undefined') return '';
+  return window.location.search;
+}
+
+function readPathname(): string {
+  if (typeof window === 'undefined') return '/';
+  return window.location.pathname;
+}
+
 function readParams(): URLSearchParams {
   if (typeof window === 'undefined') return new URLSearchParams();
   return new URLSearchParams(window.location.search);
 }
 
+function notifyNavigate(): void {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(new Event(UC_NAVIGATE_EVENT));
+}
+
+function navigateToHref(href: string, replace = false): void {
+  if (typeof window === 'undefined') return;
+  if (replace) {
+    window.history.replaceState({}, '', href);
+  } else {
+    window.history.pushState({}, '', href);
+  }
+  notifyNavigate();
+}
+
+function subscribe(callback: () => void): () => void {
+  if (typeof window === 'undefined') return () => undefined;
+  window.addEventListener(UC_NAVIGATE_EVENT, callback);
+  window.addEventListener('popstate', callback);
+  return () => {
+    window.removeEventListener(UC_NAVIGATE_EVENT, callback);
+    window.removeEventListener('popstate', callback);
+  };
+}
+
+export function parseRouteParams(pathname: string): Record<string, string> {
+  const academyAnalytics = pathname.match(/^\/studio\/academy\/([^/]+)\/analytics\/?$/);
+  if (academyAnalytics) return { id: academyAnalytics[1] };
+
+  const academy = pathname.match(/^\/studio\/academy\/([^/]+)\/?$/);
+  if (academy) return { id: academy[1] };
+
+  const preview = pathname.match(/^\/studio\/preview\/([^/]+)\/?$/);
+  if (preview) return { id: preview[1] };
+
+  const trilha = pathname.match(/^\/trilhas\/([^/]+)\/?$/);
+  if (trilha) return { id: trilha[1] };
+
+  return {};
+}
+
 export function useSearchParams(): ReadonlyURLSearchParams {
-  return readParams() as unknown as ReadonlyURLSearchParams;
+  const search = useSyncExternalStore(subscribe, readSearch, () => '');
+  return new URLSearchParams(search) as unknown as ReadonlyURLSearchParams;
 }
 
 export function usePathname(): string {
-  if (typeof window === 'undefined') return '/';
-  return window.location.pathname;
+  return useSyncExternalStore(subscribe, readPathname, () => '/');
 }
 
 export interface NavigateOptions {
@@ -52,33 +104,23 @@ export interface AppRouterInstance {
 }
 
 export function useRouter(): AppRouterInstance {
-  /* No-op router · push/replace atualizam a URL via history mas nao re-renderizam
-     nada (o modulo Universidade controla view via state local). Suficiente
-     pra evitar crash em codigo migrado. options (scroll, etc) sao ignorados. */
   return {
-    push: (href: string) => {
-      if (typeof window !== 'undefined') {
-        window.history.pushState({}, '', href);
-      }
-    },
-    replace: (href: string) => {
-      if (typeof window !== 'undefined') {
-        window.history.replaceState({}, '', href);
-      }
-    },
+    push: (href: string) => navigateToHref(href, false),
+    replace: (href: string) => navigateToHref(href, true),
     back: () => {
       if (typeof window !== 'undefined') window.history.back();
     },
     forward: () => {
       if (typeof window !== 'undefined') window.history.forward();
     },
-    refresh: () => {},
+    refresh: () => notifyNavigate(),
     prefetch: () => {},
   };
 }
 
 export function useParams<T = Record<string, string | string[]>>(): T {
-  return {} as T;
+  const pathname = usePathname();
+  return parseRouteParams(pathname) as T;
 }
 
 export const redirect = (_href: string): never => {

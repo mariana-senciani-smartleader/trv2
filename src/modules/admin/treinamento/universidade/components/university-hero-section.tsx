@@ -13,7 +13,7 @@ export interface UniversityHeroSectionProps {
   title?: string
   /** Subtítulo abaixo do título. */
   subtitle?: string
-  /** 3 KPIs amber (label + valor + ícone Lucide opcional).
+  /** 3 KPIs do hero (label + valor + ícone Lucide opcional).
    * `icon` é o nome PascalCase do componente Lucide. Quando `undefined`,
    * o componente cai no ícone default da posição (ver `DEFAULT_STAT_ICONS`). */
   stats?: { label: string; value: string; icon?: string }[]
@@ -417,18 +417,18 @@ export function UniversityHeroSection({
               const isEditingStats = Boolean(isEditing && onStatsChange)
               return (
                 <div key={i} className="flex items-center gap-2.5 shrink-0">
-                  <div className="flex items-center justify-center h-10 w-10 sm:h-11 sm:w-11 rounded-lg bg-amber-900/50 border border-amber-700/40 shrink-0">
+                  <div className="flex items-center justify-center h-10 w-10 sm:h-11 sm:w-11 rounded-lg bg-primary/20 border border-primary/30 shrink-0">
                     {isEditingStats ? (
                       <IconPicker
                         value={iconName}
                         onChange={(name) => updateStat(i, { icon: name })}
                         size={20}
                         triggerTitle="Trocar ícone"
-                        triggerClassName="w-9 h-9 sm:w-10 sm:h-10 text-amber-200"
+                        triggerClassName="w-9 h-9 sm:w-10 sm:h-10 text-primary"
                       />
                     ) : (
                       renderLucideIcon(iconName, {
-                        className: "h-4 w-4 sm:h-5 sm:w-5 text-amber-200",
+                        className: "h-4 w-4 sm:h-5 sm:w-5 text-primary",
                       })
                     )}
                   </div>

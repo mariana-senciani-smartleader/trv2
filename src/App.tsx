@@ -4,6 +4,7 @@ import SuperAdminShell from './components/layout/superadmin/SuperAdminShell';
 import InicioModule from './modules/shared/inicio';
 import SmartAppsModule from './modules/admin/smartapps';
 import TreinamentoModule from './modules/admin/treinamento';
+import UniversidadeCorporativaModule from './modules/admin/universidade-corporativa';
 import WhiteboardWelcomeModal from './components/devmode/WhiteboardWelcomeModal';
 import DevFloatingBar from './components/devmode/DevFloatingBar';
 import { Sia, AccountTransitionOverlay } from '@smartleader/ui';
@@ -21,6 +22,8 @@ function ModuleRouter() {
       return <SmartAppsModule />;
     case 'treinamento':
       return <TreinamentoModule />;
+    case 'universidade-corporativa':
+      return <UniversidadeCorporativaModule />;
     default:
       return <InicioModule />;
   }

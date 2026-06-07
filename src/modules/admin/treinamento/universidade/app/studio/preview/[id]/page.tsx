@@ -6,6 +6,7 @@ import { AlertTriangle, X, Loader2, Play, BookOpen, Users, Trophy, ArrowLeft } f
 import { loadAcademy, UNIVERSITY_ID } from "@/lib/studio/studio-persistence"
 import type { AcademyDraft, PageBlock } from "@/lib/studio/studio-types"
 import { themePresets } from "@/lib/theme-presets"
+import { mergeCustomizerOntoThemeStyle } from "@/lib/landing-customizer"
 import { UniversityLanding } from "@/components/university-landing"
 import { HeroSection } from "@/components/hero-section"
 import { FavoritesProvider } from "@/components/favorites-context"
@@ -441,6 +442,16 @@ export default function PreviewPage() {
     () => (landing ? buildOrderedMapFromIds(landing.orderedMap) : undefined),
     [landing],
   )
+  const previewThemeStyle = useMemo(() => {
+    if (!academy) return undefined
+    const preset = academy.config.themeId
+      ? themePresets.find((t) => t.id === academy.config.themeId)
+      : null
+    return mergeCustomizerOntoThemeStyle(
+      preset?.vars as React.CSSProperties | undefined,
+      landing?.customizer,
+    )
+  }, [academy, landing?.customizer])
 
   if (loading) {
     return (
@@ -490,13 +501,12 @@ export default function PreviewPage() {
       {/* Área rolável do conteúdo (tema aplicado quando config.themeId existe) */}
       <div className="flex-1 min-h-0 overflow-y-auto">
         <div
-          className={`min-h-full ${isUniversity || isCatalogAcademy || academy.config.themeId ? "bg-background text-foreground" : ""}`}
-          style={(academy.config.themeId ? themePresets.find((t) => t.id === academy.config.themeId)?.vars : undefined) as React.CSSProperties}
+          className={`universidade-root min-h-full ${isUniversity || isCatalogAcademy || previewThemeStyle ? "bg-background text-foreground" : ""}`}
+          style={previewThemeStyle}
         >
           {isUniversity ? (
             <FavoritesProvider>
-              <div className="uc-page-wrapper relative w-full h-full">
-                <UniversityLanding
+              <UniversityLanding
                   onSelectAcademy={() => {
                     /* preview não navega para academias filhas */
                   }}
@@ -514,8 +524,8 @@ export default function PreviewPage() {
                   controlledSectionOrder={landing?.sectionOrder}
                   controlledFeatureFlags={landing?.featureFlags}
                   controlledFeaturedTrailIds={landing?.featuredTrailIds}
+                  controlledCustomizer={landing?.customizer}
                 />
-              </div>
             </FavoritesProvider>
           ) : isCatalogAcademy && catalogAcademy ? (
             <FavoritesProvider>
