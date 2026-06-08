@@ -12,8 +12,17 @@ export interface MetasContextValue {
   /** Cria um novo ciclo clonando OKRs/KRs/responsáveis do ciclo de origem com o
    *  atingimento zerado (currentValue → initialValue, sem check-ins). */
   copyCycle: (sourceCycleId: string, cycle: Omit<Cycle, 'id' | 'createdAt'>) => string;
+  /** Atualiza o ciclo no lugar (nome/período/descrição). O versionamento e o
+   *  histórico no banco são regra de negócio do backend (card de HU), não modelados
+   *  neste protótipo in-memory. */
+  updateCycle: (id: string, data: Partial<Omit<Cycle, 'id' | 'createdAt'>>) => void;
   closeCycle: (id: string) => void;
   reopenCycle: (id: string) => void;
+  /** Soft-delete · o ciclo some do dropdown e não conta para cálculos, mas permanece
+   *  no estado (espelha o "fica no banco pro histórico"). Não exclui ciclo ativo. */
+  deleteCycle: (id: string) => void;
+  /** Ids de ciclos excluídos (soft-delete) · escondidos de dropdown e cálculos. */
+  deletedCycleIds: Set<string>;
   /** Ids de ciclos escondidos só do dropdown de seleção (não afeta dados/relatório). */
   hiddenDropdownCycleIds: Set<string>;
   /** Esconde um ciclo do dropdown · não exclui o ciclo. */

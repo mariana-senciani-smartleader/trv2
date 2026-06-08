@@ -209,7 +209,7 @@ Registrado em `src/main.tsx` dentro do `SiaBridge` (próximo a `<App />`) · per
 
 | Tipo | Operações |
 |---|---|
-| Cycles | `addCycle`, `closeCycle`, `reopenCycle`, `setActiveCycleId` |
+| Cycles | `addCycle`, `copyCycle`, `updateCycle` (in-place), `closeCycle`, `reopenCycle`, `deleteCycle` (soft via `deletedCycleIds`), `setActiveCycleId`, `hideCycleFromDropdown` |
 | OKRs | `addOKR`, `updateOKR`, `deleteOKR` (cascade KRs), `deactivateOKR` (soft) |
 | KRs | `addKR`, `updateKR`, `deleteKR` (cascade sub-KRs + check-ins) |
 | CheckIns | `addCheckIn` (auto-atualiza `currentValue` + `lastCheckinDate` do KR alvo) |
@@ -232,6 +232,7 @@ Todas as funções puras vivem em `logic/` · sem JSX, sem hooks, fácil de test
 | `overview.ts` | `computeBurnUpData` (mock estático · ver §pendências), `computeTeamStats` (com tone ok/warn/late), `computePendingKrs`, `computeResponsibleMap` |
 | `reports.ts` | `REPORT_TYPES` (7), `MOCK_REPORTS` (10 rows · 3 custom + 7 pré-definidos), `REPORTS_TOTAL_PAGES = 10` |
 | `settings.ts` | `FREQUENCY_OPTIONS` (4) com hint diferenciado por perfil, `DEFAULT_FREQUENCY = 'semanal'`, `frequencyLabel` |
+| `cycles.ts` | `validateCycleDates(input, existingCycles, mode)` · regras de coexistência do card OKR V2 (fim>início, máx 2 ativos, janela 30 dias) · `CYCLE_TRANSITION_DAYS = 30`, `MAX_ACTIVE_CYCLES = 2` |
 
 ## Padrões adotados
 
@@ -282,6 +283,44 @@ Todo `delete*` passa por modal de confirmação:
 | Excluir relatório(s) | `ConfirmDeleteReportModal` | texto dinâmico 1 vs N |
 
 `deactivateOKR` (soft-delete via dropdown "Encerrar OKR") **não** pede confirmação · é reversível mudando `active: false`.
+
+### CRUD de Ciclo · menu 3-pontos (Admin)
+
+A toolbar de ciclo (`cycleBar` em `OkrsHierarchyTab`) fecha o CRUD do ciclo · tudo restrito ao Admin (o bloco inteiro é `isAdmin &&`). Botões diretos: **Criar ciclo** e **Encerrar ciclo** (destructive, `disabled` quando encerrado). Um `MetasDropdownMenu` (3-pontos) à direita do Encerrar agrupa as ações sobre o **ciclo selecionado** (`activeCycle`):
+
+| Item | Ação |
+|---|---|
+| Copiar ciclo | abre `CopyCycleModal` → `CycleFormModal` em modo cópia (saiu de botão standalone pro menu) |
+| Editar ciclo | abre `CycleFormModal` com `editing={activeCycle}` · pré-preenche nome/período/descrição, salva via `updateCycle` (in-place) |
+| Excluir ciclo | `danger` · sempre clicável · abre `ConfirmDeleteCycleModal` |
+
+`ConfirmDeleteCycleModal` é um modal de dois estados (espelha `ConfirmCloseCycleModal`):
+
+- Ciclo **ativo** → bloqueia · instrução "encerre antes de excluir", só botão "Entendi" (sem ação destrutiva). Reforçado também no Provider (`deleteCycle` ignora ciclo ativo).
+- Ciclo **encerrado** → confirma · `deleteCycle` faz **soft-delete** (adiciona ao `deletedCycleIds`): some do dropdown e dos cálculos, mas permanece em `cycles`. Se o excluído era o selecionado, a seleção reaponta pro ciclo não-excluído mais recente.
+
+**`deleteCycle` (soft-delete) vs `hideCycleFromDropdown` (X) convivem:**
+
+| Ação | Some do dropdown | Conta em cálculos/relatórios | Trigger |
+|---|---|---|---|
+| `hideCycleFromDropdown` (X no dropdown) | sim | **sim** (só declutter visual) | X ao lado de ciclo encerrado no `MetasSelect` |
+| `deleteCycle` (Excluir) | sim | **não** | menu 3-pontos |
+
+O filtro do dropdown exclui **ambos**: `!deletedCycleIds.has(c.id) && (c.id === activeCycle.id || !hiddenDropdownCycleIds.has(c.id))`.
+
+> **Regra de HU (não implementada · backend):** editar ciclo deve gerar **nova versão** para manter histórico no banco, e criar/editar/excluir/copiar devem aparecer num **log de auditoria**. Isso é regra de negócio do card de HU, fora do escopo do protótipo in-memory · `updateCycle` atualiza in-place e não há UI de log. Cálculos cross-ciclo futuros (ex.: Relatórios reais) devem respeitar `deletedCycleIds`.
+
+### Validação de criação de ciclo (card OKR V2 · `86ahbgyk2`)
+
+`CycleFormModal` valida no `handleSave` via `validateCycleDates` (`logic/cycles.ts`), na ordem do card, mostrando a **primeira** falha num banner de erro (`formErrorBanner`) no topo do modal. Aplica a `create` e `copy`; no `edit` só a regra de datas (5.1).
+
+| Regra | Lógica | Mensagem |
+|---|---|---|
+| `5.1` fim > início | `end <= start` bloqueia (cobre o "mesmo dia" que o picker deixa passar) | "A data de encerramento deve ser posterior à data de início." |
+| `5.2` máx 2 ativos | **concorrência temporal** (`maxConcurrent`), não contagem · bloqueia se o novo intervalo gerar 3+ ciclos `status==='active'` sobrepostos no mesmo instante. A sobreposição planejada (1 mês entre ciclos consecutivos) é permitida (2 ativos) | "Limite de 2 ciclos ativos simultâneos atingido..." |
+| `5.3` janela 30 dias | ref = ciclo de maior `endDate` (não-excluído). `start > ref.end` (buraco) ou `start < ref.end − 30d` (sobreposição > 30d) | duas mensagens distintas (Cenários 4 e 3) |
+
+Sucesso dispara um `Notification` (toast `toastWrap`, auto-dismiss 3s) na `OkrsHierarchyTab` via `onSaved`. **Modelo de "ativo":** no protótipo `status==='active'` é setado na criação; a **ativação automática por data / standby** (ciclo agendado que liga sozinho na data de início, sem botão "Iniciar", com sobreposição auto-encerrada após 30 dias) é modelo de backend/HU, não implementada aqui · igual ao log. ⚠️ O **Cenário 5** do card foi escrito assumindo "ativo = criado", o que conflita com "criar N ciclos / ativo = rodando por data" · a leitura adotada conta só `status==='active'`.
 
 ### Ciclo encerrado · bloqueio visual
 

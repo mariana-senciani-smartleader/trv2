@@ -1,6 +1,6 @@
-import { useRef, useState } from 'react';
-import { Button } from '@smartleader/ui';
-import { ArrowDown, Copy, Flag, Funnel, Plus, Search, Users } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Button, Notification } from '@smartleader/ui';
+import { ArrowDown, Flag, Funnel, Plus, Search, Users } from 'lucide-react';
 import { useMetas } from '../../../../hooks/useMetas';
 import { useMetasOkrVersion } from '../../../../hooks/useMetasOkrVersion';
 import { useMetasViewProfile } from '../../../../hooks/useMetasViewProfile';
@@ -11,11 +11,13 @@ import { computeMetasVisibility, personaForViewProfile } from '../logic/visibili
 // persona já importado acima · usado tb pro pre-fill do quick-add (Líder/Colab veem o stub).
 import CycleProgressRing from '../components/CycleProgressRing';
 import MetasSelect from '../components/MetasSelect';
+import MetasDropdownMenu from '../components/MetasDropdownMenu';
 import OkrCard from '../components/OkrCard';
 import OrgOkrPill from '../components/OrgOkrPill';
 import CycleFormModal from '../components/modals/CycleFormModal';
 import CopyCycleModal from '../components/modals/CopyCycleModal';
 import RemoveCycleModal from '../components/modals/RemoveCycleModal';
+import ConfirmDeleteCycleModal from '../components/modals/ConfirmDeleteCycleModal';
 import OkrFormModal from '../components/modals/OkrFormModal';
 import KrFormModal from '../components/modals/KrFormModal';
 import ChildKrFormModal from '../components/modals/ChildKrFormModal';
@@ -41,6 +43,8 @@ export default function OkrsHierarchyTab() {
     krs,
     reopenCycle,
     closeCycle,
+    deleteCycle,
+    deletedCycleIds,
     hideCycleFromDropdown,
     hiddenDropdownCycleIds,
     addKR,
@@ -70,6 +74,13 @@ export default function OkrsHierarchyTab() {
   /* Cópia de ciclo · explicação → form de criação em modo cópia. */
   const [copyCycleExplainOpen, setCopyCycleExplainOpen] = useState(false);
   const [cycleCopyFromId, setCycleCopyFromId] = useState<string | null>(null);
+  /* Ciclo em edição (menu 3-pontos · CycleFormModal em modo update). */
+  const [editingCycle, setEditingCycle] = useState<Cycle | null>(null);
+  /* Ciclo alvo da exclusão (menu 3-pontos · modal decide bloquear/confirmar). */
+  const [cycleToDelete, setCycleToDelete] = useState<Cycle | null>(null);
+  /* Toast de sucesso da criação/cópia/edição de ciclo · auto-dismiss em 3s. */
+  const [cycleToast, setCycleToast] = useState<{ id: number; message: string } | null>(null);
+  const cycleToastTimer = useRef<number | null>(null);
   /* Ciclo a esconder do dropdown (X nos encerrados · Admin · não exclui o ciclo). */
   const [cycleToHide, setCycleToHide] = useState<Cycle | null>(null);
   const [okrModalOpen, setOkrModalOpen] = useState(false);
@@ -98,6 +109,15 @@ export default function OkrsHierarchyTab() {
   const [checkInKr, setCheckInKr] = useState<KeyResult | null>(null);
   /* KR de detalhe a restaurar quando o check-in (aberto a partir dele) fechar. */
   const [checkInReturnKrId, setCheckInReturnKrId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!cycleToast) return;
+    if (cycleToastTimer.current) window.clearTimeout(cycleToastTimer.current);
+    cycleToastTimer.current = window.setTimeout(() => setCycleToast(null), 3000);
+    return () => {
+      if (cycleToastTimer.current) window.clearTimeout(cycleToastTimer.current);
+    };
+  }, [cycleToast]);
 
   /* Usuário atual · persona fixa do perfil (Líder/Colaborador) ou 'Você' (Admin). */
   const currentUser = personaForViewProfile(viewProfile) ?? 'Você';
@@ -326,8 +346,12 @@ export default function OkrsHierarchyTab() {
             value={activeCycle.id}
             onChange={setActiveCycleId}
             options={cyclesByRecent
-              // Esconde os removidos do dropdown · mantém sempre o ciclo selecionado.
-              .filter(c => c.id === activeCycle.id || !hiddenDropdownCycleIds.has(c.id))
+              // Esconde do dropdown: escondidos (X) e excluídos (soft-delete) · mantém sempre o selecionado.
+              .filter(
+                c =>
+                  !deletedCycleIds.has(c.id) &&
+                  (c.id === activeCycle.id || !hiddenDropdownCycleIds.has(c.id)),
+              )
               .map(c => ({
                 value: c.id,
                 // Encerrado · cinza (referência a ciclo desabilitado pra input de dados).
@@ -346,27 +370,22 @@ export default function OkrsHierarchyTab() {
           />
         </div>
       </div>
-      {/* Criar/Encerrar ciclo são ações restritas ao Admin. */}
+      {/* Criar/Encerrar e o CRUD do ciclo (Copiar/Editar/Excluir) são restritos ao Admin.
+          Sem dimmed aqui · estas ações (criar/editar/excluir/copiar) precisam funcionar com
+          o ciclo encerrado; o banner de topo e a árvore acinzentada já sinalizam o estado. */}
       {isAdmin && (
-        <div className={`${hierarchyStyles.cycleBarActions} ${isCycleClosed ? hierarchyStyles.dimmed : ''}`.trim()}>
+        <div className={hierarchyStyles.cycleBarActions}>
           <Button
             variant="secondary"
             size="md"
             iconLeading={<Plus size={16} strokeWidth={2} />}
             onClick={() => {
+              setEditingCycle(null);
               setCycleCopyFromId(null);
               setCycleModalOpen(true);
             }}
           >
             Criar ciclo
-          </Button>
-          <Button
-            variant="secondary"
-            size="md"
-            iconLeading={<Copy size={16} strokeWidth={2} />}
-            onClick={() => setCopyCycleExplainOpen(true)}
-          >
-            Copiar ciclo
           </Button>
           <Button
             variant="destructive-secondary"
@@ -377,6 +396,33 @@ export default function OkrsHierarchyTab() {
           >
             Encerrar ciclo
           </Button>
+          {/* Copiar/Editar/Excluir o ciclo SELECIONADO · Excluir sempre clicável (o modal
+              bloqueia ciclo ativo e confirma o encerrado). */}
+          <MetasDropdownMenu
+            ariaLabel={`Ações do ciclo ${activeCycle.name}`}
+            tone="solid"
+            items={[
+              {
+                label: 'Copiar ciclo',
+                onClick: () => setCopyCycleExplainOpen(true),
+              },
+              {
+                label: 'Editar ciclo',
+                // Ciclo encerrado não se edita · só Copiar/Excluir fazem sentido.
+                disabled: isCycleClosed,
+                onClick: () => {
+                  setCycleCopyFromId(null);
+                  setEditingCycle(activeCycle);
+                  setCycleModalOpen(true);
+                },
+              },
+              {
+                label: 'Excluir ciclo',
+                danger: true,
+                onClick: () => setCycleToDelete(activeCycle),
+              },
+            ]}
+          />
         </div>
       )}
     </div>
@@ -641,8 +687,19 @@ export default function OkrsHierarchyTab() {
         onClose={() => {
           setCycleModalOpen(false);
           setCycleCopyFromId(null);
+          setEditingCycle(null);
         }}
+        onSaved={message => setCycleToast({ id: Date.now(), message })}
         copyFromCycleId={cycleCopyFromId ?? undefined}
+        editing={editingCycle}
+      />
+      <ConfirmDeleteCycleModal
+        open={cycleToDelete !== null}
+        cycle={cycleToDelete}
+        onClose={() => setCycleToDelete(null)}
+        onConfirm={() => {
+          if (cycleToDelete) deleteCycle(cycleToDelete.id);
+        }}
       />
       <RemoveCycleModal
         open={cycleToHide !== null}
@@ -782,6 +839,18 @@ export default function OkrsHierarchyTab() {
             />
           )}
         </>
+      )}
+
+      {cycleToast && (
+        <div className={hierarchyStyles.toastWrap}>
+          <Notification
+            type="icon"
+            color="success"
+            title="Sucesso"
+            description={cycleToast.message}
+            onClose={() => setCycleToast(null)}
+          />
+        </div>
       )}
     </div>
   );

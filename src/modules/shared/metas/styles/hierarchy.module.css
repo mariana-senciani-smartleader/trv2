@@ -17,6 +17,33 @@
   position: relative;
 }
 
+/* Toast de sucesso (criação/cópia/edição de ciclo) · canto superior direito. */
+.toastWrap {
+  position: fixed;
+  top: var(--sl-spacing-3xl);
+  right: var(--sl-spacing-3xl);
+  z-index: 1100;
+  pointer-events: none;
+}
+
+.toastWrap > * {
+  pointer-events: auto;
+  min-width: 280px;
+  max-width: 420px;
+  animation: cycleToastEnter 0.2s ease-out;
+}
+
+@keyframes cycleToastEnter {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 /* Ciclo encerrado · sinaliza desabilitado em escala de cinza SEM bloquear
    interação (navegação/visualização seguem livres; escrita abre o modal de
    reabrir). Aplicado por região porque `filter` num pai afeta todos os filhos

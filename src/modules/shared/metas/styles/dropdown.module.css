@@ -24,6 +24,15 @@
   color: var(--sl-text-secondary);
 }
 
+/* Tom proeminente · menu como ação primária em toolbar (ao lado de botões). */
+.triggerSolid {
+  color: var(--sl-text-primary);
+}
+
+.triggerSolid:hover {
+  color: var(--sl-text-primary);
+}
+
 .trigger:focus-visible {
   outline: 2px solid var(--sl-brand-500);
   outline-offset: 1px;
@@ -33,7 +42,8 @@
   position: absolute;
   top: calc(100% + 4px);
   right: 0;
-  z-index: 80;
+  /* Alto o bastante pra sobrepor a toolbar abaixo (botão Criar OKR). */
+  z-index: 1000;
   min-width: 180px;
   background-color: var(--sl-bg-primary);
   border: 1px solid var(--sl-border-secondary);
@@ -59,8 +69,13 @@
   transition: background-color 0.1s ease;
 }
 
-.item:hover {
+.item:hover:not(:disabled) {
   background-color: var(--sl-bg-secondary);
+}
+
+.item:disabled {
+  color: var(--sl-text-quaternary);
+  cursor: not-allowed;
 }
 
 .itemDanger {

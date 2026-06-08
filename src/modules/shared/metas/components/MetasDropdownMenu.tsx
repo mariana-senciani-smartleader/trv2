@@ -12,11 +12,15 @@ export interface MetasDropdownItem {
 interface MetasDropdownMenuProps {
   items: MetasDropdownItem[];
   ariaLabel?: string;
+  /** `subtle` (default) · ícone discreto pras linhas. `solid` · ícone escuro/proeminente
+   *  pra toolbars onde o menu é uma ação primária ao lado de botões. */
+  tone?: 'subtle' | 'solid';
 }
 
 export default function MetasDropdownMenu({
   items,
   ariaLabel = 'Mais ações',
+  tone = 'subtle',
 }: MetasDropdownMenuProps) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -44,7 +48,7 @@ export default function MetasDropdownMenu({
     <div className={styles.root} ref={rootRef}>
       <button
         type="button"
-        className={styles.trigger}
+        className={`${styles.trigger} ${tone === 'solid' ? styles.triggerSolid : ''}`.trim()}
         onClick={event => {
           event.stopPropagation();
           setOpen(prev => !prev);

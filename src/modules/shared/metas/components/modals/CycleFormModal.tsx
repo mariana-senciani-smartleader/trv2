@@ -4,30 +4,47 @@ import { Button, Input, Modal } from '@smartleader/ui';
 import { useMetas } from '../../../../../hooks/useMetas';
 import { useMetasOkrVersion } from '../../../../../hooks/useMetasOkrVersion';
 import MetasPeriodPicker, { type DateRange } from '../MetasPeriodPicker';
+import type { Cycle } from '../../types';
+import { validateCycleDates, type CycleValidationMode } from '../../logic/cycles';
 import formStyles from '../../styles/forms.module.css';
 import krStyles from '../../styles/kr.module.css';
 
 interface CycleFormModalProps {
   open: boolean;
   onClose: () => void;
+  /** Disparado após salvar com sucesso · recebe a mensagem do toast de sucesso. */
+  onSaved?: (message: string) => void;
   /** Quando setado, salvar CLONA esse ciclo (OKRs/KRs/responsáveis · atingimento zerado). */
   copyFromCycleId?: string;
+  /** Quando setado, salvar ATUALIZA esse ciclo no lugar (não cria novo). Mutuamente
+   *  exclusivo com copyFromCycleId. */
+  editing?: Cycle | null;
 }
 
 function CycleFormBody({
   onClose,
+  onSaved,
   copyFromCycleId,
+  editing,
 }: {
   onClose: () => void;
+  onSaved?: (message: string) => void;
   copyFromCycleId?: string;
+  editing?: Cycle | null;
 }) {
-  const { addCycle, copyCycle } = useMetas();
+  const { cycles, deletedCycleIds, addCycle, copyCycle, updateCycle } = useMetas();
   const { version } = useMetasOkrVersion();
   const isV5 = version === 'v5' || version === 'v6' || version === 'v7';
-  const [name, setName] = useState('');
-  const [period, setPeriod] = useState<DateRange>({ start: null, end: null });
-  const [description, setDescription] = useState('');
+  const [name, setName] = useState(editing?.name ?? '');
+  const [period, setPeriod] = useState<DateRange>(
+    editing
+      ? { start: new Date(editing.startDate), end: new Date(editing.endDate) }
+      : { start: null, end: null },
+  );
+  const [description, setDescription] = useState(editing?.description ?? '');
+  const [error, setError] = useState<string | null>(null);
 
+  const mode: CycleValidationMode = editing ? 'edit' : copyFromCycleId ? 'copy' : 'create';
   const isValid = Boolean(name.trim() && period.start && period.end);
 
   const handleSave = () => {
@@ -38,25 +55,54 @@ function CycleFormBody({
       startDate: period.start.toISOString(),
       endDate: period.end.toISOString(),
     };
-    if (copyFromCycleId) copyCycle(copyFromCycleId, { ...base, status: 'active' });
-    else addCycle({ ...base, status: 'active' });
+
+    // Regras de coexistência de ciclo (card OKR V2) · valida contra os ciclos
+    // existentes (excluindo soft-deleted). No edit, só a consistência de datas.
+    const existing = cycles.filter(c => !deletedCycleIds.has(c.id) && c.id !== editing?.id);
+    const validationError = validateCycleDates(base, existing, mode);
+    if (validationError) {
+      setError(validationError);
+      return;
+    }
+
+    if (editing) {
+      updateCycle(editing.id, base);
+      onSaved?.('Ciclo atualizado com sucesso.');
+    } else if (copyFromCycleId) {
+      copyCycle(copyFromCycleId, { ...base, status: 'active' });
+      onSaved?.('Ciclo copiado com sucesso.');
+    } else {
+      addCycle({ ...base, status: 'active' });
+      onSaved?.('Ciclo criado com sucesso.');
+    }
     onClose();
   };
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sl-spacing-lg)' }}>
+      {error && (
+        <div className={formStyles.formErrorBanner} role="alert">
+          {error}
+        </div>
+      )}
       <Input
         label="Nome"
         required
         iconLeading={<Type size={16} />}
         value={name}
-        onChange={e => setName(e.target.value)}
+        onChange={e => {
+          setName(e.target.value);
+          setError(null);
+        }}
       />
       <MetasPeriodPicker
         label="Período"
         required
         value={period}
-        onChange={setPeriod}
+        onChange={next => {
+          setPeriod(next);
+          setError(null);
+        }}
         hint="Selecione data de início e fim."
       />
       {isV5 && <hr className={krStyles.detailDivider} />}
@@ -83,19 +129,28 @@ function CycleFormBody({
   );
 }
 
-export default function CycleFormModal({ open, onClose, copyFromCycleId }: CycleFormModalProps) {
+export default function CycleFormModal({ open, onClose, onSaved, copyFromCycleId, editing }: CycleFormModalProps) {
   const { version } = useMetasOkrVersion();
   const isV5 = version === 'v5' || version === 'v6' || version === 'v7';
+  const title = editing ? 'Editar ciclo' : copyFromCycleId ? 'Copiar ciclo' : 'Criar ciclo';
   return (
     <Modal
       open={open}
       onClose={onClose}
       dismissible={false}
-      title={copyFromCycleId ? 'Copiar ciclo' : 'Criar ciclo'}
+      title={title}
       size={isV5 ? 'xl' : 'md'}
       className={isV5 ? krStyles.modalLargeV5 : undefined}
     >
-      {open && <CycleFormBody onClose={onClose} copyFromCycleId={copyFromCycleId} />}
+      {open && (
+        <CycleFormBody
+          key={editing?.id ?? (copyFromCycleId ? `copy-${copyFromCycleId}` : 'new')}
+          onClose={onClose}
+          onSaved={onSaved}
+          copyFromCycleId={copyFromCycleId}
+          editing={editing}
+        />
+      )}
     </Modal>
   );
 }

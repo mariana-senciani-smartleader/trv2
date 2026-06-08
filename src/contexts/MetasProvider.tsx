@@ -25,6 +25,9 @@ export function MetasProvider({ children }: { children: ReactNode }) {
   const [activeCycleId, setActiveCycleId] = useState<string>(mockCycles[0]?.id ?? '');
   /* Ciclos escondidos só do dropdown de seleção · NÃO afeta os dados nem o relatório. */
   const [hiddenDropdownCycleIds, setHiddenDropdownCycleIds] = useState<Set<string>>(new Set());
+  /* Ciclos excluídos (soft-delete) · somem do dropdown E dos cálculos, mas permanecem
+     no estado · espelha o "fica no banco pro histórico" (versionamento real é HU). */
+  const [deletedCycleIds, setDeletedCycleIds] = useState<Set<string>>(new Set());
 
   const activeCycle = useMemo(
     () => cycles.find(c => c.id === activeCycleId) ?? null,
@@ -39,6 +42,13 @@ export function MetasProvider({ children }: { children: ReactNode }) {
     return newId;
   }, []);
 
+  const updateCycle = useCallback(
+    (id: string, data: Partial<Omit<Cycle, 'id' | 'createdAt'>>) => {
+      setCycles(prev => prev.map(c => (c.id === id ? { ...c, ...data } : c)));
+    },
+    [],
+  );
+
   const closeCycle = useCallback((id: string) => {
     setCycles(prev => prev.map(c => (c.id === id ? { ...c, status: 'closed' } : c)));
   }, []);
@@ -46,6 +56,33 @@ export function MetasProvider({ children }: { children: ReactNode }) {
   const reopenCycle = useCallback((id: string) => {
     setCycles(prev => prev.map(c => (c.id === id ? { ...c, status: 'active' } : c)));
   }, []);
+
+  /**
+   * Soft-delete · marca o ciclo como excluído. Ele some do dropdown e dos cálculos,
+   * mas continua em `cycles` (espelha "fica no banco pro histórico" · versionamento
+   * real é regra de HU). Ciclo ativo NÃO pode ser excluído · o guard de UI (modal)
+   * já bloqueia, mas reforçamos aqui. Se o ciclo excluído for o selecionado, reaponta
+   * a seleção pro ciclo não-excluído mais recente.
+   */
+  const deleteCycle = useCallback(
+    (id: string) => {
+      const target = cycles.find(c => c.id === id);
+      if (!target || target.status === 'active') return;
+      setDeletedCycleIds(prev => {
+        const next = new Set(prev);
+        next.add(id);
+        return next;
+      });
+      setActiveCycleId(prevActive => {
+        if (prevActive !== id) return prevActive;
+        const fallback = [...cycles]
+          .filter(c => c.id !== id && !deletedCycleIds.has(c.id))
+          .sort((a, b) => b.startDate.localeCompare(a.startDate))[0];
+        return fallback?.id ?? '';
+      });
+    },
+    [cycles, deletedCycleIds],
+  );
 
   /**
    * Esconde um ciclo APENAS do dropdown de seleção · não exclui nada. O ciclo
@@ -225,8 +262,11 @@ export function MetasProvider({ children }: { children: ReactNode }) {
       setActiveCycleId,
       addCycle,
       copyCycle,
+      updateCycle,
       closeCycle,
       reopenCycle,
+      deleteCycle,
+      deletedCycleIds,
       hiddenDropdownCycleIds,
       hideCycleFromDropdown,
       addOKR,
@@ -246,8 +286,11 @@ export function MetasProvider({ children }: { children: ReactNode }) {
       activeCycle,
       addCycle,
       copyCycle,
+      updateCycle,
       closeCycle,
       reopenCycle,
+      deleteCycle,
+      deletedCycleIds,
       hiddenDropdownCycleIds,
       hideCycleFromDropdown,
       addOKR,

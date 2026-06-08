@@ -224,6 +224,17 @@
   padding-top: var(--sl-spacing-lg);
 }
 
+/* Banner de erro de validação (form-level · regras cross-campo). */
+.formErrorBanner {
+  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
+  background-color: var(--sl-error-50);
+  border: 1px solid var(--sl-error-100);
+  border-radius: var(--sl-radius-md);
+  color: var(--sl-error-700);
+  font-size: var(--sl-text-sm);
+  line-height: 1.4;
+}
+
 @media (max-width: 600px) {
   .formGrid2 {
     grid-template-columns: 1fr;
