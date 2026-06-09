@@ -28,6 +28,9 @@ export function MetasProvider({ children }: { children: ReactNode }) {
   /* Ciclos excluídos (soft-delete) · somem do dropdown E dos cálculos, mas permanecem
      no estado · espelha o "fica no banco pro histórico" (versionamento real é HU). */
   const [deletedCycleIds, setDeletedCycleIds] = useState<Set<string>>(new Set());
+  /* OKRs excluídos (soft-delete) · somem de toda a interface e dos cálculos, mas
+     permanecem no estado · recuperáveis no backend (card OKR V2 · CRUD de OKR). */
+  const [deletedOkrIds, setDeletedOkrIds] = useState<Set<string>>(new Set());
 
   const activeCycle = useMemo(
     () => cycles.find(c => c.id === activeCycleId) ?? null,
@@ -127,14 +130,77 @@ export function MetasProvider({ children }: { children: ReactNode }) {
     [],
   );
 
-  const deleteOKR = useCallback((id: string) => {
-    setOkrs(prev => prev.filter(o => o.id !== id));
-    setKrs(prev => prev.filter(kr => kr.okrId !== id));
-  }, []);
+  /**
+   * Soft-delete em CASCATA (card OKR V2 · CRUD de OKR). Exclui o OKR e tudo ligado a
+   * ele: os OKRs de Time descendentes (qualquer profundidade via parentOkrId). Os KRs
+   * não são removidos do estado · ficam ocultos porque seus OKRs saem dos cálculos
+   * (todo consumidor filtra `deletedOkrIds`). O registro permanece recuperável no
+   * backend (sem perda física imediata · versionamento real é HU).
+   */
+  const deleteOKR = useCallback(
+    (id: string) => {
+      setDeletedOkrIds(prev => {
+        const next = new Set(prev);
+        const stack = [id];
+        while (stack.length > 0) {
+          const cur = stack.pop()!;
+          if (next.has(cur)) continue;
+          next.add(cur);
+          for (const o of okrs) {
+            if (o.parentOkrId === cur && !next.has(o.id)) stack.push(o.id);
+          }
+        }
+        return next;
+      });
+    },
+    [okrs],
+  );
 
-  const deactivateOKR = useCallback((id: string) => {
-    setOkrs(prev => prev.map(o => (o.id === id ? { ...o, active: false } : o)));
-  }, []);
+  /** Coleta o OKR + todos os OKRs de Time descendentes (qualquer profundidade). */
+  const collectOkrSubtree = useCallback(
+    (id: string): Set<string> => {
+      const ids = new Set([id]);
+      const stack = [id];
+      while (stack.length > 0) {
+        const cur = stack.pop()!;
+        for (const o of okrs) {
+          if (o.parentOkrId === cur && !ids.has(o.id)) {
+            ids.add(o.id);
+            stack.push(o.id);
+          }
+        }
+      }
+      return ids;
+    },
+    [okrs],
+  );
+
+  /**
+   * Encerramento em CASCATA (card OKR V2 · CRUD de OKR). Encerra o OKR, os OKRs de Time
+   * descendentes E todos os KRs (e KRs filho) vinculados a eles · tudo vira `active:false`.
+   * Reabrir o OKR raiz desfaz a cascata inteira (`reopenOKR`).
+   */
+  const deactivateOKR = useCallback(
+    (id: string) => {
+      const subtree = collectOkrSubtree(id);
+      setOkrs(prev => prev.map(o => (subtree.has(o.id) ? { ...o, active: false } : o)));
+      setKrs(prev => prev.map(kr => (subtree.has(kr.okrId) ? { ...kr, active: false } : kr)));
+    },
+    [collectOkrSubtree],
+  );
+
+  /**
+   * Reabertura em CASCATA · reabre o OKR, os OKRs de Time descendentes e todos os KRs
+   * (e KRs filho) vinculados a eles · tudo volta a `active:true` (card OKR V2 · CRUD).
+   */
+  const reopenOKR = useCallback(
+    (id: string) => {
+      const subtree = collectOkrSubtree(id);
+      setOkrs(prev => prev.map(o => (subtree.has(o.id) ? { ...o, active: true } : o)));
+      setKrs(prev => prev.map(kr => (subtree.has(kr.okrId) ? { ...kr, active: true } : kr)));
+    },
+    [collectOkrSubtree],
+  );
 
   const addKR = useCallback(
     (data: Omit<KeyResult, 'id' | 'createdAt' | 'active' | 'currentValue'>): string => {
@@ -163,6 +229,28 @@ export function MetasProvider({ children }: { children: ReactNode }) {
     setKrs(prev => prev.filter(kr => kr.id !== id && kr.parentKrId !== id));
     setCheckIns(prev => prev.filter(ci => ci.krId !== id));
   }, []);
+
+  /**
+   * Reabre um KR encerrado · `active:true`, em cascata pros KRs filho (qualquer
+   * profundidade via parentKrId). Encerrar KR usa `updateKR(id, { active:false })`.
+   */
+  const reopenKR = useCallback(
+    (id: string) => {
+      const ids = new Set([id]);
+      const stack = [id];
+      while (stack.length > 0) {
+        const cur = stack.pop()!;
+        for (const kr of krs) {
+          if (kr.parentKrId === cur && !ids.has(kr.id)) {
+            ids.add(kr.id);
+            stack.push(kr.id);
+          }
+        }
+      }
+      setKrs(prev => prev.map(kr => (ids.has(kr.id) ? { ...kr, active: true } : kr)));
+    },
+    [krs],
+  );
 
   const addCheckIn = useCallback((data: Omit<CheckIn, 'id' | 'createdAt'>): string => {
     const newId = genId('ci');
@@ -273,9 +361,12 @@ export function MetasProvider({ children }: { children: ReactNode }) {
       updateOKR,
       deleteOKR,
       deactivateOKR,
+      reopenOKR,
+      deletedOkrIds,
       addKR,
       updateKR,
       deleteKR,
+      reopenKR,
       addCheckIn,
     }),
     [
@@ -297,9 +388,12 @@ export function MetasProvider({ children }: { children: ReactNode }) {
       updateOKR,
       deleteOKR,
       deactivateOKR,
+      reopenOKR,
+      deletedOkrIds,
       addKR,
       updateKR,
       deleteKR,
+      reopenKR,
       addCheckIn,
     ],
   );

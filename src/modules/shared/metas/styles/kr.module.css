@@ -67,6 +67,15 @@
   background-color: var(--sl-bg-secondary);
 }
 
+/* KR encerrado · conteúdo esmaecido e read-only, exibido com o toggle "Mostrar
+   encerrados" ligado (card OKR V2 · CRUD de OKR). Esmaece só o conteúdo (título,
+   avatares, progresso) e NÃO o menu de ações (última coluna do grid) · assim o
+   3-pontos e "Reabrir KR" ficam pretos/ativos. */
+.krRowClosed > *:not(:last-child) {
+  filter: grayscale(0.7);
+  opacity: 0.55;
+}
+
 /* V2 · KR como card stand-alone (bg-primary + border + radius) */
 .krRowCardV2 {
   background-color: var(--sl-bg-primary);

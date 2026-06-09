@@ -37,7 +37,7 @@ import styles from '../styles/overview.module.css';
 import hierarchyStyles from '../styles/hierarchy.module.css';
 
 export default function OkrsOverviewTab() {
-  const { activeCycle, okrs, krs, reopenCycle } = useMetas();
+  const { activeCycle, okrs, krs, reopenCycle, deletedOkrIds } = useMetas();
   const { version } = useMetasOkrVersion();
   const viewProfile = useMetasViewProfile();
   const isV7 = version === 'v7';
@@ -62,11 +62,18 @@ export default function OkrsOverviewTab() {
     );
   }
 
-  const cycleOkrs = okrs.filter(o => o.cycleId === activeCycle.id && o.active);
-  const cycleKrs = krs.filter(kr => cycleOkrs.some(o => o.id === kr.okrId) && kr.active);
+  // Base de CÁLCULO · conta OKRs/KRs ativos E encerrados (resultado congelado segue
+  // contabilizado · card OKR V2). Só exclui os soft-deleted.
+  const calcOkrs = okrs.filter(o => o.cycleId === activeCycle.id && !deletedOkrIds.has(o.id));
+  const calcKrs = krs.filter(kr => calcOkrs.some(o => o.id === kr.okrId));
+  // Base ATIVA · alimenta saúde de atualização e listas de pendência (encerrado não
+  // pede atualização, então fica de fora dessas · só dos cálculos de resultado entra).
+  const cycleOkrs = calcOkrs.filter(o => o.active);
+  const cycleKrs = calcKrs.filter(kr => kr.active && cycleOkrs.some(o => o.id === kr.okrId));
   const parentKrs = filterParentKrs(cycleKrs);
-  // Progresso real do ciclo · mesma conta do anel da tela OKR (fonte única).
-  const cycleProgress = computeCycleProgress(cycleOkrs, cycleKrs);
+  // Progresso real do ciclo · mesma conta do anel da tela OKR (fonte única) · conta
+  // encerrados (base de cálculo).
+  const cycleProgress = computeCycleProgress(calcOkrs, calcKrs);
 
   // Gráficos seguem GLOBAIS (parentKrs de todo o ciclo). As listas de KR abaixo
   // filtram pelo usuário logado (Líder: dele + subordinados · Colaborador: só os seus).
@@ -102,8 +109,9 @@ export default function OkrsOverviewTab() {
     responsiblePageSafe * RESPONSIBLES_PER_PAGE + RESPONSIBLES_PER_PAGE,
   );
 
-  // Meta consolidada por colaborador (gráfico) · paginação de 5.
-  const consolidatedGoals = computeConsolidatedGoals(viewProfile, cycleOkrs, cycleKrs);
+  // Meta consolidada por colaborador (gráfico) · resultado · conta encerrados (base
+  // de cálculo) · paginação de 5.
+  const consolidatedGoals = computeConsolidatedGoals(viewProfile, calcOkrs, calcKrs);
   const GOALS_PER_PAGE = 5;
   const totalGoalPages = Math.max(1, Math.ceil(consolidatedGoals.length / GOALS_PER_PAGE));
   const goalPageSafe = Math.min(goalsPage, totalGoalPages - 1);

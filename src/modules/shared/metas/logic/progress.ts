@@ -26,8 +26,14 @@ export function getKRUpdateStatus(kr: KeyResult, now: Date = new Date()): Update
   return 'pending';
 }
 
+/**
+ * Progresso de um OKR · média dos KRs raiz. Conta tanto os KRs ativos quanto os
+ * ENCERRADOS (active:false) · encerrar um KR/OKR congela o resultado mas ele segue
+ * contabilizado no ciclo (card OKR V2 · CRUD de OKR). Só os EXCLUÍDOS ficam de fora,
+ * e isso é garantido por quem monta a lista `krs` (filtra `deletedOkrIds`).
+ */
 export function calculateOKRProgress(okrId: string, krs: KeyResult[]): number {
-  const okrKrs = krs.filter(kr => kr.okrId === okrId && kr.active && !kr.parentKrId);
+  const okrKrs = krs.filter(kr => kr.okrId === okrId && !kr.parentKrId);
   if (okrKrs.length === 0) return 0;
   const sum = okrKrs.reduce((acc, kr) => acc + calculateKRProgress(kr), 0);
   return Math.round(sum / okrKrs.length);

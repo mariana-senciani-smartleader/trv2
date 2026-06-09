@@ -7,12 +7,13 @@ import { useMetasViewProfile } from '../../../../hooks/useMetasViewProfile';
 import type { Cycle, KeyResult, OKR } from '../types';
 import { computeCycleProgress } from '../logic/overview';
 import { computeSearchVisibility } from '../logic/filters';
-import { computeMetasVisibility, personaForViewProfile } from '../logic/visibility';
+import { computeMetasVisibility, personaForViewProfile, canCreateOkr } from '../logic/visibility';
 // persona já importado acima · usado tb pro pre-fill do quick-add (Líder/Colab veem o stub).
 import CycleProgressRing from '../components/CycleProgressRing';
 import MetasSelect from '../components/MetasSelect';
 import MetasDropdownMenu from '../components/MetasDropdownMenu';
 import OkrCard from '../components/OkrCard';
+import KrRow from '../components/KrRow';
 import OrgOkrPill from '../components/OrgOkrPill';
 import CycleFormModal from '../components/modals/CycleFormModal';
 import CopyCycleModal from '../components/modals/CopyCycleModal';
@@ -51,6 +52,7 @@ export default function OkrsHierarchyTab() {
     addOKR,
     deleteKR,
     deleteOKR,
+    deletedOkrIds,
   } = useMetas();
 
   const { version } = useMetasOkrVersion();
@@ -68,6 +70,9 @@ export default function OkrsHierarchyTab() {
   const [selectedKrIds, setSelectedKrIds] = useState<Set<string>>(new Set());
   const [searchQuery, setSearchQuery] = useState('');
   const [myOkrsOnly, setMyOkrsOnly] = useState(false);
+  /* "Mostrar encerrados" · revela os OKRs encerrados no lugar de origem na árvore,
+     esmaecidos e read-only (só "Reabrir"). Não entram em contagem/progresso. */
+  const [showClosedOkrs, setShowClosedOkrs] = useState(false);
 
   /* Modals */
   const [cycleModalOpen, setCycleModalOpen] = useState(false);
@@ -132,10 +137,21 @@ export default function OkrsHierarchyTab() {
   }
 
   const isCycleClosed = activeCycle.status === 'closed';
-  const cycleOkrs = okrs.filter(o => o.cycleId === activeCycle.id && o.active);
-  const cycleKrs = krs.filter(kr => cycleOkrs.some(o => o.id === kr.okrId) && kr.active);
+  // Base de CÁLCULO · ciclo, não-excluído, conta OKRs/KRs ativos E encerrados (o
+  // resultado do encerrado segue contabilizado · card OKR V2). Independe do toggle.
+  const calcOkrs = okrs.filter(o => o.cycleId === activeCycle.id && !deletedOkrIds.has(o.id));
+  const calcKrs = krs.filter(kr => calcOkrs.some(o => o.id === kr.okrId));
+  // Base de VISIBILIDADE · encerrados só aparecem (esmaecidos) com o toggle ligado.
+  const cycleOkrs = calcOkrs.filter(o => o.active || showClosedOkrs);
+  const cycleKrs = calcKrs.filter(
+    kr => cycleOkrs.some(o => o.id === kr.okrId) && (kr.active || showClosedOkrs),
+  );
 
-  const { visibleOkrIds, visibleKrIds } = computeSearchVisibility(searchQuery, cycleOkrs, cycleKrs);
+  const { visibleOkrIds, visibleKrIds, matchedKrIds, okrCardIds } = computeSearchVisibility(
+    searchQuery,
+    cycleOkrs,
+    cycleKrs,
+  );
   const hasActiveSearch = searchQuery.trim().length > 0;
 
   // Filtro por perfil (null = Admin vê tudo). Aplica antes do "Meus OKRs" e da busca.
@@ -178,10 +194,27 @@ export default function OkrsHierarchyTab() {
   const orgOkrs =
     myOkrsOnly && isV5
       ? myFlatOkrs
-      : cycleOkrs.filter(o => o.ownerType === 'organization' && isOkrVisible(o));
+      : cycleOkrs.filter(o => {
+          if (o.ownerType !== 'organization' || !isOkrVisible(o)) return false;
+          // V7 · na busca, o OKR só vira card se casou (ou tem descendente casado).
+          // OKR que é só container de um KR casado some daqui · o KR vai achatado.
+          if (isV7 && hasActiveSearch && !okrCardIds.has(o.id)) return false;
+          return true;
+        });
   const teamOkrs = cycleOkrs.filter(o => o.ownerType === 'team' && isOkrVisible(o));
 
-  const cycleProgress = computeCycleProgress(cycleOkrs, cycleKrs);
+  // V7 · busca · KRs que casaram direto mas cujo OKR NÃO virou card (só o KR casou) ·
+  // mostrados achatados no topo, sem o card do OKR pai (mostra só o item casado).
+  const searchFlatKrs =
+    isV7 && hasActiveSearch
+      ? cycleKrs.filter(
+          kr => matchedKrIds.has(kr.id) && !okrCardIds.has(kr.okrId) && isKrVisible(kr),
+        )
+      : [];
+
+  // Resultado do ciclo conta active + encerrado (base de cálculo) · o encerrado
+  // contribui com o resultado congelado. Não depende do toggle de visibilidade.
+  const cycleProgress = computeCycleProgress(calcOkrs, calcKrs);
 
   // Dropdown lista TODOS os ciclos (ativos + encerrados) · do mais recente pro mais antigo.
   const cyclesByRecent = [...cycles].sort((a, b) => b.startDate.localeCompare(a.startDate));
@@ -459,22 +492,37 @@ export default function OkrsHierarchyTab() {
           Meus OKRs
         </label>
       )}
+      {/* V7 · revela OKRs encerrados (esmaecidos, read-only) no lugar de origem · só pra reabrir. */}
+      {isV7 && (
+        <label className={hierarchyStyles.toolbarToggleSwitchV4}>
+          <input
+            type="checkbox"
+            checked={showClosedOkrs}
+            onChange={e => setShowClosedOkrs(e.target.checked)}
+          />
+          Mostrar encerrados
+        </label>
+      )}
       <div className={hierarchyStyles.toolbarSpacer} />
-      <Button
-        variant="primary"
-        size="md"
-        iconLeading={<Plus size={16} strokeWidth={2} />}
-        onClick={() => {
-          if (isCycleClosed) {
-            requestBlocked();
-            return;
-          }
-          setEditingOkr(null);
-          setOkrModalOpen(true);
-        }}
-      >
-        Criar OKR
-      </Button>
+      {/* Só Administrador ou Gestor (Líder) criam OKR · Colaborador não vê o CTA
+          (card OKR V2 · Cenário 10). */}
+      {canCreateOkr(viewProfile) && (
+        <Button
+          variant="primary"
+          size="md"
+          iconLeading={<Plus size={16} strokeWidth={2} />}
+          onClick={() => {
+            if (isCycleClosed) {
+              requestBlocked();
+              return;
+            }
+            setEditingOkr(null);
+            setOkrModalOpen(true);
+          }}
+        >
+          Criar OKR
+        </Button>
+      )}
     </div>
   );
 
@@ -517,43 +565,69 @@ export default function OkrsHierarchyTab() {
                   Ações <ArrowDown size={12} strokeWidth={2} aria-hidden="true" />
                 </span>
               </div>
-              {orgOkrs.length === 0 ? (
+              {orgOkrs.length === 0 && searchFlatKrs.length === 0 ? (
                 <p className={hierarchyStyles.orgEmpty}>
                   {hasActiveSearch
                     ? 'Nenhum OKR encontrado para essa busca'
                     : 'Nenhum OKR de organização neste ciclo'}
                 </p>
               ) : (
-                orgOkrs.map(okr => (
-                  <OkrCard
-                    key={okr.id}
-                    okr={okr}
-                    cycleOkrs={cycleOkrs}
-                    cycleKrs={cycleKrs}
-                    selectedOkrIds={effectiveSelectedOkrIds}
-                    toggleOkrSelection={toggleOkrSelection}
-                    selectedKrIds={effectiveSelectedKrIds}
-                    toggleKrSelection={toggleKrSelection}
-                    isOkrVisible={isOkrVisible}
-                    isKrVisible={isKrVisible}
-                    onEditOkr={handleEditOkr}
-                    onDeleteOkr={setDeleteOkrTarget}
-                    onCloseOkr={setCloseOkrTarget}
-                    onEditKr={handleEditKr}
-                    onDeleteKr={setDeleteKrTarget}
-                    onCloseKr={setCloseKrTarget}
-                    onEditChildKr={handleEditChildKr}
-                    onDeleteChildKr={setDeleteKrTarget}
-                    onCloseChildKr={setCloseKrTarget}
-                    onCreateKrFromInline={isV7 ? handleCreateKrFromInline : undefined}
-                    onCreateChildKrFromInline={isV7 ? handleCreateChildKrFromInline : undefined}
-                    onCreateTeamOkrFromInline={isV7 ? handleCreateTeamOkrFromInline : undefined}
-                    onOpenKrDetail={isV5 ? setDetailKr : undefined}
-                    onOpenOkrDetail={isV7 ? setDetailOkr : undefined}
-                    disabled={isCycleClosed}
-                    onBlockedWrite={requestBlocked}
-                  />
-                ))
+                <>
+                  {orgOkrs.map(okr => (
+                    <OkrCard
+                      key={okr.id}
+                      okr={okr}
+                      cycleOkrs={cycleOkrs}
+                      cycleKrs={cycleKrs}
+                      selectedOkrIds={effectiveSelectedOkrIds}
+                      toggleOkrSelection={toggleOkrSelection}
+                      selectedKrIds={effectiveSelectedKrIds}
+                      toggleKrSelection={toggleKrSelection}
+                      isOkrVisible={isOkrVisible}
+                      isKrVisible={isKrVisible}
+                      onEditOkr={handleEditOkr}
+                      onDeleteOkr={setDeleteOkrTarget}
+                      onCloseOkr={setCloseOkrTarget}
+                      onEditKr={handleEditKr}
+                      onDeleteKr={setDeleteKrTarget}
+                      onCloseKr={setCloseKrTarget}
+                      onEditChildKr={handleEditChildKr}
+                      onDeleteChildKr={setDeleteKrTarget}
+                      onCloseChildKr={setCloseKrTarget}
+                      onCreateKrFromInline={isV7 ? handleCreateKrFromInline : undefined}
+                      onCreateChildKrFromInline={isV7 ? handleCreateChildKrFromInline : undefined}
+                      onCreateTeamOkrFromInline={isV7 ? handleCreateTeamOkrFromInline : undefined}
+                      onOpenKrDetail={isV5 ? setDetailKr : undefined}
+                      onOpenOkrDetail={isV7 ? setDetailOkr : undefined}
+                      disabled={isCycleClosed}
+                      onBlockedWrite={requestBlocked}
+                    />
+                  ))}
+                  {/* V7 · busca · KRs casados achatados no topo (só o item casado, sem
+                      o card do OKR pai que é apenas container). */}
+                  {searchFlatKrs.map(kr => (
+                    <KrRow
+                      key={kr.id}
+                      kr={kr}
+                      okrs={cycleOkrs}
+                      krs={cycleKrs}
+                      variant="kr"
+                      selectedKrIds={effectiveSelectedKrIds}
+                      toggleKrSelection={toggleKrSelection}
+                      onEditKr={handleEditKr}
+                      onEditChildKr={handleEditChildKr}
+                      onDeleteKr={setDeleteKrTarget}
+                      onDeleteChildKr={setDeleteKrTarget}
+                      onCloseKr={setCloseKrTarget}
+                      onCloseChildKr={setCloseKrTarget}
+                      onCreateChildKrFromInline={isV7 ? handleCreateChildKrFromInline : undefined}
+                      onOpenKrDetail={isV5 ? setDetailKr : undefined}
+                      isKrVisible={isKrVisible}
+                      disabled={isCycleClosed}
+                      onBlockedWrite={requestBlocked}
+                    />
+                  ))}
+                </>
               )}
             </div>
 
@@ -833,8 +907,8 @@ export default function OkrsHierarchyTab() {
               open={detailOkr !== null}
               onClose={() => setDetailOkr(null)}
               okr={detailOkr}
-              okrs={cycleOkrs}
-              krs={cycleKrs}
+              okrs={calcOkrs}
+              krs={calcKrs}
               className={isCycleClosed ? hierarchyStyles.dimmedModal : undefined}
             />
           )}

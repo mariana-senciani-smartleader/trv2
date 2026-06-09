@@ -32,9 +32,9 @@ export interface CycleReportRow {
   id: string;
   name: string;
   status: 'active' | 'closed';
-  /** OKRs ativos do ciclo. */
+  /** OKRs do ciclo (ativos + encerrados · resultado contabilizado). */
   okrCount: number;
-  /** KRs ativos do ciclo. */
+  /** KRs do ciclo (ativos + encerrados · resultado contabilizado). */
   krCount: number;
   /** Times (setor/área) com OKR de Time que têm KRs no ciclo. */
   teams: string[];
@@ -57,9 +57,11 @@ export function computeCycleReportRows(
   });
 
   return ordered.map(cycle => {
-    const cycleOkrs = okrs.filter(o => o.cycleId === cycle.id && o.active);
+    // Conta OKRs/KRs ativos E encerrados do ciclo · o resultado do encerrado segue
+    // contabilizado (card OKR V2 · CRUD). Excluídos já vêm de fora (caller filtra).
+    const cycleOkrs = okrs.filter(o => o.cycleId === cycle.id);
     const okrIds = new Set(cycleOkrs.map(o => o.id));
-    const cycleKrs = krs.filter(kr => okrIds.has(kr.okrId) && kr.active);
+    const cycleKrs = krs.filter(kr => okrIds.has(kr.okrId));
 
     // Times com OKR de Time que têm pelo menos um KR no ciclo.
     const teamLabels = new Set<string>();

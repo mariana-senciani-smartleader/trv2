@@ -29,11 +29,21 @@ export interface MetasContextValue {
   hideCycleFromDropdown: (id: string) => void;
   addOKR: (okr: Omit<OKR, 'id' | 'createdAt' | 'active'>) => string;
   updateOKR: (id: string, data: Partial<Omit<OKR, 'id' | 'createdAt'>>) => void;
+  /** Soft-delete em cascata · exclui o OKR e seus OKRs de Time descendentes. Some de
+   *  toda a interface (consumidores filtram `deletedOkrIds`) mas permanece no estado
+   *  · recuperável no backend (versionamento real é HU). */
   deleteOKR: (id: string) => void;
+  /** Encerra um OKR · `active: false`. Sai da lista de ativos do ciclo. */
   deactivateOKR: (id: string) => void;
+  /** Reabre um OKR encerrado · `active: true`. */
+  reopenOKR: (id: string) => void;
+  /** Ids de OKRs excluídos (soft-delete) · escondidos de toda a interface e cálculos. */
+  deletedOkrIds: Set<string>;
   addKR: (kr: Omit<KeyResult, 'id' | 'createdAt' | 'active' | 'currentValue'>) => string;
   updateKR: (id: string, data: Partial<Omit<KeyResult, 'id' | 'createdAt'>>) => void;
   deleteKR: (id: string) => void;
+  /** Reabre um KR encerrado · `active:true`, em cascata pros KRs filho. */
+  reopenKR: (id: string) => void;
   addCheckIn: (checkIn: Omit<CheckIn, 'id' | 'createdAt'>) => string;
 }
 

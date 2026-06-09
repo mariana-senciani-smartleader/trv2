@@ -138,7 +138,7 @@ export default function ReportCycleTableModel({
   search = '',
   onOpenColumns,
 }: ReportCycleTableModelProps) {
-  const { cycles, okrs, krs } = useMetas();
+  const { cycles, okrs, krs, deletedOkrIds } = useMetas();
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<string[]>([]);
   // Sem sort por coluna por padrão · mantém a ordem do array (atual → mais antigo).
@@ -147,9 +147,15 @@ export default function ReportCycleTableModel({
 
   const columns = CYCLE_BASE_COLUMNS;
 
+  // OKRs soft-deleted não entram no relatório de ciclo (some de toda a interface).
+  const visibleOkrs = useMemo(
+    () => okrs.filter(o => !deletedOkrIds.has(o.id)),
+    [okrs, deletedOkrIds],
+  );
+
   const rows = useMemo(
-    () => computeCycleReportRows(cycles, okrs, krs),
-    [cycles, okrs, krs],
+    () => computeCycleReportRows(cycles, visibleOkrs, krs),
+    [cycles, visibleOkrs, krs],
   );
 
   const filtered = useMemo(() => {

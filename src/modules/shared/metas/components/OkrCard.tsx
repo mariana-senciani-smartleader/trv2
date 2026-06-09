@@ -96,7 +96,7 @@ export default function OkrCard(props: OkrCardProps) {
     action();
   };
 
-  const { deactivateOKR, addKR, addOKR } = useMetas();
+  const { deactivateOKR, reopenOKR, addKR, addOKR, krs: allKrs } = useMetas();
   const { version } = useMetasOkrVersion();
   const viewProfile = useMetasViewProfile();
   // Encerrar/Excluir OKR · Admin, criador (responsável), ou Líder com OKR no subtree.
@@ -117,6 +117,9 @@ export default function OkrCard(props: OkrCardProps) {
   const [activeCardTab, setActiveCardTab] = useState<'krs' | 'team'>('krs');
 
   const isTeam = okr.ownerType === 'team';
+  // OKR encerrado · renderiza esmaecido e read-only (só "Reabrir" no menu). Aparece
+  // na árvore apenas com o toggle "Mostrar encerrados" ligado (card OKR V2 · CRUD).
+  const isClosed = !okr.active;
   const isSelected = selectedOkrIds.has(okr.id);
   const okrComplete = isOkrComplete(okr);
   // V7 · OKR de Time se comporta como KR: box abre o modal de detalhe, a seta
@@ -126,8 +129,8 @@ export default function OkrCard(props: OkrCardProps) {
   // a edição pra terminar de preencher. Completo (ou outras versões) · expande/detalha.
   const handleHeaderActivate = () => {
     // V7 · card incompleto + tem permissão · reabre edit pra completar.
-    // Sem permissão · cai pro detalhe/expand (read-only).
-    if (isV7 && !okrComplete && canManageOkr) {
+    // Sem permissão (ou encerrado · read-only) · cai pro detalhe/expand.
+    if (isV7 && !okrComplete && canManageOkr && !isClosed) {
       guardWrite(() => onEditOkr(okr))();
       return;
     }
@@ -137,7 +140,10 @@ export default function OkrCard(props: OkrCardProps) {
     }
     toggleOkrSelection(okr.id);
   };
-  const progress = calculateOKRProgress(okr.id, cycleKrs);
+  // Progresso conta KRs ativos E encerrados deste OKR (resultado congelado segue
+  // contabilizado) · usa a base completa (`allKrs`), não a lista de visibilidade que
+  // esconde encerrados com o toggle. O filtro por okrId isola este OKR.
+  const progress = calculateOKRProgress(okr.id, allKrs);
   const okrKrs = cycleKrs.filter(kr => kr.okrId === okr.id && !kr.parentKrId && isKrVisible(kr));
   // V5 aninha OKRs de Time dentro do pai (igual V1/V2/V3) · só V4 puro mantém seção separada
   const isV4Strict = version === 'v4';
@@ -164,7 +170,7 @@ export default function OkrCard(props: OkrCardProps) {
 
   return (
     <div
-      className={`${hierarchyStyles.okrCard} ${isV7 && !isTeam && !nested ? hierarchyStyles.okrCardOrg : ''} ${isV4 ? hierarchyStyles.okrCardRowV4 : ''} ${isSelected && !nested ? hierarchyStyles.okrCardSelected : ''} ${nested ? hierarchyStyles.okrCardNested : ''} ${nested && isV2 ? hierarchyStyles.okrCardNestedV2 : ''} ${nested && isV2 ? hierarchyStyles.okrCardNestedElevated : ''} ${!nested && isV2 ? hierarchyStyles.okrCardElevated : ''}`.trim().replace(/\s+/g, ' ')}
+      className={`${hierarchyStyles.okrCard} ${isClosed ? hierarchyStyles.okrCardClosed : ''} ${isV7 && !isTeam && !nested ? hierarchyStyles.okrCardOrg : ''} ${isV4 ? hierarchyStyles.okrCardRowV4 : ''} ${isSelected && !nested ? hierarchyStyles.okrCardSelected : ''} ${nested ? hierarchyStyles.okrCardNested : ''} ${nested && isV2 ? hierarchyStyles.okrCardNestedV2 : ''} ${nested && isV2 ? hierarchyStyles.okrCardNestedElevated : ''} ${!nested && isV2 ? hierarchyStyles.okrCardElevated : ''}`.trim().replace(/\s+/g, ' ')}
     >
       <div
         role="button"
@@ -242,37 +248,44 @@ export default function OkrCard(props: OkrCardProps) {
         <MiniProgress value={progress} label={`${progress}%`} tone={isV4 && isTeam ? 'team' : 'brand'} />
         <div onClick={event => event.stopPropagation()}>
           <MetasDropdownMenu
-            items={[
-              ...(canManageOkr
-                ? [{ label: 'Editar', onClick: guardWrite(() => onEditOkr(okr)) }]
-                : []),
-              {
-                label: 'Criar KR',
-                onClick: guardWrite(() => {
-                  /* Garante que o card esteja expandido pra mostrar o form/quick-add inline.
-                     Não usa toggle binário (que fecharia se já estivesse aberto). */
-                  if (!selectedOkrIds.has(okr.id)) toggleOkrSelection(okr.id);
-                  setActiveCardTab('krs');     // V6 · aba KRs
-                  setKrsSectionExpanded(true); // V5 · expande seção
-                  setCreatingKr(true);
-                }),
-              },
-              ...(canManageOkr
-                ? [{
-                    label: 'Encerrar OKR',
-                    onClick: guardWrite(() =>
-                      onCloseOkr ? onCloseOkr(okr) : deactivateOKR(okr.id),
-                    ),
-                  }]
-                : []),
-              ...(canManageOkr
-                ? [{
-                    label: 'Excluir',
-                    onClick: guardWrite(() => onDeleteOkr(okr)),
-                    danger: true,
-                  }]
-                : []),
-            ]}
+            items={
+              isClosed
+                ? // Encerrado · read-only · única ação é reabrir (se tiver permissão).
+                  canManageOkr
+                  ? [{ label: 'Reabrir OKR', onClick: guardWrite(() => reopenOKR(okr.id)) }]
+                  : []
+                : [
+                    ...(canManageOkr
+                      ? [{ label: 'Editar', onClick: guardWrite(() => onEditOkr(okr)) }]
+                      : []),
+                    {
+                      label: 'Criar KR',
+                      onClick: guardWrite(() => {
+                        /* Garante que o card esteja expandido pra mostrar o form/quick-add inline.
+                           Não usa toggle binário (que fecharia se já estivesse aberto). */
+                        if (!selectedOkrIds.has(okr.id)) toggleOkrSelection(okr.id);
+                        setActiveCardTab('krs');     // V6 · aba KRs
+                        setKrsSectionExpanded(true); // V5 · expande seção
+                        setCreatingKr(true);
+                      }),
+                    },
+                    ...(canManageOkr
+                      ? [{
+                          label: 'Encerrar OKR',
+                          onClick: guardWrite(() =>
+                            onCloseOkr ? onCloseOkr(okr) : deactivateOKR(okr.id),
+                          ),
+                        }]
+                      : []),
+                    ...(canManageOkr
+                      ? [{
+                          label: 'Excluir',
+                          onClick: guardWrite(() => onDeleteOkr(okr)),
+                          danger: true,
+                        }]
+                      : []),
+                  ]
+            }
           />
         </div>
       </div>
@@ -388,7 +401,7 @@ export default function OkrCard(props: OkrCardProps) {
               <InlineKrForm okrId={okr.id} onClose={() => setCreatingKr(false)} />
             )
           )}
-          {showKrsContent && !creatingKr && (
+          {showKrsContent && !creatingKr && !isClosed && (
             <div className={`${isV2 ? hierarchyStyles.inlineCreateNarrowV2 : isV7 ? hierarchyStyles.indentCreateKrV5 : isV5 ? hierarchyStyles.indentKr : isTeam ? hierarchyStyles.indentKrTeam : hierarchyStyles.indentKr} ${hierarchyStyles.inlineCreate}`}>
               <button
                 type="button"
@@ -476,7 +489,7 @@ export default function OkrCard(props: OkrCardProps) {
                   />
                 )
               )}
-              {showTeamContent && !creatingTeamOkr && (
+              {showTeamContent && !creatingTeamOkr && !isClosed && (
                 <div className={`${isV2 ? hierarchyStyles.inlineCreateNarrowV2 : hierarchyStyles.indentKr} ${hierarchyStyles.inlineCreate}`}>
                   <button
                     type="button"

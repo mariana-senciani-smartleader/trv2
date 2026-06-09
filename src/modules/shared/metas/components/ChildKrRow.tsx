@@ -46,7 +46,7 @@ export default function ChildKrRow({
   onBlockedWrite,
   parentVariant = 'kr',
 }: ChildKrRowProps) {
-  const { updateKR } = useMetas();
+  const { updateKR, reopenKR } = useMetas();
   const { version } = useMetasOkrVersion();
   const viewProfile = useMetasViewProfile();
   // Encerrar/Excluir KR · Admin, criador (responsável), ou Líder via subtree/cadeia de pai.
@@ -57,6 +57,8 @@ export default function ChildKrRow({
   const isV7 = version === 'v7';
   const manager = getManagerForKr(kr, okrs, krs);
   const progress = calculateKRProgress(kr);
+  // KR filho encerrado · read-only e esmaecido (só "Reabrir KR").
+  const isClosed = !kr.active;
 
   // Ciclo encerrado · qualquer escrita pede reabertura em vez de executar.
   const guardWrite = (action: () => void) => () => {
@@ -93,7 +95,7 @@ export default function ChildKrRow({
               : parentVariant === 'kr-team'
                 ? hierarchyStyles.indentChildTeam
                 : hierarchyStyles.indentChild
-        } ${selected ? krStyles.krRowSelected : ''}`.trim().replace(/\s+/g, ' ')}
+        } ${isClosed ? krStyles.krRowClosed : ''} ${selected ? krStyles.krRowSelected : ''}`.trim().replace(/\s+/g, ' ')}
         onClick={handleActivate}
         onKeyDown={event => {
           if (event.key === 'Enter' || event.key === ' ') {
@@ -131,22 +133,28 @@ export default function ChildKrRow({
         />
         <div onClick={event => event.stopPropagation()}>
           <MetasDropdownMenu
-            items={[
-              ...(canManageKr
-                ? [{ label: 'Editar', onClick: guardWrite(onEdit) }]
-                : []),
-              ...(canManageKr
-                ? [{
-                    label: 'Encerrar KR',
-                    onClick: guardWrite(() =>
-                      onCloseChildKr ? onCloseChildKr() : updateKR(kr.id, { active: false }),
-                    ),
-                  }]
-                : []),
-              ...(canManageKr
-                ? [{ label: 'Excluir', onClick: guardWrite(onDelete), danger: true }]
-                : []),
-            ]}
+            items={
+              isClosed
+                ? canManageKr
+                  ? [{ label: 'Reabrir KR', onClick: guardWrite(() => reopenKR(kr.id)) }]
+                  : []
+                : [
+                    ...(canManageKr
+                      ? [{ label: 'Editar', onClick: guardWrite(onEdit) }]
+                      : []),
+                    ...(canManageKr
+                      ? [{
+                          label: 'Encerrar KR',
+                          onClick: guardWrite(() =>
+                            onCloseChildKr ? onCloseChildKr() : updateKR(kr.id, { active: false }),
+                          ),
+                        }]
+                      : []),
+                    ...(canManageKr
+                      ? [{ label: 'Excluir', onClick: guardWrite(onDelete), danger: true }]
+                      : []),
+                  ]
+            }
           />
         </div>
       </div>

@@ -194,6 +194,17 @@
   transition: border-color 0.15s ease;
 }
 
+/* OKR encerrado · conteúdo esmaecido e read-only, exibido em seu lugar de origem na
+   árvore quando o toggle "Mostrar encerrados" está ligado (card OKR V2 · CRUD de OKR).
+   O esmaecimento mira só o conteúdo (título/avatar/progresso + body), NÃO o menu de
+   ações (último filho do header) · assim o 3-pontos e "Reabrir OKR" ficam pretos/ativos.
+   opacity/filter no pai não dá pra desfazer no filho, por isso é aplicado por filho. */
+.okrCardClosed > .okrCardHeader > *:not(:last-child),
+.okrCardClosed > .okrCardBody {
+  filter: grayscale(0.7);
+  opacity: 0.55;
+}
+
 .okrCardSelected {
   border-color: var(--sl-brand-500);
 }

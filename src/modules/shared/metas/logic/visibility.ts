@@ -54,6 +54,15 @@ export function isAllAccessView(view: MetasViewProfile): boolean {
   return view === 'admin';
 }
 
+/**
+ * Pode criar OKR? Só Administrador ou Gestor (Líder de Org/Time). Colaborador não
+ * vê o CTA "Criar OKR" (card OKR V2 · Cenário 10). A barreira de backend (Cenário 11)
+ * é responsabilidade da API, fora do protótipo.
+ */
+export function canCreateOkr(view: MetasViewProfile): boolean {
+  return view !== 'collaborator';
+}
+
 function okrResponsible(okr: OKR): string {
   return okr.responsible ?? okr.owner;
 }

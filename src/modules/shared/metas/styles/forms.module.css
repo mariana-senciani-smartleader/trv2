@@ -235,6 +235,14 @@
   line-height: 1.4;
 }
 
+/* Dica auxiliar abaixo de um campo (ex.: pré-condição não atendida). */
+.formFieldHint {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-quaternary);
+  line-height: 1.4;
+  margin: 0;
+}
+
 @media (max-width: 600px) {
   .formGrid2 {
     grid-template-columns: 1fr;

@@ -76,17 +76,22 @@ export default function ReportTeamTableModel({
   search = '',
   onOpenColumns,
 }: ReportTeamTableModelProps) {
-  const { activeCycle, okrs, krs } = useMetas();
+  const { activeCycle, okrs, krs, deletedOkrIds } = useMetas();
   const [page, setPage] = useState(1);
   const [sortKey, setSortKey] = useState<string | undefined>(undefined);
   const [sortDirection, setSortDirection] = useState<SortDirection | undefined>(undefined);
 
+  // Conta OKRs/KRs ativos E encerrados (resultado contabilizado · card OKR V2) ·
+  // só exclui soft-deleted.
   const cycleOkrs = useMemo(
-    () => (activeCycle ? okrs.filter(o => o.cycleId === activeCycle.id && o.active) : []),
-    [activeCycle, okrs],
+    () =>
+      activeCycle
+        ? okrs.filter(o => o.cycleId === activeCycle.id && !deletedOkrIds.has(o.id))
+        : [],
+    [activeCycle, okrs, deletedOkrIds],
   );
   const cycleKrs = useMemo(
-    () => krs.filter(kr => kr.active && cycleOkrs.some(o => o.id === kr.okrId)),
+    () => krs.filter(kr => cycleOkrs.some(o => o.id === kr.okrId)),
     [krs, cycleOkrs],
   );
   const rows = useMemo(

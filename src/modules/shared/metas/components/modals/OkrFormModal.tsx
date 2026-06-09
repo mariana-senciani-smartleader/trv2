@@ -3,6 +3,7 @@ import { Type } from 'lucide-react';
 import { Button, Input, Modal } from '@smartleader/ui';
 import type { OKR } from '../../types';
 import { SECTORS } from '../../logic/constants';
+import { validateOkrCreation } from '../../logic/okrs';
 import { useMetas } from '../../../../../hooks/useMetas';
 import { useMetasOkrVersion } from '../../../../../hooks/useMetasOkrVersion';
 import { useMetasViewProfile } from '../../../../../hooks/useMetasViewProfile';
@@ -36,11 +37,11 @@ function OkrFormBody({
   onSaved?: () => void;
   onClose: () => void;
 }) {
-  const { addOKR, updateOKR, okrs } = useMetas();
+  const { addOKR, updateOKR, okrs, deletedOkrIds } = useMetas();
   const { version } = useMetasOkrVersion();
   const viewProfile = useMetasViewProfile();
   const isV5 = version === 'v5' || version === 'v6' || version === 'v7';
-  const isV7 = version === 'v7';
+  const [error, setError] = useState<string | null>(null);
   const [title, setTitle] = useState(editing?.title ?? '');
   const [responsible, setResponsible] = useState(
     editing
@@ -57,19 +58,25 @@ function OkrFormBody({
   const [description, setDescription] = useState(editing?.description ?? '');
 
   const orgOkrs = okrs.filter(
-    o => o.cycleId === cycleId && o.ownerType === 'organization' && o.active,
+    o =>
+      o.cycleId === cycleId &&
+      o.ownerType === 'organization' &&
+      o.active &&
+      !deletedOkrIds.has(o.id),
   );
 
-  const isValid =
-    title.trim() &&
-    responsible.trim() &&
-    (ownerType === 'organization' || parentOkrId) &&
-    /* V7 · OKR de Time exige setor/área pra ficar "completo" (alinhado ao
-       critério que destrava o clique → expandir). Outras versões não exigem. */
-    (!isV7 || ownerType === 'organization' || Boolean(sector));
-
   const handleSave = () => {
-    if (!isValid) return;
+    // Validação ao salvar, na ordem do card (campos obrigatórios por tipo → ≥1 OKR
+    // Organizacional ativo pra Time). Save fica sempre clicável: a mensagem específica
+    // por validação aparece no banner (Cenários 6/8/9).
+    const validationError = validateOkrCreation(
+      { title, responsible, ownerType, sector, parentOkrId },
+      orgOkrs.length,
+    );
+    if (validationError) {
+      setError(validationError);
+      return;
+    }
     const payload = {
       cycleId,
       title: title.trim(),
@@ -91,18 +98,29 @@ function OkrFormBody({
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sl-spacing-lg)' }}>
+      {error && (
+        <div className={formStyles.formErrorBanner} role="alert">
+          {error}
+        </div>
+      )}
       <Input
         label="Nome"
         required
         iconLeading={<Type size={16} />}
         value={title}
         maxLength={200}
-        onChange={e => setTitle(e.target.value)}
+        onChange={e => {
+          setTitle(e.target.value);
+          setError(null);
+        }}
       />
 
       <ResponsibleSelect
         value={responsible}
-        onChange={setResponsible}
+        onChange={next => {
+          setResponsible(next);
+          setError(null);
+        }}
         hint="Líder/gestor que receberá notificações de KRs não atualizados"
       />
 
@@ -116,6 +134,7 @@ function OkrFormBody({
               setOwnerType('organization');
               setSector('');
               setParentOkrId('');
+              setError(null);
             }}
           />
           Organização
@@ -127,6 +146,7 @@ function OkrFormBody({
             checked={ownerType === 'team'}
             onChange={() => {
               setOwnerType('team');
+              setError(null);
             }}
           />
           Time
@@ -141,7 +161,10 @@ function OkrFormBody({
         </span>
         <MetasSelect
           value={sector}
-          onChange={setSector}
+          onChange={next => {
+            setSector(next);
+            setError(null);
+          }}
           options={SECTORS.map(s => ({ value: s, label: s }))}
           placeholder={
             ownerType === 'organization' ? 'Não aplicável para Organização' : 'Selecione o setor'
@@ -155,10 +178,19 @@ function OkrFormBody({
           <span className={formStyles.formLabel}>OKR de Organização (pai) *</span>
           <MetasSelect
             value={parentOkrId}
-            onChange={setParentOkrId}
+            onChange={next => {
+              setParentOkrId(next);
+              setError(null);
+            }}
             options={orgOkrs.map(o => ({ value: o.id, label: o.title }))}
             placeholder="Selecione o OKR Organizacional de referência"
           />
+          {orgOkrs.length === 0 && (
+            <span className={formStyles.formFieldHint}>
+              Nenhum OKR Organizacional ativo neste ciclo. Crie um OKR de Organização antes de
+              criar OKRs de Time.
+            </span>
+          )}
         </div>
       )}
 
@@ -181,7 +213,7 @@ function OkrFormBody({
         <Button variant="secondary" size="md" onClick={onClose}>
           Voltar
         </Button>
-        <Button variant="primary" size="md" disabled={!isValid} onClick={handleSave}>
+        <Button variant="primary" size="md" onClick={handleSave}>
           Salvar
         </Button>
       </div>
