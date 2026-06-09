@@ -130,7 +130,7 @@ export function computeTeamStatsV7(cycleOkrs: OKR[], parentKrs: KeyResult[]): Te
   const groups = new Map<string, { okrIds: Set<string>; isTeam: boolean }>();
   cycleOkrs.forEach(okr => {
     const isTeam = okr.ownerType === 'team';
-    // "Outro" vira "Outro 1/2/..." (enumerado por criação) · squads separados no gráfico.
+    // "Squad" vira "Squad 1/2/..." (enumerado por criação) · squads separados no gráfico.
     const key = isTeam ? (getTeamLabel(okr, cycleOkrs) ?? okr.owner) : 'Organização';
     const group = groups.get(key) ?? { okrIds: new Set<string>(), isTeam };
     group.okrIds.add(okr.id);
@@ -170,7 +170,7 @@ export interface ResponsibleEntry {
   name: string;
   /** Owner do OKR · mantido pra compat (chave de agrupamento e filtro do modal). */
   team: string;
-  /** Rótulo do chip de time · setor (Marketing/Suporte/Outro N) ou "Organização". */
+  /** Rótulo do chip de time · setor (Marketing/Suporte/Squad N) ou "Organização". */
   teamLabel: string;
   /** true = OKR de time (chip roxo) · false = Organização (chip brand). */
   isTeam: boolean;

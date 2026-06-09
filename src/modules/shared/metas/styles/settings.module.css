@@ -81,6 +81,25 @@
   line-height: 1.5;
 }
 
+/* Cabeçalho de um novo grupo de configurações (ex: "Ciclo") · espaço acima
+   pra separar visualmente do grupo anterior. */
+.sectionGroupHeader {
+  margin-top: var(--sl-spacing-2xl);
+}
+
+/* Ciclos ocultos do seletor · reverter o "remover do dropdown" */
+.hiddenControls {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sl-spacing-md);
+  margin-top: var(--sl-spacing-md);
+}
+
+.hiddenControls > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+
 /* Frequency section */
 .frequencySection {
   display: flex;

@@ -99,6 +99,16 @@ export function MetasProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  /** Reverte o "remover do dropdown" · o ciclo volta a aparecer no seletor. */
+  const restoreCycleToDropdown = useCallback((id: string) => {
+    setHiddenDropdownCycleIds(prev => {
+      if (!prev.has(id)) return prev;
+      const next = new Set(prev);
+      next.delete(id);
+      return next;
+    });
+  }, []);
+
   const addOKR = useCallback((data: Omit<OKR, 'id' | 'createdAt' | 'active'>): string => {
     if (data.ownerType === 'team' && !data.parentOkrId) {
       throw new Error('OKR de time exige parentOkrId · regra de negócio do produto.');
@@ -357,6 +367,7 @@ export function MetasProvider({ children }: { children: ReactNode }) {
       deletedCycleIds,
       hiddenDropdownCycleIds,
       hideCycleFromDropdown,
+      restoreCycleToDropdown,
       addOKR,
       updateOKR,
       deleteOKR,
@@ -384,6 +395,7 @@ export function MetasProvider({ children }: { children: ReactNode }) {
       deletedCycleIds,
       hiddenDropdownCycleIds,
       hideCycleFromDropdown,
+      restoreCycleToDropdown,
       addOKR,
       updateOKR,
       deleteOKR,

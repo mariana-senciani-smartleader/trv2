@@ -10,6 +10,16 @@ const cycleEnd = new Date(cycleStartDate.getTime() + 12 * 7 * DAY_MS).toISOStrin
 
 const daysAgo = (n: number) => new Date(now.getTime() - n * DAY_MS).toISOString();
 
+// Ciclos encerrados anteriores · trimestres passados (12 semanas cada), sem
+// sobreposição com o ativo. Existem pra exercitar o seletor de ciclos: dá pra
+// removê-los do dropdown (X · só em encerrado) e reabilitá-los em Configurações.
+const prevCycleEnd = new Date(cycleStartDate.getTime() - DAY_MS).toISOString();
+const prevCycleStart = new Date(cycleStartDate.getTime() - 12 * 7 * DAY_MS).toISOString();
+const prev2CycleEnd = new Date(new Date(prevCycleStart).getTime() - DAY_MS).toISOString();
+const prev2CycleStart = new Date(
+  new Date(prevCycleStart).getTime() - 12 * 7 * DAY_MS,
+).toISOString();
+
 export const mockCycles: Cycle[] = [
   {
     id: 'cycle-1',
@@ -19,6 +29,24 @@ export const mockCycles: Cycle[] = [
     endDate: cycleEnd,
     status: 'active',
     createdAt: cycleStart,
+  },
+  {
+    id: 'cycle-q4-2025',
+    name: 'Q4 2025',
+    description: 'Quarto trimestre de 2025 · encerrado',
+    startDate: prevCycleStart,
+    endDate: prevCycleEnd,
+    status: 'closed',
+    createdAt: prevCycleStart,
+  },
+  {
+    id: 'cycle-q3-2025',
+    name: 'Q3 2025',
+    description: 'Terceiro trimestre de 2025 · encerrado',
+    startDate: prev2CycleStart,
+    endDate: prev2CycleEnd,
+    status: 'closed',
+    createdAt: prev2CycleStart,
   },
 ];
 
@@ -101,7 +129,7 @@ export const mockOKRs: OKR[] = [
     owner: 'Patrícia Gomes',
     ownerType: 'team',
     responsible: 'Patrícia Gomes',
-    sector: 'Outro',
+    sector: 'Squad',
     parentOkrId: 'okr-1',
     active: true,
     createdAt: cycleStart,

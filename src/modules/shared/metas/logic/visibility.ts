@@ -121,10 +121,10 @@ function personaTeamSectors(persona: string, okrs: OKR[], krs: KeyResult[]): Set
 function domainOkrIds(view: MetasViewProfile, persona: string, okrs: OKR[], krs: KeyResult[]): Set<string> {
   const roots = new Set<string>();
 
-  // OKR de Time "Outro" · squad multidisciplinar · público a TODOS os perfis
+  // OKR de Time "Squad" · squad multidisciplinar · público a TODOS os perfis
   // (qualquer um vê e pode criar KR ligado a ele).
   for (const o of okrs) {
-    if (o.ownerType === 'team' && o.sector === 'Outro') roots.add(o.id);
+    if (o.ownerType === 'team' && o.sector === 'Squad') roots.add(o.id);
   }
 
   if (view === 'leader-org' || view === 'leader-team') {

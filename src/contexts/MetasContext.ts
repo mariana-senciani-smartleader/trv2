@@ -27,6 +27,8 @@ export interface MetasContextValue {
   hiddenDropdownCycleIds: Set<string>;
   /** Esconde um ciclo do dropdown · não exclui o ciclo. */
   hideCycleFromDropdown: (id: string) => void;
+  /** Reabilita no dropdown um ciclo que havia sido escondido (reverte o X). */
+  restoreCycleToDropdown: (id: string) => void;
   addOKR: (okr: Omit<OKR, 'id' | 'createdAt' | 'active'>) => string;
   updateOKR: (id: string, data: Partial<Omit<OKR, 'id' | 'createdAt'>>) => void;
   /** Soft-delete em cascata · exclui o OKR e seus OKRs de Time descendentes. Some de

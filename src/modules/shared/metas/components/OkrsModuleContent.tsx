@@ -41,12 +41,12 @@ interface ToastState extends SettingsToastPayload {
   id: number;
 }
 
-function renderTab(tab: OkrTab) {
+function renderTab(tab: OkrTab, onCycleCreated: () => void) {
   switch (tab) {
     case 'overview':
-      return <OkrsOverviewTab />;
+      return <OkrsOverviewTab onCycleCreated={onCycleCreated} />;
     case 'hierarchy':
-      return <OkrsHierarchyTab />;
+      return <OkrsHierarchyTab onCycleCreated={onCycleCreated} />;
     case 'reports':
       return <OkrsReportsTab />;
     case 'settings':
@@ -165,7 +165,9 @@ export default function OkrsModuleContent() {
       </div>
 
       <div className={styles.body}>
-        <div className={styles.okrsPanel}>{renderTab(effectiveTab)}</div>
+        <div className={styles.okrsPanel}>
+          {renderTab(effectiveTab, () => setActiveTab('hierarchy'))}
+        </div>
       </div>
 
       <OkrsSettingsModal

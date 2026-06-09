@@ -10,6 +10,7 @@ import { computeSearchVisibility } from '../logic/filters';
 import { computeMetasVisibility, personaForViewProfile, canCreateOkr } from '../logic/visibility';
 // persona já importado acima · usado tb pro pre-fill do quick-add (Líder/Colab veem o stub).
 import CycleProgressRing from '../components/CycleProgressRing';
+import CycleEmptyState from '../components/CycleEmptyState';
 import MetasSelect from '../components/MetasSelect';
 import MetasDropdownMenu from '../components/MetasDropdownMenu';
 import OkrCard from '../components/OkrCard';
@@ -35,7 +36,12 @@ import KrDetailModalV7 from '../components/modals/KrDetailModalV7';
 import OkrDetailModalV7 from '../components/modals/OkrDetailModalV7';
 import hierarchyStyles from '../styles/hierarchy.module.css';
 
-export default function OkrsHierarchyTab() {
+interface OkrsHierarchyTabProps {
+  /** Recebido por consistência com a Overview · aqui o empty-state já está na tab OKR. */
+  onCycleCreated?: () => void;
+}
+
+export default function OkrsHierarchyTab({ onCycleCreated }: OkrsHierarchyTabProps) {
   const {
     cycles,
     activeCycle,
@@ -127,13 +133,9 @@ export default function OkrsHierarchyTab() {
   /* Usuário atual · persona fixa do perfil (Líder/Colaborador) ou 'Você' (Admin). */
   const currentUser = personaForViewProfile(viewProfile) ?? 'Você';
 
-  /* Empty state */
+  /* Empty state · sem ciclo ativo · anel zerado + CTA "Criar ciclo". */
   if (!activeCycle) {
-    return (
-      <div className={hierarchyStyles.orgEmpty}>
-        Nenhum ciclo ativo. Crie um ciclo para começar.
-      </div>
-    );
+    return <CycleEmptyState onCreated={onCycleCreated} />;
   }
 
   const isCycleClosed = activeCycle.status === 'closed';

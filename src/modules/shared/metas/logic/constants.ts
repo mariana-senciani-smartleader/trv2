@@ -8,7 +8,7 @@ export const SECTORS = [
   'Produto',
   'CS',
   'Suporte',
-  'Outro',
+  'Squad',
 ] as const;
 
 export type Sector = (typeof SECTORS)[number];

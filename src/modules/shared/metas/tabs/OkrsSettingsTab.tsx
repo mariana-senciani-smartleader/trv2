@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Bell, BellOff, Crown, User } from 'lucide-react';
+import { Bell, BellOff, Calendar, Crown, User } from 'lucide-react';
 import { Button, Notification, Toggle } from '@smartleader/ui';
 import {
   DEFAULT_FREQUENCY,
@@ -8,6 +8,7 @@ import {
 } from '../logic/settings';
 import { useMetasOkrVersion } from '../../../../hooks/useMetasOkrVersion';
 import SettingsFrequencySection from '../components/SettingsFrequencySection';
+import SettingsHiddenCyclesSection from '../components/SettingsHiddenCyclesSection';
 import styles from '../styles/settings.module.css';
 
 const TOAST_DURATION_MS = 3000;
@@ -110,6 +111,31 @@ export default function OkrsSettingsTab() {
         onChange={setLeaderFreq}
         disabled={!notificationsEnabled}
         isV5={isV5}
+      />
+
+      <div className={`${isV5 ? styles.introV5 : styles.intro} ${styles.sectionGroupHeader}`}>
+        {isV5 ? (
+          <h2 className={styles.introTitle}>Ciclo</h2>
+        ) : (
+          <div className={styles.introTitleRow}>
+            <Calendar size={20} strokeWidth={2} aria-hidden="true" />
+            <h2 className={styles.introTitle}>Ciclo</h2>
+          </div>
+        )}
+      </div>
+
+      <SettingsHiddenCyclesSection
+        isV5={isV5}
+        onRestored={count =>
+          setToast({
+            id: Date.now(),
+            title: count > 1 ? 'Ciclos reabilitados' : 'Ciclo reabilitado',
+            message:
+              count > 1
+                ? `${count} ciclos voltaram a aparecer no seletor da tela de OKR.`
+                : 'O ciclo voltou a aparecer no seletor da tela de OKR.',
+          })
+        }
       />
 
       <div className={isV5 ? styles.saveAreaV5 : styles.saveArea}>

@@ -122,7 +122,7 @@ function KrDetailModalV7Body({
   const directOkr = okrs.find(o => o.id === kr.okrId);
   // Barra de progresso dentro do modal é sempre azul (brand), mesmo em OKR de time.
   const progressTone = 'brand' as const;
-  // OKR ao qual o KR está ligado: Time (setor · "Outro N" quando squad) ou Organização.
+  // OKR ao qual o KR está ligado: Time (setor · "Squad N" quando squad) ou Organização.
   const linkLabel = directOkr?.ownerType === 'team'
     ? (getTeamLabel(directOkr, okrs) ?? 'Time')
     : 'Organização';

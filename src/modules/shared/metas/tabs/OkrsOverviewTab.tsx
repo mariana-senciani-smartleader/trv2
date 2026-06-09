@@ -22,6 +22,7 @@ import { getManagerForKr } from '../logic/managers';
 import BurnUpChart from '../components/BurnUpChart';
 import BurnUpChartV7 from '../components/BurnUpChartV7';
 import OverviewSection from '../components/OverviewSection';
+import CycleEmptyState from '../components/CycleEmptyState';
 import PendingKrCard from '../components/PendingKrCard';
 import ResponsiblePendingCard from '../components/ResponsiblePendingCard';
 import ConsolidatedGoalsChart from '../components/ConsolidatedGoalsChart';
@@ -36,7 +37,12 @@ import CycleLockedModal from '../components/modals/CycleLockedModal';
 import styles from '../styles/overview.module.css';
 import hierarchyStyles from '../styles/hierarchy.module.css';
 
-export default function OkrsOverviewTab() {
+interface OkrsOverviewTabProps {
+  /** Redireciona à tab OKR após criar o ciclo no empty-state (criar OKRs). */
+  onCycleCreated?: () => void;
+}
+
+export default function OkrsOverviewTab({ onCycleCreated }: OkrsOverviewTabProps) {
   const { activeCycle, okrs, krs, reopenCycle, deletedOkrIds } = useMetas();
   const { version } = useMetasOkrVersion();
   const viewProfile = useMetasViewProfile();
@@ -55,11 +61,7 @@ export default function OkrsOverviewTab() {
   const [responsiblesPage, setResponsiblesPage] = useState(0);
 
   if (!activeCycle) {
-    return (
-      <div className={hierarchyStyles.orgEmpty}>
-        Nenhum ciclo ativo. Crie um ciclo para começar.
-      </div>
-    );
+    return <CycleEmptyState onCreated={onCycleCreated} />;
   }
 
   // Base de CÁLCULO · conta OKRs/KRs ativos E encerrados (resultado congelado segue

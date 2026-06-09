@@ -10,7 +10,7 @@ import styles from '../styles/overview.module.css';
 interface PendingKrCardProps {
   kr: KeyResult;
   okr?: OKR;
-  /** Rótulo do time (setor · "Outro N" pra squad). Calculado pelo parent. */
+  /** Rótulo do time (setor · "Squad N" pra squad). Calculado pelo parent. */
   teamLabel?: string;
   /** Gestor do KR (avatar secundário com tooltip). */
   manager?: string;
