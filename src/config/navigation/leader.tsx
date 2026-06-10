@@ -1,32 +1,12 @@
+import { Icon } from '@smartleader/ui';
 import type { NavigationConfig } from './types';
-import {
-  InicioIcon,
-  JornadaIcon,
-  MarketplaceIcon,
-  EquipeIcon,
-  OkrIcon,
-  FeedbackIcon,
-  DesempenhoIcon,
-  TreinamentoIcon,
-  PesquisaIcon,
-} from '../icons/sideMenuIcons';
 
 export const leaderNav: NavigationConfig = {
   mainNavItems: [
-    { id: 'inicio', label: 'Inicio', icon: <InicioIcon /> },
-    { id: 'jornada', label: 'Jornada', icon: <JornadaIcon /> },
-    { id: 'marketplace', label: 'Marketplace', icon: <MarketplaceIcon /> },
+    { id: 'inicio', label: 'Inicio', icon: <Icon name="home-01" variant="duo" /> },
+    { id: 'reunioes', label: 'Reuniões', icon: <Icon name="calendar-check-01" variant="duo" /> },
     {
-      id: 'equipe', label: 'Equipe', icon: <EquipeIcon />,
-      subMenu: [
-        { id: 'colaboradores', label: 'Colaboradores' },
-        { id: 'matrizes', label: 'Matrizes' },
-        { id: 'hierarquia', label: 'Hierarquia' },
-        { id: 'reunioes', label: 'Reuniões', badge: 'Novo' },
-      ],
-    },
-    {
-      id: 'metas', label: 'Metas', icon: <OkrIcon />,
+      id: 'metas', label: 'Metas', icon: <Icon name="target-01" variant="duo" />,
       subMenu: [
         {
           id: 'metas-group', label: 'Metas',
@@ -40,7 +20,14 @@ export const leaderNav: NavigationConfig = {
       ],
     },
     {
-      id: 'feedback', label: 'Feedback', icon: <FeedbackIcon />,
+      id: 'equipe', label: 'Equipe', icon: <Icon name="users-02" variant="duo" />,
+      subMenu: [
+        { id: 'colaboradores', label: 'Colaboradores' },
+        { id: 'hierarquia', label: 'Organograma' },
+      ],
+    },
+    {
+      id: 'feedback', label: 'Feedback', icon: <Icon name="message-circle-01" variant="duo" />,
       subMenu: [
         {
           id: 'feedbacks-group', label: 'Feedbacks',
@@ -62,31 +49,45 @@ export const leaderNav: NavigationConfig = {
       ],
     },
     {
-      id: 'desempenho', label: 'Desempenho', icon: <DesempenhoIcon />,
+      id: 'desempenho', label: 'Desempenho', icon: <Icon name="bar-chart-04" variant="duo" />,
       subMenu: [
-        { id: 'avaliacao-formal', label: 'Avaliação Formal' },
-        {
-          id: 'avaliacoes-expressas', label: 'Avaliação Expressas',
-          children: [
-            { id: 'ae-dashboard', label: 'Dashboard' },
-            { id: 'ae-avaliacoes', label: 'Avaliações' },
-            { id: 'ae-pendentes', label: 'Avaliações pendentes' },
-          ],
-        },
+        { id: 'avaliacoes', label: 'Avaliações' },
+        { id: 'avaliacoes-expressas', label: 'Av. Expressa' },
         { id: 'pdi', label: 'PDI' },
       ],
     },
     {
-      id: 'treinamento', label: 'Treinamento', icon: <TreinamentoIcon />,
+      id: 'potencial', label: 'Potencial', icon: <Icon name="rocket-02" variant="duo" />,
       subMenu: [
+        { id: 'matrizes', label: 'Matrizes' },
+        { id: 'sucessao', label: 'Sucessão' },
+      ],
+    },
+    {
+      id: 'treinamento', label: 'Treinamento', icon: <Icon name="graduation-hat-01" variant="duo" />,
+      subMenu: [
+        { id: 'universidade-corporativa', label: 'Uni. Corporativa' },
         { id: 'tr-conteudos', label: 'Conteúdos' },
         { id: 'trilhas', label: 'Trilhas' },
         { id: 'tr-relatorios', label: 'Relatórios' },
         { id: 'facilitador', label: 'Facilitador', badge: 'Novo' },
-        { id: 'atividades-presenciais', label: 'Atividades Presenciais' },
       ],
     },
-    { id: 'pesquisas', label: 'Pesquisas', icon: <PesquisaIcon /> },
+    { id: 'pesquisas', label: 'Pesquisas', icon: <Icon name="clipboard-check" variant="duo" /> },
+    {
+      id: 'gamificacao', label: 'Gamificação', icon: <Icon name="trophy-01" variant="duo" />,
+      subMenu: [
+        { id: 'jornada', label: 'Jornada' },
+        { id: 'marketplace', label: 'Marketplace' },
+      ],
+    },
+    {
+      id: 'ouvidoria', label: 'Ouvidoria', icon: <Icon name="headphones-03" variant="duo" />,
+      subMenu: [
+        { id: 'ouvidoria-resultados', label: 'Resultados' },
+        { id: 'ouvidoria-tickets', label: 'Tickets' },
+      ],
+    },
   ],
   footerNavItems: [],
 };

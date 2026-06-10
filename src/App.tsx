@@ -5,6 +5,7 @@ import InicioModule from './modules/shared/inicio';
 import SmartAppsModule from './modules/admin/smartapps';
 import TreinamentoModule from './modules/admin/treinamento';
 import UniversidadeCorporativaModule from './modules/admin/universidade-corporativa';
+import SmartboardingModule from './modules/admin/smartboarding';
 import WhiteboardWelcomeModal from './components/devmode/WhiteboardWelcomeModal';
 import DevFloatingBar from './components/devmode/DevFloatingBar';
 import { Sia, AccountTransitionOverlay } from '@smartleader/ui';
@@ -13,6 +14,8 @@ import { useLinkedAccounts } from './hooks/useLinkedAccounts';
 import { useDevMode } from './hooks/useDevMode';
 import { useNavigation } from './hooks/useNavigation';
 import { useProfile } from './hooks/useProfile';
+import { useOnboarding } from './hooks/useOnboarding';
+import { SmartBoarding } from './modules/shared/onboarding/SmartBoarding';
 
 function ModuleRouter() {
   const { activeModuleId } = useNavigation();
@@ -24,6 +27,8 @@ function ModuleRouter() {
       return <TreinamentoModule />;
     case 'universidade-corporativa':
       return <UniversidadeCorporativaModule />;
+    case 'smartboarding':
+      return <SmartboardingModule />;
     default:
       return <InicioModule />;
   }
@@ -33,6 +38,7 @@ export default function App() {
   const { showWelcome } = useDevMode();
   const { switchAccount } = useLinkedAccounts();
   const { currentProfile } = useProfile();
+  const { active: onboardingActive } = useOnboarding();
   const [switchTarget, setSwitchTarget] = useState<LinkedAccount | null>(null);
   const [departing, setDeparting] = useState(false);
   const switchTargetRef = useRef<LinkedAccount | null>(null);
@@ -80,6 +86,18 @@ export default function App() {
   }, []);
 
   const isSuperadmin = currentProfile === 'superadmin';
+
+  /* Smart Boarding assume a tela inteira · escapa do AppShell, da Sia e dos
+     overlays de troca de conta. DevFloatingBar fica disponível pra trocar
+     profile e voltar ao shell. */
+  if (onboardingActive) {
+    return (
+      <>
+        <SmartBoarding />
+        <DevFloatingBar />
+      </>
+    );
+  }
 
   return (
     <>

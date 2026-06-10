@@ -1,0 +1,150 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-2xl);
+}
+
+/* Cada seção é um bloco-card · mesmo idioma do .scopeGroup do ProcessEditor.
+   Reset do <fieldset> (margin/min-width) + card próprio (bg + borda + radius)
+   pra separar visualmente os blocos. bg-secondary no light, bg-primary no dark
+   (contrasta com o bg dos inputs em cada tema). */
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-lg);
+  margin: 0;
+  min-width: 0;
+  padding: var(--sl-spacing-xl);
+  border-radius: var(--sl-radius-lg);
+  background: var(--sl-bg-secondary);
+  border: 1px solid var(--sl-border-secondary);
+}
+
+[data-theme='dark'] .section {
+  background: var(--sl-bg-primary);
+}
+
+.sectionTitle {
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+
+.sectionHint {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+  margin: -6px 0 0 0;
+}
+
+/* Grid 2-col pra campos compactos · empilha em telas estreitas. */
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sl-spacing-lg);
+}
+
+@media (max-width: 600px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.full {
+  grid-column: 1 / -1;
+}
+
+/* Select native estilizado pra casar com .input do ItemEditorModal. */
+.select {
+  width: 100%;
+  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
+  padding-right: 32px;
+  border: 1px solid var(--sl-border-secondary);
+  background: var(--sl-bg-primary);
+  color: var(--sl-text-primary);
+  border-radius: var(--sl-radius-lg);
+  font: inherit;
+  font-size: var(--sl-text-sm);
+  outline: none;
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14' fill='none'%3E%3Cpath d='M3.5 5.25L7 8.75L10.5 5.25' stroke='%23717680' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.select:focus {
+  border-color: color-mix(in srgb, var(--sl-brand-500) 56%, var(--sl-border-secondary));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sl-brand-500) 16%, transparent);
+}
+
+[data-theme='dark'] .select {
+  background-color: var(--sl-bg-secondary);
+}
+
+/* Checkbox "lidera outras pessoas". */
+.checkRow {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sl-spacing-md);
+  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-lg);
+  cursor: pointer;
+  background: var(--sl-bg-primary);
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.checkRow:has(input:checked) {
+  border-color: var(--sl-brand-500);
+  background: color-mix(in srgb, var(--sl-brand-500) 7%, var(--sl-bg-primary));
+}
+
+[data-theme='dark'] .checkRow {
+  background: var(--sl-bg-secondary);
+}
+
+[data-theme='dark'] .checkRow:has(input:checked) {
+  background: color-mix(in srgb, var(--sl-brand-500) 16%, var(--sl-bg-secondary));
+}
+
+.checkRow input {
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  border-radius: var(--sl-radius-sm);
+  border: 1.5px solid var(--sl-border-secondary);
+  background: var(--sl-bg-primary);
+  flex-shrink: 0;
+  position: relative;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.checkRow input:checked {
+  background: var(--sl-brand-500);
+  border-color: var(--sl-brand-500);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M2.5 6L5 8.5L9.5 3.5' stroke='white' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+.checkText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.checkLabel {
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-primary);
+}
+
+.checkHint {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+}

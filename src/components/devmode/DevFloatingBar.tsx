@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { Crown, Shield, Users, User, Sparkles, Sun, Moon } from 'lucide-react';
+import { Icon } from '@smartleader/ui';
 import { useProfile } from '../../hooks/useProfile';
 import { useDevMode } from '../../hooks/useDevMode';
+import { useOnboarding } from '../../hooks/useOnboarding';
 import { useTheme } from '../../hooks/useTheme';
 import ProfileSwitchModal from '../layout/ProfileSwitchModal';
 import styles from './DevFloatingBar.module.css';
@@ -25,6 +27,7 @@ const PROFILE_LABELS: Record<ProfileRole, string> = {
 export default function DevFloatingBar() {
   const { isDevMode, modalOpen } = useDevMode();
   const { currentProfile } = useProfile();
+  const { start: startOnboarding, active: onboardingActive } = useOnboarding();
   const { isDark, toggleTheme } = useTheme();
   const [switchOpen, setSwitchOpen] = useState(false);
 
@@ -47,6 +50,17 @@ export default function DevFloatingBar() {
         </button>
 
         <div className={styles.separator} />
+
+        <button
+          type="button"
+          className={`${styles.toolBtn} ${styles.toolBtnPurple} ${styles.tooltipHost}`}
+          onClick={startOnboarding}
+          disabled={onboardingActive}
+          data-tooltip="Smart Boarding · experiência fullscreen"
+          aria-label="Abrir Smart Boarding"
+        >
+          <Icon name="heart-hand" variant="duo" size={18} />
+        </button>
 
         <a
           className={`${styles.toolBtn} ${styles.tooltipHost}`}

@@ -1,5 +1,5 @@
+import { Icon } from '@smartleader/ui';
 import type { NavigationConfig } from './types';
-import { InicioIcon } from '../icons/sideMenuIcons';
 
 /**
  * Super Admin · operação interna Smartleader. Partição dedicada · não
@@ -10,7 +10,7 @@ import { InicioIcon } from '../icons/sideMenuIcons';
  */
 export const superadminNav: NavigationConfig = {
   mainNavItems: [
-    { id: 'inicio', label: 'Inicio', icon: <InicioIcon /> },
+    { id: 'inicio', label: 'Inicio', icon: <Icon name="home-01" variant="duo" /> },
   ],
   footerNavItems: [],
 };

@@ -321,3 +321,45 @@ pnpm changeset version
 git commit -am "chore(release): version packages"
 git push
 ```
+
+## ⚠ Pegadinha · CSS Module hash regenerado em cada build · cache do Vite
+
+Quando você modifica um `.module.css` no `sml-ui/packages/components/src/` e roda `pnpm build` + `yalc push`, o **hash do CSS Module muda** a cada build:
+
+| Build | Hash do `.navFooter` |
+|---|---|
+| Antes | `_navFooter_pkfqg_345` |
+| Depois | `_navFooter_qez1t_348` |
+
+O CSS novo vai pro `node_modules/@smartleader/ui/dist/index.css` (via yalc), mas o **bundle do Vite no projeto consumer** (em `node_modules/.vite/deps/`) ainda tem o JS pré-bundlado com referências aos hashes antigos. Resultado · `<div className={styles.navFooter}>` no runtime resolve pra `_pkfqg_345`, que não existe mais no CSS · **componente fica sem estilo, parece quebrado**.
+
+### Receita correta depois de cada `pnpm build` + `yalc push`:
+
+```bash
+# No projeto consumer (Nutshell, etc.)
+rm -rf node_modules/.vite
+npm run nutshell:bye  # ou equivalente
+npm run nutshell:wake
+```
+
+O `rm -rf node_modules/.vite` força o Vite a re-bundlar `@smartleader/ui` do zero, pegando os hashes atuais do CSS. Hard refresh do browser sozinho NÃO resolve · o problema está no bundle do Vite, não no browser.
+
+### Sintomas que indicam esse bug
+
+- SideMenu (ou qualquer componente do `@smartleader/ui` que você acabou de modificar) aparece **com items como texto plano**, sem layout, sem cards · todas as classes do CSS Module "sumiram"
+- Inspecionando o DOM, as classes têm hash antigo (`_pkfqg_345`)
+- Inspecionando o CSS carregado (`index.css`), as classes têm hash NOVO (`_qez1t_348`)
+- DevTools mostra que as regras CSS existem mas não casam com nada no DOM
+
+### Por que acontece
+
+Vite faz "pre-bundling" de dependências do `node_modules` em chunks separados (em `node_modules/.vite/deps/`) pra acelerar dev server. Esse cache **não é invalidado automaticamente** quando o pacote muda via yalc · só quando há mudança em `package.json` ou flag `--force`. Como o CSS Module gera hashes diferentes a cada build, o JS bundlado com hash velho não casa com o CSS novo.
+
+### Alternativas
+
+- `npx vite --force` em vez do `rm -rf node_modules/.vite` · re-bundla todas as deps. Mais radical, leva mais tempo.
+- Configurar `vite.config.ts` com `optimizeDeps.exclude: ['@smartleader/ui']` durante desenvolvimento heavy do pacote · evita o pre-bundling mas impacta perf em geral.
+
+### TL;DR
+
+**Depois de `pnpm build` + `yalc push` no sml-ui → SEMPRE `rm -rf node_modules/.vite` + `nutshell:bye && nutshell:wake` no consumer**. Anote isso no muscle memory · economiza dezenas de minutos de debug por sessão. Descoberto em 2026-05-16 durante refino do SideMenu footer (gap=0 + padding-bottom no .navItemWrapper).

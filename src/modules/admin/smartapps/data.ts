@@ -1081,7 +1081,7 @@ export const SMART_APPS: SmartAppProduct[] = [
         ctaVariant: 'outline',
         tagline: 'Perfeito para equipes pequenas começando a consumir dados em BI.',
         features: [
-          'Até 100.000 registros/mês',
+          'Até 50.000 registros/mês',
           'Monitoramento de consumo',
           'Endpoints BI completos',
           'Suporte por chat',

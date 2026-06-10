@@ -1,0 +1,142 @@
+/* Layout 2+1 · Missão e Visão como peers lado a lado, Valores ocupando
+   linha cheia abaixo (chips). Inter em tudo · zero serif duplicado com o
+   título do step. Identidade violet sutil, sem competir com o conteúdo. */
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sl-spacing-lg);
+}
+
+.pillar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+  padding: var(--sl-spacing-2xl);
+  border-radius: var(--sl-radius-xl);
+  background-color: color-mix(in srgb, var(--sl-bg-secondary) 70%, transparent);
+  border: 1px solid var(--sl-border-secondary);
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.pillar:hover {
+  border-color: color-mix(in srgb, #a855f7 35%, var(--sl-border-secondary));
+  background-color: color-mix(in srgb, #a855f7 4%, var(--sl-bg-secondary));
+}
+
+[data-theme="dark"] .pillar:hover {
+  background-color: color-mix(in srgb, #a855f7 8%, var(--sl-bg-secondary));
+}
+
+.pillarWide {
+  grid-column: 1 / -1;
+}
+
+.pillarIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--sl-radius-md);
+  background-color: color-mix(in srgb, #a855f7 10%, transparent);
+  color: #a855f7;
+}
+
+[data-theme="dark"] .pillarIcon {
+  background-color: color-mix(in srgb, #a855f7 16%, transparent);
+}
+
+.pillarLabel {
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-semibold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #7e22ce;
+}
+
+[data-theme="dark"] .pillarLabel {
+  color: #c4b5fd;
+}
+
+.pillarText {
+  font-size: 15px;
+  color: var(--sl-text-secondary);
+  line-height: 1.45;
+  margin: 0;
+}
+
+/* ── Valores · chips alinhados horizontalmente, com stagger sutil ── */
+
+.valueChips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sl-spacing-md);
+  margin-top: var(--sl-spacing-xs);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 14px;
+  border-radius: var(--sl-radius-full);
+  border: 1px solid var(--sl-border-secondary);
+  background-color: var(--sl-bg-primary);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-primary);
+  white-space: nowrap;
+  cursor: default;
+  animation: chipIn 0.4s cubic-bezier(0.32, 0.72, 0, 1) both;
+  animation-delay: calc(var(--chip-index, 0) * 60ms + 80ms);
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.chip:hover {
+  border-color: color-mix(in srgb, #a855f7 50%, transparent);
+  background-color: color-mix(in srgb, #a855f7 6%, var(--sl-bg-primary));
+  box-shadow: 0 0 0 3px color-mix(in srgb, #a855f7 10%, transparent);
+}
+
+[data-theme="dark"] .chip:hover {
+  background-color: color-mix(in srgb, #a855f7 12%, var(--sl-bg-primary));
+}
+
+@keyframes chipIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chip { animation: none; opacity: 1; transform: none; }
+  .pillar { transition: none; }
+}
+
+/* ── Responsive ──────────────────────────────────────────────────── */
+
+@media (max-width: 640px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .pillarWide {
+    grid-column: 1;
+  }
+
+  .valueChips {
+    gap: var(--sl-spacing-sm);
+  }
+}

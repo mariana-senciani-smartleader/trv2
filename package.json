@@ -11,7 +11,8 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "nutshell:wake": "bash scripts/dev-wake.sh",
-    "nutshell:bye": "bash scripts/dev-bye.sh"
+    "nutshell:bye": "bash scripts/dev-bye.sh",
+    "sml-ui:push": "bash scripts/sml-ui-push.sh"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",
@@ -43,7 +44,7 @@
     "@radix-ui/react-toggle-group": "^1.1.1",
     "@radix-ui/react-tooltip": "^1.1.6",
     "@react-pdf/renderer": "^4.5.1",
-    "@smartleader/ui": "^0.6.1",
+    "@smartleader/ui": "^0.11.0",
     "@smartleader/ui-tokens": "^0.1.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
@@ -51,11 +52,11 @@
     "date-fns": "^4.1.0",
     "embla-carousel-react": "^8.5.1",
     "input-otp": "^1.4.1",
-    "lucide-react": "^1.7.0",
+    "lucide-react": "^1.16.0",
     "next-themes": "^0.4.6",
-    "react": "^19.2.4",
+    "react": "^19.2.6",
     "react-day-picker": "^8.10.1",
-    "react-dom": "^19.2.4",
+    "react-dom": "^19.2.6",
     "react-hook-form": "^7.76.0",
     "react-resizable-panels": "^2.1.9",
     "recharts": "^2.15.0",
@@ -66,8 +67,8 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@types/node": "^24.12.2",
-    "@types/react": "^19.2.14",
+    "@types/node": "^25.6.0",
+    "@types/react": "^19.2.15",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.1",
     "autoprefixer": "^10.5.0",
@@ -79,7 +80,7 @@
     "tailwindcss": "^3.4.19",
     "tailwindcss-animate": "^1.0.7",
     "typescript": "~6.0.3",
-    "typescript-eslint": "^8.58.0",
+    "typescript-eslint": "^8.59.1",
     "vite": "^8.0.10"
   }
 }

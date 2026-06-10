@@ -26,4 +26,9 @@ export default defineConfig({
       'next/navigation': universidadeRoot('lib/next-navigation-shim.ts'),
     },
   },
+  // yalc pushes não invalidam o pre-bundle de deps · sem exclude, mudanças no
+  // @smartleader/ui via yalc não chegam ao browser sem matar `.vite/deps/`
+  optimizeDeps: {
+    exclude: ['@smartleader/ui'],
+  },
 })

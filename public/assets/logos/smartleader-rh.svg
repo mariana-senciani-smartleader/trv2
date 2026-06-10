@@ -1,0 +1,15 @@
+<svg width="40" height="34" viewBox="0 0 40 34" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Falar com RH · coração no círculo">
+  <!--
+    Símbolo do RH · círculo coral com coração creme.
+    Coral (#d95f76) transmite calor humano + cuidado, alinhado com o que
+    o RH representa (acolhimento, escuta, gente cuidando de gente).
+    Creme e contorno azul-escuro mantêm consistência visual com esquilo.
+  -->
+
+  <!-- Círculo de fundo -->
+  <circle cx="20" cy="17" r="14" fill="#d95f76" stroke="#0f1925" stroke-width="1.5" />
+
+  <!-- Coração no centro -->
+  <path d="M20 11 C 17.5 7.5, 12 8.5, 12 13.5 C 12 17.5, 17 21, 20 23.5 C 23 21, 28 17.5, 28 13.5 C 28 8.5, 22.5 7.5, 20 11 Z"
+        fill="#FFEDC0" stroke="#0f1925" stroke-width="1.2" stroke-linejoin="round" />
+</svg>

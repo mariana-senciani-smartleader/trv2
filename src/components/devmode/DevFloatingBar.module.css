@@ -75,6 +75,78 @@
   color: var(--sl-dev-text-secondary);
 }
 
+/* Profile button · ícone com gradient do role atual */
+.profileBtn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s ease, transform 0.12s ease;
+}
+
+.profileBtn:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.profileBtn:active {
+  transform: scale(0.96);
+}
+
+.profileChip {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+.profileChipSuperadmin {
+  background: linear-gradient(135deg, var(--sl-dev-grad-superadmin-from), var(--sl-dev-grad-superadmin-to));
+}
+
+.profileChipAdmin {
+  background: linear-gradient(135deg, var(--sl-dev-grad-admin-from), var(--sl-dev-grad-admin-to));
+}
+
+.profileChipLeader {
+  background: linear-gradient(135deg, var(--sl-dev-grad-leader-from), var(--sl-dev-grad-leader-to));
+}
+
+.profileChipCollab {
+  background: linear-gradient(135deg, var(--sl-dev-grad-collab-from), var(--sl-dev-grad-collab-to));
+}
+
+/* Variante roxa · usada pelo botão Smart Boarding · alinhada à paleta
+   cósmica do player (lilás #a855f7 + magenta). */
+.toolBtnPurple {
+  color: #c084fc;
+}
+
+.toolBtnPurple:hover {
+  background: rgba(168, 85, 247, 0.18);
+  color: #d8b4fe;
+}
+
+.toolBtnPurple:disabled {
+  color: #c084fc;
+  opacity: 0.35;
+}
+
+.toolBtnPurple:disabled:hover {
+  background: transparent;
+}
+
 /* === Tooltip custom · estilo Figma · escuro com seta pra baixo === */
 .tooltipHost {
   position: relative;
