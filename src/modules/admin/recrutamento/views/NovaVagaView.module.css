@@ -1,0 +1,170 @@
+.page {
+  max-width: var(--sl-container-max-width);
+  margin: 0 auto;
+  padding: var(--sl-spacing-xl) 0 var(--sl-spacing-7xl);
+  display: flex;
+  flex-direction: column;
+}
+
+/* Breadcrumb · vaza padding-top + paddings laterais do ContentContainer (3xl)
+   pra cobrir até as bordas visuais do CC. NÃO é sticky · per Figma 24:778
+   o breadcrumb scrolla fora e só o stepper fica fixo no topo.
+   Border-bottom forma o divider full-width abaixo do breadcrumb. */
+.breadcrumbBar {
+  margin: calc(var(--sl-spacing-3xl) * -1) calc(var(--sl-spacing-3xl) * -1) 0;
+  background: var(--sl-bg-primary);
+  border-bottom: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl) var(--sl-radius-xl) 0 0;
+}
+
+.breadcrumbInner {
+  padding: 12px 24px;
+}
+
+/* Header · alinhado com o stepper · respeita o padding 24px nativo do CC. */
+.headerSection {
+  margin: var(--sl-spacing-xl) 0 var(--sl-spacing-md);
+}
+
+.formWrapper {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: var(--sl-spacing-xl) 0;
+  width: 100%;
+}
+
+/* ─── Step transition stage · subtle wireframe-loading feel ───────────────
+   Wrapper do conteúdo central dos steps · re-monta via `key` no NovaVagaView
+   quando `currentStep` muda · animação CSS dispara naturalmente.
+
+   2 direções via `data-direction`:
+   · forward (Próximo) · sobe de baixo (translateY +10 → 0)
+   · backward (Anterior) · desce de cima (translateY -10 → 0)
+
+   Ambas com fade (opacity 0→1) + blur sutil (2px → 0) que dá o feel de
+   "conteúdo se materializando" · wireframe loading SEM precisar de
+   skeletons reais.
+
+   Curva e duração reusam os tokens do motion DS · cubic-bezier(0.16, 1, 0.3, 1)
+   é a mesma do ItemAccordion entry + WizardStepper sticky. 320ms é meio termo
+   entre 250ms (accordion) e 220ms (item entry). */
+.stepStage {
+  animation-duration: 320ms;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  animation-fill-mode: both;
+  /* will-change só durante a transição · GPU layer composta · libera CPU
+     pro blur. Removido naturalmente após animation-end pelo browser. */
+  will-change: opacity, transform, filter;
+}
+
+.stepStage[data-direction='forward'] {
+  animation-name: sl-step-enter-forward;
+}
+
+.stepStage[data-direction='backward'] {
+  animation-name: sl-step-enter-backward;
+}
+
+@keyframes sl-step-enter-forward {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+    filter: blur(2px);
+  }
+  60% {
+    opacity: 0.9;
+    filter: blur(0.4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes sl-step-enter-backward {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px);
+    filter: blur(2px);
+  }
+  60% {
+    opacity: 0.9;
+    filter: blur(0.4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+.placeholderWrapper {
+  padding: var(--sl-spacing-7xl) 0;
+  max-width: 800px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.moreMenu {
+  position: fixed;
+  z-index: 8000;
+  min-width: 200px;
+  background: var(--sl-bg-primary);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+  box-shadow:
+    0 4px 6px -1px rgba(10, 13, 18, 0.1),
+    0 2px 4px -2px rgba(10, 13, 18, 0.06);
+  padding: var(--sl-spacing-md);
+  animation: menu-in 150ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.moreItem {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  width: 100%;
+  padding: var(--sl-spacing-md);
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-error-600);
+  text-align: left;
+  border-radius: var(--sl-radius-md);
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+.moreItem:hover {
+  background: var(--sl-error-50);
+  color: var(--sl-error-700);
+}
+
+.moreItem:focus-visible {
+  outline: 2px solid var(--sl-brand-500);
+  outline-offset: -2px;
+}
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moreMenu,
+  .stepStage {
+    animation: none;
+  }
+  .moreItem {
+    transition: none;
+  }
+}

@@ -1,0 +1,304 @@
+/* WorkflowFilledView · Figma 57-10229 · nome do workflow + cards de etapa
+   com drag-and-drop (etapas do meio) e etapas fixas (Triagem/Aprovados). */
+
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xl);
+  padding: var(--sl-spacing-2xl) 0;
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sl-spacing-md);
+}
+
+.headerText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--sl-text-lg);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+  line-height: 28px;
+}
+
+.subtitle {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+  line-height: 20px;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+}
+
+/* ─── Card de etapa ─────────────────────────────────────────── */
+
+.stageCard {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  padding: var(--sl-spacing-lg);
+  background: var(--sl-bg-primary);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-lg);
+  box-shadow: 0 1px 2px 0 rgba(10, 13, 18, 0.05);
+}
+
+/* Fixa · bg muted, sem sombra (Triagem/Aprovados). */
+.stageCard[data-fixed="true"] {
+  background: var(--sl-bg-secondary);
+  border-color: var(--sl-border-secondary);
+  box-shadow: none;
+}
+
+/* Sendo arrastado · levanta com sombra (o card se move semi-transparente · o
+   transform vem inline do dnd-kit, por isso aqui só sombra · sem scale que
+   competiria com ele). */
+.stageCard[data-dragging="true"] {
+  box-shadow:
+    0 12px 16px -4px rgba(10, 13, 18, 0.08),
+    0 4px 6px -2px rgba(10, 13, 18, 0.03);
+  cursor: grabbing;
+}
+
+.stageLeft {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  flex: 1;
+  min-width: 0;
+}
+
+/* Drag handle · cursor grab · só ele inicia o arrasto. */
+.dragHandle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--sl-text-quaternary, var(--sl-text-placeholder));
+  cursor: grab;
+  border-radius: var(--sl-radius-sm);
+  touch-action: none;
+}
+.dragHandle:hover {
+  color: var(--sl-text-tertiary);
+  background: var(--sl-bg-secondary);
+}
+.dragHandle:active {
+  cursor: grabbing;
+}
+.dragHandle:focus-visible {
+  outline: 2px solid var(--sl-brand-500);
+  outline-offset: 2px;
+}
+
+.lockIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  color: var(--sl-text-quaternary, var(--sl-text-placeholder));
+}
+
+/* Icon box · caixa tintada com o ícone da etapa. */
+.iconBox {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--sl-radius-md);
+}
+.iconBox[data-tint="brand"] {
+  background: var(--sl-brand-50);
+  color: var(--sl-brand-600);
+}
+.iconBox[data-tint="success"] {
+  background: var(--sl-success-50);
+  color: var(--sl-success-600);
+}
+.iconBox[data-tint="gray"] {
+  background: var(--sl-gray-100);
+  color: var(--sl-gray-600);
+}
+
+.stageInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.stageTitle {
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+  word-break: break-word;
+}
+
+.stageDesc {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sl-spacing-sm);
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}
+
+/* Badge "N tópicos" · pill brand. */
+.topicosBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 var(--sl-spacing-sm);
+  height: 20px;
+  border-radius: var(--sl-radius-full);
+  background: var(--sl-brand-50);
+  color: var(--sl-brand-700);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-medium);
+}
+
+/* "Sem roteiro" · pill gray. */
+.semRoteiro {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 var(--sl-spacing-sm);
+  height: 20px;
+  border-radius: var(--sl-radius-full);
+  background: var(--sl-gray-100);
+  color: var(--sl-text-tertiary);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-medium);
+}
+
+/* Menu 3-pontos à direita (Editar / Excluir) · ghost. */
+.stageMenuBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  border-radius: var(--sl-radius-md);
+  color: var(--sl-text-quaternary, var(--sl-text-placeholder));
+  cursor: pointer;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+.stageMenuBtn:hover {
+  background: var(--sl-bg-secondary);
+  color: var(--sl-text-secondary);
+}
+.stageMenuBtn:focus-visible {
+  outline: 2px solid var(--sl-brand-500);
+  outline-offset: 2px;
+}
+
+/* ─── Menu 3-pontos (portalizado · escapa do scroll do step) ─── */
+
+.menu {
+  position: fixed;
+  z-index: 1100;
+  min-width: 184px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--sl-spacing-xs);
+  background: var(--sl-bg-primary);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-md);
+  box-shadow:
+    0 12px 16px -4px rgba(10, 13, 18, 0.08),
+    0 4px 6px -2px rgba(10, 13, 18, 0.03);
+  animation: sl-stage-menu-in 0.12s ease-out;
+}
+
+.menuItem {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  width: 100%;
+  padding: var(--sl-spacing-md);
+  border: none;
+  background: transparent;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-secondary);
+  text-align: left;
+  white-space: nowrap;
+  border-radius: var(--sl-radius-sm);
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+.menuItem:hover {
+  background: var(--sl-gray-100);
+}
+.menuItemDanger {
+  color: var(--sl-error-600, #d92d20);
+}
+.menuItemDanger:hover {
+  background: var(--sl-error-50, #fef3f2);
+}
+
+@keyframes sl-stage-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu {
+    animation: none;
+  }
+}
+
+/* + Adicionar nova etapa · botão dashed full-width (visual). */
+.addStepBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sl-spacing-sm);
+  width: 100%;
+  padding: var(--sl-spacing-lg);
+  border: 1px dashed var(--sl-border-primary);
+  border-radius: var(--sl-radius-lg);
+  background: var(--sl-bg-primary);
+  font-family: inherit;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-secondary);
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+.addStepBtn:hover {
+  background: var(--sl-bg-secondary);
+  border-color: var(--sl-border-secondary);
+}

@@ -52,6 +52,7 @@ Para entender como essa pasta funciona, leia [README.md](README.md). Para o prot
 ## Modules · conhecimento por módulo do produto
 
 - [Início](modules/inicio.md) · feed + agenda + vagas · dispatcher por role (admin/leader/collaborator)
+- [Recrutamento](modules/recrutamento.md) · Admin · listagem de vagas · search + smartfilter + kebab + bulk panel · primeira tela
 - [Smart Connector](modules/smart-connector.md) · panels pós contratação + EndpointDetailModal interativo
 - [Pesquisas](modules/pesquisas.md) · product page + voice callout + 6 feature visuals
 - [Jornada](modules/jornada.md) · SmartApp gamificado, always dark, game callout + 6 feature visuals + paleta lilás/neon

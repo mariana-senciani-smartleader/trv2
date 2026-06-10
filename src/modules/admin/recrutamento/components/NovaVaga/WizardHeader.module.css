@@ -1,0 +1,24 @@
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-spacing-xl);
+  padding: var(--sl-spacing-xl) 0;
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--sl-display-xs);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+  line-height: 32px;
+  margin: 0;
+}
+
+.actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  flex-shrink: 0;
+}

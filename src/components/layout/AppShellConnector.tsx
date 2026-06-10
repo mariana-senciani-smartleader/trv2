@@ -1,4 +1,4 @@
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useEffect, useMemo, useState } from 'react';
 import {
   Key,
   LogOut,
@@ -131,6 +131,51 @@ export default function AppShellConnector({
   ];
 
   const userFirstName = activeAccount.name?.split(' ')[0];
+
+  /* Workaround · `@smartleader/ui@0.7.0` SideMenu não dispara onSelect em items
+     leaf do submenu (clique silenciosamente vira noop). Remover quando o fix
+     descrito em `.sml-ui-pending/2026-05-22-sidemenu-leaf-onselect.md` for
+     aplicado no sml-ui. Aqui interceptamos clicks em buttons com classe
+     contendo "subMenuItem", mapeamos label → id via config de navegação, e
+     disparamos navigateTo. */
+  const submenuLabelToId = useMemo(() => {
+    const map = new Map<string, string>();
+    const collect = (items: typeof mainNavItems) => {
+      items.forEach((nav) => {
+        nav.subMenu?.forEach((sub) => {
+          const subHasChildren = (sub.children?.length ?? 0) > 0;
+          if (!subHasChildren) {
+            map.set(sub.label.trim().toLowerCase(), sub.id);
+          } else {
+            sub.children?.forEach((nested) => {
+              map.set(nested.label.trim().toLowerCase(), nested.id);
+            });
+          }
+        });
+      });
+    };
+    collect(mainNavItems);
+    collect(footerNavItems);
+    return map;
+  }, [mainNavItems, footerNavItems]);
+
+  useEffect(() => {
+    if (submenuLabelToId.size === 0) return;
+    function handler(e: MouseEvent) {
+      const target = (e.target as Element | null)?.closest('button');
+      if (!target) return;
+      const className = typeof target.className === 'string' ? target.className : '';
+      if (!className.includes('subMenuItem')) return;
+      const firstChild = target.firstChild;
+      const label = (firstChild?.textContent ?? '').trim().toLowerCase();
+      if (!label) return;
+      const id = submenuLabelToId.get(label);
+      if (!id) return;
+      navigateTo(id);
+    }
+    document.addEventListener('click', handler);
+    return () => document.removeEventListener('click', handler);
+  }, [submenuLabelToId, navigateTo]);
 
   const [prefsOpen, setPrefsOpen] = useState(false);
   const [accountModalOpen, setAccountModalOpen] = useState(false);

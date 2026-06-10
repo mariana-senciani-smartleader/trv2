@@ -1,0 +1,126 @@
+/* FacilitadorEtapasSidepanel · sidepanel inline da Step 4 view.
+   Estrutura · flex column · header (avatar/group) · body (toggles) · footer
+   (Remover/Cancelar/Salvar). Card separado da tabela · border + radius 12px
+   all sides · gap 12px do table card via grid no parent. */
+
+.sidepanel {
+  display: flex;
+  flex-direction: column;
+  width: 400px;
+  height: 100%;
+  background: var(--sl-bg-primary);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+  /* overflow:hidden pra header/footer respeitarem o border-radius. */
+  overflow: hidden;
+}
+
+.header {
+  padding: var(--sl-spacing-2xl);
+  border-bottom: 1px solid var(--sl-border-secondary);
+}
+
+/* ─── Single mode header ─────────────────────────────────────── */
+
+.singleHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+}
+
+.singleInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-width: 0;
+}
+
+.singleName {
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+  word-break: break-word;
+}
+
+.singleRole {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+  word-break: break-word;
+}
+
+/* ─── Bulk mode header ───────────────────────────────────────── */
+
+.bulkHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-spacing-md);
+}
+
+.bulkCount {
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}
+
+/* ─── Body (toggles) ──────────────────────────────────────────── */
+
+.body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xl);
+  padding: var(--sl-spacing-2xl);
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.introTitle {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.introSub {
+  margin: 0;
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+}
+
+.toggleList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xl);
+}
+
+/* Master toggle · "Todas as etapas". Separador visual via border-bottom +
+   padding-bottom · diferencia do controle individual de cada etapa. */
+.masterItem {
+  padding-bottom: var(--sl-spacing-md);
+  border-bottom: 1px solid var(--sl-border-secondary);
+}
+
+/* ─── Footer ──────────────────────────────────────────────────── */
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-spacing-md);
+  padding: var(--sl-spacing-xl) var(--sl-spacing-2xl);
+  border-top: 1px solid var(--sl-border-secondary);
+}
+
+.footerRight {
+  display: flex;
+  gap: var(--sl-spacing-md);
+}

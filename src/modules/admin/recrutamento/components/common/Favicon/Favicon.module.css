@@ -1,0 +1,14 @@
+.img {
+  display: block;
+  object-fit: contain;
+}
+
+.fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--sl-font-family-body);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-secondary);
+  line-height: 1;
+}

@@ -3,6 +3,7 @@ import AppShell from './components/layout/AppShellConnector';
 import SuperAdminShell from './components/layout/superadmin/SuperAdminShell';
 import InicioModule from './modules/shared/inicio';
 import SmartAppsModule from './modules/admin/smartapps';
+import RecrutamentoModule from './modules/admin/recrutamento';
 import WhiteboardWelcomeModal from './components/devmode/WhiteboardWelcomeModal';
 import DevFloatingBar from './components/devmode/DevFloatingBar';
 import { Sia, AccountTransitionOverlay } from '@smartleader/ui';
@@ -18,6 +19,8 @@ function ModuleRouter() {
   switch (activeModuleId) {
     case 'smartapps':
       return <SmartAppsModule />;
+    case 'recrutamento':
+      return <RecrutamentoModule />;
     default:
       return <InicioModule />;
   }

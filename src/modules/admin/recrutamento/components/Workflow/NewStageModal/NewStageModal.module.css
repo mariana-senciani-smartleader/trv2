@@ -1,0 +1,293 @@
+/* NewStageModal · shell self-contained (Figma 57-9605 empty · 57-9674 manual).
+   Espelha o pattern do WorkflowConfigModal · overlay + panel + header + body +
+   footer · portalizado pra document.body. CSS local (nunca stale via yalc).
+   O <Modal> Tier 1 do sml-ui não serve aqui porque o roteiro manual tem seções
+   full-bleed coloridas (fields bar bg-primary + builder bg-secondary) que
+   brigam com o padding uniforme de 24px do panel. */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sl-spacing-xl);
+  background: rgba(10, 13, 18, 0.7);
+  box-sizing: border-box;
+  animation: sl-stage-overlay-in 0.15s ease-out;
+}
+
+.modal {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(1080px, 100%);
+  height: min(834px, calc(100vh - 64px));
+  background: var(--sl-bg-primary);
+  border-radius: var(--sl-radius-2xl);
+  box-shadow:
+    0 20px 24px -4px rgba(10, 13, 18, 0.08),
+    0 8px 8px -4px rgba(10, 13, 18, 0.03),
+    0 3px 3px -1.5px rgba(10, 13, 18, 0.04);
+  overflow: hidden;
+  animation: sl-stage-modal-in 0.15s ease-out;
+}
+
+/* ─── Header ────────────────────────────────────────────────── */
+
+.header {
+  position: relative;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xxs);
+  padding: var(--sl-spacing-3xl) var(--sl-spacing-3xl) var(--sl-spacing-2xl);
+  border-bottom: 1px solid var(--sl-border-secondary);
+}
+
+.title {
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+  line-height: 24px;
+}
+
+.subtitle {
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-regular);
+  color: var(--sl-text-tertiary);
+  line-height: 20px;
+}
+
+.closeBtn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: none;
+  background: transparent;
+  border-radius: var(--sl-radius-md);
+  color: var(--sl-text-quaternary, var(--sl-text-placeholder));
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.closeBtn:hover {
+  background: var(--sl-bg-secondary);
+}
+
+/* ─── Body ──────────────────────────────────────────────────── */
+
+.body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.body[data-mode='empty'] {
+  overflow-y: auto;
+}
+
+.body[data-mode='manual'] {
+  overflow: hidden;
+}
+
+/* Campos · empty mode · padding padrão, sem container colorido. */
+.fieldsPlain {
+  flex-shrink: 0;
+  padding: var(--sl-spacing-3xl) var(--sl-spacing-3xl) 0;
+}
+
+/* Campos · manual mode · container bg-primary com border-bottom (Figma 57-9674
+   · padding vertical 20px, horizontal 24px). */
+.fieldsBar {
+  flex-shrink: 0;
+  padding: var(--sl-spacing-2xl) var(--sl-spacing-3xl);
+  background: var(--sl-bg-primary);
+  border-bottom: 1px solid var(--sl-border-secondary);
+}
+
+.fields {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sl-spacing-xl);
+}
+
+.field {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ─── Featured icon box (48px · empty states) ───────────────── */
+
+.featuredIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border: 1px solid var(--sl-border-primary);
+  border-radius: var(--sl-radius-lg);
+  background: var(--sl-bg-primary);
+  color: var(--sl-text-placeholder);
+  box-shadow:
+    0 1px 2px 0 rgba(10, 13, 18, 0.05),
+    inset 0 -2px 0 0 rgba(10, 13, 18, 0.05),
+    inset 0 0 0 1px rgba(10, 13, 18, 0.18);
+}
+
+/* ─── Roteiro · empty state (escolha · empty mode) ──────────── */
+
+.roteiro {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sl-spacing-xl);
+  justify-content: center;
+  text-align: center;
+  padding: var(--sl-spacing-3xl);
+}
+
+.roteiroText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xs);
+  max-width: 352px;
+}
+
+.roteiroTitle {
+  margin: 0;
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+  line-height: 24px;
+}
+
+.roteiroSub {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+  line-height: 20px;
+}
+
+.roteiroActions {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+}
+
+/* ─── Footer ────────────────────────────────────────────────── */
+
+.footer {
+  position: relative;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  padding: var(--sl-spacing-xl) var(--sl-spacing-3xl) var(--sl-spacing-3xl);
+  border-top: 1px solid var(--sl-border-secondary);
+}
+
+/* Bloco direito (Cancelar + Adicionar) · sempre encostado à direita, mesmo sem
+   o botão "Salvar como template" à esquerda (empty mode). */
+.footerRight {
+  display: flex;
+  gap: var(--sl-spacing-md);
+  margin-left: auto;
+}
+
+/* ─── Modal "Salvar roteiro como template" (own-overlay · acima) ── */
+
+.templateOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sl-spacing-xl);
+  background: rgba(10, 13, 18, 0.5);
+  box-sizing: border-box;
+  animation: sl-stage-overlay-in 0.15s ease-out;
+}
+
+.templateModal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xl);
+  width: min(440px, 100%);
+  padding: var(--sl-spacing-3xl);
+  background: var(--sl-bg-primary);
+  border-radius: var(--sl-radius-2xl);
+  box-shadow:
+    0 20px 24px -4px rgba(10, 13, 18, 0.08),
+    0 8px 8px -4px rgba(10, 13, 18, 0.03);
+  animation: sl-stage-modal-in 0.15s ease-out;
+}
+
+.templateText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xs);
+}
+
+.templateTitle {
+  margin: 0;
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+  line-height: 24px;
+}
+
+.templateSub {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+  line-height: 20px;
+}
+
+.templateActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--sl-spacing-md);
+}
+
+/* ─── Animações ─────────────────────────────────────────────── */
+
+@keyframes sl-stage-overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes sl-stage-modal-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay,
+  .modal {
+    animation: none;
+  }
+}
