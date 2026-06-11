@@ -1,0 +1,333 @@
+/* Override do form do ItemEditorModal · processo tem muitas seções
+   (nome + descrição + roles + lista de itens + habilitado) e o gap xl
+   herdado deixava tudo esmagado num modal grande. 2xl respira mais. */
+.processForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-2xl);
+}
+
+/* Grupo "Enquadramento do público" · empacota Cargos + Tipos de contrato
+   num bloco visual único · ambos filtram quem recebe o processo (combinam
+   via AND), por isso ficam fisicamente juntos com header compartilhado. */
+.scopeGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-lg);
+  padding: var(--sl-spacing-lg) var(--sl-spacing-xl);
+  border-radius: var(--sl-radius-lg);
+  background: var(--sl-bg-secondary);
+  border: 1px solid var(--sl-border-secondary);
+}
+
+[data-theme='dark'] .scopeGroup {
+  background: var(--sl-bg-primary);
+}
+
+.scopeHeader {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xs);
+}
+
+.scopeTitle {
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.scopeHint {
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-regular);
+  line-height: 1.5;
+  color: var(--sl-text-tertiary);
+}
+
+.roleEditor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-sm);
+}
+
+.roleChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-height: 28px;
+  align-items: center;
+}
+
+/* Bloco de sugestões abaixo do input · lista clicável (substitui o
+   <datalist> nativo · stopgap até o MultiSelect Tier 1 entrar no sml-ui). */
+.suggestionsBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xs);
+  padding-top: var(--sl-spacing-xs);
+}
+
+.suggestionsLabel {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+}
+
+.suggestionsList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.suggestionTag {
+  cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
+}
+
+.suggestionTag:hover {
+  border-color: var(--sl-brand-500);
+  color: var(--sl-brand-700);
+  background: color-mix(in srgb, var(--sl-brand-500) 6%, var(--sl-bg-primary));
+}
+
+[data-theme='dark'] .suggestionTag:hover {
+  color: var(--sl-brand-300);
+  background: color-mix(in srgb, var(--sl-brand-500) 16%, var(--sl-bg-secondary));
+}
+
+.roleHint {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+  font-style: italic;
+}
+
+.roleInputRow {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--sl-spacing-sm);
+  align-items: stretch;
+}
+
+.itemCount {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+.itemsEmpty {
+  padding: var(--sl-spacing-xl);
+  text-align: center;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+  border: 1px dashed var(--sl-border-secondary);
+  border-radius: var(--sl-radius-lg);
+  background: var(--sl-bg-secondary);
+}
+
+[data-theme='dark'] .itemsEmpty {
+  background: var(--sl-bg-tertiary);
+}
+
+.itemList {
+  list-style: none;
+  padding: var(--sl-spacing-sm);
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border-radius: var(--sl-radius-lg);
+  background: var(--sl-bg-secondary);
+  border: 1px solid var(--sl-border-secondary);
+}
+
+[data-theme='dark'] .itemList {
+  background: var(--sl-bg-tertiary);
+}
+
+.itemRow {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--sl-spacing-sm);
+  align-items: center;
+  padding: var(--sl-spacing-sm) var(--sl-spacing-md);
+  background: var(--sl-bg-primary);
+  border-radius: var(--sl-radius-md);
+}
+
+/* Leading da row (index + ícone + nome) vira botão clicável que abre
+   o ItemEditorModal · padrão do click-pra-editar. */
+.itemEditTrigger {
+  display: grid;
+  grid-template-columns: 24px 24px 1fr;
+  gap: var(--sl-spacing-sm);
+  align-items: center;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  padding: var(--sl-spacing-xs) var(--sl-spacing-sm);
+  margin: calc(var(--sl-spacing-xs) * -1) calc(var(--sl-spacing-sm) * -1);
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  border-radius: var(--sl-radius-md);
+  transition: background-color 0.16s ease;
+}
+
+.itemEditTrigger:hover {
+  background: color-mix(in srgb, var(--sl-brand-500) 6%, transparent);
+}
+
+.itemEditTrigger:focus-visible {
+  outline: 2px solid var(--sl-brand-500);
+  outline-offset: -2px;
+}
+
+[data-theme="dark"] .itemEditTrigger:hover {
+  background: color-mix(in srgb, var(--sl-brand-500) 14%, transparent);
+}
+
+[data-theme='dark'] .itemRow {
+  background: var(--sl-bg-secondary);
+}
+
+.itemIndex {
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-tertiary);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.itemIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--sl-brand-700);
+}
+
+[data-theme='dark'] .itemIcon {
+  color: var(--sl-brand-300);
+}
+
+.itemName {
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.itemActions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+}
+
+/* Botão de configurar envelope · só aparece em itens digital-signature.
+   Brand-tinted pra sinalizar a ação chave; preenchido quando já configurado. */
+.itemConfigBtn {
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid color-mix(in srgb, var(--sl-brand-500) 40%, var(--sl-border-secondary));
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--sl-brand-500) 8%, transparent);
+  color: var(--sl-brand-700);
+  cursor: pointer;
+  padding: 0;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.itemConfigBtn:hover {
+  background: color-mix(in srgb, var(--sl-brand-500) 16%, transparent);
+  border-color: var(--sl-brand-500);
+}
+
+.itemConfigBtnSet {
+  background: color-mix(in srgb, var(--sl-brand-500) 24%, transparent);
+  border-color: var(--sl-brand-500);
+}
+
+[data-theme='dark'] .itemConfigBtn {
+  color: var(--sl-brand-300);
+}
+
+.itemOrderBtns {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.itemOrderBtns button {
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: 4px;
+  background: var(--sl-bg-primary);
+  color: var(--sl-text-secondary);
+  cursor: pointer;
+  padding: 0;
+}
+
+.itemOrderBtns button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.itemOrderBtns button:not(:disabled):hover {
+  border-color: color-mix(in srgb, var(--sl-brand-500) 40%, var(--sl-border-secondary));
+  color: var(--sl-brand-700);
+}
+
+[data-theme='dark'] .itemOrderBtns button {
+  background: var(--sl-bg-secondary);
+}
+
+.itemRemove {
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--sl-text-tertiary);
+  cursor: pointer;
+  padding: 0;
+}
+
+.itemRemove:hover {
+  color: #b91c1c;
+  background: color-mix(in srgb, #ef4444 10%, transparent);
+}
+
+.addItemBtn {
+  margin-top: var(--sl-spacing-sm);
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: var(--sl-spacing-sm) var(--sl-spacing-lg);
+  border: 1px dashed color-mix(in srgb, var(--sl-brand-500) 40%, var(--sl-border-secondary));
+  border-radius: var(--sl-radius-md);
+  background: transparent;
+  color: var(--sl-brand-700);
+  cursor: pointer;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.addItemBtn:hover {
+  background: color-mix(in srgb, var(--sl-brand-500) 8%, transparent);
+  border-color: var(--sl-brand-500);
+}
+
+[data-theme='dark'] .addItemBtn {
+  color: var(--sl-brand-300);
+}
+

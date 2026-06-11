@@ -1,0 +1,157 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-sm);
+}
+
+.inputRow {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+}
+
+/* Bate visualmente com editorStyles.input · text-sm, padding md lg,
+   radius-lg · pra casar com Nome / Descrição / Instrução. */
+.input {
+  flex: 1;
+  min-width: 0;
+  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
+  border: 1px solid var(--sl-border-secondary);
+  background: var(--sl-bg-primary);
+  color: var(--sl-text-primary);
+  border-radius: var(--sl-radius-lg);
+  font: inherit;
+  font-size: var(--sl-text-sm);
+  outline: none;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+  box-sizing: border-box;
+}
+
+.input:focus {
+  border-color: color-mix(in srgb, var(--sl-brand-500) 56%, var(--sl-border-secondary));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sl-brand-500) 16%, transparent);
+}
+
+.input:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+[data-theme='dark'] .input {
+  background: var(--sl-bg-secondary);
+}
+
+.divider {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+  font-weight: var(--sl-font-medium);
+  flex-shrink: 0;
+}
+
+.uploadBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-lg);
+  background: var(--sl-bg-primary);
+  color: var(--sl-text-secondary);
+  font: inherit;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: border-color 0.16s ease, color 0.16s ease, background-color 0.16s ease;
+}
+
+.uploadBtn:hover {
+  border-color: var(--sl-brand-500);
+  color: var(--sl-brand-700);
+  background: color-mix(in srgb, var(--sl-brand-500) 6%, var(--sl-bg-primary));
+}
+
+[data-theme='dark'] .uploadBtn {
+  background: var(--sl-bg-secondary);
+}
+
+[data-theme='dark'] .uploadBtn:hover {
+  color: var(--sl-brand-300);
+  background: color-mix(in srgb, var(--sl-brand-500) 14%, var(--sl-bg-secondary));
+}
+
+.fileInput {
+  display: none;
+}
+
+/* Note explicando que upload é session-only. */
+.uploadNote {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+}
+
+.clearBtn {
+  display: inline;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+  font-size: var(--sl-text-xs);
+  color: var(--sl-brand-700);
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+[data-theme='dark'] .clearBtn {
+  color: var(--sl-brand-300);
+}
+
+/* Preview · aspecto 16/9 contido na largura disponível. */
+.preview {
+  width: 100%;
+  max-width: 480px;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--sl-radius-md);
+  overflow: hidden;
+  background: var(--sl-gray-100);
+  border: 1px solid var(--sl-border-secondary);
+}
+
+[data-theme='dark'] .preview {
+  background: var(--sl-bg-primary);
+}
+
+.iframe,
+.video {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
+.previewEmpty {
+  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+  background: color-mix(in srgb, var(--sl-warning-500) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--sl-warning-500) 24%, var(--sl-border-secondary));
+  border-radius: var(--sl-radius-md);
+}
+
+/* Mobile · empilha input + upload. */
+@media (max-width: 640px) {
+  .inputRow {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .divider {
+    align-self: center;
+  }
+  .uploadBtn {
+    justify-content: center;
+  }
+}

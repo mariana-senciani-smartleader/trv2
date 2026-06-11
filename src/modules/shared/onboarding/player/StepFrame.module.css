@@ -1,0 +1,350 @@
+.frame {
+  width: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-2xl);
+  opacity: 0;
+  /* Entrada direcional · forward vem de baixo (+40), back vem de cima (-40).
+     `--reveal-dir` é herdada do `.stage` no OnboardingPlayer (1 ou -1). */
+  transform: translateY(calc(40px * var(--reveal-dir, 1)));
+  /* Apple smooth · curva oficial Human Interface (iOS/macOS) */
+  transition:
+    opacity 0.55s cubic-bezier(0.32, 0.72, 0, 1),
+    transform 0.55s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* --- Brand mark · vive acima do badge eyebrow no topo do step --- */
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+  color: var(--sl-text-primary);
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-semibold);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  margin-bottom: calc(var(--sl-spacing-md) * -1);
+}
+
+/* Ícone do DS · graduation-hat-01 duo · usa cor brand lilás. O duo variant
+   renderiza silhueta com opacity 0.12 + main shape · dá peso visual. */
+.brandIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #a855f7;
+  flex-shrink: 0;
+  filter: drop-shadow(0 0 12px rgba(168, 85, 247, 0.35));
+}
+
+.frameRevealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frame {
+    transition: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* --- Eyebrow badge --- */
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  height: 26px;
+  padding: 0 var(--sl-spacing-lg);
+  border-radius: var(--sl-radius-full);
+  background-color: rgba(168, 85, 247, 0.10);
+  border: 1px solid rgba(168, 85, 247, 0.32);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #7e22ce;
+  width: fit-content;
+}
+
+[data-theme="dark"] .eyebrow {
+  background-color: rgba(168, 85, 247, 0.18);
+  border-color: rgba(168, 85, 247, 0.45);
+  color: #d8b4fe;
+}
+
+.eyebrowIcon {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+/* --- Title (display serif com palavra-chave em gradient text) --- */
+
+.title {
+  font-family: 'Fraunces', 'Georgia', serif;
+  font-size: var(--sl-display-lg);
+  font-weight: 700;
+  color: var(--sl-text-primary);
+  /* line-height 1.15 (era 1.05) · respira pra descenders (g, p, y, q)
+     do Fraunces serif não serem cortados pelo .word inline-block. */
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  margin: 0;
+  padding-bottom: 0.1em;
+}
+
+/* Word-by-word reveal · blur + translate + opacity. Apple smooth easing
+   (cubic-bezier 0.32, 0.72, 0, 1) · curva oficial Human Interface. */
+.word {
+  display: inline-block;
+  opacity: 0;
+  filter: blur(10px);
+  transform: translateY(8px);
+  animation-name: wordReveal;
+  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+  animation-fill-mode: forwards;
+  will-change: opacity, filter, transform;
+}
+
+@keyframes wordReveal {
+  0% {
+    opacity: 0;
+    filter: blur(10px);
+    transform: translateY(8px);
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .word {
+    animation: none;
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+}
+
+/* Gradient · começa com violet profundo (ancora grave) e abre pra paleta
+   quente antiga · lilás → fuchsia → magenta → laranja. Misto sério no
+   início e expressivo no fim. */
+.accent {
+  font-style: normal;
+  background: linear-gradient(
+    110deg,
+    #4c1d95 0%,
+    #6d28d9 22%,
+    #a855f7 48%,
+    #d946ef 68%,
+    #ec4899 84%,
+    #f97316 100%
+  );
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+[data-theme="dark"] .accent {
+  background: linear-gradient(
+    110deg,
+    #7c3aed 0%,
+    #a78bfa 22%,
+    #c084fc 48%,
+    #e879f9 68%,
+    #f472b6 84%,
+    #fb923c 100%
+  );
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* --- Body --- */
+
+.body {
+  font-size: 15px;
+  color: var(--sl-text-secondary);
+  line-height: 1.4;
+  margin: 0;
+  max-width: 100%;
+  white-space: pre-wrap;
+}
+
+/* --- Caret --- */
+
+.caret {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  background-color: var(--sl-brand-600);
+  margin-left: 4px;
+  vertical-align: text-bottom;
+  animation: caretBlink 1s steps(2, end) infinite;
+}
+
+@keyframes caretBlink {
+  0%, 50%  { opacity: 1; }
+  51%, 100% { opacity: 0; }
+}
+
+/* --- Content slot --- */
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xl);
+  margin-top: var(--sl-spacing-md);
+}
+
+/* --- Footer --- */
+
+/* Footer ancora no rodapé · margin-top:auto empurra. Em conteúdo curto fica
+   colado no bottom da viewport com respiro. Conteúdo grande empurra e o
+   scrollArea scrolla normalmente. */
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-spacing-lg);
+  margin-top: auto;
+  margin-bottom: var(--sl-spacing-8xl);
+  padding-top: var(--sl-spacing-4xl);
+  flex-wrap: wrap;
+}
+
+.footerLeft {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+}
+
+.footerRight {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+}
+
+.hint {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+}
+
+/* --- Buttons --- */
+
+.btnPrimary,
+.btnGhost,
+.btnSkip {
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  padding: 12px 22px;
+  border-radius: var(--sl-radius-md);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    opacity 0.2s ease,
+    transform 0.12s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+}
+
+/* CTA primária · estilo Component System · fundo branco + borda cinza +
+   seta pra cima indicando o "avançar" (próximo step entra subindo). */
+.btnPrimary {
+  background-color: var(--sl-bg-primary);
+  border-color: var(--sl-border-primary);
+  color: var(--sl-text-primary);
+}
+
+.btnPrimary:hover:not(:disabled) {
+  background-color: var(--sl-bg-secondary);
+  border-color: var(--sl-text-primary);
+  transform: translateY(-2px);
+}
+
+.btnPrimary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Seta "respira" pra cima · loop suave indicando que pode clicar pra avançar.
+   Apple smooth easing · 1.6s. Hover pausa o loop e a seta sobe pra cima firme. */
+.btnArrow {
+  display: inline-flex;
+  align-items: center;
+  animation: arrowFloat 1.6s cubic-bezier(0.32, 0.72, 0, 1) infinite;
+}
+
+@keyframes arrowFloat {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-4px); }
+}
+
+.btnPrimary:disabled .btnArrow {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btnArrow { animation: none; }
+}
+
+.btnGhost {
+  background-color: transparent;
+  border-color: var(--sl-border-primary);
+  color: var(--sl-text-primary);
+}
+
+.btnGhost:hover {
+  background-color: var(--sl-bg-secondary);
+}
+
+.btnSkip {
+  background-color: transparent;
+  border: none;
+  color: var(--sl-text-tertiary);
+  padding: 8px 12px;
+}
+
+.btnSkip:hover {
+  color: var(--sl-text-primary);
+}
+
+/* --- Coordinated fade-in (body, content, footer) ---
+   Apple smooth · cubic-bezier(0.32, 0.72, 0, 1) · curva oficial HIG. */
+
+.fadeIn {
+  animation: fadeIn 0.9s cubic-bezier(0.32, 0.72, 0, 1) backwards;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(calc(18px * var(--reveal-dir, 1)));
+    filter: blur(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fadeIn { animation: none; opacity: 1; transform: none; filter: none; }
+  .caret  { animation: none; }
+}

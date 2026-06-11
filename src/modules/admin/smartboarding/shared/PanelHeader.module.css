@@ -1,0 +1,131 @@
+/* ── PanelHeader ────────────────────────────────────────────────────────────
+   Header reutilizável dentro de ContentContainer · 2 variações:
+     · title   → título + hint (esq) · botões (dir)
+     · filter  → busca + filtros (esq) · botões de ação (dir)
+   Sempre seguido de <hr className={styles.divider} />.
+   Dark mode via tokens ds · zero hex hardcoded fora de color-mix.
+───────────────────────────────────────────────────────────────────────────── */
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-spacing-lg);
+  flex-wrap: wrap;
+  margin-bottom: var(--sl-spacing-xl);
+}
+
+/* ── Variação: title ───────────────────────────────────── */
+.titleBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--sl-text-lg);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hint {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+  line-height: 1.5;
+}
+
+/* ── Variação: filter ──────────────────────────────────── */
+.filterBlock {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  flex-wrap: wrap;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.searchWrapper {
+  flex: 0 0 auto;
+  width: 280px;
+}
+
+/* Filter pill buttons (dropdown-style) */
+.filterBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+  height: 36px;
+  padding: 0 var(--sl-spacing-lg);
+  border: 1px solid var(--sl-border-primary);
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-bg-primary);
+  box-shadow: 0 1px 2px rgba(10, 13, 18, 0.05);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-secondary);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.15s ease, background 0.15s ease;
+  flex-shrink: 0;
+}
+
+.filterBtn:hover {
+  border-color: var(--sl-brand-300);
+  background: color-mix(in srgb, var(--sl-brand-500) 4%, var(--sl-bg-primary));
+}
+
+.filterBtn:focus-visible {
+  outline: 2px solid var(--sl-brand-500);
+  outline-offset: 2px;
+}
+
+.filterBtnIcon {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  color: var(--sl-text-tertiary);
+}
+
+.filterBtnChevron {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  color: var(--sl-text-tertiary);
+}
+
+/* ── Ações (lado direito) ──────────────────────────────── */
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+/* ── Divisor ───────────────────────────────────────────── */
+.divider {
+  border: none;
+  border-top: 1px solid var(--sl-border-secondary);
+  margin: 0 0 var(--sl-spacing-xl);
+}
+
+/* ── Dark mode ─────────────────────────────────────────── */
+[data-theme='dark'] .filterBtn {
+  background: var(--sl-bg-secondary);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+[data-theme='dark'] .filterBtn:hover {
+  background: color-mix(in srgb, var(--sl-brand-500) 8%, var(--sl-bg-secondary));
+}
+
+[data-theme='dark'] .divider {
+  border-top-color: var(--sl-border-secondary);
+}

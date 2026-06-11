@@ -1,0 +1,403 @@
+import { useMemo, useState } from 'react';
+import { Modal, Button, Input, DatePicker, PhoneInput } from '@smartleader/ui';
+import { UserPlus, CreditCard } from 'lucide-react';
+import type { AdmitteeDraft } from './AdmitteesContext';
+import type { ContractType, InviteMethod } from '../../../shared/onboarding/types';
+import { formatCpf } from '../../../shared/onboarding/signature/auth';
+import { useAdmittees } from './useAdmittees';
+import { useSmartboarding } from '../useSmartboarding';
+import { ComboBoxField } from './ComboBoxField';
+import { SEED_CARGOS, SEED_AREAS, mergeOptions } from './data';
+import {
+  CONTRACT_TYPE_IDS,
+  CONTRACT_TYPE_LABELS,
+  isContractType,
+} from '../data';
+import styles from './AdmitteeEditorModal.module.css';
+import editorStyles from '../items/ItemEditorModal.module.css';
+
+interface AdmitteeEditorModalProps {
+  admitteeId: string | 'new' | null;
+  onClose: () => void;
+}
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/* admissionDate é persistido como ISO yyyy-mm-dd · o DatePicker fala Date.
+   Constrói/lê em horário local pra evitar shift de fuso (new Date('yyyy-mm-dd')
+   parseia em UTC). */
+function isoToDate(iso: string): Date | null {
+  if (!iso) return null;
+  const [y, m, d] = iso.split('-').map(Number);
+  if (!y || !m || !d) return null;
+  return new Date(y, m - 1, d);
+}
+function dateToIso(d: Date | null): string {
+  if (!d) return '';
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+function emptyDraft(): AdmitteeDraft {
+  return {
+    firstName: '',
+    lastName: '',
+    email: '',
+    phone: '',
+    document: '',
+    role: '',
+    area: '',
+    directLeader: '',
+    isLeader: false,
+    admissionDate: '',
+    contractType: undefined,
+    registration: '',
+    unit: '',
+    directorate: '',
+    regional: '',
+    shift: '',
+    cell: '',
+    processId: undefined,
+    inviteMethod: 'email',
+  };
+}
+
+/* Wrapper · remonta o body via key={admitteeId} ao trocar de pessoa editada
+   (state usa lazy init · evita setState em useEffect). */
+export function AdmitteeEditorModal({
+  admitteeId,
+  onClose,
+}: AdmitteeEditorModalProps) {
+  if (admitteeId === null) return null;
+  return (
+    <AdmitteeEditorModalBody
+      key={admitteeId}
+      admitteeId={admitteeId}
+      onClose={onClose}
+    />
+  );
+}
+
+interface BodyProps {
+  admitteeId: string | 'new';
+  onClose: () => void;
+}
+
+function AdmitteeEditorModalBody({ admitteeId, onClose }: BodyProps) {
+  const { admittees, getAdmittee, createAdmittee, updateAdmittee } = useAdmittees();
+  const { saved } = useSmartboarding();
+  const isNew = admitteeId === 'new';
+  const existing = !isNew ? getAdmittee(admitteeId) : undefined;
+
+  const [form, setForm] = useState<AdmitteeDraft>(() => {
+    if (existing) {
+      return {
+        firstName: existing.firstName,
+        lastName: existing.lastName,
+        email: existing.email,
+        phone: existing.phone,
+        document: existing.document,
+        role: existing.role,
+        area: existing.area,
+        directLeader: existing.directLeader,
+        isLeader: existing.isLeader,
+        admissionDate: existing.admissionDate,
+        contractType: existing.contractType,
+        registration: existing.registration ?? '',
+        unit: existing.unit ?? '',
+        directorate: existing.directorate ?? '',
+        regional: existing.regional ?? '',
+        shift: existing.shift ?? '',
+        cell: existing.cell ?? '',
+        processId: existing.processId,
+        inviteMethod: existing.invite.method,
+      };
+    }
+    return emptyDraft();
+  });
+
+  const documentDigits = form.document.replace(/\D/g, '');
+  const emailValid = EMAIL_REGEX.test(form.email.trim());
+  const phoneDigits = form.phone.replace(/\D/g, '');
+
+  /* Campos obrigatórios mínimos pra emitir o convite. */
+  const canSave =
+    form.firstName.trim() !== '' &&
+    form.lastName.trim() !== '' &&
+    emailValid &&
+    phoneDigits.length >= 8 &&
+    documentDigits.length === 11 &&
+    form.role.trim() !== '' &&
+    form.area.trim() !== '' &&
+    form.directLeader.trim() !== '' &&
+    form.admissionDate !== '';
+
+  const processOptions = useMemo(
+    () => saved.processes.filter((p) => p.enabled),
+    [saved.processes],
+  );
+
+  /* Opções de Cargo/Área · seed + valores já usados nas admissões (dedup). */
+  const cargoOptions = useMemo(
+    () => mergeOptions(SEED_CARGOS, admittees.map((a) => a.role)),
+    [admittees],
+  );
+  const areaOptions = useMemo(
+    () => mergeOptions(SEED_AREAS, admittees.map((a) => a.area)),
+    [admittees],
+  );
+
+  function set<K extends keyof AdmitteeDraft>(key: K, value: AdmitteeDraft[K]) {
+    setForm((p) => ({ ...p, [key]: value }));
+  }
+
+  function handleSave() {
+    if (!canSave) return;
+    const payload: AdmitteeDraft = {
+      ...form,
+      firstName: form.firstName.trim(),
+      lastName: form.lastName.trim(),
+      email: form.email.trim(),
+      phone: form.phone.trim(),
+      document: form.document.trim(),
+      role: form.role.trim(),
+      area: form.area.trim(),
+      directLeader: form.directLeader.trim(),
+      registration: form.registration?.trim() || undefined,
+      unit: form.unit?.trim() || undefined,
+      directorate: form.directorate?.trim() || undefined,
+      regional: form.regional?.trim() || undefined,
+      shift: form.shift?.trim() || undefined,
+      cell: form.cell?.trim() || undefined,
+    };
+    if (isNew) {
+      createAdmittee(payload);
+    } else {
+      updateAdmittee(admitteeId, payload);
+    }
+    onClose();
+  }
+
+  return (
+    <Modal
+      open
+      onClose={onClose}
+      title={isNew ? 'Convidar pessoa' : 'Editar admissão'}
+      subtitle="Preencha os dados da pessoa e escolha como enviar o convite."
+      featuredIcon={<UserPlus size={20} strokeWidth={2} />}
+      headerType="horizontalLeftAligned"
+      divider
+      size="xl"
+      maxHeight="85vh"
+      actions={
+        <>
+          <Button variant="secondary" onClick={onClose}>
+            Cancelar
+          </Button>
+          <Button variant="primary" disabled={!canSave} onClick={handleSave}>
+            {isNew ? 'Enviar convite' : 'Salvar'}
+          </Button>
+        </>
+      }
+    >
+      <div className={styles.form}>
+        {/* ── Dados pessoais ─────────────────────────────── */}
+        <fieldset className={styles.section}>
+          <h3 className={styles.sectionTitle}>Dados pessoais</h3>
+          <div className={styles.grid}>
+            <Input
+              label="Nome"
+              value={form.firstName}
+              placeholder="Maria"
+              onChange={(e) => set('firstName', e.target.value)}
+            />
+            <Input
+              label="Sobrenome"
+              value={form.lastName}
+              placeholder="Silva"
+              onChange={(e) => set('lastName', e.target.value)}
+            />
+            <Input
+              label="E-mail"
+              type="email"
+              value={form.email}
+              placeholder="maria@empresa.com"
+              error={form.email !== '' && !emailValid ? 'E-mail inválido' : undefined}
+              onChange={(e) => set('email', e.target.value)}
+            />
+            <PhoneInput
+              label="Telefone"
+              value={form.phone}
+              onChange={(v) => set('phone', v)}
+            />
+            <Input
+              label="CPF"
+              className={styles.full}
+              inputMode="numeric"
+              iconLeading={<CreditCard size={16} />}
+              value={formatCpf(form.document)}
+              placeholder="000.000.000-00"
+              hint="11 dígitos"
+              error={
+                documentDigits.length > 0 && documentDigits.length !== 11
+                  ? 'Informe os 11 dígitos do CPF'
+                  : undefined
+              }
+              onChange={(e) => set('document', formatCpf(e.target.value))}
+            />
+          </div>
+        </fieldset>
+
+        {/* ── Vínculo ────────────────────────────────────── */}
+        <fieldset className={styles.section}>
+          <h3 className={styles.sectionTitle}>Vínculo</h3>
+          <div className={styles.grid}>
+            <ComboBoxField
+              label="Cargo"
+              value={form.role}
+              options={cargoOptions}
+              placeholder="Busque ou crie um cargo"
+              onChange={(v) => set('role', v)}
+            />
+            <ComboBoxField
+              label="Área"
+              value={form.area}
+              options={areaOptions}
+              placeholder="Busque ou crie uma área"
+              onChange={(v) => set('area', v)}
+            />
+            <Input
+              label="Líder direto"
+              value={form.directLeader}
+              placeholder="Nome do gestor"
+              onChange={(e) => set('directLeader', e.target.value)}
+            />
+            <DatePicker
+              label="Data de admissão"
+              value={isoToDate(form.admissionDate)}
+              onChange={(d) => set('admissionDate', dateToIso(d))}
+            />
+            <label className={editorStyles.row}>
+              <span className={editorStyles.label}>Tipo de contrato</span>
+              <select
+                className={styles.select}
+                value={form.contractType ?? ''}
+                onChange={(e) =>
+                  set(
+                    'contractType',
+                    isContractType(e.target.value)
+                      ? (e.target.value as ContractType)
+                      : undefined,
+                  )
+                }
+              >
+                <option value="">Não informado</option>
+                {CONTRACT_TYPE_IDS.map((ct) => (
+                  <option key={ct} value={ct}>
+                    {CONTRACT_TYPE_LABELS[ct]}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+
+          <label className={styles.checkRow}>
+            <input
+              type="checkbox"
+              checked={form.isLeader}
+              onChange={(e) => set('isLeader', e.target.checked)}
+            />
+            <span className={styles.checkText}>
+              <span className={styles.checkLabel}>Esta pessoa lidera outras</span>
+              <span className={styles.checkHint}>
+                Marque se ela assume um papel de liderança · pode receber itens
+                de onboarding específicos de gestão.
+              </span>
+            </span>
+          </label>
+        </fieldset>
+
+        {/* ── Opcionais ──────────────────────────────────── */}
+        <fieldset className={styles.section}>
+          <h3 className={styles.sectionTitle}>Complementares</h3>
+          <p className={styles.sectionHint}>Opcionais · use o que fizer sentido pro seu RH.</p>
+          <div className={styles.grid}>
+            <Input
+              label="Matrícula"
+              value={form.registration ?? ''}
+              onChange={(e) => set('registration', e.target.value)}
+            />
+            <Input
+              label="Unidade"
+              value={form.unit ?? ''}
+              onChange={(e) => set('unit', e.target.value)}
+            />
+            <Input
+              label="Diretoria"
+              value={form.directorate ?? ''}
+              onChange={(e) => set('directorate', e.target.value)}
+            />
+            <Input
+              label="Regional"
+              value={form.regional ?? ''}
+              onChange={(e) => set('regional', e.target.value)}
+            />
+            <Input
+              label="Turno"
+              value={form.shift ?? ''}
+              onChange={(e) => set('shift', e.target.value)}
+            />
+            <Input
+              label="Célula"
+              value={form.cell ?? ''}
+              onChange={(e) => set('cell', e.target.value)}
+            />
+          </div>
+        </fieldset>
+
+        {/* ── Processo & convite ─────────────────────────── */}
+        <fieldset className={styles.section}>
+          <h3 className={styles.sectionTitle}>Processo e convite</h3>
+          <label className={editorStyles.row}>
+            <span className={editorStyles.label}>Processo</span>
+            <select
+              className={styles.select}
+              value={form.processId ?? ''}
+              onChange={(e) =>
+                set('processId', e.target.value === '' ? undefined : e.target.value)
+              }
+            >
+              <option value="">Automático · pelo cargo e contrato</option>
+              {processOptions.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <div className={editorStyles.row}>
+            <span className={editorStyles.label}>Como enviar o convite</span>
+            <div className={editorStyles.radioRow}>
+              {(['email', 'link'] as InviteMethod[]).map((method) => (
+                <label key={method} className={editorStyles.radioPill}>
+                  <input
+                    type="radio"
+                    name="invite-method"
+                    checked={form.inviteMethod === method}
+                    onChange={() => set('inviteMethod', method)}
+                  />
+                  {method === 'email' ? 'Por e-mail' : 'Link com token'}
+                </label>
+              ))}
+            </div>
+            <span className={editorStyles.hint}>
+              Os dois geram um link único de convite. Por e-mail, ele é enviado
+              pro endereço acima; por link, você copia e compartilha.
+            </span>
+          </div>
+        </fieldset>
+      </div>
+    </Modal>
+  );
+}

@@ -1,0 +1,56 @@
+/* Faixa de tracking · um chip por status + total. Clicáveis = filtro. */
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sl-spacing-sm);
+  margin-bottom: var(--sl-spacing-xl);
+}
+
+.stat {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  padding: var(--sl-spacing-sm) var(--sl-spacing-lg);
+  border-radius: var(--sl-radius-lg);
+  border: 1px solid var(--sl-border-secondary);
+  background: var(--sl-bg-primary);
+  cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.stat:hover {
+  border-color: var(--sl-brand-300);
+}
+
+.stat[data-active='true'] {
+  border-color: var(--sl-brand-500);
+  background: color-mix(in srgb, var(--sl-brand-500) 7%, var(--sl-bg-primary));
+}
+
+[data-theme='dark'] .stat {
+  background: var(--sl-bg-secondary);
+}
+
+[data-theme='dark'] .stat[data-active='true'] {
+  background: color-mix(in srgb, var(--sl-brand-500) 16%, var(--sl-bg-secondary));
+}
+
+.statDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--stat-color, var(--sl-text-tertiary));
+  flex-shrink: 0;
+}
+
+.statCount {
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-bold);
+  color: var(--sl-text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.statLabel {
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-secondary);
+}

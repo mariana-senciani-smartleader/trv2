@@ -1,0 +1,192 @@
+.card {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--sl-spacing-md);
+  align-items: center;
+  padding: var(--sl-spacing-lg) var(--sl-spacing-xl);
+  border-radius: var(--sl-radius-xl);
+  background: var(--sl-bg-primary);
+  border: 1px solid var(--sl-border-secondary);
+  transition: border-color 0.18s cubic-bezier(0.32, 0.72, 0, 1),
+    transform 0.18s cubic-bezier(0.32, 0.72, 0, 1),
+    box-shadow 0.18s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.card:hover {
+  border-color: color-mix(in srgb, var(--sl-brand-500) 32%, var(--sl-border-secondary));
+  box-shadow: 0 6px 14px -8px rgba(10, 13, 18, 0.10);
+}
+
+[data-theme='dark'] .card {
+  background: var(--sl-bg-secondary);
+}
+
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--sl-radius-lg);
+  background: color-mix(in srgb, var(--sl-brand-500) 12%, transparent);
+  color: var(--sl-brand-700);
+  flex-shrink: 0;
+}
+
+[data-theme='dark'] .icon {
+  background: color-mix(in srgb, var(--sl-brand-500) 22%, transparent);
+  color: var(--sl-brand-300);
+}
+
+/* .body é um <button> · clicar abre o ItemEditorModal (onEdit).
+   Mantém o layout flex column + reset de estilos de botão nativo. */
+.body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: stretch;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  border-radius: var(--sl-radius-md);
+}
+
+.body:focus-visible {
+  outline: 2px solid var(--sl-brand-500);
+  outline-offset: 4px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  min-width: 0;
+}
+
+.name {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: var(--sl-font-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
+}
+
+.badge[data-variant='official'] {
+  background: color-mix(in srgb, var(--sl-brand-500) 14%, transparent);
+  color: var(--sl-brand-700);
+}
+
+.badge[data-variant='custom'] {
+  background: color-mix(in srgb, var(--sl-brand-400) 14%, transparent);
+  color: var(--sl-brand-800);
+}
+
+[data-theme='dark'] .badge[data-variant='official'] {
+  background: color-mix(in srgb, var(--sl-brand-500) 24%, transparent);
+  color: var(--sl-brand-300);
+}
+
+[data-theme='dark'] .badge[data-variant='custom'] {
+  background: color-mix(in srgb, var(--sl-brand-400) 24%, transparent);
+  color: var(--sl-brand-200);
+}
+
+.metaRow {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+  min-width: 0;
+}
+
+.metaPill {
+  padding: 2px 8px;
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-bg-secondary);
+  border: 1px solid var(--sl-border-secondary);
+  color: var(--sl-text-secondary);
+  flex-shrink: 0;
+}
+
+[data-theme='dark'] .metaPill {
+  background: var(--sl-bg-tertiary);
+}
+
+.metaTitle {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  font-style: italic;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.iconBtn {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--sl-radius-md);
+  border: 1px solid var(--sl-border-secondary);
+  background: var(--sl-bg-primary);
+  color: var(--sl-text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    background-color 0.16s ease,
+    color 0.16s ease,
+    border-color 0.16s ease;
+}
+
+.iconBtn:hover {
+  background: color-mix(in srgb, var(--sl-brand-500) 8%, var(--sl-bg-primary));
+  border-color: color-mix(in srgb, var(--sl-brand-500) 32%, var(--sl-border-secondary));
+  color: var(--sl-brand-700);
+}
+
+[data-theme='dark'] .iconBtn {
+  background: var(--sl-bg-secondary);
+}
+
+[data-theme='dark'] .iconBtn:hover {
+  background: color-mix(in srgb, var(--sl-brand-500) 16%, var(--sl-bg-secondary));
+  color: var(--sl-brand-300);
+}
+
+.iconBtnDanger:hover {
+  background: color-mix(in srgb, #ef4444 10%, var(--sl-bg-primary));
+  border-color: color-mix(in srgb, #ef4444 36%, var(--sl-border-secondary));
+  color: #b91c1c;
+}
+
+[data-theme='dark'] .iconBtnDanger:hover {
+  background: color-mix(in srgb, #ef4444 18%, var(--sl-bg-secondary));
+  color: #fecaca;
+}

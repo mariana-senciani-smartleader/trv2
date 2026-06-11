@@ -1,0 +1,134 @@
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+}
+
+.item {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sl-spacing-lg);
+  padding: var(--sl-spacing-lg) var(--sl-spacing-xl);
+  background-color: var(--sl-bg-primary);
+  border: 1px solid color-mix(in srgb, #a855f7 18%, transparent);
+  border-radius: var(--sl-radius-lg);
+  cursor: pointer;
+  transition:
+    border-color 0.2s cubic-bezier(0.32, 0.72, 0, 1),
+    background-color 0.2s cubic-bezier(0.32, 0.72, 0, 1);
+  text-align: left;
+}
+
+[data-theme="dark"] .item {
+  border-color: color-mix(in srgb, #a855f7 28%, transparent);
+}
+
+.item:hover {
+  border-color: color-mix(in srgb, #a855f7 40%, transparent);
+  background-color: color-mix(in srgb, #a855f7 4%, var(--sl-bg-primary));
+}
+
+.itemChecked {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, #a855f7 6%, var(--sl-bg-primary)),
+    color-mix(in srgb, #ec4899 4%, var(--sl-bg-primary))
+  );
+  border-color: color-mix(in srgb, #a855f7 50%, transparent);
+}
+
+[data-theme="dark"] .itemChecked {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, #a855f7 14%, var(--sl-bg-primary)),
+    color-mix(in srgb, #ec4899 8%, var(--sl-bg-primary))
+  );
+}
+
+.checkbox {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--sl-radius-sm);
+  border: 1.5px solid color-mix(in srgb, #a855f7 36%, transparent);
+  background-color: var(--sl-bg-primary);
+  flex-shrink: 0;
+  margin-top: 2px;
+  transition:
+    background 0.2s cubic-bezier(0.32, 0.72, 0, 1),
+    border-color 0.2s cubic-bezier(0.32, 0.72, 0, 1);
+  color: #fff;
+}
+
+.checkboxChecked {
+  background: linear-gradient(135deg, #a855f7, #ec4899);
+  border-color: transparent;
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+}
+
+.label {
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+  line-height: 1.4;
+  margin: 0;
+}
+
+.labelChecked {
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, #a855f7 60%, transparent);
+  color: var(--sl-text-tertiary);
+}
+
+.description {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+  line-height: 1.4;
+  margin: 4px 0 0;
+}
+
+.progress {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-spacing-md);
+  margin-bottom: var(--sl-spacing-md);
+}
+
+.progressLabel {
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-semibold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #7e22ce;
+}
+
+[data-theme="dark"] .progressLabel {
+  color: #d8b4fe;
+}
+
+.progressTrack {
+  flex: 1;
+  height: 4px;
+  background-color: color-mix(in srgb, #a855f7 12%, transparent);
+  border-radius: var(--sl-radius-full);
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  background: linear-gradient(90deg, #a855f7, #ec4899);
+  border-radius: var(--sl-radius-full);
+  transition: width 0.45s cubic-bezier(0.32, 0.72, 0, 1);
+}

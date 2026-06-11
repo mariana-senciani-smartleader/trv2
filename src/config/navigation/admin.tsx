@@ -4,25 +4,7 @@ import type { NavigationConfig } from './types';
 export const adminNav: NavigationConfig = {
   mainNavItems: [
     { id: 'inicio', label: 'Inicio', icon: <Icon name="home-01" variant="duo" /> },
-    {
-      id: 'jornada', label: 'Jornada', icon: <Icon name="flag-04" variant="duo" />,
-      subMenu: [
-        { id: 'jornada-ciclos', label: 'Ciclos' },
-        { id: 'jornada-moeda', label: 'Configurar Moeda' },
-      ],
-    },
-    { id: 'marketplace', label: 'Marketplace', icon: <Icon name="shopping-bag-03" variant="duo" /> },
-    {
-      id: 'equipe', label: 'Equipe', icon: <Icon name="users-02" variant="duo" />,
-      subMenu: [
-        { id: 'colaboradores', label: 'Colaboradores' },
-        { id: 'matrizes', label: 'Matrizes' },
-        { id: 'hierarquia', label: 'Hierarquia' },
-        { id: 'turnover', label: 'Turnover' },
-        { id: 'recrutamento', label: 'Recrutamento', badge: 'Novo' },
-        { id: 'reunioes', label: 'Reuniões', badge: 'Novo' },
-      ],
-    },
+    { id: 'reunioes', label: 'Reuniões', icon: <Icon name="calendar-check-01" variant="duo" /> },
     {
       id: 'metas', label: 'Metas', icon: <Icon name="target-01" variant="duo" />,
       subMenu: [
@@ -35,6 +17,15 @@ export const adminNav: NavigationConfig = {
           ],
         },
         { id: 'okrs', label: 'OKRs' },
+      ],
+    },
+    {
+      id: 'equipe', label: 'Equipe', icon: <Icon name="users-02" variant="duo" />,
+      subMenu: [
+        { id: 'colaboradores', label: 'Colaboradores' },
+        { id: 'hierarquia', label: 'Organograma' },
+        { id: 'turnover', label: 'Turnover' },
+        { id: 'recrutamento', label: 'Recrutamento', badge: 'Novo' },
       ],
     },
     {
@@ -63,9 +54,9 @@ export const adminNav: NavigationConfig = {
       subMenu: [
         { id: 'formularios', label: 'Formulários' },
         { id: 'avaliacoes', label: 'Avaliações' },
-        { id: 'avaliacao-massa', label: 'Avaliação em Massa', badge: 'Novo' },
+        { id: 'avaliacao-massa', label: 'Av. Massa', badge: 'Novo' },
         {
-          id: 'avaliacoes-expressas', label: 'Avaliações Expressas',
+          id: 'avaliacoes-expressas', label: 'Av. Expressa',
           children: [
             { id: 'ae-dashboard', label: 'Dashboard' },
             { id: 'ae-avaliacoes', label: 'Avaliações' },
@@ -75,6 +66,13 @@ export const adminNav: NavigationConfig = {
           ],
         },
         { id: 'pdi', label: 'PDI' },
+      ],
+    },
+    {
+      id: 'potencial', label: 'Potencial', icon: <Icon name="rocket-02" variant="duo" />,
+      subMenu: [
+        { id: 'matrizes', label: 'Matrizes' },
+        { id: 'sucessao', label: 'Sucessão' },
       ],
     },
     {
@@ -106,8 +104,20 @@ export const adminNav: NavigationConfig = {
         { id: 'facilitador', label: 'Facilitador', badge: 'Novo' },
       ],
     },
-    { id: 'sucessao', label: 'Sucessão', icon: <Icon name="user-plus-01" variant="duo" /> },
     { id: 'pesquisas', label: 'Pesquisas', icon: <Icon name="clipboard-check" variant="duo" /> },
+    {
+      id: 'gamificacao', label: 'Gamificação', icon: <Icon name="trophy-01" variant="duo" />,
+      subMenu: [
+        {
+          id: 'jornada', label: 'Jornada',
+          children: [
+            { id: 'jornada-ciclos', label: 'Ciclos' },
+            { id: 'jornada-moeda', label: 'Configurar Moeda' },
+          ],
+        },
+        { id: 'marketplace', label: 'Marketplace' },
+      ],
+    },
     {
       id: 'ouvidoria', label: 'Ouvidoria', icon: <Icon name="headphones-03" variant="duo" />,
       subMenu: [
@@ -118,6 +128,7 @@ export const adminNav: NavigationConfig = {
     },
   ],
   footerNavItems: [
+    { id: 'smartboarding', label: 'Smartboarding', icon: <Icon name="heart-hand" variant="duo" /> },
     { id: 'smartapps', label: 'Smartapps', icon: <Icon name="grid-01" variant="duo" /> },
   ],
 };
