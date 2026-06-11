@@ -4,10 +4,10 @@
 
 .sticky {
   position: sticky;
-  /* AppShell._content é o scroll container (overflow-y:auto, padding 4xl).
-     `top: calc(4xl * -1)` cola na borda EXTERNA do .content (direto sob o
-     topbar) · mesmo cálculo do WizardStepper. */
-  top: calc(var(--sl-spacing-4xl) * -1);
+  /* O scroll container é o `.page` (NovaVagaView · overflow-y:auto, padding-top
+     xl). `top: calc(xl * -1)` cola rente ao topo visível (flush com o topbar,
+     sem clip) · mesmo cálculo do WizardStepper. */
+  top: calc(var(--sl-spacing-xl) * -1);
   z-index: 20;
   margin: 0 0 var(--sl-spacing-3xl);
   /* Respiro vertical constante (não muda no colapso · sem pulo). */

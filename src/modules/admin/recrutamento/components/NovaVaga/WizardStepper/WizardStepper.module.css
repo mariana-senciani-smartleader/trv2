@@ -1,11 +1,11 @@
 .sticky {
   position: sticky;
-  /* AppShell._content é o scroll container (overflow-y:auto, padding 4xl).
-     `top: calc(4xl * -1)` cola o stepper na borda EXTERNA do .content
-     (direto abaixo do topbar, sem gap de 32px da padding-top do .content).
-     Per Figma 24:778 · stepper totalmente alinhado ao topo, sem vazamento.
-     margin-bottom dá respiro antes do form. */
-  top: calc(var(--sl-spacing-4xl) * -1);
+  /* O scroll container é o `.page` (NovaVagaView · overflow-y:auto, padding-top
+     xl). `top: calc(xl * -1)` vaza o padding-top do scroller pra o stepper colar
+     rente ao topo visível (flush com o topbar, sem gap), sem clip.
+     Per Figma 24:778 · stepper totalmente alinhado ao topo. margin-bottom dá
+     respiro antes do form. */
+  top: calc(var(--sl-spacing-xl) * -1);
   z-index: 20;
   margin: 0 0 var(--sl-spacing-3xl);
   transition:

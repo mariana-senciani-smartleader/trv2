@@ -1,9 +1,29 @@
+/* display: block (não flex) · o <ContentContainer> (sml-ui, um <main>) é o único
+   filho de fluxo e precisa preencher a largura. Como flex-item ele encolhia pro
+   tamanho do conteúdo (o CC perdeu o width:100% interno na v0.11.0), variando a
+   largura por step. Block faz o <main> preencher naturalmente até o max-width.
+
+   Scroller próprio · o AppShell.content (sml-ui) DEVERIA ser o container de
+   scroll, mas perdeu o `.body { min-height: 0 }` no chain do flex (v0.11.0),
+   então ele cresce com o conteúdo, quem rola é a window, e o `position: sticky`
+   do stepper/tabs fica preso num contexto que nunca rola. Recriamos aqui o
+   scroller que o `.content` deveria ser (altura = região visível abaixo do
+   topbar · viewport - topmenu - padding vertical do .content). Assim o
+   `useIsStuck` acha ESTE elemento e o sticky volta a funcionar nativamente,
+   sem tocar no sml-ui (invariante #12). */
 .page {
-  max-width: var(--sl-container-max-width);
-  margin: 0 auto;
-  padding: var(--sl-spacing-xl) 0 var(--sl-spacing-7xl);
-  display: flex;
-  flex-direction: column;
+  box-sizing: border-box;
+  /* O .page bleed-a TODO o padding (4xl) do .content do AppShell (margem negativa
+     nos 4 lados) e assume o papel de scroller + área de conteúdo. Com isso a barra
+     de rolagem fica RENTE às bordas (flush · sem o gap de 32px do shell) e o respiro
+     interno passa a ser deste elemento (padding xl/4xl/2xl). Altura = região abaixo
+     do topbar (100vh - topmenu). O cap de 1440 + centralização vêm do
+     ContentContainer interno (sml-ui). Sem max-width aqui de propósito. */
+  height: calc(100vh - var(--sl-topmenu-height));
+  margin: calc(var(--sl-spacing-4xl) * -1);
+  padding: var(--sl-spacing-xl) var(--sl-spacing-4xl) var(--sl-spacing-2xl);
+  display: block;
+  overflow-y: auto;
 }
 
 /* Breadcrumb · vaza padding-top + paddings laterais do ContentContainer (3xl)
