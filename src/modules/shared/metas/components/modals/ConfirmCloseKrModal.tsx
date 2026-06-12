@@ -6,14 +6,17 @@ interface ConfirmCloseKrModalProps {
   open: boolean;
   onClose: () => void;
   kr: KeyResult | null;
+  /** Disparado após encerrar com sucesso · usado pra toast de sucesso no pai. */
+  onConfirmed?: () => void;
 }
 
-export default function ConfirmCloseKrModal({ open, onClose, kr }: ConfirmCloseKrModalProps) {
+export default function ConfirmCloseKrModal({ open, onClose, kr, onConfirmed }: ConfirmCloseKrModalProps) {
   const { updateKR } = useMetas();
   if (!kr) return null;
 
   const handleConfirm = () => {
     updateKR(kr.id, { active: false });
+    onConfirmed?.();
     onClose();
   };
 

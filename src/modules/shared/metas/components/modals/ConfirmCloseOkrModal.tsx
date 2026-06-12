@@ -6,9 +6,11 @@ interface ConfirmCloseOkrModalProps {
   open: boolean;
   onClose: () => void;
   okr: OKR | null;
+  /** Disparado após encerrar com sucesso · usado pra toast de sucesso no pai. */
+  onConfirmed?: () => void;
 }
 
-export default function ConfirmCloseOkrModal({ open, onClose, okr }: ConfirmCloseOkrModalProps) {
+export default function ConfirmCloseOkrModal({ open, onClose, okr, onConfirmed }: ConfirmCloseOkrModalProps) {
   const { deactivateOKR, okrs, krs, deletedOkrIds } = useMetas();
   if (!okr) return null;
 
@@ -30,6 +32,7 @@ export default function ConfirmCloseOkrModal({ open, onClose, okr }: ConfirmClos
 
   const handleConfirm = () => {
     deactivateOKR(okr.id);
+    onConfirmed?.();
     onClose();
   };
 

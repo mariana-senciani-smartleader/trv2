@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Button, Pagination } from '@smartleader/ui';
+import { useEffect, useRef, useState } from 'react';
+import { Button, Notification, Pagination } from '@smartleader/ui';
 import { Funnel } from 'lucide-react';
 import { useMetas } from '../../../../hooks/useMetas';
 import { useMetasOkrVersion } from '../../../../hooks/useMetasOkrVersion';
@@ -59,6 +59,19 @@ export default function OkrsOverviewTab({ onCycleCreated }: OkrsOverviewTabProps
   const [teamPage, setTeamPage] = useState(0);
   const [goalsPage, setGoalsPage] = useState(0);
   const [responsiblesPage, setResponsiblesPage] = useState(0);
+  /* Toast de sucesso do check-in · auto-dismiss em 3s (mesmo padrão da aba OKRs). */
+  const [successToast, setSuccessToast] = useState<{ id: number; message: string } | null>(null);
+  const successToastTimer = useRef<number | null>(null);
+  const showSuccessToast = (message: string) => setSuccessToast({ id: Date.now(), message });
+
+  useEffect(() => {
+    if (!successToast) return;
+    if (successToastTimer.current) window.clearTimeout(successToastTimer.current);
+    successToastTimer.current = window.setTimeout(() => setSuccessToast(null), 3000);
+    return () => {
+      if (successToastTimer.current) window.clearTimeout(successToastTimer.current);
+    };
+  }, [successToast]);
 
   if (!activeCycle) {
     return <CycleEmptyState onCreated={onCycleCreated} />;
@@ -309,7 +322,19 @@ export default function OkrsOverviewTab({ onCycleCreated }: OkrsOverviewTabProps
         open={checkInKr !== null}
         onClose={closeCheckIn}
         kr={checkInKr}
+        onSaved={() => showSuccessToast('Check-in realizado com sucesso.')}
       />
+      {successToast && (
+        <div className={hierarchyStyles.toastWrap}>
+          <Notification
+            type="icon"
+            color="success"
+            title="Sucesso"
+            description={successToast.message}
+            onClose={() => setSuccessToast(null)}
+          />
+        </div>
+      )}
       {isV7 ? (
         <KrDetailModalV7
           open={detailKr !== null}

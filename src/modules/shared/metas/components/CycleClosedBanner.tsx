@@ -1,4 +1,4 @@
-import { Lock } from 'lucide-react';
+import { Alert, Button } from '@smartleader/ui';
 import styles from '../styles/metas.module.css';
 
 interface CycleClosedBannerProps {
@@ -9,24 +9,19 @@ interface CycleClosedBannerProps {
 
 export default function CycleClosedBanner({ onReopen, canReopen = true }: CycleClosedBannerProps) {
   return (
-    <div className={styles.cycleClosedBanner} role="status">
-      <div className={styles.cycleClosedBannerInfo}>
-        <Lock
-          className={styles.cycleClosedBannerIcon}
-          aria-hidden="true"
-          strokeWidth={2.5}
-        />
-        <span>Esse ciclo está encerrado</span>
-      </div>
-      {canReopen && (
-        <button
-          type="button"
-          className={styles.cycleClosedBannerButton}
-          onClick={onReopen}
-        >
-          Reabrir
-        </button>
-      )}
+    <div className={styles.cycleClosedBanner}>
+      <Alert
+        size="full-width"
+        color="warning"
+        title="Esse ciclo está encerrado"
+        actions={
+          canReopen ? (
+            <Button variant="primary" size="sm" onClick={onReopen}>
+              Reabrir
+            </Button>
+          ) : undefined
+        }
+      />
     </div>
   );
 }

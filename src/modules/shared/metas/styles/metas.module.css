@@ -27,60 +27,13 @@
    embaixo da barra. Com o cancelamento, o `padding-top: 3xl` do hero vira o
    respiro até o título. `z-index: 1` faz o banner pintar por cima do hero
    (bg branco) pra o cinza do `padding-bottom` aparecer. */
+/* Wrapper que faz o Alert full-width cruzar o container (escapa o padding 4xl do
+   ancestral, faixa de borda a borda no topo). O visual da faixa · fundo, borda,
+   ícone, padding interno · vem do componente Alert do @smartleader/ui. */
 .cycleClosedBanner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sl-spacing-md);
   position: relative;
   z-index: 1;
   margin: calc(-1 * var(--sl-spacing-4xl)) calc(-1 * var(--sl-spacing-4xl)) var(--sl-spacing-4xl);
-  padding: var(--sl-spacing-xs) var(--sl-spacing-4xl);
-  /* Altura fixa = mesma da barra do Admin (que é definida pela altura do botão
-     Reabrir). Sem isso, a barra de Líder/Colab (sem botão) encolhe pra altura do
-     texto e fica sutil demais. */
-  min-height: 46px;
-  background-color: var(--sl-gray-100);
-  border-bottom: 1px solid var(--sl-border-primary);
-}
-
-.cycleClosedBannerInfo {
-  display: flex;
-  align-items: center;
-  gap: var(--sl-spacing-md);
-  color: var(--sl-text-secondary);
-  font-size: var(--sl-text-sm);
-}
-
-.cycleClosedBannerIcon {
-  width: 16px;
-  height: 16px;
-  color: var(--sl-text-primary);
-  flex-shrink: 0;
-}
-
-.cycleClosedBannerButton {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sl-spacing-sm);
-  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
-  background-color: var(--sl-bg-primary);
-  border: 1px solid var(--sl-border-primary);
-  border-radius: var(--sl-radius-md);
-  color: var(--sl-text-secondary);
-  font-size: var(--sl-text-sm);
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 0.15s ease;
-}
-
-.cycleClosedBannerButton:hover {
-  background-color: var(--sl-gray-50);
-}
-
-.cycleClosedBannerButton:focus-visible {
-  outline: 2px solid var(--sl-brand-500);
-  outline-offset: 2px;
 }
 
 /* Controles do módulo (seletor de versão, sub-seletor de líder, settings v2) ·
@@ -134,7 +87,7 @@
 
 .toastWrap {
   position: fixed;
-  bottom: var(--sl-spacing-3xl);
+  top: var(--sl-spacing-3xl);
   right: var(--sl-spacing-3xl);
   z-index: 1100;
   pointer-events: none;
@@ -150,7 +103,7 @@
 @keyframes metasToastEnter {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(-8px);
   }
   to {
     opacity: 1;
@@ -167,7 +120,5 @@
 
   .cycleClosedBanner {
     margin: calc(-1 * var(--sl-spacing-xl)) calc(-1 * var(--sl-spacing-xl)) 0;
-    padding: var(--sl-spacing-lg) var(--sl-spacing-xl);
-    flex-wrap: wrap;
   }
 }

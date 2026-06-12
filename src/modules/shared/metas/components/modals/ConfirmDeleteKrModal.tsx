@@ -6,9 +6,11 @@ interface ConfirmDeleteKrModalProps {
   open: boolean;
   onClose: () => void;
   kr: KeyResult | null;
+  /** Disparado após excluir com sucesso · usado pra toast de sucesso no pai. */
+  onConfirmed?: () => void;
 }
 
-export default function ConfirmDeleteKrModal({ open, onClose, kr }: ConfirmDeleteKrModalProps) {
+export default function ConfirmDeleteKrModal({ open, onClose, kr, onConfirmed }: ConfirmDeleteKrModalProps) {
   const { deleteKR, krs } = useMetas();
   if (!kr) return null;
 
@@ -16,6 +18,7 @@ export default function ConfirmDeleteKrModal({ open, onClose, kr }: ConfirmDelet
 
   const handleConfirm = () => {
     deleteKR(kr.id);
+    onConfirmed?.();
     onClose();
   };
 

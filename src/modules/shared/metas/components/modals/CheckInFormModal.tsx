@@ -17,9 +17,19 @@ interface CheckInFormModalProps {
   open: boolean;
   onClose: () => void;
   kr: KeyResult | null;
+  /** Disparado após registrar o check-in · usado pra toast de sucesso no pai. */
+  onSaved?: () => void;
 }
 
-function CheckInFormBody({ kr, onClose }: { kr: KeyResult; onClose: () => void }) {
+function CheckInFormBody({
+  kr,
+  onClose,
+  onSaved,
+}: {
+  kr: KeyResult;
+  onClose: () => void;
+  onSaved?: () => void;
+}) {
   const { addCheckIn } = useMetas();
   const { version } = useMetasOkrVersion();
   const isV5 = version === 'v5' || version === 'v6' || version === 'v7';
@@ -39,6 +49,7 @@ function CheckInFormBody({ kr, onClose }: { kr: KeyResult; onClose: () => void }
       responsible: kr.responsible,
       comment: comment.trim() || undefined,
     });
+    onSaved?.();
     onClose();
   };
 
@@ -100,7 +111,7 @@ function CheckInFormBody({ kr, onClose }: { kr: KeyResult; onClose: () => void }
   );
 }
 
-export default function CheckInFormModal({ open, onClose, kr }: CheckInFormModalProps) {
+export default function CheckInFormModal({ open, onClose, kr, onSaved }: CheckInFormModalProps) {
   const { version } = useMetasOkrVersion();
   const isV5 = version === 'v5' || version === 'v6' || version === 'v7';
   return (
@@ -112,7 +123,7 @@ export default function CheckInFormModal({ open, onClose, kr }: CheckInFormModal
       size={isV5 ? 'xl' : 'md'}
       className={isV5 ? krStyles.modalLargeV5 : undefined}
     >
-      {open && kr && <CheckInFormBody key={kr.id} kr={kr} onClose={onClose} />}
+      {open && kr && <CheckInFormBody key={kr.id} kr={kr} onClose={onClose} onSaved={onSaved} />}
     </Modal>
   );
 }

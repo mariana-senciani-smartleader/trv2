@@ -11,7 +11,7 @@ import styles from '../styles/settingsModal.module.css';
 
 export interface SettingsToastPayload {
   title: string;
-  message?: string;
+  message?: React.ReactNode;
 }
 
 interface OkrsSettingsModalProps {
@@ -50,7 +50,13 @@ function OkrsSettingsModalBody({
     } else {
       onSaved?.({
         title: 'Configurações salvas',
-        message: `Colaborador: ${frequencyLabel(collaboratorFreq)} · Líder: ${frequencyLabel(leaderFreq)}`,
+        message: (
+          <>
+            Colaborador: {frequencyLabel(collaboratorFreq)}
+            <br />
+            Líder: {frequencyLabel(leaderFreq)}
+          </>
+        ),
       });
     }
     onClose();

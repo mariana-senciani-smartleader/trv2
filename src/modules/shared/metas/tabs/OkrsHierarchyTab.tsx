@@ -89,9 +89,11 @@ export default function OkrsHierarchyTab({ onCycleCreated }: OkrsHierarchyTabPro
   const [editingCycle, setEditingCycle] = useState<Cycle | null>(null);
   /* Ciclo alvo da exclusão (menu 3-pontos · modal decide bloquear/confirmar). */
   const [cycleToDelete, setCycleToDelete] = useState<Cycle | null>(null);
-  /* Toast de sucesso da criação/cópia/edição de ciclo · auto-dismiss em 3s. */
-  const [cycleToast, setCycleToast] = useState<{ id: number; message: string } | null>(null);
-  const cycleToastTimer = useRef<number | null>(null);
+  /* Toast de sucesso de qualquer ação de ciclo/OKR/KR (criar, editar, excluir,
+     encerrar, copiar) · auto-dismiss em 3s. */
+  const [successToast, setSuccessToast] = useState<{ id: number; message: string } | null>(null);
+  const successToastTimer = useRef<number | null>(null);
+  const showSuccessToast = (message: string) => setSuccessToast({ id: Date.now(), message });
   /* Ciclo a esconder do dropdown (X nos encerrados · Admin · não exclui o ciclo). */
   const [cycleToHide, setCycleToHide] = useState<Cycle | null>(null);
   const [okrModalOpen, setOkrModalOpen] = useState(false);
@@ -122,13 +124,13 @@ export default function OkrsHierarchyTab({ onCycleCreated }: OkrsHierarchyTabPro
   const [checkInReturnKrId, setCheckInReturnKrId] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!cycleToast) return;
-    if (cycleToastTimer.current) window.clearTimeout(cycleToastTimer.current);
-    cycleToastTimer.current = window.setTimeout(() => setCycleToast(null), 3000);
+    if (!successToast) return;
+    if (successToastTimer.current) window.clearTimeout(successToastTimer.current);
+    successToastTimer.current = window.setTimeout(() => setSuccessToast(null), 3000);
     return () => {
-      if (cycleToastTimer.current) window.clearTimeout(cycleToastTimer.current);
+      if (successToastTimer.current) window.clearTimeout(successToastTimer.current);
     };
-  }, [cycleToast]);
+  }, [successToast]);
 
   /* Usuário atual · persona fixa do perfil (Líder/Colaborador) ou 'Você' (Admin). */
   const currentUser = personaForViewProfile(viewProfile) ?? 'Você';
@@ -765,7 +767,7 @@ export default function OkrsHierarchyTab({ onCycleCreated }: OkrsHierarchyTabPro
           setCycleCopyFromId(null);
           setEditingCycle(null);
         }}
-        onSaved={message => setCycleToast({ id: Date.now(), message })}
+        onSaved={message => showSuccessToast(message)}
         copyFromCycleId={cycleCopyFromId ?? undefined}
         editing={editingCycle}
       />
@@ -788,7 +790,9 @@ export default function OkrsHierarchyTab({ onCycleCreated }: OkrsHierarchyTabPro
       <OkrFormModal
         open={okrModalOpen}
         onSaved={() => {
+          const isEdit = editingOkr !== null && draftOkrIdRef.current === null;
           draftOkrIdRef.current = null;
+          showSuccessToast(isEdit ? 'OKR atualizado com sucesso.' : 'OKR criado com sucesso.');
         }}
         onClose={() => {
           if (draftOkrIdRef.current) {
@@ -804,7 +808,9 @@ export default function OkrsHierarchyTab({ onCycleCreated }: OkrsHierarchyTabPro
       <KrFormModal
         open={krModalOpen}
         onSaved={() => {
+          const isEdit = editingKr !== null && draftKrIdRef.current === null;
           draftKrIdRef.current = null;
+          showSuccessToast(isEdit ? 'KR atualizado com sucesso.' : 'KR criado com sucesso.');
         }}
         onClose={() => {
           if (draftKrIdRef.current) {
@@ -822,7 +828,9 @@ export default function OkrsHierarchyTab({ onCycleCreated }: OkrsHierarchyTabPro
         <ChildKrFormModal
           open={childKrModalOpen}
           onSaved={() => {
+            const isEdit = editingChildKr !== null && draftChildKrIdRef.current === null;
             draftChildKrIdRef.current = null;
+            showSuccessToast(isEdit ? 'KR atualizado com sucesso.' : 'KR criado com sucesso.');
           }}
           onClose={() => {
             if (draftChildKrIdRef.current) {
@@ -858,21 +866,25 @@ export default function OkrsHierarchyTab({ onCycleCreated }: OkrsHierarchyTabPro
         open={deleteOkrTarget !== null}
         onClose={() => setDeleteOkrTarget(null)}
         okr={deleteOkrTarget}
+        onConfirmed={() => showSuccessToast('OKR excluído com sucesso.')}
       />
       <ConfirmDeleteKrModal
         open={deleteKrTarget !== null}
         onClose={() => setDeleteKrTarget(null)}
         kr={deleteKrTarget}
+        onConfirmed={() => showSuccessToast('KR excluído com sucesso.')}
       />
       <ConfirmCloseOkrModal
         open={closeOkrTarget !== null}
         onClose={() => setCloseOkrTarget(null)}
         okr={closeOkrTarget}
+        onConfirmed={() => showSuccessToast('OKR encerrado com sucesso.')}
       />
       <ConfirmCloseKrModal
         open={closeKrTarget !== null}
         onClose={() => setCloseKrTarget(null)}
         kr={closeKrTarget}
+        onConfirmed={() => showSuccessToast('KR encerrado com sucesso.')}
       />
 
       {/* V5 · detalhe e check-in via modal · criação acontece inline em OkrCard/KrRow */}
@@ -903,6 +915,7 @@ export default function OkrsHierarchyTab({ onCycleCreated }: OkrsHierarchyTabPro
             open={checkInKr !== null}
             onClose={closeCheckIn}
             kr={checkInKr}
+            onSaved={() => showSuccessToast('Check-in realizado com sucesso.')}
           />
           {isV7 && (
             <OkrDetailModalV7
@@ -917,14 +930,14 @@ export default function OkrsHierarchyTab({ onCycleCreated }: OkrsHierarchyTabPro
         </>
       )}
 
-      {cycleToast && (
+      {successToast && (
         <div className={hierarchyStyles.toastWrap}>
           <Notification
             type="icon"
             color="success"
             title="Sucesso"
-            description={cycleToast.message}
-            onClose={() => setCycleToast(null)}
+            description={successToast.message}
+            onClose={() => setSuccessToast(null)}
           />
         </div>
       )}

@@ -6,12 +6,15 @@ interface ConfirmDeleteOkrModalProps {
   open: boolean;
   onClose: () => void;
   okr: OKR | null;
+  /** Disparado após excluir com sucesso · usado pra toast de sucesso no pai. */
+  onConfirmed?: () => void;
 }
 
 export default function ConfirmDeleteOkrModal({
   open,
   onClose,
   okr,
+  onConfirmed,
 }: ConfirmDeleteOkrModalProps) {
   const { deleteOKR, okrs, krs, deletedOkrIds } = useMetas();
   if (!okr) return null;
@@ -34,6 +37,7 @@ export default function ConfirmDeleteOkrModal({
 
   const handleConfirm = () => {
     deleteOKR(okr.id);
+    onConfirmed?.();
     onClose();
   };
 

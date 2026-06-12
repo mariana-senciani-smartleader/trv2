@@ -16,7 +16,7 @@ const TOAST_DURATION_MS = 3000;
 interface ToastState {
   id: number;
   title: string;
-  message?: string;
+  message?: React.ReactNode;
 }
 
 export default function OkrsSettingsTab() {
@@ -49,7 +49,13 @@ export default function OkrsSettingsTab() {
     setToast({
       id: Date.now(),
       title: 'Configurações salvas',
-      message: `Colaborador: ${frequencyLabel(collaboratorFreq)} · Líder: ${frequencyLabel(leaderFreq)}`,
+      message: (
+        <>
+          Colaborador: {frequencyLabel(collaboratorFreq)}
+          <br />
+          Líder: {frequencyLabel(leaderFreq)}
+        </>
+      ),
     });
   };
 
