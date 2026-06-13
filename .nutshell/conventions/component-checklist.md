@@ -1,7 +1,7 @@
 ---
 title: Component checklist · obrigatório antes de criar
-updated: 2026-04-18
-author: allan
+updated: 2026-06-13
+author: Allan Mineiro
 tags: [conventions, checklist, components]
 related: [dark-mode.md, css.md, typescript.md, accessibility.md, react-hooks.md, contexts.md, eslint.md, ../design-system/tokens.md]
 ---
@@ -9,6 +9,15 @@ related: [dark-mode.md, css.md, typescript.md, accessibility.md, react-hooks.md,
 # Component checklist · obrigatório antes de criar
 
 Antes de iniciar a construção de qualquer componente novo, OBRIGATORIAMENTE revisar:
+
+## Naming · 100% inglês (obrigatório)
+
+Todo identificador de código é **100% inglês**: component, types, props, nomes de arquivo, pastas, funções e variáveis. **Nunca misturar PT+EN num mesmo identificador.** Só labels/copy user-facing (texto que o usuário lê na tela) podem ser PT-BR.
+
+- ✅ `ContentCard`, `SurveyList`, `onSelect`, `SurveyListProps`, pasta `UniversityHero/`
+- ❌ `CardPesquisa`, `onSelecionar`, `PesquisaProps`, `RelatorioModal`, pasta `Colaboradores/`
+
+Mesma regra do `@smartleader/ui` (ver `CONTRIBUTING.md` lá · há um `pnpm check:naming` na CI do pacote que valida nome de pasta/arquivo de componente). No Nutshell o gate é o review · esta checklist + invariante 13 do `CLAUDE.md`.
 
 ## 1. Convenções do projeto
 

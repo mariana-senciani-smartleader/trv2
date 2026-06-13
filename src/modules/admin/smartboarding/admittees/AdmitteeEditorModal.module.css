@@ -11,10 +11,10 @@
 .section {
   display: flex;
   flex-direction: column;
-  gap: var(--sl-spacing-lg);
+  gap: var(--sl-spacing-xl);
   margin: 0;
   min-width: 0;
-  padding: var(--sl-spacing-xl);
+  padding: var(--sl-spacing-2xl);
   border-radius: var(--sl-radius-lg);
   background: var(--sl-bg-secondary);
   border: 1px solid var(--sl-border-secondary);
@@ -42,7 +42,7 @@
 .grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: var(--sl-spacing-lg);
+  gap: var(--sl-spacing-lg) var(--sl-spacing-xl);
 }
 
 @media (max-width: 600px) {
