@@ -123,6 +123,9 @@ export default function AppShellConnector({
 
   const [prefsOpen, setPrefsOpen] = useState(false);
   const [accountModalOpen, setAccountModalOpen] = useState(false);
+  /* "Fale conosco" no menu Classic · abre pelo ícone Ajuda do TopMenu (no
+     Modern fica no supportSlot da sidebar). */
+  const [helpOpen, setHelpOpen] = useState(false);
   const [language, setLanguage] = useState('pt-BR');
   const [notifToggles, setNotifToggles] = useState(buildDefaultNotifState);
 
@@ -184,6 +187,8 @@ export default function AppShellConnector({
             />
           ),
           hideHelp: isModern,
+          onHelpClick: () => setHelpOpen(true),
+          helpIcon: <Icon name="messages-square" variant="single" size={20} strokeWidth={1.67} />,
         }}
         sideMenu={{
           variant: sidebarVariant,
@@ -198,7 +203,8 @@ export default function AppShellConnector({
               items={communicationItems}
               role={currentProfile}
               userName={userFirstName}
-              headerIcon={<Icon name="headphones-03" variant="duo" size={24} />}
+              headerIcon={<Icon name="messages-square" variant="single" size={24} strokeWidth={1.67} />}
+              triggerIcon={<Icon name="messages-square" variant="single" size={20} strokeWidth={1.67} />}
               compact
             />
           ),
@@ -248,6 +254,22 @@ export default function AppShellConnector({
         }}
         onRemove={removeAccount}
       />
+
+      {/* Fale conosco · no menu Classic não há card de suporte na sidebar,
+          então o ícone Ajuda do TopMenu abre a mesma modal (controlado,
+          sem trigger próprio). No Modern, o CommunicationHub vive no
+          supportSlot da sidebar. */}
+      {!isModern && (
+        <CommunicationHub
+          items={communicationItems}
+          role={currentProfile}
+          userName={userFirstName}
+          headerIcon={<Icon name="messages-square" variant="single" size={24} strokeWidth={1.67} />}
+          open={helpOpen}
+          onOpenChange={setHelpOpen}
+          hideTrigger
+        />
+      )}
     </>
   );
 }
