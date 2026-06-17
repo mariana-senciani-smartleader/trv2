@@ -1,8 +1,8 @@
 ---
 title: Consumindo @smartleader/ui no Nutshell
-updated: 2026-04-27
+updated: 2026-06-17
 author: Allan Mineiro
-tags: [conventions, packages, gh-packages, yalc, auth]
+tags: [conventions, packages, gh-packages, yalc, auth, pnpm, corepack]
 related: [./contexts.md, ../architecture/]
 ---
 
@@ -146,3 +146,32 @@ Quando o build de produção rodar em CI/CD que não é GitHub Actions:
 
 **Quero forçar modo B mesmo com `../sml-ui` ao lado:**
 - Renomeia/move o `sml-ui` temporariamente, roda `npm run setup`, depois restaura.
+
+**`pnpm install` no sml-ui falha com `This project is configured to use 9.14.2 of pnpm. Your current pnpm is vXX`:**
+- Corepack resolve a versão do pnpm pelo `packageManager` do **diretório atual**, não do alvo. Rodar `pnpm install --dir ../sml-ui` de dentro do Nutshell caía no pnpm global da máquina e o corepack recusava trocar.
+- Fix já aplicado em `scripts/dev-wake.sh`: o install e o run do NutBook usam `cd $SML_UI` (subshell) em vez de `--dir`, então o corepack lê o pino do sml-ui (11.7.0) e funciona.
+- Manual: `cd ../sml-ui && pnpm install` (sempre rode de dentro do sml-ui, nunca com `--dir` de fora).
+
+## Pino do pnpm no sml-ui · por que pinamos e como migrar
+
+O `sml-ui` **pina o pnpm** no campo `packageManager` do `package.json` (hoje `pnpm@11.7.0`). O corepack respeita esse pino e o NutBook roda nele sem problema, **mesmo que sua máquina tenha outra versão global**. Isso é proposital: o pino + o `pnpm-lock.yaml` garantem que todo dev e o CI usem exatamente o mesmo pnpm · evita lockfile divergente e build "funciona só na minha máquina". **Não é dívida técnica, é reprodutibilidade.**
+
+O `npm run nutshell:wake` mostra um aviso `ℹ` (informativo, nunca bloqueia) quando sua máquina tem um **major mais novo** que o pino · só pra você saber que existe versão nova, sem forçar nada.
+
+**Migrar de major NÃO é trocar um número.** É um PR deliberado **dentro do sml-ui** tocando 4 lugares (senão CI e local divergem):
+
+1. `package.json` → campo `packageManager`
+2. Regenerar o `pnpm-lock.yaml` (roda `pnpm install` com a nova versão)
+3. `.github/workflows/ci.yml` → `pnpm/action-setup@v4` tem `version:` **hardcoded**
+4. `.github/workflows/release.yml` → idem, `version:` hardcoded
+
+Depois: `pnpm install --frozen-lockfile` + suíte de CI completa (`build:tokens` → `lint` → `check:naming` → `typecheck` → `build` → `nutbook:build` → `test`).
+
+### Runbook validado · bump 9.14.2 → 11.7.0 (feat/onboarding, 2026-06-17)
+
+Feito e homologado (8/8 do CI verdes). Dois pega-ratão do pnpm 10/11 que **não estavam na auditoria** e quebraram no caminho:
+
+- **Settings saíram do `package.json`** · o bloco `pnpm.overrides` é ignorado no pnpm 11 (`[WARN] The "pnpm" field … is no longer read`). Migrar pro `pnpm-workspace.yaml`: mover `overrides:` pra lá e apagar o bloco `pnpm` do `package.json`.
+- **pnpm 10+ bloqueia postinstall de deps** por segurança (`ERR_PNPM_IGNORED_BUILDS`). O `esbuild` (usado pelo Vite) precisa rodar build · aprovar via `allowBuilds: { esbuild: true }` no `pnpm-workspace.yaml` (o pnpm scaffolda o bloco sozinho no primeiro install).
+- Em ambiente sem TTY (scripts), o primeiro install pós-bump pede confirmação pra purgar `node_modules` do formato antigo · usar `--config.confirmModulesPurge=false`.
+- `lockfileVersion` continuou `'9.0'` (pnpm 11 não mudou o formato) · diff de lockfile foi mínimo.
