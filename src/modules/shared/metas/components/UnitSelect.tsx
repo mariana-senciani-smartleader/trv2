@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Plus } from 'lucide-react';
 import MetasSelect, { type MetasSelectOption } from './MetasSelect';
 import NewUnitModal from './modals/NewUnitModal';
 import ConfirmDeleteUnitModal from './modals/ConfirmDeleteUnitModal';
@@ -46,7 +47,12 @@ export default function UnitSelect({
       base.unshift({ value, label: value });
     }
     if (isAdmin) {
-      base.push({ value: ADD_NEW_VALUE, label: 'Outro', separatorBefore: true });
+      base.push({
+        value: ADD_NEW_VALUE,
+        label: 'Outro',
+        separatorBefore: true,
+        trailingIcon: <Plus size={16} strokeWidth={2} aria-hidden="true" />,
+      });
     }
     return base;
   }, [customUnits, isAdmin, value]);

@@ -22,6 +22,9 @@ export interface MetasSelectOption {
   onRemove?: () => void;
   /** aria-label do botão de remover. */
   removeLabel?: string;
+  /** Ícone decorativo na extremidade direita da linha (ex: "+" da ação "Outro").
+   *  Não é interativo · a própria option já dispara a ação ao ser clicada. */
+  trailingIcon?: ReactNode;
 }
 
 interface MetasSelectProps {
@@ -143,6 +146,11 @@ export default function MetasSelect({
                   }}
                 >
                   {option.label}
+                  {option.trailingIcon && (
+                    <span className={styles.optionTrailing} aria-hidden="true">
+                      {option.trailingIcon}
+                    </span>
+                  )}
                 </button>
                 {option.onRemove && (
                   <button
