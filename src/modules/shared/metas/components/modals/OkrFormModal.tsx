@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Type } from 'lucide-react';
-import { Button, Input, Modal } from '@smartleader/ui';
+import { Button, HelpIcon, Input, Modal } from '@smartleader/ui';
 import type { OKR } from '../../types';
 import { SECTORS } from '../../logic/constants';
 import { validateOkrCreation } from '../../logic/okrs';
@@ -139,18 +139,26 @@ function OkrFormBody({
           />
           Organização
         </label>
-        <label className={formStyles.radioOption}>
-          <input
-            type="radio"
-            name="okr-form-owner-type"
-            checked={ownerType === 'team'}
-            onChange={() => {
-              setOwnerType('team');
-              setError(null);
-            }}
+        <span className={formStyles.radioOptionWithHelp}>
+          <label className={formStyles.radioOption}>
+            <input
+              type="radio"
+              name="okr-form-owner-type"
+              checked={ownerType === 'team'}
+              onChange={() => {
+                setOwnerType('team');
+                setError(null);
+              }}
+            />
+            Time
+          </label>
+          <HelpIcon
+            text="OKRs de Time têm visualização restrita aos integrantes do Setor/Área."
+            supportingText="Exceção: Squads são públicas, permitindo a criação de times multidisciplinares."
+            side="top"
+            size={14}
           />
-          Time
-        </label>
+        </span>
       </div>
 
       <div className={formStyles.formField}>

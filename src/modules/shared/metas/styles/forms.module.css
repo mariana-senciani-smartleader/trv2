@@ -136,6 +136,13 @@
   color: var(--sl-text-primary);
 }
 
+.radioOptionWithHelp {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  color: var(--sl-text-secondary);
+}
+
 .formActions {
   display: flex;
   gap: var(--sl-spacing-md);
