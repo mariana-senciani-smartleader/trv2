@@ -43,6 +43,7 @@ step() { printf "\033[1;36m→\033[0m %s\n" "$*"; }
 ok()   { printf "  \033[1;32m✓\033[0m %s\n" "$*"; }
 warn() { printf "  \033[1;33m⚠\033[0m %s\n" "$*"; }
 err()  { printf "  \033[1;31m✗\033[0m %s\n" "$*" >&2; }
+note() { printf "  \033[1;34mℹ\033[0m %s\n" "$*"; }
 ask()  {
   # ask "pergunta" "Y|N (default)"  →  retorna 0 se sim, 1 se não
   local prompt="$1" default="${2:-Y}" reply
@@ -240,9 +241,28 @@ if [ -f "$SML_UI/package.json" ]; then
     fi
   fi
 
+  # === Aviso de versão do pnpm (informativo · NUNCA bloqueia) ===
+  # O sml-ui pina o pnpm no campo packageManager · o corepack respeita esse pino e o
+  # NutBook roda nele sem problema. Migrar de major NÃO é trocar um número: exige PR
+  # deliberado no sml-ui tocando 4 lugares (senão CI e local divergem):
+  #   1. package.json → packageManager   2. regenerar pnpm-lock.yaml
+  #   3. .github/workflows/ci.yml         4. .github/workflows/release.yml
+  # Aqui só avisamos quando sua máquina tem um major mais novo · contexto em
+  # .nutshell/conventions/sml-ui-consumer.md (seção "Pino do pnpm").
+  PNPM_PINNED="$(grep -oE '"packageManager"[[:space:]]*:[[:space:]]*"pnpm@[0-9.]+"' "$SML_UI/package.json" 2>/dev/null | grep -oE '[0-9]+\.[0-9]+\.[0-9]+')"
+  PNPM_GLOBAL="$(pnpm --version 2>/dev/null)"
+  if [ -n "$PNPM_PINNED" ] && [ -n "$PNPM_GLOBAL" ] \
+     && [ "${PNPM_GLOBAL%%.*}" -gt "${PNPM_PINNED%%.*}" ] 2>/dev/null; then
+    note "pnpm $PNPM_GLOBAL na sua máquina · sml-ui pinado em $PNPM_PINNED (NutBook segue na $PNPM_PINNED, tudo certo)"
+    note "Subir de major é decisão consciente · PR no sml-ui: packageManager + lockfile + ci.yml + release.yml"
+    note "Detalhe em .nutshell/conventions/sml-ui-consumer.md (Pino do pnpm)"
+  fi
+
   # --reporter=append-only · linha-a-linha · dá pra ver onde trava (vs spinner mudo).
   # timeout 120 · pnpm install não devia passar disso · maior = store/lockfile inconsistente.
-  if timeout 120 pnpm install --dir "$SML_UI" --reporter=append-only; then
+  # cd no $SML_UI (vs --dir) · corepack resolve a versão do pnpm pelo packageManager
+  # do diretório atual, não do --dir · rodar daqui caía no pnpm global e recusava.
+  if (cd "$SML_UI" && timeout 120 pnpm install --reporter=append-only); then
     ok "deps sml-ui ok"
 
     if lsof -ti:6006 >/dev/null 2>&1; then
@@ -252,8 +272,10 @@ if [ -f "$SML_UI/package.json" ]; then
       # Mesmo hardening do Nutshell · NutBook é o mais sujeito a crash
       # (build:tokens + build:components + dev server, HMR repetido nos
       # manifests, costuma ser o primeiro a sofrer OOM em WSL2).
+      # bash -c 'cd … && exec pnpm' (vs --dir) · mesmo motivo do install acima ·
+      # corepack precisa enxergar o packageManager do sml-ui pra resolver a versão.
       NODE_OPTIONS="--max-old-space-size=4096" \
-        setsid nohup pnpm --dir "$SML_UI" nutbook > "$SHOWCASE_LOG" 2>&1 < /dev/null &
+        setsid nohup bash -c 'cd "$1" && exec pnpm nutbook' _ "$SML_UI" > "$SHOWCASE_LOG" 2>&1 < /dev/null &
       SHOWCASE_RUN_PID=$!
       echo "$SHOWCASE_RUN_PID" > "$SHOWCASE_PID"
       disown "$SHOWCASE_RUN_PID" 2>/dev/null || true
