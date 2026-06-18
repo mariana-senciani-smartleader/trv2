@@ -20,12 +20,21 @@ export interface NotificationCentralModalProps {
 export function NotificationCentralModal({ open, onClose, adminName }: NotificationCentralModalProps) {
   const [title, setTitle] = useState('');
   const [bodyHtml, setBodyHtml] = useState('');
+  /* Canais de envio · cada toggle habilita o preview do respectivo canal. */
+  const [emailEnabled, setEmailEnabled] = useState(true);
+  const [pushEnabled, setPushEnabled] = useState(true);
+
+  /* Pelo menos um canal ativo → mostra a coluna de preview. Nenhum → a coluna
+     some e o composer ocupa 100% da largura. */
+  const showPreview = emailEnabled || pushEnabled;
 
   /* Fecha e limpa o rascunho · começa do zero na próxima abertura. Reset no
      handler (não em useEffect) para evitar setState-in-effect. */
   function handleClose() {
     setTitle('');
     setBodyHtml('');
+    setEmailEnabled(true);
+    setPushEnabled(true);
     onClose();
   }
 
@@ -50,7 +59,7 @@ export function NotificationCentralModal({ open, onClose, adminName }: Notificat
           <Button
             variant="primary"
             onClick={handleSend}
-            disabled={!title.trim()}
+            disabled={!title.trim() || !showPreview}
             iconTrailing={<Send size={20} />}
             className={styles.footerBtn}
           >
@@ -65,8 +74,27 @@ export function NotificationCentralModal({ open, onClose, adminName }: Notificat
           onTitleChange={setTitle}
           bodyHtml={bodyHtml}
           onBodyChange={setBodyHtml}
+          emailEnabled={emailEnabled}
+          onEmailEnabledChange={setEmailEnabled}
+          pushEnabled={pushEnabled}
+          onPushEnabledChange={setPushEnabled}
         />
-        <NotificationPreviewPane title={title} bodyHtml={bodyHtml} adminName={adminName} />
+        {/* Sempre montada · o wrapper anima entrada/saída (colapso do flex +
+            fade). Colapsada quando nenhum canal está ativo. */}
+        <div
+          className={
+            showPreview ? styles.previewColumn : `${styles.previewColumn} ${styles.previewCollapsed}`
+          }
+          aria-hidden={!showPreview}
+        >
+          <NotificationPreviewPane
+            title={title}
+            bodyHtml={bodyHtml}
+            adminName={adminName}
+            emailEnabled={emailEnabled}
+            pushEnabled={pushEnabled}
+          />
+        </div>
       </div>
     </Modal>
   );

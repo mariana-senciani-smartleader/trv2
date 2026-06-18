@@ -6,15 +6,49 @@ export interface NotificationComposerProps {
   onTitleChange: (value: string) => void;
   bodyHtml: string;
   onBodyChange: (value: string) => void;
+  /** "Enviar notificação por e-mail" · habilita o preview de e-mail. */
+  emailEnabled: boolean;
+  onEmailEnabledChange: (value: boolean) => void;
+  /** "Enviar notificação para o aplicativo (push)" · habilita o preview no celular. */
+  pushEnabled: boolean;
+  onPushEnabledChange: (value: boolean) => void;
 }
 
 const RECOMMENDATIONS: readonly string[] = ['Boas-vindas', 'Comunicado', 'Convite'];
+
+interface ToggleProps {
+  checked: boolean;
+  onChange: (value: boolean) => void;
+  label: string;
+}
+
+function Toggle({ checked, onChange, label }: ToggleProps) {
+  return (
+    <div className={styles.toggleRow}>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={checked}
+        aria-label={label}
+        className={checked ? `${styles.switch} ${styles.switchOn}` : styles.switch}
+        onClick={() => onChange(!checked)}
+      >
+        <span className={styles.knob} />
+      </button>
+      <span className={styles.toggleLabel}>{label}</span>
+    </div>
+  );
+}
 
 export function NotificationComposer({
   title,
   onTitleChange,
   bodyHtml,
   onBodyChange,
+  emailEnabled,
+  onEmailEnabledChange,
+  pushEnabled,
+  onPushEnabledChange,
 }: NotificationComposerProps) {
   return (
     <div className={styles.composer}>
@@ -47,19 +81,17 @@ export function NotificationComposer({
         }}
       />
 
-      {/* Inerte até existir uma feature de "publicações" que forneça o texto. */}
-      <div className={styles.toggleRow}>
-        <button
-          type="button"
-          role="switch"
-          aria-checked={false}
-          aria-label="Usar o texto da publicação no corpo do email"
-          className={styles.switch}
-          disabled
-        >
-          <span className={styles.knob} />
-        </button>
-        <span className={styles.toggleLabel}>Usar o texto da publicação no corpo do email</span>
+      <div className={styles.toggles}>
+        <Toggle
+          checked={emailEnabled}
+          onChange={onEmailEnabledChange}
+          label="Enviar notificação por e-mail"
+        />
+        <Toggle
+          checked={pushEnabled}
+          onChange={onPushEnabledChange}
+          label="Enviar notificação para o aplicativo (push)"
+        />
       </div>
     </div>
   );
