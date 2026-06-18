@@ -1,0 +1,112 @@
+.section {
+  background: var(--sl-bg-primary);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-2xl);
+  padding: var(--sl-spacing-2xl);
+  box-shadow: 0 1px 2px 0 rgba(10, 13, 18, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-3xl);
+}
+
+/* Minimal · gap menor entre header/divider/form (matches Figma · linha de
+   separação não pede o ar do gap 3xl). */
+.section[data-minimal='true'] {
+  gap: var(--sl-spacing-xl);
+}
+
+/* Divider abaixo do header · só visível no modo minimal · matches Figma 39:3796. */
+.headerDivider {
+  margin: 0;
+  border: 0;
+  height: 1px;
+  background-color: var(--sl-border-secondary);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+}
+
+.featuredIcon {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--sl-radius-full);
+}
+
+.featuredIcon[data-tone='brand'] {
+  background: var(--sl-brand-100);
+  color: var(--sl-brand-600);
+}
+
+.featuredIcon[data-tone='success'] {
+  background: var(--sl-success-100);
+  color: var(--sl-success-600);
+}
+
+.featuredIcon[data-tone='warning'] {
+  background: var(--sl-warning-100);
+  color: var(--sl-warning-600);
+}
+
+.featuredIcon[data-tone='purple'] {
+  background: #ebe9fe;
+  color: #5925dc;
+}
+
+.featuredIcon[data-tone='orange'] {
+  background: #fdead7;
+  color: #c4320a;
+}
+
+/* Neutro · usado na seção Confidencialidade (Figma 120-18006 · círculo cinza
+   bg-tertiary + ícone lock cinza). */
+.featuredIcon[data-tone='gray'] {
+  background: var(--sl-gray-100);
+  color: var(--sl-text-tertiary);
+}
+
+/* Minimal · só ícone cinza inline, sem círculo de cor.
+   Usado nas PreviewSections do step 2 (Formulário de aplicação). */
+.minimalIcon {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  color: var(--sl-text-tertiary);
+}
+
+.labels {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.title {
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-bold);
+  color: var(--sl-text-primary);
+  line-height: 24px;
+  margin: 0;
+}
+
+.subtitle {
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-regular);
+  color: var(--sl-text-tertiary);
+  line-height: 20px;
+  margin: 0;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xl);
+}

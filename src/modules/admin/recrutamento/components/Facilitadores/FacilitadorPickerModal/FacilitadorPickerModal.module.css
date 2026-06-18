@@ -1,0 +1,907 @@
+/* FacilitadorPickerModal · estilos das 3 colunas + componentes internos.
+   Modal usa o `<Modal>` do sml-ui com size="xl" · esse arquivo só estiliza
+   o conteúdo do body + os 3 sub-componentes (sidebar, table, panel). */
+
+/* Override de width no Modal · sml-ui aplica `className` direto no panel
+   (linhas 103-111 do Modal.tsx). `.modal` aqui sobrescreve o `max-width:
+   720px` do `.sizeXl` porque esse CSS Module é carregado depois.
+   1600px matches o Figma · 64px de margem viewport pra fluidez. */
+.modal {
+  max-width: 1600px;
+  width: calc(100vw - 64px);
+}
+
+.modalBody {
+  position: relative; /* anchor pro BulkActionPanel positioning='parent' */
+  display: grid;
+  grid-template-columns: 240px 1fr 360px;
+  gap: var(--sl-spacing-md);
+  align-items: stretch;
+  /* Modal fixed size · 640px de min-height garante que o body NÃO encolha
+     quando filter resulta em poucos rows ou nenhum. min-height: 0 também
+     pra grid items shrinkable internamente (paradoxo aparente · min-height:
+     0 ainda é necessário pros filhos · 640px é um floor, não o auto). */
+  min-height: 640px;
+  height: 100%;
+}
+
+.modalActions {
+  display: flex;
+  gap: var(--sl-spacing-md);
+  justify-content: space-between;
+  width: 100%;
+}
+
+.modalActions :first-child {
+  margin-right: auto;
+}
+
+/* Wizard stage · key remount + animação slide-in horizontal.
+   Mirror do filter drilldown · 280ms cubic-bezier(0.16, 1, 0.3, 1). */
+.wizardStage {
+  display: contents;
+  /* `display: contents` faz o div sumir do layout · seus filhos herdam o
+     contexto do grid pai. Animação não precisa de wrapper visual aqui. */
+}
+
+/* Wizard stage animation · aplicada no FILHO direto (.modalBody ou
+   .stageEtapasBody) via :first-child. */
+.wizardStage > :first-child {
+  animation: sl-wizard-slide-in 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes sl-wizard-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wizardStage > :first-child {
+    animation: none;
+  }
+}
+
+/* Stage 2 layout · 2 colunas · tabela (1fr) + detail panel (380px). */
+.stageEtapasBody {
+  position: relative; /* anchor pro BulkActionPanel positioning='parent' */
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: var(--sl-spacing-md);
+  align-items: stretch;
+  min-height: 640px;
+  height: 100%;
+}
+
+/* ─── Stage 2 · SelectedFacilitadoresTable styling extension ─── */
+
+.selectedTableSection {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-lg);
+  background: var(--sl-bg-primary);
+  overflow: hidden;
+  min-height: 0;
+}
+
+.selectedTableScroll {
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.thStatus {
+  width: 320px;
+}
+
+.selectedRow {
+  cursor: pointer;
+  border-bottom: 1px solid var(--sl-border-secondary);
+  transition: background-color 100ms ease;
+}
+
+.selectedRow:hover {
+  background: var(--sl-bg-secondary);
+}
+
+.selectedRow[data-focused] {
+  background: var(--sl-brand-50);
+}
+
+.selectedRow[data-selected] {
+  background: var(--sl-brand-50);
+}
+
+.selectedRow td {
+  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-primary);
+  vertical-align: middle;
+}
+
+.rowMenuBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin-left: auto;
+  border: none;
+  background: transparent;
+  border-radius: var(--sl-radius-sm);
+  color: var(--sl-text-tertiary);
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+.rowMenuBtn:hover {
+  background: var(--sl-bg-secondary);
+  color: var(--sl-text-primary);
+}
+
+.statusChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.statusEmpty {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+  font-style: italic;
+}
+
+/* Wrapper inline-flex pro Tooltip trigger funcionar com Chip (button)
+   sem quebrar o layout flex do parent. */
+.overflowChipWrap {
+  display: inline-flex;
+}
+
+/* ─── Stage 2 · EtapasDetailPanel ──────────────────────────── */
+
+.detailPanel {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-lg);
+  background: var(--sl-bg-primary);
+  overflow: hidden;
+  min-height: 0;
+}
+
+.detailHeader {
+  padding: var(--sl-spacing-lg);
+  border-bottom: 1px solid var(--sl-border-secondary);
+}
+
+.detailSingleHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+}
+
+.detailSingleInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.detailSingleName {
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+  word-break: break-word;
+}
+
+.detailSingleRole {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+  word-break: break-word;
+}
+
+.detailBulkHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-spacing-md);
+}
+
+.detailBulkCount {
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}
+
+.detailBody {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+  padding: var(--sl-spacing-lg);
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.detailIntro {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.detailIntroTitle {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.detailIntroSub {
+  margin: 0;
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+}
+
+.toggleList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+}
+
+/* Master toggle · "Todas as etapas". Separador visual via border-bottom +
+   padding-bottom · diferencia do controle individual de cada etapa. */
+.masterItem {
+  padding-bottom: var(--sl-spacing-md);
+  border-bottom: 1px solid var(--sl-border-secondary);
+}
+
+.detailEmpty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sl-spacing-sm);
+  padding: var(--sl-spacing-3xl);
+  text-align: center;
+}
+
+.detailEmptyIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-bg-primary);
+  color: var(--sl-text-placeholder);
+}
+
+.detailEmptyTitle {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.detailEmptySub {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}
+
+/* .detailFooter removido · toggle salva imediatamente · sem buttons
+   Remover/Cancelar/Salvar · bulk-remove via BulkActionPanel · single-remove
+   via 3-dot menu da tabela. */
+
+/* ─── Filter sidebar (left column) ─────────────────────────────────── */
+
+.filterSidebar {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-lg);
+  background: var(--sl-bg-primary);
+  overflow: hidden;
+}
+
+/* Stage wrap · clip overflow horizontal pra que slide-in não escape lateralmente
+   durante a transição. Min-height:0 deixa o stage flex-grow corretamente. */
+.filterStageWrap {
+  position: relative;
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* Stage · re-monta via key={activeCategoryId} no toggle list↔drilldown.
+   Animação CSS dispara naturalmente no mount.
+   forward (drilldown) · slide-in da direita · backward (lista) · slide-in
+   da esquerda. Sincroniza com fade pra suavizar. */
+.filterStage {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  animation-duration: 280ms;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  animation-fill-mode: both;
+}
+
+.filterStage[data-direction='forward'] {
+  animation-name: sl-filter-slide-in-right;
+}
+
+.filterStage[data-direction='backward'] {
+  animation-name: sl-filter-slide-in-left;
+}
+
+@keyframes sl-filter-slide-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(12%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes sl-filter-slide-in-left {
+  from {
+    opacity: 0;
+    transform: translateX(-12%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.filterSidebarHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  padding: var(--sl-spacing-lg);
+  border-bottom: 1px solid var(--sl-border-secondary);
+  color: var(--sl-text-placeholder);
+}
+
+.filterSidebarTitle {
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.filterCategories {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  padding: var(--sl-spacing-xs);
+}
+
+.filterCategoryHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-spacing-sm);
+  padding: var(--sl-spacing-md);
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-secondary);
+  border-radius: var(--sl-radius-sm);
+  text-align: left;
+  transition: background-color 120ms ease;
+}
+
+.filterCategoryHeader:hover {
+  background: var(--sl-bg-secondary);
+}
+
+.filterCategoryHeader:focus-visible {
+  outline: 2px solid var(--sl-brand-500);
+  outline-offset: -2px;
+}
+
+.filterCategoryLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+}
+
+.filterCategoryBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  background: var(--sl-brand-50);
+  color: var(--sl-brand-700);
+  border-radius: 999px;
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-semibold);
+}
+
+.filterCategoryChevron {
+  color: var(--sl-text-placeholder);
+  flex-shrink: 0;
+}
+
+/* ─── Drill-down view ──────────────────────────────────────────── */
+
+.filterDrilldownHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  padding: var(--sl-spacing-lg);
+  border-bottom: 1px solid var(--sl-border-secondary);
+}
+
+.filterBackBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin-left: -4px;
+  border: none;
+  background: transparent;
+  border-radius: var(--sl-radius-sm);
+  color: var(--sl-text-tertiary);
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.filterBackBtn:hover {
+  background: var(--sl-bg-secondary);
+  color: var(--sl-text-primary);
+}
+
+.filterBackBtn:focus-visible {
+  outline: 2px solid var(--sl-brand-500);
+  outline-offset: 2px;
+}
+
+.filterDrilldownSearch {
+  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
+  border-bottom: 1px solid var(--sl-border-secondary);
+}
+
+.filterDrilldownList {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-sm);
+  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
+  overflow-y: auto;
+}
+
+.filterDrilldownEmpty {
+  margin: 0;
+  padding: var(--sl-spacing-xl) 0;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+  text-align: center;
+}
+
+.filterSidebarFooter {
+  padding: var(--sl-spacing-md);
+  border-top: 1px solid var(--sl-border-secondary);
+}
+
+.filterClearBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  width: 100%;
+  padding: var(--sl-spacing-sm) var(--sl-spacing-md);
+  border: 1px solid var(--sl-border-primary);
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-bg-primary);
+  font-family: inherit;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-secondary);
+  cursor: pointer;
+  justify-content: center;
+  transition: background-color 120ms ease;
+}
+
+.filterClearBtn:hover:not(:disabled) {
+  background: var(--sl-bg-secondary);
+}
+
+.filterClearBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .filterStage {
+    animation: none;
+  }
+}
+
+/* ─── Table section (center column) ────────────────────────────────── */
+
+.tableSection {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-lg);
+  background: var(--sl-bg-primary);
+  overflow: hidden;
+  min-height: 0;
+}
+
+.tableHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-spacing-md);
+  padding: var(--sl-spacing-lg);
+  border-bottom: 1px solid var(--sl-border-secondary);
+}
+
+.tableCount {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--sl-spacing-xs);
+}
+
+.tableCountValue {
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.tableCountLabel {
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}
+
+.tableSearchWrap {
+  width: 360px;
+  max-width: 50%;
+}
+
+.tableScroll {
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table thead {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--sl-bg-primary);
+}
+
+.table th {
+  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
+  text-align: left;
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-tertiary);
+  border-bottom: 1px solid var(--sl-border-secondary);
+}
+
+.thCheckbox {
+  width: 48px;
+  padding-right: 0 !important;
+}
+
+.thColab {
+  /* takes remaining width */
+}
+
+.thUnidade {
+  width: 240px;
+}
+
+.thAcoes {
+  width: 80px;
+  text-align: right !important;
+}
+
+.thLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.tableRow {
+  border-bottom: 1px solid var(--sl-border-secondary);
+  transition: background-color 80ms ease;
+}
+
+.tableRow:hover {
+  background: var(--sl-bg-secondary);
+}
+
+.tableRow[data-added] {
+  opacity: 0.5;
+  background: var(--sl-bg-secondary);
+}
+
+.tableRow td {
+  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-primary);
+  vertical-align: middle;
+}
+
+.tdUnidade {
+  color: var(--sl-text-tertiary);
+}
+
+.tableEmpty {
+  padding: var(--sl-spacing-3xl) !important;
+  text-align: center;
+  color: var(--sl-text-tertiary);
+}
+
+.rowAddBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin-left: auto;
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-sm);
+  background: var(--sl-bg-primary);
+  color: var(--sl-text-placeholder);
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease;
+}
+
+.rowAddBtn:hover:not(:disabled) {
+  background: var(--sl-brand-50);
+  border-color: var(--sl-brand-300);
+  color: var(--sl-brand-700);
+}
+
+.rowAddBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Badge "Já adicionado" · aparece no lugar do botão "+" quando o colaborador
+   já é facilitador. Cor success pra reforçar a confirmação de que ele foi
+   adicionado. */
+.alreadyAddedBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  padding: 4px 8px;
+  border: 1px solid var(--sl-success-200);
+  border-radius: 999px;
+  background: var(--sl-success-50);
+  color: var(--sl-success-700);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-medium);
+  white-space: nowrap;
+}
+
+.tableFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-spacing-md);
+  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
+  border-top: 1px solid var(--sl-border-secondary);
+}
+
+.tableRange {
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}
+
+/* ─── Adicionados panel (right column) ──────────────────────────── */
+
+.adicionadosPanel {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-lg);
+  background: var(--sl-bg-primary);
+  overflow: hidden;
+  min-height: 0;
+}
+
+.adicionadosHeader {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sl-spacing-xs);
+  padding: var(--sl-spacing-lg);
+  border-bottom: 1px solid var(--sl-border-secondary);
+}
+
+.adicionadosTitle {
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.adicionadosCount {
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}
+
+.adicionadosSelectAll {
+  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
+  border-bottom: 1px solid var(--sl-border-secondary);
+}
+
+.adicionadosEmpty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sl-spacing-sm);
+  padding: var(--sl-spacing-3xl) var(--sl-spacing-lg);
+  text-align: center;
+}
+
+.adicionadosEmptyIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-bg-primary);
+  color: var(--sl-text-placeholder);
+  margin-bottom: var(--sl-spacing-xs);
+  box-shadow: 0 1px 2px 0 rgba(10, 13, 18, 0.05);
+}
+
+.adicionadosEmptyTitle {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.adicionadosEmptySub {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}
+
+.adicionadosList {
+  list-style: none;
+  margin: 0;
+  padding: var(--sl-spacing-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-sm);
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+}
+
+.facilitadorCard {
+  display: grid;
+  grid-template-columns: auto auto 1fr auto;
+  gap: var(--sl-spacing-sm);
+  padding: var(--sl-spacing-md);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-bg-primary);
+  align-items: start;
+}
+
+.facilitadorInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.facilitadorName {
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+  word-break: break-word;
+}
+
+.facilitadorRole {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+  word-break: break-word;
+}
+
+.etapasChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: var(--sl-spacing-xs);
+}
+
+.facilitadorRemoveBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  background: transparent;
+  border-radius: var(--sl-radius-sm);
+  color: var(--sl-text-tertiary);
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.facilitadorRemoveBtn:hover {
+  background: var(--sl-error-50);
+  color: var(--sl-error-600);
+}
+
+.adicionadosFooter {
+  padding: var(--sl-spacing-md);
+  border-top: 1px solid var(--sl-border-secondary);
+}
+
+.removerTodosBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  width: 100%;
+  padding: var(--sl-spacing-sm) var(--sl-spacing-md);
+  border: 1px solid var(--sl-error-200);
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-bg-primary);
+  font-family: inherit;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-error-600);
+  cursor: pointer;
+  justify-content: center;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.removerTodosBtn:hover {
+  background: var(--sl-error-50);
+  border-color: var(--sl-error-300);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .filterCategoryHeader,
+  .filterCategoryChevron,
+  .filterClearBtn,
+  .tableRow,
+  .rowAddBtn,
+  .facilitadorRemoveBtn,
+  .removerTodosBtn {
+    transition: none;
+  }
+}

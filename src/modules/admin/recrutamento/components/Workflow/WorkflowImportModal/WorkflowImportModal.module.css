@@ -1,0 +1,128 @@
+/* WorkflowImportModal · Figma 58-12661 · busca + lista de workflows
+   (radio-select) com preview de etapas expansível. */
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-lg);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+}
+
+.empty {
+  margin: 0;
+  padding: var(--sl-spacing-xl);
+  text-align: center;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}
+
+/* ─── Card de workflow ──────────────────────────────────────── */
+
+.card {
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+  background: var(--sl-bg-primary);
+  overflow: hidden;
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.card[data-selected="true"] {
+  border-color: var(--sl-brand-600);
+  box-shadow: 0 0 0 1px var(--sl-brand-600);
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  padding: var(--sl-spacing-lg);
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+/* Expandido · header destacado em bg-secondary + divisor pro preview. */
+.cardHeader[data-expanded="true"] {
+  background: var(--sl-bg-secondary);
+  border-bottom: 1px solid var(--sl-border-secondary);
+}
+
+.cardHeader:focus-visible {
+  outline: 2px solid var(--sl-brand-500);
+  outline-offset: -2px;
+}
+
+.cardIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border: 1px solid var(--sl-border-primary);
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-bg-primary);
+  color: var(--sl-text-secondary);
+  box-shadow: 0 1px 2px 0 rgba(10, 13, 18, 0.05);
+}
+
+.cardInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.cardName {
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+  word-break: break-word;
+}
+
+.cardCount {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+}
+
+/* Botão Ver/Ocultar etapas · secondary outline pequeno. */
+.verEtapasBtn {
+  flex-shrink: 0;
+  padding: var(--sl-spacing-sm) var(--sl-spacing-lg);
+  border: 1px solid var(--sl-border-primary);
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-bg-primary);
+  font-family: inherit;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-secondary);
+  cursor: pointer;
+  box-shadow: 0 1px 2px 0 rgba(10, 13, 18, 0.05);
+  transition: background-color 120ms ease;
+}
+
+.verEtapasBtn:hover {
+  background: var(--sl-bg-secondary);
+}
+
+/* Preview das etapas · padding top/bottom 16px (xl) pra respirar do header
+   e da base. AnimatedReveal cuida da transição de altura. */
+.preview {
+  padding: var(--sl-spacing-xl) var(--sl-spacing-lg) var(--sl-spacing-xl)
+    var(--sl-spacing-2xl);
+}
+
+/* ─── Footer ────────────────────────────────────────────────── */
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-spacing-md);
+  width: 100%;
+}

@@ -1,0 +1,183 @@
+.item {
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-lg);
+  background-color: var(--sl-bg-primary);
+  /* Sem overflow:hidden no container raiz · senão clipa o popup absoluto
+     do Select que abre dentro do body do accordion. O clipping da
+     animação fica isolado em `.body` (overflow:hidden). */
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
+}
+
+.toggle {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  border-radius: var(--sl-radius-sm);
+  transition: opacity 120ms ease;
+}
+
+.toggle:hover {
+  opacity: 0.85;
+}
+
+.toggle:focus-visible {
+  outline: 2px solid var(--sl-brand-500);
+  outline-offset: 2px;
+}
+
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-sm);
+  background-color: var(--sl-bg-primary);
+  /* Cinza claro · matches Figma · ícone discreto dentro do badge
+     branco com borda. */
+  color: var(--sl-text-placeholder);
+  flex-shrink: 0;
+  box-shadow: 0 1px 2px 0 rgba(10, 13, 18, 0.05);
+}
+
+.label {
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+  line-height: 20px;
+  min-width: 0;
+  word-break: break-word;
+}
+
+.headerActions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  flex-shrink: 0;
+}
+
+.removeBtn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--sl-error-200);
+  border-radius: var(--sl-radius-sm);
+  background-color: var(--sl-bg-primary);
+  color: var(--sl-error-600);
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.removeBtn:hover {
+  background-color: var(--sl-error-50);
+  border-color: var(--sl-error-300);
+}
+
+.removeBtn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--sl-error-100);
+}
+
+.chevron {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--sl-text-tertiary);
+  cursor: pointer;
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.chevron[data-open='true'] {
+  transform: rotate(180deg);
+}
+
+/* Container animado · usa o "grid 0fr↔1fr" trick pra height animation
+   sem JS de medição. Suporte: Chrome 117+, Safari 17+, Firefox 121+. */
+.bodyWrap {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 250ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.bodyWrap[data-open='true'] {
+  grid-template-rows: 1fr;
+}
+
+/* Clipping shell · ZERO padding/border. min-height:0 permite shrink abaixo
+   do min-content. Padding aqui faria o grid row resolver pra ~padding em vez
+   de 0px (box-sizing: content-box default) · conteúdo vazaria. */
+.bodyInner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* Quando expand termina (data-fully-shown=true), libera overflow:visible
+   pra que focus rings de Inputs (4px box-shadow) e popups absolutos do
+   DatePicker / Select escapem do clipping shell. Volta pra hidden no
+   próximo collapse (controlado pelo JS via state, mesmo render). */
+.bodyInner[data-fully-shown='true'] {
+  overflow: visible;
+}
+
+/* Conteúdo visual · padding + border + flex layout. Quando .bodyInner
+   tem height 0, esse filho fica clipado · pode ter qualquer tamanho. */
+.body {
+  padding: var(--sl-spacing-lg);
+  border-top: 1px solid var(--sl-border-secondary);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-lg);
+}
+
+/* Motion · entry animation pra novo item appearing.
+   Mesmo padrão do FileUpload · subtle slide + fade. */
+@keyframes sl-item-accordion-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.item {
+  animation: sl-item-accordion-in 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toggle,
+  .removeBtn,
+  .chevron,
+  .item,
+  .bodyWrap {
+    transition: none;
+    animation: none;
+  }
+}
