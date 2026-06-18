@@ -1,0 +1,86 @@
+.composer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xl, 16px);
+  padding: var(--sl-spacing-xl, 16px) var(--sl-spacing-2xl, 20px);
+  min-width: 0;
+  height: 100%;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-sm, 6px);
+}
+
+.label {
+  font-size: var(--sl-text-sm, 14px);
+  font-weight: var(--sl-font-medium, 500);
+  color: var(--sl-text-secondary);
+}
+
+.required {
+  color: #1570ef;
+}
+
+.input {
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--sl-border-primary);
+  border-radius: var(--sl-radius-md, 8px);
+  background: var(--sl-bg-primary);
+  color: var(--sl-text-primary);
+  font-family: inherit;
+  font-size: var(--sl-text-md, 16px);
+  outline: none;
+}
+
+.input::placeholder {
+  color: var(--sl-text-placeholder, #98a2b3);
+}
+
+.input:focus {
+  border-color: #1570ef;
+  box-shadow: 0 0 0 4px rgba(21, 112, 239, 0.12);
+}
+
+/* SiaTextArea traz a própria borda/raio · só damos altura no flow. */
+.editor {
+  flex: 1 1 auto;
+  min-height: 360px;
+}
+
+.toggleRow {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md, 8px);
+}
+
+.switch {
+  position: relative;
+  width: 36px;
+  height: 20px;
+  flex: none;
+  border: none;
+  border-radius: 9999px;
+  background: var(--sl-bg-tertiary, #f5f5f5);
+  padding: 0;
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(10, 13, 18, 0.1);
+}
+
+.toggleLabel {
+  font-size: var(--sl-text-sm, 14px);
+  color: var(--sl-text-secondary);
+}

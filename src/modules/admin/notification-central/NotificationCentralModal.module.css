@@ -1,0 +1,35 @@
+/* Modal box · 1440x780 vem das props maxWidth/maxHeight do Modal; aqui só o
+   que o preset não cobre: raio maior e cap responsivo. */
+.notificationModal {
+  border-radius: var(--sl-radius-2xl, 16px);
+  max-width: min(1440px, calc(100vw - 48px)) !important;
+}
+
+.layout {
+  display: flex;
+  align-items: stretch;
+  /* Altura fixa: dá borda inferior bounded pras colunas (scroll interno no
+     preview) e modal ~780. Sangra o padding 16/24 do corpo do Modal pra o
+     preview (cinza) tocar as bordas header/footer/direita, sem moldura branca. */
+  height: 624px;
+  margin: calc(-1 * var(--sl-spacing-xl, 16px)) calc(-1 * var(--sl-spacing-3xl, 24px));
+  min-width: 0;
+}
+
+.layout > * {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+}
+
+.footerBtn {
+  flex: 1 1 0;
+}
+
+@media (max-width: 1024px) {
+  .layout {
+    flex-direction: column;
+    height: auto;
+    margin: 0;
+  }
+}

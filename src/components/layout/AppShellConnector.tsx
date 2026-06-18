@@ -18,11 +18,13 @@ import {
 } from '@smartleader/ui';
 import type { CommunicationHubItem } from '@smartleader/ui';
 import type { LinkedAccount } from '../../contexts/LinkedAccountsContext';
+import { NotificationCentralModal } from '../../modules/admin/notification-central';
 import { useFontFamily } from '../../hooks/useFontFamily';
 import { useLinkedAccounts } from '../../hooks/useLinkedAccounts';
 import { useNavigation } from '../../hooks/useNavigation';
 import { useNavigationItems } from '../../hooks/useNavigationItems';
 import { useNewsPop } from '../../hooks/useNewsPop';
+import { useNotificationCentral } from '../../hooks/useNotificationCentral';
 import { useProfile } from '../../hooks/useProfile';
 import { useSiaActions } from '@smartleader/ui';
 import { useSidebarVariant } from '../../hooks/useSidebarVariant';
@@ -77,6 +79,7 @@ export default function AppShellConnector({
   const { mainNavItems, footerNavItems } = useNavigationItems();
   const { open: openSia } = useSiaActions();
   const { currentProfile } = useProfile();
+  const { isOpen: notifOpen, close: closeNotif } = useNotificationCentral();
 
   const communicationItems: CommunicationHubItem[] = [
     {
@@ -275,6 +278,12 @@ export default function AppShellConnector({
           hideTrigger
         />
       )}
+
+      <NotificationCentralModal
+        open={notifOpen && currentProfile === 'admin'}
+        onClose={closeNotif}
+        adminName={activeAccount.name ?? 'Admin'}
+      />
     </>
   );
 }
