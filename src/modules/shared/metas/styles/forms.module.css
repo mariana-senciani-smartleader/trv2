@@ -231,6 +231,37 @@
   padding-top: var(--sl-spacing-lg);
 }
 
+/* Histórico de versões do ciclo (edição gera nova versão · card Cen. 7) */
+.versionList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-sm);
+  margin: var(--sl-spacing-md) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.versionRow {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--sl-spacing-md);
+  border-radius: var(--sl-radius-md);
+  border: 1px solid var(--sl-border-secondary);
+  background-color: var(--sl-bg-primary);
+}
+
+.versionTitle {
+  font-size: var(--sl-text-sm);
+  font-weight: 500;
+  color: var(--sl-text-primary);
+}
+
+.versionMeta {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-quaternary);
+}
+
 /* Banner de erro de validação (form-level · regras cross-campo). */
 .formErrorBanner {
   padding: var(--sl-spacing-md) var(--sl-spacing-lg);

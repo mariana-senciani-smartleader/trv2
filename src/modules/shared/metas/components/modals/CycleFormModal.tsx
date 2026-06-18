@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { Type } from 'lucide-react';
+import { ChevronDown, Type } from 'lucide-react';
 import { Button, Input, Modal } from '@smartleader/ui';
 import { useMetas } from '../../../../../hooks/useMetas';
 import { useMetasOkrVersion } from '../../../../../hooks/useMetasOkrVersion';
 import MetasPeriodPicker, { type DateRange } from '../MetasPeriodPicker';
 import type { Cycle } from '../../types';
 import { validateCycleDates, type CycleValidationMode } from '../../logic/cycles';
+import { formatDateBR } from '../../logic/format';
 import formStyles from '../../styles/forms.module.css';
 import krStyles from '../../styles/kr.module.css';
 
@@ -43,9 +44,14 @@ function CycleFormBody({
   );
   const [description, setDescription] = useState(editing?.description ?? '');
   const [error, setError] = useState<string | null>(null);
+  const [showVersions, setShowVersions] = useState(false);
 
   const mode: CycleValidationMode = editing ? 'edit' : copyFromCycleId ? 'copy' : 'create';
   const isValid = Boolean(name.trim() && period.start && period.end);
+  /* Histórico de versões · cada edição salva empilha o estado prévio. A versão atual
+     (estado vivo) é a quantidade de versões anteriores + 1. */
+  const priorVersions = editing?.versions ?? [];
+  const currentVersionNumber = priorVersions.length + 1;
 
   const handleSave = () => {
     if (!name.trim() || !period.start || !period.end) return;
@@ -117,6 +123,46 @@ function CycleFormBody({
           onChange={e => setDescription(e.target.value)}
         />
       </div>
+      {editing && (
+        <div
+          className={`${formStyles.collapsibleSection} ${showVersions ? formStyles.collapsibleOpen : ''}`.trim()}
+        >
+          <button
+            type="button"
+            className={formStyles.collapsibleTrigger}
+            onClick={() => setShowVersions(v => !v)}
+            aria-expanded={showVersions}
+          >
+            <ChevronDown
+              size={16}
+              strokeWidth={2}
+              className={formStyles.collapsibleChevron}
+              aria-hidden="true"
+            />
+            Histórico de versões · versão atual v{currentVersionNumber}
+          </button>
+          {showVersions &&
+            (priorVersions.length === 0 ? (
+              <p className={formStyles.formFieldHint} style={{ marginTop: 'var(--sl-spacing-md)' }}>
+                Sem edições anteriores · cada edição salva gera uma nova versão para histórico.
+              </p>
+            ) : (
+              <ul className={formStyles.versionList}>
+                {[...priorVersions].reverse().map(v => (
+                  <li key={v.versionNumber} className={formStyles.versionRow}>
+                    <span className={formStyles.versionTitle}>
+                      v{v.versionNumber} · {v.name}
+                    </span>
+                    <span className={formStyles.versionMeta}>
+                      {formatDateBR(v.startDate)} a {formatDateBR(v.endDate)} · editado em{' '}
+                      {formatDateBR(v.editedAt)} por {v.editedBy}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ))}
+        </div>
+      )}
       <div className={isV5 ? formStyles.formActionsSpread : formStyles.formActions}>
         <Button variant="secondary" size="md" onClick={onClose}>
           Voltar

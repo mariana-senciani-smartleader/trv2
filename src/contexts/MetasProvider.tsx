@@ -1,8 +1,11 @@
-import { useCallback, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
 import { MetasContext } from './MetasContext';
 import type {
   CheckIn,
   Cycle,
+  CycleAuditAction,
+  CycleAuditEntry,
+  CycleVersion,
   KeyResult,
   OKR,
 } from '../modules/shared/metas/types';
@@ -12,6 +15,9 @@ import {
   mockKRs,
   mockOKRs,
 } from '../modules/shared/metas/data';
+import { withEffectiveStatus } from '../modules/shared/metas/logic/cycles';
+
+const DAY_MS = 86_400_000;
 
 function genId(prefix: string): string {
   return `${prefix}-${Math.random().toString(36).slice(2, 10)}`;
@@ -31,13 +37,69 @@ export function MetasProvider({ children }: { children: ReactNode }) {
   /* OKRs excluídos (soft-delete) · somem de toda a interface e dos cálculos, mas
      permanecem no estado · recuperáveis no backend (card OKR V2 · CRUD de OKR). */
   const [deletedOkrIds, setDeletedOkrIds] = useState<Set<string>>(new Set());
+  /* Data simulada · controla ativação por data (standby → ativo · Cen. 18) e
+     auto-encerramento de sobreposição (Cen. 19). Reseta no refresh, como todo o estado. */
+  const [simulatedToday, setSimulatedToday] = useState<string>(() => new Date().toISOString());
 
-  const activeCycle = useMemo(
-    () => cycles.find(c => c.id === activeCycleId) ?? null,
-    [cycles, activeCycleId],
+  const advanceSimulatedDays = useCallback((days: number) => {
+    setSimulatedToday(prev => new Date(new Date(prev).getTime() + days * DAY_MS).toISOString());
+  }, []);
+
+  const resetSimulatedToday = useCallback(() => {
+    setSimulatedToday(new Date().toISOString());
+  }, []);
+
+  /* Log de auditoria de ciclo (card · DoD "criar/editar/excluir/copiar/encerrar
+     registrados em log") · mais recente primeiro. In-memory · reseta no refresh. */
+  const [cycleAuditLog, setCycleAuditLog] = useState<CycleAuditEntry[]>([]);
+
+  /* Refs "último valor" pra registrar auditoria sem inflar as deps das mutações: o
+     nome do ciclo (lookup por id) e a data simulada (timestamp do evento). Atualizar
+     `.current` em render é o padrão de latest-ref · não dispara re-render. */
+  const cyclesRef = useRef(cycles);
+  cyclesRef.current = cycles;
+  const simNowRef = useRef(simulatedToday);
+  simNowRef.current = simulatedToday;
+
+  const cycleName = useCallback(
+    (id: string) => cyclesRef.current.find(c => c.id === id)?.name ?? '',
+    [],
   );
 
-  const addCycle = useCallback((data: Omit<Cycle, 'id' | 'createdAt'>) => {
+  const recordCycleAudit = useCallback(
+    (action: CycleAuditAction, cycleId: string, name: string, detail?: string) => {
+      setCycleAuditLog(prev => [
+        {
+          id: genId('audit'),
+          at: simNowRef.current,
+          actor: 'Administrador',
+          action,
+          cycleId,
+          cycleName: name,
+          detail,
+        },
+        ...prev,
+      ]);
+    },
+    [],
+  );
+
+  /* Ciclos com status EFETIVO (standby/active/closed) derivado da data simulada · o
+     status armazenado é só active/closed (encerramento manual). Tudo que consome ciclos
+     recebe esta versão, então standby e auto-encerramento aparecem na UI inteira. */
+  const effectiveCycles = useMemo(
+    () => withEffectiveStatus(cycles, simulatedToday),
+    [cycles, simulatedToday],
+  );
+
+  const activeCycle = useMemo(
+    () => effectiveCycles.find(c => c.id === activeCycleId) ?? null,
+    [effectiveCycles, activeCycleId],
+  );
+
+  /* Insere o ciclo no estado SEM registrar auditoria · base de addCycle e copyCycle,
+     que registram a ação correta ('create' vs 'copy'). */
+  const insertCycle = useCallback((data: Omit<Cycle, 'id' | 'createdAt'>) => {
     const newId = genId('cycle');
     const next: Cycle = { ...data, id: newId, createdAt: new Date().toISOString() };
     setCycles(prev => [...prev, next]);
@@ -45,20 +107,57 @@ export function MetasProvider({ children }: { children: ReactNode }) {
     return newId;
   }, []);
 
-  const updateCycle = useCallback(
-    (id: string, data: Partial<Omit<Cycle, 'id' | 'createdAt'>>) => {
-      setCycles(prev => prev.map(c => (c.id === id ? { ...c, ...data } : c)));
+  const addCycle = useCallback(
+    (data: Omit<Cycle, 'id' | 'createdAt'>) => {
+      const newId = insertCycle(data);
+      recordCycleAudit('create', newId, data.name);
+      return newId;
     },
-    [],
+    [insertCycle, recordCycleAudit],
   );
 
-  const closeCycle = useCallback((id: string) => {
-    setCycles(prev => prev.map(c => (c.id === id ? { ...c, status: 'closed' } : c)));
-  }, []);
+  /**
+   * Edição gera nova VERSÃO (card · Cen. 7 / DoD): antes de aplicar o patch, empilha o
+   * estado PRÉVIO do ciclo em `versions` e registra a ação no log de auditoria. No
+   * backend isso é uma tabela de versões; aqui o histórico vive no próprio ciclo.
+   */
+  const updateCycle = useCallback(
+    (id: string, data: Partial<Omit<Cycle, 'id' | 'createdAt'>>) => {
+      setCycles(prev =>
+        prev.map(c => {
+          if (c.id !== id) return c;
+          const snapshot: CycleVersion = {
+            versionNumber: (c.versions?.length ?? 0) + 1,
+            name: c.name,
+            description: c.description,
+            startDate: c.startDate,
+            endDate: c.endDate,
+            editedAt: simNowRef.current,
+            editedBy: 'Administrador',
+          };
+          return { ...c, ...data, versions: [...(c.versions ?? []), snapshot] };
+        }),
+      );
+      recordCycleAudit('edit', id, data.name ?? cycleName(id));
+    },
+    [recordCycleAudit, cycleName],
+  );
 
-  const reopenCycle = useCallback((id: string) => {
-    setCycles(prev => prev.map(c => (c.id === id ? { ...c, status: 'active' } : c)));
-  }, []);
+  const closeCycle = useCallback(
+    (id: string) => {
+      setCycles(prev => prev.map(c => (c.id === id ? { ...c, status: 'closed' } : c)));
+      recordCycleAudit('close', id, cycleName(id));
+    },
+    [recordCycleAudit, cycleName],
+  );
+
+  const reopenCycle = useCallback(
+    (id: string) => {
+      setCycles(prev => prev.map(c => (c.id === id ? { ...c, status: 'active' } : c)));
+      recordCycleAudit('reopen', id, cycleName(id));
+    },
+    [recordCycleAudit, cycleName],
+  );
 
   /**
    * Soft-delete · marca o ciclo como excluído. Ele some do dropdown e dos cálculos,
@@ -69,7 +168,7 @@ export function MetasProvider({ children }: { children: ReactNode }) {
    */
   const deleteCycle = useCallback(
     (id: string) => {
-      const target = cycles.find(c => c.id === id);
+      const target = effectiveCycles.find(c => c.id === id);
       if (!target || target.status === 'active') return;
       setDeletedCycleIds(prev => {
         const next = new Set(prev);
@@ -83,8 +182,9 @@ export function MetasProvider({ children }: { children: ReactNode }) {
           .sort((a, b) => b.startDate.localeCompare(a.startDate))[0];
         return fallback?.id ?? '';
       });
+      recordCycleAudit('delete', id, target.name);
     },
-    [cycles, deletedCycleIds],
+    [effectiveCycles, cycles, deletedCycleIds, recordCycleAudit],
   );
 
   /**
@@ -284,7 +384,8 @@ export function MetasProvider({ children }: { children: ReactNode }) {
    */
   const copyCycle = useCallback(
     (sourceCycleId: string, data: Omit<Cycle, 'id' | 'createdAt'>): string => {
-      const newCycleId = addCycle(data);
+      const sourceName = cycleName(sourceCycleId);
+      const newCycleId = insertCycle(data);
 
       const sourceOkrs = okrs.filter(o => o.cycleId === sourceCycleId && o.active);
       const sourceOkrIds = new Set(sourceOkrs.map(o => o.id));
@@ -345,14 +446,20 @@ export function MetasProvider({ children }: { children: ReactNode }) {
         krIdMap.set(kr.id, newId);
       }
 
+      recordCycleAudit(
+        'copy',
+        newCycleId,
+        data.name,
+        sourceName ? `Copiado de ${sourceName}` : undefined,
+      );
       return newCycleId;
     },
-    [okrs, krs, addCycle, addOKR, addKR, updateKR],
+    [okrs, krs, insertCycle, addOKR, addKR, updateKR, recordCycleAudit, cycleName],
   );
 
   const value = useMemo(
     () => ({
-      cycles,
+      cycles: effectiveCycles,
       okrs,
       krs,
       checkIns,
@@ -368,6 +475,11 @@ export function MetasProvider({ children }: { children: ReactNode }) {
       hiddenDropdownCycleIds,
       hideCycleFromDropdown,
       restoreCycleToDropdown,
+      simulatedToday,
+      setSimulatedToday,
+      advanceSimulatedDays,
+      resetSimulatedToday,
+      cycleAuditLog,
       addOKR,
       updateOKR,
       deleteOKR,
@@ -381,7 +493,7 @@ export function MetasProvider({ children }: { children: ReactNode }) {
       addCheckIn,
     }),
     [
-      cycles,
+      effectiveCycles,
       okrs,
       krs,
       checkIns,
@@ -396,6 +508,10 @@ export function MetasProvider({ children }: { children: ReactNode }) {
       hiddenDropdownCycleIds,
       hideCycleFromDropdown,
       restoreCycleToDropdown,
+      simulatedToday,
+      advanceSimulatedDays,
+      resetSimulatedToday,
+      cycleAuditLog,
       addOKR,
       updateOKR,
       deleteOKR,

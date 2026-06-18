@@ -100,6 +100,72 @@
   min-width: 0;
 }
 
+/* Data simulada (auxílio de protótipo) · valor atual + atalhos de avanço */
+.simDateValue {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+  margin-top: var(--sl-spacing-md);
+  font-size: var(--sl-text-sm);
+  font-weight: 600;
+  color: var(--sl-text-primary);
+}
+
+.simDateActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sl-spacing-md);
+  margin-top: var(--sl-spacing-md);
+}
+
+/* Log de auditoria de ciclo · lista read-only de eventos */
+.auditList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-sm);
+  margin-top: var(--sl-spacing-md);
+}
+
+.auditRow {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sl-spacing-md);
+  padding: var(--sl-spacing-md);
+  border-radius: var(--sl-radius-md);
+  border: 1px solid var(--sl-border-secondary);
+  background-color: var(--sl-bg-primary);
+}
+
+.auditIcon {
+  color: var(--sl-text-quaternary);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.auditBody {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.auditTitle {
+  font-size: var(--sl-text-sm);
+  font-weight: 500;
+  color: var(--sl-text-primary);
+}
+
+.auditMeta {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-quaternary);
+}
+
+.auditEmpty {
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-quaternary);
+  margin: var(--sl-spacing-md) 0 0;
+}
+
 /* Frequency section */
 .frequencySection {
   display: flex;

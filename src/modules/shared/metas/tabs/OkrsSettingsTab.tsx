@@ -9,6 +9,8 @@ import {
 import { useMetasOkrVersion } from '../../../../hooks/useMetasOkrVersion';
 import SettingsFrequencySection from '../components/SettingsFrequencySection';
 import SettingsHiddenCyclesSection from '../components/SettingsHiddenCyclesSection';
+import SettingsSimulatedDateSection from '../components/SettingsSimulatedDateSection';
+import SettingsCycleAuditSection from '../components/SettingsCycleAuditSection';
 import styles from '../styles/settings.module.css';
 
 const TOAST_DURATION_MS = 3000;
@@ -143,6 +145,15 @@ export default function OkrsSettingsTab() {
           })
         }
       />
+
+      <SettingsSimulatedDateSection
+        isV5={isV5}
+        onChanged={message =>
+          setToast({ id: Date.now(), title: 'Data simulada atualizada', message })
+        }
+      />
+
+      <SettingsCycleAuditSection isV5={isV5} />
 
       <div className={isV5 ? styles.saveAreaV5 : styles.saveArea}>
         <Button variant="primary" size="md" onClick={handleSave}>

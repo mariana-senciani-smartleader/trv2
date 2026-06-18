@@ -1,5 +1,11 @@
 import { createContext } from 'react';
-import type { CheckIn, Cycle, KeyResult, OKR } from '../modules/shared/metas/types';
+import type {
+  CheckIn,
+  Cycle,
+  CycleAuditEntry,
+  KeyResult,
+  OKR,
+} from '../modules/shared/metas/types';
 
 export interface MetasContextValue {
   cycles: Cycle[];
@@ -29,6 +35,19 @@ export interface MetasContextValue {
   hideCycleFromDropdown: (id: string) => void;
   /** Reabilita no dropdown um ciclo que havia sido escondido (reverte o X). */
   restoreCycleToDropdown: (id: string) => void;
+  /** Data simulada do protótipo (ISO). Controla a ativação por data (standby → ativo) e
+   *  o auto-encerramento de sobreposição. No backend isso é automático pela data real
+   *  (cron/job); aqui um controle em Configurações > Ciclo permite avançar a data pra
+   *  demonstrar as transições. */
+  simulatedToday: string;
+  setSimulatedToday: (iso: string) => void;
+  /** Avança (ou recua, com valor negativo) a data simulada em N dias. */
+  advanceSimulatedDays: (days: number) => void;
+  /** Volta a data simulada para hoje (estado padrão). */
+  resetSimulatedToday: () => void;
+  /** Log de auditoria das ações de ciclo (criar/editar/excluir/copiar/encerrar/reabrir),
+   *  mais recente primeiro. In-memory no protótipo · no backend é trilha persistida. */
+  cycleAuditLog: CycleAuditEntry[];
   addOKR: (okr: Omit<OKR, 'id' | 'createdAt' | 'active'>) => string;
   updateOKR: (id: string, data: Partial<Omit<OKR, 'id' | 'createdAt'>>) => void;
   /** Soft-delete em cascata · exclui o OKR e seus OKRs de Time descendentes. Some de

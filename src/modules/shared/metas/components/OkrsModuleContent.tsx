@@ -13,6 +13,7 @@ import { useMetasLeaderView } from '../../../../hooks/useMetasLeaderView';
 import { useMetasViewProfile } from '../../../../hooks/useMetasViewProfile';
 import type { MetasLeaderView } from '../../../../contexts/MetasLeaderViewContext';
 import CycleClosedBanner from './CycleClosedBanner';
+import CycleStandbyBanner from './CycleStandbyBanner';
 import MetasSelect from './MetasSelect';
 import OkrsOverviewTab from '../tabs/OkrsOverviewTab';
 import OkrsHierarchyTab from '../tabs/OkrsHierarchyTab';
@@ -94,6 +95,11 @@ export default function OkrsModuleContent() {
     (effectiveTab === 'hierarchy' || effectiveTab === 'overview') &&
     activeCycle?.status === 'closed';
 
+  /* Ciclo em standby (início futuro) · faixa informativa nas mesmas abas. */
+  const showCycleStandbyBanner =
+    (effectiveTab === 'hierarchy' || effectiveTab === 'overview') &&
+    activeCycle?.status === 'standby';
+
   const moduleTabs: ModuleHeaderTab[] = tabOptions.map(opt => ({
     label: opt.label,
     active: opt.value === effectiveTab,
@@ -148,6 +154,10 @@ export default function OkrsModuleContent() {
     <div>
       {showCycleClosedBanner && activeCycle && (
         <CycleClosedBanner onReopen={() => reopenCycle(activeCycle.id)} canReopen={isAdmin} />
+      )}
+
+      {showCycleStandbyBanner && activeCycle && (
+        <CycleStandbyBanner startDate={activeCycle.startDate} />
       )}
 
       <div className={styles.headerWrap}>

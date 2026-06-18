@@ -1,4 +1,4 @@
-import type { Cycle } from '../types';
+import type { Cycle, CycleStatus } from '../types';
 
 /** Sobreposição máxima tolerada entre dois ciclos ativos (card OKR V2 · Criação de Ciclo). */
 export const CYCLE_TRANSITION_DAYS = 30;
@@ -20,9 +20,9 @@ export interface CycleDateInput {
  * Retorna a mensagem do **primeiro** erro na ordem 5.1 → 5.2 → 5.3, ou `null` se válido.
  *
  * Premissas (alinhadas com o PO):
- * - `existingCycles` já deve excluir ciclos soft-deleted.
- * - "Ativo" = `status === 'active'` (no protótipo a ativação por data / standby é
- *   modelo de backend · não implementada aqui, igual ao log de auditoria).
+ * - `existingCycles` já deve excluir ciclos soft-deleted e vir com o status EFETIVO
+ *   aplicado (ver `withEffectiveStatus`), então ciclos em standby (início futuro) já não
+ *   contam como ativos · exatamente o que o Cenário 17 do card pede.
  * - `mode === 'edit'` aplica só a consistência de datas (5.1); máximo-2-ativos e janela
  *   de transição são regras de criação, não de edição de metadados.
  * - A janela de transição conta contra o ciclo de **maior data de fim** já cadastrado.
@@ -92,4 +92,62 @@ function maxConcurrent(intervals: { start: number; end: number }[]): number {
     if (current > max) max = current;
   }
   return max;
+}
+
+/**
+ * Ids dos ciclos ANTERIORES auto-encerrados pela regra de sobreposição (card · Cen. 19):
+ * a coexistência entre dois ciclos é tolerada por `CYCLE_TRANSITION_DAYS`; passado esse
+ * prazo desde o início do ciclo mais novo sobreposto, o anterior encerra sozinho. No
+ * backend isso é um job por data real · aqui derivamos da data simulada.
+ */
+export function resolveAutoClosedCycleIds(
+  cycles: Cycle[],
+  simulatedTodayMs: number,
+): Set<string> {
+  const result = new Set<string>();
+  for (const prev of cycles) {
+    if (prev.status === 'closed') continue; // encerrado manualmente já está fechado
+    const prevStart = new Date(prev.startDate).getTime();
+    const prevEnd = new Date(prev.endDate).getTime();
+    for (const next of cycles) {
+      if (next.id === prev.id || next.status === 'closed') continue;
+      const nextStart = new Date(next.startDate).getTime();
+      // `next` começa durante o período de `prev` → `prev` é o anterior sobreposto.
+      if (nextStart > prevStart && nextStart <= prevEnd) {
+        if (simulatedTodayMs >= nextStart + CYCLE_TRANSITION_DAYS * DAY_MS) {
+          result.add(prev.id);
+          break;
+        }
+      }
+    }
+  }
+  return result;
+}
+
+/**
+ * Status EFETIVO de um ciclo, derivado da data simulada. `closed` se encerrado
+ * manualmente ou auto-encerrado por sobreposição; `standby` se o início ainda é futuro
+ * (não conta como ativo · Cen. 17); senão `active`. O ciclo passado já tem só status
+ * armazenado `active`/`closed`.
+ */
+export function getEffectiveCycleStatus(
+  cycle: Cycle,
+  autoClosedIds: ReadonlySet<string>,
+  simulatedTodayMs: number,
+): CycleStatus {
+  if (cycle.status === 'closed' || autoClosedIds.has(cycle.id)) return 'closed';
+  if (new Date(cycle.startDate).getTime() > simulatedTodayMs) return 'standby';
+  return 'active';
+}
+
+/**
+ * Retorna os ciclos com o `status` efetivo aplicado (standby/active/closed). É o que os
+ * consumidores devem usar · a ativação por data (standby → active · Cen. 18) e o
+ * auto-encerramento de sobreposição (Cen. 19) acontecem só por mudar a data simulada,
+ * sem botão "Iniciar" e sem ação manual.
+ */
+export function withEffectiveStatus(cycles: Cycle[], simulatedToday: string): Cycle[] {
+  const simMs = new Date(simulatedToday).getTime();
+  const autoClosed = resolveAutoClosedCycleIds(cycles, simMs);
+  return cycles.map(c => ({ ...c, status: getEffectiveCycleStatus(c, autoClosed, simMs) }));
 }

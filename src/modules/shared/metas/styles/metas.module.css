@@ -36,6 +36,43 @@
   margin: calc(-1 * var(--sl-spacing-4xl)) calc(-1 * var(--sl-spacing-4xl)) var(--sl-spacing-4xl);
 }
 
+/* Faixa de ciclo em standby (início futuro · Cen. 17/18) · mesma régua full-width da
+   faixa de encerrado, com visual informativo (não é aviso de erro). */
+.cycleStandbyBanner {
+  position: relative;
+  z-index: 1;
+  margin: calc(-1 * var(--sl-spacing-4xl)) calc(-1 * var(--sl-spacing-4xl)) var(--sl-spacing-4xl);
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  padding: var(--sl-spacing-lg) var(--sl-spacing-xl);
+  background-color: var(--sl-bg-secondary);
+  border-bottom: 1px solid var(--sl-border-secondary);
+}
+
+.cycleStandbyIcon {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--sl-brand-600);
+}
+
+.cycleStandbyText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cycleStandbyTitle {
+  font-size: var(--sl-text-sm);
+  font-weight: 600;
+  color: var(--sl-text-primary);
+}
+
+.cycleStandbySubtitle {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-secondary);
+}
+
 /* Controles do módulo (seletor de versão, sub-seletor de líder, settings v2) ·
    viviam na prop `actions` do ModuleHeader, mas o ModuleHeader novo do DS só
    renderiza `actions` junto da linha de busca. Como o módulo OKR não tem busca,
@@ -118,7 +155,8 @@
     gap: var(--sl-spacing-xl);
   }
 
-  .cycleClosedBanner {
+  .cycleClosedBanner,
+  .cycleStandbyBanner {
     margin: calc(-1 * var(--sl-spacing-xl)) calc(-1 * var(--sl-spacing-xl)) 0;
   }
 }

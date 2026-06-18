@@ -392,9 +392,26 @@ export default function OkrsHierarchyTab({ onCycleCreated }: OkrsHierarchyTabPro
               .map(c => ({
                 value: c.id,
                 // Encerrado · cinza (referência a ciclo desabilitado pra input de dados).
+                // Standby (início futuro) · badge "Agendado" · ainda não conta como ativo.
                 label:
                   c.status === 'closed' ? (
                     <span style={{ color: 'var(--sl-text-quaternary)' }}>{c.name}</span>
+                  ) : c.status === 'standby' ? (
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sl-spacing-xs)' }}>
+                      {c.name}
+                      <span
+                        style={{
+                          fontSize: 'var(--sl-text-xs)',
+                          fontWeight: 600,
+                          color: 'var(--sl-brand-700)',
+                          backgroundColor: 'var(--sl-brand-25)',
+                          borderRadius: 'var(--sl-radius-md)',
+                          padding: '0 var(--sl-spacing-xs)',
+                        }}
+                      >
+                        Agendado
+                      </span>
+                    </span>
                   ) : (
                     c.name
                   ),

@@ -1,4 +1,9 @@
-export type CycleStatus = 'active' | 'closed';
+/** `standby` é um status DERIVADO (nunca persistido): ciclo com início futuro que ainda
+ *  não começou e por isso não conta como ativo. O status armazenado é só `active`/`closed`
+ *  (encerramento manual); standby e o auto-encerramento por sobreposição são derivados de
+ *  uma data simulada no protótipo (no backend, automáticos por data · cron/job). Ver
+ *  `logic/cycles.ts` (`withEffectiveStatus`). */
+export type CycleStatus = 'active' | 'closed' | 'standby';
 export type KRType = 'growth' | 'reduction';
 export type UpdateStatus = 'updated' | 'pending' | 'late';
 export type OwnerType = 'organization' | 'team';
@@ -11,6 +16,37 @@ export interface Cycle {
   endDate: string;
   status: CycleStatus;
   createdAt: string;
+  /** Histórico de versões · cada edição empilha aqui o estado PRÉVIO do ciclo. */
+  versions?: CycleVersion[];
+}
+
+/** Snapshot de uma versão anterior do ciclo. Cada edição empilha o estado PRÉVIO aqui
+ *  (card · Cen. 7 / DoD "edição gera nova versão preservando histórico"). No backend é
+ *  uma tabela de versões; no protótipo vive no próprio ciclo (in-memory). */
+export interface CycleVersion {
+  versionNumber: number;
+  name: string;
+  description?: string;
+  startDate: string;
+  endDate: string;
+  editedAt: string;
+  editedBy: string;
+}
+
+export type CycleAuditAction = 'create' | 'edit' | 'copy' | 'delete' | 'close' | 'reopen';
+
+/** Entrada do log de auditoria de ciclo (card · DoD "criar/editar/excluir/copiar/encerrar
+ *  registrados em log para rastreabilidade"). In-memory no protótipo · no backend é uma
+ *  trilha persistida e imutável. */
+export interface CycleAuditEntry {
+  id: string;
+  /** ISO · momento do evento (usa a data simulada do protótipo). */
+  at: string;
+  actor: string;
+  action: CycleAuditAction;
+  cycleId: string;
+  cycleName: string;
+  detail?: string;
 }
 
 export interface OKR {

@@ -308,7 +308,9 @@ A toolbar de ciclo (`cycleBar` em `OkrsHierarchyTab`) fecha o CRUD do ciclo · t
 
 O filtro do dropdown exclui **ambos**: `!deletedCycleIds.has(c.id) && (c.id === activeCycle.id || !hiddenDropdownCycleIds.has(c.id))`.
 
-> **Regra de HU (não implementada · backend):** editar ciclo deve gerar **nova versão** para manter histórico no banco, e criar/editar/excluir/copiar devem aparecer num **log de auditoria**. Isso é regra de negócio do card de HU, fora do escopo do protótipo in-memory · `updateCycle` atualiza in-place e não há UI de log. Cálculos cross-ciclo futuros (ex.: Relatórios reais) devem respeitar `deletedCycleIds`.
+> **Versionamento + auditoria (card · Cen. 7 / DoD) · agora simulados in-memory:** editar ciclo empilha o estado PRÉVIO em `cycle.versions` (`updateCycle`) e o histórico aparece no `CycleFormModal` num disclosure "Histórico de versões · versão atual vN". Criar/editar/excluir/copiar/encerrar/reabrir são registrados no `cycleAuditLog` (`MetasProvider`) e listados em Configurações > Ciclo (`SettingsCycleAuditSection`). No backend isso vira tabela de versões + trilha de auditoria persistida e imutável; aqui é in-memory e reseta no refresh. Cálculos cross-ciclo futuros (ex.: Relatórios reais) devem respeitar `deletedCycleIds`.
+>
+> **Continua sendo só backend (não dá pra encarnar num protótipo front):** a permissão server-side (a restrição a Admin validada também na API, além da UI que já esconde as ações pra não-Admin) e o rollback transacional em falha de persistência. Ficam documentados aqui e no migration-map, sem simulação.
 
 ### Validação de criação de ciclo (card OKR V2 · `86ahbgyk2`)
 
@@ -320,7 +322,13 @@ O filtro do dropdown exclui **ambos**: `!deletedCycleIds.has(c.id) && (c.id === 
 | `5.2` máx 2 ativos | **concorrência temporal** (`maxConcurrent`), não contagem · bloqueia se o novo intervalo gerar 3+ ciclos `status==='active'` sobrepostos no mesmo instante. A sobreposição planejada (1 mês entre ciclos consecutivos) é permitida (2 ativos) | "Limite de 2 ciclos ativos simultâneos atingido..." |
 | `5.3` janela 30 dias | ref = ciclo de maior `endDate` (não-excluído). `start > ref.end` (buraco) ou `start < ref.end − 30d` (sobreposição > 30d) | duas mensagens distintas (Cenários 4 e 3) |
 
-Sucesso dispara um `Notification` (toast `toastWrap`, auto-dismiss 3s) na `OkrsHierarchyTab` via `onSaved`. **Modelo de "ativo":** no protótipo `status==='active'` é setado na criação; a **ativação automática por data / standby** (ciclo agendado que liga sozinho na data de início, sem botão "Iniciar", com sobreposição auto-encerrada após 30 dias) é modelo de backend/HU, não implementada aqui · igual ao log. ⚠️ O **Cenário 5** do card foi escrito assumindo "ativo = criado", o que conflita com "criar N ciclos / ativo = rodando por data" · a leitura adotada conta só `status==='active'`.
+Sucesso dispara um `Notification` (toast `toastWrap`, auto-dismiss 3s) na `OkrsHierarchyTab` via `onSaved`. **Modelo de "ativo" · status efetivo derivado:** o status ARMAZENADO é só `active`/`closed` (encerramento manual); `withEffectiveStatus` (`logic/cycles.ts`) deriva o status EFETIVO a partir de uma **data simulada** (`simulatedToday` no `MetasProvider`, controlada em Configurações > Ciclo via `SettingsSimulatedDateSection`):
+
+- ciclo com início futuro vira `standby` (badge "Agendado" no seletor + `CycleStandbyBanner`) e **não conta como ativo** (Cen. 17);
+- ao a data simulada passar o início, ativa sozinho, sem botão "Iniciar" (Cen. 18);
+- a sobreposição entre ciclos é auto-encerrada 30 dias após o início do ciclo mais novo (`resolveAutoClosedCycleIds`, Cen. 19).
+
+As regras 5.2/5.3 recebem os ciclos já com status efetivo, então standby não conta como ativo · alinhado ao Cenário 17. No backend essas transições são automáticas pela data real (cron/job); a data simulada é só o atalho de demo do protótipo. ⚠️ O **Cenário 5** do card foi escrito assumindo "ativo = criado", o que conflita com "criar N ciclos / ativo = rodando por data" · a leitura adotada conta o status efetivo (`active`).
 
 ### Ciclo encerrado · bloqueio visual
 
