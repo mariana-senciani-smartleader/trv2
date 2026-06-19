@@ -1,4 +1,4 @@
-import type { Cycle, KeyResult, OKR } from '../types';
+import type { Cycle, CycleStatus, KeyResult, OKR } from '../types';
 import { calculateKRProgress, calculateOKRProgress } from './progress';
 import { getTeamLabel } from './teams';
 import { computeConsolidatedGoals } from './consolidated';
@@ -31,7 +31,7 @@ export const REPORT_TYPES: ReportType[] = [
 export interface CycleReportRow {
   id: string;
   name: string;
-  status: 'active' | 'closed';
+  status: CycleStatus;
   /** OKRs do ciclo (ativos + encerrados · resultado contabilizado). */
   okrCount: number;
   /** KRs do ciclo (ativos + encerrados · resultado contabilizado). */

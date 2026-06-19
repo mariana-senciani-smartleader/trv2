@@ -57,8 +57,10 @@ export function MetasProvider({ children }: { children: ReactNode }) {
      nome do ciclo (lookup por id) e a data simulada (timestamp do evento). Atualizar
      `.current` em render é o padrão de latest-ref · não dispara re-render. */
   const cyclesRef = useRef(cycles);
+  // eslint-disable-next-line react-hooks/refs -- latest-ref intencional: atualização síncrona, lida só em callbacks/handlers (auditoria), nunca em render.
   cyclesRef.current = cycles;
   const simNowRef = useRef(simulatedToday);
+  // eslint-disable-next-line react-hooks/refs -- latest-ref intencional: atualização síncrona, lida só em callbacks/handlers (auditoria), nunca em render.
   simNowRef.current = simulatedToday;
 
   const cycleName = useCallback(
