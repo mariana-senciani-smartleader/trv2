@@ -1,0 +1,203 @@
+.viewport {
+  position: fixed;
+  bottom: var(--sl-spacing-3xl);
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  z-index: 7000;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Variante 'parent' · positioned absolute relativo ao positioned ancestor
+   mais próximo (modal panel, via createPortal). 100px de bottom pra ficar
+   ACIMA do footer do modal (Fechar/Próximo/Concluir tem ~70-80px com
+   padding). z-index baixo pra não conflitar com tooltips mas alto o suficiente
+   pra ficar sobre o conteúdo do modal. */
+.viewport[data-positioning='parent'] {
+  position: absolute;
+  bottom: 100px;
+  z-index: 5;
+}
+
+.viewport[data-open='true'] {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+  pointer-events: auto;
+}
+
+.panel {
+  display: flex;
+  align-items: stretch;
+  background: var(--sl-gray-950);
+  border: 1px solid var(--sl-gray-700);
+  border-radius: var(--sl-radius-xl);
+  box-shadow:
+    0 4px 6px -1px rgba(10, 13, 18, 0.4),
+    0 12px 24px -4px rgba(10, 13, 18, 0.5);
+  overflow: hidden;
+  color: var(--sl-gray-100);
+  font-family: inherit;
+  font-size: var(--sl-text-sm);
+}
+
+.section {
+  display: flex;
+  align-items: center;
+  padding: var(--sl-spacing-sm) var(--sl-spacing-lg);
+  gap: var(--sl-spacing-md);
+}
+
+.section + .section {
+  border-left: 1px solid var(--sl-gray-700);
+}
+
+.cancelBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--sl-gray-600);
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-gray-950);
+  color: var(--sl-gray-100);
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease, transform 80ms ease;
+}
+
+.cancelBtn:hover {
+  background: var(--sl-gray-800);
+  border-color: var(--sl-gray-500);
+}
+
+.cancelBtn:active {
+  transform: scale(0.96);
+}
+
+.cancelBtn:focus-visible {
+  outline: 2px solid var(--sl-brand-500);
+  outline-offset: 2px;
+}
+
+.selectionInfos {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  color: var(--sl-gray-400);
+  font-weight: var(--sl-font-medium);
+  white-space: nowrap;
+}
+
+.count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  background: var(--sl-gray-700);
+  border-radius: 3px;
+  color: var(--sl-gray-100);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-medium);
+}
+
+.bullet {
+  color: var(--sl-gray-400);
+  user-select: none;
+}
+
+.selectAllBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--sl-color-white);
+  font-family: inherit;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  cursor: pointer;
+  border-radius: var(--sl-radius-sm);
+  transition: color 120ms ease;
+}
+
+.selectAllBtn:hover {
+  color: var(--sl-brand-300);
+}
+
+.selectAllBtn:focus-visible {
+  outline: 2px solid var(--sl-brand-500);
+  outline-offset: 2px;
+}
+
+.selectAllBtn:disabled {
+  color: var(--sl-gray-500);
+  cursor: not-allowed;
+}
+
+.actionBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
+  border: none;
+  background: transparent;
+  color: var(--sl-color-white);
+  font-family: inherit;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  border-radius: var(--sl-radius-md);
+  cursor: pointer;
+  transition: background-color 120ms ease, transform 80ms ease;
+}
+
+.actionBtn:hover {
+  background: var(--sl-gray-800);
+}
+
+.actionBtn:active {
+  transform: scale(0.97);
+}
+
+.actionBtn:focus-visible {
+  outline: 2px solid var(--sl-brand-500);
+  outline-offset: 2px;
+}
+
+.actionBtn[data-destructive='true'] {
+  color: var(--sl-error-500);
+}
+
+.actionBtn[data-destructive='true']:hover {
+  background: rgba(240, 68, 56, 0.12);
+}
+
+.deleteSection {
+  border-left: 1px solid var(--sl-gray-700);
+  padding: var(--sl-spacing-sm) var(--sl-spacing-xs);
+}
+
+.actionIcon {
+  display: inline-flex;
+  width: 20px;
+  height: 20px;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .viewport {
+    transition: none;
+  }
+  .cancelBtn,
+  .selectAllBtn,
+  .actionBtn {
+    transition: none;
+  }
+}

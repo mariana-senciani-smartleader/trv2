@@ -1,0 +1,104 @@
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-3xl);
+}
+
+.titleField {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-sm);
+}
+
+.input {
+  width: 100%;
+  height: 40px;
+  padding: 0 var(--sl-spacing-lg);
+  border: 1px solid var(--sl-border-primary);
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-bg-primary);
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-md);
+  color: var(--sl-text-primary);
+  outline: none;
+  box-shadow: 0 1px 2px 0 rgba(10, 13, 18, 0.05);
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.input:focus-visible {
+  border-color: var(--sl-brand-300);
+  box-shadow: 0 0 0 4px var(--sl-brand-100), 0 1px 2px 0 rgba(10, 13, 18, 0.05);
+}
+
+.input::placeholder {
+  color: var(--sl-text-quaternary);
+}
+
+.input[data-error='true'] {
+  border-color: var(--sl-error-300);
+}
+
+.input[data-error='true']:focus-visible {
+  box-shadow: 0 0 0 4px var(--sl-error-100), 0 1px 2px 0 rgba(10, 13, 18, 0.05);
+}
+
+.row2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sl-spacing-md);
+}
+
+.error {
+  font-size: var(--sl-text-sm);
+  color: var(--sl-error-600);
+  margin: 0;
+}
+
+.divider {
+  height: 1px;
+  background: var(--sl-border-secondary);
+  border: none;
+  margin: 0;
+}
+
+.label {
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-secondary);
+  line-height: 20px;
+  margin: 0;
+}
+
+.hibridoRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sl-spacing-xl);
+  align-items: end;
+  animation: hibrido-in 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes hibrido-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .input,
+  .hibridoRow {
+    transition: none;
+    animation: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .row2,
+  .hibridoRow {
+    grid-template-columns: 1fr;
+  }
+}

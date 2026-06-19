@@ -1,0 +1,61 @@
+/* Botões de entrada do welcome da SIA · Figma 108:2039.
+   Renderizam dentro da superfície da SIA · usam os tokens --sl-sia-* (que viajam
+   globais quando o @smartleader/ui é importado · flipam light/dark com a SIA). */
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 12px;
+  background: var(--sl-sia-bg-card);
+  border: 1px solid var(--sl-sia-border-default);
+  border-radius: 8px;
+  box-shadow: 0 1px 2px 0 rgba(10, 13, 18, 0.05);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--sl-sia-text-secondary);
+  cursor: pointer;
+  transition:
+    background-color var(--sl-sia-motion-fast),
+    border-color var(--sl-sia-motion-fast),
+    transform 80ms ease;
+}
+
+.btn:hover {
+  background: var(--sl-sia-bg-skill-pill);
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--sl-sia-accent-secondary);
+  outline-offset: 2px;
+}
+
+/* "Criar vaga do zero" · destaque AI · borda violeta do accent da SIA. */
+.btn[data-tone='ai'] {
+  border-color: var(--sl-sia-accent-primary);
+}
+
+/* Ícone stars-02 herda a cor do accent via currentColor. */
+.aiIcon {
+  display: inline-flex;
+  color: var(--sl-sia-accent-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn {
+    transition: none;
+  }
+}

@@ -1,0 +1,321 @@
+/* FacilitadoresTable · usada na Step 4 view após o user clicar Concluir.
+   Substitui o empty state quando facilitadores.length > 0. */
+
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-lg);
+  padding: var(--sl-spacing-2xl) 0;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-spacing-md);
+}
+
+.searchWrap {
+  flex: 1;
+  max-width: 360px;
+}
+
+/* ─── Layout · table + sidepanel grid ────────────────────────── */
+
+/* Grid trick horizontal · 1fr (table) + 0px ↔ 400px (sidepanel) ·
+   transition fluido quando sidepanel abre/fecha. Pattern espelha o
+   grid-template-rows dos accordions (Phase E.1) · só horizontal.
+
+   `gap` anima junto · 0 ↔ 12px · evita ver o gap antes do sidepanel
+   aparecer (parece um "salto" se gap fixo + grid column animando). */
+.layout {
+  display: grid;
+  grid-template-columns: 1fr 0px;
+  align-items: stretch;
+  gap: 0;
+  transition:
+    grid-template-columns 280ms cubic-bezier(0.16, 1, 0.3, 1),
+    gap 280ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.layout[data-sidepanel-open='true'] {
+  grid-template-columns: 1fr 400px;
+  gap: var(--sl-spacing-lg);
+}
+
+/* Wrap do sidepanel · overflow:hidden pra clipar durante slide-out (grid
+   column collapsa 400 → 0 · sidepanel mantém width 400px fixo · é engolido
+   da direita pra esquerda). min-width: 0 impede o grid de recusar shrink. */
+.sidepanelWrap {
+  overflow: hidden;
+  min-width: 0;
+  display: flex;
+}
+
+/* min-width: 0 evita que a tabela force a coluna a crescer além do
+   1fr · sem isso, conteúdo largo da tabela vaza no sidepanel. */
+.tableCard {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-lg);
+  background: var(--sl-bg-primary);
+  overflow: hidden;
+  min-width: 0;
+}
+
+/* Sem overflow-x:auto · per CSS spec, setting one axis non-visible
+   promove o outro pra auto. Tabela acomoda largura natural · responsivo
+   mobile fica fora de scope V1. */
+.tableScroll {
+  /* intencionalmente vazio · placeholder pro caso de querer adicionar
+     responsive horizontal scroll com wrapper-of-wrapper no futuro. */
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table thead {
+  background: var(--sl-bg-secondary);
+}
+
+.table th {
+  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
+  text-align: left;
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-tertiary);
+  border-bottom: 1px solid var(--sl-border-secondary);
+}
+
+.thCheckbox {
+  width: 48px;
+}
+
+.thStatus {
+  width: 360px;
+}
+
+.thLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Row clicável · cursor + hover bg + transição rápida. */
+.row {
+  border-bottom: 1px solid var(--sl-border-secondary);
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+.row:last-child {
+  border-bottom: none;
+}
+
+.row:hover {
+  background: var(--sl-bg-secondary);
+}
+
+/* Focused (row click · single mode) · destaque sutil em brand-50. */
+.row[data-focused='true'],
+.row[data-focused='true']:hover {
+  background: var(--sl-brand-50);
+}
+
+/* Selected (checkbox · bulk mode) · mesma cor de fundo · consistente
+   com o padrão do JobsTable. */
+.row[data-selected='true'],
+.row[data-selected='true']:hover {
+  background: var(--sl-brand-50);
+}
+
+.row td {
+  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-primary);
+  vertical-align: middle;
+}
+
+.tableEmpty {
+  padding: var(--sl-spacing-3xl) !important;
+  text-align: center;
+  color: var(--sl-text-tertiary);
+  cursor: default;
+}
+
+.statusChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.statusEmpty {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+  font-style: italic;
+}
+
+/* Wrapper inline-flex pro Tooltip trigger envolver o Chip (button) sem
+   quebrar o layout flex do .statusChips. */
+.overflowChipWrap {
+  display: inline-flex;
+}
+
+.tableFooter {
+  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
+  border-top: 1px solid var(--sl-border-secondary);
+}
+
+/* ─── Coluna de ações (kebab) ───────────────────────────────── */
+
+.thActions {
+  width: 64px;
+}
+
+.actionsCell {
+  text-align: right;
+}
+
+/* Botão kebab · ghost 36px (espelho do .kebabBtn da JobsTable). */
+.actionsBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  border-radius: var(--sl-radius-md);
+  color: var(--sl-text-quaternary, var(--sl-text-placeholder));
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.actionsBtn:hover,
+.actionsBtn[data-active='true'] {
+  background: var(--sl-bg-secondary);
+  color: var(--sl-text-secondary);
+}
+
+.actionsBtn:focus-visible {
+  outline: 2px solid var(--sl-brand-500);
+  outline-offset: 2px;
+}
+
+/* ─── Menu de ações (kebab) · portalizado · espelho do RowActionsMenu ── */
+
+.menu {
+  position: fixed;
+  z-index: 8000;
+  width: 200px;
+  background: var(--sl-bg-primary);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+  box-shadow:
+    0 4px 6px -1px rgba(10, 13, 18, 0.1),
+    0 2px 4px -2px rgba(10, 13, 18, 0.06);
+  padding: var(--sl-spacing-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xs);
+  transform-origin: top right;
+  animation: fac-menu-in 150ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  overflow: hidden;
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  width: 100%;
+  padding: var(--sl-spacing-md);
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-secondary);
+  text-align: left;
+  border-radius: var(--sl-radius-md);
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease, transform 80ms ease;
+}
+
+.option:hover {
+  background: var(--sl-bg-secondary);
+  color: var(--sl-text-primary);
+}
+
+.option:focus-visible {
+  outline: 2px solid var(--sl-brand-600);
+  outline-offset: -2px;
+}
+
+.option:active {
+  transform: scale(0.98);
+  background: var(--sl-gray-100);
+}
+
+.option[data-destructive='true'] {
+  color: var(--sl-error-600);
+}
+
+.option[data-destructive='true']:hover {
+  background: var(--sl-error-50);
+  color: var(--sl-error-700);
+}
+
+.option[data-destructive='true']:active {
+  background: var(--sl-error-100);
+}
+
+.optionIcon {
+  display: inline-flex;
+  width: 18px;
+  height: 18px;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.divider {
+  height: 1px;
+  background: var(--sl-border-secondary);
+  margin: var(--sl-spacing-xs) 0;
+}
+
+@keyframes fac-menu-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layout {
+    transition: none;
+  }
+  .row {
+    transition: none;
+  }
+  .menu {
+    animation-duration: 0ms;
+  }
+  .option {
+    transition: none;
+  }
+}
