@@ -7,9 +7,10 @@ import { validateOkrCreation } from '../../logic/okrs';
 import { useMetas } from '../../../../../hooks/useMetas';
 import { useMetasOkrVersion } from '../../../../../hooks/useMetasOkrVersion';
 import { useMetasViewProfile } from '../../../../../hooks/useMetasViewProfile';
-import { currentUserName } from '../../logic/visibility';
+import { currentUserName, isAllAccessView, okrHasLinkedItems } from '../../logic/visibility';
 import MetasSelect from '../MetasSelect';
 import ResponsibleSelect from '../ResponsibleSelect';
+import SiaTextarea from '../SiaTextarea';
 import formStyles from '../../styles/forms.module.css';
 import krStyles from '../../styles/kr.module.css';
 
@@ -37,11 +38,12 @@ function OkrFormBody({
   onSaved?: () => void;
   onClose: () => void;
 }) {
-  const { addOKR, updateOKR, okrs, deletedOkrIds } = useMetas();
+  const { addOKR, updateOKR, okrs, krs, deletedOkrIds } = useMetas();
   const { version } = useMetasOkrVersion();
   const viewProfile = useMetasViewProfile();
   const isV5 = version === 'v5' || version === 'v6' || version === 'v7';
   const [error, setError] = useState<string | null>(null);
+  const [showConvertWarning, setShowConvertWarning] = useState(false);
   const [title, setTitle] = useState(editing?.title ?? '');
   const [responsible, setResponsible] = useState(
     editing
@@ -64,6 +66,30 @@ function OkrFormBody({
       o.active &&
       !deletedOkrIds.has(o.id),
   );
+
+  // Regras do Perfil (Organização/Time) na edição:
+  //  - Sem OKR/KR vinculado · Responsável e Admin podem alterar.
+  //  - Com OKR/KR vinculado · só o Admin pode alterar (Responsável fica bloqueado).
+  const isAdmin = isAllAccessView(viewProfile);
+  const hasLinkedItems = editing != null && okrHasLinkedItems(editing.id, okrs, krs, deletedOkrIds);
+  const profileLocked = editing != null && hasLinkedItems && !isAdmin;
+
+  // Converter Org → Time com itens vinculados · pede confirmação (visibilidade
+  // de tudo que está abaixo passa a ser restrita ao Setor/Área).
+  const selectTeam = () => {
+    if (editing?.ownerType === 'organization' && hasLinkedItems) {
+      setShowConvertWarning(true);
+      return;
+    }
+    setOwnerType('team');
+    setError(null);
+  };
+
+  const confirmConvert = () => {
+    setOwnerType('team');
+    setError(null);
+    setShowConvertWarning(false);
+  };
 
   const handleSave = () => {
     // Validação ao salvar, na ordem do card (campos obrigatórios por tipo → ≥1 OKR
@@ -97,6 +123,7 @@ function OkrFormBody({
   };
 
   return (
+    <>
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sl-spacing-lg)' }}>
       {error && (
         <div className={formStyles.formErrorBanner} role="alert">
@@ -117,6 +144,7 @@ function OkrFormBody({
 
       <ResponsibleSelect
         value={responsible}
+        required
         onChange={next => {
           setResponsible(next);
           setError(null);
@@ -130,6 +158,7 @@ function OkrFormBody({
             type="radio"
             name="okr-form-owner-type"
             checked={ownerType === 'organization'}
+            disabled={profileLocked}
             onChange={() => {
               setOwnerType('organization');
               setSector('');
@@ -145,10 +174,8 @@ function OkrFormBody({
               type="radio"
               name="okr-form-owner-type"
               checked={ownerType === 'team'}
-              onChange={() => {
-                setOwnerType('team');
-                setError(null);
-              }}
+              disabled={profileLocked}
+              onChange={selectTeam}
             />
             Time
           </label>
@@ -160,26 +187,26 @@ function OkrFormBody({
           />
         </span>
       </div>
-
-      <div className={formStyles.formField}>
-        <span
-          className={`${formStyles.formLabel} ${ownerType === 'organization' ? formStyles.formLabelDisabled : ''}`}
-        >
-          Setor / Área
+      {profileLocked && (
+        <span className={formStyles.formFieldHint}>
+          Apenas o Admin pode alterar o perfil de um OKR com OKRs ou KRs vinculados.
         </span>
-        <MetasSelect
-          value={sector}
-          onChange={next => {
-            setSector(next);
-            setError(null);
-          }}
-          options={SECTORS.map(s => ({ value: s, label: s }))}
-          placeholder={
-            ownerType === 'organization' ? 'Não aplicável para Organização' : 'Selecione o setor'
-          }
-          disabled={ownerType === 'organization'}
-        />
-      </div>
+      )}
+
+      {ownerType === 'team' && (
+        <div className={formStyles.formField}>
+          <span className={formStyles.formLabel}>Setor / Área *</span>
+          <MetasSelect
+            value={sector}
+            onChange={next => {
+              setSector(next);
+              setError(null);
+            }}
+            options={SECTORS.map(s => ({ value: s, label: s }))}
+            placeholder="Selecione o setor"
+          />
+        </div>
+      )}
 
       {ownerType === 'team' && (
         <div className={formStyles.formField}>
@@ -208,12 +235,12 @@ function OkrFormBody({
         <label className={formStyles.formLabel} htmlFor="okr-form-desc">
           Descrição (opcional)
         </label>
-        <textarea
+        <SiaTextarea
           id="okr-form-desc"
-          className={formStyles.textarea}
           value={description}
           maxLength={700}
-          onChange={e => setDescription(e.target.value)}
+          onChange={setDescription}
+          context={title}
         />
       </div>
 
@@ -226,6 +253,32 @@ function OkrFormBody({
         </Button>
       </div>
     </div>
+
+    <Modal
+      open={showConvertWarning}
+      onClose={() => setShowConvertWarning(false)}
+      dismissible={false}
+      title="Converter para OKR de Time?"
+      size="md"
+      actions={
+        <>
+          <Button variant="secondary" size="md" onClick={() => setShowConvertWarning(false)}>
+            Cancelar
+          </Button>
+          <Button variant="primary" size="md" onClick={confirmConvert}>
+            Converter
+          </Button>
+        </>
+      }
+    >
+      <p style={{ color: 'var(--sl-text-secondary)', fontSize: 'var(--sl-text-sm)', margin: 0, lineHeight: 1.5 }}>
+        Este OKR de Organização possui OKRs ou KRs vinculados. Ao convertê-lo em
+        OKR de Time, <strong>todos os itens vinculados passam a ter visualização
+        restrita ao Setor/Área</strong> selecionado, deixando de ser visíveis fora
+        do time.
+      </p>
+    </Modal>
+    </>
   );
 }
 

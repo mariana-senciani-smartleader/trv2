@@ -10,7 +10,7 @@ import { getInitials } from '../logic/format';
 import { useMetas } from '../../../../hooks/useMetas';
 import { useMetasOkrVersion } from '../../../../hooks/useMetasOkrVersion';
 import { useMetasViewProfile } from '../../../../hooks/useMetasViewProfile';
-import { canCloseOkr } from '../logic/visibility';
+import { canCloseOkr, canCreateOkr, canEditOkr } from '../logic/visibility';
 import InlineKrForm from './forms/InlineKrForm';
 import InlineTeamOkrForm from './forms/InlineTeamOkrForm';
 import QuickAddInline from './forms/QuickAddInline';
@@ -101,6 +101,8 @@ export default function OkrCard(props: OkrCardProps) {
   const viewProfile = useMetasViewProfile();
   // Encerrar/Excluir OKR · Admin, criador (responsável), ou Líder com OKR no subtree.
   const canManageOkr = canCloseOkr(viewProfile, okr, cycleOkrs);
+  // Editar · só Admin e Responsável (regra mais estrita que encerrar/excluir).
+  const canEdit = canEditOkr(viewProfile, okr);
   // V3 herda o visual da V2 · V4 tem renderização própria · V5 herda layout V4
   const isV2 = version === 'v2' || version === 'v3';
   const isV4 = version === 'v4' || version === 'v5' || version === 'v6' || version === 'v7';
@@ -130,7 +132,7 @@ export default function OkrCard(props: OkrCardProps) {
   const handleHeaderActivate = () => {
     // V7 · card incompleto + tem permissão · reabre edit pra completar.
     // Sem permissão (ou encerrado · read-only) · cai pro detalhe/expand.
-    if (isV7 && !okrComplete && canManageOkr && !isClosed) {
+    if (isV7 && !okrComplete && canEdit && !isClosed) {
       guardWrite(() => onEditOkr(okr))();
       return;
     }
@@ -255,7 +257,7 @@ export default function OkrCard(props: OkrCardProps) {
                   ? [{ label: 'Reabrir OKR', onClick: guardWrite(() => reopenOKR(okr.id)) }]
                   : []
                 : [
-                    ...(canManageOkr
+                    ...(canEdit
                       ? [{ label: 'Editar', onClick: guardWrite(() => onEditOkr(okr)) }]
                       : []),
                     {
@@ -489,7 +491,7 @@ export default function OkrCard(props: OkrCardProps) {
                   />
                 )
               )}
-              {showTeamContent && !creatingTeamOkr && !isClosed && (
+              {showTeamContent && !creatingTeamOkr && !isClosed && canCreateOkr(viewProfile) && (
                 <div className={`${isV2 ? hierarchyStyles.inlineCreateNarrowV2 : hierarchyStyles.indentKr} ${hierarchyStyles.inlineCreate}`}>
                   <button
                     type="button"

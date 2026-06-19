@@ -3,6 +3,7 @@ import { Button, Input } from '@smartleader/ui';
 import type { KeyResult } from '../../types';
 import { useMetas } from '../../../../../hooks/useMetas';
 import { unitInputAddons } from '../../logic/unitInputAddons';
+import SiaTextarea from '../SiaTextarea';
 import formStyles from '../../styles/forms.module.css';
 import krStyles from '../../styles/kr.module.css';
 
@@ -48,12 +49,11 @@ export default function InlineCheckInForm({ kr, onClose }: InlineCheckInFormProp
         <label className={formStyles.formLabel} htmlFor={`checkin-comment-${kr.id}`}>
           Comentário (opcional)
         </label>
-        <textarea
+        <SiaTextarea
           id={`checkin-comment-${kr.id}`}
-          className={formStyles.textarea}
           value={comment}
-          onChange={e => setComment(e.target.value)}
-          placeholder="O que mudou desde o último check-in?"
+          onChange={setComment}
+          context={kr.title}
         />
       </div>
 

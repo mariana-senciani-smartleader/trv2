@@ -7,6 +7,7 @@ import { useMetasViewProfile } from '../../../../../hooks/useMetasViewProfile';
 import { currentUserName } from '../../logic/visibility';
 import MetasSelect from '../MetasSelect';
 import ResponsibleSelect from '../ResponsibleSelect';
+import SiaTextarea from '../SiaTextarea';
 import formStyles from '../../styles/forms.module.css';
 
 interface InlineTeamOkrFormProps {
@@ -83,11 +84,11 @@ export default function InlineTeamOkrForm({
         <label className={formStyles.formLabel} htmlFor={`team-okr-desc-${parentOkrId}`}>
           Descrição (opcional)
         </label>
-        <textarea
+        <SiaTextarea
           id={`team-okr-desc-${parentOkrId}`}
-          className={formStyles.textarea}
           value={description}
-          onChange={e => setDescription(e.target.value)}
+          onChange={setDescription}
+          context={title}
         />
       </div>
 

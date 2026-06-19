@@ -1,0 +1,182 @@
+/* SIA Textarea · campo de texto com assistente de IA embutido (preenchimento +
+   previsão de texto). Usa os tokens --sl-sia-* do @smartleader/ui (specials/Sia).
+   PENDENTE: promover ao DS · ver .sml-ui-pending/. */
+
+.root {
+  position: relative;
+  width: 100%;
+}
+
+/* Placeholder de estado vazio · sparkle + instrução pra acionar a SIA. */
+.hint {
+  position: absolute;
+  top: var(--sl-spacing-md);
+  left: var(--sl-spacing-lg);
+  right: var(--sl-spacing-lg);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  pointer-events: none;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-placeholder);
+}
+
+.hintSparkle {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  color: var(--sl-sia-accent-primary);
+}
+
+/* Acionador no canto inferior direito · aparece quando há texto digitado. */
+.cornerButton {
+  position: absolute;
+  bottom: var(--sl-spacing-sm);
+  right: var(--sl-spacing-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-sia-bg-skill-pill);
+  color: var(--sl-sia-accent-primary);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.cornerButton:hover {
+  background: var(--sl-sia-bg-suggestion);
+}
+
+/* Popover da SIA · portalado pra document.body (position/coords inline) pra
+   escapar o overflow do Modal. Aqui só o layout interno. */
+.popover {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-sm);
+}
+
+.inputRow {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  padding: var(--sl-spacing-sm);
+  background-color: var(--sl-sia-bg-input);
+  border: 1px solid var(--sl-sia-border-focus);
+  border-radius: var(--sl-radius-lg);
+  box-shadow: 0 4px 16px var(--sl-sia-glow-soft);
+}
+
+.inputSparkle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-sia-bg-skill-pill);
+  color: var(--sl-sia-accent-primary);
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  outline: 0;
+  font-size: var(--sl-text-sm);
+  font-family: inherit;
+  color: var(--sl-sia-text-primary);
+}
+
+.input::placeholder {
+  color: var(--sl-sia-text-tertiary);
+}
+
+.send {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-sia-accent-gradient);
+  color: var(--sl-sia-text-on-user);
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+
+.send:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.menu {
+  background-color: var(--sl-sia-bg-card);
+  border: 1px solid var(--sl-sia-border-default);
+  border-radius: var(--sl-radius-lg);
+  box-shadow: 0 8px 24px rgba(16, 24, 40, 0.12);
+  padding: var(--sl-spacing-xs);
+  list-style: none;
+  margin: 0;
+}
+
+.section {
+  padding: var(--sl-spacing-sm) var(--sl-spacing-md) var(--sl-spacing-xs);
+  font-size: var(--sl-text-xs);
+  color: var(--sl-sia-text-tertiary);
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  width: 100%;
+  padding: var(--sl-spacing-md);
+  background: transparent;
+  border: 0;
+  border-radius: var(--sl-radius-sm);
+  color: var(--sl-sia-text-primary);
+  font-size: var(--sl-text-sm);
+  font-family: inherit;
+  cursor: pointer;
+  text-align: left;
+  transition: background-color 0.1s ease;
+}
+
+.item:hover {
+  background-color: var(--sl-sia-bg-suggestion);
+}
+
+.itemIcon {
+  flex-shrink: 0;
+}
+
+.iconViolet {
+  color: var(--sl-sia-tone-violet);
+}
+
+.iconGreen {
+  color: var(--sl-sia-tone-green);
+}
+
+.itemChevron {
+  margin-left: auto;
+  color: var(--sl-sia-text-tertiary);
+}
+
+.separator {
+  height: 1px;
+  margin: var(--sl-spacing-xs) 0;
+  background-color: var(--sl-sia-border-subtle);
+}
+
+[data-theme='dark'] .menu,
+[data-theme='dark'] .inputRow {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}

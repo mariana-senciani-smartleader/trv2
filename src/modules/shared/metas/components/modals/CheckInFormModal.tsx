@@ -7,6 +7,7 @@ import { unitInputAddons } from '../../logic/unitInputAddons';
 import { useMetas } from '../../../../../hooks/useMetas';
 import { useMetasOkrVersion } from '../../../../../hooks/useMetasOkrVersion';
 import MiniProgress from '../MiniProgress';
+import SiaTextarea from '../SiaTextarea';
 import formStyles from '../../styles/forms.module.css';
 import overviewStyles from '../../styles/overview.module.css';
 import krStyles from '../../styles/kr.module.css';
@@ -90,12 +91,11 @@ function CheckInFormBody({
         <label className={formStyles.formLabel} htmlFor={`checkin-modal-comment-${kr.id}`}>
           Descrição (opcional)
         </label>
-        <textarea
+        <SiaTextarea
           id={`checkin-modal-comment-${kr.id}`}
-          className={formStyles.textarea}
           value={comment}
-          onChange={e => setComment(e.target.value)}
-          placeholder="O que mudou desde o último check-in?"
+          onChange={setComment}
+          context={kr.title}
         />
       </div>
 

@@ -63,6 +63,28 @@ export function canCreateOkr(view: MetasViewProfile): boolean {
   return view !== 'collaborator';
 }
 
+/**
+ * Pode editar este OKR? Restrito ao Admin e ao Responsável (criador). Diferente
+ * de encerrar/excluir (canCloseOkr), que o Líder também alcança no seu subtree.
+ */
+export function canEditOkr(view: MetasViewProfile, okr: OKR): boolean {
+  if (isAllAccessView(view)) return true;
+  const persona = personaForViewProfile(view);
+  return persona != null && okrResponsible(okr) === persona;
+}
+
+/** Há OKR de Time ou KR vinculado a este OKR (descendente direto, não deletado)? */
+export function okrHasLinkedItems(
+  okrId: string,
+  okrs: OKR[],
+  krs: KeyResult[],
+  deletedOkrIds?: Set<string>,
+): boolean {
+  const hasChildOkr = okrs.some(o => o.parentOkrId === okrId && !deletedOkrIds?.has(o.id));
+  const hasKr = krs.some(k => k.okrId === okrId);
+  return hasChildOkr || hasKr;
+}
+
 function okrResponsible(okr: OKR): string {
   return okr.responsible ?? okr.owner;
 }

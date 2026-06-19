@@ -4,6 +4,7 @@ import { Button, Input, Modal } from '@smartleader/ui';
 import { useMetas } from '../../../../../hooks/useMetas';
 import { useMetasOkrVersion } from '../../../../../hooks/useMetasOkrVersion';
 import MetasPeriodPicker, { type DateRange } from '../MetasPeriodPicker';
+import SiaTextarea from '../SiaTextarea';
 import type { Cycle } from '../../types';
 import { validateCycleDates, type CycleValidationMode } from '../../logic/cycles';
 import { formatDateBR } from '../../logic/format';
@@ -116,11 +117,11 @@ function CycleFormBody({
         <label className={formStyles.formLabel} htmlFor="cycle-form-desc">
           Descrição (opcional)
         </label>
-        <textarea
+        <SiaTextarea
           id="cycle-form-desc"
-          className={formStyles.textarea}
           value={description}
-          onChange={e => setDescription(e.target.value)}
+          onChange={setDescription}
+          context={name}
         />
       </div>
       {editing && (
