@@ -5,16 +5,17 @@ const UPDATED_THRESHOLD_DAYS = 7;
 const LATE_THRESHOLD_DAYS = 14;
 
 export function calculateKRProgress(kr: KeyResult): number {
+  // Progresso medido da linha de base (valor inicial · obrigatório) até a meta · PRD §10.
+  // SEM teto de 100: superávit (passar da meta) aparece no número (ex.: 180%). Piso 0.
+  // Quem desenha barra/anel é que trava o PREENCHIMENTO visual em 100%, não o número.
   if (kr.type === 'growth') {
-    if (kr.targetValue === 0) return 0;
-    return Math.min(100, Math.round((kr.currentValue / kr.targetValue) * 100));
+    const denominator = kr.targetValue - kr.initialValue;
+    if (denominator === 0) return 100;
+    return Math.max(0, Math.round(((kr.currentValue - kr.initialValue) / denominator) * 100));
   }
   const denominator = kr.initialValue - kr.targetValue;
   if (denominator === 0) return 100;
-  return Math.min(
-    100,
-    Math.max(0, Math.round(((kr.initialValue - kr.currentValue) / denominator) * 100)),
-  );
+  return Math.max(0, Math.round(((kr.initialValue - kr.currentValue) / denominator) * 100));
 }
 
 export function getKRUpdateStatus(kr: KeyResult, now: Date = new Date()): UpdateStatus {
@@ -32,9 +33,18 @@ export function getKRUpdateStatus(kr: KeyResult, now: Date = new Date()): Update
  * contabilizado no ciclo (card OKR V2 · CRUD de OKR). Só os EXCLUÍDOS ficam de fora,
  * e isso é garantido por quem monta a lista `krs` (filtra `deletedOkrIds`).
  */
+/**
+ * Progresso do KR com contribuição limitada a 100% · usado em MÉDIAS (OKR, ciclo,
+ * consolidado, relatórios). O número EXIBIDO do KR continua o real (calculateKRProgress,
+ * pode passar de 100): superávit de um KR não compensa o déficit de outro na média.
+ */
+export function krProgressCapped(kr: KeyResult): number {
+  return Math.min(100, calculateKRProgress(kr));
+}
+
 export function calculateOKRProgress(okrId: string, krs: KeyResult[]): number {
   const okrKrs = krs.filter(kr => kr.okrId === okrId && !kr.parentKrId);
   if (okrKrs.length === 0) return 0;
-  const sum = okrKrs.reduce((acc, kr) => acc + calculateKRProgress(kr), 0);
+  const sum = okrKrs.reduce((acc, kr) => acc + krProgressCapped(kr), 0);
   return Math.round(sum / okrKrs.length);
 }

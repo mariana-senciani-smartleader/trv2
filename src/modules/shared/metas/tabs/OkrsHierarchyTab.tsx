@@ -361,6 +361,12 @@ export default function OkrsHierarchyTab({ onCycleCreated }: OkrsHierarchyTabPro
     if (id) setDetailKr(krs.find(k => k.id === id) ?? null);
   };
 
+  /* detailKr/checkInKr são snapshots do clique · resolvemos o KR VIVO do contexto
+     por id pra o "Atual" do detalhe e o "Novo valor" do check-in refletirem o
+     currentValue atualizado após um check-in (fallback ao snapshot se sumir). */
+  const liveDetailKr = detailKr ? krs.find(k => k.id === detailKr.id) ?? detailKr : null;
+  const liveCheckInKr = checkInKr ? krs.find(k => k.id === checkInKr.id) ?? checkInKr : null;
+
   /* When searching, matched items appear auto-expanded · união com seleção manual */
   const effectiveSelectedOkrIds = hasActiveSearch
     ? new Set([...selectedOkrIds, ...visibleOkrIds])
@@ -911,7 +917,7 @@ export default function OkrsHierarchyTab({ onCycleCreated }: OkrsHierarchyTabPro
             <KrDetailModalV7
               open={detailKr !== null}
               onClose={() => setDetailKr(null)}
-              kr={detailKr}
+              kr={liveDetailKr}
               okrs={cycleOkrs}
               krs={cycleKrs}
               onCheckIn={handleCheckInFromDetail}
@@ -921,7 +927,7 @@ export default function OkrsHierarchyTab({ onCycleCreated }: OkrsHierarchyTabPro
             <KrDetailModalV5
               open={detailKr !== null}
               onClose={() => setDetailKr(null)}
-              kr={detailKr}
+              kr={liveDetailKr}
               okrs={cycleOkrs}
               krs={cycleKrs}
               onCheckIn={handleCheckInFromDetail}
@@ -931,7 +937,7 @@ export default function OkrsHierarchyTab({ onCycleCreated }: OkrsHierarchyTabPro
           <CheckInFormModal
             open={checkInKr !== null}
             onClose={closeCheckIn}
-            kr={checkInKr}
+            kr={liveCheckInKr}
             onSaved={() => showSuccessToast('Check-in realizado com sucesso.')}
           />
           {isV7 && (

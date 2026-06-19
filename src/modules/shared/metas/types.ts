@@ -81,6 +81,16 @@ export interface KeyResult {
   createdAt: string;
 }
 
+/** Anexo de evidência de um check-in (protótipo · `url` é object URL da sessão). */
+export interface CheckInAttachment {
+  id: string;
+  name: string;
+  size: number;
+  type?: string;
+  /** URL.createObjectURL do arquivo · permite abrir/baixar na sessão (sem backend). */
+  url?: string;
+}
+
 export interface CheckIn {
   id: string;
   krId: string;
@@ -88,5 +98,7 @@ export interface CheckIn {
   previousValue: number;
   responsible: string;
   comment?: string;
+  /** Evidências anexadas no check-in (opcional · V7). */
+  attachments?: CheckInAttachment[];
   createdAt: string;
 }

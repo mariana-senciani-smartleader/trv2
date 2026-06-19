@@ -47,7 +47,7 @@ export default function InlineCheckInForm({ kr, onClose }: InlineCheckInFormProp
 
       <div className={formStyles.formField}>
         <label className={formStyles.formLabel} htmlFor={`checkin-comment-${kr.id}`}>
-          Comentário (opcional)
+          Comentário
         </label>
         <SiaTextarea
           id={`checkin-comment-${kr.id}`}

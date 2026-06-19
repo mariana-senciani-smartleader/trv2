@@ -53,7 +53,7 @@ export default function TeamStatusList({ teams, animate = false }: TeamStatusLis
               <div
                 className={`${styles.teamProgressFill} ${TONE_FILL_CLASS[tone]} ${animate ? styles.teamProgressFillV7 : ''}`.trim()}
                 style={{
-                  width: `${percent}%`,
+                  width: `${Math.min(100, percent)}%`,
                   ...(animate ? { animationDelay: `${index * 0.08}s` } : {}),
                 }}
               />

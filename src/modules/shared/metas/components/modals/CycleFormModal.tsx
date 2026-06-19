@@ -115,7 +115,7 @@ function CycleFormBody({
       {isV5 && <hr className={krStyles.detailDivider} />}
       <div className={formStyles.formField}>
         <label className={formStyles.formLabel} htmlFor="cycle-form-desc">
-          Descrição (opcional)
+          Descrição
         </label>
         <SiaTextarea
           id="cycle-form-desc"

@@ -82,7 +82,7 @@ export default function InlineTeamOkrForm({
 
       <div className={formStyles.formField}>
         <label className={formStyles.formLabel} htmlFor={`team-okr-desc-${parentOkrId}`}>
-          Descrição (opcional)
+          Descrição
         </label>
         <SiaTextarea
           id={`team-okr-desc-${parentOkrId}`}

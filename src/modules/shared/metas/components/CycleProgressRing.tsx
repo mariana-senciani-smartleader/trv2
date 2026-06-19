@@ -11,7 +11,9 @@ export default function CycleProgressRing({
   size = 56,
   stroke = 5,
 }: CycleProgressRingProps) {
+  // Arco trava em 100%; o label mostra o valor real (superávit visível).
   const clamped = Math.min(100, Math.max(0, value));
+  const display = Math.max(0, Math.round(value));
   const radius = (size - stroke) / 2;
   const circumference = 2 * Math.PI * radius;
   const offset = circumference - (clamped / 100) * circumference;
@@ -40,7 +42,7 @@ export default function CycleProgressRing({
           style={{ transition: 'stroke-dashoffset 300ms ease' }}
         />
       </svg>
-      <span className={styles.cycleRingLabel}>{clamped}%</span>
+      <span className={styles.cycleRingLabel}>{display}%</span>
     </div>
   );
 }

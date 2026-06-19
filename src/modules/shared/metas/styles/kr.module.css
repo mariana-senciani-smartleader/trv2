@@ -383,6 +383,41 @@
   font-weight: 500;
 }
 
+/* Evidências do check-in · linha que ocupa toda a largura do item (abaixo do grid). */
+.historyAttachments {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sl-spacing-sm);
+  margin-top: var(--sl-spacing-xs);
+}
+
+.historyAttachment {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+  max-width: 100%;
+  padding: 2px var(--sl-spacing-sm);
+  border-radius: var(--sl-radius-sm);
+  border: 1px solid var(--sl-border-secondary);
+  background-color: var(--sl-bg-secondary);
+  color: var(--sl-text-secondary);
+  text-decoration: none;
+  transition: border-color 0.1s ease, color 0.1s ease;
+}
+
+.historyAttachment:hover {
+  border-color: var(--sl-brand-500);
+  color: var(--sl-brand-700);
+}
+
+.historyAttachmentName {
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* OrgOkr pill */
 .orgPill {
   display: inline-flex;

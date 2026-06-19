@@ -1,5 +1,5 @@
 import type { Cycle, CycleStatus, KeyResult, OKR } from '../types';
-import { calculateKRProgress, calculateOKRProgress } from './progress';
+import { calculateOKRProgress, krProgressCapped } from './progress';
 import { getTeamLabel } from './teams';
 import { computeConsolidatedGoals } from './consolidated';
 import type { MetasViewProfile } from './visibility';
@@ -252,7 +252,7 @@ export function computeTeamReportRows(okrs: OKR[], krs: KeyResult[]): TeamReport
     }
     // Sem OKR de Time · 0 OKRs, KRs tagueados com o setor, progresso = média deles.
     const sectorKrs = krs.filter(kr => kr.sector === label);
-    const sum = sectorKrs.reduce((acc, kr) => acc + calculateKRProgress(kr), 0);
+    const sum = sectorKrs.reduce((acc, kr) => acc + krProgressCapped(kr), 0);
     return {
       name: label,
       hasTeamOkr: false,

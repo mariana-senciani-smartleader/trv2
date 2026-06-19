@@ -43,13 +43,15 @@ function placeholderEmail(name: string): string {
 }
 
 export function ProgressCell({ value }: { value: number }) {
-  const clamped = Math.max(0, Math.min(100, value));
+  // Largura trava em 100%; o label mostra o valor real (superávit visível).
+  const fill = Math.max(0, Math.min(100, value));
+  const display = Math.max(0, Math.round(value));
   return (
     <div className={styles.progressCell}>
       <div className={styles.progressTrack}>
-        <div className={styles.progressFill} style={{ width: `${clamped}%` }} />
+        <div className={styles.progressFill} style={{ width: `${fill}%` }} />
       </div>
-      <span className={styles.progressValue}>{clamped}%</span>
+      <span className={styles.progressValue}>{display}%</span>
     </div>
   );
 }

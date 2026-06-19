@@ -392,6 +392,23 @@ export const mockCheckIns: CheckIn[] = [
     previousValue: 290000,
     responsible: 'Carlos Silva',
     comment: 'Fechamos 3 novos contratos esta semana',
+    // Exemplo de evidência · data URLs abrem/baixam de verdade na sessão (protótipo).
+    attachments: [
+      {
+        id: 'att-ci1-1',
+        name: 'contratos-fechados-junho.csv',
+        size: 412,
+        type: 'text/csv',
+        url: 'data:text/csv;charset=utf-8,Cliente,Plano,MRR%0AAcme%20Corp,Enterprise,12000%0ANimbus%20Ltda,Growth,8000%0AOrbita%20SA,Growth,10000',
+      },
+      {
+        id: 'att-ci1-2',
+        name: 'resumo-fechamento.txt',
+        size: 96,
+        type: 'text/plain',
+        url: 'data:text/plain;charset=utf-8,Resumo%20da%20semana:%203%20contratos%20fechados,%20MRR%20de%20290k%20para%20320k.',
+      },
+    ],
     createdAt: daysAgo(2),
   },
   {

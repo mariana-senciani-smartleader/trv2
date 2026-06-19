@@ -1,5 +1,5 @@
 import type { KeyResult, OKR } from '../types';
-import { calculateKRProgress } from './progress';
+import { krProgressCapped } from './progress';
 import {
   overviewVisibleKrIds,
   personaForViewProfile,
@@ -62,7 +62,7 @@ function consolidatedStats(name: string, okrs: OKR[], krs: KeyResult[]): Consoli
     if (!isDirect && !isIndirect) return;
     if (isDirect) directCount += 1;
     else indirectCount += 1;
-    sum += calculateKRProgress(kr);
+    sum += krProgressCapped(kr);
   });
   const total = directCount + indirectCount;
   return {

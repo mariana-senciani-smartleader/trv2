@@ -65,7 +65,7 @@ export default function ConsolidatedGoalsChart({ entries }: ConsolidatedGoalsCha
               <div className={styles.teamProgressTrack}>
                 <div
                   className={`${styles.teamProgressFill} ${styles.consolidatedFill} ${styles.teamProgressFillV7}`}
-                  style={{ width: `${percent}%`, animationDelay: `${index * 0.08}s` }}
+                  style={{ width: `${Math.min(100, percent)}%`, animationDelay: `${index * 0.08}s` }}
                 />
               </div>
               <span className={styles.teamPercent}>{percent}%</span>

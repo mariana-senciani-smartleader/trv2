@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Button, Modal, Tag } from '@smartleader/ui';
-import { ChevronDown, ChevronRight } from 'lucide-react';
+import { ChevronDown, ChevronRight, Paperclip } from 'lucide-react';
 import type { KeyResult, OKR } from '../../types';
 import { useMetas } from '../../../../../hooks/useMetas';
 import { useMetasViewProfile } from '../../../../../hooks/useMetasViewProfile';
@@ -13,6 +13,13 @@ import { formatDateBR } from '../../logic/format';
 import { KR_HISTORY_PREVIEW_LIMIT } from '../../logic/constants';
 import MiniProgress from '../MiniProgress';
 import krStyles from '../../styles/kr.module.css';
+
+/** Tamanho de arquivo legível (B / KB / MB) pra rótulo de evidência. */
+function formatFileSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
 import formStyles from '../../styles/forms.module.css';
 
 interface KrDetailModalV7Props {
@@ -259,6 +266,24 @@ function KrDetailModalV7Body({
                     <span className={krStyles.historyDelta}>
                       {ci.previousValue} → {ci.value}
                     </span>
+                    {ci.attachments && ci.attachments.length > 0 && (
+                      <div className={krStyles.historyAttachments}>
+                        {ci.attachments.map(att => (
+                          <a
+                            key={att.id}
+                            className={krStyles.historyAttachment}
+                            href={att.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            download={att.name}
+                            title={`${att.name} · ${formatFileSize(att.size)}`}
+                          >
+                            <Paperclip size={12} strokeWidth={2} aria-hidden="true" />
+                            <span className={krStyles.historyAttachmentName}>{att.name}</span>
+                          </a>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>

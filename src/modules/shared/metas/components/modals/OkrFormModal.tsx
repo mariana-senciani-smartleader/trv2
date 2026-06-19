@@ -233,7 +233,7 @@ function OkrFormBody({
 
       <div className={formStyles.formField}>
         <label className={formStyles.formLabel} htmlFor="okr-form-desc">
-          Descrição (opcional)
+          Descrição
         </label>
         <SiaTextarea
           id="okr-form-desc"

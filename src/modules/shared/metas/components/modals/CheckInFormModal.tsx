@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Button, Input, Modal } from '@smartleader/ui';
-import type { KeyResult } from '../../types';
+import { ArrowRight } from 'lucide-react';
+import { Button, FileUpload, Input, Modal, type UploadedFile } from '@smartleader/ui';
+import type { CheckInAttachment, KeyResult } from '../../types';
 import { calculateKRProgress } from '../../logic/progress';
 import { selectOnFocus } from '../../logic/selectOnFocus';
 import { unitInputAddons } from '../../logic/unitInputAddons';
@@ -34,21 +35,44 @@ function CheckInFormBody({
   const { addCheckIn } = useMetas();
   const { version } = useMetasOkrVersion();
   const isV5 = version === 'v5' || version === 'v6' || version === 'v7';
+  const isV7 = version === 'v7';
   // Barra de progresso dentro do modal é sempre azul (brand), mesmo em OKR de time.
   const [value, setValue] = useState(String(kr.currentValue));
   const [comment, setComment] = useState('');
+  // Evidência (V7) · anexos opcionais que comprovam a atualização do valor.
+  const [files, setFiles] = useState<UploadedFile[]>([]);
 
   const isValid = value.trim() !== '' && !Number.isNaN(parseFloat(value));
-  const progress = calculateKRProgress(kr);
+  const currentProgress = calculateKRProgress(kr);
+  // Preview do impacto · projeta o progresso com o valor digitado (mesma fórmula).
+  const parsedValue = parseFloat(value);
+  const projectedProgress = isValid
+    ? calculateKRProgress({ ...kr, currentValue: parsedValue })
+    : currentProgress;
+  const hasProjection = isValid && parsedValue !== kr.currentValue;
+  const progressDelta = projectedProgress - currentProgress;
+  const unitSuffix = kr.unit ? ` ${kr.unit}` : '';
 
   const handleSubmit = () => {
     if (!isValid) return;
+    // Sem backend · o anexo vira object URL pra abrir/baixar dentro da sessão.
+    const attachments: CheckInAttachment[] | undefined =
+      files.length > 0
+        ? files.map(f => ({
+            id: f.id,
+            name: f.name,
+            size: f.size,
+            type: f.type,
+            url: f.file ? URL.createObjectURL(f.file) : undefined,
+          }))
+        : undefined;
     addCheckIn({
       krId: kr.id,
       value: parseFloat(value),
       previousValue: kr.currentValue,
       responsible: kr.responsible,
       comment: comment.trim() || undefined,
+      attachments,
     });
     onSaved?.();
     onClose();
@@ -70,9 +94,45 @@ function CheckInFormBody({
 
       <div className={overviewStyles.modalKrRow}>
         <div className={overviewStyles.modalKrProgress}>
-          <MiniProgress value={progress} label={`${progress}%`} tone="brand" />
+          <MiniProgress value={projectedProgress} label={`${projectedProgress}%`} tone="brand" />
         </div>
       </div>
+      {hasProjection && (
+        <div
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 'var(--sl-spacing-xs)',
+            fontSize: 'var(--sl-text-xs)',
+            color: 'var(--sl-text-tertiary)',
+          }}
+        >
+          <span>
+            {kr.currentValue}
+            {unitSuffix}
+          </span>
+          <ArrowRight size={12} aria-hidden="true" />
+          <strong style={{ color: 'var(--sl-text-secondary)' }}>
+            {parsedValue}
+            {unitSuffix}
+          </strong>
+          <span>·</span>
+          <span>{currentProgress}%</span>
+          <ArrowRight size={12} aria-hidden="true" />
+          <span>{projectedProgress}%</span>
+          <span
+            style={{
+              color: progressDelta >= 0 ? 'var(--sl-success-600)' : 'var(--sl-error-600)',
+              fontWeight: 600,
+            }}
+          >
+            ({progressDelta >= 0 ? '+' : ''}
+            {progressDelta}pp)
+          </span>
+        </div>
+      )}
 
       {isV5 && <hr className={krStyles.detailDivider} />}
 
@@ -89,7 +149,7 @@ function CheckInFormBody({
 
       <div className={formStyles.formField}>
         <label className={formStyles.formLabel} htmlFor={`checkin-modal-comment-${kr.id}`}>
-          Descrição (opcional)
+          Descrição
         </label>
         <SiaTextarea
           id={`checkin-modal-comment-${kr.id}`}
@@ -98,6 +158,32 @@ function CheckInFormBody({
           context={kr.title}
         />
       </div>
+
+      {isV7 && (
+        <div className={formStyles.formField}>
+          <span className={formStyles.formLabel}>Evidência</span>
+          <FileUpload
+            multiple
+            files={files}
+            hint="Anexe arquivos que comprovem a atualização (qualquer formato)."
+            onFilesAdd={adds =>
+              setFiles(prev => [
+                ...prev,
+                ...adds.map((f, i) => ({
+                  id: `${kr.id}-${prev.length + i}-${f.name}`,
+                  name: f.name,
+                  size: f.size,
+                  type: f.type,
+                  progress: 100,
+                  status: 'complete' as const,
+                  file: f,
+                })),
+              ])
+            }
+            onFileRemove={id => setFiles(prev => prev.filter(f => f.id !== id))}
+          />
+        </div>
+      )}
 
       <div className={isV5 ? formStyles.formActionsSpread : formStyles.formActions}>
         <Button variant="secondary" size="md" onClick={onClose}>

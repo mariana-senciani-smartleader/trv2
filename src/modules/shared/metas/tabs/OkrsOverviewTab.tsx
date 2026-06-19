@@ -139,6 +139,8 @@ export default function OkrsOverviewTab({ onCycleCreated }: OkrsOverviewTabProps
   /* O Detalhe empilha SOB o Check-in (não fecha). Enquanto aberto, reflete o
      dado fresco do contexto · ex.: currentValue atualizado após um check-in. */
   const detailKrFresh = detailKr ? cycleKrs.find(k => k.id === detailKr.id) ?? detailKr : null;
+  // Mesmo motivo · o "Novo valor" do check-in inicializa do currentValue vivo.
+  const checkInKrFresh = checkInKr ? cycleKrs.find(k => k.id === checkInKr.id) ?? checkInKr : null;
 
   // Ciclo encerrado · sem input de dados. Check-in vira pedido de reabertura
   // (Admin) ou aviso de ações indisponíveis (Líder/Colaborador). Tudo em cinza.
@@ -321,7 +323,7 @@ export default function OkrsOverviewTab({ onCycleCreated }: OkrsOverviewTabProps
       <CheckInFormModal
         open={checkInKr !== null}
         onClose={closeCheckIn}
-        kr={checkInKr}
+        kr={checkInKrFresh}
         onSaved={() => showSuccessToast('Check-in realizado com sucesso.')}
       />
       {successToast && (
