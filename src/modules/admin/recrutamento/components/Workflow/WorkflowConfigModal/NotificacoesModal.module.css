@@ -1,0 +1,25 @@
+/* NotificacoesModal · lista de settings de notificação (toggle + dropdown).
+   Extraído da aba Notificações do antigo WorkflowConfigModal · agora num
+   <Modal> Tier 1 do sml-ui (sem sidemenu). */
+
+.settingList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-lg);
+}
+
+.settingCard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-spacing-xl);
+  padding: var(--sl-spacing-xl);
+  background: var(--sl-bg-primary);
+  border: 1px solid var(--sl-border-primary);
+  border-radius: var(--sl-radius-xl);
+}
+
+.settingToggle {
+  flex: 1;
+  min-width: 0;
+}

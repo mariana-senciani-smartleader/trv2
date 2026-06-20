@@ -4,6 +4,15 @@
 
 set -uo pipefail
 
+# Auto-dispatch · Git Bash / MinGW / Cygwin (Windows nativo) usa script separado.
+# Este script é otimizado pro flow WSL2 / Linux original (lsof, pgrep).
+# Variante Windows · scripts/dev-bye-win.sh · usa netstat -ano + taskkill.
+case "$(uname -s)" in
+  MINGW*|MSYS*|CYGWIN*)
+    exec bash "$(dirname "$0")/dev-bye-win.sh" "$@"
+    ;;
+esac
+
 cd "$(dirname "$0")/.."
 
 ok() { printf "\033[1;32m✓\033[0m %s\n" "$*"; }

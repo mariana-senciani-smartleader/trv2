@@ -1,0 +1,136 @@
+.sticky {
+  position: sticky;
+  /* O scroll container é o `.page` (NovaVagaView · overflow-y:auto, padding-top
+     xl). `top: calc(xl * -1)` vaza o padding-top do scroller pra o stepper colar
+     rente ao topo visível (flush com o topbar, sem gap), sem clip.
+     Per Figma 24:778 · stepper totalmente alinhado ao topo. margin-bottom dá
+     respiro antes do form. */
+  top: calc(var(--sl-spacing-xl) * -1);
+  z-index: 20;
+  /* Expandido · inset lateral 24px pra alinhar o card do stepper com o
+     conteúdo do <InternalContainer> (o shell <ContentContainer padding="none">
+     não impõe padding). Colapsado zera esse inset e vira full-bleed. */
+  margin: 0 var(--sl-spacing-3xl) var(--sl-spacing-3xl);
+  transition:
+    padding 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    margin 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-radius 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  background: var(--sl-gray-50);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-2xl);
+  padding: var(--sl-spacing-xl);
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-xl);
+}
+
+/* Collapsed · opaco · sem translucência. Per Figma 24:778 o stepper sticky
+   tem background sólido pra não vazar conteúdo scrollando atrás.
+   `--sl-bg-primary` cobre light/dark sem precisar de override. */
+.sticky[data-collapsed='true'] {
+  background: var(--sl-bg-primary);
+  border-color: transparent;
+  border-bottom: 1px solid var(--sl-border-secondary);
+  border-radius: 0;
+  /* Full-bleed · zera o inset lateral do estado expandido pra o divider
+     (border-bottom) ir de ponta a ponta. O padding lateral (3xl + xl = 24+16)
+     mantém o conteúdo na mesma posição horizontal do expandido (sem pulo).
+     Sem margem negativa · o inset some, não é "vazado". */
+  margin: 0 0 var(--sl-spacing-3xl);
+  padding: var(--sl-spacing-xl) calc(var(--sl-spacing-3xl) + var(--sl-spacing-xl));
+  box-shadow: 0 1px 2px 0 rgba(10, 13, 18, 0.04);
+}
+
+.progress {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.title {
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+  line-height: 24px;
+  margin: 0;
+}
+
+.subtitle {
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-regular);
+  color: var(--sl-text-quaternary);
+  line-height: 20px;
+  margin: 0;
+}
+
+/* Collapsed · title + subtítulo viram inline ("Detalhes da vaga · 1/4 etc."). */
+.sticky[data-collapsed='true'] .body {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+}
+
+.sticky[data-collapsed='true'] .subtitle {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.actions {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+}
+
+.moreBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--sl-border-primary);
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-bg-primary);
+  color: var(--sl-text-secondary);
+  cursor: pointer;
+  box-shadow: 0 1px 2px 0 rgba(10, 13, 18, 0.05);
+  transition: background-color 120ms ease, transform 80ms ease;
+}
+
+.moreBtn:hover {
+  background: var(--sl-bg-secondary);
+}
+
+.moreBtn:active {
+  transform: scale(0.97);
+}
+
+.moreBtn:focus-visible {
+  outline: 2px solid var(--sl-brand-500);
+  outline-offset: 2px;
+}
+
+.moreBtn[data-active='true'] {
+  background: var(--sl-bg-secondary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sticky,
+  .moreBtn {
+    transition: none;
+  }
+}

@@ -1,0 +1,401 @@
+/* RoteiroBuilder · corpo do roteiro manual (Figma 57-9738) · bg-secondary com
+   2 colunas (Tópicos + Perguntas). Card de tópico, badge numérico, drag-and-drop,
+   menu 3-pontos (portalizado) e empty states. */
+
+/* Root · frame cinza (bg-secondary) · título "Roteiro" + builder de 2 colunas. */
+.root {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+  padding: var(--sl-spacing-md);
+  background: var(--sl-bg-secondary);
+}
+
+.roteiroTitle {
+  flex-shrink: 0;
+  /* Alinha com o input "Nome da etapa" (fieldsBar tem padding horizontal 3xl=24px;
+     o .root tem padding md=8px, então +xl=16px fecha os 24px). */
+  padding-left: var(--sl-spacing-xl);
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-secondary);
+  line-height: 24px;
+}
+
+.builder {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: var(--sl-spacing-md);
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-lg);
+  padding: var(--sl-spacing-xl);
+  background: var(--sl-bg-primary);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+  box-shadow: 0 1px 2px 0 rgba(10, 13, 18, 0.05);
+  overflow-y: auto;
+}
+
+.columnTopics {
+  width: 400px;
+  flex-shrink: 0;
+}
+
+.columnQuestions {
+  flex: 1;
+  min-width: 0;
+}
+
+.columnTitle {
+  flex-shrink: 0;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-secondary);
+  line-height: 24px;
+}
+
+/* ─── Lista de tópicos ──────────────────────────────────────── */
+
+.topicContent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+}
+
+.topicList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+}
+
+.topicCard {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+  width: 100%;
+  padding: var(--sl-spacing-md);
+  background: var(--sl-bg-primary);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-md);
+  cursor: pointer;
+  box-sizing: border-box;
+  text-align: left;
+  transition: border-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+/* Selecionado · borda azul (inset shadow evita pulo de layout vs border 1→2px). */
+.topicCard[data-selected='true'] {
+  border-color: var(--sl-brand-500);
+  box-shadow: inset 0 0 0 1px var(--sl-brand-500);
+}
+
+/* Botão utilitário (drag handle + 3 pontos) · ghost 28px. */
+.iconBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: var(--sl-spacing-sm);
+  border: none;
+  background: transparent;
+  border-radius: var(--sl-radius-sm);
+  color: var(--sl-text-quaternary, var(--sl-text-placeholder));
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+
+.iconBtn:hover {
+  background: var(--sl-gray-100);
+}
+
+.dragHandle {
+  cursor: grab;
+  touch-action: none;
+}
+
+.dragHandle:active {
+  cursor: grabbing;
+}
+
+.numberBadge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-gray-100);
+  color: var(--sl-text-secondary);
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-medium);
+  line-height: 24px;
+}
+
+.numberBadge[data-selected='true'] {
+  background: var(--sl-brand-100);
+  color: var(--sl-brand-700);
+}
+
+.topicTextInfos {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+}
+
+.topicText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.topicTitle {
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-secondary);
+  line-height: 20px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.topicCount {
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-regular);
+  color: var(--sl-text-quaternary, var(--sl-text-placeholder));
+  line-height: 20px;
+}
+
+/* Card sendo arrastado · clone levantado no DragOverlay. */
+.topicCardDragging {
+  box-shadow:
+    0 12px 16px -4px rgba(10, 13, 18, 0.08),
+    0 4px 6px -2px rgba(10, 13, 18, 0.03);
+  cursor: grabbing;
+}
+
+.novoBtnFull {
+  width: 100%;
+}
+
+/* ─── Coluna de perguntas · header + divider ────────────────── */
+
+.qHeader {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+}
+
+.qHeaderTitle {
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-secondary);
+  line-height: 24px;
+}
+
+.qDivider {
+  flex-shrink: 0;
+  height: 1px;
+  background: var(--sl-border-secondary);
+}
+
+/* ─── Linhas de pergunta ────────────────────────────────────── */
+
+.questionList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-lg);
+}
+
+.questionRow {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  padding: var(--sl-spacing-md);
+  background: var(--sl-bg-secondary);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-md);
+  box-shadow: 0 1px 2px 0 rgba(10, 13, 18, 0.05);
+  box-sizing: border-box;
+}
+
+.questionRowDragging {
+  box-shadow:
+    0 12px 16px -4px rgba(10, 13, 18, 0.08),
+    0 4px 6px -2px rgba(10, 13, 18, 0.03);
+  cursor: grabbing;
+}
+
+.questionInputWrap {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Lixeira · ghost 36px (padding-md + ícone 20). */
+.trashBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: var(--sl-spacing-md);
+  border: none;
+  background: transparent;
+  border-radius: var(--sl-radius-md);
+  color: var(--sl-text-quaternary, var(--sl-text-placeholder));
+  cursor: pointer;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.trashBtn:hover {
+  background: var(--sl-gray-100);
+  color: var(--sl-text-secondary);
+}
+
+/* "Nova pergunta" · auto-width, alinhado à esquerda (não full-width). */
+.novaPerguntaBtn {
+  align-self: flex-start;
+}
+
+/* ─── Empty states (colunas) ────────────────────────────────── */
+
+.emptyState {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sl-spacing-3xl);
+  text-align: center;
+}
+
+.emptyContent {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sl-spacing-xl);
+}
+
+.emptyText {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+  max-width: 352px;
+}
+
+.emptyTitle {
+  margin: 0;
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+  line-height: 24px;
+}
+
+.emptySub {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+  line-height: 20px;
+}
+
+.featuredIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border: 1px solid var(--sl-border-primary);
+  border-radius: var(--sl-radius-lg);
+  background: var(--sl-bg-primary);
+  color: var(--sl-text-placeholder);
+  box-shadow:
+    0 1px 2px 0 rgba(10, 13, 18, 0.05),
+    inset 0 -2px 0 0 rgba(10, 13, 18, 0.05),
+    inset 0 0 0 1px rgba(10, 13, 18, 0.18);
+}
+
+/* ─── Menu 3-pontos (portalizado · escapa do overflow da coluna) ── */
+
+.menu {
+  position: fixed;
+  z-index: 1100;
+  min-width: 184px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--sl-spacing-xs);
+  background: var(--sl-bg-primary);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-md);
+  box-shadow:
+    0 12px 16px -4px rgba(10, 13, 18, 0.08),
+    0 4px 6px -2px rgba(10, 13, 18, 0.03);
+  animation: sl-roteiro-menu-in 0.12s ease-out;
+}
+
+.menuItem {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  width: 100%;
+  padding: var(--sl-spacing-md);
+  border: none;
+  background: transparent;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-secondary);
+  text-align: left;
+  border-radius: var(--sl-radius-sm);
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+
+.menuItem:hover {
+  background: var(--sl-gray-100);
+}
+
+.menuItemDanger {
+  color: var(--sl-error-600, #d92d20);
+}
+
+.menuItemDanger:hover {
+  background: var(--sl-error-50, #fef3f2);
+}
+
+@keyframes sl-roteiro-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu {
+    animation: none;
+  }
+}

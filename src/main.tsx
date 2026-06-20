@@ -2,6 +2,10 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './styles/global.css';
 import '@smartleader/ui/styles.css';
+/* Tokens legacy do sml-ui · `--sl-color-*` exigidos pelos componentes legacy
+   (Checkbox, Toggle, Notification, etc.) que ainda usam o naming antigo. Sem
+   isso o Checkbox renderiza invisível (border/background com vars undefined). */
+import '@smartleader/ui-tokens/legacy-tokens.css';
 import { ThemeProvider } from './contexts/ThemeProvider';
 import { SidebarVariantProvider } from './contexts/SidebarVariantProvider';
 import { TopMenuCustomProvider } from './contexts/TopMenuCustomProvider';

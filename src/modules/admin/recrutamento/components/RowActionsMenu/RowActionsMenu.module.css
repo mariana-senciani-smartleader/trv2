@@ -1,0 +1,121 @@
+.menu {
+  position: fixed;
+  z-index: 8000;
+  width: 200px;
+  background: var(--sl-bg-primary);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+  box-shadow:
+    0 4px 6px -1px rgba(10, 13, 18, 0.1),
+    0 2px 4px -2px rgba(10, 13, 18, 0.06);
+  padding: var(--sl-spacing-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xs);
+  transform-origin: top right;
+  animation: menu-in 150ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  overflow: hidden;
+}
+
+.menu[data-exiting='true'] {
+  animation: menu-out 120ms ease-in both;
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  width: 100%;
+  padding: var(--sl-spacing-md);
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-secondary);
+  text-align: left;
+  border-radius: var(--sl-radius-md);
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease, transform 80ms ease;
+}
+
+.option:hover {
+  background: var(--sl-bg-secondary);
+  color: var(--sl-text-primary);
+}
+
+.option:focus-visible {
+  outline: 2px solid var(--sl-brand-600);
+  outline-offset: -2px;
+}
+
+.option:active {
+  transform: scale(0.98);
+  background: var(--sl-gray-100);
+}
+
+.option[data-destructive='true'] {
+  color: var(--sl-error-600);
+}
+
+.option[data-destructive='true']:hover {
+  background: var(--sl-error-50);
+  color: var(--sl-error-700);
+}
+
+.option[data-destructive='true']:active {
+  background: var(--sl-error-100);
+}
+
+.optionIcon {
+  display: inline-flex;
+  width: 18px;
+  height: 18px;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.divider {
+  height: 1px;
+  background: var(--sl-border-secondary);
+  margin: var(--sl-spacing-xs) 0;
+}
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes menu-out {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu,
+  .menu[data-exiting='true'] {
+    animation-duration: 0ms;
+  }
+  .option {
+    transition: none;
+  }
+}

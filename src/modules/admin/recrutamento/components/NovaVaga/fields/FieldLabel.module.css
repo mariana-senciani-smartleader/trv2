@@ -1,0 +1,14 @@
+.label {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-secondary);
+  line-height: 20px;
+  margin: 0;
+}
+
+.required {
+  color: var(--sl-brand-600);
+}
