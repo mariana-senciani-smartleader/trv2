@@ -1,0 +1,81 @@
+/* Step 3 · Workflow · empty state centralizado.
+   Figma 57-9285 · Featured icon box 48px + título + subtitle + 3 botões
+   (Criar com SIA · Importar · Criar novo). Mesma vibe do FacilitadoresStep
+   empty state, mas com row de 3 ações em vez de CTA única. */
+
+.wrap {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  width: 100%;
+}
+
+/* Empty state · centraliza vertical + horizontal · padding 40px (5xl). */
+.emptyState {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sl-spacing-5xl) 0;
+  min-height: 480px;
+}
+
+/* Inner · featured/text block (gap 16px) + actions row · gap 24px (3xl). */
+.inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sl-spacing-3xl);
+}
+
+/* Content · featured icon + texto · gap 16px (xl). */
+.content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sl-spacing-xl);
+}
+
+.featuredIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--sl-border-primary);
+  border-radius: var(--sl-radius-lg);
+  background: var(--sl-bg-primary);
+  color: var(--sl-text-placeholder);
+  box-shadow: 0 1px 2px 0 rgba(10, 13, 18, 0.05);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+  max-width: 352px;
+  text-align: center;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+  line-height: 24px;
+}
+
+.subtitle {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+  line-height: 20px;
+}
+
+/* Actions · row de 3 botões · gap 12px (lg). */
+.actions {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sl-spacing-lg);
+}

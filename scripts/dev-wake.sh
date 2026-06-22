@@ -8,6 +8,15 @@
 
 set -uo pipefail
 
+# Auto-dispatch · Git Bash / MinGW / Cygwin (Windows nativo) usa script separado.
+# Este script é otimizado pro flow WSL2 / Linux original (setsid, lsof, ANSI estrito).
+# Variante Windows · scripts/dev-wake-win.sh · usa fallbacks portáveis.
+case "$(uname -s)" in
+  MINGW*|MSYS*|CYGWIN*)
+    exec bash "$(dirname "$0")/dev-wake-win.sh" "$@"
+    ;;
+esac
+
 # Anti-prod guard
 if [ "${NODE_ENV:-}" = "production" ] || [ "${CI:-}" = "true" ]; then
   echo "✗ Recusando rodar em production/CI · este script é dev-only" >&2

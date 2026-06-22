@@ -1,0 +1,25 @@
+.body {
+  max-width: var(--sl-container-max-width);
+  margin: 0 auto;
+  padding-top: var(--sl-spacing-xl);
+}
+
+.actionBarWrapper {
+  margin-bottom: var(--sl-spacing-2xl);
+}
+
+.tableCard {
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+  overflow: hidden;
+  background: var(--sl-bg-primary);
+}
+
+.paginationWrapper {
+  padding: var(--sl-spacing-md) var(--sl-spacing-xl);
+  border-top: 1px solid var(--sl-border-secondary);
+}
+
+.emptyWrapper {
+  padding: var(--sl-spacing-5xl) 0;
+}

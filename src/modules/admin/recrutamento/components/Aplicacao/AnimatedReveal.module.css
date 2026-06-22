@@ -1,0 +1,48 @@
+/* AnimatedReveal · canonical grid-trick wrapper.
+   Animates height (via grid-template-rows 0fr↔1fr) + opacity. */
+
+.wrap {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  /* margin-bottom colapsa pra 0 quando hidden · evita que o `gap` do flex
+     parent crie espaço sobrando entre os irmãos visíveis. Ao expandir,
+     o margin volta pra zero (parent gap já provê espaçamento). */
+  pointer-events: none;
+  transition:
+    grid-template-rows 280ms cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 200ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.wrap[data-show='true'] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Clipping shell · ZERO padding/border (regra do grid trick).
+   overflow:hidden é obrigatório DURANTE a transição · sem ele o conteúdo
+   vaza do grid row 0fr enquanto colapsa. */
+.inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* Quando a transição de expand TERMINA, isFullyShown=true · liberamos
+   overflow:visible · focus rings de Inputs (4px box-shadow) e popups
+   absolutos param de ser clipados. Volta pra hidden imediatamente quando
+   começa o collapse (controlado pelo JS, batched no mesmo render). */
+.inner[data-fully-shown='true'] {
+  overflow: visible;
+}
+
+/* Content slot · livre pro children controlar próprio padding/margin. */
+.content {
+  /* nothing here · pure pass-through */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wrap {
+    transition: none;
+  }
+}

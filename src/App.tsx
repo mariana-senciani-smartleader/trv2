@@ -5,6 +5,7 @@ import InicioModule from './modules/shared/inicio';
 import MetasModule from './modules/shared/metas';
 import OkrsModule from './modules/shared/okrs';
 import SmartAppsModule from './modules/admin/smartapps';
+import RecrutamentoModule from './modules/admin/recrutamento';
 import SmartboardingModule from './modules/admin/smartboarding';
 import WhiteboardWelcomeModal from './components/devmode/WhiteboardWelcomeModal';
 import DevFloatingBar from './components/devmode/DevFloatingBar';
@@ -29,6 +30,7 @@ function ModuleRouter() {
   const { activeModuleId } = useNavigation();
 
   if (activeModuleId === 'smartapps') return <SmartAppsModule />;
+  if (activeModuleId === 'recrutamento') return <RecrutamentoModule />;
   if (activeModuleId === 'smartboarding') return <SmartboardingModule />;
   if (activeModuleId === 'okr') return <OkrsModule />;
   if (METAS_NAV_IDS.has(activeModuleId)) return <MetasModule />;

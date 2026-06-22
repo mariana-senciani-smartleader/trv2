@@ -220,11 +220,16 @@ export default function AppShellConnector({
         appearance={{
           themePreference,
           onThemePreferenceChange: setThemePreference,
-          headerColors,
-          onHeaderColorsChange: setHeaderColors,
-          fontOptions: FONT_OPTIONS,
-          fontFamily,
-          onFontFamilyChange: (id) => setFontFamily(id as 'inter' | 'nunito-sans'),
+          /* Customização de cabeçalho e tipografia é exclusiva do admin ·
+             leader/collaborator só veem o Tema da interface. Omitir as props
+             esconde as seções (PreferencesModal as renderiza só quando presentes). */
+          ...(currentProfile === 'admin' && {
+            headerColors,
+            onHeaderColorsChange: setHeaderColors,
+            fontOptions: FONT_OPTIONS,
+            fontFamily,
+            onFontFamilyChange: (id: string) => setFontFamily(id as 'inter' | 'nunito-sans'),
+          }),
         }}
         notifications={{
           data: NOTIF_DATA,
