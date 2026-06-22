@@ -13,7 +13,7 @@ export interface NotificationCentralModalProps {
 }
 
 /**
- * "Enviar notificação" · admin compõe título + corpo (SiaTextArea) e vê o
+ * "Enviar notificação" · admin compõe título + corpo (SiaTextEditor) e vê o
  * preview de email em tempo real. Dono único do estado (title + bodyHtml),
  * que alimenta tanto a coluna de composição quanto o preview.
  */

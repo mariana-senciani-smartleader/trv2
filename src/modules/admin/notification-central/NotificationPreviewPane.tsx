@@ -46,7 +46,6 @@ export function NotificationPreviewPane({
           options={TABS}
           value={tab}
           onChange={setTab}
-          fullWidth
         />
       ) : (
         <span className={styles.singleTitle}>

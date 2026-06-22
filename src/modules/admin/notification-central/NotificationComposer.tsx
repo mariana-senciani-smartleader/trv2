@@ -1,4 +1,4 @@
-import { SiaTextArea } from '@smartleader/ui';
+import { SiaTextEditor } from '@smartleader/ui';
 import styles from './NotificationComposer.module.css';
 
 export interface NotificationComposerProps {
@@ -65,7 +65,7 @@ export function NotificationComposer({
         />
       </label>
 
-      <SiaTextArea
+      <SiaTextEditor
         className={styles.editor}
         value={bodyHtml}
         onChange={(value) => onBodyChange(typeof value === 'string' ? value : '')}

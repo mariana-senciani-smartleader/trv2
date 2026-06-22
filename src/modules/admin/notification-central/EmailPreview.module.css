@@ -58,7 +58,7 @@
 }
 
 /* O reset global (styles/global.css) zera list-style e tira underline de links ·
-   reassertamos aqui pra o preview espelhar o editor (SiaTextArea emite p/h/ul/ol/strong/a/img). */
+   reassertamos aqui pra o preview espelhar o editor (SiaTextEditor emite p/h/ul/ol/strong/a/img). */
 .content p {
   margin: 0 0 12px;
 }

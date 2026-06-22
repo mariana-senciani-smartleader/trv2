@@ -44,7 +44,7 @@
   box-shadow: 0 0 0 4px rgba(21, 112, 239, 0.12);
 }
 
-/* SiaTextArea traz a própria borda/raio · só damos altura no flow. */
+/* SiaTextEditor traz a própria borda/raio · só damos altura no flow. */
 .editor {
   flex: 1 1 auto;
   min-height: 360px;
