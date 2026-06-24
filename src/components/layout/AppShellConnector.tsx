@@ -82,7 +82,7 @@ export default function AppShellConnector({
     {
       id: 'ouvidoria',
       label: 'Abrir chamado na Ouvidoria',
-      icon: <Icon name="message-chat-circle" variant="duo" size={20} />,
+      icon: <Icon name="headphones-03" variant="duo" size={20} />,
       iconColor: 'var(--sl-sia-tone-blue)',
       onClick: () => navigateTo('ouvidoria'),
     },
