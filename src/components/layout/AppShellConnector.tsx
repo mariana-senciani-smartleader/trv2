@@ -1,4 +1,4 @@
-import { type ReactNode, useState } from 'react';
+import { type CSSProperties, type ReactNode, useState } from 'react';
 import {
   Compass,
   Key,
@@ -17,8 +17,14 @@ import {
   PreferencesModal,
 } from '@smartleader/ui';
 import type { CommunicationHubItem } from '@smartleader/ui';
+import BR from 'country-flag-icons/react/3x2/BR';
+import ES from 'country-flag-icons/react/3x2/ES';
+import US from 'country-flag-icons/react/3x2/US';
+import DE from 'country-flag-icons/react/3x2/DE';
 import type { LinkedAccount } from '../../contexts/LinkedAccountsContext';
+import { useCompanyDefaults } from '../../hooks/useCompanyDefaults';
 import { useFontFamily } from '../../hooks/useFontFamily';
+import { useLanguage } from '../../hooks/useLanguage';
 import { useLinkedAccounts } from '../../hooks/useLinkedAccounts';
 import { useNavigation } from '../../hooks/useNavigation';
 import { useNavigationItems } from '../../hooks/useNavigationItems';
@@ -45,8 +51,13 @@ const FONT_OPTIONS = [
   { id: 'nunito-sans', name: 'Nunito Sans', family: "'Nunito Sans', sans-serif", preview: 'A tipografia define a personalidade.' },
 ];
 
+const FLAG_STYLE: CSSProperties = { width: 21, height: 14, borderRadius: 3, display: 'block' };
+
 const LANGUAGE_OPTIONS = [
-  { id: 'pt-BR', label: 'Português (Brasil)' },
+  { id: 'pt-BR', label: 'Português (Brasil)', flag: <BR style={FLAG_STYLE} /> },
+  { id: 'es-ES', label: 'Espanhol (Espanha)', flag: <ES style={FLAG_STYLE} /> },
+  { id: 'en-US', label: 'Inglês (Estados Unidos)', flag: <US style={FLAG_STYLE} /> },
+  { id: 'de-DE', label: 'Alemão (Alemanha)', flag: <DE style={FLAG_STYLE} /> },
 ];
 
 interface TabItem {
@@ -77,6 +88,13 @@ export default function AppShellConnector({
   const { mainNavItems, footerNavItems } = useNavigationItems();
   const { open: openSia } = useSiaActions();
   const { currentProfile } = useProfile();
+  const { language, setLanguage } = useLanguage();
+  const {
+    defaults: companyDefaults,
+    setThemeDefault,
+    setLanguageDefault,
+    setSidebarVariantDefault,
+  } = useCompanyDefaults();
 
   const communicationItems: CommunicationHubItem[] = [
     {
@@ -126,7 +144,6 @@ export default function AppShellConnector({
   /* "Fale conosco" no menu Classic · abre pelo ícone Ajuda do TopMenu (no
      Modern fica no supportSlot da sidebar). */
   const [helpOpen, setHelpOpen] = useState(false);
-  const [language, setLanguage] = useState('pt-BR');
   const [notifToggles, setNotifToggles] = useState(buildDefaultNotifState);
 
   function toggleNotif(key: string) {
@@ -217,18 +234,27 @@ export default function AppShellConnector({
       <PreferencesModal
         open={prefsOpen}
         onClose={() => setPrefsOpen(false)}
+        /* Admin também define o padrão da empresa · subtítulo reflete isso. */
+        subtitle={
+          currentProfile === 'admin'
+            ? 'Personalize sua experiência e defina o padrão da empresa'
+            : undefined
+        }
         appearance={{
           themePreference,
           onThemePreferenceChange: setThemePreference,
           /* Customização de cabeçalho e tipografia é exclusiva do admin ·
              leader/collaborator só veem o Tema da interface. Omitir as props
-             esconde as seções (PreferencesModal as renderiza só quando presentes). */
+             esconde as seções (PreferencesModal as renderiza só quando presentes).
+             O padrão de tema da empresa também é admin-only. */
           ...(currentProfile === 'admin' && {
             headerColors,
             onHeaderColorsChange: setHeaderColors,
             fontOptions: FONT_OPTIONS,
             fontFamily,
             onFontFamilyChange: (id: string) => setFontFamily(id as 'inter' | 'nunito-sans'),
+            themeCompanyDefault: companyDefaults.theme,
+            onThemeCompanyDefaultChange: setThemeDefault,
           }),
         }}
         notifications={{
@@ -240,10 +266,18 @@ export default function AppShellConnector({
           options: LANGUAGE_OPTIONS,
           selected: language,
           onSelect: setLanguage,
+          ...(currentProfile === 'admin' && {
+            companyDefault: companyDefaults.language,
+            onCompanyDefaultChange: setLanguageDefault,
+          }),
         }}
         menu={{
           variant: sidebarVariant,
           onVariantChange: setSidebarVariant,
+          ...(currentProfile === 'admin' && {
+            companyDefault: companyDefaults.sidebarVariant,
+            onCompanyDefaultChange: setSidebarVariantDefault,
+          }),
         }}
       />
 
