@@ -6,6 +6,8 @@ import '@smartleader/ui/styles.css';
    (Checkbox, Toggle, Notification, etc.) que ainda usam o naming antigo. Sem
    isso o Checkbox renderiza invisível (border/background com vars undefined). */
 import '@smartleader/ui-tokens/legacy-tokens.css';
+import { CompanyDefaultsProvider } from './contexts/CompanyDefaultsProvider';
+import { LanguageProvider } from './contexts/LanguageProvider';
 import { ThemeProvider } from './contexts/ThemeProvider';
 import { SidebarVariantProvider } from './contexts/SidebarVariantProvider';
 import { TopMenuCustomProvider } from './contexts/TopMenuCustomProvider';
@@ -25,36 +27,40 @@ import App from './App.tsx';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <ThemeProvider>
-      <FontFamilyProvider>
-        <ProfileProvider>
-          <LinkedAccountsProvider>
-            <DevModeProvider>
-              <NavigationProvider>
-                <SidebarVariantProvider>
-                  <TopMenuCustomProvider>
-                    <NewsPopProvider>
-                      <OnboardingProvider>
-                        <SiaBridge>
-                          <MetasProvider>
-                            <MetasOkrVersionProvider>
-                              <MetasLeaderViewProvider>
-                                <MetasCustomUnitsProvider>
-                                  <App />
-                                </MetasCustomUnitsProvider>
-                              </MetasLeaderViewProvider>
-                            </MetasOkrVersionProvider>
-                          </MetasProvider>
-                        </SiaBridge>
-                      </OnboardingProvider>
-                    </NewsPopProvider>
-                  </TopMenuCustomProvider>
-                </SidebarVariantProvider>
-              </NavigationProvider>
-            </DevModeProvider>
-          </LinkedAccountsProvider>
-        </ProfileProvider>
-      </FontFamilyProvider>
-    </ThemeProvider>
+    <CompanyDefaultsProvider>
+      <LanguageProvider>
+        <ThemeProvider>
+          <FontFamilyProvider>
+            <ProfileProvider>
+              <LinkedAccountsProvider>
+                <DevModeProvider>
+                  <NavigationProvider>
+                    <SidebarVariantProvider>
+                      <TopMenuCustomProvider>
+                        <NewsPopProvider>
+                          <OnboardingProvider>
+                            <SiaBridge>
+                              <MetasProvider>
+                                <MetasOkrVersionProvider>
+                                  <MetasLeaderViewProvider>
+                                    <MetasCustomUnitsProvider>
+                                      <App />
+                                    </MetasCustomUnitsProvider>
+                                  </MetasLeaderViewProvider>
+                                </MetasOkrVersionProvider>
+                              </MetasProvider>
+                            </SiaBridge>
+                          </OnboardingProvider>
+                        </NewsPopProvider>
+                      </TopMenuCustomProvider>
+                    </SidebarVariantProvider>
+                  </NavigationProvider>
+                </DevModeProvider>
+              </LinkedAccountsProvider>
+            </ProfileProvider>
+          </FontFamilyProvider>
+        </ThemeProvider>
+      </LanguageProvider>
+    </CompanyDefaultsProvider>
   </StrictMode>,
 );
