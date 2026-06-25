@@ -12,6 +12,9 @@ export default defineConfig({
     // dele). Como o pacote é excluído acima, o vite só os descobre lazy e trava
     // bundlando (o @tiptap/pm só tem subpath exports · scanner engasga). Pré-incluir
     // com os subpaths explícitos faz o optimize rodar determinístico no startup.
+    // O @tiptap/react ainda puxa use-sync-external-store (CJS) · sem pre-bundle o
+    // browser recebe o CJS cru e quebra com "does not provide an export named
+    // useSyncExternalStore" · incluir força a conversão pra ESM com named exports.
     include: [
       '@tiptap/react',
       '@tiptap/core',
@@ -30,6 +33,8 @@ export default defineConfig({
       '@tiptap/pm/gapcursor',
       '@tiptap/pm/history',
       '@floating-ui/react',
+      'use-sync-external-store/shim/index.js',
+      'use-sync-external-store/shim/with-selector.js',
     ],
   },
 })
