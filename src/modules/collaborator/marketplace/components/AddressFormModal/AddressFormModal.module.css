@@ -1,0 +1,13 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xl);
+}
+
+.sessionNote {
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-xs);
+  line-height: 18px;
+  color: var(--sl-text-quaternary);
+  margin: calc(-1 * var(--sl-spacing-md)) 0 0;
+}

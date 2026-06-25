@@ -5,6 +5,8 @@ import InicioModule from './modules/shared/inicio';
 import SmartAppsModule from './modules/admin/smartapps';
 import RecrutamentoModule from './modules/admin/recrutamento';
 import SmartboardingModule from './modules/admin/smartboarding';
+import MarketplaceModule from './modules/collaborator/marketplace';
+import AdminMarketplaceModule from './modules/admin/marketplace';
 import WhiteboardWelcomeModal from './components/devmode/WhiteboardWelcomeModal';
 import DevFloatingBar from './components/devmode/DevFloatingBar';
 import { Sia, AccountTransitionOverlay } from '@smartleader/ui';
@@ -18,6 +20,7 @@ import { SmartBoarding } from './modules/shared/onboarding/SmartBoarding';
 
 function ModuleRouter() {
   const { activeModuleId } = useNavigation();
+  const { currentProfile } = useProfile();
 
   switch (activeModuleId) {
     case 'smartapps':
@@ -26,6 +29,9 @@ function ModuleRouter() {
       return <RecrutamentoModule />;
     case 'smartboarding':
       return <SmartboardingModule />;
+    case 'marketplace':
+      /* Admin gerencia unidades de retirada; colaborador vê o marketplace. */
+      return currentProfile === 'admin' ? <AdminMarketplaceModule /> : <MarketplaceModule />;
     default:
       return <InicioModule />;
   }

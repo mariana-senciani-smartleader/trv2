@@ -1,0 +1,29 @@
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xl);
+}
+
+.cepRow {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--sl-spacing-md);
+}
+
+.cepRow > :first-child {
+  flex: 1;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--sl-spacing-lg);
+}
+
+.streetField {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 600px) {
+  .grid { grid-template-columns: 1fr; }
+}
