@@ -2,6 +2,7 @@ import { useState, useRef, useCallback, useEffect } from 'react';
 import AppShell from './components/layout/AppShellConnector';
 import SuperAdminShell from './components/layout/superadmin/SuperAdminShell';
 import InicioModule from './modules/shared/inicio';
+import HierarquiaModule from './modules/shared/hierarquia';
 import SmartAppsModule from './modules/admin/smartapps';
 import RecrutamentoModule from './modules/admin/recrutamento';
 import SmartboardingModule from './modules/admin/smartboarding';
@@ -20,6 +21,8 @@ function ModuleRouter() {
   const { activeModuleId } = useNavigation();
 
   switch (activeModuleId) {
+    case 'hierarquia':
+      return <HierarquiaModule />;
     case 'smartapps':
       return <SmartAppsModule />;
     case 'recrutamento':

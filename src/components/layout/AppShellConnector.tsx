@@ -3,7 +3,6 @@ import {
   Compass,
   Key,
   LogOut,
-  Network,
   Settings,
   SlidersHorizontal,
   User,
@@ -18,13 +17,11 @@ import {
 } from '@smartleader/ui';
 import type { CommunicationHubItem } from '@smartleader/ui';
 import type { LinkedAccount } from '../../contexts/LinkedAccountsContext';
-import { NotificationCentralModal } from '../../modules/admin/notification-central';
 import { useFontFamily } from '../../hooks/useFontFamily';
 import { useLinkedAccounts } from '../../hooks/useLinkedAccounts';
 import { useNavigation } from '../../hooks/useNavigation';
 import { useNavigationItems } from '../../hooks/useNavigationItems';
 import { useNewsPop } from '../../hooks/useNewsPop';
-import { useNotificationCentral } from '../../hooks/useNotificationCentral';
 import { useProfile } from '../../hooks/useProfile';
 import { useSiaActions } from '@smartleader/ui';
 import { useSidebarVariant } from '../../hooks/useSidebarVariant';
@@ -79,7 +76,6 @@ export default function AppShellConnector({
   const { mainNavItems, footerNavItems } = useNavigationItems();
   const { open: openSia } = useSiaActions();
   const { currentProfile } = useProfile();
-  const { isOpen: notifOpen, close: closeNotif } = useNotificationCentral();
 
   const communicationItems: CommunicationHubItem[] = [
     {
@@ -170,15 +166,6 @@ export default function AppShellConnector({
             actionLabel: accountActionLabel,
             onClick: () => setAccountModalOpen(true),
           },
-          /* Colaborador acessa o organograma direto pelo header · saiu do
-             sidemenu pra não ocupar espaço de menu lateral. */
-          leftAction: currentProfile === 'collaborator'
-            ? {
-                icon: <Network size={22} color="#F9FAFB" strokeWidth={1.5} />,
-                ariaLabel: 'Organograma',
-                onClick: () => navigateTo('hierarquia'),
-              }
-            : undefined,
           onSiaClick: openSia,
           avisosOpen: newsOpen,
           avisosSlot: (
@@ -278,12 +265,6 @@ export default function AppShellConnector({
           hideTrigger
         />
       )}
-
-      <NotificationCentralModal
-        open={notifOpen && currentProfile === 'admin'}
-        onClose={closeNotif}
-        adminName={activeAccount.name ?? 'Admin'}
-      />
     </>
   );
 }
