@@ -1,0 +1,24 @@
+# Normalização de fim de linha · garante checkout consistente em WSL, Mac e Windows.
+# Sem isto, editores/git em Windows convertem arquivos pra CRLF e o git passa a
+# enxergar a árvore inteira como modificada (ruído) · scripts .sh chegam a quebrar
+# no bash ("$'\r': command not found").
+
+# Default: git decide o que é texto e normaliza pra LF no repo, checkout em LF.
+* text=auto eol=lf
+
+# Scripts shell SEMPRE em LF · bash não tolera CR.
+*.sh text eol=lf
+*.bash text eol=lf
+
+# Binários · git não deve mexer.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.eot binary
+*.pdf binary
