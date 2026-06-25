@@ -10,7 +10,7 @@ import { getInitials } from '../logic/format';
 import { useMetas } from '../../../../hooks/useMetas';
 import { useMetasOkrVersion } from '../../../../hooks/useMetasOkrVersion';
 import { useMetasViewProfile } from '../../../../hooks/useMetasViewProfile';
-import { canCloseOkr, canCreateOkr, canEditOkr } from '../logic/visibility';
+import { canCloseOkr, canCreateKr, canCreateOkr, canEditOkr } from '../logic/visibility';
 import InlineKrForm from './forms/InlineKrForm';
 import InlineTeamOkrForm from './forms/InlineTeamOkrForm';
 import QuickAddInline from './forms/QuickAddInline';
@@ -403,7 +403,7 @@ export default function OkrCard(props: OkrCardProps) {
               <InlineKrForm okrId={okr.id} onClose={() => setCreatingKr(false)} />
             )
           )}
-          {showKrsContent && !creatingKr && !isClosed && (
+          {showKrsContent && !creatingKr && !isClosed && canCreateKr(viewProfile, okr, cycleOkrs, cycleKrs) && (
             <div className={`${isV2 ? hierarchyStyles.inlineCreateNarrowV2 : isV7 ? hierarchyStyles.indentCreateKrV5 : isV5 ? hierarchyStyles.indentKr : isTeam ? hierarchyStyles.indentKrTeam : hierarchyStyles.indentKr} ${hierarchyStyles.inlineCreate}`}>
               <button
                 type="button"

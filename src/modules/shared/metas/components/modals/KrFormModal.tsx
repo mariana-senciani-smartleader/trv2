@@ -6,7 +6,7 @@ import { SECTORS } from '../../logic/constants';
 import { useMetas } from '../../../../../hooks/useMetas';
 import { useMetasOkrVersion } from '../../../../../hooks/useMetasOkrVersion';
 import { useMetasViewProfile } from '../../../../../hooks/useMetasViewProfile';
-import { currentUserName } from '../../logic/visibility';
+import { currentUserName, currentUserSector } from '../../logic/visibility';
 import { selectOnFocus } from '../../logic/selectOnFocus';
 import { unitInputAddons } from '../../logic/unitInputAddons';
 import MetasSelect from '../MetasSelect';
@@ -42,7 +42,7 @@ function KrFormBody({
   onSaved?: () => void;
   onClose: () => void;
 }) {
-  const { addKR, updateKR } = useMetas();
+  const { addKR, updateKR, okrs, krs } = useMetas();
   const { version } = useMetasOkrVersion();
   const viewProfile = useMetasViewProfile();
   const isV5 = version === 'v5' || version === 'v6' || version === 'v7';
@@ -50,7 +50,10 @@ function KrFormBody({
   const [responsible, setResponsible] = useState(
     editing?.responsible ?? currentUserName(viewProfile),
   );
-  const [sector, setSector] = useState(editing?.sector ?? '');
+  // Setor/Área pré-preenchido com o setor do usuário que faz a ação (editável).
+  const [sector, setSector] = useState(
+    editing?.sector ?? currentUserSector(viewProfile, okrs, krs),
+  );
   const [initialValue, setInitialValue] = useState(
     editing ? String(editing.initialValue) : '',
   );
@@ -59,17 +62,29 @@ function KrFormBody({
   );
   const [unit, setUnit] = useState(editing?.unit ?? '');
   const [type, setType] = useState<KRType>(editing?.type ?? 'growth');
+  const [error, setError] = useState<string | null>(null);
 
-  const isValid = title.trim() && responsible.trim() && targetValue.trim();
+  // Valor inicial obrigatório, mas aceita 0 · valida preenchimento (string não
+  // vazia), não falsy. Setor obrigatório (este modal nunca cria KR filho).
+  const isValid =
+    title.trim() && responsible.trim() && sector.trim() && initialValue.trim() && targetValue.trim();
 
   const handleSave = () => {
     if (!isValid) return;
+    const initial = parseFloat(initialValue);
+    const target = parseFloat(targetValue);
+    // KR de Redução · a meta tem que ser menor que o ponto de partida.
+    if (type === 'reduction' && target >= initial) {
+      setError('Para KR de Redução, o Valor final deve ser menor que o Valor inicial');
+      return;
+    }
+    setError(null);
     const data = {
       title: title.trim(),
       responsible: responsible.trim(),
       sector: sector || undefined,
-      initialValue: parseFloat(initialValue || '0'),
-      targetValue: parseFloat(targetValue),
+      initialValue: initial,
+      targetValue: target,
       unit: unit || 'Unidades',
       type,
     };
@@ -84,6 +99,11 @@ function KrFormBody({
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sl-spacing-lg)' }}>
+      {error && (
+        <div className={formStyles.formErrorBanner} role="alert">
+          {error}
+        </div>
+      )}
       <Input
         label="Nome"
         required
@@ -112,7 +132,9 @@ function KrFormBody({
 
       <div className={formStyles.formGrid2}>
         <div className={formStyles.formField}>
-          <span className={formStyles.formLabel}>Tipo</span>
+          <span className={formStyles.formLabel}>
+            Tipo <span className={formStyles.requiredMark}>*</span>
+          </span>
           <MetasSelect
             value={type}
             onChange={v => setType(v as KRType)}
@@ -120,7 +142,9 @@ function KrFormBody({
           />
         </div>
         <div className={formStyles.formField}>
-          <span className={formStyles.formLabel}>Unidade de medida</span>
+          <span className={formStyles.formLabel}>
+            Unidade de medida <span className={formStyles.requiredMark}>*</span>
+          </span>
           <UnitSelect value={unit} onChange={setUnit} />
         </div>
       </div>

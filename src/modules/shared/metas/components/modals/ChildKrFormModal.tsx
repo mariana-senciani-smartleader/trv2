@@ -56,16 +56,27 @@ function ChildKrFormBody({
   const [unit, setUnit] = useState(editing?.unit ?? '');
   const [type, setType] = useState<KRType>(editing?.type ?? 'growth');
   const [restricted, setRestricted] = useState(editing?.restricted ?? false);
+  const [error, setError] = useState<string | null>(null);
 
-  const isValid = title.trim() && responsible.trim() && targetValue.trim();
+  // Valor inicial obrigatório, mas aceita 0 · valida preenchimento, não falsy.
+  const isValid =
+    title.trim() && responsible.trim() && initialValue.trim() && targetValue.trim();
 
   const handleSave = () => {
     if (!isValid) return;
+    const initial = parseFloat(initialValue);
+    const target = parseFloat(targetValue);
+    // KR de Redução · a meta tem que ser menor que o ponto de partida.
+    if (type === 'reduction' && target >= initial) {
+      setError('Para KR de Redução, o Valor final deve ser menor que o Valor inicial');
+      return;
+    }
+    setError(null);
     const data = {
       title: title.trim(),
       responsible: responsible.trim(),
-      initialValue: parseFloat(initialValue || '0'),
-      targetValue: parseFloat(targetValue),
+      initialValue: initial,
+      targetValue: target,
       unit: unit || 'Unidades',
       type,
       restricted,
@@ -81,6 +92,11 @@ function ChildKrFormBody({
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sl-spacing-lg)' }}>
+      {error && (
+        <div className={formStyles.formErrorBanner} role="alert">
+          {error}
+        </div>
+      )}
       <Input
         label="Nome"
         required
@@ -97,7 +113,9 @@ function ChildKrFormBody({
 
       <div className={formStyles.formGrid2}>
         <div className={formStyles.formField}>
-          <span className={formStyles.formLabel}>Tipo</span>
+          <span className={formStyles.formLabel}>
+            Tipo <span className={formStyles.requiredMark}>*</span>
+          </span>
           <MetasSelect
             value={type}
             onChange={v => setType(v as KRType)}
@@ -105,7 +123,9 @@ function ChildKrFormBody({
           />
         </div>
         <div className={formStyles.formField}>
-          <span className={formStyles.formLabel}>Unidade de medida</span>
+          <span className={formStyles.formLabel}>
+            Unidade de medida <span className={formStyles.requiredMark}>*</span>
+          </span>
           <UnitSelect value={unit} onChange={setUnit} />
         </div>
       </div>

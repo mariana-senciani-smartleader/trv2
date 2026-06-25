@@ -50,6 +50,22 @@ export function currentUserName(view: MetasViewProfile): string {
   return personaForViewProfile(view) ?? 'Roberta Souza';
 }
 
+/**
+ * Setor/Área do usuário "logado" pra pré-preencher o campo ao criar KR. Herda do
+ * USUÁRIO que faz a ação (não do OKR pai): derivado do(s) time(s) da persona na
+ * árvore (mesma lógica de visibilidade). Admin e Líder de Org não têm time fixo ·
+ * retorna '' (campo abre vazio, o usuário escolhe).
+ */
+export function currentUserSector(
+  view: MetasViewProfile,
+  okrs: OKR[],
+  krs: KeyResult[],
+): string {
+  const persona = personaForViewProfile(view);
+  if (!persona) return '';
+  return Array.from(personaTeamSectors(persona, okrs, krs))[0] ?? '';
+}
+
 export function isAllAccessView(view: MetasViewProfile): boolean {
   return view === 'admin';
 }
@@ -61,6 +77,28 @@ export function isAllAccessView(view: MetasViewProfile): boolean {
  */
 export function canCreateOkr(view: MetasViewProfile): boolean {
   return view !== 'collaborator';
+}
+
+/**
+ * Pode criar KR neste OKR? (card OKR V2 · matriz de permissão de criação de KR)
+ *   - Admin e Gestor (Líder de Org/Time): sempre.
+ *   - Colaborador: em OKR Organizacional (qualquer); em OKR de Time só se o seu
+ *     setor == Setor/Área do OKR, OU se o OKR é "Squad" (público a todos).
+ * Fora disso o CTA "Criar Key Result" não aparece. A barreira de backend é da API.
+ */
+export function canCreateKr(
+  view: MetasViewProfile,
+  okr: OKR,
+  okrs: OKR[],
+  krs: KeyResult[],
+): boolean {
+  if (view !== 'collaborator') return true; // Admin + Líder de Org/Time
+  if (okr.ownerType === 'organization') return true;
+  if (okr.ownerType === 'team') {
+    if (okr.sector === 'Squad') return true;
+    return okr.sector != null && okr.sector === currentUserSector(view, okrs, krs);
+  }
+  return false;
 }
 
 /**
