@@ -32,7 +32,7 @@ export default function UnitSelect({
 
   const options = useMemo<MetasSelectOption[]>(() => {
     const builtIn: MetasSelectOption[] = KR_UNITS.map(u => ({ value: u, label: u }));
-    /* Unidades customizadas (criadas pelo Admin via "Outro") · só o Admin vê o X
+    /* Unidades customizadas (criadas pelo Admin via "Criar") · só o Admin vê o X
        de excluir. Outros perfis ainda podem selecioná-las. */
     const custom: MetasSelectOption[] = customUnits.map(u => ({
       value: u,
@@ -49,7 +49,7 @@ export default function UnitSelect({
     if (isAdmin) {
       base.push({
         value: ADD_NEW_VALUE,
-        label: 'Outro',
+        label: 'Criar',
         separatorBefore: true,
         trailingIcon: <Plus size={16} strokeWidth={2} aria-hidden="true" />,
       });
