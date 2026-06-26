@@ -106,11 +106,17 @@ export default function App() {
     <>
       {isSuperadmin ? (
         <SuperAdminShell>
-          <ModuleRouter />
+          {/* id usado pela SIA pra capturar o contexto da tela (screenContextProvider). */}
+          <div id="sl-module-content" data-module-content>
+            <ModuleRouter />
+          </div>
         </SuperAdminShell>
       ) : (
         <AppShell subHeaderVariant="none" onSwitchStart={handleSwitchStart}>
-          <ModuleRouter />
+          {/* id usado pela SIA pra capturar o contexto da tela (screenContextProvider). */}
+          <div id="sl-module-content" data-module-content>
+            <ModuleRouter />
+          </div>
         </AppShell>
       )}
 

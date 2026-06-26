@@ -17,6 +17,33 @@ case "$(uname -s)" in
     ;;
 esac
 
+# WSL2 reporta uname=Linux (não casa o dispatch acima), mas vite/NutBook rodam como
+# processos Windows (node.exe), invisíveis pra lsof. Sob WSL checamos porta via
+# netstat.exe. Sem isso: lsof não vê o vite, o script tenta subir outro, a 5173 já
+# está ocupada → vite cai pra 5174+ → wait_for_port(5173) nunca casa → timeout 30s.
+IS_WSL=false
+if grep -qi microsoft /proc/version 2>/dev/null; then
+  IS_WSL=true
+  NETSTAT_EXE="$(command -v netstat.exe 2>/dev/null || echo /mnt/c/Windows/System32/netstat.exe)"
+fi
+
+# Porta ocupada? · WSL usa netstat.exe (visão Windows), senão lsof (Linux).
+port_busy() {
+  local port="$1"
+  if [ "$IS_WSL" = true ]; then
+    [ -n "$("$NETSTAT_EXE" -ano 2>/dev/null | tr -d '\r' \
+      | awk -v p=":$port" '$2 ~ p"$" && $4 == "LISTENING" {print $5}')" ]
+  else
+    lsof -ti:"$port" >/dev/null 2>&1
+  fi
+}
+
+# Remove códigos de cor ANSI · Vite 8 colore o log mesmo em arquivo, o que
+# enfia escapes no meio de "Local:" e ":5173" e quebra o match do wait_for_port.
+# printf '\033' em vez de \x1b · portável GNU/BSD sed.
+ESC=$(printf '\033')
+ansi_strip() { sed "s/${ESC}\[[0-9;]*m//g"; }
+
 # Anti-prod guard
 if [ "${NODE_ENV:-}" = "production" ] || [ "${CI:-}" = "true" ]; then
   echo "✗ Recusando rodar em production/CI · este script é dev-only" >&2
@@ -82,10 +109,16 @@ run_with_timeout() {
 wait_for_port() {
   local port="$1" log="$2" timeout="${3:-30}"
   for ((i=0; i<timeout; i++)); do
-    if grep -qE "Local:.*http://localhost:$port" "$log" 2>/dev/null; then
+    # Sinal primário · porta efetivamente escutando (netstat.exe no WSL, lsof no Linux).
+    # Mais confiável que parsear o output colorido do vite.
+    if port_busy "$port"; then
       return 0
     fi
-    if grep -qE "ERROR|error TS|EADDRINUSE" "$log" 2>/dev/null; then
+    # Backup · marker no log, com ANSI removido antes do match.
+    if ansi_strip < "$log" 2>/dev/null | grep -qE "Local:.*http://localhost:$port"; then
+      return 0
+    fi
+    if ansi_strip < "$log" 2>/dev/null | grep -qE "ERROR|error TS|EADDRINUSE"; then
       return 2
     fi
     sleep 1
@@ -209,7 +242,7 @@ fi
 
 # === 3. Subir Nutshell (5173) ===
 step "Subindo Nutshell"
-if lsof -ti:5173 >/dev/null 2>&1; then
+if port_busy 5173; then
   ok "Nutshell já rodando em http://localhost:5173/"
 else
   : > "$NUTSHELL_LOG"
@@ -285,7 +318,7 @@ if [ -f "$SML_UI/package.json" ]; then
   if (cd "$SML_UI" && timeout 120 pnpm install --reporter=append-only); then
     ok "deps sml-ui ok"
 
-    if lsof -ti:6006 >/dev/null 2>&1; then
+    if port_busy 6006; then
       ok "NutBook já rodando em http://localhost:6006/"
     else
       : > "$SHOWCASE_LOG"
@@ -320,7 +353,7 @@ fi
 echo
 printf "\033[1;32m✓ Pronto pra trabalhar\033[0m\n"
 printf "  Nutshell: http://localhost:5173/\n"
-if lsof -ti:6006 >/dev/null 2>&1; then
+if port_busy 6006; then
   printf "  NutBook: http://localhost:6006/\n"
 fi
 echo
