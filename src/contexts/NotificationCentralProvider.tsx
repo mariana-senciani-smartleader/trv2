@@ -1,29 +1,17 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { useProfile } from '../hooks/useProfile';
+import { useCallback, useState, type ReactNode } from 'react';
 import { NotificationCentralContext } from './NotificationCentralContext';
 
 /**
- * Abre o modal de Central de Notificação sempre que o perfil admin é ativado ·
- * tanto no load inicial já no admin quanto ao trocar de perfil para admin. Sem
- * persistência: sair e reentrar no admin reabre o modal. Espelha o padrão do
- * NewsPopProvider, mas gateado em `currentProfile === 'admin'`.
+ * Estado do modal de Central de Notificação. Abertura manual via `open()` ·
+ * disparada hoje por um botão de teste no módulo Início (AdminInicio).
+ *
+ * NOTA · a abertura automática ao ativar o perfil admin foi desligada para
+ * facilitar os testes. Para restaurar, reintroduzir o efeito que chamava
+ * `open()` quando `currentProfile` passa a 'admin' (ver histórico git).
+ * Fechar ao sair do admin segue derivado no consumo (open && admin).
  */
 export function NotificationCentralProvider({ children }: { children: ReactNode }) {
-  const { currentProfile } = useProfile();
-  const [isOpen, setIsOpen] = useState(() => currentProfile === 'admin');
-  const prevProfile = useRef(currentProfile);
-
-  useEffect(() => {
-    const was = prevProfile.current;
-    prevProfile.current = currentProfile;
-    if (currentProfile === 'admin' && was !== 'admin') {
-      /* Deferido via timer (não-síncrono no corpo do effect) · evita cascading
-         render e satisfaz react-hooks/set-state-in-effect, igual ao NewsPopProvider.
-         Fechar ao sair do admin é derivado no consumo (open && admin), não aqui. */
-      const timer = window.setTimeout(() => setIsOpen(true), 0);
-      return () => window.clearTimeout(timer);
-    }
-  }, [currentProfile]);
+  const [isOpen, setIsOpen] = useState(false);
 
   const open = useCallback(() => setIsOpen(true), []);
   const close = useCallback(() => setIsOpen(false), []);
