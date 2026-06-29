@@ -1,12 +1,15 @@
 import { useState, useEffect, useCallback, type ReactNode } from 'react';
 import { SidebarVariantContext, type SidebarVariant } from './SidebarVariantContext';
+import { readCompanyDefaults } from './CompanyDefaultsContext';
 
+/* Merge · preferência do usuário (sl-sidebar-variant) ?? padrão da empresa ?? app.
+   Quem nunca escolheu menu herda o padrão definido pelo admin. */
 function getStoredVariant(): SidebarVariant {
   try {
     const stored = localStorage.getItem('sl-sidebar-variant');
     if (stored === 'classic' || stored === 'modern') return stored;
   } catch { /* ignore */ }
-  return 'classic';
+  return readCompanyDefaults().sidebarVariant;
 }
 
 function getStoredCollapsed(): boolean {
@@ -22,17 +25,28 @@ const SIDEBAR_WIDTHS: Record<SidebarVariant, string> = {
 const SIDEBAR_WIDTH_MODERN_COLLAPSED = '68px';
 
 export function SidebarVariantProvider({ children }: { children: ReactNode }) {
-  const [variant, setVariant] = useState<SidebarVariant>(getStoredVariant);
+  const [variant, setVariantState] = useState<SidebarVariant>(getStoredVariant);
   const [isCollapsed, setIsCollapsed] = useState<boolean>(getStoredCollapsed);
 
+  /* Aplica a largura no DOM · efeito puro, NÃO persiste o variant (senão o
+     mount escreveria sl-sidebar-variant e quem nunca escolheu deixaria de
+     herdar o padrão da empresa). A persistência do variant é explícita em
+     setVariant; collapsed continua persistindo no efeito abaixo. */
   useEffect(() => {
     const width = variant === 'modern' && isCollapsed
       ? SIDEBAR_WIDTH_MODERN_COLLAPSED
       : SIDEBAR_WIDTHS[variant];
     document.documentElement.style.setProperty('--sl-sidebar-width', width);
-    localStorage.setItem('sl-sidebar-variant', variant);
-    localStorage.setItem('sl-sidebar-collapsed', String(isCollapsed));
   }, [variant, isCollapsed]);
+
+  useEffect(() => {
+    try { localStorage.setItem('sl-sidebar-collapsed', String(isCollapsed)); } catch { /* ignore */ }
+  }, [isCollapsed]);
+
+  const setVariant = useCallback((v: SidebarVariant) => {
+    setVariantState(v);
+    try { localStorage.setItem('sl-sidebar-variant', v); } catch { /* ignore */ }
+  }, []);
 
   const toggleCollapsed = useCallback(() => setIsCollapsed((v) => !v), []);
   const setCollapsed = useCallback((v: boolean) => setIsCollapsed(v), []);

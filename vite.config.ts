@@ -30,6 +30,13 @@ export default defineConfig({
       '@tiptap/pm/gapcursor',
       '@tiptap/pm/history',
       '@floating-ui/react',
+    // @smartleader/ui (excluído acima) importa @tiptap/react, que por sua vez
+    // importa use-sync-external-store · um pacote CJS. Sem o pre-bundle dessas
+    // entradas o browser recebe o CJS cru e quebra com "does not provide an
+    // export named useSyncExternalStore". Incluir força o Vite a convertê-las
+    // pra ESM com named exports.
+      'use-sync-external-store/shim/index.js',
+      'use-sync-external-store/shim/with-selector.js',
     ],
   },
 })

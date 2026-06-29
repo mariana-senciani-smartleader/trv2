@@ -1,12 +1,15 @@
 import { useState, useEffect, useCallback, type ReactNode } from 'react';
 import { ThemeContext, type ThemePreference, type ResolvedTheme } from './ThemeContext';
+import { readCompanyDefaults } from './CompanyDefaultsContext';
 
+/* Merge · preferência do usuário (sl-theme) ?? padrão da empresa ?? app.
+   Quem nunca escolheu tema herda o padrão definido pelo admin. */
 function getStoredPreference(): ThemePreference {
   try {
     const stored = localStorage.getItem('sl-theme');
     if (stored === 'dark' || stored === 'light' || stored === 'system') return stored;
   } catch { /* ignore */ }
-  return 'light';
+  return readCompanyDefaults().theme;
 }
 
 function getSystemTheme(): ResolvedTheme {

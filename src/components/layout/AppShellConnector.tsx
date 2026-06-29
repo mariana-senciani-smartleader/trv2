@@ -1,4 +1,4 @@
-import { type ReactNode, useState } from 'react';
+import { type CSSProperties, type ReactNode, useCallback, useState } from 'react';
 import {
   Compass,
   Key,
@@ -11,13 +11,20 @@ import {
   AppShell,
   AccountSwitchModal,
   CommunicationHub,
+  CompanySettingsModal,
   Icon,
   NewsPop,
   PreferencesModal,
 } from '@smartleader/ui';
 import type { CommunicationHubItem } from '@smartleader/ui';
+import BR from 'country-flag-icons/react/3x2/BR';
+import ES from 'country-flag-icons/react/3x2/ES';
+import US from 'country-flag-icons/react/3x2/US';
+import DE from 'country-flag-icons/react/3x2/DE';
 import type { LinkedAccount } from '../../contexts/LinkedAccountsContext';
+import { useCompanyDefaults } from '../../hooks/useCompanyDefaults';
 import { useFontFamily } from '../../hooks/useFontFamily';
+import { useLanguage } from '../../hooks/useLanguage';
 import { useLinkedAccounts } from '../../hooks/useLinkedAccounts';
 import { useNavigation } from '../../hooks/useNavigation';
 import { useNavigationItems } from '../../hooks/useNavigationItems';
@@ -44,8 +51,13 @@ const FONT_OPTIONS = [
   { id: 'nunito-sans', name: 'Nunito Sans', family: "'Nunito Sans', sans-serif", preview: 'A tipografia define a personalidade.' },
 ];
 
+const FLAG_STYLE: CSSProperties = { width: 21, height: 14, borderRadius: 3, display: 'block' };
+
 const LANGUAGE_OPTIONS = [
-  { id: 'pt-BR', label: 'Português (Brasil)' },
+  { id: 'pt-BR', label: 'Português (Brasil)', flag: <BR style={FLAG_STYLE} /> },
+  { id: 'es-ES', label: 'Espanhol (Espanha)', flag: <ES style={FLAG_STYLE} /> },
+  { id: 'en-US', label: 'Inglês (Estados Unidos)', flag: <US style={FLAG_STYLE} /> },
+  { id: 'de-DE', label: 'Alemão (Alemanha)', flag: <DE style={FLAG_STYLE} /> },
 ];
 
 interface TabItem {
@@ -76,12 +88,19 @@ export default function AppShellConnector({
   const { mainNavItems, footerNavItems } = useNavigationItems();
   const { open: openSia } = useSiaActions();
   const { currentProfile } = useProfile();
+  const { language, setLanguage } = useLanguage();
+  const {
+    defaults: companyDefaults,
+    setThemeDefault,
+    setLanguageDefault,
+    setSidebarVariantDefault,
+  } = useCompanyDefaults();
 
   const communicationItems: CommunicationHubItem[] = [
     {
       id: 'ouvidoria',
       label: 'Abrir chamado na Ouvidoria',
-      icon: <Icon name="message-chat-circle" variant="duo" size={20} />,
+      icon: <Icon name="headphones-03" variant="duo" size={20} />,
       iconColor: 'var(--sl-sia-tone-blue)',
       onClick: () => navigateTo('ouvidoria'),
     },
@@ -125,8 +144,27 @@ export default function AppShellConnector({
   /* "Fale conosco" no menu Classic · abre pelo ícone Ajuda do TopMenu (no
      Modern fica no supportSlot da sidebar). */
   const [helpOpen, setHelpOpen] = useState(false);
-  const [language, setLanguage] = useState('pt-BR');
+  const [companySettingsOpen, setCompanySettingsOpen] = useState(false);
   const [notifToggles, setNotifToggles] = useState(buildDefaultNotifState);
+
+  /* Logo da empresa · admin troca em Configurações · reflete no TopMenu. */
+  const [companyLogo, setCompanyLogo] = useState(() => {
+    try {
+      return localStorage.getItem('sl-company-logo') || '/assets/logos/logo-lg-black.svg';
+    } catch {
+      return '/assets/logos/logo-lg-black.svg';
+    }
+  });
+  const handleCompanyLogoChange = useCallback((file: File) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setCompanyLogo(reader.result);
+        try { localStorage.setItem('sl-company-logo', reader.result); } catch { /* ignore */ }
+      }
+    };
+    reader.readAsDataURL(file);
+  }, []);
 
   function toggleNotif(key: string) {
     setNotifToggles((prev) => ({ ...prev, [key]: !prev[key] }));
@@ -140,9 +178,12 @@ export default function AppShellConnector({
   ];
 
   const avatarSecondaryItems = [
-    { label: 'Configuração', icon: <Settings /> },
+    /* Configuração da empresa · só admin (aparência global + padrões). */
+    ...(currentProfile === 'admin'
+      ? [{ label: 'Configurações da Organização', icon: <Settings />, onClick: () => setCompanySettingsOpen(true) }]
+      : []),
     {
-      label: 'Preferências',
+      label: 'Minhas Preferências',
       icon: <SlidersHorizontal />,
       onClick: () => setPrefsOpen(true),
     },
@@ -204,22 +245,14 @@ export default function AppShellConnector({
         {children}
       </AppShell>
 
+      {/* Preferências · pessoal pra todos os roles (admin igual aos demais). */}
       <PreferencesModal
         open={prefsOpen}
         onClose={() => setPrefsOpen(false)}
+        title="Minhas Preferências"
         appearance={{
           themePreference,
           onThemePreferenceChange: setThemePreference,
-          /* Customização de cabeçalho e tipografia é exclusiva do admin ·
-             leader/collaborator só veem o Tema da interface. Omitir as props
-             esconde as seções (PreferencesModal as renderiza só quando presentes). */
-          ...(currentProfile === 'admin' && {
-            headerColors,
-            onHeaderColorsChange: setHeaderColors,
-            fontOptions: FONT_OPTIONS,
-            fontFamily,
-            onFontFamilyChange: (id: string) => setFontFamily(id as 'inter' | 'nunito-sans'),
-          }),
         }}
         notifications={{
           data: NOTIF_DATA,
@@ -236,6 +269,33 @@ export default function AppShellConnector({
           onVariantChange: setSidebarVariant,
         }}
       />
+
+      {/* Configuração da empresa · só admin · aparência global + padrões. */}
+      {currentProfile === 'admin' && (
+        <CompanySettingsModal
+          open={companySettingsOpen}
+          onClose={() => setCompanySettingsOpen(false)}
+          title="Configurações da Organização"
+          appearance={{
+            logoUrl: companyLogo,
+            onLogoChange: handleCompanyLogoChange,
+            headerColors,
+            onHeaderColorsChange: setHeaderColors,
+            fontOptions: FONT_OPTIONS,
+            fontFamily,
+            onFontFamilyChange: (id: string) => setFontFamily(id as 'inter' | 'nunito-sans'),
+          }}
+          defaults={{
+            themeDefault: companyDefaults.theme,
+            onThemeDefaultChange: setThemeDefault,
+            languageOptions: LANGUAGE_OPTIONS,
+            languageDefault: companyDefaults.language,
+            onLanguageDefaultChange: setLanguageDefault,
+            menuVariantDefault: companyDefaults.sidebarVariant,
+            onMenuVariantDefaultChange: setSidebarVariantDefault,
+          }}
+        />
+      )}
 
       <AccountSwitchModal
         open={accountModalOpen}

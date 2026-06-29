@@ -13,13 +13,52 @@ case "$(uname -s)" in
     ;;
 esac
 
+# WSL2 reporta uname=Linux, então NÃO casa o dispatch acima · mas os processos do
+# vite/NutBook são Windows (node.exe), invisíveis pra lsof/pgrep. Sob WSL usamos
+# netstat.exe/taskkill.exe (interop) pra enxergar e matar de fato.
+IS_WSL=false
+if grep -qi microsoft /proc/version 2>/dev/null; then
+  IS_WSL=true
+  NETSTAT_EXE="$(command -v netstat.exe 2>/dev/null || echo /mnt/c/Windows/System32/netstat.exe)"
+  TASKKILL_EXE="$(command -v taskkill.exe 2>/dev/null || echo /mnt/c/Windows/System32/taskkill.exe)"
+fi
+
 cd "$(dirname "$0")/.."
 
 ok() { printf "\033[1;32m✓\033[0m %s\n" "$*"; }
 
+# PIDs Windows escutando na porta (IPv4 + IPv6) · só usado sob WSL.
+win_pids_on_port() {
+  local port="$1"
+  "$NETSTAT_EXE" -ano 2>/dev/null \
+    | tr -d '\r' \
+    | awk -v p=":$port" '$2 ~ p"$" && $4 == "LISTENING" {print $5}' \
+    | sort -u
+}
+
 kill_port() {
   local port="$1" name="$2" pgrep_pattern="$3"
   local pids
+
+  # --- Caminho WSL · netstat.exe + taskkill.exe /F /T (mata workers esbuild filhos) ---
+  if [ "$IS_WSL" = true ]; then
+    pids=$(win_pids_on_port "$port")
+    if [ -z "$pids" ]; then
+      ok "$name · nenhum processo ativo"
+      return 0
+    fi
+    for pid in $pids; do
+      "$TASKKILL_EXE" /F /T /PID "$pid" >/dev/null 2>&1 || true
+    done
+    sleep 1
+    if [ -n "$(win_pids_on_port "$port")" ]; then
+      printf "  \033[1;31m✗\033[0m %s · porta %s ainda ocupada (pids: %s)\n" \
+        "$name" "$port" "$(win_pids_on_port "$port" | tr '\n' ' ')" >&2
+      return 1
+    fi
+    ok "$name encerrado · porta $port livre"
+    return 0
+  fi
 
   pids=$(lsof -ti:"$port" 2>/dev/null || true)
   if [ -z "$pids" ]; then
