@@ -1683,9 +1683,17 @@ interface PricingSectionProps {
   plans: PricingPlan[];
   activePlanId: string | null;
   onActivePlanChange: (id: string | null) => void;
+  title?: string;
+  subtitle?: string;
 }
 
-function PricingSection({ plans, activePlanId, onActivePlanChange }: PricingSectionProps) {
+function PricingSection({
+  plans,
+  activePlanId,
+  onActivePlanChange,
+  title = 'Planos que crescem com a sua empresa',
+  subtitle = 'Comece grátis e escale quando fizer sentido · Plano Básico para começar, PRO sob medida para o tamanho da sua operação.',
+}: PricingSectionProps) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [atStart, setAtStart] = useState(true);
   const [atEnd, setAtEnd] = useState(false);
@@ -1801,10 +1809,8 @@ function PricingSection({ plans, activePlanId, onActivePlanChange }: PricingSect
   return (
     <>
       <div className={styles.sectionTitleGroup}>
-        <h2 className={styles.sectionTitle}>Planos que crescem com a sua empresa</h2>
-        <p className={styles.sectionSubtitle}>
-          Comece grátis e escale quando fizer sentido · Plano Básico para começar, PRO sob medida para o tamanho da sua operação.
-        </p>
+        <h2 className={styles.sectionTitle}>{title}</h2>
+        <p className={styles.sectionSubtitle}>{subtitle}</p>
       </div>
       <div
         className={`${styles.pricingScrollWrapper} ${atStart ? styles.pricingScrollWrapperAtStart : ''} ${atEnd ? styles.pricingScrollWrapperAtEnd : ''}`}
@@ -2609,6 +2615,8 @@ export default function SmartAppDetail({ product, icon, onBack }: SmartAppDetail
                       plans={product.pricingPlans}
                       activePlanId={activePlanId}
                       onActivePlanChange={handleActivePlanChange}
+                      title="Escolha a faixa do seu plano"
+                      subtitle="Você ativa uma faixa e paga no mínimo o valor dela, mesmo enviando menos convites. As features são as mesmas em todas as faixas · muda só o volume de convites do mês."
                     />
                   </div>
                 </section>
