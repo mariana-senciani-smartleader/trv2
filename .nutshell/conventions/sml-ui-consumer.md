@@ -175,3 +175,33 @@ Feito e homologado (8/8 do CI verdes). Dois pega-ratão do pnpm 10/11 que **não
 - **pnpm 10+ bloqueia postinstall de deps** por segurança (`ERR_PNPM_IGNORED_BUILDS`). O `esbuild` (usado pelo Vite) precisa rodar build · aprovar via `allowBuilds: { esbuild: true }` no `pnpm-workspace.yaml` (o pnpm scaffolda o bloco sozinho no primeiro install).
 - Em ambiente sem TTY (scripts), o primeiro install pós-bump pede confirmação pra purgar `node_modules` do formato antigo · usar `--config.confirmModulesPurge=false`.
 - `lockfileVersion` continuou `'9.0'` (pnpm 11 não mudou o formato) · diff de lockfile foi mínimo.
+
+## Guardrail · sincronia de componentes (evita crash na inicialização)
+
+**Problema**: o Nutshell consome `@smartleader/ui` via yalc (`file:.yalc`). Se um componente novo é adicionado no sml-ui mas o pacote do Nutshell não é atualizado (dist do yalc stale, ou versão publicada antiga), o `import { NovoComponente }` resolve `undefined` e a app/SIA quebra na inicialização com erro críptico.
+
+**Guardrail** (`scripts/check-sml-ui-exports.mjs` · `npm run check:sml-ui`):
+- Lê os exports de runtime de `node_modules/@smartleader/ui/dist/index.js` (símlink do `.yalc` no modo local · pacote publicado no modo registry · vale nos 2 modos).
+- Varre `src/**/*.{ts,tsx}` e coleta todo **import de valor** de `@smartleader/ui` (ignora `import type` · tipos são pegos pelo tsc, não causam crash de init).
+- Falha (exit 1) com mensagem acionável se algum import não existe no pacote instalado.
+- Roda automático em **`predev`** e **`prebuild`** · então `npm run dev` / `npm run build` / `nutshell:wake` falham cedo, antes do erro de inicialização.
+
+**Quando o guardrail acusar**: o sml-ui foi atualizado e o Nutshell ficou pra trás.
+- Modo local (`../sml-ui`): `npm run sml-ui:push` (rebuild + yalc push + restart do Vite). Ou o ciclo manual: `pnpm --dir ../sml-ui build:components` → `rsync -a --delete ../sml-ui/packages/components/dist/ .yalc/@smartleader/ui/dist/` → limpar `.vite`.
+- Modo publicado: bumpar a versão de `@smartleader/ui` (changeset → publish) e instalar a versão que já tem o componente.
+
+> Regra geral (invariante 14 do CLAUDE.md): **componente novo do DS usado no Nutshell ⇒ sincronizar o pacote na mesma leva**.
+
+### Versão stale no deploy (relato do Lucas, 2026-06-26)
+
+Sintoma: bumpar `@smartleader/ui` no `package.json` mas o `node_modules` continuar com a versão velha (o npm cacheia o pacote e não re-baixa só com `npm install`). Resultado: componente novo some → crash de init. O Lucas teve que **deletar o `sml-ui`** pra forçar o download da versão nova.
+
+O guardrail (`check-sml-ui-exports.mjs`) agora também compara a versão **requerida** (`package.json`) com a **instalada** (`node_modules/@smartleader/ui/package.json`) e falha se a instalada não satisfaz o range (modo registry · `^x.y.z`/`~x.y.z`/exato). No modo yalc (`file:.yalc`) essa parte é pulada (não há semver).
+
+**Fix quando acusar versão stale:**
+```bash
+rm -rf node_modules/@smartleader/ui && npm install   # local
+npm ci                                                # deploy / CI (install limpo)
+```
+
+**Deploy**: como o guardrail roda em `prebuild`, qualquer deploy que use `npm run build` (Vercel/CI/etc) executa o check antes do build · se a versão/componentes estiverem fora de sync, o build **falha cedo** com mensagem acionável em vez de subir quebrado. Garantir que o pipeline de deploy use `npm run build` (não `vite build` direto, que pularia o `prebuild`). Um gate de CI dedicado (GitHub Actions rodando `npm ci && npm run build`) precisa do token do GitHub Packages como secret do repo.

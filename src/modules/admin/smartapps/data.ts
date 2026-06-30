@@ -12,6 +12,8 @@ export interface PricingPlan {
   id: string;
   name: string;
   monthlyPrice: string;
+  /** Mostra "a partir de" acima do valor (planos com valor mínimo/faixa). */
+  priceFrom?: boolean;
   priceSecondary?: string;
   recommended?: boolean;
   ctaLabel: string;
@@ -143,6 +145,54 @@ export interface BillingData {
   capPackages: CapPackage[];
 }
 
+/* --- Pesquisas · pay-as-you-go por convites -------------------------------
+   Não há diferença de features entre faixas · o que muda é o volume de
+   convites do mês, que define o preço por convite (ou um fixo no Enterprise).
+   Cobrança é mensal (recibo), no modelo "paga pelo que usou". */
+export interface InviteTier {
+  id: string;
+  name: string;
+  minInvites: number;
+  /** Teto da faixa · null = sem teto (Enterprise). */
+  maxInvites: number | null;
+  /** Preço por convite · null quando a faixa é valor fixo mensal. */
+  pricePerInvite: number | null;
+  /** Valor fixo/mês (Enterprise ilimitado). */
+  flatMonthly?: number;
+}
+
+export interface InviteMonthUsage {
+  month: string;
+  invites: number;
+  amount: number;
+}
+
+export interface InviteUsage {
+  monthLabel: string;
+  invitesThisMonth: number;
+  currentTierId: string;
+  /** Cobrança projetada do mês corrente. */
+  projectedAmount: number;
+  monthlyHistory: InviteMonthUsage[];
+}
+
+export interface InviteBillingEntry {
+  id: string;
+  monthLabel: string;
+  invites: number;
+  tierName: string;
+  pricePerInvite: number | null;
+  amount: number;
+  status: BillingStatus;
+  issuedAt: string;
+}
+
+export interface InvitePricingData {
+  tiers: InviteTier[];
+  usage: InviteUsage;
+  statement: InviteBillingEntry[];
+}
+
 export interface SmartAppProduct {
   id: string;
   name: string;
@@ -169,6 +219,8 @@ export interface SmartAppProduct {
   apiConfig?: ApiConfig;
   usageData?: UsageData;
   billingData?: BillingData;
+  /** Pesquisas · pay-as-you-go por convites (faixas + uso + extrato mensal). */
+  invitePricing?: InvitePricingData;
 }
 
 /* Deterministic seed for the Smart Connector daily usage history — keeps
@@ -220,20 +272,24 @@ export const SMART_APPS: SmartAppProduct[] = [
     iconName: 'pesquisas',
     tagline: 'Descubra como seus colaboradores estão se sentindo e tome decisões baseadas em dados.',
     contentTitle: 'Experimente o Básico, Alcance o Pro!',
+    contentSubtitle:
+      'Pesquisas ilimitadas com modelos prontos pra rodar em minutos. Da criação ao plano de ação, transforme o que sua equipe responde em decisões que movem o engajamento.',
     featuresTitle: 'Tudo que você precisa pra ouvir sua equipe',
     featuresSubtitle: 'Da criação ao plano de ação. Transforme respostas em decisões que movem o engajamento.',
     contentBlocks: [
       { text: 'Você já deu o primeiro passo, mas por que parar por aqui? Com o Plano Pro, você desbloqueia pesquisas ilimitadas para entender o que realmente move sua equipe.' },
       { text: 'Descubra como eles estão se sentindo hoje, amanhã e sempre que precisar!' },
       { text: 'Enquanto o Plano Básico oferece uma amostra valiosa, o Plano Pro vai muito além:' },
-      { heading: '7 tipos de pesquisa em uma plataforma' },
-      { text: 'Clima, Pulse/Sentimentos, e-NPS/NPS, Preferência, Engajamento, Satisfação e Psicossocial (NR-1). Todas com modelos prontos e prontas para rodar em minutos.' },
+      { heading: '8 tipos de pesquisa em uma plataforma' },
+      { text: 'Clima, Pulse/Sentimentos, e-NPS/NPS, Preferência, Engajamento, Satisfação, Psicossocial (NR-1) e Entrevista de Desligamento. Todas com modelos prontos e prontas para rodar em minutos.' },
       { heading: 'Pesquisa Psicossocial conforme a NR-1' },
       { text: 'Identifique riscos psicossociais no trabalho com um questionário atualizado conforme a Norma Regulamentadora 1, vigente desde 25 de maio de 2025.' },
       { heading: 'Planos de ação' },
       { text: 'Desenvolva estratégias personalizadas com base nos resultados das pesquisas e melhore a performance da sua equipe.' },
-      { heading: 'Distribuição externa' },
-      { text: 'Convide pessoas de fora da sua equipe via link compartilhável e amplie o alcance das suas pesquisas.' },
+      { heading: 'Pesquisa externa' },
+      { text: 'Centralize no Smartleader a escuta de quem não acessa a plataforma no dia a dia: ex-colaboradores, candidatos, fornecedores, clientes, parceiros ou participantes de projetos específicos. Crie a pesquisa, envie convites automáticos e acompanhe os resultados na plataforma, sem formulários soltos, planilhas manuais ou controles paralelos.' },
+      { heading: 'Pesquisa de desligamento (offboarding)' },
+      { text: 'O uso mais comum é a pesquisa de desligamento (offboarding): entenda os motivos de saída e identifique padrões de gestão, clima, liderança, carreira e cultura, gerando insumos para reduzir turnover e melhorar a experiência dos colaboradores.' },
     ],
     features: [
       {
@@ -243,9 +299,9 @@ export const SMART_APPS: SmartAppProduct[] = [
         visual: 'builder',
       },
       {
-        label: '7 formatos: Clima, Pulse, e-NPS, Preferência, Engajamento, Satisfação, Psicossocial',
-        title: '7 formatos de pesquisa',
-        description: 'Clima, Pulse/Sentimentos, e-NPS/NPS, Preferência, Engajamento, Satisfação e Psicossocial (NR-1). Tudo em uma única plataforma, sem troca de ferramenta.',
+        label: '8 formatos: Clima, Pulse, e-NPS, Preferência, Engajamento, Satisfação, Psicossocial, Entrevista de Desligamento',
+        title: '8 formatos de pesquisa',
+        description: 'Clima, Pulse/Sentimentos, e-NPS/NPS, Preferência, Engajamento, Satisfação, Psicossocial (NR-1) e Entrevista de Desligamento. Tudo em uma única plataforma, sem troca de ferramenta.',
         visual: 'formats',
       },
       {
@@ -310,6 +366,88 @@ export const SMART_APPS: SmartAppProduct[] = [
       'Convide seus colaboradores para participar',
       'Analise os resultados e crie planos de ação',
     ],
+    pricingPlans: [
+      {
+        id: 'basic',
+        name: 'Basic',
+        monthlyPrice: 'R$ 240',
+        priceFrom: true,
+        priceSecondary: 'mínimo · até 99 convites/mês · R$ 8,00 por convite',
+        ctaLabel: 'Ativar',
+        ctaVariant: 'outline',
+        tagline: 'Para começar a ouvir o time · você paga no mínimo o valor de 30 convites, mesmo usando menos.',
+        features: [],
+      },
+      {
+        id: 'starter',
+        name: 'Starter',
+        monthlyPrice: 'R$ 792',
+        priceFrom: true,
+        priceSecondary: 'mínimo · 100 a 300 convites/mês · R$ 7,92 por convite',
+        ctaLabel: 'Ativar',
+        ctaVariant: 'outline',
+        tagline: 'Para escutas recorrentes · mínimo de 100 convites, com preço por convite menor.',
+        features: [],
+      },
+      {
+        id: 'growth',
+        name: 'Growth',
+        monthlyPrice: 'R$ 2.350,81',
+        priceFrom: true,
+        priceSecondary: 'mínimo · 301 a 1.000 convites/mês · R$ 7,81 por convite',
+        recommended: true,
+        ctaLabel: 'Ativar',
+        ctaVariant: 'primary',
+        tagline: 'Para operações com escuta em volume · melhor preço por convite, mínimo de 301.',
+        features: [],
+      },
+      {
+        id: 'enterprise',
+        name: 'Enterprise',
+        monthlyPrice: 'R$ 9.500',
+        priceSecondary: 'convites ilimitados · valor fixo mensal',
+        ctaLabel: 'Falar com consultor',
+        ctaVariant: 'outline',
+        tagline: 'Para grandes volumes · convites ilimitados por um valor fixo, acima de 1.000/mês.',
+        features: [],
+      },
+    ],
+    invitePricing: {
+      tiers: [
+        { id: 'basic', name: 'Basic', minInvites: 1, maxInvites: 99, pricePerInvite: 8.0 },
+        { id: 'starter', name: 'Starter', minInvites: 100, maxInvites: 300, pricePerInvite: 7.92 },
+        { id: 'growth', name: 'Growth', minInvites: 301, maxInvites: 1000, pricePerInvite: 7.81 },
+        {
+          id: 'enterprise',
+          name: 'Enterprise ilimitado',
+          minInvites: 1001,
+          maxInvites: null,
+          pricePerInvite: null,
+          flatMonthly: 9500,
+        },
+      ],
+      usage: {
+        monthLabel: 'Junho de 2026',
+        invitesThisMonth: 342,
+        currentTierId: 'growth',
+        projectedAmount: 2671.02,
+        monthlyHistory: [
+          { month: 'Jan/26', invites: 80, amount: 640.0 },
+          { month: 'Fev/26', invites: 150, amount: 1188.0 },
+          { month: 'Mar/26', invites: 95, amount: 760.0 },
+          { month: 'Abr/26', invites: 420, amount: 3280.2 },
+          { month: 'Mai/26', invites: 310, amount: 2421.1 },
+          { month: 'Jun/26', invites: 342, amount: 2671.02 },
+        ],
+      },
+      statement: [
+        { id: 'inv-2026-05', monthLabel: 'Maio de 2026', invites: 310, tierName: 'Growth', pricePerInvite: 7.81, amount: 2421.1, status: 'pending', issuedAt: '2026-06-01' },
+        { id: 'inv-2026-04', monthLabel: 'Abril de 2026', invites: 420, tierName: 'Growth', pricePerInvite: 7.81, amount: 3280.2, status: 'paid', issuedAt: '2026-05-01' },
+        { id: 'inv-2026-03', monthLabel: 'Março de 2026', invites: 95, tierName: 'Basic', pricePerInvite: 8.0, amount: 760.0, status: 'paid', issuedAt: '2026-04-01' },
+        { id: 'inv-2026-02', monthLabel: 'Fevereiro de 2026', invites: 150, tierName: 'Starter', pricePerInvite: 7.92, amount: 1188.0, status: 'paid', issuedAt: '2026-03-01' },
+        { id: 'inv-2026-01', monthLabel: 'Janeiro de 2026', invites: 80, tierName: 'Basic', pricePerInvite: 8.0, amount: 640.0, status: 'paid', issuedAt: '2026-02-01' },
+      ],
+    },
     faq: [
       {
         question: 'Como funciona a contratação?',
@@ -321,11 +459,15 @@ export const SMART_APPS: SmartAppProduct[] = [
       },
       {
         question: 'Quais tipos de pesquisa eu posso criar?',
-        answer: '7 tipos prontos: Clima, Pulse/Sentimentos, e-NPS/NPS, Preferência, Engajamento, Satisfação e Psicossocial (baseada na NR-1). Todas com modelos exclusivos Smartleader, editáveis ou usados como estão. Qualquer uma pode ser distribuída internamente ou via link externo.',
+        answer: '8 tipos prontos: Clima, Pulse/Sentimentos, e-NPS/NPS, Preferência, Engajamento, Satisfação, Psicossocial (baseada na NR-1) e Entrevista de Desligamento. Todas com modelos exclusivos Smartleader, editáveis ou usados como estão. Qualquer uma pode ser distribuída internamente ou via link externo.',
       },
       {
         question: 'Posso enviar pesquisas para pessoas fora da empresa?',
-        answer: 'Sim. Qualquer um dos 7 tipos pode ser distribuído via link externo com proteção anti-duplicação. Útil para fornecedores, clientes internos, candidatos em processo seletivo ou benchmarks com empresas parceiras.',
+        answer: 'Sim. Qualquer um dos 8 tipos pode ser distribuído via link externo com proteção anti-duplicação. Centraliza a escuta de quem não acessa a plataforma no dia a dia: ex-colaboradores, candidatos, fornecedores, clientes internos e parceiros, sem depender de formulários soltos ou planilhas.',
+      },
+      {
+        question: 'Dá para fazer pesquisa de desligamento (offboarding)?',
+        answer: 'Sim, é um dos principais usos da pesquisa externa. A Entrevista de Desligamento ajuda a entender os motivos de saída e a identificar padrões de gestão, clima, liderança, carreira e cultura, gerando insumos para reduzir turnover. Além do offboarding, dá para usar com candidatos, satisfação de clientes internos, feedback de treinamentos e diagnósticos com públicos externos.',
       },
       {
         question: 'Como os planos de ação são criados?',
@@ -333,11 +475,11 @@ export const SMART_APPS: SmartAppProduct[] = [
       },
       {
         question: 'Tem limite de pesquisas por mês?',
-        answer: 'O Plano Básico inclui uma amostra inicial para conhecer a plataforma. O Plano Pro desbloqueia pesquisas ilimitadas em todos os 7 formatos (Clima, Pulse, e-NPS, Preferência, Engajamento, Satisfação e Psicossocial), sem teto mensal.',
+        answer: 'O Plano Básico inclui uma amostra inicial para conhecer a plataforma. O Plano Pro desbloqueia pesquisas ilimitadas em todos os 8 formatos (Clima, Pulse, e-NPS, Preferência, Engajamento, Satisfação, Psicossocial e Entrevista de Desligamento), sem teto mensal.',
       },
       {
         question: 'Posso personalizar as perguntas?',
-        answer: 'Sim. Você cria perguntas do zero com múltipla escolha, escalas numéricas, escalas com emojis, texto livre e lógica condicional (mostrar pergunta só se a anterior tiver X resposta). Templates prontos de todos os 7 tipos (Clima, Pulse, e-NPS, Preferência, Engajamento, Satisfação e Psicossocial) aceleram a criação.',
+        answer: 'Sim. Você cria perguntas do zero com múltipla escolha, escalas numéricas, escalas com emojis, texto livre e lógica condicional (mostrar pergunta só se a anterior tiver X resposta). Templates prontos de todos os 8 tipos (Clima, Pulse, e-NPS, Preferência, Engajamento, Satisfação, Psicossocial e Entrevista de Desligamento) aceleram a criação.',
       },
       {
         question: 'Os resultados aparecem em tempo real?',

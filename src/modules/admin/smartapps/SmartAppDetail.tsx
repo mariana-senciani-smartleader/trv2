@@ -34,6 +34,8 @@ import type { BillingData, FaqItem, FeatureVisual, PricingPlan, SmartAppFeature,
 import ApiPanel from './panels/ApiPanel';
 import UsagePanel from './panels/UsagePanel';
 import BillingPanel from './panels/BillingPanel';
+import { InviteUsagePanel } from './panels/InviteUsagePanel';
+import { InviteBillingPanel } from './panels/InviteBillingPanel';
 import styles from './styles/smartappDetail.module.css';
 
 type SmartAppTab = 'overview' | 'api' | 'usage' | 'billing';
@@ -1681,9 +1683,17 @@ interface PricingSectionProps {
   plans: PricingPlan[];
   activePlanId: string | null;
   onActivePlanChange: (id: string | null) => void;
+  title?: string;
+  subtitle?: string;
 }
 
-function PricingSection({ plans, activePlanId, onActivePlanChange }: PricingSectionProps) {
+function PricingSection({
+  plans,
+  activePlanId,
+  onActivePlanChange,
+  title = 'Planos que crescem com a sua empresa',
+  subtitle = 'Comece grátis e escale quando fizer sentido · Plano Básico para começar, PRO sob medida para o tamanho da sua operação.',
+}: PricingSectionProps) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [atStart, setAtStart] = useState(true);
   const [atEnd, setAtEnd] = useState(false);
@@ -1799,10 +1809,8 @@ function PricingSection({ plans, activePlanId, onActivePlanChange }: PricingSect
   return (
     <>
       <div className={styles.sectionTitleGroup}>
-        <h2 className={styles.sectionTitle}>Planos que crescem com a sua empresa</h2>
-        <p className={styles.sectionSubtitle}>
-          Comece grátis e escale quando fizer sentido · Plano Básico para começar, PRO sob medida para o tamanho da sua operação.
-        </p>
+        <h2 className={styles.sectionTitle}>{title}</h2>
+        <p className={styles.sectionSubtitle}>{subtitle}</p>
       </div>
       <div
         className={`${styles.pricingScrollWrapper} ${atStart ? styles.pricingScrollWrapperAtStart : ''} ${atEnd ? styles.pricingScrollWrapperAtEnd : ''}`}
@@ -1853,6 +1861,9 @@ function PricingSection({ plans, activePlanId, onActivePlanChange }: PricingSect
               </div>
 
               <div className={styles.pricingPriceBlock}>
+                {plan.priceFrom && (
+                  <span className={styles.pricingPlanPriceFrom}>a partir de</span>
+                )}
                 <div className={styles.pricingPriceRow}>
                   <span
                     className={`${styles.pricingPlanPrice} ${isFree ? styles.pricingPlanPriceFree : ''} ${isCustom ? styles.pricingPlanPriceCustom : ''}`}
@@ -1870,19 +1881,21 @@ function PricingSection({ plans, activePlanId, onActivePlanChange }: PricingSect
 
               <p className={styles.pricingPlanTagline}>{plan.tagline}</p>
 
-              <div className={styles.pricingIncludes}>
-                <span className={styles.pricingIncludesLabel}>Inclui:</span>
-                <ul className={styles.pricingFeatures}>
-                  {plan.features.map((feature) => (
-                    <li key={feature} className={styles.pricingFeature}>
-                      <span className={styles.pricingFeatureIcon}>
-                        <Check size={12} strokeWidth={2.5} />
-                      </span>
-                      <span className={styles.pricingFeatureLabel}>{feature}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+              {plan.features.length > 0 && (
+                <div className={styles.pricingIncludes}>
+                  <span className={styles.pricingIncludesLabel}>Inclui:</span>
+                  <ul className={styles.pricingFeatures}>
+                    {plan.features.map((feature) => (
+                      <li key={feature} className={styles.pricingFeature}>
+                        <span className={styles.pricingFeatureIcon}>
+                          <Check size={12} strokeWidth={2.5} />
+                        </span>
+                        <span className={styles.pricingFeatureLabel}>{feature}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
 
               <button
                 type="button"
@@ -2108,6 +2121,8 @@ export default function SmartAppDetail({ product, icon, onBack }: SmartAppDetail
        contratar algo que já está ativo). */
   const [activePlanId, setActivePlanId] = useState<string | null>(() => {
     if (!product.pricingPlans || product.pricingPlans.length === 0) return null;
+    // Pesquisas (invitePricing) · cliente precisa selecionar a faixa · começa sem ativo.
+    if (product.invitePricing) return null;
     if (product.plan === 'pro') return product.pricingPlans[0].id;
     const preActive = product.pricingPlans.find((p) => p.ctaLabel === 'Plano ativo');
     return preActive ? preActive.id : null;
@@ -2166,7 +2181,8 @@ export default function SmartAppDetail({ product, icon, onBack }: SmartAppDetail
     const wasNull = activePlanId === null;
     setActivePlanId(nextId);
     if (wasNull && nextId !== null) {
-      setActiveTab('api');
+      // Connector vai pra API; Pesquisas (sem API) vai direto pro Uso.
+      setActiveTab(product.apiConfig ? 'api' : 'usage');
       requestAnimationFrame(() => {
         window.scrollTo({ top: 0, behavior: 'smooth' });
       });
@@ -2198,7 +2214,10 @@ export default function SmartAppDetail({ product, icon, onBack }: SmartAppDetail
   const planLabel = product.plan === 'pro' ? 'Plano PRO' : 'Plano Básico';
   const isContracted = activePlanId !== null;
   const hasContractedData = Boolean(product.apiConfig && usageData && billingData);
-  const showTabs = isContracted && hasContractedData;
+  // Pesquisas · pay-as-you-go por convites · tem Uso + Cobrança (sem aba API).
+  const invitePricing = product.invitePricing;
+  const hasInviteData = Boolean(invitePricing);
+  const showTabs = isContracted && (hasContractedData || hasInviteData);
   const media = product.mediaItems ?? [];
   const hasMedia = media.length > 0;
   const baseFeatures = product.features.filter((f) => !f.proOnly);
@@ -2274,7 +2293,10 @@ export default function SmartAppDetail({ product, icon, onBack }: SmartAppDetail
 
   const tabs: { id: SmartAppTab; label: string; icon: ReactNode }[] = [
     { id: 'overview', label: 'Sobre',    icon: <BookOpen  size={16} strokeWidth={2} /> },
-    { id: 'api',      label: 'API',      icon: <Code      size={16} strokeWidth={2} /> },
+    // Aba API só pra apps com apiConfig (Connector) · Pesquisas não tem API.
+    ...(product.apiConfig
+      ? [{ id: 'api' as SmartAppTab, label: 'API', icon: <Code size={16} strokeWidth={2} /> }]
+      : []),
     { id: 'usage',    label: 'Uso',      icon: <BarChart3 size={16} strokeWidth={2} /> },
     { id: 'billing',  label: 'Cobrança', icon: <Receipt   size={16} strokeWidth={2} /> },
   ];
@@ -2401,7 +2423,7 @@ export default function SmartAppDetail({ product, icon, onBack }: SmartAppDetail
                   ) : product.contentTitle}
                 </h2>
                 <p className={styles.sectionSubtitle}>
-                  {(product.contentSubtitle ?? 'Sincronização automática com o sistema de folha mantém sua base de colaboradores sempre atualizada. Endpoints REST disponibilizam dados para consumo em ferramentas de BI ou sistemas proprietários, com monitoramento de volume incluso no plano contratado.')
+                  {(product.contentSubtitle ?? product.tagline)
                     .split('\n')
                     .map((line, i) => (
                       <Fragment key={i}>
@@ -2579,8 +2601,28 @@ export default function SmartAppDetail({ product, icon, onBack }: SmartAppDetail
             </section>
           )}
 
-          {/* Pricing block (Connector, Marketplace, Jornada) OR Pesquisas voice callout OR Pro callout fallback */}
-          {product.pricingPlans && product.pricingPlans.length > 0 ? (
+          {/* Pesquisas · mantém o voice callout existente E os planos (cards
+             com Ativar, mesmo modelo do Connector) entram logo abaixo. */}
+          {product.id === 'pesquisas' ? (
+            <>
+              <section className={`${styles.sectionBlock} ${styles.sectionBlockFlush}`}>
+                <PesquisasVoiceCallout />
+              </section>
+              {product.pricingPlans && product.pricingPlans.length > 0 && (
+                <section className={`${styles.sectionBlock} ${styles.sectionBlockPlain}`}>
+                  <div className={styles.sectionBlockInner}>
+                    <PricingSection
+                      plans={product.pricingPlans}
+                      activePlanId={activePlanId}
+                      onActivePlanChange={handleActivePlanChange}
+                      title="Escolha a faixa do seu plano"
+                      subtitle="Você ativa uma faixa e paga no mínimo o valor dela, mesmo enviando menos convites. As features são as mesmas em todas as faixas · muda só o volume de convites do mês."
+                    />
+                  </div>
+                </section>
+              )}
+            </>
+          ) : product.pricingPlans && product.pricingPlans.length > 0 ? (
             <section className={`${styles.sectionBlock} ${styles.sectionBlockPlain}`}>
               <div className={styles.sectionBlockInner}>
                 <PricingSection
@@ -2589,10 +2631,6 @@ export default function SmartAppDetail({ product, icon, onBack }: SmartAppDetail
                   onActivePlanChange={handleActivePlanChange}
                 />
               </div>
-            </section>
-          ) : product.id === 'pesquisas' ? (
-            <section className={`${styles.sectionBlock} ${styles.sectionBlockFlush}`}>
-              <PesquisasVoiceCallout />
             </section>
           ) : (
             proFeatures.length > 0 && (
@@ -2655,7 +2693,7 @@ export default function SmartAppDetail({ product, icon, onBack }: SmartAppDetail
             <ApiPanel apiConfig={product.apiConfig} />
           )}
 
-          {/* Usage tab — KPIs, charts, per-endpoint breakdown */}
+          {/* Usage tab — KPIs, charts, per-endpoint breakdown (Connector) */}
           {showTabs && activeTab === 'usage' && usageData && product.apiConfig && billingData && (
             <UsagePanel
               usage={usageData}
@@ -2665,11 +2703,31 @@ export default function SmartAppDetail({ product, icon, onBack }: SmartAppDetail
             />
           )}
 
-          {/* Billing tab — statement table, CAP purchase */}
+          {/* Usage tab — convites no mês + faixa (Pesquisas pay-as-you-go) */}
+          {showTabs && activeTab === 'usage' && invitePricing && (
+            <InviteUsagePanel
+              tiers={invitePricing.tiers}
+              usage={invitePricing.usage}
+              plans={product.pricingPlans ?? []}
+              activePlanId={activePlanId}
+              onUpgrade={() => setActiveTab('overview')}
+            />
+          )}
+
+          {/* Billing tab — statement table, CAP purchase (Connector) */}
           {showTabs && activeTab === 'billing' && billingData && (
             <BillingPanel
               billing={billingData}
               onCapContracted={handleCapContracted}
+            />
+          )}
+
+          {/* Billing tab — extrato mensal + recibo (Pesquisas pay-as-you-go) */}
+          {showTabs && activeTab === 'billing' && invitePricing && (
+            <InviteBillingPanel
+              statement={invitePricing.statement}
+              usage={invitePricing.usage}
+              appName={product.name}
             />
           )}
         </ContentContainer>
@@ -2766,15 +2824,19 @@ export default function SmartAppDetail({ product, icon, onBack }: SmartAppDetail
             </div>
             <div className={styles.stickyBarActions}>
               {product.id === 'pesquisas' ? (
-                /* Pesquisas: Basic is always active by default. "Contratar"
-                   opens a commercial-contact request modal. */
-                <button
-                  className={styles.ctaPrimary}
-                  type="button"
-                  onClick={openContractRequest}
-                >
-                  Contratar
-                </button>
+                /* Pesquisas: ao ativar uma faixa, vira "Gerenciar usuários".
+                   Sem faixa ativa, "Contratar" abre o contato comercial. */
+                isContracted ? (
+                  <button className={styles.ctaOutline} type="button">Gerenciar usuários</button>
+                ) : (
+                  <button
+                    className={styles.ctaPrimary}
+                    type="button"
+                    onClick={openContractRequest}
+                  >
+                    Contratar
+                  </button>
+                )
               ) : isContracted ? (
                 <button className={styles.ctaOutline} type="button">Gerenciar usuários</button>
               ) : (

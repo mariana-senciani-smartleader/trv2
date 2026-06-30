@@ -123,8 +123,26 @@ Consumer pode sobrescrever com prop `persist` (6 funções load/save × 3 slices
 | KB ingestion / retrieval | Não implementado |
 | Sync cross-device | Não implementado |
 | Telemetria de feedback | Estado local apenas |
+| **Rotinas · execução** | **Mock · `executeRoutine` do consumer gera Resultado de exemplo, `nextRunAt` calculado mas nada roda sozinho** |
+| Rotinas · UI / persistência / detecção de intenção | Real (UI, localStorage `sl-sia-routines-v1`, detecção por palavra-chave) |
 
 A grande pendência é o LLM real. Doc detalhada em `docs/sia-setup.md§2.2`.
+
+## Rotinas (automações agendadas)
+
+"Peça pra SIA uma vez, ela faz pra sempre." Automações que operam nos módulos (metas, feedback, desempenho, pesquisas, PDI, treinamento, recrutamento): geram relatório/resumo/lista, disparam lembrete (nudge) ou registram ação (log), numa frequência e horário. Mora **inteiramente dentro da SIA** (não é módulo · o Início não tem nada de rotinas) · entry "Rotinas" no rodapé do histórico + chip no welcome.
+
+**Separação infra vs conteúdo** (igual às skills):
+- **Pacote** (`@smartleader/ui`) · estado, view (`SiaRoutines`), card de criação de 4 campos (`SiaRoutineCreate`), card/detalhe/resultado, persistência versionada, helpers puros `nextRun` / `formatSchedule` / `detectRoutineIntent`.
+- **Nutshell** (`src/config/siaRoutines.ts`) · `routineCatalogForRole(role)` (catálogo por módulo/role), `mockExecuteRoutine` (gera Resultado markdown por tipo), `recipientOptionsForRole`. Tudo scoped por `useProfile` no `SiaBridge`.
+
+**Scoping por role** · admin (RH/C-level) opera no nível da empresa (destinatários `me/team/company/emails`), líder no time (`me/team/emails`), colaborador no individual (`me/emails`).
+
+**Criação** · (1) card de confirmação a partir do chip "Criar rotina automática" ou da entry "Rotinas"; (2) detecção mock por palavra-chave no chat (ex "toda segunda me manda as metas atrasadas") oferece o card via barra de dica acima do input. NL real chega com o LLM.
+
+**Props no `<SiaProvider>`** · `routineActionCatalog` (vazio/ausente esconde a feature), `executeRoutine`, `routineRecipientOptions`, `maxRoutinesSoftCap` (default 6 · só aviso, não bloqueia).
+
+**Fronteira backend** (futuro) · scheduler/cron real, execução contra dados reais dos módulos, entrega por email (connectors), parsing NL por LLM, audit server-side, multi-tenant. Detalhe em `docs/sia-setup.md`.
 
 ## Risco / pegadinhas conhecidas
 
