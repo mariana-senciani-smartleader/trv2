@@ -2,6 +2,7 @@ import { useCallback, useMemo, type ReactNode } from 'react';
 import { SiaProvider, type SiaScreenContext } from '@smartleader/ui';
 import { useNavigation } from '../hooks/useNavigation';
 import { useNavigationItems } from '../hooks/useNavigationItems';
+import { useProfile } from '../hooks/useProfile';
 import type { NavItemData, SubMenuItem } from '../config/navigation/types';
 import {
   SMARTLEADER_SYSTEM_SKILLS,
@@ -9,6 +10,11 @@ import {
   SUGGESTED_PROMPTS,
   FALLBACK_WELCOME_SKILL_IDS,
 } from '../config/siaSystemSkills';
+import {
+  routineCatalogForRole,
+  recipientOptionsForRole,
+  mockExecuteRoutine,
+} from '../config/siaRoutines';
 import { siaTranscribeAudio } from '../config/siaTranscribe';
 
 /* Mapa id → label dos itens de navegação (inclui submenus aninhados) · fonte
@@ -32,6 +38,18 @@ function collectLabels(items: readonly NavItemData[], map: Map<string, string>):
 export function SiaBridge({ children }: { children: ReactNode }) {
   const { activeModuleId } = useNavigation();
   const nav = useNavigationItems();
+  const { currentProfile } = useProfile();
+
+  /* Catálogo de rotinas + destinatários scoped pelo role ativo · admin opera no
+     nível da empresa, líder no time, colaborador no individual. */
+  const routineActionCatalog = useMemo(
+    () => routineCatalogForRole(currentProfile),
+    [currentProfile],
+  );
+  const routineRecipientOptions = useMemo(
+    () => recipientOptionsForRole(currentProfile),
+    [currentProfile],
+  );
 
   const labelMap = useMemo(() => {
     const map = new Map<string, string>();
@@ -64,6 +82,10 @@ export function SiaBridge({ children }: { children: ReactNode }) {
       transcribeAudio={siaTranscribeAudio}
       currentModuleId={activeModuleId ?? undefined}
       screenContextProvider={screenContextProvider}
+      routineActionCatalog={routineActionCatalog}
+      routineRecipientOptions={routineRecipientOptions}
+      executeRoutine={mockExecuteRoutine}
+      allowCustomRoutine
     >
       {children}
     </SiaProvider>

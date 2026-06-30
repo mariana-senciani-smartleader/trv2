@@ -144,6 +144,21 @@ Doc detalhada com setup step-by-step: **`docs/sia-transcribe-server.md`**
 - Sobrescrever via prop `persist` no `<SiaProvider>` (Nutshell · em `SiaBridge.tsx`) · passar 6 funções `loadHistory/saveHistory/loadSkills/saveSkills/loadPrefs/savePrefs` que chamam backend + cache local
 - Estratégia recomendada · `loadX` retorna cache local imediato + dispara `pushFromBackend` async em background, próxima sessão fica com dados sincronizados
 
+### 2.6 · Rotinas (automações agendadas)
+
+**Estado atual**: frontend-first mock. A UI completa (criar/listar/editar/pausar/excluir/executar agora), a persistência (`localStorage` · `sl-sia-routines-v1`) e a detecção de intenção por palavra-chave no chat são reais. A **execução é mockada** · `executeRoutine` (Nutshell · `src/config/siaRoutines.ts` · `mockExecuteRoutine`) devolve um Resultado de exemplo em markdown; `nextRunAt` é calculado por `nextRun()` mas **nada roda sozinho** (não há scheduler). Catálogo de ações e destinatários são scoped por role via `useProfile` no `SiaBridge`.
+
+**Pra produção**:
+1. **Scheduler/cron real** · serviço que dispara as rotinas no `nextRunAt` (cron por tenant ou fila tipo BullMQ/Temporal) e grava cada execução
+2. **Executor contra dados reais** · substituir `executeRoutine` por chamada ao backend que consulta o módulo (metas/clima/feedback/...) e monta o Resultado (provavelmente com LLM pra sumarização)
+3. **Entrega por email/notificação** · quando `recipient.kind` ≠ `me`, enviar via connector (Gmail/M365) ou central de notificações · hoje só registra o Resultado no histórico
+4. **Parsing NL real** · trocar `detectRoutineIntent` (heurística por keyword) por extração via LLM (ação + agenda + destinatário a partir da frase livre)
+5. **Audit + multi-tenant** · log server-side de quem criou/rodou o quê, RLS por empresa
+
+**Onde fazer hook**:
+- Props no `<SiaProvider>` (Nutshell · `SiaBridge.tsx`) · `routineActionCatalog` (catálogo filtrado por role), `executeRoutine` (troca o mock pelo executor real), `routineRecipientOptions`, `maxRoutinesSoftCap`
+- Persistência das rotinas entra no mesmo `persist` override quando o backend existir (hoje usa o default localStorage)
+
 ---
 
 ## 3 · Variáveis de ambiente (consolidado)
