@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { ChevronRight, KeyRound, Plus } from 'lucide-react';
 import type { KeyResult, OKR } from '../types';
-import { calculateKRProgress } from '../logic/progress';
+import { calculateKRProgress, krTreeHasSurplus } from '../logic/progress';
 import { isKrComplete } from '../logic/completeness';
 import { getManagerForKr } from '../logic/managers';
-import { formatKrValue } from '../logic/format';
+import { formatKrValue, truncate, KR_TITLE_MAX_DISPLAY } from '../logic/format';
 import { useMetas } from '../../../../hooks/useMetas';
 import { useMetasOkrVersion } from '../../../../hooks/useMetasOkrVersion';
 import { useMetasViewProfile } from '../../../../hooks/useMetasViewProfile';
@@ -16,6 +16,7 @@ import KrAvatarsWithTooltips from './KrAvatarsWithTooltips';
 import KrExpandedPanel from './KrExpandedPanel';
 import MetasDropdownMenu from './MetasDropdownMenu';
 import MiniProgress from './MiniProgress';
+import SurplusBadge from './SurplusBadge';
 import hierarchyStyles from '../styles/hierarchy.module.css';
 import krStyles from '../styles/kr.module.css';
 
@@ -96,6 +97,8 @@ export default function KrRow({
 
   const manager = getManagerForKr(kr, okrs, krs);
   const progress = calculateKRProgress(kr);
+  // Superávit deste KR ou de algum filho · marcador propaga subindo a árvore.
+  const hasSurplus = krTreeHasSurplus(kr.id, krs);
   // V5 · cascata uniforme · KRs de org e team usam o mesmo indent (48px) relativo
   // ao card pai · alinha key icons na mesma posição visual em ambos contextos.
   const indentClass = isV2
@@ -165,11 +168,18 @@ export default function KrRow({
             aria-hidden="true"
           />
           <div>
-            <p className={krStyles.krTitle}>{kr.title}</p>
-            {hasChildren && (
-              <p className={krStyles.krMeta}>
-                {children.length} {children.length === 1 ? 'KR Filho' : 'KRs Filhos'}
-              </p>
+            <p className={krStyles.krTitle} title={kr.title}>
+              {truncate(kr.title, KR_TITLE_MAX_DISPLAY)}
+            </p>
+            {(hasSurplus || hasChildren) && (
+              <div className={krStyles.krMetaRow}>
+                {hasSurplus && <SurplusBadge variant={progress > 100 ? 'source' : 'contains'} />}
+                {hasChildren && (
+                  <span className={krStyles.krMeta}>
+                    {children.length} {children.length === 1 ? 'KR Filho' : 'KRs Filhos'}
+                  </span>
+                )}
+              </div>
             )}
           </div>
         </div>

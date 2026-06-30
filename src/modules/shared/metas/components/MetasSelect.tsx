@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from 'react';
 import { createPortal } from 'react-dom';
-import { ChevronDown, X } from 'lucide-react';
+import { ChevronDown, Plus, X } from 'lucide-react';
 import styles from '../styles/select.module.css';
 
 export interface MetasSelectOption {
@@ -25,6 +25,9 @@ export interface MetasSelectOption {
   /** Ícone decorativo na extremidade direita da linha (ex: "+" da ação "Outro").
    *  Não é interativo · a própria option já dispara a ação ao ser clicada. */
   trailingIcon?: ReactNode;
+  /** Ação custom ao clicar (em vez de selecionar o value). Usada pela option
+   *  sintética de "Criar" no modo searchable. */
+  onSelect?: () => void;
 }
 
 interface MetasSelectProps {
@@ -35,7 +38,24 @@ interface MetasSelectProps {
   disabled?: boolean;
   ariaLabel?: string;
   triggerText?: ReactNode;
+  /** Combobox com busca · troca o trigger por um input que filtra as options. */
+  searchable?: boolean;
+  /** Quando o texto buscado não bate em nenhuma option, oferece "Criar «texto»"
+   *  no fim da lista. Só aplica no modo searchable. */
+  onCreate?: (query: string) => void;
+  /** Rótulo da option de criar · default `Criar "texto"`. */
+  createLabel?: (query: string) => ReactNode;
+  /** Limite de caracteres do input de busca (modo searchable) · limita também o
+   *  texto que vira "Criar «texto»". */
+  maxLength?: number;
 }
+
+/** Normaliza pra busca: minúsculas e sem acentos (remove marcas combinantes). */
+function normalize(text: string): string {
+  return text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+}
+
+const CREATE_VALUE = '__metas_select_create__';
 
 export default function MetasSelect({
   value,
@@ -45,11 +65,17 @@ export default function MetasSelect({
   disabled,
   ariaLabel,
   triggerText,
+  searchable,
+  onCreate,
+  createLabel,
+  maxLength,
 }: MetasSelectProps) {
   const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState('');
   const [anchor, setAnchor] = useState<{ top: number; left: number; width: number } | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLUListElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   const listboxId = useId();
 
   /* Menu portalado pra document.body · ancorado ao trigger (recalcula em
@@ -76,9 +102,13 @@ export default function MetasSelect({
       if (rootRef.current?.contains(t)) return;
       if (menuRef.current?.contains(t)) return;
       setOpen(false);
+      setQuery('');
     }
     function handleKey(event: KeyboardEvent) {
-      if (event.key === 'Escape') setOpen(false);
+      if (event.key === 'Escape') {
+        setOpen(false);
+        setQuery('');
+      }
     }
     document.addEventListener('mousedown', handleClickOutside);
     document.addEventListener('keydown', handleKey);
@@ -91,25 +121,98 @@ export default function MetasSelect({
   const selected = options.find(o => o.value === value);
   const displayLabel = triggerText ?? selected?.label;
 
+  /* Texto pesquisável de uma option · usa o label quando string, senão o value. */
+  const optionText = (o: MetasSelectOption) => (typeof o.label === 'string' ? o.label : o.value);
+
+  const trimmedQuery = query.trim();
+  const filtered =
+    searchable && trimmedQuery
+      ? options.filter(o => normalize(optionText(o)).includes(normalize(trimmedQuery)))
+      : options;
+  /* "Criar «texto»" só quando há busca sem match exato e o consumidor permite. */
+  const showCreate =
+    Boolean(searchable && onCreate && trimmedQuery) &&
+    !options.some(o => normalize(optionText(o)) === normalize(trimmedQuery));
+  const displayedOptions: MetasSelectOption[] = showCreate
+    ? [
+        ...filtered,
+        {
+          value: CREATE_VALUE,
+          label: createLabel ? createLabel(trimmedQuery) : `Criar "${trimmedQuery}"`,
+          separatorBefore: filtered.length > 0,
+          trailingIcon: <Plus size={16} strokeWidth={2} aria-hidden="true" />,
+          onSelect: () => onCreate?.(trimmedQuery),
+        },
+      ]
+    : filtered;
+
+  const selectOption = (option: MetasSelectOption) => {
+    if (option.onSelect) option.onSelect();
+    else onChange(option.value);
+    setQuery('');
+    setOpen(false);
+  };
+
   return (
     <div className={styles.root} ref={rootRef}>
-      <button
-        type="button"
-        className={styles.trigger}
-        onClick={() => !disabled && setOpen(prev => !prev)}
-        disabled={disabled}
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        aria-controls={listboxId}
-        aria-label={ariaLabel}
-      >
-        {displayLabel != null && displayLabel !== '' ? (
-          <span>{displayLabel}</span>
-        ) : (
-          <span className={styles.placeholder}>{placeholder ?? 'Selecione'}</span>
-        )}
-        <ChevronDown size={16} strokeWidth={2} aria-hidden="true" />
-      </button>
+      {searchable ? (
+        <div
+          className={styles.trigger}
+          onClick={() => {
+            if (disabled) return;
+            setOpen(true);
+            inputRef.current?.focus();
+          }}
+        >
+          <input
+            ref={inputRef}
+            type="text"
+            className={styles.searchInput}
+            role="combobox"
+            aria-expanded={open}
+            aria-controls={listboxId}
+            aria-autocomplete="list"
+            aria-label={ariaLabel}
+            disabled={disabled}
+            maxLength={maxLength}
+            placeholder={placeholder ?? 'Selecione'}
+            value={open ? query : value}
+            onChange={e => {
+              setQuery(e.target.value);
+              setOpen(true);
+            }}
+            onFocus={() => {
+              setOpen(true);
+              setQuery('');
+            }}
+            onKeyDown={e => {
+              if (e.key === 'Enter' && open && displayedOptions.length > 0) {
+                e.preventDefault();
+                selectOption(displayedOptions[0]);
+              }
+            }}
+          />
+          <ChevronDown size={16} strokeWidth={2} aria-hidden="true" />
+        </div>
+      ) : (
+        <button
+          type="button"
+          className={styles.trigger}
+          onClick={() => !disabled && setOpen(prev => !prev)}
+          disabled={disabled}
+          aria-haspopup="listbox"
+          aria-expanded={open}
+          aria-controls={listboxId}
+          aria-label={ariaLabel}
+        >
+          {displayLabel != null && displayLabel !== '' ? (
+            <span>{displayLabel}</span>
+          ) : (
+            <span className={styles.placeholder}>{placeholder ?? 'Selecione'}</span>
+          )}
+          <ChevronDown size={16} strokeWidth={2} aria-hidden="true" />
+        </button>
+      )}
       {open && anchor && createPortal(
         <ul
           ref={menuRef}
@@ -125,7 +228,7 @@ export default function MetasSelect({
             zIndex: 200,
           }}
         >
-          {options.map(option => (
+          {displayedOptions.map(option => (
             <Fragment key={option.value}>
               {option.separatorBefore && (
                 <li className={styles.separator} role="separator" aria-hidden="true" />
@@ -140,10 +243,7 @@ export default function MetasSelect({
                   aria-selected={option.value === value}
                   className={styles.option}
                   disabled={option.disabled}
-                  onClick={() => {
-                    onChange(option.value);
-                    setOpen(false);
-                  }}
+                  onClick={() => selectOption(option)}
                 >
                   {option.label}
                   {option.trailingIcon && (
@@ -160,6 +260,7 @@ export default function MetasSelect({
                     onClick={e => {
                       e.stopPropagation();
                       setOpen(false);
+                      setQuery('');
                       option.onRemove?.();
                     }}
                   >
@@ -169,6 +270,11 @@ export default function MetasSelect({
               </li>
             </Fragment>
           ))}
+          {displayedOptions.length === 0 && (
+            <li className={styles.emptyState} role="presentation">
+              Nenhum resultado
+            </li>
+          )}
         </ul>,
         document.body,
       )}

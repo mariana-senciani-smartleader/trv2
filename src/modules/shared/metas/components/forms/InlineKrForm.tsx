@@ -1,14 +1,14 @@
 import { useState } from 'react';
 import { Button, Input } from '@smartleader/ui';
 import { KeyRound, Type } from 'lucide-react';
-import { SECTORS } from '../../logic/constants';
 import { useMetas } from '../../../../../hooks/useMetas';
 import { useMetasViewProfile } from '../../../../../hooks/useMetasViewProfile';
-import { currentUserName } from '../../logic/visibility';
+import { currentUserName, isAllAccessView } from '../../logic/visibility';
+import { collaboratorSector } from '../../logic/collaborators';
 import { selectOnFocus } from '../../logic/selectOnFocus';
 import { unitInputAddons } from '../../logic/unitInputAddons';
 import MetasSelect from '../MetasSelect';
-import ResponsibleSelect from '../ResponsibleSelect';
+import ResponsibleField from '../ResponsibleField';
 import UnitSelect from '../UnitSelect';
 import formStyles from '../../styles/forms.module.css';
 import type { KRType } from '../../types';
@@ -28,7 +28,6 @@ export default function InlineKrForm({ okrId, onClose }: InlineKrFormProps) {
   const viewProfile = useMetasViewProfile();
   const [title, setTitle] = useState('');
   const [responsible, setResponsible] = useState(currentUserName(viewProfile));
-  const [sector, setSector] = useState('');
   const [initialValue, setInitialValue] = useState('');
   const [targetValue, setTargetValue] = useState('');
   const [unit, setUnit] = useState('');
@@ -46,7 +45,8 @@ export default function InlineKrForm({ okrId, onClose }: InlineKrFormProps) {
       targetValue: parseFloat(targetValue),
       type,
       unit: unit || 'Unidades',
-      sector: sector || undefined,
+      // Setor do KR é sempre o do responsável (não é configurável no form).
+      sector: collaboratorSector(responsible),
     });
     onClose();
   };
@@ -69,17 +69,12 @@ export default function InlineKrForm({ okrId, onClose }: InlineKrFormProps) {
         onChange={e => setTitle(e.target.value)}
       />
 
-      <ResponsibleSelect value={responsible} onChange={setResponsible} required />
-
-      <div className={formStyles.formField}>
-        <span className={formStyles.formLabel}>Setor / Área</span>
-        <MetasSelect
-          value={sector}
-          onChange={setSector}
-          options={SECTORS.map(s => ({ value: s, label: s }))}
-          placeholder="Selecione o setor"
-        />
-      </div>
+      <ResponsibleField
+        value={responsible}
+        onChange={setResponsible}
+        required
+        alwaysVisible={isAllAccessView(viewProfile)}
+      />
 
       <p className={formStyles.metricLabel}>Definição de métrica</p>
 

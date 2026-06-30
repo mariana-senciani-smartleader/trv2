@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Avatar, Tooltip, SegmentedControl } from '@smartleader/ui';
 import { ChevronRight, Plus, Target, Users } from 'lucide-react';
 import type { KeyResult, OKR } from '../types';
-import { calculateOKRProgress } from '../logic/progress';
+import { calculateOKRProgress, okrTreeHasSurplus } from '../logic/progress';
 import { isOkrComplete } from '../logic/completeness';
 import { getAvatarUrl } from '../logic/avatars';
 import { getTeamLabel } from '../logic/teams';
@@ -19,6 +19,7 @@ import KrsPill from './KrsPill';
 import MetasDropdownMenu from './MetasDropdownMenu';
 import MiniProgress from './MiniProgress';
 import SubsectionHeader from './SubsectionHeader';
+import SurplusBadge from './SurplusBadge';
 import TeamOkrPill from './TeamOkrPill';
 import hierarchyStyles from '../styles/hierarchy.module.css';
 
@@ -146,6 +147,9 @@ export default function OkrCard(props: OkrCardProps) {
   // contabilizado) · usa a base completa (`allKrs`), não a lista de visibilidade que
   // esconde encerrados com o toggle. O filtro por okrId isola este OKR.
   const progress = calculateOKRProgress(okr.id, allKrs);
+  // Superávit propaga de baixo pra cima · acende se este OKR (ou um OKR de Time
+  // descendente) tem KR com resultado acima da meta. Base completa (allKrs), igual ao progresso.
+  const hasSurplus = okrTreeHasSurplus(okr.id, cycleOkrs, allKrs);
   const okrKrs = cycleKrs.filter(kr => kr.okrId === okr.id && !kr.parentKrId && isKrVisible(kr));
   // V5 aninha OKRs de Time dentro do pai (igual V1/V2/V3) · só V4 puro mantém seção separada
   const isV4Strict = version === 'v4';
@@ -221,8 +225,9 @@ export default function OkrCard(props: OkrCardProps) {
               <p className={hierarchyStyles.teamBreadcrumbV4}>{parentOkrTitle}</p>
             )}
             <p className={hierarchyStyles.okrTitle}>{okr.title}</p>
-            {(showTeamTag || metaParts.length > 0) && (
+            {(hasSurplus || showTeamTag || metaParts.length > 0) && (
               <div className={hierarchyStyles.okrMetaRow}>
+                {hasSurplus && <SurplusBadge variant="contains" />}
                 {showTeamTag && (
                   <span className={hierarchyStyles.okrTeamTag}>
                     <Users size={11} strokeWidth={2} aria-hidden="true" />

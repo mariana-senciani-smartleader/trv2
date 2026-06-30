@@ -35,6 +35,42 @@
   border-color: var(--sl-brand-500);
 }
 
+/* Modo searchable · o trigger vira wrapper de um input. Foco no input acende a
+   borda igual ao focus do botão. */
+.trigger:focus-within {
+  outline: 2px solid var(--sl-brand-500);
+  outline-offset: 1px;
+  border-color: var(--sl-brand-500);
+}
+
+.searchInput {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--sl-text-primary);
+  font-size: var(--sl-text-sm);
+  font-family: inherit;
+  padding: 0;
+  outline: none;
+}
+
+.searchInput::placeholder {
+  color: var(--sl-text-placeholder);
+}
+
+.searchInput:disabled {
+  cursor: not-allowed;
+}
+
+/* Empty state da busca · "Nenhum resultado". */
+.emptyState {
+  list-style: none;
+  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
+  color: var(--sl-text-placeholder);
+  font-size: var(--sl-text-sm);
+}
+
 .trigger:disabled {
   background-color: var(--sl-bg-secondary);
   color: var(--sl-text-placeholder);
@@ -80,6 +116,29 @@
 
 .option:hover,
 .option[aria-selected='true'] {
+  background-color: var(--sl-bg-secondary);
+}
+
+/* Option de pessoa · avatar + nome (combobox de Responsável). */
+.optionPerson {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  width: 100%;
+  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
+  background: transparent;
+  border: 0;
+  border-radius: var(--sl-radius-sm);
+  color: var(--sl-text-primary);
+  font-size: var(--sl-text-sm);
+  font-family: inherit;
+  cursor: pointer;
+  text-align: left;
+  transition: background-color 0.1s ease;
+}
+
+.optionPerson:hover,
+.optionPerson[aria-selected='true'] {
   background-color: var(--sl-bg-secondary);
 }
 

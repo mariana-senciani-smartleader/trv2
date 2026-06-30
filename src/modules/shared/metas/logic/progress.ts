@@ -1,4 +1,4 @@
-import type { KeyResult, UpdateStatus } from '../types';
+import type { KeyResult, OKR, UpdateStatus } from '../types';
 
 const DAY_MS = 1000 * 60 * 60 * 24;
 const UPDATED_THRESHOLD_DAYS = 7;
@@ -47,4 +47,34 @@ export function calculateOKRProgress(okrId: string, krs: KeyResult[]): number {
   if (okrKrs.length === 0) return 0;
   const sum = okrKrs.reduce((acc, kr) => acc + krProgressCapped(kr), 0);
   return Math.round(sum / okrKrs.length);
+}
+
+/**
+ * Superávit · o resultado do KR passou da meta (progresso real > 100%, SEM teto).
+ * O CÁLCULO NÃO MUDA: isto só lê o número que calculateKRProgress já entrega · serve
+ * pra dar visibilidade de que alguém entregou acima do combinado.
+ */
+export function isKrSurplus(kr: KeyResult): boolean {
+  return calculateKRProgress(kr) > 100;
+}
+
+/**
+ * KR que é superávit OU contém um descendente (KR filho) em superávit · o marcador
+ * "nasce" na folha e PROPAGA subindo a árvore de KR. Um KR pai cujo número próprio não
+ * passou de 100 ainda acende se um filho dele estourou a meta.
+ */
+export function krTreeHasSurplus(krId: string, krs: KeyResult[]): boolean {
+  const self = krs.find(k => k.id === krId);
+  if (self && isKrSurplus(self)) return true;
+  return krs.some(k => k.parentKrId === krId && krTreeHasSurplus(k.id, krs));
+}
+
+/**
+ * OKR que contém superávit · em qualquer KR próprio OU em qualquer OKR de Time
+ * descendente. Propaga até o OKR de Org (nível da alta gestão), senão o destaque do
+ * colaborador ficaria enterrado fundo na árvore. Progresso (média com teto) não muda.
+ */
+export function okrTreeHasSurplus(okrId: string, okrs: OKR[], krs: KeyResult[]): boolean {
+  if (krs.some(kr => kr.okrId === okrId && isKrSurplus(kr))) return true;
+  return okrs.some(o => o.parentOkrId === okrId && okrTreeHasSurplus(o.id, okrs, krs));
 }

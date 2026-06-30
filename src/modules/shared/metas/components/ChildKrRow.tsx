@@ -3,7 +3,7 @@ import type { KeyResult, OKR } from '../types';
 import { calculateKRProgress } from '../logic/progress';
 import { isKrComplete } from '../logic/completeness';
 import { getManagerForKr } from '../logic/managers';
-import { formatKrValue } from '../logic/format';
+import { formatKrValue, truncate, KR_TITLE_MAX_DISPLAY } from '../logic/format';
 import { useMetas } from '../../../../hooks/useMetas';
 import { useMetasOkrVersion } from '../../../../hooks/useMetasOkrVersion';
 import { useMetasViewProfile } from '../../../../hooks/useMetasViewProfile';
@@ -12,6 +12,7 @@ import KrAvatarsWithTooltips from './KrAvatarsWithTooltips';
 import KrExpandedPanel from './KrExpandedPanel';
 import MetasDropdownMenu from './MetasDropdownMenu';
 import MiniProgress from './MiniProgress';
+import SurplusBadge from './SurplusBadge';
 import hierarchyStyles from '../styles/hierarchy.module.css';
 import krStyles from '../styles/kr.module.css';
 
@@ -116,12 +117,19 @@ export default function ChildKrRow({
             aria-hidden="true"
           />
           <div>
-            <p className={krStyles.krTitle}>{kr.title}</p>
-            {kr.restricted && (
-              <span className={krStyles.restrictedBadge}>
-                <EyeOff size={10} strokeWidth={2.2} aria-hidden="true" />
-                Restrito
-              </span>
+            <p className={krStyles.krTitle} title={kr.title}>
+              {truncate(kr.title, KR_TITLE_MAX_DISPLAY)}
+            </p>
+            {(progress > 100 || kr.restricted) && (
+              <div className={krStyles.krMetaRow}>
+                {progress > 100 && <SurplusBadge variant="source" />}
+                {kr.restricted && (
+                  <span className={krStyles.restrictedBadge}>
+                    <EyeOff size={10} strokeWidth={2.2} aria-hidden="true" />
+                    Restrito
+                  </span>
+                )}
+              </div>
             )}
           </div>
         </div>

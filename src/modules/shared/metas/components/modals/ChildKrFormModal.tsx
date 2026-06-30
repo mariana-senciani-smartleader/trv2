@@ -5,12 +5,14 @@ import type { KeyResult, KRType } from '../../types';
 import { useMetas } from '../../../../../hooks/useMetas';
 import { useMetasOkrVersion } from '../../../../../hooks/useMetasOkrVersion';
 import { useMetasViewProfile } from '../../../../../hooks/useMetasViewProfile';
-import { currentUserName } from '../../logic/visibility';
+import { currentUserName, isAllAccessView } from '../../logic/visibility';
+import { collaboratorSector } from '../../logic/collaborators';
 import { selectOnFocus } from '../../logic/selectOnFocus';
 import { unitInputAddons } from '../../logic/unitInputAddons';
 import MetasSelect from '../MetasSelect';
-import ResponsibleSelect from '../ResponsibleSelect';
+import ResponsibleField from '../ResponsibleField';
 import UnitSelect from '../UnitSelect';
+import ConfirmDiscardModal from './ConfirmDiscardModal';
 import formStyles from '../../styles/forms.module.css';
 import krStyles from '../../styles/kr.module.css';
 
@@ -33,19 +35,24 @@ function ChildKrFormBody({
   editing,
   onSaved,
   onClose,
+  onCancel,
 }: {
   parentKr: KeyResult;
   editing: KeyResult | null;
   onSaved?: () => void;
   onClose: () => void;
+  /** Cancelar · abre a confirmação de descarte (não fecha direto). */
+  onCancel: () => void;
 }) {
   const { addKR, updateKR } = useMetas();
   const { version } = useMetasOkrVersion();
   const viewProfile = useMetasViewProfile();
   const isV5 = version === 'v5' || version === 'v6' || version === 'v7';
   const [title, setTitle] = useState(editing?.title ?? '');
+  // Admin abre sem responsável (precisa atribuir); demais perfis pré-preenchem
+  // com quem executa a ação. Em edição/stub, o valor existente prevalece.
   const [responsible, setResponsible] = useState(
-    editing?.responsible ?? currentUserName(viewProfile),
+    editing?.responsible ?? (isAllAccessView(viewProfile) ? '' : currentUserName(viewProfile)),
   );
   const [initialValue, setInitialValue] = useState(
     editing ? String(editing.initialValue) : '',
@@ -75,6 +82,8 @@ function ChildKrFormBody({
     const data = {
       title: title.trim(),
       responsible: responsible.trim(),
+      // Setor do KR é sempre o do responsável (não é configurável no form).
+      sector: collaboratorSector(responsible),
       initialValue: initial,
       targetValue: target,
       unit: unit || 'Unidades',
@@ -105,7 +114,12 @@ function ChildKrFormBody({
         maxLength={200}
         onChange={e => setTitle(e.target.value)}
       />
-      <ResponsibleSelect value={responsible} onChange={setResponsible} required />
+      <ResponsibleField
+        value={responsible}
+        onChange={setResponsible}
+        required
+        alwaysVisible={isAllAccessView(viewProfile)}
+      />
 
       {isV5 && <hr className={krStyles.detailDivider} />}
 
@@ -166,8 +180,8 @@ function ChildKrFormBody({
       </label>
 
       <div className={isV5 ? formStyles.formActionsSpread : formStyles.formActions}>
-        <Button variant="secondary" size="md" onClick={onClose}>
-          Voltar
+        <Button variant="secondary" size="md" onClick={onCancel}>
+          Cancelar
         </Button>
         <Button variant="primary" size="md" disabled={!isValid} onClick={handleSave}>
           Salvar
@@ -186,25 +200,41 @@ export default function ChildKrFormModal({
 }: ChildKrFormModalProps) {
   const { version } = useMetasOkrVersion();
   const isV5 = version === 'v5' || version === 'v6' || version === 'v7';
+  const [confirmingDiscard, setConfirmingDiscard] = useState(false);
+
+  const handleClose = () => {
+    setConfirmingDiscard(false);
+    onClose();
+  };
+
   return (
-    <Modal
-      open={open}
-      onClose={onClose}
-      dismissible={false}
-      title={editing ? 'Editar KR filho' : 'Criar KR filho'}
-      size={isV5 ? 'xl' : 'md'}
-      maxHeight="viewport"
-      className={isV5 ? krStyles.modalLargeV5 : undefined}
-    >
-      {open && (
-        <ChildKrFormBody
-          key={editing?.id ?? `new-${parentKr.id}`}
-          parentKr={parentKr}
-          editing={editing ?? null}
-          onSaved={onSaved}
-          onClose={onClose}
-        />
-      )}
-    </Modal>
+    <>
+      <Modal
+        open={open}
+        onClose={onClose}
+        dismissible={false}
+        closeButton={false}
+        title={editing ? 'Editar KR filho' : 'Criar KR filho'}
+        size={isV5 ? 'xl' : 'md'}
+        maxHeight="viewport"
+        className={isV5 ? krStyles.modalLargeV5 : undefined}
+      >
+        {open && (
+          <ChildKrFormBody
+            key={editing?.id ?? `new-${parentKr.id}`}
+            parentKr={parentKr}
+            editing={editing ?? null}
+            onSaved={onSaved}
+            onClose={onClose}
+            onCancel={() => setConfirmingDiscard(true)}
+          />
+        )}
+      </Modal>
+      <ConfirmDiscardModal
+        open={confirmingDiscard}
+        onClose={() => setConfirmingDiscard(false)}
+        onConfirm={handleClose}
+      />
+    </>
   );
 }

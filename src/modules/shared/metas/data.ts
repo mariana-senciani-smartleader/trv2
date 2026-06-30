@@ -229,7 +229,7 @@ export const mockKRs: KeyResult[] = [
     title: 'Gerar 2.000 leads via Google Ads',
     responsible: 'Bruno Tavares',
     targetValue: 2000,
-    currentValue: 700,
+    currentValue: 3000,
     initialValue: 0,
     type: 'growth',
     unit: 'UN',

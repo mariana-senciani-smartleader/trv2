@@ -158,6 +158,21 @@
   margin-top: 4px;
 }
 
+/* Meta row do KR · pill de Superávit + contagem de filhos / badges, tudo INLINE numa
+   linha só abaixo do título (mesmo padrão da meta row do OKR de Org). Zera as margens
+   próprias dos filhos pra alinhar no centro do flex. */
+.krMetaRow {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  margin-top: 4px;
+}
+
+.krMetaRow .krMeta,
+.krMetaRow .restrictedBadge {
+  margin-top: 0;
+}
+
 /* Mini progress */
 .miniProgress {
   display: flex;

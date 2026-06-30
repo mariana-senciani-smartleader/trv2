@@ -10,6 +10,18 @@ export function getInitials(name?: string | null): string {
     .join('') || '?';
 }
 
+/** Comprimento máx. do Nome do KR exibido na árvore antes de truncar com "…". */
+export const KR_TITLE_MAX_DISPLAY = 50;
+
+/**
+ * Trunca por contagem de caracteres, anexando "…" quando excede `max`. Usado pra
+ * fixar a elipse do Nome do KR em +50 chars (independente da largura). O nome
+ * completo continua disponível via tooltip (atributo `title`).
+ */
+export function truncate(text: string, max: number): string {
+  return text.length > max ? `${text.slice(0, max)}…` : text;
+}
+
 export function formatCompact(n: number): string {
   const abs = Math.abs(n);
   if (abs >= 1_000_000) {

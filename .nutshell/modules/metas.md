@@ -76,7 +76,8 @@ src/modules/shared/metas/
 │       ├── ConfirmDeleteKrModal.tsx
 │       ├── ConfirmDeleteReportModal.tsx
 │       ├── KrDetailModal.tsx
-│       └── ResponsibleDetailModal.tsx
+│       ├── ResponsibleDetailModal.tsx
+│       └── OkrOnboardingModal.tsx        · onboarding multi-step do módulo (ver §Onboarding)
 ├── logic/
 │   ├── progress.ts                        · calculateKRProgress, getKRUpdateStatus, calculateOKRProgress
 │   ├── managers.ts                        · getManagerForKr (porta de lib/avatars.ts)
@@ -505,3 +506,13 @@ Documentadas em [`handoffs/2026-05-18-okr-migration-map.md §13`](../handoffs/20
 | A11y | role/aria nas linhas clicáveis, keyboard nav (Enter/Space), `aria-expanded`, `aria-haspopup`, `aria-label` em botões icon-only |
 | Dark mode | automático via `data-theme="dark"` no `<html>` · zero CSS adicional |
 | Responsive | media queries (768px, 900px, 600px) reduzem padding e simplificam grids |
+
+## Onboarding do módulo
+
+Modal multi-step de boas-vindas que contextualiza a metodologia OKR aplicada no módulo e aponta o caminho mais rápido pra valor. Entregue em `components/modals/OkrOnboardingModal.tsx` + `styles/okr-onboarding.module.css` + `logic/onboarding.ts`, plugado no `OkrsModuleContent`.
+
+- **Base**: `Modal` do `@smartleader/ui` (`dismissible`, `title` por passo, `size="md"`, `actions` no footer) · conteúdo custom multi-step.
+- **Passos (6)**: Bem-vindo/metodologia · Ciclo (sobreposição 30d) · OKR de Organização e de Time (Squad como exceção pública) · KR e KR filho (pai não recebe check-in, soma dos filhos, pior status) · Encerrar x Excluir · CTA final.
+- **CTA final por perfil** (`FINAL_CTA`): admin → "Criar primeiro ciclo"; leader → "Criar meu OKR"; collaborator → "Criar / atualizar meu KR". O conteúdo conceitual é idêntico entre perfis · só o CTA muda. `onComplete` fecha e leva pra aba `hierarchy`.
+- **Trigger**: abre no 1º acesso ao módulo via `useState(() => !hasSeenOkrOnboarding())` (sem `setState` em effect). Reabrível pelo botão "Como funciona" (`HelpCircle`) no `headerActions`.
+- **Persistência**: `logic/onboarding.ts` · localStorage `sl-okr-onboarding-seen`. Qualquer fechamento (X/Esc/clicar fora/Pular/concluir) marca como visto. Reset do passo é feito no handler de close (não em effect). Pra re-testar o auto-show: `localStorage.removeItem('sl-okr-onboarding-seen')`.

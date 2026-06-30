@@ -37,7 +37,7 @@ export default function PendingKrCard({
   return (
     <div className={styles.pendingCard}>
       <div className={styles.pendingCardLeft}>
-        <p className={styles.pendingTitle}>{kr.title}</p>
+        <p className={styles.pendingTitle} title={kr.title}>{kr.title}</p>
         {okr && (
           <span className={styles.pendingChip}>
             <Tag size="sm" color={isTeam ? 'purple' : 'brand'}>

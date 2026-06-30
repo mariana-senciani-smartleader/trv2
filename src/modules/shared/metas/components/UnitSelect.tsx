@@ -1,13 +1,12 @@
 import { useMemo, useState } from 'react';
-import { Plus } from 'lucide-react';
 import MetasSelect, { type MetasSelectOption } from './MetasSelect';
-import NewUnitModal from './modals/NewUnitModal';
 import ConfirmDeleteUnitModal from './modals/ConfirmDeleteUnitModal';
 import { KR_UNITS } from '../logic/constants';
 import { useMetasCustomUnits } from '../../../../hooks/useMetasCustomUnits';
 import { useProfile } from '../../../../hooks/useProfile';
 
-const ADD_NEW_VALUE = '__add_new_unit__';
+/** Unidade de medida tem no máximo 10 caracteres (limite de exibição na tabela). */
+const MAX_UNIT_LENGTH = 10;
 
 interface UnitSelectProps {
   value: string;
@@ -20,20 +19,19 @@ interface UnitSelectProps {
 export default function UnitSelect({
   value,
   onChange,
-  placeholder = 'Selecione',
+  placeholder = 'Buscar unidade',
   disabled,
   ariaLabel,
 }: UnitSelectProps) {
   const { customUnits, addCustomUnit, removeCustomUnit } = useMetasCustomUnits();
   const { currentProfile } = useProfile();
   const isAdmin = currentProfile === 'admin' || currentProfile === 'superadmin';
-  const [modalOpen, setModalOpen] = useState(false);
   const [unitToDelete, setUnitToDelete] = useState<string | null>(null);
 
   const options = useMemo<MetasSelectOption[]>(() => {
     const builtIn: MetasSelectOption[] = KR_UNITS.map(u => ({ value: u, label: u }));
-    /* Unidades customizadas (criadas pelo Admin via "Criar") · só o Admin vê o X
-       de excluir. Outros perfis ainda podem selecioná-las. */
+    /* Unidades customizadas (criadas via "Criar") · só o Admin vê o X de excluir.
+       Outros perfis ainda podem selecioná-las. */
     const custom: MetasSelectOption[] = customUnits.map(u => ({
       value: u,
       label: u,
@@ -42,17 +40,9 @@ export default function UnitSelect({
     }));
     const base = [...builtIn, ...custom];
     /* Editar KR antigo cuja unidade foi excluída (ou é legada): mantém a unidade
-       de origem selecionável, sem X · KRs antigos não perdem a unidade. */
+       de origem selecionável · KRs antigos não perdem a unidade. */
     if (value && !base.some(o => o.value === value)) {
       base.unshift({ value, label: value });
-    }
-    if (isAdmin) {
-      base.push({
-        value: ADD_NEW_VALUE,
-        label: 'Criar',
-        separatorBefore: true,
-        trailingIcon: <Plus size={16} strokeWidth={2} aria-hidden="true" />,
-      });
     }
     return base;
   }, [customUnits, isAdmin, value]);
@@ -64,34 +54,25 @@ export default function UnitSelect({
     if (value === unitToDelete) onChange('');
   };
 
-  const handleChange = (v: string) => {
-    if (v === ADD_NEW_VALUE) {
-      setModalOpen(true);
-      return;
-    }
-    onChange(v);
-  };
-
-  const handleSave = (name: string) => {
+  /* "Criar «texto»" cria a unidade customizada com o próprio texto buscado e já a
+     seleciona · só o Admin pode criar (demais perfis só buscam/selecionam). */
+  const handleCreate = (name: string) => {
     addCustomUnit(name);
     onChange(name);
-    setModalOpen(false);
   };
 
   return (
     <>
       <MetasSelect
         value={value}
-        onChange={handleChange}
+        onChange={onChange}
         options={options}
         placeholder={placeholder}
         disabled={disabled}
         ariaLabel={ariaLabel}
-      />
-      <NewUnitModal
-        open={modalOpen}
-        onClose={() => setModalOpen(false)}
-        onSave={handleSave}
+        searchable
+        maxLength={MAX_UNIT_LENGTH}
+        onCreate={isAdmin ? handleCreate : undefined}
       />
       <ConfirmDeleteUnitModal
         open={unitToDelete !== null}

@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { User } from 'lucide-react';
-import { Input } from '@smartleader/ui';
+import { Avatar, Input } from '@smartleader/ui';
 import { isKnownCollaborator, searchCollaborators } from '../logic/collaborators';
+import { getAvatarUrl } from '../logic/avatars';
+import { getInitials } from '../logic/format';
 import styles from '../styles/select.module.css';
 
 interface ResponsibleSelectProps {
@@ -12,6 +14,8 @@ interface ResponsibleSelectProps {
   placeholder?: string;
   hint?: string;
   autoFocus?: boolean;
+  /** Disparado quando a busca é dispensada sem trocar (blur/Escape/clique fora). */
+  onClose?: () => void;
 }
 
 /**
@@ -28,6 +32,7 @@ export default function ResponsibleSelect({
   placeholder = 'Buscar colaborador...',
   hint,
   autoFocus,
+  onClose,
 }: ResponsibleSelectProps) {
   // query inicia no valor (default/edição já vêm no mount · o form remonta por
   // `key` ao trocar de registro, então não precisa sincronizar via effect).
@@ -41,11 +46,12 @@ export default function ResponsibleSelect({
       if (!rootRef.current?.contains(event.target as Node)) {
         setOpen(false);
         setQuery(value);
+        onClose?.();
       }
     }
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [open, value]);
+  }, [open, value, onClose]);
 
   const matches = searchCollaborators(query);
 
@@ -63,6 +69,7 @@ export default function ResponsibleSelect({
     } else {
       setQuery(value);
       setOpen(false);
+      onClose?.();
     }
   };
 
@@ -83,7 +90,11 @@ export default function ResponsibleSelect({
           setQuery(e.target.value);
           setOpen(true);
         }}
-        onFocus={() => setOpen(true)}
+        onFocus={e => {
+          setOpen(true);
+          // Seleciona o nome atual ao focar · digitar substitui direto (edição fácil).
+          e.currentTarget.select();
+        }}
         onBlur={handleBlur}
         onKeyDown={e => {
           if (e.key === 'Enter' && open && matches.length > 0) {
@@ -92,6 +103,7 @@ export default function ResponsibleSelect({
           } else if (e.key === 'Escape') {
             setQuery(value);
             setOpen(false);
+            onClose?.();
           }
         }}
       />
@@ -103,12 +115,18 @@ export default function ResponsibleSelect({
                 type="button"
                 role="option"
                 aria-selected={name === value}
-                className={styles.option}
+                className={styles.optionPerson}
                 // mousedown antes do blur · preventDefault mantém o foco e evita
                 // que o handleBlur reverta antes do clique selecionar.
                 onMouseDown={e => e.preventDefault()}
                 onClick={() => commit(name)}
               >
+                <Avatar
+                  size="xs"
+                  src={getAvatarUrl(name)}
+                  initials={getInitials(name)}
+                  alt={name}
+                />
                 {name}
               </button>
             </li>

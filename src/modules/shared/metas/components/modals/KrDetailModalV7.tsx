@@ -9,7 +9,7 @@ import { calculateKRProgress } from '../../logic/progress';
 import { krHasChildren } from '../../logic/overview';
 import { getManagerForKr } from '../../logic/managers';
 import { getTeamLabel } from '../../logic/teams';
-import { formatDateBR } from '../../logic/format';
+import { formatDateBR, truncate, KR_TITLE_MAX_DISPLAY } from '../../logic/format';
 import { KR_HISTORY_PREVIEW_LIMIT } from '../../logic/constants';
 import MiniProgress from '../MiniProgress';
 import krStyles from '../../styles/kr.module.css';
@@ -183,8 +183,9 @@ function KrDetailModalV7Body({
                 <Tag size="sm" color={crumb.pillColor}>{crumb.pillLabel}</Tag>
                 <span
                   className={isCurrent ? krStyles.detailBreadcrumbTitle : krStyles.detailBreadcrumbTitleAncestor}
+                  title={crumb.title}
                 >
-                  {crumb.title}
+                  {truncate(crumb.title, KR_TITLE_MAX_DISPLAY)}
                 </span>
                 <span className={krStyles.detailBreadcrumbSeparator}>·</span>
                 <span className={krStyles.detailBreadcrumbResponsible}>{crumb.responsible}</span>
@@ -211,7 +212,9 @@ function KrDetailModalV7Body({
         <hr className={krStyles.detailDivider} />
 
         <div className={krStyles.detailKrTitleBlock}>
-          <h3 className={krStyles.detailKrTitle}>{kr.title}</h3>
+          <h3 className={krStyles.detailKrTitle} title={kr.title}>
+            {truncate(kr.title, KR_TITLE_MAX_DISPLAY)}
+          </h3>
           <p className={krStyles.detailKrSubtitle}>
             {typeLabel} · {linkLabel}
           </p>
