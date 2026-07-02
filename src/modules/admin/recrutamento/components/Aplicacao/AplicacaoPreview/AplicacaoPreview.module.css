@@ -1,0 +1,43 @@
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xl);
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xs);
+  margin-bottom: var(--sl-spacing-md);
+}
+
+.title {
+  font-size: var(--sl-text-lg);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+  line-height: 28px;
+  margin: 0;
+}
+
+.subtitle {
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-regular);
+  color: var(--sl-text-tertiary);
+  line-height: 20px;
+  margin: 0;
+}
+
+.placeholder {
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-quaternary);
+  font-style: italic;
+  margin: 0;
+  padding: var(--sl-spacing-2xl) 0;
+  text-align: center;
+}
+
+/* Âncora do scroll-sync (click-to-scroll) · scroll-margin pra a seção não
+   parar sob o WizardStepper sticky (~68px colapsado / ~96px expandido). */
+.previewAnchor {
+  scroll-margin-top: 88px;
+}

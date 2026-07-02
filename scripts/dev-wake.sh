@@ -8,6 +8,42 @@
 
 set -uo pipefail
 
+# Auto-dispatch · Git Bash / MinGW / Cygwin (Windows nativo) usa script separado.
+# Este script é otimizado pro flow WSL2 / Linux original (setsid, lsof, ANSI estrito).
+# Variante Windows · scripts/dev-wake-win.sh · usa fallbacks portáveis.
+case "$(uname -s)" in
+  MINGW*|MSYS*|CYGWIN*)
+    exec bash "$(dirname "$0")/dev-wake-win.sh" "$@"
+    ;;
+esac
+
+# WSL2 reporta uname=Linux (não casa o dispatch acima), mas vite/NutBook rodam como
+# processos Windows (node.exe), invisíveis pra lsof. Sob WSL checamos porta via
+# netstat.exe. Sem isso: lsof não vê o vite, o script tenta subir outro, a 5173 já
+# está ocupada → vite cai pra 5174+ → wait_for_port(5173) nunca casa → timeout 30s.
+IS_WSL=false
+if grep -qi microsoft /proc/version 2>/dev/null; then
+  IS_WSL=true
+  NETSTAT_EXE="$(command -v netstat.exe 2>/dev/null || echo /mnt/c/Windows/System32/netstat.exe)"
+fi
+
+# Porta ocupada? · WSL usa netstat.exe (visão Windows), senão lsof (Linux).
+port_busy() {
+  local port="$1"
+  if [ "$IS_WSL" = true ]; then
+    [ -n "$("$NETSTAT_EXE" -ano 2>/dev/null | tr -d '\r' \
+      | awk -v p=":$port" '$2 ~ p"$" && $4 == "LISTENING" {print $5}')" ]
+  else
+    lsof -ti:"$port" >/dev/null 2>&1
+  fi
+}
+
+# Remove códigos de cor ANSI · Vite 8 colore o log mesmo em arquivo, o que
+# enfia escapes no meio de "Local:" e ":5173" e quebra o match do wait_for_port.
+# printf '\033' em vez de \x1b · portável GNU/BSD sed.
+ESC=$(printf '\033')
+ansi_strip() { sed "s/${ESC}\[[0-9;]*m//g"; }
+
 # Anti-prod guard
 if [ "${NODE_ENV:-}" = "production" ] || [ "${CI:-}" = "true" ]; then
   echo "✗ Recusando rodar em production/CI · este script é dev-only" >&2
@@ -34,6 +70,7 @@ step() { printf "\033[1;36m→\033[0m %s\n" "$*"; }
 ok()   { printf "  \033[1;32m✓\033[0m %s\n" "$*"; }
 warn() { printf "  \033[1;33m⚠\033[0m %s\n" "$*"; }
 err()  { printf "  \033[1;31m✗\033[0m %s\n" "$*" >&2; }
+note() { printf "  \033[1;34mℹ\033[0m %s\n" "$*"; }
 ask()  {
   # ask "pergunta" "Y|N (default)"  →  retorna 0 se sim, 1 se não
   local prompt="$1" default="${2:-Y}" reply
@@ -52,10 +89,16 @@ ask()  {
 wait_for_port() {
   local port="$1" log="$2" timeout="${3:-30}"
   for ((i=0; i<timeout; i++)); do
-    if grep -qE "Local:.*http://localhost:$port" "$log" 2>/dev/null; then
+    # Sinal primário · porta efetivamente escutando (netstat.exe no WSL, lsof no Linux).
+    # Mais confiável que parsear o output colorido do vite.
+    if port_busy "$port"; then
       return 0
     fi
-    if grep -qE "ERROR|error TS|EADDRINUSE" "$log" 2>/dev/null; then
+    # Backup · marker no log, com ANSI removido antes do match.
+    if ansi_strip < "$log" 2>/dev/null | grep -qE "Local:.*http://localhost:$port"; then
+      return 0
+    fi
+    if ansi_strip < "$log" 2>/dev/null | grep -qE "ERROR|error TS|EADDRINUSE"; then
       return 2
     fi
     sleep 1
@@ -179,7 +222,7 @@ fi
 
 # === 3. Subir Nutshell (5173) ===
 step "Subindo Nutshell"
-if lsof -ti:5173 >/dev/null 2>&1; then
+if port_busy 5173; then
   ok "Nutshell já rodando em http://localhost:5173/"
 else
   : > "$NUTSHELL_LOG"
@@ -231,20 +274,41 @@ if [ -f "$SML_UI/package.json" ]; then
     fi
   fi
 
+  # === Aviso de versão do pnpm (informativo · NUNCA bloqueia) ===
+  # O sml-ui pina o pnpm no campo packageManager · o corepack respeita esse pino e o
+  # NutBook roda nele sem problema. Migrar de major NÃO é trocar um número: exige PR
+  # deliberado no sml-ui tocando 4 lugares (senão CI e local divergem):
+  #   1. package.json → packageManager   2. regenerar pnpm-lock.yaml
+  #   3. .github/workflows/ci.yml         4. .github/workflows/release.yml
+  # Aqui só avisamos quando sua máquina tem um major mais novo · contexto em
+  # .nutshell/conventions/sml-ui-consumer.md (seção "Pino do pnpm").
+  PNPM_PINNED="$(grep -oE '"packageManager"[[:space:]]*:[[:space:]]*"pnpm@[0-9.]+"' "$SML_UI/package.json" 2>/dev/null | grep -oE '[0-9]+\.[0-9]+\.[0-9]+')"
+  PNPM_GLOBAL="$(pnpm --version 2>/dev/null)"
+  if [ -n "$PNPM_PINNED" ] && [ -n "$PNPM_GLOBAL" ] \
+     && [ "${PNPM_GLOBAL%%.*}" -gt "${PNPM_PINNED%%.*}" ] 2>/dev/null; then
+    note "pnpm $PNPM_GLOBAL na sua máquina · sml-ui pinado em $PNPM_PINNED (NutBook segue na $PNPM_PINNED, tudo certo)"
+    note "Subir de major é decisão consciente · PR no sml-ui: packageManager + lockfile + ci.yml + release.yml"
+    note "Detalhe em .nutshell/conventions/sml-ui-consumer.md (Pino do pnpm)"
+  fi
+
   # --reporter=append-only · linha-a-linha · dá pra ver onde trava (vs spinner mudo).
   # timeout 120 · pnpm install não devia passar disso · maior = store/lockfile inconsistente.
-  if timeout 120 pnpm install --dir "$SML_UI" --reporter=append-only; then
+  # cd no $SML_UI (vs --dir) · corepack resolve a versão do pnpm pelo packageManager
+  # do diretório atual, não do --dir · rodar daqui caía no pnpm global e recusava.
+  if (cd "$SML_UI" && timeout 120 pnpm install --reporter=append-only); then
     ok "deps sml-ui ok"
 
-    if lsof -ti:6006 >/dev/null 2>&1; then
+    if port_busy 6006; then
       ok "NutBook já rodando em http://localhost:6006/"
     else
       : > "$SHOWCASE_LOG"
       # Mesmo hardening do Nutshell · NutBook é o mais sujeito a crash
       # (build:tokens + build:components + dev server, HMR repetido nos
       # manifests, costuma ser o primeiro a sofrer OOM em WSL2).
+      # bash -c 'cd … && exec pnpm' (vs --dir) · mesmo motivo do install acima ·
+      # corepack precisa enxergar o packageManager do sml-ui pra resolver a versão.
       NODE_OPTIONS="--max-old-space-size=4096" \
-        setsid nohup pnpm --dir "$SML_UI" nutbook > "$SHOWCASE_LOG" 2>&1 < /dev/null &
+        setsid nohup bash -c 'cd "$1" && exec pnpm nutbook' _ "$SML_UI" > "$SHOWCASE_LOG" 2>&1 < /dev/null &
       SHOWCASE_RUN_PID=$!
       echo "$SHOWCASE_RUN_PID" > "$SHOWCASE_PID"
       disown "$SHOWCASE_RUN_PID" 2>/dev/null || true
@@ -269,7 +333,7 @@ fi
 echo
 printf "\033[1;32m✓ Pronto pra trabalhar\033[0m\n"
 printf "  Nutshell: http://localhost:5173/\n"
-if lsof -ti:6006 >/dev/null 2>&1; then
+if port_busy 6006; then
   printf "  NutBook: http://localhost:6006/\n"
 fi
 echo

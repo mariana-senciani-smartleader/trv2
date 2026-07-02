@@ -1,0 +1,328 @@
+/* Estilos compartilhados pelas PreviewSections do step 2.
+   Mantém alinhamento visual com DetalhesVagaStep · mesmos tokens e dimensões
+   pros inputs, labels e grids. */
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xl);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-sm);
+}
+
+.row2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sl-spacing-md);
+}
+
+.input,
+.textarea {
+  width: 100%;
+  padding: 0 var(--sl-spacing-lg);
+  border: 1px solid var(--sl-border-primary);
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-bg-primary);
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-md);
+  color: var(--sl-text-primary);
+  outline: none;
+  box-shadow: 0 1px 2px 0 rgba(10, 13, 18, 0.05);
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.input {
+  height: 40px;
+}
+
+.textarea {
+  min-height: 96px;
+  padding-top: var(--sl-spacing-md);
+  padding-bottom: var(--sl-spacing-md);
+  resize: vertical;
+  line-height: 22px;
+}
+
+.input:focus-visible,
+.textarea:focus-visible {
+  border-color: var(--sl-brand-300);
+  box-shadow: 0 0 0 4px var(--sl-brand-100), 0 1px 2px 0 rgba(10, 13, 18, 0.05);
+}
+
+.input::placeholder,
+.textarea::placeholder {
+  color: var(--sl-text-quaternary);
+}
+
+/* ─── Foto de perfil card · matches Figma DS 4.0 ──────────────────────
+   Layout horizontal: avatar (esquerda) + textos (centro) + ações (direita).
+   Estado vazio · mostra só "Upload da foto" · placeholder avatar com Icon
+   user-01.  Estado preenchido · mostra "Remover foto" + "Upload da foto" ·
+   avatar com a imagem real. */
+
+.fotoCard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-spacing-lg);
+  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-bg-primary);
+}
+
+.fotoLeft {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  min-width: 0;
+}
+
+/* Avatar circular · 48px diameter · fundo cinza claro quando vazio,
+   overflow:hidden pra clipar imagem dentro do círculo. */
+.fotoAvatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background-color: var(--sl-gray-100);
+  color: var(--sl-text-placeholder);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.fotoAvatarImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.fotoText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.fotoTitle {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+  line-height: 20px;
+}
+
+.fotoRequiredMark {
+  color: var(--sl-brand-600);
+}
+
+.fotoSub {
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+  line-height: 20px;
+}
+
+.fotoActions {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  flex-shrink: 0;
+}
+
+/* Input file invisível · só serve como gatilho via ref do Button. */
+.fotoHiddenInput {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Radio grid · 2 cols (used in "Como você nos encontrou") */
+.radioGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sl-spacing-md) var(--sl-spacing-xl);
+}
+
+@media (max-width: 720px) {
+  .row2,
+  .radioGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ─── Dynamic section pattern (Experiência, Educação, Certificações,
+       Idiomas, Redes sociais) ─────────────────────────────────────── */
+
+.dynamicSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-lg);
+}
+
+/* Empty state · centered ícone + mensagem (matches Figma 39:3796) */
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sl-spacing-sm);
+  padding: var(--sl-spacing-2xl) var(--sl-spacing-lg);
+  text-align: center;
+}
+
+.emptyStateIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--sl-radius-md);
+  border: 1px solid var(--sl-border-secondary);
+  background-color: var(--sl-bg-primary);
+  color: var(--sl-text-tertiary);
+  margin-bottom: var(--sl-spacing-xs);
+  box-shadow: 0 1px 2px 0 rgba(10, 13, 18, 0.05);
+}
+
+.emptyStateText {
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+  margin: 0;
+}
+
+/* Lista de itens já adicionados */
+.itemList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-sm);
+}
+
+.itemRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sl-spacing-md);
+  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-md);
+  background-color: var(--sl-bg-primary);
+}
+
+.itemMain {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.itemTitle {
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+  line-height: 20px;
+  word-break: break-word;
+}
+
+.itemSubtitle {
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+  line-height: 20px;
+}
+
+.itemRemoveBtn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin: -4px -4px 0 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--sl-text-tertiary);
+  cursor: pointer;
+  border-radius: var(--sl-radius-sm);
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.itemRemoveBtn:hover {
+  background-color: var(--sl-bg-secondary);
+  color: var(--sl-error-600);
+}
+
+.itemBadge {
+  flex-shrink: 0;
+}
+
+/* Add-form card · contraste sutil pro form se diferenciar dos itens */
+.addFormCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-lg);
+  padding: var(--sl-spacing-lg);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-md);
+  background-color: var(--sl-bg-secondary);
+}
+
+.addFormActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--sl-spacing-sm);
+  margin-top: var(--sl-spacing-sm);
+}
+
+/* CTA button "Adicionar X" · alinhado ao centro abaixo da lista/empty */
+.addCta {
+  align-self: center;
+  margin-top: var(--sl-spacing-sm);
+}
+
+/* Linha 2-col mais compacta dentro dos forms inline (gap menor) */
+.formRow2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sl-spacing-md);
+}
+
+.formRow3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: var(--sl-spacing-md);
+}
+
+@media (max-width: 720px) {
+  .formRow2,
+  .formRow3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .input,
+  .textarea,
+  .fotoUploadBtn,
+  .itemRemoveBtn {
+    transition: none;
+  }
+}

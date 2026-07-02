@@ -1,13 +1,29 @@
 import { useMemo, useState } from 'react';
-import { Modal, Button, Input, DatePicker, PhoneInput } from '@smartleader/ui';
-import { UserPlus, CreditCard } from 'lucide-react';
+import {
+  Modal,
+  Button,
+  Input,
+  DatePicker,
+  PhoneInput,
+  Select,
+  type SelectOption,
+} from '@smartleader/ui';
+import {
+  UserPlus,
+  CreditCard,
+  Mail,
+  Briefcase,
+  Building2,
+  User,
+  MapPin,
+  Clock,
+} from 'lucide-react';
 import type { AdmitteeDraft } from './AdmitteesContext';
 import type { ContractType, InviteMethod } from '../../../shared/onboarding/types';
 import { formatCpf } from '../../../shared/onboarding/signature/auth';
 import { useAdmittees } from './useAdmittees';
 import { useSmartboarding } from '../useSmartboarding';
-import { ComboBoxField } from './ComboBoxField';
-import { SEED_CARGOS, SEED_AREAS, mergeOptions } from './data';
+import { SEED_CARGOS, SEED_AREAS, mergeOptions, fullName } from './data';
 import {
   CONTRACT_TYPE_IDS,
   CONTRACT_TYPE_LABELS,
@@ -137,14 +153,71 @@ function AdmitteeEditorModalBody({ admitteeId, onClose }: BodyProps) {
     [saved.processes],
   );
 
-  /* Opções de Cargo/Área · seed + valores já usados nas admissões (dedup). */
+  /* Opções dos selects · seed + valores já usados nas admissões (dedup).
+     Campos org (cargo/área/unidade/...) são creatable · líder e contrato não. */
+  const toOpts = (xs: ReadonlyArray<string>): SelectOption[] =>
+    xs.map((x) => ({ value: x, label: x }));
+
   const cargoOptions = useMemo(
-    () => mergeOptions(SEED_CARGOS, admittees.map((a) => a.role)),
+    () => toOpts(mergeOptions(SEED_CARGOS, admittees.map((a) => a.role))),
     [admittees],
   );
   const areaOptions = useMemo(
-    () => mergeOptions(SEED_AREAS, admittees.map((a) => a.area)),
+    () => toOpts(mergeOptions(SEED_AREAS, admittees.map((a) => a.area))),
     [admittees],
+  );
+  const unitOptions = useMemo(
+    () => toOpts(mergeOptions([], admittees.map((a) => a.unit ?? ''))),
+    [admittees],
+  );
+  const directorateOptions = useMemo(
+    () => toOpts(mergeOptions([], admittees.map((a) => a.directorate ?? ''))),
+    [admittees],
+  );
+  const regionalOptions = useMemo(
+    () => toOpts(mergeOptions([], admittees.map((a) => a.regional ?? ''))),
+    [admittees],
+  );
+  const shiftOptions = useMemo(
+    () =>
+      toOpts(
+        mergeOptions(
+          ['Manhã', 'Tarde', 'Noite', 'Integral'],
+          admittees.map((a) => a.shift ?? ''),
+        ),
+      ),
+    [admittees],
+  );
+  const cellOptions = useMemo(
+    () => toOpts(mergeOptions([], admittees.map((a) => a.cell ?? ''))),
+    [admittees],
+  );
+
+  /* Líder direto · pessoas já cadastradas marcadas como liderança (sem criar).
+     Inclui o valor atual (ex ao editar) mesmo que essa pessoa não esteja mais
+     marcada como liderança, pra não sumir do campo. */
+  const leaderOptions = useMemo<SelectOption[]>(() => {
+    const names = admittees
+      .filter((a) => a.isLeader && a.id !== (isNew ? '' : admitteeId))
+      .map((a) => fullName(a));
+    if (form.directLeader && !names.includes(form.directLeader)) {
+      names.unshift(form.directLeader);
+    }
+    return names.map((n) => ({ value: n, label: n }));
+  }, [admittees, isNew, admitteeId, form.directLeader]);
+
+  const contractOptions = useMemo<SelectOption[]>(
+    () =>
+      CONTRACT_TYPE_IDS.map((ct) => ({ value: ct, label: CONTRACT_TYPE_LABELS[ct] })),
+    [],
+  );
+
+  const processSelectOptions = useMemo<SelectOption[]>(
+    () => [
+      { value: '', label: 'Automático · pelo cargo e contrato' },
+      ...processOptions.map((p) => ({ value: p.id, label: p.name })),
+    ],
+    [processOptions],
   );
 
   function set<K extends keyof AdmitteeDraft>(key: K, value: AdmitteeDraft[K]) {
@@ -220,6 +293,7 @@ function AdmitteeEditorModalBody({ admitteeId, onClose }: BodyProps) {
             <Input
               label="E-mail"
               type="email"
+              iconLeading={<Mail size={16} />}
               value={form.email}
               placeholder="maria@empresa.com"
               error={form.email !== '' && !emailValid ? 'E-mail inválido' : undefined}
@@ -252,53 +326,50 @@ function AdmitteeEditorModalBody({ admitteeId, onClose }: BodyProps) {
         <fieldset className={styles.section}>
           <h3 className={styles.sectionTitle}>Vínculo</h3>
           <div className={styles.grid}>
-            <ComboBoxField
+            <Select
+              id="admittee-cargo"
               label="Cargo"
+              creatable
+              iconLeading={<Briefcase size={16} />}
               value={form.role}
               options={cargoOptions}
               placeholder="Busque ou crie um cargo"
               onChange={(v) => set('role', v)}
             />
-            <ComboBoxField
+            <Select
+              id="admittee-area"
               label="Área"
+              creatable
+              iconLeading={<Building2 size={16} />}
               value={form.area}
               options={areaOptions}
               placeholder="Busque ou crie uma área"
               onChange={(v) => set('area', v)}
             />
-            <Input
+            <Select
+              id="admittee-leader"
               label="Líder direto"
+              iconLeading={<User size={16} />}
               value={form.directLeader}
-              placeholder="Nome do gestor"
-              onChange={(e) => set('directLeader', e.target.value)}
+              options={leaderOptions}
+              placeholder="Busque uma liderança"
+              onChange={(v) => set('directLeader', v)}
             />
             <DatePicker
               label="Data de admissão"
               value={isoToDate(form.admissionDate)}
               onChange={(d) => set('admissionDate', dateToIso(d))}
             />
-            <label className={editorStyles.row}>
-              <span className={editorStyles.label}>Tipo de contrato</span>
-              <select
-                className={styles.select}
-                value={form.contractType ?? ''}
-                onChange={(e) =>
-                  set(
-                    'contractType',
-                    isContractType(e.target.value)
-                      ? (e.target.value as ContractType)
-                      : undefined,
-                  )
-                }
-              >
-                <option value="">Não informado</option>
-                {CONTRACT_TYPE_IDS.map((ct) => (
-                  <option key={ct} value={ct}>
-                    {CONTRACT_TYPE_LABELS[ct]}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <Select
+              id="admittee-contract"
+              label="Tipo de contrato"
+              value={form.contractType ?? ''}
+              options={contractOptions}
+              placeholder="Selecione o vínculo"
+              onChange={(v) =>
+                set('contractType', isContractType(v) ? (v as ContractType) : undefined)
+              }
+            />
           </div>
 
           <label className={styles.checkRow}>
@@ -310,8 +381,7 @@ function AdmitteeEditorModalBody({ admitteeId, onClose }: BodyProps) {
             <span className={styles.checkText}>
               <span className={styles.checkLabel}>Esta pessoa lidera outras</span>
               <span className={styles.checkHint}>
-                Marque se ela assume um papel de liderança · pode receber itens
-                de onboarding específicos de gestão.
+                Marque se ela assume um papel de liderança.
               </span>
             </span>
           </label>
@@ -327,30 +397,53 @@ function AdmitteeEditorModalBody({ admitteeId, onClose }: BodyProps) {
               value={form.registration ?? ''}
               onChange={(e) => set('registration', e.target.value)}
             />
-            <Input
+            <Select
+              id="admittee-unit"
               label="Unidade"
+              creatable
+              iconLeading={<Building2 size={16} />}
               value={form.unit ?? ''}
-              onChange={(e) => set('unit', e.target.value)}
+              options={unitOptions}
+              placeholder="Busque ou crie"
+              onChange={(v) => set('unit', v)}
             />
-            <Input
+            <Select
+              id="admittee-directorate"
               label="Diretoria"
+              creatable
               value={form.directorate ?? ''}
-              onChange={(e) => set('directorate', e.target.value)}
+              options={directorateOptions}
+              placeholder="Busque ou crie"
+              onChange={(v) => set('directorate', v)}
             />
-            <Input
+            <Select
+              id="admittee-regional"
               label="Regional"
+              creatable
+              iconLeading={<MapPin size={16} />}
               value={form.regional ?? ''}
-              onChange={(e) => set('regional', e.target.value)}
+              options={regionalOptions}
+              placeholder="Busque ou crie"
+              onChange={(v) => set('regional', v)}
             />
-            <Input
+            <Select
+              id="admittee-shift"
               label="Turno"
+              creatable
+              iconLeading={<Clock size={16} />}
               value={form.shift ?? ''}
-              onChange={(e) => set('shift', e.target.value)}
+              options={shiftOptions}
+              placeholder="Busque ou crie"
+              onChange={(v) => set('shift', v)}
             />
-            <Input
+            <Select
+              id="admittee-cell"
               label="Célula"
+              creatable
               value={form.cell ?? ''}
-              onChange={(e) => set('cell', e.target.value)}
+              options={cellOptions}
+              placeholder="Busque ou crie"
+              onChange={(v) => set('cell', v)}
             />
           </div>
         </fieldset>
@@ -358,23 +451,14 @@ function AdmitteeEditorModalBody({ admitteeId, onClose }: BodyProps) {
         {/* ── Processo & convite ─────────────────────────── */}
         <fieldset className={styles.section}>
           <h3 className={styles.sectionTitle}>Processo e convite</h3>
-          <label className={editorStyles.row}>
-            <span className={editorStyles.label}>Processo</span>
-            <select
-              className={styles.select}
-              value={form.processId ?? ''}
-              onChange={(e) =>
-                set('processId', e.target.value === '' ? undefined : e.target.value)
-              }
-            >
-              <option value="">Automático · pelo cargo e contrato</option>
-              {processOptions.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
-                </option>
-              ))}
-            </select>
-          </label>
+          <Select
+            id="admittee-process"
+            label="Processo"
+            value={form.processId ?? ''}
+            options={processSelectOptions}
+            placeholder="Automático · pelo cargo e contrato"
+            onChange={(v) => set('processId', v === '' ? undefined : v)}
+          />
 
           <div className={editorStyles.row}>
             <span className={editorStyles.label}>Como enviar o convite</span>

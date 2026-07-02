@@ -5,6 +5,7 @@ import InicioModule from './modules/shared/inicio';
 import SmartAppsModule from './modules/admin/smartapps';
 import TreinamentoModule from './modules/admin/treinamento';
 import UniversidadeCorporativaModule from './modules/admin/universidade-corporativa';
+import RecrutamentoModule from './modules/admin/recrutamento';
 import SmartboardingModule from './modules/admin/smartboarding';
 import WhiteboardWelcomeModal from './components/devmode/WhiteboardWelcomeModal';
 import DevFloatingBar from './components/devmode/DevFloatingBar';
@@ -27,6 +28,8 @@ function ModuleRouter() {
       return <TreinamentoModule />;
     case 'universidade-corporativa':
       return <UniversidadeCorporativaModule />;
+    case 'recrutamento':
+      return <RecrutamentoModule />;
     case 'smartboarding':
       return <SmartboardingModule />;
     default:
@@ -103,11 +106,17 @@ export default function App() {
     <>
       {isSuperadmin ? (
         <SuperAdminShell>
-          <ModuleRouter />
+          {/* id usado pela SIA pra capturar o contexto da tela (screenContextProvider). */}
+          <div id="sl-module-content" data-module-content>
+            <ModuleRouter />
+          </div>
         </SuperAdminShell>
       ) : (
         <AppShell subHeaderVariant="none" onSwitchStart={handleSwitchStart}>
-          <ModuleRouter />
+          {/* id usado pela SIA pra capturar o contexto da tela (screenContextProvider). */}
+          <div id="sl-module-content" data-module-content>
+            <ModuleRouter />
+          </div>
         </AppShell>
       )}
 
