@@ -85,7 +85,7 @@ export default function AppShellConnector({
   const { variant: sidebarVariant, setVariant: setSidebarVariant, isModern, isCollapsed, toggleCollapsed } = useSidebarVariant();
   const { isOpen: newsOpen, variant: newsVariant, dismiss: dismissNews } = useNewsPop();
   const { activeAccount, otherAccounts, isAdmin, removeAccount } = useLinkedAccounts();
-  const { activeModuleId, navigateTo } = useNavigation();
+  const { activeModuleId, navigateTo, navigateToSub } = useNavigation();
   const { mainNavItems, footerNavItems } = useNavigationItems();
   const { open: openSia } = useSiaActions();
   const { currentProfile } = useProfile();
@@ -237,6 +237,7 @@ export default function AppShellConnector({
           footerNavItems,
           activeId: activeModuleId,
           onSelect: navigateTo,
+          onSubMenuSelect: navigateToSub,
           isCollapsed,
           onToggleCollapsed: toggleCollapsed,
           supportSlot: (
