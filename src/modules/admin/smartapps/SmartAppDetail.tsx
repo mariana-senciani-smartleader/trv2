@@ -2861,6 +2861,8 @@ export default function SmartAppDetail({ product, icon, onBack }: SmartAppDetail
                   plans={product.pricingPlans}
                   activePlanId={activePlanId}
                   onActivePlanChange={handleActivePlanChange}
+                  title={product.pricingTitle}
+                  subtitle={product.pricingSubtitle}
                 />
               </div>
             </section>

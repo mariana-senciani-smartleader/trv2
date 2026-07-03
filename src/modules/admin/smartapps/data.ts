@@ -242,6 +242,11 @@ export interface SmartAppProduct {
   mediaItems?: MediaItem[];
   steps: string[];
   pricingPlans?: PricingPlan[];
+  /** Copy da seção de planos · sobrescreve o default genérico do PricingSection
+      (o default fala em grátis/Básico/PRO · produtos com outro modelo, ex R&S
+      Essencial/Profissional/Enterprise, definem a própria). */
+  pricingTitle?: string;
+  pricingSubtitle?: string;
   faq?: FaqItem[];
   apiConfig?: ApiConfig;
   usageData?: UsageData;
@@ -1860,6 +1865,11 @@ export const SMART_APPS: SmartAppProduct[] = [
     ],
     /* Planos · valores placeholder a confirmar com o comercial (a planilha
        de entrega não traz preço). Ativar funciona via activePlanId. */
+    /* Copy da seção de planos · o R&S não tem plano grátis nem modelo Básico/PRO
+       (é Essencial/Profissional/Enterprise, pagos), então sobrescreve o default
+       genérico do PricingSection. */
+    pricingTitle: 'Planos que crescem com a sua operação',
+    pricingSubtitle: 'Escolha a faixa do tamanho da sua operação · Essencial para começar, Profissional para escalar a triagem e o volume, Enterprise sob medida para alto volume.',
     /* Faixas derivadas do estudo de mercado (.nutshell/product/rs-pricing-research.md).
        Valores em R$ = estimativa de posicionamento competitivo (undercut da Abler, único
        preço público confirmado no BR: Essencial R$ 500/mês). Reconfirmar com o comercial. */
