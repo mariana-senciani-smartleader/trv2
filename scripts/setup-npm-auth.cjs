@@ -24,6 +24,9 @@ const os = require("node:os");
 
 const ROOT = path.resolve(__dirname, "..");
 const NPMRC_PATH = path.join(ROOT, ".npmrc");
+// Token de auth vive no ~/.npmrc (global do usuário), fora do git. O .npmrc do
+// repo é commitado só com o mapeamento de escopo (pro Dependabot + base do install).
+const USER_NPMRC = path.join(os.homedir(), ".npmrc");
 const SML_UI_DIR = path.resolve(ROOT, "..", "sml-ui");
 const SML_UI_PACKAGE_JSON = path.join(SML_UI_DIR, "package.json");
 const SCOPE = "@smartleader";
@@ -149,11 +152,9 @@ function setupYalcMode() {
   yalcPublishAll();
   yalcAddInNutshell();
 
-  // Remove .npmrc se existir · não precisa em modo yalc
-  if (fs.existsSync(NPMRC_PATH)) {
-    fs.unlinkSync(NPMRC_PATH);
-    ok(".npmrc local removido (não é necessário em modo yalc).");
-  }
+  // O .npmrc do repo agora é COMMITADO (só mapeamento de escopo, sem token) e
+  // não atrapalha o modo yalc (as deps @smartleader/* resolvem via file:.yalc/).
+  // Não removemos mais. O token no ~/.npmrc, se existir, também é inofensivo aqui.
 
   console.log("\n──────────────────────────────────────────────────────");
   console.log(" Setup completo · modo yalc.");
@@ -221,26 +222,27 @@ function fetchToken() {
   return result.out;
 }
 
-function writeNpmrc(token) {
-  step("Escrevendo .npmrc local com o token...");
-  const content = `# @smartleader/* packages · auth via GitHub Packages.
-# Gerado por scripts/setup-npm-auth.cjs · NÃO COMMITAR (já está no .gitignore).
-# Re-rode \`npm run setup\` para regenerar quando o token expirar.
+const AUTH_KEY = `//${REGISTRY.replace(/^https?:\/\//, "")}/:_authToken=`;
 
-${SCOPE}:registry=${REGISTRY}
-//${REGISTRY.replace(/^https?:\/\//, "")}/:_authToken=${token}
-`;
-  fs.writeFileSync(NPMRC_PATH, content, { mode: 0o600 });
-  ok(`.npmrc escrito em ${NPMRC_PATH}`);
-}
+function writeAuthToken(token) {
+  step("Escrevendo o token de auth no ~/.npmrc (global do usuário)...");
+  // O token NUNCA vai pro .npmrc do repo (que é commitado, só mapeamento de
+  // escopo). Vive no ~/.npmrc · o npm mescla os dois no install. Mesclagem
+  // preserva outras entradas do usuário e deduplica a auth deste host.
+  let lines = [];
+  if (fs.existsSync(USER_NPMRC)) {
+    lines = fs.readFileSync(USER_NPMRC, "utf8").split("\n").filter((l) => !l.includes(AUTH_KEY));
+  }
+  lines = lines.filter((l) => l.trim() !== "");
+  lines.push(`${AUTH_KEY}${token}`);
+  fs.writeFileSync(USER_NPMRC, lines.join("\n") + "\n", { mode: 0o600 });
+  ok(`Token escrito em ${USER_NPMRC} (fora do git).`);
 
-function ensureGitignored() {
-  const gitignorePath = path.join(ROOT, ".gitignore");
-  if (!fs.existsSync(gitignorePath)) return;
-  const content = fs.readFileSync(gitignorePath, "utf8");
-  if (!/^\.npmrc\s*$/m.test(content)) {
-    fs.appendFileSync(gitignorePath, "\n# Local npm auth · contém token, nunca commit\n.npmrc\n");
-    ok(".npmrc adicionado ao .gitignore");
+  // Garante que o .npmrc do repo (mapeamento de escopo, SEM token) existe ·
+  // normalmente já está commitado, mas recria defensivamente se sumir.
+  if (!fs.existsSync(NPMRC_PATH)) {
+    fs.writeFileSync(NPMRC_PATH, `${SCOPE}:registry=${REGISTRY}\n`);
+    ok(".npmrc do repo (mapeamento de escopo) recriado.");
   }
 }
 
@@ -251,8 +253,7 @@ function setupGhPackagesMode() {
   ensureAuthenticated();
   ensurePackagesScope();
   const token = fetchToken();
-  writeNpmrc(token);
-  ensureGitignored();
+  writeAuthToken(token);
 
   console.log("\n──────────────────────────────────────────────────────");
   console.log(" Setup completo · modo GitHub Packages.");
