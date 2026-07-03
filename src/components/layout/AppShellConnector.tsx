@@ -128,6 +128,14 @@ export default function AppShellConnector({
       external: true,
     },
     {
+      id: 'central-ajuda',
+      label: 'Central de Ajuda',
+      icon: <Icon name="life-buoy-01" variant="duo" size={20} />,
+      iconColor: 'var(--sl-sia-tone-gray)',
+      href: 'https://help.smartleader.com.br/',
+      external: true,
+    },
+    {
       id: 'comunidade',
       label: 'Comunidade Smartleader',
       icon: <Icon name="globe-06" variant="duo" size={20} />,
