@@ -40,7 +40,3 @@ public/assets/videos/
 # yalc · local package linking (legado · @smartleader/ui agora vem via GH Packages)
 .yalc/
 yalc.lock
-
-# .npmrc local · contém token de auth pros pacotes @smartleader/* (gerado por
-# scripts/setup-npm-auth.cjs). Nunca commitar.
-.npmrc

@@ -1,4 +1,4 @@
-import { type CSSProperties, type ReactNode, useState } from 'react';
+import { type CSSProperties, type ReactNode, useCallback, useState } from 'react';
 import {
   Compass,
   Key,
@@ -12,6 +12,7 @@ import {
   AppShell,
   AccountSwitchModal,
   CommunicationHub,
+  CompanySettingsModal,
   Icon,
   NewsPop,
   PreferencesModal,
@@ -84,7 +85,7 @@ export default function AppShellConnector({
   const { variant: sidebarVariant, setVariant: setSidebarVariant, isModern, isCollapsed, toggleCollapsed } = useSidebarVariant();
   const { isOpen: newsOpen, variant: newsVariant, dismiss: dismissNews } = useNewsPop();
   const { activeAccount, otherAccounts, isAdmin, removeAccount } = useLinkedAccounts();
-  const { activeModuleId, navigateTo } = useNavigation();
+  const { activeModuleId, navigateTo, navigateToSub } = useNavigation();
   const { mainNavItems, footerNavItems } = useNavigationItems();
   const { open: openSia } = useSiaActions();
   const { currentProfile } = useProfile();
@@ -127,6 +128,14 @@ export default function AppShellConnector({
       external: true,
     },
     {
+      id: 'central-ajuda',
+      label: 'Central de Ajuda',
+      icon: <Icon name="life-buoy-01" variant="duo" size={20} />,
+      iconColor: 'var(--sl-sia-tone-gray)',
+      href: 'https://help.smartleader.com.br/',
+      external: true,
+    },
+    {
       id: 'comunidade',
       label: 'Comunidade Smartleader',
       icon: <Icon name="globe-06" variant="duo" size={20} />,
@@ -144,7 +153,27 @@ export default function AppShellConnector({
   /* "Fale conosco" no menu Classic · abre pelo ícone Ajuda do TopMenu (no
      Modern fica no supportSlot da sidebar). */
   const [helpOpen, setHelpOpen] = useState(false);
+  const [companySettingsOpen, setCompanySettingsOpen] = useState(false);
   const [notifToggles, setNotifToggles] = useState(buildDefaultNotifState);
+
+  /* Logo da empresa · admin troca em Configurações · reflete no TopMenu. */
+  const [companyLogo, setCompanyLogo] = useState(() => {
+    try {
+      return localStorage.getItem('sl-company-logo') || '/assets/logos/logo-lg-black.svg';
+    } catch {
+      return '/assets/logos/logo-lg-black.svg';
+    }
+  });
+  const handleCompanyLogoChange = useCallback((file: File) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setCompanyLogo(reader.result);
+        try { localStorage.setItem('sl-company-logo', reader.result); } catch { /* ignore */ }
+      }
+    };
+    reader.readAsDataURL(file);
+  }, []);
 
   function toggleNotif(key: string) {
     setNotifToggles((prev) => ({ ...prev, [key]: !prev[key] }));
@@ -158,9 +187,12 @@ export default function AppShellConnector({
   ];
 
   const avatarSecondaryItems = [
-    { label: 'Configuração', icon: <Settings /> },
+    /* Configuração da empresa · só admin (aparência global + padrões). */
+    ...(currentProfile === 'admin'
+      ? [{ label: 'Configurações da Organização', icon: <Settings />, onClick: () => setCompanySettingsOpen(true) }]
+      : []),
     {
-      label: 'Preferências',
+      label: 'Minhas Preferências',
       icon: <SlidersHorizontal />,
       onClick: () => setPrefsOpen(true),
     },
@@ -213,6 +245,7 @@ export default function AppShellConnector({
           footerNavItems,
           activeId: activeModuleId,
           onSelect: navigateTo,
+          onSubMenuSelect: navigateToSub,
           isCollapsed,
           onToggleCollapsed: toggleCollapsed,
           supportSlot: (
@@ -231,31 +264,14 @@ export default function AppShellConnector({
         {children}
       </AppShell>
 
+      {/* Preferências · pessoal pra todos os roles (admin igual aos demais). */}
       <PreferencesModal
         open={prefsOpen}
         onClose={() => setPrefsOpen(false)}
-        /* Admin também define o padrão da empresa · subtítulo reflete isso. */
-        subtitle={
-          currentProfile === 'admin'
-            ? 'Personalize sua experiência e defina o padrão da empresa'
-            : undefined
-        }
+        title="Minhas Preferências"
         appearance={{
           themePreference,
           onThemePreferenceChange: setThemePreference,
-          /* Customização de cabeçalho e tipografia é exclusiva do admin ·
-             leader/collaborator só veem o Tema da interface. Omitir as props
-             esconde as seções (PreferencesModal as renderiza só quando presentes).
-             O padrão de tema da empresa também é admin-only. */
-          ...(currentProfile === 'admin' && {
-            headerColors,
-            onHeaderColorsChange: setHeaderColors,
-            fontOptions: FONT_OPTIONS,
-            fontFamily,
-            onFontFamilyChange: (id: string) => setFontFamily(id as 'inter' | 'nunito-sans'),
-            themeCompanyDefault: companyDefaults.theme,
-            onThemeCompanyDefaultChange: setThemeDefault,
-          }),
         }}
         notifications={{
           data: NOTIF_DATA,
@@ -266,20 +282,39 @@ export default function AppShellConnector({
           options: LANGUAGE_OPTIONS,
           selected: language,
           onSelect: setLanguage,
-          ...(currentProfile === 'admin' && {
-            companyDefault: companyDefaults.language,
-            onCompanyDefaultChange: setLanguageDefault,
-          }),
         }}
         menu={{
           variant: sidebarVariant,
           onVariantChange: setSidebarVariant,
-          ...(currentProfile === 'admin' && {
-            companyDefault: companyDefaults.sidebarVariant,
-            onCompanyDefaultChange: setSidebarVariantDefault,
-          }),
         }}
       />
+
+      {/* Configuração da empresa · só admin · aparência global + padrões. */}
+      {currentProfile === 'admin' && (
+        <CompanySettingsModal
+          open={companySettingsOpen}
+          onClose={() => setCompanySettingsOpen(false)}
+          title="Configurações da Organização"
+          appearance={{
+            logoUrl: companyLogo,
+            onLogoChange: handleCompanyLogoChange,
+            headerColors,
+            onHeaderColorsChange: setHeaderColors,
+            fontOptions: FONT_OPTIONS,
+            fontFamily,
+            onFontFamilyChange: (id: string) => setFontFamily(id as 'inter' | 'nunito-sans'),
+          }}
+          defaults={{
+            themeDefault: companyDefaults.theme,
+            onThemeDefaultChange: setThemeDefault,
+            languageOptions: LANGUAGE_OPTIONS,
+            languageDefault: companyDefaults.language,
+            onLanguageDefaultChange: setLanguageDefault,
+            menuVariantDefault: companyDefaults.sidebarVariant,
+            onMenuVariantDefaultChange: setSidebarVariantDefault,
+          }}
+        />
+      )}
 
       <AccountSwitchModal
         open={accountModalOpen}

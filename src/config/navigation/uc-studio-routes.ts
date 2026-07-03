@@ -1,0 +1,30 @@
+/** Mapeia submenu da Universidade Corporativa (admin) → rota do Admin Studio. */
+export const UC_SUBNAV_ROUTES: Record<string, string> = {
+  'uc-academias': '/studio',
+  'uc-conteudos': '/studio?tab=conteudos',
+  'uc-pessoas': '/studio?tab=pessoas',
+  'uc-acesso': '/studio/access',
+};
+
+export const UC_DEFAULT_ROUTE = '/studio';
+
+export function resolveUcStudioRoute(subNavId?: string | null): string {
+  if (!subNavId) return UC_DEFAULT_ROUTE;
+  return UC_SUBNAV_ROUTES[subNavId] ?? UC_DEFAULT_ROUTE;
+}
+
+/** True quando a URL atual pertence ao Admin Studio (`/studio…`). */
+export function isStudioPath(pathname: string): boolean {
+  return pathname === '/studio' || pathname.startsWith('/studio/');
+}
+
+/** Deriva o submenu UC ativo a partir da rota do studio (deep links). */
+export function resolveUcSubNavFromPath(pathname: string, search = ''): string {
+  if (pathname === '/studio/access' || pathname === '/studio/access/') {
+    return 'uc-acesso';
+  }
+  const tab = new URLSearchParams(search).get('tab');
+  if (tab === 'conteudos') return 'uc-conteudos';
+  if (tab === 'pessoas') return 'uc-pessoas';
+  return 'uc-academias';
+}
