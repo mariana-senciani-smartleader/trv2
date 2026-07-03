@@ -1,4 +1,4 @@
-
+/* eslint-disable react-refresh/only-export-components -- provider + hook colocados (padrão do módulo studio): o Provider e o useEditableImage vivem juntos; separar quebraria os imports consumidores */
 import { createContext, useCallback, useContext, useMemo } from "react"
 import type { ReactNode } from "react"
 

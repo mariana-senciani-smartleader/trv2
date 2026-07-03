@@ -93,10 +93,12 @@ export function PeopleTab({ autoOpenInvite, showAuditLog, showRoleFilter }: Peop
 
   useEffect(() => {
     ensureOwnerExists()
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- carga inicial: hidrata o state a partir da persistência (localStorage) no mount, é sincronização com sistema externo
     refresh()
   }, [refresh])
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- abre o modal de convite quando a prop `autoOpenInvite` chega true (sincroniza estado interno com prop externa)
     if (autoOpenInvite) setInviteOpen(true)
   }, [autoOpenInvite])
 

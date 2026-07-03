@@ -384,9 +384,9 @@ function ArrayField({
   onChange,
 }: {
   label: string
-  items: any[]
+  items: Record<string, string>[]
   fields: { key: string; label: string }[]
-  onChange: (items: any[]) => void
+  onChange: (items: Record<string, string>[]) => void
 }) {
   function updateItem(index: number, key: string, value: string) {
     const updated = items.map((item, i) =>
@@ -442,6 +442,45 @@ function ArrayField({
   )
 }
 
+/** Props dinamicas de um PageBlock, tipadas por chave conhecida (todas opcionais). */
+interface BlockPropValues {
+  alignment?: string
+  autoplay?: boolean
+  backgroundImageUrl?: string
+  categoryId?: string
+  columns?: number
+  content?: string
+  contentId?: string
+  ctaLink?: string
+  ctaText?: string
+  description?: string
+  headingLevel?: string
+  height?: number
+  imagePosition?: string
+  imageUrl?: string
+  intervalMs?: number
+  isFirstRow?: boolean
+  items?: Record<string, string>[]
+  layout?: string
+  link?: string
+  logoUrl?: string
+  maxItems?: number
+  overlayColor?: string
+  overlayEnabled?: boolean
+  overlayOpacity?: number
+  placeholder?: string
+  showShortcut?: boolean
+  source?: string
+  stats?: Record<string, string>[]
+  style?: string
+  subtitle?: string
+  text?: string
+  title?: string
+  trailId?: string
+  variant?: string
+  videoUrl?: string
+}
+
 function BlockFields({
   block,
   onUpdate,
@@ -449,7 +488,7 @@ function BlockFields({
   block: PageBlock
   onUpdate: (props: Record<string, unknown>) => void
 }) {
-  const p = block.props as Record<string, any>
+  const p = block.props as BlockPropValues
 
   function set(key: string, value: unknown) {
     onUpdate({ ...p, [key]: value })

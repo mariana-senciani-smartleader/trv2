@@ -34,6 +34,7 @@ export function PagesPanel({ currentPageId }: PagesPanelProps) {
   const [search, setSearch] = useState("")
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- expande a secao quando uma academy fica ativa (sincroniza com prop derivada de rota); mover pra render mudaria o comportamento
     if (isAcademyActive) setExpanded(true)
   }, [isAcademyActive])
 

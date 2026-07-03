@@ -249,7 +249,7 @@ export default function AnalyticsPage() {
                 Funil de Conversao
               </h2>
               <div className="flex flex-col justify-center h-[320px] space-y-4">
-                {MOCK_FUNNEL.map((step, idx) => {
+                {MOCK_FUNNEL.map((step) => {
                   const widthPct = (step.value / funnelMax) * 100
                   return (
                     <div key={step.label} className="space-y-1.5">

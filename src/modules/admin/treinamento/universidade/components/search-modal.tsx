@@ -93,6 +93,7 @@ export function SearchModal({ open: isOpen, onOpenChange }: SearchModalProps) {
   // Focus input when modal opens
   useEffect(() => {
     if (isOpen) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- reset dos campos de busca ao abrir o modal (sincroniza com a prop externa isOpen); mover pra render mudaria o comportamento
       setQuery("")
       setResults([])
       setSelectedIndex(0)
@@ -105,6 +106,7 @@ export function SearchModal({ open: isOpen, onOpenChange }: SearchModalProps) {
     if (!isOpen) return
     let cancelled = false
     if (!debouncedQuery.trim()) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- ativa o estado de loading antes do fetch assincrono disparado pela mudanca de query/filtro; e o padrao de sincronizacao com sistema externo
       setLoading(true)
       getInitialResults(filter).then((data) => {
         if (!cancelled) {

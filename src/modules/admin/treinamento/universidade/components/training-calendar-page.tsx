@@ -230,7 +230,6 @@ function buildCells(monthDate: Date): (number | null)[] {
 // ─── Filter dropdown ──────────────────────────────────────────────────────────
 
 function FilterDropdown<T extends string>({
-  label,
   options,
   value,
   onChange,
@@ -615,7 +614,7 @@ export function TrainingCalendarPage() {
               </div>
               <button
                 type="button"
-                onClick={() => { detailItem.contentId && dispatchOpenVideoContent(detailItem.contentId); setDetailItem(null) }}
+                onClick={() => { if (detailItem.contentId) dispatchOpenVideoContent(detailItem.contentId); setDetailItem(null) }}
                 className="flex w-full items-center justify-center gap-2 rounded-full bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-colors"
               >
                 Abrir treinamento

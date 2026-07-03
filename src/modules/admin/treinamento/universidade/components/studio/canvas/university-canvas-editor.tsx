@@ -69,7 +69,7 @@ export function UniversityCanvasEditor({
   onUpdate,
   viewport,
 }: UniversityCanvasEditorProps) {
-  const landing = config.landing ?? {}
+  const landing = useMemo(() => config.landing ?? {}, [config.landing])
 
   const orderedMap = useMemo(
     () => buildOrderedMap(landing.orderedMap),

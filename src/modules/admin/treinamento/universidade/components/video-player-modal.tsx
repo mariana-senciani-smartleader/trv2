@@ -41,6 +41,7 @@ export function VideoPlayerModal({
   }, [])
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reinicia o player (fase/progresso/play) quando o `episode` muda; sincroniza state interno com a prop externa
     if (episode) resetState()
     return () => {
       if (timerRef.current) clearInterval(timerRef.current)

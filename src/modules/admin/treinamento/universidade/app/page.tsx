@@ -9,13 +9,12 @@ import { TrainingCalendarPage } from "@/components/training-calendar-page"
 import { SearchModal } from "@/components/search-modal"
 import { ErrorBoundary } from "@/components/error-boundary"
 import { FavoritesProvider } from "@/components/favorites-context"
-import { AdminProvider, useAdmin } from "@/contexts/admin-context"
+import { AdminProvider } from "@/contexts/admin-context"
 import { AdminCanvas } from "@/components/admin-canvas"
 import { TutorialModal } from "@/components/tutorial-modal"
 import { SEARCH_MODAL_OPEN_EVENT, OPEN_CALENDAR_PAGE_EVENT } from "@/lib/search-modal-events"
 import { academies } from "@/lib/academy-data"
 import type { Academy, Company } from "@/lib/academy-data"
-import type { ThemePreset } from "@/lib/theme-presets"
 import type { AppNavId } from "@/lib/app-nav"
 
 function AcademyUrlSync({ onSync }: { onSync: (academy: Academy) => void }) {
@@ -36,9 +35,8 @@ function PageContent() {
   // setters/handlers (selectedCompany, lightMode, customTheme, mobileDrawer)
   // ficaram sem caller mas seguem declarados pra preservar o resto da logica
   // intacta · ESLint/TS estao com noUnusedLocals=false neste modulo.
-  const { isAdmin, isAdminMode, toggleAdminMode } = useAdmin()
   const [selectedAcademy, setSelectedAcademy] = useState<Academy | null>(null)
-  const [selectedCompany, setSelectedCompany] = useState<Company | null>(null)
+  const [selectedCompany] = useState<Company | null>(null)
   const [lightMode, setLightMode] = useState(false)
   const [isEditMode, setIsEditMode] = useState(false)
   const [searchModalOpen, setSearchModalOpen] = useState(false)
@@ -51,7 +49,7 @@ function PageContent() {
   const [alertModalOpen, setAlertModalOpen] = useState(false)
 
   // Custom theme picker state
-  const [customThemeId, setCustomThemeId] = useState<string | null>(null)
+  const [, setCustomThemeId] = useState<string | null>(null)
   const [customThemeVars, setCustomThemeVars] = useState<Record<string, string> | null>(null)
   const [customLogoUrl, setCustomLogoUrl] = useState<string | null>(null)
 
@@ -68,16 +66,6 @@ function PageContent() {
   const handleAcademyUrlSync = useCallback((academy: Academy) => {
     setSelectedAcademy(academy)
     setActiveNavId("home")
-  }, [])
-
-  const handleBackToUniversity = useCallback(() => {
-    setSelectedAcademy(null)
-  }, [])
-
-  const handleSelectCompany = useCallback((company: Company) => {
-    setSelectedCompany(company)
-    // Reset academy view when switching company
-    setSelectedAcademy(null)
   }, [])
 
   // Companies that support dark/light toggle
@@ -99,21 +87,12 @@ function PageContent() {
 
   // Reset light mode and custom theme when switching companies
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reset de estado derivado de troca de empresa (external prop change); refatorar pra render mudaria o comportamento de reset
     setLightMode(false)
     setCustomThemeId(null)
     setCustomThemeVars(null)
     setCustomLogoUrl(null)
   }, [selectedCompany])
-
-  const handleSelectTheme = useCallback((theme: ThemePreset) => {
-    setCustomThemeId(theme.id)
-    setCustomThemeVars(theme.vars)
-  }, [])
-
-  const handleApplyCustomColors = useCallback((vars: Record<string, string>) => {
-    setCustomThemeId("__custom__")
-    setCustomThemeVars(vars)
-  }, [])
 
   // Theme variable maps -- applied directly to override :root
   const themeVars: Record<string, Record<string, string>> = {
@@ -676,6 +655,7 @@ function PageContent() {
     if (customThemeVars) return customThemeVars
     if (themeId && themeVars[themeId]) return themeVars[themeId]
     return null
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- themeVars e um mapa estatico recriado a cada render; inclui-lo quebraria a memoizacao (nova referencia por render) sem mudar o resultado
   }, [customThemeVars, themeId])
 
   const inlineVars = resolvedVars as React.CSSProperties | undefined
@@ -706,6 +686,7 @@ function PageContent() {
         body.style.removeProperty(key)
       }
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- themeVars.vivara e um mapa estatico (apenas as chaves de CSS var); recriado a cada render, incluir mudaria a referencia sem alterar as chaves lidas
   }, [resolvedVars, themeId])
 
   // ⌘K / Ctrl+K and custom event (header click) to open search modal

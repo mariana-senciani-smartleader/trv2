@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components -- context/provider/hook co-localizados: mover o hook useEditableSection pra irmão exigiria refactor de todos os importadores (fora do escopo deste fix de lint) */
 
 import { createContext, useCallback, useContext, useMemo, useState } from "react"
 import type { ReactNode } from "react"

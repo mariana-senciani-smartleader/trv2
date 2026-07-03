@@ -1,4 +1,4 @@
-
+/* eslint-disable react-refresh/only-export-components -- shadcn/ui primitive: exporta o hook useSidebar + variants junto dos componentes no mesmo arquivo (convenção shadcn) */
 import * as React from 'react'
 import { Slot } from '@radix-ui/react-slot'
 import { VariantProps, cva } from 'class-variance-authority'
@@ -659,6 +659,7 @@ const SidebarMenuSkeleton = React.forwardRef<
 >(({ className, showIcon = false, ...props }, ref) => {
   // Random width between 50 to 90%.
   const width = React.useMemo(() => {
+    // eslint-disable-next-line react-hooks/purity -- shadcn/ui primitive: largura aleatória do skeleton, gerada uma vez por mount ([] deps); randomização intencional do placeholder de loading
     return `${Math.floor(Math.random() * 40) + 50}%`
   }, [])
 

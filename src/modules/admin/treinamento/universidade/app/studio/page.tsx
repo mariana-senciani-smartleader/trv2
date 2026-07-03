@@ -255,12 +255,14 @@ export default function StudioHubPage() {
   const [templateApplyToast, setTemplateApplyToast] = useState<string | null>(null)
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado a partir de persistência externa (ensureUniversityExists/getAcademies) no mount; não é derivável em render
     setUniversity(ensureUniversityExists())
     setAcademies(getAcademies())
   }, [])
 
   useEffect(() => {
     if (isHubTab(tabParam) && tabParam !== activeTab) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza aba ativa com o query param externo (tabParam) da URL; não é derivável em render
       setActiveTab(tabParam)
     }
   }, [tabParam, activeTab])

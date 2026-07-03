@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components -- shadcn/ui primitive: exporta o hook useFormField + componentes de formulário no mesmo arquivo (convenção shadcn) */
 
 import * as React from 'react'
 import * as LabelPrimitive from '@radix-ui/react-label'

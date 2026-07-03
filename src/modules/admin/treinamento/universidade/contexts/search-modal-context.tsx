@@ -1,4 +1,4 @@
-
+/* eslint-disable react-refresh/only-export-components -- context colocado: Provider + hook useSearchModal no mesmo arquivo (padrão do módulo universidade) */
 import React, { createContext, useCallback, useContext, useState } from "react"
 
 interface SearchModalContextValue {

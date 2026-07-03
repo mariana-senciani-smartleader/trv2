@@ -307,20 +307,42 @@ interface BlockRendererProps {
   onUpdateBlock?: (blockId: string, props: Record<string, unknown>) => void
 }
 
+type BlockStat = { label?: string; value?: string }
+type BlockTestimonial = { text?: string; avatar?: string; name?: string; role?: string }
+
+type BlockProps = {
+  title?: string
+  subtitle?: string
+  description?: string
+  content?: string
+  alignment?: "left" | "center" | "right"
+  columns?: number
+  imagePosition?: string
+  imageUrl?: string
+  videoUrl?: string
+  text?: string
+  variant?: string
+  stats?: BlockStat[]
+  items?: BlockTestimonial[]
+  maxItems?: number
+  style?: string
+  height?: number
+  ctaText?: string
+  placeholder?: string
+  showShortcut?: boolean
+  showRecommendations?: boolean
+  categoryId?: string
+  isFirstRow?: boolean
+  trailId?: string
+  logoUrl?: string
+  backgroundImageUrl?: string
+}
+
 function BlockRenderer({ block, selectedBlockId, onUpdateBlock }: BlockRendererProps) {
-  const p = block.props as Record<string, any>
+  const p = block.props as BlockProps
   const isHeroSelected = block.type === "hero" && selectedBlockId === block.id
   const updateHero = (partial: Record<string, unknown>) => {
     if (onUpdateBlock) onUpdateBlock(block.id, { ...p, ...partial })
-  }
-
-  const handleLogoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
-    if (!file) return
-    const reader = new FileReader()
-    reader.onload = () => updateHero({ logoUrl: reader.result as string })
-    reader.readAsDataURL(file)
-    e.target.value = ""
   }
 
   switch (block.type) {
@@ -382,7 +404,7 @@ function BlockRenderer({ block, selectedBlockId, onUpdateBlock }: BlockRendererP
 
     case "text-block":
       return (
-        <div className="p-6" style={{ textAlign: (p.alignment as any) || "left" }}>
+        <div className="p-6" style={{ textAlign: p.alignment || "left" }}>
           {p.title && <h3 className="text-lg font-bold text-foreground mb-2">{p.title}</h3>}
           <p className="text-sm text-foreground leading-relaxed whitespace-pre-wrap">
             {p.content || "Conteúdo de texto aqui."}
@@ -426,7 +448,7 @@ function BlockRenderer({ block, selectedBlockId, onUpdateBlock }: BlockRendererP
 
     case "cta-button":
       return (
-        <div className="p-6" style={{ textAlign: (p.alignment as any) || "center" }}>
+        <div className="p-6" style={{ textAlign: p.alignment || "center" }}>
           <button
             className={`px-8 py-3 rounded-xl text-sm font-semibold transition-colors ${
               p.variant === "outline"
@@ -442,10 +464,10 @@ function BlockRenderer({ block, selectedBlockId, onUpdateBlock }: BlockRendererP
       )
 
     case "stats-bar": {
-      const stats = (p.stats as any[]) || []
+      const stats = p.stats ?? []
       return (
         <div className="p-6 flex items-center justify-center gap-12">
-          {stats.map((stat: any, i: number) => (
+          {stats.map((stat, i) => (
             <div key={i} className="text-center">
               <div className="text-2xl font-bold text-foreground">{stat.value}</div>
               <div className="text-xs text-muted-foreground mt-1">{stat.label}</div>
@@ -456,12 +478,12 @@ function BlockRenderer({ block, selectedBlockId, onUpdateBlock }: BlockRendererP
     }
 
     case "testimonials": {
-      const items = (p.items as any[]) || []
+      const items = p.items ?? []
       return (
         <div className="p-6">
           <h3 className="text-lg font-bold text-foreground mb-4">{p.title || "Depoimentos"}</h3>
           <div className="grid grid-cols-3 gap-4">
-            {items.slice(0, 3).map((item: any, i: number) => (
+            {items.slice(0, 3).map((item, i) => (
               <div key={i} className="p-4 rounded-xl bg-card border border-border">
                 <p className="text-sm text-foreground italic mb-3">&ldquo;{item.text}&rdquo;</p>
                 <div className="flex items-center gap-2">

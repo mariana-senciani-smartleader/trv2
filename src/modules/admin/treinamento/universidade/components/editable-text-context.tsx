@@ -1,4 +1,4 @@
-
+/* eslint-disable react-refresh/only-export-components -- arquivo de contexto: exporta os componentes (Provider, EditableText) junto com o hook useEditableText (mover o hook quebraria os imports dos consumidores) */
 import { createContext, useCallback, useContext, useMemo } from "react"
 import type { ReactNode } from "react"
 

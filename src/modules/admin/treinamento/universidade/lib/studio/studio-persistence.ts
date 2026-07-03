@@ -1,5 +1,4 @@
 import type { AcademyDraft, AcademyVersion, PageConfig } from "./studio-types"
-import { STUDIO_TEMPLATES } from "./studio-templates"
 import { academies as catalogAcademies } from "@/lib/academy-data"
 
 const ACADEMIES_KEY = "studio-academies"

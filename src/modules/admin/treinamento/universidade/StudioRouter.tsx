@@ -39,7 +39,7 @@ export default function StudioRouter() {
     return () => window.removeEventListener(NUTSHELL_NAVIGATE_HOME_EVENT, handleHome);
   }, [navigateTo]);
 
-  let page: ReactNode = null;
+  let page: ReactNode;
   switch (route) {
     case 'hub':
       page = <StudioHubPage />;

@@ -36,6 +36,7 @@ export function TrailEditorDrawer({ open, onClose, block, onSave }: TrailEditorD
   useEffect(() => {
     if (!open || !block) return
     const props = (block.props as Record<string, unknown>) ?? {}
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- popula o formulário a partir do bloco selecionado (fonte externa) ao abrir/trocar de block; não é derivável em render
     setTitle((props.title as string) || "")
     setDescription((props.description as string) || (props.subtitle as string) || "")
     setColumns(typeof props.columns === "number" ? (props.columns as number) : 3)

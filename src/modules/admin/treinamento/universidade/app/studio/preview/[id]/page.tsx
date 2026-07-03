@@ -13,8 +13,35 @@ import { FavoritesProvider } from "@/components/favorites-context"
 import { academies } from "@/lib/academy-data"
 import type { Academy } from "@/lib/academy-data"
 
+interface BlockProps {
+  stats?: { label: string; value: string }[]
+  title?: string
+  backgroundImageUrl?: string
+  overlayEnabled?: boolean
+  overlayColor?: string
+  overlayOpacity?: number
+  logoUrl?: string
+  subtitle?: string
+  ctaText?: string
+  description?: string
+  columns?: number
+  alignment?: React.CSSProperties["textAlign"]
+  content?: string
+  imagePosition?: string
+  imageUrl?: string
+  videoUrl?: string
+  variant?: string
+  text?: string
+  items?: { text?: string; name?: string; role?: string; avatar?: string }[]
+  maxItems?: number
+  style?: string
+  height?: number
+  placeholder?: string
+  showShortcut?: boolean
+}
+
 function PreviewBlockRenderer({ block }: { block: PageBlock }) {
-  const p = block.props as Record<string, any>
+  const p = block.props as BlockProps
 
   switch (block.type) {
     case "hero": {
@@ -140,7 +167,7 @@ function PreviewBlockRenderer({ block }: { block: PageBlock }) {
       return (
         <div
           className="py-12 px-8 max-w-4xl mx-auto"
-          style={{ textAlign: (p.alignment as any) || "left" }}
+          style={{ textAlign: p.alignment || "left" }}
         >
           {p.title && (
             <h2 className="text-2xl font-bold text-foreground mb-3">{p.title}</h2>
@@ -199,7 +226,7 @@ function PreviewBlockRenderer({ block }: { block: PageBlock }) {
       return (
         <div
           className="py-12 px-8"
-          style={{ textAlign: (p.alignment as any) || "center" }}
+          style={{ textAlign: p.alignment || "center" }}
         >
           <button
             className={`px-10 py-3.5 rounded-xl text-sm font-semibold transition-colors ${
@@ -216,10 +243,10 @@ function PreviewBlockRenderer({ block }: { block: PageBlock }) {
       )
 
     case "stats-bar": {
-      const stats = (p.stats as any[]) || []
+      const stats = p.stats || []
       return (
         <div className="py-12 px-8 flex items-center justify-center gap-16 bg-muted/30">
-          {stats.map((stat: any, i: number) => (
+          {stats.map((stat, i) => (
             <div key={i} className="text-center">
               <div className="text-3xl font-bold text-foreground">{stat.value}</div>
               <div className="text-sm text-muted-foreground mt-1">{stat.label}</div>
@@ -230,14 +257,14 @@ function PreviewBlockRenderer({ block }: { block: PageBlock }) {
     }
 
     case "testimonials": {
-      const items = (p.items as any[]) || []
+      const items = p.items || []
       return (
         <div className="py-12 px-8 max-w-7xl mx-auto">
           <h2 className="text-2xl font-bold text-foreground mb-6">
             {p.title || "Depoimentos"}
           </h2>
           <div className="grid grid-cols-3 gap-6">
-            {items.slice(0, 3).map((item: any, i: number) => (
+            {items.slice(0, 3).map((item, i) => (
               <div
                 key={i}
                 className="p-6 rounded-2xl bg-card border border-border shadow-sm"
@@ -433,6 +460,7 @@ export default function PreviewPage() {
 
   useEffect(() => {
     const loaded = loadAcademy(id)
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado a partir de persistência externa (loadAcademy) no mount/troca de id; não é derivável em render
     setAcademy(loaded)
     setLoading(false)
   }, [id])

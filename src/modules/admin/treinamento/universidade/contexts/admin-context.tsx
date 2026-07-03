@@ -1,4 +1,4 @@
-
+/* eslint-disable react-refresh/only-export-components -- provider + hook colocados (padrão do módulo universidade): AdminProvider e useAdmin vivem juntos; separar quebraria os imports consumidores */
 import { createContext, useCallback, useContext, useState } from "react"
 
 export type ViewMode = "view" | "edit"

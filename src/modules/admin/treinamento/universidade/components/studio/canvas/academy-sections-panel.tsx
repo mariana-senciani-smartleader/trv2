@@ -9,7 +9,6 @@ import {
   Route,
   Heart,
   Eye,
-  EyeOff,
   ArrowUp,
   ArrowDown,
   Plus,

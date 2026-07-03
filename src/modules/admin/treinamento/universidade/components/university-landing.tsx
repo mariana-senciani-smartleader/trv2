@@ -7,18 +7,13 @@ import {
   Users,
   ChevronLeft,
   ChevronRight,
-  Camera,
-  Search,
-  Sparkles,
   Play,
   Clock,
   Map as MapIcon,
   ArrowRight,
-  ArrowUpRight,
   CheckCircle,
   GripVertical,
   Trash2,
-  Trophy,
   Shield,
   X,
   ImagePlus,
@@ -34,7 +29,7 @@ import {
   computePrimaryColor,
 } from "@smartleader/ui"
 import type { AcademyShowcaseItem } from "@smartleader/ui"
-import { dispatchOpenSearchModal, OPEN_VIDEO_CONTENT_EVENT } from "@/lib/search-modal-events"
+import { OPEN_VIDEO_CONTENT_EVENT } from "@/lib/search-modal-events"
 import {
   academies,
   academyCategories,
@@ -54,8 +49,6 @@ import { RecommendationsRow } from "@/components/recommendations-row"
 import { recommendations } from "@/lib/recommendations-data"
 import { TrailDetailView } from "@/components/trail-detail-view"
 import { VideoDetailModal } from "@/components/video-detail-modal"
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
-import { Button } from "@/components/ui/button"
 import { UniversityHeroSection } from "@/components/university-hero-section"
 import { EditableText, EditableTextProvider, useEditableText } from "@/components/editable-text-context"
 import { EditableImageProvider, useEditableImage } from "@/components/editable-image-context"
@@ -87,15 +80,6 @@ const FEATURED_CONTENT = [
   { id: "fc6", category: "BEM-ESTAR",   duration: "20 MIN",   title: "Mindfulness no Ambiente de Trabalho", author: "Julia Ferreira",  image: "/images/course-mindfulness.jpg",        badge: null,      video: "/videos/bemestar.mp4",    academySlug: "saude-bem-estar" },
   { id: "fc7", category: "COMUNICAÇÃO", duration: "35 MIN",   title: "Comunicação que Engaja e Inspira",    author: "Fernanda Rocha",  image: "/images/academy-comunicacao.jpg",       badge: null,      video: "/videos/comunicacao.mp4", academySlug: "comunicacao"     },
 ]
-
-// ─── Map trail id → video file ────────────────────────────────────────────────
-const TRAIL_VIDEOS: Record<string, string> = {
-  tr1: "/videos/lideranca.mp4",
-  tr2: "/videos/tecnologia.mp4",
-  tr3: "/videos/pessoas.mp4",
-  tr4: "/videos/comunicacao.mp4",
-  tr5: "/videos/bemestar.mp4",
-}
 
 // ─── Featured trail carousel (5 trails, auto-play, dot indicators) ───────────
 export function FeaturedTrailCard({
@@ -140,6 +124,7 @@ export function FeaturedTrailCard({
 
   // Mantém activeIdx dentro dos bounds quando trails mudar (ex.: após remover)
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- mantém activeIdx dentro dos bounds quando a lista de trails encolhe
     if (activeIdx >= trails.length) setActiveIdx(Math.max(0, trails.length - 1))
   }, [activeIdx, trails.length])
 
@@ -755,7 +740,7 @@ export function CategoryRow({
   availablePool?: Academy[]
 }) {
   const { ref: scrollRef, canLeft, canRight, scroll } = useScrollRow()
-  const items = orderedMap[categoryId] ?? []
+  const items = useMemo(() => orderedMap[categoryId] ?? [], [orderedMap, categoryId])
 
   // Pool de academias adicionáveis: todas que ainda não estão na linha
   const available = useMemo(() => {
@@ -1268,12 +1253,6 @@ export function AcademyShowcaseSection({ onSelectAcademy }: { onSelectAcademy: (
 }
 
 // ─── UC Value Proposition Section ────────────────────────────────────────────
-const UC_STATS = [
-  { value: "12",    label: "Academias"  },
-  { value: "155+",  label: "Conteúdos"  },
-  { value: "42.5K", label: "Inscritos"  },
-  { value: "93%",   label: "Satisfação" },
-]
 
 /**
  * Wrapper que combina o `PromoSection` canonical de `@smartleader/ui` com
@@ -1733,8 +1712,8 @@ interface UniversityLandingProps {
 const DEFAULT_FEATURE_FLAGS = { recommendations: true } as const
 
 export function UniversityLanding({
-  onSelectAcademy, company, isEditMode = false, onToggleEditMode,
-  customLogoUrl, onUploadLogo, lightMode = false, alertStateActive = false,
+  onSelectAcademy, company, isEditMode = false,
+  customLogoUrl, onUploadLogo, alertStateActive = false,
   controlledCategoryNames, onCategoryNamesChange,
   controlledCategoryDescs, onCategoryDescsChange,
   controlledOrderedMap, onOrderedMapChange,
@@ -1795,7 +1774,6 @@ export function UniversityLanding({
   const [recommendationsOpen, setRecommendationsOpen] = useState(false)
   const recommendationsCloseRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const recommendationsOpenRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const openedRecommendationsByHoverRef = useRef(false)
   const [internalFeatureFlags] = useState<{ recommendations?: boolean }>(
     DEFAULT_FEATURE_FLAGS,
   )
@@ -1810,7 +1788,6 @@ export function UniversityLanding({
   const inlineEditEnabled = isEditMode && !reorderOnlyMode
   const customizerEnabled = inlineEditEnabled || reorderOnlyMode
   const sectionReorderEnabled = isEditMode || reorderOnlyMode
-  const [coverFlowCenter, setCoverFlowCenter] = useState(0)
 
   // ── Customizer ────────────────────────────────────────────────────────────
   const [internalCustomizer, setInternalCustomizer] = useState<LandingCustomizerState>({})
@@ -1839,6 +1816,7 @@ export function UniversityLanding({
   }, [orderedMap])
   const progressMap = useMemo(() => getAllProgress(allAcademyIds), [allAcademyIds])
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- limpa o dragState quando sai do modo de edição inline
   useEffect(() => { if (!inlineEditEnabled) setDragState(null) }, [inlineEditEnabled])
 
   useEffect(() => () => {
@@ -1961,16 +1939,6 @@ export function UniversityLanding({
   )
 
 
-  useEffect(() => {
-    // Reseta apenas o state INTERNO; o controlador externo (studio) preserva
-    // suas próprias overrides via `controlledCategoryNames`/`controlledCategoryDescs`.
-    setInternalOrderedMap(buildOrderedMap())
-    const nameMap: Record<string, string> = {}
-    const descMap: Record<string, string> = {}
-    for (const cat of activeCategories) { nameMap[cat.id] = cat.name; descMap[cat.id] = cat.description }
-    setInternalCategoryNames(nameMap); setInternalCategoryDescs(descMap)
-  }, [activeCategories, buildOrderedMap])
-
   const [internalCategoryNames, setInternalCategoryNames] = useState<Record<string, string>>(() => {
     const m: Record<string, string> = {}; for (const c of activeCategories) m[c.id] = c.name; return m
   })
@@ -1978,16 +1946,34 @@ export function UniversityLanding({
     const m: Record<string, string> = {}; for (const c of activeCategories) m[c.id] = c.description; return m
   })
 
+  useEffect(() => {
+    // Reseta apenas o state INTERNO; o controlador externo (studio) preserva
+    // suas próprias overrides via `controlledCategoryNames`/`controlledCategoryDescs`.
+    /* eslint-disable react-hooks/set-state-in-effect -- ressincroniza o state interno quando empresa/categorias mudam (reset controlado por prop) */
+    setInternalOrderedMap(buildOrderedMap())
+    const nameMap: Record<string, string> = {}
+    const descMap: Record<string, string> = {}
+    for (const cat of activeCategories) { nameMap[cat.id] = cat.name; descMap[cat.id] = cat.description }
+    setInternalCategoryNames(nameMap); setInternalCategoryDescs(descMap)
+    /* eslint-enable react-hooks/set-state-in-effect */
+  }, [activeCategories, buildOrderedMap])
+
   // Em modo controlado, sobrescreve o state interno por nome/descrição passados
   // pelo studio. Caímos no internal apenas se nada for passado.
-  const categoryNames =
-    controlledCategoryNames !== undefined
-      ? { ...internalCategoryNames, ...controlledCategoryNames }
-      : internalCategoryNames
-  const categoryDescs =
-    controlledCategoryDescs !== undefined
-      ? { ...internalCategoryDescs, ...controlledCategoryDescs }
-      : internalCategoryDescs
+  const categoryNames = useMemo(
+    () =>
+      controlledCategoryNames !== undefined
+        ? { ...internalCategoryNames, ...controlledCategoryNames }
+        : internalCategoryNames,
+    [controlledCategoryNames, internalCategoryNames],
+  )
+  const categoryDescs = useMemo(
+    () =>
+      controlledCategoryDescs !== undefined
+        ? { ...internalCategoryDescs, ...controlledCategoryDescs }
+        : internalCategoryDescs,
+    [controlledCategoryDescs, internalCategoryDescs],
+  )
 
   const setCategoryNames: React.Dispatch<React.SetStateAction<Record<string, string>>> = useCallback(
     (updater) => {
@@ -2033,28 +2019,14 @@ export function UniversityLanding({
       return { ...prev, [catId]: arr }
     })
     setDragState({ index, catId })
-  }, [dragState])
+  }, [dragState, setOrderedMap])
   const handleDragEnd = useCallback(() => setDragState(null), [])
-
-  const heroLogoInputRef = useRef<HTMLInputElement>(null)
-  const handleHeroLogoUpload = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]; if (!file) return
-    const url = URL.createObjectURL(file); onUploadLogo?.(url); e.target.value = ""
-  }, [onUploadLogo])
-
-  const hasCustomBrand = company != null && company.theme !== "default"
 
   /** Smartleader (tema default): mantém a capa atual. Demais empresas: banner contextual (`heroImage` em academy-data). */
   const isSmartleaderDefault = company == null || company.theme === "default"
   const heroBannerSrc =
     isSmartleaderDefault ? "/images/university-hero-person.png" : (company.heroImage ?? "/images/university-hero-person.png")
   const heroObjectPosition = isSmartleaderDefault ? "60% center" : "center"
-
-  const descriptionText = isThyssen  ? "Academias de desenvolvimento da thyssenkrupp." :
-                          isMilkyMoo ? "Academias de desenvolvimento da Milky Moo." :
-                          isAM       ? "Academias de desenvolvimento da Alvarez & Marsal." :
-                          isAlife    ? "Academias do Grupo Alife Nino." :
-                          "Acesse todas as academias da organização. Escolha sua trilha."
 
   // Computa a ordem efetiva das seções para passar ao SectionProvider
   // (necessário para que setas up/down do EditableSection saibam o índice).

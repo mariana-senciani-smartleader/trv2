@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components -- além dos blocos de preview, exporta a constante ACADEMY_CATEGORY_OPTIONS (derivada de academyCategories) consumida pelo properties-panel; mover pra irmão só criaria um arquivo pra uma const */
 
 import { useMemo, useState } from "react"
 import { Search } from "lucide-react"
@@ -56,8 +57,13 @@ export function CategoryRowBlock({
 }: CategoryRowBlockProps) {
   const orderedMap = useMemo(() => buildOrderedMapForCategory(categoryId), [categoryId])
   const [localMap, setLocalMap] = useState(orderedMap)
-  // Resync quando o categoryId muda
-  useMemo(() => setLocalMap(orderedMap), [orderedMap])
+  // Resync quando o categoryId muda. orderedMap é memoizado em [categoryId], então
+  // só muda de identidade nessa troca (não a cada render) · sem risco de loop.
+  const [prevOrderedMap, setPrevOrderedMap] = useState(orderedMap)
+  if (orderedMap !== prevOrderedMap) {
+    setPrevOrderedMap(orderedMap)
+    setLocalMap(orderedMap)
+  }
 
   const cat = academyCategories.find((c) => c.id === categoryId)
   const resolvedTitle = title || cat?.name || "Linha de academias"

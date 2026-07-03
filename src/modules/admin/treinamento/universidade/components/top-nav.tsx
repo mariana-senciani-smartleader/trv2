@@ -16,19 +16,13 @@ import {
   Pencil,
   Camera,
   Menu,
-  LayoutDashboard,
   HelpCircle,
   BookOpen,
   Heart,
-  Award,
   UserPlus,
-  MessageSquare,
-  TrendingUp,
-  GraduationCap,
   Trophy,
   ShieldAlert,
   CalendarClock,
-  AlertTriangle,
   CalendarDays,
   Siren,
 } from "lucide-react"
@@ -160,13 +154,6 @@ function mandatoryAccent(daysLeft: number) {
 }
 
 type NotifFilter = "all" | "mandatory" | "deadlines" | "activity"
-
-const FILTER_LABELS: Record<NotifFilter, string> = {
-  all:       "Todos",
-  mandatory: "Obrigatórios",
-  deadlines: "Vencimentos",
-  activity:  "Atividade",
-}
 
 function FilterDropdown({
   value,
@@ -601,8 +588,6 @@ export function TopNav({
   isEditMode,
   onToggleEditMode,
   isAdmin,
-  isAdminMode,
-  onToggleAdminMode,
   customThemeId,
   onSelectTheme,
   onApplyCustomColors,

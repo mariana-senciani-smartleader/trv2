@@ -74,7 +74,6 @@ export function ContentRow({
   onSelect,
   onPlay,
   showProgress = false,
-  isVivaraLight = false,
   companyTheme,
   isEditMode = false,
   showFavoriteButton = false,
@@ -101,6 +100,7 @@ export function ContentRow({
     initial: initialItems,
     ordered: orderedInitial,
   })
+  /* eslint-disable react-hooks/refs -- padrão React oficial de "ajustar state durante render quando prop muda": guarda a fonte anterior num ref e resincroniza items sem effect. Comportamento intencional, não alterar. */
   if (
     prevSourceRef.current.initial !== initialItems ||
     prevSourceRef.current.ordered !== orderedInitial
@@ -108,6 +108,7 @@ export function ContentRow({
     prevSourceRef.current = { initial: initialItems, ordered: orderedInitial }
     setItems(orderedInitial)
   }
+  /* eslint-enable react-hooks/refs */
 
   const handleDragStart = (index: number) => {
     setDragIndex(index)

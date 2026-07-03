@@ -12,7 +12,7 @@ import {
   Check,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { useMemo, useRef, useState, useEffect, useCallback } from "react"
+import { useMemo, useRef, useState, useEffect } from "react"
 import {
   Sheet,
   SheetContent,

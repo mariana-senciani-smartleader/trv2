@@ -279,6 +279,7 @@ export function VideoDetailModal({ content, onClose, initialTab = "sobre", onPla
 
   useEffect(() => {
     if (content) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza a aba ativa quando o conteudo/aba inicial muda (props externas); mover pra render mudaria o comportamento
       setActiveTab(initialTab === "episodes" || initialTab === "learning" ? "sobre" : (initialTab ?? "sobre"))
     }
   }, [content, initialTab])

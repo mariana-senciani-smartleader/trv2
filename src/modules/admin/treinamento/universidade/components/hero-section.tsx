@@ -1,7 +1,7 @@
 
 import React, { useState, useCallback, useRef, useEffect, useMemo } from "react"
 import Image from "next/image"
-import { Play, Info, Pencil, Plus, BookOpen, Route, Clock, Users, Trophy, Signal, ArrowRight, ChevronLeft, ChevronRight, ListFilter, Heart, ImagePlus, RotateCcw } from "lucide-react"
+import { Heart } from "lucide-react"
 import {
   videoContents,
   trendingContents,
@@ -25,149 +25,12 @@ import {
   type ProgressFilter,
 } from "@/lib/course-progress"
 import { useFavorites } from "@/components/favorites-context"
-import { cn } from "@/lib/utils"
 import { EditableText, EditableTextProvider } from "@/components/editable-text-context"
 import { EditableImageProvider, useEditableImage } from "@/components/editable-image-context"
 import { EditableSection, EditableSectionProvider } from "@/components/editable-section-context"
 import { ACADEMY_SECTIONS } from "@/lib/studio/academy-sections"
 import type { AcademyContentState } from "@/lib/studio/studio-types"
 import { UniversityHero, LibraryToolbar, FeaturedCarousel, FeaturedContentCard, FeaturedTrailCard as UIFeaturedTrailCard, TrailCard as UITrailCard, type TrailLevel } from "@smartleader/ui"
-
-/* --------- Featured content carousel (Destaques — auto-scroll infinito suave) --------- */
-function FeaturedContentCarousel({
-  items,
-  onSelect,
-  isVivaraLight = false,
-  companyTheme,
-  isFavorite,
-  onToggleFavorite,
-}: {
-  items: VideoContent[]
-  onSelect: (content: VideoContent) => void
-  isVivaraLight?: boolean
-  companyTheme?: string
-  isFavorite?: (id: string) => boolean
-  onToggleFavorite?: (content: VideoContent) => void
-}) {
-  const trackRef = useRef<HTMLDivElement>(null)
-  const pausedRef = useRef(false)
-  const posRef = useRef(0)
-  const rafRef = useRef<number>(0)
-
-  // Velocidade de scroll automático (px por frame ~60fps)
-  const SPEED = 0.45
-
-  useEffect(() => {
-    const track = trackRef.current
-    if (!track) return
-
-    const step = () => {
-      if (!pausedRef.current && track) {
-        posRef.current += SPEED
-        // Pega a largura total do conjunto original (metade do track duplicado)
-        const halfWidth = track.scrollWidth / 2
-        if (posRef.current >= halfWidth) posRef.current -= halfWidth
-        track.style.transform = `translateX(-${posRef.current}px)`
-      }
-      rafRef.current = requestAnimationFrame(step)
-    }
-
-    rafRef.current = requestAnimationFrame(step)
-    return () => cancelAnimationFrame(rafRef.current)
-  }, [])
-
-  if (items.length === 0) return null
-
-  // Duplica os items para criar loop contínuo
-  const loopItems = [...items, ...items]
-
-  const CardItem = ({ content, idx }: { content: VideoContent; idx: number }) => (
-    <button
-      type="button"
-      onClick={() => onSelect(content)}
-      className="group/card relative flex-shrink-0 w-[85vw] sm:w-[340px] md:w-[380px] lg:w-[420px] rounded-2xl overflow-hidden cursor-pointer transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl focus-visible:ring-2 focus-visible:ring-primary text-left"
-    >
-      <div className="relative aspect-[16/9] overflow-hidden">
-        <Image
-          src={
-            companyTheme === "vivara" && content.jewelryThumbnail
-              ? content.jewelryThumbnail
-              : getCompanyThumbnail(companyTheme, idx % items.length) || content.heroImage
-          }
-          alt={content.title}
-          fill
-          sizes="(max-width: 640px) 85vw, (max-width: 1024px) 380px, 420px"
-          className="object-cover transition-transform duration-700 group-hover/card:scale-110"
-          priority={idx < 3}
-          loading={idx < 3 ? "eager" : "lazy"}
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-r from-black/30 to-transparent" />
-
-        <div className="absolute top-3 left-3 z-10">
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary/90 text-primary-foreground text-[10px] font-semibold uppercase tracking-wider backdrop-blur-sm">
-            Destaque
-          </span>
-        </div>
-
-        {isFavorite && onToggleFavorite && (
-          <button
-            type="button"
-            onClick={(e) => { e.stopPropagation(); onToggleFavorite(content) }}
-            className="absolute top-3 right-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-black/50 text-white opacity-0 group-hover/card:opacity-100 transition-opacity hover:bg-black/70"
-            aria-label={isFavorite(content.id) ? "Remover dos favoritos" : "Adicionar aos favoritos"}
-          >
-            <Heart className={cn("h-4 w-4", isFavorite(content.id) && "fill-current text-red-400")} />
-          </button>
-        )}
-
-        <div className="absolute bottom-0 left-0 right-0 p-4 md:p-5 z-10">
-          <h3 className="text-white text-base md:text-lg font-bold leading-tight text-balance drop-shadow-lg mb-1">
-            {content.title}
-          </h3>
-          <p className="text-white/75 text-xs md:text-sm line-clamp-2 leading-relaxed drop-shadow-md">
-            {content.subtitle}
-          </p>
-          <div className="flex items-center gap-3 mt-2.5">
-            <span className="flex items-center gap-1 text-white/60 text-[10px]">
-              <BookOpen className="h-3 w-3" />
-              {content.episodes.length} episódios
-            </span>
-            <span className="flex items-center gap-1 text-white/60 text-[10px]">
-              <Users className="h-3 w-3" />
-              {(content.match * 24).toLocaleString("pt-BR")}
-            </span>
-          </div>
-        </div>
-      </div>
-    </button>
-  )
-
-  return (
-    <div
-      className="relative overflow-hidden -mx-4 md:mx-0"
-      onMouseEnter={() => { pausedRef.current = true }}
-      onMouseLeave={() => { pausedRef.current = false }}
-      onTouchStart={() => { pausedRef.current = true }}
-      onTouchEnd={() => { pausedRef.current = false }}
-    >
-      {/* Gradientes laterais para suavizar as bordas */}
-      <div className="pointer-events-none absolute left-0 top-0 bottom-0 w-12 md:w-20 z-10 bg-gradient-to-r from-background to-transparent" />
-      <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-12 md:w-20 z-10 bg-gradient-to-l from-background to-transparent" />
-
-      {/* Track duplicado para loop contínuo */}
-      <div
-        ref={trackRef}
-        className="flex gap-4 pb-2 will-change-transform"
-        style={{ width: "max-content" }}
-      >
-        {loopItems.map((content, i) => (
-          <CardItem key={`${content.id}-${i}`} content={content} idx={i} />
-        ))}
-      </div>
-    </div>
-  )
-}
 
 interface HeroSectionProps {
   academy?: Academy | null
@@ -227,9 +90,7 @@ export function HeroSection({
   controlledHero,
   onHeroChange,
   controlledTabs,
-  onTabsChange,
   controlledFavoritesEmpty,
-  onFavoritesEmptyChange,
   controlledTextOverrides,
   onTextOverridesChange,
   controlledContentImageOverrides,
@@ -249,7 +110,6 @@ export function HeroSection({
     [controlledRowOrders, onRowOrdersChange],
   )
   const isVivara = companyTheme === "vivara"
-  const isSmartleader = !company || company.theme === "default"
   // Precedência da foto de capa do hero:
   // 1) Override controlado pelo studio (controlledHero.backgroundImage)
   // 2) Tema de empresa (Vivara) com sua própria imagem hero
@@ -262,7 +122,6 @@ export function HeroSection({
       ? "/images/life-vivara-hero.jpg"
       : academy?.thumbnail ?? company?.heroImage ?? "/images/hero-bg.jpg"
   const heroImage = controlledHero?.backgroundImage ?? defaultHeroImage
-  const heroBgIsDataUrl = heroImage.startsWith("data:")
   const heroBgInputRef = useRef<HTMLInputElement>(null)
 
   const [selectedContent, setSelectedContent] = useState<VideoContent | null>(null)
@@ -336,6 +195,7 @@ export function HeroSection({
   // Filtro por progresso (dentro da academia): Todos / Em andamento / Não começados
   const [progressFilter, setProgressFilterState] = useState<ProgressFilter>("all")
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- hidrata o filtro a partir do localStorage só no cliente (evita mismatch de SSR); mudar pra lazy init leria localStorage no server
     setProgressFilterState(getProgressFilter())
   }, [])
   const setProgressFilter = useCallback((filter: ProgressFilter) => {
@@ -363,10 +223,6 @@ export function HeroSection({
 
   const handleMoreInfo = () => {
     setSelectedContent(videoContents[0])
-  }
-
-  const handleClose = () => {
-    setSelectedContent(null)
   }
 
   // Play first episode of hero content
@@ -398,12 +254,6 @@ export function HeroSection({
       setPlayerContent(null)
     }
   }, [playerContent, playerEpisode])
-
-  // Play first episode directly from content card
-  const handleDirectPlay = useCallback((content: VideoContent) => {
-    setPlayerContent(content)
-    setPlayerEpisode(content.episodes[0])
-  }, [])
 
   const handleClosePlayer = useCallback(() => {
     setPlayerEpisode(null)
@@ -440,12 +290,15 @@ export function HeroSection({
     return courseCategories.find((c) => c.id === "lideranca")
   }, [academy])
 
-  const destacadosRaw = academyCourseCategory
-    ? getContentsByIds(academyCourseCategory.contentIds)
-    : [...videoContents.slice(0, 3), ...trendingContents.slice(0, 2)]
   const destacadosLideranca = useMemo(
-    () => filterByProgress(destacadosRaw),
-    [destacadosRaw, filterByProgress]
+    () => {
+      const destacadosRaw = academyCourseCategory
+        ? getContentsByIds(academyCourseCategory.contentIds)
+        : [...videoContents.slice(0, 3), ...trendingContents.slice(0, 2)]
+      return filterByProgress(destacadosRaw)
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- getContentsByIds só lê constantes de módulo (estável); incluí-la quebraria a memoização a cada render
+    [academyCourseCategory, filterByProgress]
   )
 
   const continueWatchingFiltered = useMemo(

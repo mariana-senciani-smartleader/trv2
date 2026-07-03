@@ -31,11 +31,6 @@ function readPathname(): string {
   return window.location.pathname;
 }
 
-function readParams(): URLSearchParams {
-  if (typeof window === 'undefined') return new URLSearchParams();
-  return new URLSearchParams(window.location.search);
-}
-
 function notifyNavigate(): void {
   if (typeof window === 'undefined') return;
   window.dispatchEvent(new Event(UC_NAVIGATE_EVENT));
@@ -123,6 +118,7 @@ export function useParams<T = Record<string, string | string[]>>(): T {
   return parseRouteParams(pathname) as T;
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- href faz parte da assinatura do shim de next/navigation.redirect(href); nao usado porque o shim so lanca
 export const redirect = (_href: string): never => {
   throw new Error('[next-navigation-shim] redirect() nao implementado no Nutshell · use state local');
 };

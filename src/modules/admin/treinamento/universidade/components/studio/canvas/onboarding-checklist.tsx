@@ -4,53 +4,13 @@ import {
   OnboardingChecklist as DSOnboardingChecklist,
   type OnboardingStepItem,
 } from "@smartleader/ui"
-
-const STORAGE_KEY = "studio-onboarding"
-
-export interface OnboardingState {
-  themeChosen: boolean
-  blockAdded: boolean
-  previewOpened: boolean
-  published: boolean
-  dismissed: boolean
-}
-
-const DEFAULT_STATE: OnboardingState = {
-  themeChosen: false,
-  blockAdded: false,
-  previewOpened: false,
-  published: false,
-  dismissed: false,
-}
-
-function loadState(): OnboardingState {
-  if (typeof window === "undefined") return DEFAULT_STATE
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY)
-    return raw ? { ...DEFAULT_STATE, ...JSON.parse(raw) } : DEFAULT_STATE
-  } catch {
-    return DEFAULT_STATE
-  }
-}
-
-function saveState(state: OnboardingState) {
-  if (typeof window === "undefined") return
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state))
-}
-
-export function markOnboardingStep(step: keyof Omit<OnboardingState, "dismissed">) {
-  const current = loadState()
-  if (current[step]) return
-  saveState({ ...current, [step]: true })
-}
-
-export function dismissOnboarding() {
-  saveState({ ...loadState(), dismissed: true })
-}
-
-export function resetOnboarding() {
-  saveState(DEFAULT_STATE)
-}
+import {
+  DEFAULT_STATE,
+  dismissOnboarding,
+  loadState,
+  saveState,
+  type OnboardingState,
+} from "./onboarding-state"
 
 interface OnboardingChecklistProps {
   hasTheme: boolean
@@ -79,6 +39,7 @@ export function OnboardingChecklist({
   const [mounted, setMounted] = useState(false)
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- hidrata estado a partir do localStorage (loadState) só no client, pós-mount; não é derivável em render (SSR-safe)
     setState(loadState())
     setMounted(true)
   }, [])
@@ -90,6 +51,7 @@ export function OnboardingChecklist({
     if (hasBlocks && !state.blockAdded) next = { ...(next ?? state), blockAdded: true }
     if (hasPublished && !state.published) next = { ...(next ?? state), published: true }
     if (next) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- avança os passos do checklist e persiste (saveState) quando as props de progresso mudam; efeito colateral intencional, não derivável em render
       setState(next)
       saveState(next)
     }

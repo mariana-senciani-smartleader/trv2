@@ -45,6 +45,7 @@ export function InviteModal({ open, onClose, onChange, initialTab = "email" }: I
   useFocusTrap(open, dialogRef)
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reseta a aba para initialTab a cada abertura do modal (efeito colateral de open); não é derivável em render
     if (open) setTab(initialTab)
   }, [open, initialTab])
 

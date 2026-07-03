@@ -32,6 +32,7 @@ export function PublishModal({
   }, [])
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reseta o form quando o modal fecha; sincroniza state interno com a prop `open`
     if (!open) reset()
   }, [open, reset])
 

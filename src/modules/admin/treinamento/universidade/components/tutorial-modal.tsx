@@ -1,5 +1,5 @@
 
-import { useState, useEffect, useRef } from "react"
+import { useState, useRef } from "react"
 import { X, Sparkles, Palette, Maximize2 } from "lucide-react"
 import { cn } from "@/lib/utils"
 
@@ -16,12 +16,17 @@ export function TutorialModal({ open, onClose }: TutorialModalProps) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const expandedVideoRef = useRef<HTMLVideoElement>(null)
 
-  useEffect(() => {
+  // Sincroniza o estado ao abrir (prop `open` → true). Padrão de "ajustar estado
+  // durante o render" recomendado pelo React em vez de useEffect · o fechamento é
+  // animado por handleClose, então `visible` não deriva puramente de `open`.
+  const [prevOpen, setPrevOpen] = useState(open)
+  if (open !== prevOpen) {
+    setPrevOpen(open)
     if (open) {
       setVisible(true)
       setClosing(false)
     }
-  }, [open])
+  }
 
   const handleClose = () => {
     setClosing(true)

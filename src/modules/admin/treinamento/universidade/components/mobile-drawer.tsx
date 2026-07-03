@@ -70,6 +70,7 @@ export function MobileDrawer({
       document.body.style.overflow = "hidden"
     } else {
       document.body.style.overflow = ""
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- reset intencional dos sub-painéis quando o drawer fecha (sincroniza com a prop `open` externa); mover pra render causaria flicker de estado aberto
       setCompanySelectorOpen(false)
       setAppearanceOpen(false)
     }

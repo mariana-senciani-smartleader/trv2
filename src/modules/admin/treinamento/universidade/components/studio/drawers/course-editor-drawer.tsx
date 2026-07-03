@@ -37,6 +37,7 @@ export function CourseEditorDrawer({ open, onClose, block, onSave }: CourseEdito
   useEffect(() => {
     if (!open || !block) return
     const props = (block.props as Record<string, unknown>) ?? {}
+    /* eslint-disable react-hooks/set-state-in-effect -- hidrata os campos do formulário a partir do `block` selecionado quando o drawer abre (sincroniza state do form com a prop externa); não é cascata evitável */
     setTitle((props.title as string) || "")
     setDescription((props.description as string) || (props.subtitle as string) || "")
     const existing = (props.items as CourseItem[] | undefined) ?? []
@@ -46,6 +47,7 @@ export function CourseEditorDrawer({ open, onClose, block, onSave }: CourseEdito
         : []
     )
     setEditingItemId(existing[0]?.id ?? null)
+    /* eslint-enable react-hooks/set-state-in-effect */
   }, [open, block])
 
   useEffect(() => {

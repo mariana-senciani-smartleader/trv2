@@ -11,6 +11,7 @@ export function useIsMobile() {
       setIsMobile(window.innerWidth < MOBILE_BREAKPOINT)
     }
     mql.addEventListener('change', onChange)
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- leitura inicial do matchMedia (window só existe no cliente); é a sincronização inicial da subscription, não um cascading render
     setIsMobile(window.innerWidth < MOBILE_BREAKPOINT)
     return () => mql.removeEventListener('change', onChange)
   }, [])

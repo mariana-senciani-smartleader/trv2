@@ -8,7 +8,6 @@ import {
   PlayCircle,
   Circle,
   ArrowRight,
-  X,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { dispatchOpenVideoContent, dispatchOpenCalendarPage } from "@/lib/search-modal-events"
@@ -51,18 +50,6 @@ const STATUS_COPY: Record<TrainingPlanStatus, string> = {
   not_started: "Não iniciado",
 }
 
-const STATUS_DOT: Record<TrainingPlanStatus, string> = {
-  completed:   "bg-emerald-500",
-  in_progress: "bg-primary",
-  not_started: "bg-muted-foreground/40",
-}
-
-const STATUS_CARD: Record<TrainingPlanStatus, string> = {
-  completed:   "border-l-emerald-500 bg-emerald-500/5",
-  in_progress: "border-l-primary bg-primary/5",
-  not_started: "border-l-border bg-secondary/30",
-}
-
 function StatusIcon({ status }: { status: TrainingPlanStatus }) {
   switch (status) {
     case "completed":
@@ -92,208 +79,6 @@ function monthAtOffset(from: Date, offset: number): Date {
 
 function formatMonthTitle(d: Date): string {
   return new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric" }).format(d)
-}
-
-function buildCalendarDays(monthDate: Date): (number | null)[] {
-  const year  = monthDate.getFullYear()
-  const month = monthDate.getMonth()
-  const firstDay = new Date(year, month, 1).getDay() // 0=Sun
-  const daysInMonth = new Date(year, month + 1, 0).getDate()
-  const cells: (number | null)[] = Array(firstDay).fill(null)
-  for (let d = 1; d <= daysInMonth; d++) cells.push(d)
-  while (cells.length % 7 !== 0) cells.push(null)
-  return cells
-}
-
-function weekOfDay(day: number): 1 | 2 | 3 | 4 {
-  if (day <= 7)  return 1
-  if (day <= 14) return 2
-  if (day <= 21) return 3
-  return 4
-}
-
-// ─── Calendar Grid Modal ──────────────────────────────────────────────────────
-
-function CalendarGridModal({
-  open,
-  onClose,
-  monthDate,
-  monthLabel,
-  items,
-}: {
-  open: boolean
-  onClose: () => void
-  monthDate: Date
-  monthLabel: string
-  items: PlannedTrainingItem[]
-}) {
-  const days  = useMemo(() => buildCalendarDays(monthDate), [monthDate])
-  const today = useMemo(() => new Date(), [])
-  const todayDay = today.getMonth() === monthDate.getMonth() && today.getFullYear() === monthDate.getFullYear()
-    ? today.getDate()
-    : null
-
-  const [selectedDay, setSelectedDay] = useState<number | null>(null)
-
-  const itemsByWeek = useMemo(() => {
-    const map: Record<number, PlannedTrainingItem[]> = { 1: [], 2: [], 3: [], 4: [] }
-    items.forEach((item) => {
-      const w = item.week ?? 1
-      map[w].push(item)
-    })
-    return map
-  }, [items])
-
-  const selectedItems = useMemo(() => {
-    if (!selectedDay) return []
-    const w = weekOfDay(selectedDay)
-    return itemsByWeek[w] ?? []
-  }, [selectedDay, itemsByWeek])
-
-  if (!open) return null
-
-  const weekDays = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"]
-
-  return (
-    <div
-      className="fixed inset-0 z-[200] flex items-center justify-center p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-label={`Calendário de ${monthLabel}`}
-    >
-      {/* Backdrop */}
-      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} aria-hidden />
-
-      {/* Panel */}
-      <div className="relative z-10 w-full max-w-md rounded-2xl border border-border bg-popover shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
-        {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-border">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
-              <CalendarDays className="h-4 w-4" />
-            </div>
-            <div>
-              <p className="text-foreground text-sm font-semibold leading-tight">{monthLabel}</p>
-              <p className="text-muted-foreground text-xs mt-0.5">
-                {items.length} atividade{items.length !== 1 ? "s" : ""} planejada{items.length !== 1 ? "s" : ""}
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
-            aria-label="Fechar calendário"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-
-        {/* Grid */}
-        <div className="px-4 pt-4 pb-3">
-          {/* Legend */}
-          <div className="flex flex-wrap items-center gap-3 mb-3">
-            {(["completed", "in_progress", "not_started"] as TrainingPlanStatus[]).map((s) => (
-              <span key={s} className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-                <span className={cn("h-2 w-2 rounded-full shrink-0", STATUS_DOT[s])} />
-                {STATUS_COPY[s]}
-              </span>
-            ))}
-          </div>
-
-          {/* Week day headers */}
-          <div className="grid grid-cols-7 mb-1">
-            {weekDays.map((d) => (
-              <div key={d} className="text-center text-[10px] font-semibold text-muted-foreground/70 uppercase py-1">
-                {d}
-              </div>
-            ))}
-          </div>
-
-          {/* Day cells */}
-          <div className="grid grid-cols-7 gap-y-0.5">
-            {days.map((day, i) => {
-              if (!day) return <div key={`e-${i}`} />
-              const week = weekOfDay(day)
-              const dayItems = itemsByWeek[week] ?? []
-              const isToday = day === todayDay
-              const isSelected = day === selectedDay
-              return (
-                <button
-                  key={day}
-                  type="button"
-                  onClick={() => setSelectedDay(day === selectedDay ? null : day)}
-                  className={cn(
-                    "relative flex flex-col items-center justify-start rounded-lg py-1.5 gap-0.5 transition-colors",
-                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50",
-                    isSelected
-                      ? "bg-primary/15 ring-1 ring-primary/40"
-                      : "hover:bg-secondary/60",
-                  )}
-                >
-                  <span
-                    className={cn(
-                      "flex h-6 w-6 items-center justify-center rounded-full text-xs font-medium",
-                      isToday && "bg-primary text-primary-foreground font-bold",
-                      !isToday && "text-foreground",
-                    )}
-                  >
-                    {day}
-                  </span>
-                  {/* Dots for items in this week */}
-                  {dayItems.length > 0 && (
-                    <div className="flex gap-0.5 flex-wrap justify-center max-w-[28px]">
-                      {dayItems.slice(0, 3).map((item) => (
-                        <span
-                          key={item.id}
-                          className={cn("h-1.5 w-1.5 rounded-full shrink-0", STATUS_DOT[item.status])}
-                        />
-                      ))}
-                    </div>
-                  )}
-                </button>
-              )
-            })}
-          </div>
-        </div>
-
-        {/* Selected day detail */}
-        {selectedDay && (
-          <div className="border-t border-border px-4 py-3 space-y-2 animate-in fade-in slide-in-from-top-1 duration-150">
-            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
-              Semana {weekOfDay(selectedDay)} — {selectedItems.length} atividade{selectedItems.length !== 1 ? "s" : ""}
-            </p>
-            {selectedItems.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => { item.contentId && dispatchOpenVideoContent(item.contentId); onClose() }}
-                className={cn(
-                  "group w-full flex items-center gap-3 rounded-lg border-l-4 px-3 py-2.5 text-left transition-colors",
-                  "hover:bg-secondary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
-                  STATUS_CARD[item.status],
-                )}
-              >
-                <span className={cn("h-2 w-2 rounded-full shrink-0", STATUS_DOT[item.status])} />
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-foreground leading-snug line-clamp-1">{item.title}</p>
-                  <p className="text-xs text-muted-foreground mt-0.5">{STATUS_COPY[item.status]}</p>
-                </div>
-                <ArrowRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground/40 group-hover:text-primary group-hover:translate-x-0.5 transition-all" />
-              </button>
-            ))}
-          </div>
-        )}
-
-        {/* Footer hint */}
-        <div className="px-4 pb-4 pt-1">
-          <p className="text-[11px] text-muted-foreground/60 text-center">
-            Clique em um dia para ver os treinamentos da semana
-          </p>
-        </div>
-      </div>
-    </div>
-  )
 }
 
 // ─── TrainingCalendar ─────────────────────────────────────────────────────────
@@ -390,6 +175,7 @@ export function TrainingCalendar({ className }: { className?: string }) {
               className={cn(
                 "duration-300 ease-out motion-reduce:transition-none motion-reduce:animate-none",
                 "animate-in fade-in",
+                // eslint-disable-next-line react-hooks/refs -- direção da animação de slide é efeito puramente visual definido no handler de navegação (goPrev/goNext); ler o ref no render só escolhe a classe de animação, não afeta a lógica de render
                 slideFromRef.current === "right" ? "slide-in-from-right-3" : "slide-in-from-left-3",
               )}
             >

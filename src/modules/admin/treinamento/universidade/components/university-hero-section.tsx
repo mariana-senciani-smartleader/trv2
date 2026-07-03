@@ -1,7 +1,6 @@
 
 import Image from "next/image"
 import { useRef } from "react"
-import { Button } from "@/components/ui/button"
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover"
 import { CountPill } from "@smartleader/ui"
 import { Users, ImagePlus } from "lucide-react"

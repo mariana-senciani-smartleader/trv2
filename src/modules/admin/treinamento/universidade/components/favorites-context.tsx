@@ -1,6 +1,6 @@
-
+/* eslint-disable react-refresh/only-export-components -- arquivo de contexto: exporta Provider + hook useFavorites juntos (mover o hook quebraria os imports dos consumidores) */
 import { createContext, useCallback, useContext, useEffect, useState } from "react"
-import { getFavorites, setFavorites, toggleFavorite as toggleFavoriteStorage } from "@/lib/favorites"
+import { getFavorites, toggleFavorite as toggleFavoriteStorage } from "@/lib/favorites"
 
 type FavoritesContextValue = {
   favoriteIds: Set<string>
@@ -14,6 +14,7 @@ export function FavoritesProvider({ children }: { children: React.ReactNode }) {
   const [favoriteIds, setFavoriteIds] = useState<Set<string>>(() => new Set(getFavorites()))
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- ressincroniza favoritos do storage apos a montagem (padrao de hidratacao); alterar mudaria o comportamento de sync
     setFavoriteIds(new Set(getFavorites()))
   }, [])
 

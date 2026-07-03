@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components -- shadcn/ui primitive: exporta variants (badgeVariants) + componente no mesmo arquivo (convencao shadcn) */
 import * as React from 'react'
 import { cva, type VariantProps } from 'class-variance-authority'
 

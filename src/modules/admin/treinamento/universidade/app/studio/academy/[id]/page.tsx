@@ -15,7 +15,7 @@ import {
   consumeUniversityMigrationFlag,
   UNIVERSITY_ID,
 } from "@/lib/studio/studio-persistence"
-import { generateBlockId, getBlockDefinition, BLOCK_CATALOG } from "@/lib/studio/block-registry"
+import { generateBlockId, getBlockDefinition } from "@/lib/studio/block-registry"
 import { createUndoState, pushState, undo, redo, canUndo, canRedo } from "@/lib/studio/studio-undo"
 import type {
   AcademyDraft,
@@ -37,10 +37,8 @@ import { PublishModal } from "@/components/studio/publish/publish-modal"
 import { VersionHistory } from "@/components/studio/publish/version-history"
 import { CourseEditorDrawer } from "@/components/studio/drawers/course-editor-drawer"
 import { TrailEditorDrawer } from "@/components/studio/drawers/trail-editor-drawer"
-import {
-  OnboardingChecklist,
-  markOnboardingStep,
-} from "@/components/studio/canvas/onboarding-checklist"
+import { OnboardingChecklist } from "@/components/studio/canvas/onboarding-checklist"
+import { markOnboardingStep } from "@/components/studio/canvas/onboarding-state"
 import { themePresets } from "@/lib/theme-presets"
 
 const STATUS_CONFIG: Record<AcademyStatus, { label: string; className: string }> = {
@@ -102,6 +100,7 @@ export default function AcademyCanvasPage() {
       loaded = ensureAcademyFromCatalog(id)
     }
     if (loaded) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado a partir de persistência externa (loadAcademy/ensureAcademyFromCatalog) no mount/troca de id; não é derivável em render
       setAcademy(loaded)
       setNameValue(loaded.name)
       setUndoState(createUndoState(loaded.config))

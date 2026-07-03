@@ -1,4 +1,4 @@
-
+/* eslint-disable react-refresh/only-export-components -- este arquivo co-loca os helpers de icone (LUCIDE_ICON_NAMES, getLucideIcon, renderLucideIcon) com o componente IconPicker; mover os helpers pra um irmao quebraria os imports dos consumidores no modulo */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import * as LucideIcons from "lucide-react"
 import { HelpCircle, type LucideIcon, type LucideProps } from "lucide-react"
@@ -141,6 +141,7 @@ export function IconPicker({
 
   // Reseta o foco do grid sempre que a query muda.
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reset do indice focado quando a query muda (sincroniza com o estado de busca); mover pra render mudaria o comportamento
     setFocusedIndex(0)
   }, [query])
 
@@ -148,6 +149,7 @@ export function IconPicker({
   // se ele estiver na lista filtrada.
   useEffect(() => {
     if (open) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- reset da query e do foco ao abrir o modal (sincroniza com a prop de estado open); mover pra render mudaria o comportamento
       setQuery("")
       const idx = UNIQUE_ICON_NAMES.indexOf(value)
       setFocusedIndex(idx >= 0 ? idx : 0)
@@ -168,7 +170,7 @@ export function IconPicker({
 
   function handleGridKeyDown(e: React.KeyboardEvent<HTMLDivElement>) {
     if (filtered.length === 0) return
-    let next = focusedIndex
+    let next: number
     if (e.key === "ArrowRight") next = Math.min(filtered.length - 1, focusedIndex + 1)
     else if (e.key === "ArrowLeft") next = Math.max(0, focusedIndex - 1)
     else if (e.key === "ArrowDown") next = Math.min(filtered.length - 1, focusedIndex + COLUMNS)
@@ -217,7 +219,7 @@ export function IconPicker({
         triggerClassName,
       )}
     >
-      <CurrentIcon style={{ width: size, height: size }} />
+      {renderLucideIcon(value, { style: { width: size, height: size } })}
     </button>
   )
 

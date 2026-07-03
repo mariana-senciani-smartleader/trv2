@@ -1,7 +1,7 @@
 
 import { useEffect, useRef, useState } from "react"
 import Image from "next/image"
-import { X, Check, Sparkles, AlertTriangle, Eye, Layers } from "lucide-react"
+import { X, Check, Sparkles, AlertTriangle, Layers } from "lucide-react"
 import { useFocusTrap } from "@/lib/use-focus-trap"
 import { getUniversityTemplates, type StudioTemplate } from "@/lib/studio/studio-templates"
 
@@ -28,6 +28,7 @@ export function UniversityTemplatesModal({
 
   useEffect(() => {
     if (!open) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- reset de estado do modal ao fechar (sincroniza com a prop externa `open`); mover pra render mudaria o comportamento
       setSelectedId(null)
       setConfirmingApply(false)
     }

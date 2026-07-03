@@ -1,5 +1,5 @@
 
-import { useCallback } from "react"
+import { useCallback, useMemo } from "react"
 import { HeroSection } from "@/components/hero-section"
 import { FavoritesProvider } from "@/components/favorites-context"
 import { academies } from "@/lib/academy-data"
@@ -41,7 +41,7 @@ export function AcademyCanvasEditor({
     (a) => a.slug === academyId || a.id === academyId,
   )
 
-  const ac = config.academyContent ?? {}
+  const ac = useMemo(() => config.academyContent ?? {}, [config.academyContent])
 
   const handleHeroChange = useCallback(
     (next: AcademyContentState["hero"]) => {

@@ -1,4 +1,4 @@
-
+/* eslint-disable react-refresh/only-export-components -- shadcn/ui primitive: exporta variants (toggleVariants via cva) + componente no mesmo arquivo (convenção shadcn) */
 import * as React from 'react'
 import * as TogglePrimitive from '@radix-ui/react-toggle'
 import { cva, type VariantProps } from 'class-variance-authority'
