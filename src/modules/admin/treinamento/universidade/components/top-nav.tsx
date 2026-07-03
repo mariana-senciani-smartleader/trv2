@@ -33,7 +33,7 @@ import { ThemePicker } from "@/components/theme-picker"
 import type { ThemePreset } from "@/lib/theme-presets"
 import { dispatchOpenSearchModal } from "@/lib/search-modal-events"
 import { cn } from "@/lib/utils"
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { Popover } from "@smartleader/ui"
 import { TrainingCalendar } from "@/components/training-calendar"
 
 interface Notification {
@@ -538,16 +538,12 @@ function NotificationsDropdown() {
 
 function TrainingCalendarHeaderPopover({ children }: { children: ReactNode }) {
   return (
-    <Popover>
-      <PopoverTrigger asChild>{children}</PopoverTrigger>
-      <PopoverContent
-        align="end"
-        side="bottom"
-        sideOffset={8}
-        className="z-[60] w-[min(100vw-1.5rem,400px)] max-h-[min(85vh,560px)] overflow-hidden border-border bg-popover p-0 shadow-xl"
-      >
-        <TrainingCalendar className="rounded-xl border-0 bg-transparent shadow-none" />
-      </PopoverContent>
+    <Popover
+      trigger={children}
+      placement="bottom-end"
+      className="z-[60] w-[min(100vw-1.5rem,400px)] max-h-[min(85vh,560px)] overflow-hidden p-0"
+    >
+      <TrainingCalendar className="rounded-xl border-0 bg-transparent shadow-none" />
     </Popover>
   )
 }

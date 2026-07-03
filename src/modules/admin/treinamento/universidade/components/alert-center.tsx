@@ -13,13 +13,7 @@ import {
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useMemo, useRef, useState, useEffect } from "react"
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet"
+import { Sheet } from "@smartleader/ui"
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -317,19 +311,22 @@ function AlertDrawer({
   }
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="w-full sm:max-w-lg flex flex-col overflow-hidden border-l border-border p-0">
-        {/* Header */}
-        <SheetHeader className="px-5 pt-5 pb-4 border-b border-border shrink-0">
-          <SheetTitle className="text-lg">Todas as pendências</SheetTitle>
-          <SheetDescription className="text-sm leading-relaxed">
-            Ordem sugerida:{" "}
-            <strong className="text-foreground font-medium">atrasados</strong>,{" "}
-            <strong className="text-foreground font-medium">vencendo</strong> e{" "}
-            <strong className="text-foreground font-medium">obrigatórios</strong> pendentes.
-          </SheetDescription>
-        </SheetHeader>
-
+    <Sheet
+      open={open}
+      onClose={() => onOpenChange(false)}
+      side="right"
+      size="lg"
+      title="Todas as pendências"
+      description={
+        <>
+          Ordem sugerida:{" "}
+          <strong className="text-foreground font-medium">atrasados</strong>,{" "}
+          <strong className="text-foreground font-medium">vencendo</strong> e{" "}
+          <strong className="text-foreground font-medium">obrigatórios</strong> pendentes.
+        </>
+      }
+    >
+      <div className="flex flex-col h-full overflow-hidden">
         {/* Search + filter */}
         <div className="flex items-center gap-2 px-5 py-3 border-b border-border shrink-0">
           <div className="flex flex-1 items-center gap-2 rounded-lg border border-border bg-secondary/50 px-3 h-9">
@@ -384,7 +381,7 @@ function AlertDrawer({
             )
           })}
         </div>
-      </SheetContent>
+      </div>
     </Sheet>
   )
 }

@@ -2,13 +2,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import * as LucideIcons from "lucide-react"
 import { HelpCircle, type LucideIcon, type LucideProps } from "lucide-react"
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog"
-import { Input } from "@/components/ui/input"
+import { Modal, Input } from "@smartleader/ui"
 import { cn } from "@/lib/utils"
 
 // Curadoria de ícones populares para o picker. Lista enxuta para manter o
@@ -153,7 +147,7 @@ export function IconPicker({
       setQuery("")
       const idx = UNIQUE_ICON_NAMES.indexOf(value)
       setFocusedIndex(idx >= 0 ? idx : 0)
-      // dá um tick pro Radix montar o conteúdo
+      // dá um tick pro Modal montar o conteúdo (portal)
       requestAnimationFrame(() => searchRef.current?.focus())
     }
   }, [open, value])
@@ -226,66 +220,66 @@ export function IconPicker({
   return (
     <>
       {trigger}
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-xl p-0 gap-0 overflow-hidden">
-          <DialogHeader className="p-4 pb-3 border-b border-border/60">
-            <DialogTitle className="text-base font-semibold">Escolher ícone</DialogTitle>
-            <p className="text-xs text-muted-foreground mt-1">
-              {filtered.length} {filtered.length === 1 ? "ícone" : "ícones"} disponíveis
+      <Modal
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Escolher ícone"
+        subtitle={`${filtered.length} ${filtered.length === 1 ? "ícone" : "ícones"} disponíveis`}
+        maxWidth={576}
+        maxHeight="viewport"
+      >
+        <div className="mb-3">
+          <Input
+            ref={searchRef}
+            size="sm"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={handleSearchKeyDown}
+            placeholder="Buscar (ex: star, book, shield)..."
+            className="text-sm"
+            aria-label="Buscar ícones"
+          />
+        </div>
+        <div
+          ref={gridRef}
+          role="listbox"
+          aria-label="Ícones Lucide"
+          tabIndex={-1}
+          onKeyDown={handleGridKeyDown}
+          className="grid grid-cols-6 sm:grid-cols-7 gap-1.5 max-h-[420px] overflow-y-auto"
+        >
+          {filtered.length === 0 && (
+            <p className="col-span-full text-center text-sm text-muted-foreground py-8">
+              Nenhum ícone encontrado para &ldquo;{query}&rdquo;.
             </p>
-            <div className="mt-3">
-              <Input
-                ref={searchRef}
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                onKeyDown={handleSearchKeyDown}
-                placeholder="Buscar (ex: star, book, shield)..."
-                className="h-9 text-sm"
-                aria-label="Buscar ícones"
-              />
-            </div>
-          </DialogHeader>
-          <div
-            ref={gridRef}
-            role="listbox"
-            aria-label="Ícones Lucide"
-            tabIndex={-1}
-            onKeyDown={handleGridKeyDown}
-            className="grid grid-cols-6 sm:grid-cols-7 gap-1.5 p-4 max-h-[420px] overflow-y-auto"
-          >
-            {filtered.length === 0 && (
-              <p className="col-span-full text-center text-sm text-muted-foreground py-8">
-                Nenhum ícone encontrado para &ldquo;{query}&rdquo;.
-              </p>
-            )}
-            {filtered.map((name, i) => {
-              const Icon = getLucideIcon(name)
-              const isSelected = name === value
-              return (
-                <button
-                  key={name}
-                  type="button"
-                  data-icon-button
-                  role="option"
-                  aria-selected={isSelected}
-                  onClick={() => select(name)}
-                  onFocus={() => setFocusedIndex(i)}
-                  title={name}
-                  className={cn(
-                    "aspect-square flex items-center justify-center rounded-md border transition-colors",
-                    "focus:outline-none focus:ring-2 focus:ring-violet-400/60",
-                    isSelected
-                      ? "border-violet-500 bg-violet-500/10 text-violet-600"
-                      : "border-transparent hover:bg-muted text-foreground/80 hover:text-foreground",
-                  )}
-                >
-                  <Icon className="h-5 w-5" />
-                </button>
-              )
-            })}
-          </div>
-        </DialogContent>
-      </Dialog>
+          )}
+          {filtered.map((name, i) => {
+            const Icon = getLucideIcon(name)
+            const isSelected = name === value
+            return (
+              <button
+                key={name}
+                type="button"
+                data-icon-button
+                role="option"
+                aria-selected={isSelected}
+                onClick={() => select(name)}
+                onFocus={() => setFocusedIndex(i)}
+                title={name}
+                className={cn(
+                  "aspect-square flex items-center justify-center rounded-md border transition-colors",
+                  "focus:outline-none focus:ring-2 focus:ring-violet-400/60",
+                  isSelected
+                    ? "border-violet-500 bg-violet-500/10 text-violet-600"
+                    : "border-transparent hover:bg-muted text-foreground/80 hover:text-foreground",
+                )}
+              >
+                <Icon className="h-5 w-5" />
+              </button>
+            )
+          })}
+        </div>
+      </Modal>
     </>
   )
 }

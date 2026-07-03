@@ -1,8 +1,7 @@
 
 import Image from "next/image"
 import { useRef } from "react"
-import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover"
-import { CountPill } from "@smartleader/ui"
+import { CountPill, Popover } from "@smartleader/ui"
 import { Users, ImagePlus } from "lucide-react"
 import { IconPicker, renderLucideIcon } from "@/components/studio/icon-picker"
 import type { Company } from "@/lib/academy-data"
@@ -255,8 +254,12 @@ export function UniversityHeroSection({
         />
 
         {showRecommendationsButton && (
-          <Popover open={recommendationsOpen} onOpenChange={onRecommendationsOpenChange}>
-            <PopoverTrigger asChild>
+          <Popover
+            open={recommendationsOpen}
+            onOpenChange={onRecommendationsOpenChange}
+            placement="bottom-end"
+            className="p-0 overflow-hidden"
+            trigger={
               <CountPill
                 icon={<Users />}
                 count={recommendationsCount}
@@ -269,14 +272,11 @@ export function UniversityHeroSection({
               >
                 Recomendações do seu time
               </CountPill>
-            </PopoverTrigger>
-            <PopoverContent
-              align="end"
-              sideOffset={8}
-              className="w-[min(960px,95vw)] max-h-[min(75vh,520px)] overflow-hidden flex flex-col p-0 rounded-xl border border-border bg-card"
-            >
+            }
+          >
+            <div className="w-[min(960px,95vw)] max-h-[min(75vh,520px)] overflow-hidden flex flex-col">
               <div className="overflow-y-auto flex-1 p-4">{recommendationsContent}</div>
-            </PopoverContent>
+            </div>
           </Popover>
         )}
       </div>

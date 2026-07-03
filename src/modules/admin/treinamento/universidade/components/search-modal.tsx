@@ -17,12 +17,7 @@ import {
   Loader2,
   Maximize2,
 } from "lucide-react"
-import {
-  Dialog,
-  DialogContent,
-} from "@/components/ui/dialog"
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { ScrollArea } from "@/components/ui/scroll-area"
+import { Modal, UnderlineTabs } from "@smartleader/ui"
 import {
   searchGlobal,
   getInitialResults,
@@ -165,16 +160,26 @@ export function SearchModal({ open: isOpen, onOpenChange }: SearchModalProps) {
   const showResults = !loading && results.length > 0
   const showInitial = !debouncedQuery.trim() && !loading && results.length === 0
 
-  // Só monta o Dialog quando aberto para evitar erros de hidratação/Radix
+  // Só monta o Modal quando aberto para evitar trabalho desnecessário
   if (!isOpen) return null
 
   return (
-    <Dialog open={true} onOpenChange={onOpenChange}>
-      <DialogContent
+    <Modal
+      open
+      onClose={closeSearchModal}
+      closeButton={false}
+      divider={false}
+      size="xl"
+    >
+      {/* full-bleed: cancela o padding horizontal do Modal (--sl-spacing-3xl = 24px)
+          pra que as bordas das linhas cheguem até as extremidades, como o palette original */}
+      <div
         data-testid="search-modal"
-        className="max-w-2xl p-0 gap-0 overflow-hidden [&>button]:hidden"
         onKeyDown={handleKeyDown}
-        onOpenAutoFocus={(e) => e.preventDefault()}
+        style={{
+          marginLeft: "calc(-1 * var(--sl-spacing-3xl))",
+          marginRight: "calc(-1 * var(--sl-spacing-3xl))",
+        }}
       >
         {/* Row 1: Search input + actions */}
         <div className="flex items-center gap-2 border-b border-border px-4 py-3">
@@ -217,22 +222,15 @@ export function SearchModal({ open: isOpen, onOpenChange }: SearchModalProps) {
 
         {/* Row 2: Tabs */}
         <div className="border-b border-border px-4">
-          <Tabs
+          <UnderlineTabs
+            tabs={FILTER_TABS.map((tab) => ({ id: tab.value, label: tab.label }))}
             value={filter}
-            onValueChange={(v) => setFilter(v as SearchFilterType)}
-          >
-            <TabsList className="h-9 w-full justify-start rounded-none bg-transparent p-0 gap-0 border-0">
-              {FILTER_TABS.map((tab) => (
-                <TabsTrigger
-                  key={tab.value}
-                  value={tab.value}
-                  className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none px-4 py-2.5"
-                >
-                  {tab.label}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-          </Tabs>
+            onChange={(id) => {
+              const tab = FILTER_TABS.find((t) => t.value === id)
+              if (tab) setFilter(tab.value)
+            }}
+            ariaLabel="Filtrar resultados"
+          />
         </div>
 
         {/* Row 3: Content */}
@@ -257,7 +255,7 @@ export function SearchModal({ open: isOpen, onOpenChange }: SearchModalProps) {
 
           {showResults && (
             <>
-              <ScrollArea className="flex-1">
+              <div className="flex-1 overflow-y-auto">
                 <div ref={listRef} className="py-2 px-2">
                   <p className="text-xs text-muted-foreground px-2 py-1">
                     Resultados ({results.length})
@@ -313,7 +311,7 @@ export function SearchModal({ open: isOpen, onOpenChange }: SearchModalProps) {
                     )
                   })}
                 </div>
-              </ScrollArea>
+              </div>
               <div className="border-t border-border px-4 py-2 flex items-center gap-4 text-xs text-muted-foreground">
                 <span>↑↓ Navegar</span>
                 <span>⏎ Selecionar</span>
@@ -331,7 +329,7 @@ export function SearchModal({ open: isOpen, onOpenChange }: SearchModalProps) {
             </div>
           )}
         </div>
-      </DialogContent>
-    </Dialog>
+      </div>
+    </Modal>
   )
 }

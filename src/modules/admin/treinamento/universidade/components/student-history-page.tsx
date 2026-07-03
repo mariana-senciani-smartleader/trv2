@@ -15,15 +15,7 @@ import {
   Award,
   Sparkles,
 } from "lucide-react"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Progress } from "@/components/ui/progress"
-import { Button } from "@/components/ui/button"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
+import { Button, DropdownMenu, ProgressBar, UnderlineTabs } from "@smartleader/ui"
 import { cn } from "@/lib/utils"
 import {
   MOCK_STUDENT_IN_PROGRESS,
@@ -184,6 +176,21 @@ function EmptyState({ icon: Icon, title, description, actionLabel, onAction }: {
   )
 }
 
+// ─── Tab label (rótulo + badge de contagem) ──────────────────────────────────
+
+function TabLabel({ text, count }: { text: string; count: number }) {
+  return (
+    <>
+      {text}
+      {count > 0 && (
+        <span className="ml-2 rounded-full bg-secondary px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
+          {count}
+        </span>
+      )}
+    </>
+  )
+}
+
 // ─── StudentHistoryPage ───────────────────────────────────────────────────────
 
 interface StudentHistoryPageProps {
@@ -194,6 +201,9 @@ export function StudentHistoryPage({ onExploreAcademy }: StudentHistoryPageProps
   const inProgress = MOCK_STUDENT_IN_PROGRESS
   const completed = MOCK_STUDENT_COMPLETED
   const favorites = MOCK_STUDENT_FAVORITES
+
+  // aba ativa (antes: Tabs defaultValue="progress")
+  const [activeTab, setActiveTab] = useState("progress")
 
   // per-card certificate expanded state
   const [expandedCertId, setExpandedCertId] = useState<string | null>(null)
@@ -224,30 +234,20 @@ export function StudentHistoryPage({ onExploreAcademy }: StudentHistoryPageProps
         </div>
 
         {/* ── Tabs — mesmo estilo do VideoDetailModal (underline) ── */}
-        <Tabs defaultValue="progress" className="w-full">
-          <TabsList className="w-full justify-start rounded-none border-b border-border bg-transparent p-0 h-auto gap-0 mb-0">
-            {([
-              { value: "progress", label: "Em andamento", count: inProgress.length },
-              { value: "done",     label: "Concluídos",   count: completed.length  },
-              { value: "favorites",label: "Meus favoritos",count: favorites.length },
-            ] as const).map(({ value, label, count }) => (
-              <TabsTrigger
-                key={value}
-                value={value}
-                className="rounded-none border-b-2 border-transparent bg-transparent px-4 py-3 text-sm font-medium text-muted-foreground data-[state=active]:text-foreground data-[state=active]:border-primary data-[state=active]:shadow-none"
-              >
-                {label}
-                {count > 0 && (
-                  <span className="ml-2 rounded-full bg-secondary px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
-                    {count}
-                  </span>
-                )}
-              </TabsTrigger>
-            ))}
-          </TabsList>
+        <UnderlineTabs
+          ariaLabel="Histórico do aluno"
+          value={activeTab}
+          onChange={setActiveTab}
+          tabs={[
+            { id: "progress", label: <TabLabel text="Em andamento" count={inProgress.length} /> },
+            { id: "done", label: <TabLabel text="Concluídos" count={completed.length} /> },
+            { id: "favorites", label: <TabLabel text="Meus favoritos" count={favorites.length} /> },
+          ]}
+        />
 
-          {/* ── Em andamento ── */}
-          <TabsContent value="progress" className="mt-6 focus-visible:outline-none">
+        {/* ── Em andamento ── */}
+        {activeTab === "progress" && (
+          <div className="mt-6">
             {inProgress.length === 0 ? (
               <EmptyState icon={Sparkles} title="Nada em andamento por aqui" description="Explore a Academia e comece uma trilha. Seu progresso aparecerá automaticamente aqui." actionLabel="Explorar Academia" onAction={onExploreAcademy} />
             ) : (
@@ -290,13 +290,17 @@ export function StudentHistoryPage({ onExploreAcademy }: StudentHistoryPageProps
                               <span className="text-muted-foreground text-xs">Progresso</span>
                               <span className="text-foreground text-xs font-semibold tabular-nums">{item.progressPct}%</span>
                             </div>
-                            <Progress value={item.progressPct} className="h-1.5 bg-secondary/80" />
+                            <ProgressBar value={item.progressPct} size="sm" />
                           </div>
                         </div>
                       </div>
                       <div className="border-t border-border px-4 py-2.5 flex items-center gap-2">
-                        <Button size="sm" className="rounded-full h-8" onClick={onExploreAcademy}>
-                          <Play className="h-3 w-3 mr-1.5 fill-current" />
+                        <Button
+                          size="sm"
+                          className="rounded-full h-8"
+                          onClick={onExploreAcademy}
+                          iconLeading={<Play className="h-3 w-3 fill-current" />}
+                        >
                           Continuar de onde parou
                         </Button>
                       </div>
@@ -305,10 +309,12 @@ export function StudentHistoryPage({ onExploreAcademy }: StudentHistoryPageProps
                 </ul>
               </div>
             )}
-          </TabsContent>
+          </div>
+        )}
 
-          {/* ── Concluídos ── */}
-          <TabsContent value="done" className="mt-6 focus-visible:outline-none">
+        {/* ── Concluídos ── */}
+        {activeTab === "done" && (
+          <div className="mt-6">
             {completed.length === 0 ? (
               <EmptyState icon={BookOpen} title="Você ainda não concluiu nenhum curso" description="Que tal explorar a Academia? Cada conclusão entra aqui com certificado disponível para download." actionLabel="Ir para a Academia" onAction={onExploreAcademy} />
             ) : (
@@ -350,36 +356,34 @@ export function StudentHistoryPage({ onExploreAcademy }: StudentHistoryPageProps
                                 size="sm"
                                 className="rounded-full"
                                 onClick={() => handleDownload(item.title, item.completedAtLabel)}
+                                iconLeading={<Download className="h-3.5 w-3.5" />}
                               >
-                                <Download className="h-3.5 w-3.5 mr-1.5" />
                                 Baixar certificado
                               </Button>
-                              <DropdownMenu>
-                                <DropdownMenuTrigger asChild>
-                                  <Button size="sm" variant="outline" className="rounded-full border-border">
-                                    <Share2 className="h-3.5 w-3.5 mr-1.5" />
+                              <DropdownMenu
+                                placement="bottom-end"
+                                className="min-w-[200px] z-[200]"
+                                trigger={
+                                  <Button
+                                    size="sm"
+                                    variant="secondary"
+                                    className="rounded-full border-border"
+                                    iconLeading={<Share2 className="h-3.5 w-3.5" />}
+                                    iconTrailing={<ChevronDown className="h-3.5 w-3.5" />}
+                                  >
                                     Compartilhar
-                                    <ChevronDown className="h-3.5 w-3.5 ml-1.5" />
                                   </Button>
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent align="end" className="min-w-[200px] z-[200]">
-                                  <DropdownMenuItem onClick={() => handleShare("copy", item.title)}>
-                                    <Copy className="h-4 w-4 mr-2" /> Copiar link
-                                  </DropdownMenuItem>
-                                  <DropdownMenuItem onClick={() => handleShare("email", item.title)}>
-                                    <Mail className="h-4 w-4 mr-2" /> E-mail
-                                  </DropdownMenuItem>
-                                  <DropdownMenuItem onClick={() => handleShare("whatsapp", item.title)}>
-                                    <IconWhatsApp className="mr-2" /> WhatsApp
-                                  </DropdownMenuItem>
-                                  <DropdownMenuItem onClick={() => handleShare("telegram", item.title)}>
-                                    <IconTelegram className="mr-2" /> Telegram
-                                  </DropdownMenuItem>
-                                </DropdownMenuContent>
-                              </DropdownMenu>
+                                }
+                                items={[
+                                  { id: "copy", label: "Copiar link", icon: <Copy className="h-4 w-4" />, onSelect: () => handleShare("copy", item.title) },
+                                  { id: "email", label: "E-mail", icon: <Mail className="h-4 w-4" />, onSelect: () => handleShare("email", item.title) },
+                                  { id: "whatsapp", label: "WhatsApp", icon: <IconWhatsApp />, onSelect: () => handleShare("whatsapp", item.title) },
+                                  { id: "telegram", label: "Telegram", icon: <IconTelegram />, onSelect: () => handleShare("telegram", item.title) },
+                                ]}
+                              />
                               <Button
                                 size="sm"
-                                variant="ghost"
+                                variant="tertiary"
                                 className="rounded-full text-muted-foreground hover:text-foreground"
                                 onClick={() => setExpandedCertId(isExpanded ? null : item.id)}
                               >
@@ -400,10 +404,12 @@ export function StudentHistoryPage({ onExploreAcademy }: StudentHistoryPageProps
                 </ul>
               </div>
             )}
-          </TabsContent>
+          </div>
+        )}
 
-          {/* ── Meus favoritos ── */}
-          <TabsContent value="favorites" className="mt-6 focus-visible:outline-none">
+        {/* ── Meus favoritos ── */}
+        {activeTab === "favorites" && (
+          <div className="mt-6">
             {favorites.length === 0 ? (
               <EmptyState icon={Heart} title="Nenhum favorito ainda" description="Use o coração nos cards da Academia para guardar cursos — eles aparecerão aqui quando quiser revisitar." actionLabel="Explorar conteúdos" onAction={onExploreAcademy} />
             ) : (
@@ -435,8 +441,13 @@ export function StudentHistoryPage({ onExploreAcademy }: StudentHistoryPageProps
                             <p className="text-muted-foreground text-xs mt-0.5">{item.academyName}</p>
                             <p className="text-muted-foreground text-xs mt-1">{item.savedAtLabel}</p>
                           </div>
-                          <Button variant="outline" size="sm" className="rounded-full border-border shrink-0 w-full sm:w-auto" onClick={onExploreAcademy}>
-                            <CheckCircle2 className="h-3.5 w-3.5 mr-1.5" />
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            className="rounded-full border-border shrink-0 w-full sm:w-auto"
+                            onClick={onExploreAcademy}
+                            iconLeading={<CheckCircle2 className="h-3.5 w-3.5" />}
+                          >
                             Abrir curso
                           </Button>
                         </div>
@@ -446,8 +457,8 @@ export function StudentHistoryPage({ onExploreAcademy }: StudentHistoryPageProps
                 </ul>
               </div>
             )}
-          </TabsContent>
-        </Tabs>
+          </div>
+        )}
       </div>
     </div>
   )

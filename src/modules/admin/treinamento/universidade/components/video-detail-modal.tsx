@@ -2,19 +2,13 @@
 import { useEffect, useState } from "react"
 import { Calendar, Copy, Mail, Download } from "lucide-react"
 import type { VideoContent, Episode } from "@/lib/content-data"
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog"
-import { Button } from "@/components/ui/button"
 import { useFavorites } from "@/components/favorites-context"
 import { RecommendModal } from "@/components/recommend-modal"
 import { getRecommendationsForContent } from "@/lib/recommendations-data"
 import { cn } from "@/lib/utils"
 import {
+  Modal,
+  Button,
   AcademyContentDetailShell,
   ContentDetailHeader,
   RecommendationBanner,
@@ -667,48 +661,53 @@ export function VideoDetailModal({ content, onClose, initialTab = "sobre", onPla
       </AcademyContentDetailShell>
 
       {/* Diálogo de visualização do certificado (versões retroativas) */}
-      <Dialog open={!!certificateViewVersion} onOpenChange={(open) => !open && setCertificateViewVersion(null)}>
-        <DialogContent className="max-w-[min(640px,95vw)] max-h-[90vh] overflow-y-auto p-4 sm:p-6" aria-describedby={undefined}>
-          <DialogHeader>
-            <DialogTitle>Visualizar certificado</DialogTitle>
-          </DialogHeader>
-          {certificateViewVersion && (() => {
-            const programName = `${content.title} (Versão #${String(certificateViewVersion.versionNumber).padStart(2, "0")})`
-            const dateStr = formatVersionDateForCertificate(certificateViewVersion.endDate || certificateViewVersion.date)
-            return (
-              <>
-                <CertificatePreview
-                  recipientName={certificateRecipientName}
-                  programName={programName}
-                  dateLabel={dateStr}
-                  signatory={certificateSignatory}
-                />
-                <DialogFooter className="gap-2 sm:gap-0">
+      {(() => {
+        const cert = certificateViewVersion
+          ? {
+              programName: `${content.title} (Versão #${String(certificateViewVersion.versionNumber).padStart(2, "0")})`,
+              dateStr: formatVersionDateForCertificate(certificateViewVersion.endDate || certificateViewVersion.date),
+            }
+          : null
+        return (
+          <Modal
+            open={!!certificateViewVersion}
+            onClose={() => setCertificateViewVersion(null)}
+            title="Visualizar certificado"
+            size="lg"
+            maxWidth="min(640px, 95vw)"
+            maxHeight="90vh"
+            actions={
+              cert && (
+                <>
                   <Button
+                    variant="primary"
                     size="sm"
-                    className="h-6 px-2 text-xs bg-primary text-primary-foreground"
+                    iconLeading={<Download className="h-3.5 w-3.5" />}
                     onClick={() => {
-                      openCertificateWindow(programName, dateStr, true)
+                      openCertificateWindow(cert.programName, cert.dateStr, true)
                       setCertificateViewVersion(null)
                     }}
                   >
-                    <Download className="h-3.5 w-3.5 mr-1" />
                     Baixar certificado
                   </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="h-6 px-2 text-xs border-border text-foreground"
-                    onClick={() => setCertificateViewVersion(null)}
-                  >
+                  <Button variant="secondary" size="sm" onClick={() => setCertificateViewVersion(null)}>
                     Fechar
                   </Button>
-                </DialogFooter>
-              </>
-            )
-          })()}
-        </DialogContent>
-      </Dialog>
+                </>
+              )
+            }
+          >
+            {cert && (
+              <CertificatePreview
+                recipientName={certificateRecipientName}
+                programName={cert.programName}
+                dateLabel={cert.dateStr}
+                signatory={certificateSignatory}
+              />
+            )}
+          </Modal>
+        )
+      })()}
       <RecommendModal
         open={recommendOpen}
         onClose={() => setRecommendOpen(false)}
