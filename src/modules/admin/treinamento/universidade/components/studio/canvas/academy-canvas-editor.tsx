@@ -6,12 +6,8 @@ import { academies } from "@/lib/academy-data"
 import type { Academy } from "@/lib/academy-data"
 import { themePresets } from "@/lib/theme-presets"
 import type { AcademyContentState, PageConfig } from "@/lib/studio/studio-types"
-
-const VIEWPORT_WIDTH: Record<string, string> = {
-  desktop: "max-w-[1440px]",
-  tablet: "max-w-[768px]",
-  mobile: "max-w-[375px]",
-}
+import { viewportMaxW } from "@/lib/studio/viewport"
+import { ZoomablePreview } from "./ZoomablePreview"
 
 interface AcademyCanvasEditorProps {
   /** ID da academia (slug do catálogo, ex: "lideranca", "joias"). */
@@ -20,6 +16,11 @@ interface AcademyCanvasEditorProps {
   /** Atualiza o config inteiro. O parent persiste/registra undo. */
   onUpdate: (next: PageConfig) => void
   viewport: string
+  /** Nome do rascunho · usado pra sintetizar a academia quando o id não está no
+   *  catálogo (academia criada pelo admin). */
+  fallbackName?: string
+  /** Thumbnail do rascunho · idem. */
+  fallbackThumbnail?: string
 }
 
 /**
@@ -36,12 +37,46 @@ export function AcademyCanvasEditor({
   config,
   onUpdate,
   viewport,
+  fallbackName,
+  fallbackThumbnail,
 }: AcademyCanvasEditorProps) {
-  const academy: Academy | undefined = academies.find(
+  const catalogAcademy: Academy | undefined = academies.find(
     (a) => a.slug === academyId || a.id === academyId,
   )
 
+  /* Academia criada pelo admin (fora do catálogo): sintetiza um Academy mínimo
+     a partir do rascunho pra renderizar o shell da página (seções ficam com
+     empty states, já que não há conteúdo de catálogo associado ainda). */
+  const academy: Academy = useMemo(
+    () =>
+      catalogAcademy ?? {
+        id: academyId,
+        slug: academyId,
+        name: fallbackName ?? "Nova academia",
+        shortDescription: "",
+        description: "",
+        thumbnail: fallbackThumbnail ?? "",
+        courseCount: 0,
+        totalHours: 0,
+        enrolledCount: 0,
+        color: "var(--sl-brand-600)",
+        icon: "graduation-hat-01",
+        tags: [],
+        category: "recomendada",
+      },
+    [catalogAcademy, academyId, fallbackName, fallbackThumbnail],
+  )
+
   const ac = useMemo(() => config.academyContent ?? {}, [config.academyContent])
+
+  /* Conteúdos atrelados (visíveis) · alimenta o sourcing das linhas do preview.
+     undefined enquanto a academia não foi curada na aba Conteúdos → HeroSection
+     mantém o catálogo global. Definido → linhas restringem aos atrelados. */
+  const academyContentIds = useMemo(() => {
+    const links = config.academyContents
+    if (!links) return undefined
+    return links.filter((l) => l.visible).map((l) => l.contentId)
+  }, [config.academyContents])
 
   const handleHeroChange = useCallback(
     (next: AcademyContentState["hero"]) => {
@@ -104,26 +139,10 @@ export function AcademyCanvasEditor({
 
   const theme = config.themeId ? themePresets.find((t) => t.id === config.themeId) : null
   const themeStyle = theme?.vars as React.CSSProperties | undefined
-  const widthClass = VIEWPORT_WIDTH[viewport] ?? VIEWPORT_WIDTH.desktop
-
-  if (!academy) {
-    return (
-      <div className="flex-1 min-h-0 flex items-center justify-center bg-muted/30 text-muted-foreground">
-        <div className="text-center max-w-sm px-6">
-          <p className="text-sm font-medium text-foreground mb-1">
-            Academia não encontrada no catálogo
-          </p>
-          <p className="text-xs">
-            O id <code className="font-mono">{academyId}</code> não corresponde a
-            nenhuma academia em <code className="font-mono">lib/academy-data.ts</code>.
-          </p>
-        </div>
-      </div>
-    )
-  }
+  const widthClass = viewportMaxW(viewport)
 
   return (
-    <div className="flex-1 min-h-0 overflow-y-auto bg-muted/30">
+    <ZoomablePreview viewport={viewport}>
       <div
         className="mx-auto transition-all duration-300 ease-in-out min-h-full"
         style={themeStyle}
@@ -138,6 +157,7 @@ export function AcademyCanvasEditor({
               <HeroSection
                 academy={academy}
                 studioEditMode
+                reorderOnlyMode
                 controlledHero={ac.hero}
                 onHeroChange={handleHeroChange}
                 controlledTabs={ac.tabs}
@@ -154,11 +174,12 @@ export function AcademyCanvasEditor({
                 onSectionOrderChange={handleSectionOrderChange}
                 controlledRowOrders={ac.rowOrders}
                 onRowOrdersChange={handleRowOrdersChange}
+                academyContentIds={academyContentIds}
               />
             </div>
           </FavoritesProvider>
         </div>
       </div>
-    </div>
+    </ZoomablePreview>
   )
 }

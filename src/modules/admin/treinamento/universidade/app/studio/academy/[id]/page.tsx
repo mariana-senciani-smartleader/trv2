@@ -32,7 +32,7 @@ import { CanvasArea } from "@/components/studio/canvas/canvas-area"
 import { StudioRightPanel } from "@/components/studio/canvas/studio-right-panel"
 import { UniversityCanvasEditor } from "@/components/studio/canvas/university-canvas-editor"
 import { AcademyCanvasEditor } from "@/components/studio/canvas/academy-canvas-editor"
-import { academies as catalogAcademies } from "@/lib/academy-data"
+import { StudioSetupPanel } from "@/components/studio/studio-setup/StudioSetupPanel"
 import { PublishModal } from "@/components/studio/publish/publish-modal"
 import { VersionHistory } from "@/components/studio/publish/version-history"
 import { CourseEditorDrawer } from "@/components/studio/drawers/course-editor-drawer"
@@ -54,9 +54,10 @@ export default function AcademyCanvasPage() {
   const router = useRouter()
   const id = params.id as string
   const isUniversity = id === UNIVERSITY_ID
-  const isCatalogAcademy =
-    !isUniversity &&
-    catalogAcademies.some((a) => a.slug === id || a.id === id)
+  /* Toda página que não é a Universidade é editada como academia (modo iniciante),
+     seja do catálogo ou criada pelo admin. O branch genérico de blocos abaixo fica
+     inalcançável (retirado). */
+  const isAcademyPage = !isUniversity
 
   const [academy, setAcademy] = useState<AcademyDraft | null>(null)
   const [loading, setLoading] = useState(true)
@@ -144,6 +145,23 @@ export default function AcademyCanvasPage() {
     const next = pushState(undoState, newConfig)
     setUndoState(next)
     persistAcademy(newConfig)
+  }
+
+  /* Adaptador pros painéis de config da academia (Personalizar/Conteúdos/
+     Segmentação) embutidos no StudioSetupPanel. Casa com a assinatura
+     `onPatch(Partial<AcademyDraft>)` que eles emitem, roteando alterações de
+     `config` (conteúdos atrelados) pelo undo/preview e metadados
+     (nome/status/audience/thumbnail) pelo persist debounced. */
+  function handlePatchDraft(patch: Partial<AcademyDraft>) {
+    if (!academy) return
+    if (patch.config) {
+      updateConfig(patch.config)
+      const meta: Partial<AcademyDraft> = { ...patch }
+      delete meta.config
+      if (Object.keys(meta).length > 0) persistAcademy(patch.config, meta)
+    } else {
+      persistAcademy(config, patch)
+    }
   }
 
   function handleUndo() {
@@ -419,8 +437,12 @@ export default function AcademyCanvasPage() {
 
   return (
     <div
-      className={`flex flex-col h-screen overflow-hidden ${themeStyle ? "bg-background text-foreground" : "bg-[#0a0a0f] text-gray-100"}`}
-      style={themeStyle}
+      className={`flex flex-col overflow-hidden ${themeStyle ? "bg-background text-foreground" : "bg-[#0a0a0f] text-gray-100"}`}
+      /* `h-screen` (100vh) estourava a janela: esta tela é montada dentro do
+         StudioLayout, que começa abaixo do TopMenu do Nutshell (via margin
+         negativo). Casa a altura com o slot visível pra o fundo do preview e os
+         controles de zoom ficarem sempre dentro da viewport. */
+      style={{ ...themeStyle, height: "calc(100dvh - var(--sl-topmenu-height))" }}
     >
       <StudioHeader compact embedded>
         <span aria-hidden />
@@ -461,84 +483,36 @@ export default function AcademyCanvasPage() {
       <div className="flex flex-1 min-h-0 overflow-hidden">
         {isUniversity ? (
           <>
+            {/* Config à esquerda, preview à direita · Universidade só tem
+                Template + Paleta + Ordenar (sem Conteúdos/Segmentação). */}
+            <StudioSetupPanel scope="university" config={config} onUpdate={updateConfig} />
+
             <UniversityCanvasEditor
               config={config}
               onUpdate={updateConfig}
               viewport={viewport}
             />
-
-            <StudioRightPanel
-              config={config}
-              selectedBlockId={null}
-              selectedBlock={null}
-              onSelectBlock={setSelectedBlockId}
-              onRemoveBlock={handleRemoveBlock}
-              onAddBlock={handleAddBlock}
-              onUpdateBlock={handleUpdateBlock}
-              themeId={config.themeId ?? null}
-              onThemeChange={(themeId) => updateConfig({ ...config, themeId })}
-              landingMode
-              landingReorderOnly
-              onLandingVisibilityChange={(next) =>
-                updateConfig({
-                  ...config,
-                  landing: { ...(config.landing ?? {}), sectionVisibility: next },
-                })
-              }
-              onLandingOrderChange={(next) =>
-                updateConfig({
-                  ...config,
-                  landing: { ...(config.landing ?? {}), sectionOrder: next },
-                })
-              }
-              onLandingFeatureFlagsChange={(next) =>
-                updateConfig({
-                  ...config,
-                  landing: { ...(config.landing ?? {}), featureFlags: next },
-                })
-              }
-              currentPageId={id}
-            />
           </>
-        ) : isCatalogAcademy ? (
+        ) : isAcademyPage ? (
           <>
+            {/* Tela unificada da academia · config completa à esquerda
+                (Personalizar/Conteúdos/Segmentação + Template/Paleta/Ordenar),
+                preview ao vivo à direita. */}
+            <StudioSetupPanel
+              scope="academy"
+              config={config}
+              onUpdate={updateConfig}
+              academy={academy}
+              onPatchDraft={handlePatchDraft}
+            />
+
             <AcademyCanvasEditor
               academyId={id}
               config={config}
               onUpdate={updateConfig}
               viewport={viewport}
-            />
-
-            <StudioRightPanel
-              config={config}
-              selectedBlockId={null}
-              selectedBlock={null}
-              onSelectBlock={setSelectedBlockId}
-              onRemoveBlock={handleRemoveBlock}
-              onAddBlock={handleAddBlock}
-              onUpdateBlock={handleUpdateBlock}
-              themeId={config.themeId ?? null}
-              onThemeChange={(themeId) => updateConfig({ ...config, themeId })}
-              academyMode
-              onAcademyVisibilityChange={(next) =>
-                updateConfig({
-                  ...config,
-                  academyContent: {
-                    ...(config.academyContent ?? {}),
-                    sectionVisibility: next,
-                  },
-                })
-              }
-              onAcademyOrderChange={(next) =>
-                updateConfig({
-                  ...config,
-                  academyContent: {
-                    ...(config.academyContent ?? {}),
-                    sectionOrder: next,
-                  },
-                })
-              }
-              currentPageId={id}
+              fallbackName={academy.name}
+              fallbackThumbnail={academy.thumbnail}
             />
           </>
         ) : (

@@ -7,9 +7,9 @@ import {
   trendingContents,
   extraContents,
   continueWatchingContents,
-  courseCategories,
   learningTrails,
 } from "@/lib/content-data"
+import { courseCategories } from "@/lib/studio/catalog-persistence"
 import type { VideoContent, Episode, LearningTrail } from "@/lib/content-data"
 import type { Academy, Company } from "@/lib/academy-data"
 import { getCompanyThumbnail } from "@/lib/academy-data"
@@ -44,6 +44,10 @@ interface HeroSectionProps {
    * que é UX de runtime do usuário final.
    */
   studioEditMode?: boolean
+  /** Modo iniciante: aplica ordem/visibilidade das seções e tema, mas SEM edição
+   *  inline (inputs de texto/imagem, upload de fundo, "editar ordem" das linhas).
+   *  Espelha o `reorderOnlyMode` do UniversityLanding. */
+  reorderOnlyMode?: boolean
   controlledHero?: AcademyContentState["hero"]
   onHeroChange?: (next: AcademyContentState["hero"]) => void
   controlledTabs?: AcademyContentState["tabs"]
@@ -65,6 +69,14 @@ interface HeroSectionProps {
    */
   controlledRowOrders?: Record<string, string[]>
   onRowOrdersChange?: (next: Record<string, string[]>) => void
+  /**
+   * Conteúdos atrelados à academia (ids **visíveis**, na ordem desejada).
+   * Quando definido, as linhas de conteúdo (destaques + linhas por categoria)
+   * são restringidas a esse conjunto · atrelar/desatrelar na aba Conteúdos
+   * reflete direto no preview. `undefined` (Universidade, learner-facing ou
+   * academia ainda não curada) mantém o catálogo global.
+   */
+  academyContentIds?: string[]
 }
 
 const ACADEMY_SECTION_IDS = ACADEMY_SECTIONS.map((s) => s.id)
@@ -87,6 +99,7 @@ export function HeroSection({
   isVivaraLight = false,
   companyTheme,
   studioEditMode = false,
+  reorderOnlyMode = false,
   controlledHero,
   onHeroChange,
   controlledTabs,
@@ -101,6 +114,7 @@ export function HeroSection({
   onSectionOrderChange,
   controlledRowOrders,
   onRowOrdersChange,
+  academyContentIds,
 }: HeroSectionProps) {
   // Helper: handler de reordenação por rowKey
   const handleRowOrderChange = useCallback(
@@ -133,6 +147,9 @@ export function HeroSection({
   // Tabs and edit mode
   const [activeTab, setActiveTab] = useState<"conteudo" | "trilhas" | "favoritos">("conteudo")
   const [isEditMode, setIsEditMode] = useState(false)
+  /* Edição inline (inputs de texto/imagem, upload, reordenar linhas) só no modo
+     avançado · no modo iniciante (reorderOnlyMode) fica desligada. */
+  const inlineEditEnabled = studioEditMode && !reorderOnlyMode
 
   // Defaults para estado controlado pelo studio
   const showSeriesBadge = controlledHero?.showSeriesBadge !== false
@@ -217,6 +234,18 @@ export function HeroSection({
   const allContents = [...videoContents, ...trendingContents, ...extraContents]
   const getContentsByIds = (ids: string[]) => ids.map((id) => allContents.find((c) => c.id === id)).filter(Boolean) as VideoContent[]
 
+  /* Restrição por academia · quando `academyContentIds` está definido, as linhas
+     de conteúdo mostram só os conteúdos atrelados (na ordem do catálogo). undefined
+     mantém o catálogo global (Universidade / learner-facing / academia não curada). */
+  const attachedIdSet = useMemo(
+    () => (academyContentIds ? new Set(academyContentIds) : null),
+    [academyContentIds],
+  )
+  const restrictToAttached = useCallback(
+    (ids: string[]) => (attachedIdSet ? ids.filter((id) => attachedIdSet.has(id)) : ids),
+    [attachedIdSet],
+  )
+
   const handleSelect = (content: VideoContent) => {
     setSelectedContent(content)
   }
@@ -292,18 +321,39 @@ export function HeroSection({
 
   const destacadosLideranca = useMemo(
     () => {
-      const destacadosRaw = academyCourseCategory
-        ? getContentsByIds(academyCourseCategory.contentIds)
-        : [...videoContents.slice(0, 3), ...trendingContents.slice(0, 2)]
+      let destacadosRaw: VideoContent[]
+      if (attachedIdSet) {
+        // Academia curada: destaques saem da categoria representativa restrita
+        // aos atrelados; se essa categoria não tem atrelados, cai no conjunto
+        // atrelado inteiro (na ordem informada).
+        const inCategory = academyCourseCategory
+          ? restrictToAttached(academyCourseCategory.contentIds)
+          : []
+        destacadosRaw = getContentsByIds(
+          inCategory.length > 0 ? inCategory : academyContentIds ?? [],
+        )
+      } else {
+        destacadosRaw = academyCourseCategory
+          ? getContentsByIds(academyCourseCategory.contentIds)
+          : [...videoContents.slice(0, 3), ...trendingContents.slice(0, 2)]
+      }
       return filterByProgress(destacadosRaw)
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- getContentsByIds só lê constantes de módulo (estável); incluí-la quebraria a memoização a cada render
-    [academyCourseCategory, filterByProgress]
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- getContentsByIds/restrictToAttached só leem constantes de módulo + attachedIdSet (estável via memo); incluir getContentsByIds quebraria a memoização a cada render
+    [academyCourseCategory, filterByProgress, attachedIdSet, academyContentIds]
   )
 
   const continueWatchingFiltered = useMemo(
-    () => filterByProgress(continueWatchingContents),
-    [filterByProgress]
+    () => {
+      // "Continue sua jornada" também é uma linha de conteúdo · quando a academia
+      // é curada, restringe aos atrelados (senão mostraria progresso de conteúdo
+      // fora do catálogo da academia).
+      const base = attachedIdSet
+        ? continueWatchingContents.filter((c) => attachedIdSet.has(c.id))
+        : continueWatchingContents
+      return filterByProgress(base)
+    },
+    [filterByProgress, attachedIdSet]
   )
 
   const defaultTitle = isVivara
@@ -316,7 +366,7 @@ export function HeroSection({
   const heroSection = (
     <EditableSection sectionId="hero" label="Banner" pinned>
       {/* Hidden file input — acionado por onPickBackground do UniversityHero */}
-      {studioEditMode && (
+      {inlineEditEnabled && (
         <input
           ref={heroBgInputRef}
           type="file"
@@ -430,7 +480,7 @@ export function HeroSection({
           />
         )}
         onSecondary={handleMoreInfo}
-        editable={studioEditMode}
+        editable={inlineEditEnabled}
         onPickBackground={() => heroBgInputRef.current?.click()}
         onResetBackground={resetHeroBackground}
         canResetBackground={Boolean(controlledHero?.backgroundImage)}
@@ -468,8 +518,8 @@ export function HeroSection({
         )}
         filterValue={progressFilter}
         onFilterChange={(v) => setProgressFilter(v as ProgressFilter)}
-        isEditMode={isEditMode}
-        onToggleEdit={() => setIsEditMode(!isEditMode)}
+        isEditMode={reorderOnlyMode ? false : isEditMode}
+        onToggleEdit={reorderOnlyMode ? undefined : () => setIsEditMode(!isEditMode)}
         editLabel="Editar ordem"
         doneLabel="Concluir"
         addLabel="Adicionar conteúdo"
@@ -480,7 +530,7 @@ export function HeroSection({
 
   // Sub-componentes da aba "Conteúdo": cada um envolto em <EditableSection>
   // para o painel direito poder ocultar/reordenar.
-  const destaquesSection = (
+  const destaquesSection = attachedIdSet && destacadosLideranca.length === 0 ? null : (
     <EditableSection sectionId="destaques" label="Destaques (carrossel)">
       <div className="mb-10 uc-animate uc-fade-up uc-delay-5">
         <EditableText
@@ -520,7 +570,7 @@ export function HeroSection({
     </EditableSection>
   )
 
-  const continueWatchingSection = (
+  const continueWatchingSection = attachedIdSet && continueWatchingFiltered.length === 0 ? null : (
     <EditableSection sectionId="continue-watching" label="Continue sua jornada">
       <div className="uc-animate uc-fade-up uc-delay-6">
         <ContentRow
@@ -535,7 +585,7 @@ export function HeroSection({
           showHeartOnHoverOnly
           isFavorite={isFavorite}
           onToggleFavorite={(c) => toggleFavorite(c.id)}
-          studioEditMode={studioEditMode}
+          studioEditMode={inlineEditEnabled}
           rowKey="continue-watching"
           controlledOrder={controlledRowOrders?.["continue-watching"]}
           onOrderChange={(next) => handleRowOrderChange("continue-watching", next)}
@@ -548,7 +598,7 @@ export function HeroSection({
     <EditableSection sectionId="category-rows" label="Linhas por categoria">
       <>
         {courseCategories.map((cat, catIdx) => {
-          const itemsRaw = getContentsByIds(cat.contentIds)
+          const itemsRaw = getContentsByIds(restrictToAttached(cat.contentIds))
           const items = filterByProgress(itemsRaw)
           if (items.length === 0) return null
           return (
@@ -564,7 +614,7 @@ export function HeroSection({
                 showHeartOnHoverOnly
                 isFavorite={isFavorite}
                 onToggleFavorite={(c) => toggleFavorite(c.id)}
-                studioEditMode={studioEditMode}
+                studioEditMode={inlineEditEnabled}
                 rowKey={`category.${cat.id}`}
                 controlledOrder={controlledRowOrders?.[`category.${cat.id}`]}
                 onOrderChange={(next) =>
@@ -674,7 +724,7 @@ export function HeroSection({
             showFavoriteButton
             isFavorite={isFavorite}
             onToggleFavorite={(content) => toggleFavorite(content.id)}
-            studioEditMode={studioEditMode}
+            studioEditMode={inlineEditEnabled}
             rowKey="favoritos"
             controlledOrder={controlledRowOrders?.["favoritos"]}
             onOrderChange={(next) => handleRowOrderChange("favoritos", next)}
@@ -758,17 +808,18 @@ export function HeroSection({
 
   return (
     <EditableTextProvider
-      isEditing={studioEditMode}
+      isEditing={inlineEditEnabled}
       overrides={controlledTextOverrides}
       onOverridesChange={onTextOverridesChange}
     >
       <EditableImageProvider
-        isEditing={studioEditMode}
+        isEditing={inlineEditEnabled}
         overrides={controlledContentImageOverrides}
         onOverridesChange={onContentImageOverridesChange}
       >
         <EditableSectionProvider
           isEditing={studioEditMode}
+          reorderOnly={reorderOnlyMode}
           visibility={controlledSectionVisibility}
           onVisibilityChange={onSectionVisibilityChange}
           orderedSectionIds={effectiveSectionOrder}

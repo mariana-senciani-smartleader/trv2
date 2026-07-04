@@ -1,7 +1,8 @@
 /** Mapeia submenu da Universidade Corporativa (admin) → rota do Admin Studio. */
 export const UC_SUBNAV_ROUTES: Record<string, string> = {
   'uc-academias': '/studio',
-  'uc-conteudos': '/studio?tab=conteudos',
+  'uc-conteudos': '/studio/conteudos',
+  'uc-trilhas': '/studio/trilhas',
   'uc-pessoas': '/studio?tab=pessoas',
   'uc-acesso': '/studio/access',
 };
@@ -23,8 +24,13 @@ export function resolveUcSubNavFromPath(pathname: string, search = ''): string {
   if (pathname === '/studio/access' || pathname === '/studio/access/') {
     return 'uc-acesso';
   }
+  if (pathname === '/studio/conteudos' || pathname === '/studio/conteudos/') {
+    return 'uc-conteudos';
+  }
+  if (pathname === '/studio/trilhas' || pathname === '/studio/trilhas/') {
+    return 'uc-trilhas';
+  }
   const tab = new URLSearchParams(search).get('tab');
-  if (tab === 'conteudos') return 'uc-conteudos';
   if (tab === 'pessoas') return 'uc-pessoas';
   return 'uc-academias';
 }

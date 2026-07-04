@@ -1,0 +1,18 @@
+/* Layout only · cores/estilo vêm dos tokens do DS. Sem Tailwind, sem hex. */
+
+.panel {
+  width: 480px;
+  flex-shrink: 0;
+  height: 100%;
+  overflow-y: auto;
+  border-right: 1px solid var(--sl-border-secondary);
+  background: var(--sl-bg-primary);
+  display: flex;
+  flex-direction: column;
+}
+
+.sectionHint {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+  margin: 0 0 var(--sl-spacing-md);
+}

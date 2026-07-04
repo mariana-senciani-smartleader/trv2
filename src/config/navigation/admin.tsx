@@ -109,6 +109,7 @@ export const adminNav: NavigationConfig = {
       subMenu: [
         { id: 'uc-academias', label: 'Academias' },
         { id: 'uc-conteudos', label: 'Conteúdos' },
+        { id: 'uc-trilhas', label: 'Trilhas' },
         { id: 'uc-pessoas', label: 'Pessoas' },
         { id: 'uc-acesso', label: 'Acesso & Permissões' },
       ],

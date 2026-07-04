@@ -1,0 +1,126 @@
+/* Layout only · tokens do DS (sob data-theme="dark" no root). Sem Tailwind, sem hex. */
+
+/* Container não-scrollável · ancora os controles (que ficam sempre visíveis). */
+.viewport {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--sl-bg-secondary);
+}
+
+/* Área de scroll do preview · rola o conteúdo por baixo dos controles. */
+.scrollArea {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  display: flex;
+  /* safe center · centraliza sem cortar o começo quando o conteúdo excede a área (zoom in). */
+  justify-content: safe center;
+  align-items: flex-start;
+  padding: var(--sl-spacing-xl);
+}
+
+/* Caixa que reserva o footprint escalado (largura/altura * scale). */
+.footprint {
+  flex-shrink: 0;
+}
+
+/* Conteúdo em largura de device, escalado via transform (origin top-left).
+   Flex column · dá contexto pros filhos (página com `min-h-full`) esticarem e
+   preencherem o `min-height` do zoom out, em vez de virar uma caixa no topo.
+   O `min-h-full` das páginas (min-height:100%) não resolve contra altura vinda
+   de flex-grow, então propagamos o crescimento até a div que carrega o fundo
+   (`bg-background`), 2 níveis abaixo · estrutura idêntica nos dois editores:
+   `.content` > wrapper de tema > div bg-background > FavoritesProvider. */
+.content,
+.content > * {
+  display: flex;
+  flex-direction: column;
+}
+
+.content {
+  transform-origin: top left;
+}
+
+.content > *,
+.content > * > * {
+  flex: 1 0 auto;
+}
+
+/* Controle de zoom flutuante · canto inferior direito, sempre visível. */
+.control {
+  position: absolute;
+  right: var(--sl-spacing-xl);
+  bottom: var(--sl-spacing-xl);
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-xxs);
+  background: var(--sl-bg-primary);
+  border: 1px solid var(--sl-border-primary);
+  border-radius: var(--sl-radius-md);
+  padding: var(--sl-spacing-xxs);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.24);
+}
+
+/* Botões do controle · raw button estilizado com tokens (componente próprio, não DS). */
+.modeBtn,
+.iconBtn,
+.pctBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  border: none;
+  background: transparent;
+  color: var(--sl-text-secondary);
+  border-radius: var(--sl-radius-sm);
+  cursor: pointer;
+  font: inherit;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.modeBtn {
+  padding: 0 var(--sl-spacing-sm);
+  font-size: var(--sl-font-size-sm);
+  font-weight: var(--sl-font-weight-medium);
+}
+
+.iconBtn {
+  width: 28px;
+}
+
+.pctBtn {
+  min-width: 44px;
+  padding: 0 var(--sl-spacing-xs);
+  font-size: var(--sl-font-size-sm);
+  font-weight: var(--sl-font-weight-medium);
+  font-variant-numeric: tabular-nums;
+}
+
+.modeBtn:hover,
+.iconBtn:hover:not(:disabled),
+.pctBtn:hover {
+  background: var(--sl-bg-secondary);
+  color: var(--sl-text-primary);
+}
+
+.modeBtn[data-active="true"] {
+  background: var(--sl-bg-brand-solid, var(--sl-brand-600));
+  color: var(--sl-text-on-brand, var(--sl-text-primary));
+}
+
+.iconBtn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* Separador vertical entre "Ajustar" e o stepper. */
+.sep {
+  width: 1px;
+  align-self: stretch;
+  margin: var(--sl-spacing-xxs) var(--sl-spacing-xxs);
+  background: var(--sl-border-primary);
+}

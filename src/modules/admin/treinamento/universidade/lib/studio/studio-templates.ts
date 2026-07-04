@@ -20,6 +20,37 @@ function bid() { return generateBlockId() }
 
 export const STUDIO_TEMPLATES: StudioTemplate[] = [
   {
+    id: "tpl-univ-iniciante",
+    name: "Início rápido",
+    description: "Composição enxuta pra começar: hero com busca, conteúdos em destaque, linhas de academias e uma trilha em destaque.",
+    category: "Universidade",
+    scope: "university",
+    tags: ["Recomendado", "Iniciante"],
+    thumbnail: "/images/university-hero-person.png",
+    suggestedThemeId: "smartleader-dark",
+    config: {
+      components: [],
+      themeId: "smartleader-dark",
+      landing: {
+        // Composição por seções reais da UniversityLanding (a busca vive dentro
+        // do hero). Ver lib/studio/landing-sections.ts · LANDING_SECTIONS.
+        sectionOrder: [
+          "hero",
+          "academy-destaques",
+          "category.comercial",
+          "featured-trail",
+          "category.tech-inovacao",
+        ],
+        sectionVisibility: {
+          "category.recomendada": false,
+          "uc-promo": false,
+          "academy-showcase": false,
+          "learning-trails": false,
+        },
+      },
+    },
+  },
+  {
     id: "tpl-universidade",
     name: "Padrão Smartleader",
     description: "Layout original da landing: hero com pessoa, Feita para você, Promo UC, Showcase e linhas de academias por categoria.",
@@ -156,6 +187,56 @@ export const STUDIO_TEMPLATES: StudioTemplate[] = [
           "comercial": "Conhecimentos aplicados de gestão comercial",
           "tech-inovacao": "Fundamentos e práticas para a transformação digital",
         },
+      },
+    },
+  },
+  {
+    id: "tpl-acad-iniciante",
+    name: "Academia essencial",
+    description: "Página de academia enxuta: banner, abas, destaques, linhas por categoria, trilha em destaque e favoritos.",
+    category: "Academia",
+    scope: "academy",
+    tags: ["Recomendado", "Iniciante"],
+    thumbnail: "/images/academy-lideranca.jpg",
+    suggestedThemeId: "smartleader-dark",
+    config: {
+      components: [],
+      themeId: "smartleader-dark",
+      // Composição por seções reais da página da academia (HeroSection).
+      // Ver lib/studio/academy-sections.ts · ACADEMY_SECTIONS.
+      academyContent: {
+        sectionOrder: ["hero", "tabs", "destaques", "category-rows", "trilhas-featured", "favoritos"],
+        sectionVisibility: {
+          "continue-watching": false,
+          "trilhas-grid": false,
+        },
+      },
+    },
+  },
+  {
+    id: "tpl-acad-completa",
+    name: "Academia completa",
+    description: "Página de academia com todas as seções: banner, abas, destaques, continue assistindo, linhas por categoria, trilha em destaque, grade de trilhas e favoritos.",
+    category: "Academia",
+    scope: "academy",
+    tags: ["Completo"],
+    thumbnail: "/images/academy-lideranca.jpg",
+    suggestedThemeId: "smartleader-dark",
+    config: {
+      components: [],
+      themeId: "smartleader-dark",
+      academyContent: {
+        sectionOrder: [
+          "hero",
+          "tabs",
+          "destaques",
+          "continue-watching",
+          "category-rows",
+          "trilhas-featured",
+          "trilhas-grid",
+          "favoritos",
+        ],
+        sectionVisibility: {},
       },
     },
   },

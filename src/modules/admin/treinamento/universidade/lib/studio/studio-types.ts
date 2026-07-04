@@ -1,4 +1,5 @@
 import type { LandingCustomizerState } from "../landing-customizer"
+import type { SegmentDimension } from "../../../../../../data/orgSegmentation"
 
 export type BlockType =
   | "hero"
@@ -191,6 +192,12 @@ export interface AcademyContentState {
   rowOrders?: Record<string, string[]>
 }
 
+/** Vínculo de um conteúdo do catálogo a uma academia (atrelar + visibilidade). */
+export interface AcademyContentLink {
+  contentId: string
+  visible: boolean
+}
+
 export interface PageConfig {
   components: PageBlock[]
   /** ID do tema (theme preset) aplicado à página. */
@@ -199,9 +206,26 @@ export interface PageConfig {
   landing?: UniversityLandingState
   /** Estado da página interna de uma academia do catálogo (id === slug). */
   academyContent?: AcademyContentState
+  /** Conteúdos atrelados à academia + sua visibilidade. undefined = ainda não
+   *  editado (deriva do mock `getConteudos(academyId)` na primeira abertura). */
+  academyContents?: AcademyContentLink[]
 }
 
 export type AcademyStatus = "draft" | "approval" | "approved" | "published" | "archived"
+
+/**
+ * Segmentação de público de uma academia · define QUEM vê a academia.
+ * `mode: 'all'` = todos os colaboradores elegíveis. `mode: 'segmented'` =
+ * restringe pelos `filters` (Smart Filter organizacional · mesmas dimensões
+ * do módulo Recrutamento). Cada chave é uma dimensão e o valor é a lista de
+ * valores selecionados; dimensão ausente/vazia não filtra. Um colaborador é
+ * elegível quando bate com pelo menos um valor de CADA dimensão preenchida
+ * (AND entre dimensões, OR dentro da dimensão).
+ */
+export interface AcademyAudience {
+  mode: "all" | "segmented"
+  filters: Partial<Record<SegmentDimension, string[]>>
+}
 
 export interface AcademyDraft {
   id: string
@@ -212,6 +236,10 @@ export interface AcademyDraft {
   publishedAt?: string
   config: PageConfig
   thumbnail?: string
+  /** Descrição curta da academia (exibida no gerenciamento). */
+  description?: string
+  /** Segmentação de público. undefined = visível pra todos (retrocompatível). */
+  audience?: AcademyAudience
 }
 
 export interface AcademyVersion {

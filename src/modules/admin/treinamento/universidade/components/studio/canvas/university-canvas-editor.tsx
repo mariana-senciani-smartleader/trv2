@@ -10,12 +10,8 @@ import {
   type LandingCustomizerState,
 } from "@/lib/landing-customizer"
 import type { PageConfig } from "@/lib/studio/studio-types"
-
-const VIEWPORT_WIDTH: Record<string, string> = {
-  desktop: "max-w-[1440px]",
-  tablet: "max-w-[768px]",
-  mobile: "max-w-[375px]",
-}
+import { viewportMaxW } from "@/lib/studio/viewport"
+import { ZoomablePreview } from "./ZoomablePreview"
 
 interface UniversityCanvasEditorProps {
   config: PageConfig
@@ -89,7 +85,7 @@ export function UniversityCanvasEditor({
     landing.customizer,
   )
 
-  const widthClass = VIEWPORT_WIDTH[viewport] ?? VIEWPORT_WIDTH.desktop
+  const widthClass = viewportMaxW(viewport)
 
   const handleCustomizerChange = useCallback(
     (next: LandingCustomizerState) => {
@@ -99,7 +95,7 @@ export function UniversityCanvasEditor({
   )
 
   return (
-    <div className="flex-1 min-h-0 overflow-y-auto bg-muted/30">
+    <ZoomablePreview viewport={viewport}>
       <div
         className="universidade-root mx-auto transition-all duration-300 ease-in-out min-h-full"
         style={themeStyle}
@@ -137,6 +133,6 @@ export function UniversityCanvasEditor({
           </FavoritesProvider>
         </div>
       </div>
-    </div>
+    </ZoomablePreview>
   )
 }
