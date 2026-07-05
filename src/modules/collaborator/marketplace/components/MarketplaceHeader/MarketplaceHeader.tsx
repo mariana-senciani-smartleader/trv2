@@ -1,5 +1,5 @@
 import { Coins } from 'lucide-react';
-import { Avatar } from '@smartleader/ui';
+import { Avatar, SegmentedControl } from '@smartleader/ui';
 import { useCart } from '../../hooks/useCart';
 import { useMarketplaceNav } from '../../hooks/useMarketplaceNav';
 import type { MarketplaceTab } from '../../MarketplaceNavContext';
@@ -40,11 +40,28 @@ export default function MarketplaceHeader({ userName }: MarketplaceHeaderProps) 
     return null;
   };
 
+  const options = TABS.map((tab) => {
+    const badge = badgeFor(tab.id);
+    return {
+      value: tab.id,
+      label:
+        badge !== null ? (
+          <span className={styles.tabLabel}>
+            {tab.label}
+            <span className={styles.tabBadge}>{badge}</span>
+          </span>
+        ) : (
+          tab.label
+        ),
+    };
+  });
+
   return (
     <div className={styles.header}>
       <div className={styles.topRow}>
         <Avatar
-          size="lg"
+          size="2xl"
+          className={styles.avatarSquare}
           src="/assets/images/smartapps/jornada/avatars/avatar-08.png"
           initials={firstName.slice(0, 2).toUpperCase()}
           alt={firstName}
@@ -63,25 +80,12 @@ export default function MarketplaceHeader({ userName }: MarketplaceHeaderProps) 
         </div>
       </div>
 
-      <div className={styles.tabs} role="tablist" aria-label="Seções do marketplace">
-        {TABS.map((tab) => {
-          const badge = badgeFor(tab.id);
-          const isActive = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              role="tab"
-              aria-selected={isActive}
-              className={`${styles.tab} ${isActive ? styles.tabActive : ''}`}
-              onClick={() => setActiveTab(tab.id)}
-            >
-              {tab.label}
-              {badge !== null && <span className={styles.tabBadge}>{badge}</span>}
-            </button>
-          );
-        })}
-      </div>
+      <SegmentedControl
+        options={options}
+        value={activeTab}
+        onChange={(id) => setActiveTab(id as MarketplaceTab)}
+        ariaLabel="Seções do marketplace"
+      />
     </div>
   );
 }
