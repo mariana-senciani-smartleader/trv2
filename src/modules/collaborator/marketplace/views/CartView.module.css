@@ -29,3 +29,14 @@
   border-radius: var(--sl-radius-2xl);
   padding: var(--sl-spacing-7xl) var(--sl-spacing-3xl);
 }
+
+/* CTAs pós-compra (secundário "Explorar catálogo" + primário "Verificar histórico").
+   O EmptyState tem padding-bottom 8xl · o margin-top negativo puxa os botões pra
+   ficarem logo abaixo do texto, preservando o gap 3xl interno do EmptyState. */
+.emptyActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sl-spacing-md);
+  margin-top: calc(var(--sl-spacing-3xl) - var(--sl-spacing-8xl));
+}

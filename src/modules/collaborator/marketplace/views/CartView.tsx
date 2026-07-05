@@ -135,15 +135,47 @@ export default function CartView() {
   }
 
   if (items.length === 0) {
+    /* Distingue "carrinho vazio ao navegar" de "acabou de finalizar uma compra".
+       Após o checkout, confirmationOrders fica populado; como o CartView desmonta
+       ao trocar de aba, esse sinal reseta sozinho ao sair/voltar. */
+    const justPurchased = confirmationOrders.length > 0;
     return (
-      <div className={styles.emptyWrap}>
-        <EmptyState
-          icon={<ShoppingCart />}
-          title="Seu carrinho está vazio"
-          subtitle="Adicione produtos do catálogo para começar."
-          action={{ label: 'Explorar catálogo', onClick: () => setActiveTab('catalog') }}
+      <>
+        <div className={styles.emptyWrap}>
+          {justPurchased ? (
+            <>
+              <EmptyState
+                icon={<ShoppingCart />}
+                title="Seu carrinho está vazio"
+                subtitle="Adicione produtos do catálogo para começar."
+              />
+              <div className={styles.emptyActions}>
+                <Button variant="secondary" onClick={() => setActiveTab('catalog')}>
+                  Explorar catálogo
+                </Button>
+                <Button variant="primary" onClick={() => setActiveTab('history')}>
+                  Verificar histórico
+                </Button>
+              </div>
+            </>
+          ) : (
+            <EmptyState
+              icon={<ShoppingCart />}
+              title="Seu carrinho está vazio"
+              subtitle="Adicione produtos do catálogo para começar."
+              action={{ label: 'Explorar catálogo', onClick: () => setActiveTab('catalog') }}
+            />
+          )}
+        </div>
+
+        <OrderConfirmationModal
+          open={confirmationOpen}
+          orders={confirmationOrders}
+          units={units}
+          onClose={() => setConfirmationOpen(false)}
+          onGoToHistory={() => { setConfirmationOpen(false); setActiveTab('history'); }}
         />
-      </div>
+      </>
     );
   }
 
