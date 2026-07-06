@@ -44,7 +44,7 @@ function ChildKrFormBody({
   /** Cancelar · abre a confirmação de descarte (não fecha direto). */
   onCancel: () => void;
 }) {
-  const { addKR, updateKR } = useMetas();
+  const { addKR, updateKR, krs } = useMetas();
   const { version } = useMetasOkrVersion();
   const viewProfile = useMetasViewProfile();
   const isV5 = version === 'v5' || version === 'v6' || version === 'v7';
@@ -69,8 +69,28 @@ function ChildKrFormBody({
   const isValid =
     title.trim() && responsible.trim() && initialValue.trim() && targetValue.trim();
 
+  // A meta do KR pai é FIXA. Comparação da soma das metas dos filhos (irmãos ativos
+  // + este) contra a meta do pai (card OKR V2 · Decomposição de KR):
+  //  - soma < meta do pai · aviso NÃO bloqueante (decomposição parcial/em progresso);
+  //  - soma > meta do pai · BLOQUEIA salvar (não pode ultrapassar a meta do pai).
+  const parsedTarget = parseFloat(targetValue);
+  const siblingsTarget = krs
+    .filter(k => k.active && k.parentKrId === parentKr.id && k.id !== editing?.id)
+    .reduce((acc, k) => acc + k.targetValue, 0);
+  const plannedSum = siblingsTarget + (Number.isFinite(parsedTarget) ? parsedTarget : 0);
+  const remaining = parentKr.targetValue - plannedSum;
+  const parentUnit = parentKr.unit ?? '';
+  const exceedsParent = targetValue.trim() !== '' && remaining < 0;
+  const sumShortWarning =
+    targetValue.trim() !== '' && remaining > 0
+      ? `A soma das metas dos filhos (${plannedSum} ${parentUnit}) ainda não completa a meta do KR pai (${parentKr.targetValue} ${parentUnit}). Faltam ${remaining} ${parentUnit}. Você pode salvar assim mesmo.`
+      : null;
+  const sumExceedError = exceedsParent
+    ? `A soma das metas dos filhos (${plannedSum} ${parentUnit}) excede a meta do KR pai (${parentKr.targetValue} ${parentUnit}) em ${Math.abs(remaining)} ${parentUnit}. Ajuste os valores para não ultrapassar a meta do pai.`
+    : null;
+
   const handleSave = () => {
-    if (!isValid) return;
+    if (!isValid || exceedsParent) return;
     const initial = parseFloat(initialValue);
     const target = parseFloat(targetValue);
     // KR de Redução · a meta tem que ser menor que o ponto de partida.
@@ -165,6 +185,17 @@ function ChildKrFormBody({
         />
       </div>
 
+      {sumExceedError && (
+        <div className={formStyles.formErrorBanner} role="alert">
+          {sumExceedError}
+        </div>
+      )}
+      {sumShortWarning && (
+        <div className={formStyles.formWarningBanner} role="status">
+          {sumShortWarning}
+        </div>
+      )}
+
       <label className={formStyles.checkboxRow}>
         <input
           type="checkbox"
@@ -183,7 +214,12 @@ function ChildKrFormBody({
         <Button variant="secondary" size="md" onClick={onCancel}>
           Cancelar
         </Button>
-        <Button variant="primary" size="md" disabled={!isValid} onClick={handleSave}>
+        <Button
+          variant="primary"
+          size="md"
+          disabled={!isValid || exceedsParent}
+          onClick={handleSave}
+        >
           Salvar
         </Button>
       </div>

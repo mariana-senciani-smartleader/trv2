@@ -233,6 +233,10 @@ export const mockKRs: KeyResult[] = [
     initialValue: 0,
     type: 'growth',
     unit: 'UN',
+    // Exemplo de KR filho com Visibilidade restrita · visível só ao responsável
+    // (Bruno), gestor (Mariana · dona do okr-3) e admin. A colaboradora sibling
+    // Fernanda (dona do kr-7, mesmo pai kr-5) NÃO enxerga este KR.
+    restricted: true,
     active: true,
     lastCheckinDate: daysAgo(7),
     createdAt: cycleStart,

@@ -114,8 +114,14 @@ export default function KrRow({
   const isClosed = !kr.active;
   // `krs` aqui já é o `cycleKrs` pré-filtrado (active OU toggle ligado) · não refiltra
   // por active, senão os filhos encerrados sumiriam mesmo com o toggle.
-  const children = krs.filter(c => c.parentKrId === kr.id && isKrVisible(c));
-  const hasChildren = children.length > 0;
+  // `allChildren` = TODOS os filhos (inclui os de Visibilidade restrita que este perfil
+  // não enxerga) · usado na CONTAGEM e na semântica de "KR desdobrado" (badge, progresso
+  // consolidado), pra a quantidade bater com o cálculo. `children` = só os visíveis ·
+  // usado pra RENDERIZAR as linhas (não vaza o KR restrito de quem não pode ver).
+  const allChildren = krs.filter(c => c.parentKrId === kr.id);
+  const children = allChildren.filter(isKrVisible);
+  const hasChildren = allChildren.length > 0;
+  const hasVisibleChildren = children.length > 0;
   const label = hasChildren
     ? `${progress}%`
     : formatKrValue(kr.currentValue, kr.targetValue, kr.unit);
@@ -136,7 +142,7 @@ export default function KrRow({
       >
         <div className={krStyles.krRowLeft}>
           {isV5 ? (
-            hasChildren ? (
+            hasVisibleChildren ? (
               <button
                 type="button"
                 aria-label={isSelected ? 'Colapsar KRs filhos' : 'Expandir KRs filhos'}
@@ -176,7 +182,7 @@ export default function KrRow({
                 {hasSurplus && <SurplusBadge variant={progress > 100 ? 'source' : 'contains'} />}
                 {hasChildren && (
                   <span className={krStyles.krMeta}>
-                    {children.length} {children.length === 1 ? 'KR Filho' : 'KRs Filhos'}
+                    {allChildren.length} {allChildren.length === 1 ? 'KR Filho' : 'KRs Filhos'}
                   </span>
                 )}
               </div>

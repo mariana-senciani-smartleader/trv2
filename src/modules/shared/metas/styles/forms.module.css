@@ -281,6 +281,30 @@
   margin: 0;
 }
 
+/* Banner de aviso NÃO bloqueante (âmbar) · ex.: soma dos KRs filhos não fecha a
+   meta do KR pai · o usuário ainda pode salvar (card OKR V2 · Decomposição). */
+.formWarningBanner {
+  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
+  background-color: var(--sl-warning-50);
+  border: 1px solid var(--sl-warning-100);
+  border-radius: var(--sl-radius-md);
+  color: var(--sl-warning-700);
+  font-size: var(--sl-text-sm);
+  line-height: 1.4;
+}
+
+/* Banner informativo neutro · ex.: KR pai desdobrado tem métrica/valores travados
+   (calculados a partir dos filhos). */
+.formInfoBanner {
+  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
+  background-color: var(--sl-bg-secondary);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-md);
+  color: var(--sl-text-secondary);
+  font-size: var(--sl-text-sm);
+  line-height: 1.4;
+}
+
 @media (max-width: 600px) {
   .formGrid2 {
     grid-template-columns: 1fr;

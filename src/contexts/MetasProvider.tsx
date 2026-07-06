@@ -23,10 +23,50 @@ function genId(prefix: string): string {
   return `${prefix}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
+/**
+ * Consolidação do KR pai a partir dos filhos ativos (card OKR V2 · Decomposição de KR ·
+ * PRD §11/§12.4). Rodada após TODA mutação de KR/check-in · mantém o pai derivado sem
+ * tocar nos consumidores (progresso, anéis, gráficos e média do OKR leem os campos do KR):
+ *
+ *  - `currentValue` do pai = soma dos `currentValue` dos filhos ativos · a fórmula do
+ *    próprio pai (`calculateKRProgress`) resolve growth/redução em cima desse valor.
+ *  - `lastCheckinDate` do pai = a PIOR data entre os filhos (a mais antiga · maior atraso),
+ *    ou `undefined` se algum filho nunca fez check-in · assim `getKRUpdateStatus` entrega
+ *    automaticamente o "pior status entre os filhos" (PRD §15).
+ *
+ * Decomposição é limitada a 2 níveis, então todo filho é folha · uma passada basta.
+ * Um KR sem filhos ativos fica intocado (volta a ser KR independente se perder os filhos).
+ */
+function recomputeParents(krs: KeyResult[]): KeyResult[] {
+  const childrenByParent = new Map<string, KeyResult[]>();
+  for (const kr of krs) {
+    if (kr.active && kr.parentKrId) {
+      const arr = childrenByParent.get(kr.parentKrId);
+      if (arr) arr.push(kr);
+      else childrenByParent.set(kr.parentKrId, [kr]);
+    }
+  }
+  if (childrenByParent.size === 0) return krs;
+  return krs.map(kr => {
+    const children = childrenByParent.get(kr.id);
+    if (!children) return kr;
+    const currentValue = children.reduce((acc, c) => acc + c.currentValue, 0);
+    const anyNever = children.some(c => !c.lastCheckinDate);
+    const lastCheckinDate = anyNever
+      ? undefined
+      : children.reduce<string | undefined>(
+          (worst, c) => (!worst || c.lastCheckinDate! < worst ? c.lastCheckinDate : worst),
+          undefined,
+        );
+    if (kr.currentValue === currentValue && kr.lastCheckinDate === lastCheckinDate) return kr;
+    return { ...kr, currentValue, lastCheckinDate };
+  });
+}
+
 export function MetasProvider({ children }: { children: ReactNode }) {
   const [cycles, setCycles] = useState<Cycle[]>(mockCycles);
   const [okrs, setOkrs] = useState<OKR[]>(mockOKRs);
-  const [krs, setKrs] = useState<KeyResult[]>(mockKRs);
+  const [krs, setKrs] = useState<KeyResult[]>(() => recomputeParents(mockKRs));
   const [checkIns, setCheckIns] = useState<CheckIn[]>(mockCheckIns);
   const [activeCycleId, setActiveCycleId] = useState<string>(mockCycles[0]?.id ?? '');
   /* Ciclos escondidos só do dropdown de seleção · NÃO afeta os dados nem o relatório. */
@@ -296,7 +336,9 @@ export function MetasProvider({ children }: { children: ReactNode }) {
     (id: string) => {
       const subtree = collectOkrSubtree(id);
       setOkrs(prev => prev.map(o => (subtree.has(o.id) ? { ...o, active: false } : o)));
-      setKrs(prev => prev.map(kr => (subtree.has(kr.okrId) ? { ...kr, active: false } : kr)));
+      setKrs(prev =>
+        recomputeParents(prev.map(kr => (subtree.has(kr.okrId) ? { ...kr, active: false } : kr))),
+      );
     },
     [collectOkrSubtree],
   );
@@ -309,7 +351,9 @@ export function MetasProvider({ children }: { children: ReactNode }) {
     (id: string) => {
       const subtree = collectOkrSubtree(id);
       setOkrs(prev => prev.map(o => (subtree.has(o.id) ? { ...o, active: true } : o)));
-      setKrs(prev => prev.map(kr => (subtree.has(kr.okrId) ? { ...kr, active: true } : kr)));
+      setKrs(prev =>
+        recomputeParents(prev.map(kr => (subtree.has(kr.okrId) ? { ...kr, active: true } : kr))),
+      );
     },
     [collectOkrSubtree],
   );
@@ -324,7 +368,7 @@ export function MetasProvider({ children }: { children: ReactNode }) {
         active: true,
         createdAt: new Date().toISOString(),
       };
-      setKrs(prev => [...prev, next]);
+      setKrs(prev => recomputeParents([...prev, next]));
       return newId;
     },
     [],
@@ -332,13 +376,13 @@ export function MetasProvider({ children }: { children: ReactNode }) {
 
   const updateKR = useCallback(
     (id: string, data: Partial<Omit<KeyResult, 'id' | 'createdAt'>>) => {
-      setKrs(prev => prev.map(kr => (kr.id === id ? { ...kr, ...data } : kr)));
+      setKrs(prev => recomputeParents(prev.map(kr => (kr.id === id ? { ...kr, ...data } : kr))));
     },
     [],
   );
 
   const deleteKR = useCallback((id: string) => {
-    setKrs(prev => prev.filter(kr => kr.id !== id && kr.parentKrId !== id));
+    setKrs(prev => recomputeParents(prev.filter(kr => kr.id !== id && kr.parentKrId !== id)));
     setCheckIns(prev => prev.filter(ci => ci.krId !== id));
   }, []);
 
@@ -359,7 +403,7 @@ export function MetasProvider({ children }: { children: ReactNode }) {
           }
         }
       }
-      setKrs(prev => prev.map(kr => (ids.has(kr.id) ? { ...kr, active: true } : kr)));
+      setKrs(prev => recomputeParents(prev.map(kr => (ids.has(kr.id) ? { ...kr, active: true } : kr))));
     },
     [krs],
   );
@@ -369,10 +413,12 @@ export function MetasProvider({ children }: { children: ReactNode }) {
     const createdAt = new Date().toISOString();
     setCheckIns(prev => [...prev, { ...data, id: newId, createdAt }]);
     setKrs(prev =>
-      prev.map(kr =>
-        kr.id === data.krId
-          ? { ...kr, currentValue: data.value, lastCheckinDate: createdAt }
-          : kr,
+      recomputeParents(
+        prev.map(kr =>
+          kr.id === data.krId
+            ? { ...kr, currentValue: data.value, lastCheckinDate: createdAt }
+            : kr,
+        ),
       ),
     );
     return newId;

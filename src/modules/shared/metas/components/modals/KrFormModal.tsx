@@ -46,10 +46,15 @@ function KrFormBody({
   /** Cancelar · abre a confirmação de descarte (não fecha direto). */
   onCancel: () => void;
 }) {
-  const { addKR, updateKR } = useMetas();
+  const { addKR, updateKR, krs } = useMetas();
   const { version } = useMetasOkrVersion();
   const viewProfile = useMetasViewProfile();
   const isV5 = version === 'v5' || version === 'v6' || version === 'v7';
+  // KR pai desdobrado (tem filhos ativos) · métrica/valores/tipo/unidade passam a
+  // ser calculados a partir dos filhos e ficam TRAVADOS para edição direta
+  // (card OKR V2 · Decomposição de KR · PRD §11 "edição direta do pai é bloqueada").
+  const isDecomposedParent =
+    editing != null && krs.some(k => k.active && k.parentKrId === editing.id);
   const [title, setTitle] = useState(editing?.title ?? '');
   // Admin abre sem responsável (precisa atribuir); demais perfis pré-preenchem
   // com quem executa a ação. Em edição/stub, o valor existente prevalece.
@@ -126,6 +131,14 @@ function KrFormBody({
 
       <p className={formStyles.metricLabel}>Definição de métrica</p>
 
+      {isDecomposedParent && (
+        <div className={formStyles.formInfoBanner} role="status">
+          Este KR foi desdobrado em KRs filhos · o tipo, a unidade e os valores são
+          calculados automaticamente a partir dos filhos e não podem ser editados aqui.
+          O check-in também passa a ocorrer nos filhos.
+        </div>
+      )}
+
       <div className={formStyles.formGrid2}>
         <div className={formStyles.formField}>
           <span className={formStyles.formLabel}>
@@ -135,13 +148,14 @@ function KrFormBody({
             value={type}
             onChange={v => setType(v as KRType)}
             options={TYPE_OPTIONS.map(o => ({ value: o.value, label: o.label }))}
+            disabled={isDecomposedParent}
           />
         </div>
         <div className={formStyles.formField}>
           <span className={formStyles.formLabel}>
             Unidade de medida <span className={formStyles.requiredMark}>*</span>
           </span>
-          <UnitSelect value={unit} onChange={setUnit} />
+          <UnitSelect value={unit} onChange={setUnit} disabled={isDecomposedParent} />
         </div>
       </div>
 
@@ -154,6 +168,7 @@ function KrFormBody({
           value={initialValue}
           onChange={e => setInitialValue(e.target.value)}
           onFocus={selectOnFocus}
+          disabled={isDecomposedParent}
         />
         <Input
           label="Valor final"
@@ -163,6 +178,7 @@ function KrFormBody({
           value={targetValue}
           onChange={e => setTargetValue(e.target.value)}
           onFocus={selectOnFocus}
+          disabled={isDecomposedParent}
         />
       </div>
 
