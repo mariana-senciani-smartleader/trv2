@@ -147,6 +147,9 @@ export default function AppShellConnector({
   const [helpOpen, setHelpOpen] = useState(false);
   const [companySettingsOpen, setCompanySettingsOpen] = useState(false);
   const [notifToggles, setNotifToggles] = useState(buildDefaultNotifState);
+  /* Push Web (Browser) · flag único global por usuário · em prod, ligar dispara
+     o prompt nativo do OneSignal Web Push · card 86ahm8qc9. */
+  const [webPushEnabled, setWebPushEnabled] = useState(false);
 
   /* Logo da empresa · admin troca em Configurações · reflete no TopMenu. */
   const [companyLogo, setCompanyLogo] = useState(() => {
@@ -268,6 +271,10 @@ export default function AppShellConnector({
           data: NOTIF_DATA,
           toggles: notifToggles,
           onToggle: toggleNotif,
+          webPush: {
+            enabled: webPushEnabled,
+            onChange: setWebPushEnabled,
+          },
         }}
         language={{
           options: LANGUAGE_OPTIONS,
