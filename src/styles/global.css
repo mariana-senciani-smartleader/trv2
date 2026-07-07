@@ -1,11 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Nunito+Sans:wght@400;500;600;700&display=swap');
 @import './tokens.css';
 @import './typography.css';
-/* Tokens semânticos legacy do `@smartleader/ui` · usados por componentes Tier
-   legacy como `Toggle`, `Checkbox`, `RadioGroup`, `Notification`, `Textarea`.
-   Sem este import os componentes ficam com `--sl-color-background-*`
-   indefinido e renderizam "apagados". O NutBook do `sml-ui` também importa. */
-@import '@smartleader/ui-tokens/legacy-tokens.css';
 
 /* ========================================
    Global Reset & Base Styles
