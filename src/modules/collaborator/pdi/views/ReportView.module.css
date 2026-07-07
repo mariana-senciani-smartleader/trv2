@@ -1,0 +1,299 @@
+.single {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: var(--sl-spacing-3xl) var(--sl-spacing-4xl) var(--sl-spacing-6xl);
+}
+
+.split {
+  display: flex;
+  align-items: flex-start;
+  gap: 0;
+  padding: var(--sl-spacing-2xl) 0 var(--sl-spacing-6xl) var(--sl-spacing-3xl);
+}
+
+.splitReport {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-right: var(--sl-spacing-2xl);
+}
+
+/* Drawer acoplado à direita · redimensionável, sticky, com scroll interno. */
+.drawer {
+  position: sticky;
+  top: var(--sl-spacing-2xl);
+  align-self: flex-start;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--sl-bg-primary);
+  border-left: 1px solid var(--sl-border-secondary);
+  height: calc(100vh - var(--sl-topmenu-height) - 140px);
+  max-height: calc(100vh - var(--sl-topmenu-height) - 140px);
+}
+
+/* Scroll único do drawer · sugestões + formulário fluem juntos. */
+.drawerScroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-2xl);
+  padding: var(--sl-spacing-xl);
+}
+
+.drawerResize {
+  position: absolute;
+  top: 0;
+  left: -4px;
+  bottom: 0;
+  width: 10px;
+  z-index: 6;
+  cursor: col-resize;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+}
+
+.drawerGrip {
+  width: 2px;
+  height: 100%;
+  background: transparent;
+  transition: background 120ms ease;
+}
+
+.drawerResize:hover .drawerGrip,
+.drawerResize:focus-visible .drawerGrip {
+  background: var(--sl-brand-600);
+}
+
+.drawerResize:focus-visible {
+  outline: 2px solid var(--sl-brand-600);
+  outline-offset: -2px;
+  border-radius: var(--sl-radius-sm);
+}
+
+.suggestions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+  flex-shrink: 0;
+}
+
+.suggestionsTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.footerHint {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  margin-right: auto;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}
+
+.footerHint svg {
+  color: var(--sl-success-600);
+}
+
+/* --- Estado de loading (SIA processando) --- */
+.loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--sl-spacing-sm);
+  padding: var(--sl-spacing-4xl) var(--sl-spacing-md) var(--sl-spacing-2xl);
+}
+
+.spinner {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--sl-radius-full);
+  border: 3px solid var(--sl-border-secondary);
+  border-top-color: var(--sl-brand-600);
+  animation: pdi-spin 0.8s linear infinite;
+  margin-bottom: var(--sl-spacing-md);
+}
+
+.loadingTitle {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.loadingSub {
+  margin: 0;
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+  max-width: 320px;
+}
+
+.skeletonList {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+  margin-top: var(--sl-spacing-xl);
+}
+
+.skeletonCard {
+  height: 96px;
+  border-radius: var(--sl-radius-lg);
+  background: linear-gradient(
+    90deg,
+    var(--sl-bg-secondary) 25%,
+    var(--sl-gray-100) 37%,
+    var(--sl-bg-secondary) 63%
+  );
+  background-size: 400% 100%;
+  animation: pdi-shimmer 1.4s ease infinite;
+}
+
+@keyframes pdi-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pdi-shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 1.6s;
+  }
+  .skeletonCard {
+    animation: none;
+  }
+}
+
+/* --- Empty state (sem dados pra sugerir) --- */
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--sl-spacing-sm);
+  padding: var(--sl-spacing-4xl) var(--sl-spacing-md);
+}
+
+.emptyIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--sl-radius-full);
+  background: color-mix(in srgb, var(--sl-brand-600) 12%, transparent);
+  color: var(--sl-brand-600);
+  margin-bottom: var(--sl-spacing-sm);
+}
+
+.emptyTitle {
+  margin: 0;
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.emptySub {
+  margin: 0 0 var(--sl-spacing-md);
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+  max-width: 320px;
+}
+
+/* --- Criar do zero / voltar --- */
+.scratchLink,
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  align-self: flex-start;
+  padding: var(--sl-spacing-sm) 0;
+  border: none;
+  background: transparent;
+  color: var(--sl-brand-600);
+  font-family: inherit;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  cursor: pointer;
+}
+
+.scratchLink:hover,
+.backLink:hover {
+  text-decoration: underline;
+}
+
+.backLink {
+  color: var(--sl-text-tertiary);
+}
+
+/* --- Preview (Ver PDI) --- */
+.preview {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-lg);
+}
+
+.previewRow {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.previewRow dt {
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-tertiary);
+}
+
+.previewRow dd {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-primary);
+  line-height: 1.5;
+}
+
+@media (max-width: 1100px) {
+  .split {
+    flex-direction: column;
+    padding-right: var(--sl-spacing-3xl);
+  }
+  .splitReport {
+    padding-right: 0;
+  }
+  /* Empilhado no estreito · drawer vira bloco full-width sem resize. */
+  .drawer {
+    position: static;
+    width: 100% !important;
+    flex: 1 1 auto !important;
+    height: auto;
+    max-height: none;
+    border-left: none;
+  }
+  .drawerScroll {
+    overflow: visible;
+    padding: 0;
+  }
+  .drawerResize {
+    display: none;
+  }
+}

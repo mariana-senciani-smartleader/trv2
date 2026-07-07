@@ -1,0 +1,36 @@
+.layout {
+  display: flex;
+  /* height é definido inline via medição (EvaluationLayout) pra preencher
+     exatamente do topo real até a base do viewport · fallback abaixo. */
+  height: calc(100vh - var(--sl-topmenu-height));
+  min-height: 0;
+  min-width: 0;
+  background: var(--sl-bg-primary);
+  overflow: hidden;
+}
+
+.main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--sl-gray-100);
+}
+
+.content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.footer {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--sl-spacing-lg);
+  padding: var(--sl-spacing-lg) var(--sl-spacing-4xl);
+  background: var(--sl-bg-primary);
+  border-top: 1px solid var(--sl-border-secondary);
+  box-shadow: 0 -2px 8px rgba(10, 13, 18, 0.04);
+}

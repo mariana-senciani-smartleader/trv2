@@ -1,0 +1,230 @@
+.report {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-2xl);
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sl-spacing-xl);
+}
+
+.headerLeft {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-sm);
+}
+
+/* Badge de status · largura do conteúdo, não estica na coluna flex. */
+.statusBadge {
+  align-self: flex-start;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--sl-display-xs);
+  font-weight: var(--sl-font-bold);
+  color: var(--sl-text-primary);
+}
+
+.compact .title {
+  font-size: var(--sl-text-xl);
+}
+
+.updatedAt {
+  margin: 0;
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+}
+
+.headerActions {
+  display: flex;
+  gap: var(--sl-spacing-md);
+  flex-shrink: 0;
+}
+
+.people {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sl-spacing-6xl);
+  padding-bottom: var(--sl-spacing-md);
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+}
+
+.person > div > p {
+  margin: 0;
+}
+
+.personRole {
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.personName {
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.personMeta {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+}
+
+.metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sl-spacing-2xl);
+  padding: var(--sl-spacing-xl);
+  background: var(--sl-bg-primary);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+}
+
+.compact .metrics {
+  gap: var(--sl-spacing-lg);
+  padding: var(--sl-spacing-lg);
+}
+
+.metric {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xs);
+  min-width: 90px;
+}
+
+.metricLabel {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+}
+
+.metricValue {
+  font-size: var(--sl-display-xs);
+  font-weight: var(--sl-font-bold);
+  color: var(--sl-text-primary);
+  line-height: 1.1;
+}
+
+.compact .metricValue {
+  font-size: var(--sl-text-xl);
+}
+
+.metricScale {
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.deviations {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xs);
+}
+
+.deviation {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-error-500);
+}
+
+.deviationRef {
+  color: var(--sl-text-tertiary);
+  font-weight: var(--sl-font-regular);
+  font-size: var(--sl-text-xs);
+  margin-left: var(--sl-spacing-xs);
+}
+
+.chartCard {
+  padding: var(--sl-spacing-xl);
+  background: var(--sl-bg-primary);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+}
+
+.comparisons {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-lg);
+}
+
+.comparisonsTitle {
+  margin: 0;
+  font-size: var(--sl-text-lg);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.comparisonCols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sl-spacing-2xl);
+}
+
+.compact .comparisonCols {
+  grid-template-columns: 1fr;
+}
+
+.comparisonCol {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+}
+
+.comparisonHeading {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-secondary);
+}
+
+.comparisonEmpty {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-quaternary);
+}
+
+.comparisonRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-lg);
+  background: var(--sl-bg-primary);
+}
+
+.comparisonName {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-primary);
+}
+
+.comparisonScore {
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-bold);
+}
+
+.scoreUp {
+  color: var(--sl-success-600);
+}
+
+.scoreDown {
+  color: var(--sl-warning-500);
+}

@@ -7,6 +7,7 @@ import RecrutamentoModule from './modules/admin/recrutamento';
 import SmartboardingModule from './modules/admin/smartboarding';
 import MarketplaceModule from './modules/collaborator/marketplace';
 import AdminMarketplaceModule from './modules/admin/marketplace';
+import PdiModule from './modules/collaborator/pdi';
 import WhiteboardWelcomeModal from './components/devmode/WhiteboardWelcomeModal';
 import DevFloatingBar from './components/devmode/DevFloatingBar';
 import { Sia, AccountTransitionOverlay } from '@smartleader/ui';
@@ -32,6 +33,9 @@ function ModuleRouter() {
     case 'marketplace':
       /* Admin gerencia unidades de retirada; colaborador vê o marketplace. */
       return currentProfile === 'admin' ? <AdminMarketplaceModule /> : <MarketplaceModule />;
+    case 'pdi':
+      /* Fluxo de Avaliação Formal + PDI (Desempenho) · disponível pro colaborador. */
+      return <PdiModule />;
     default:
       return <InicioModule />;
   }
