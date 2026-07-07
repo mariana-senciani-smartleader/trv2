@@ -56,8 +56,8 @@ export default function DevFloatingBar() {
           className={`${styles.toolBtn} ${styles.toolBtnPurple} ${styles.tooltipHost}`}
           onClick={startOnboarding}
           disabled={onboardingActive}
-          data-tooltip="Smart Boarding · experiência fullscreen"
-          aria-label="Abrir Smart Boarding"
+          data-tooltip="Onboarding · experiência fullscreen"
+          aria-label="Abrir Onboarding"
         >
           <Icon name="heart-hand" variant="duo" size={18} />
         </button>
