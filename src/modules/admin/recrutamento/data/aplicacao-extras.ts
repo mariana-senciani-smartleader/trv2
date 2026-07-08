@@ -74,6 +74,14 @@ export const NIVEL_IDIOMA_OPTIONS: SelectOpt[] = [
   { value: 'nativo', label: 'Nativo' },
 ];
 
+/* ─── Habilidades · Nível ─────────────────────────────────────── */
+
+export const NIVEL_HABILIDADE_OPTIONS: SelectOpt[] = [
+  { value: 'basico', label: 'Básico' },
+  { value: 'intermediario', label: 'Intermediário' },
+  { value: 'avancado', label: 'Avançado' },
+];
+
 /* ─── Redes sociais · Plataformas ────────────────────────────── */
 
 export type SocialPlatform = 'linkedin' | 'instagram' | 'facebook' | 'x' | 'github';
