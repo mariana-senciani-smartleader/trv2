@@ -34,7 +34,8 @@ export default function CycleConfigRangeTab({ state, onChange }: CycleConfigRang
           <div className={styles.toggleText}>
             <span className={styles.toggleLabel}>Habilitar range padrão nas metas da empresa?</span>
             <span className={styles.toggleDescription}>
-              Selecione abaixo se deseja ou não habilitar essa opção
+              Ativado, a empresa fixa o range de todas as metas. Desativado, o range pode ser
+              definido pelo colaborador na sua meta.
             </span>
           </div>
         </div>
@@ -90,6 +91,8 @@ export default function CycleConfigRangeTab({ state, onChange }: CycleConfigRang
       <RangeVisibilityControl
         value={state.visibility}
         onChange={visibility => patch({ visibility })}
+        elasticityRules={state.elasticityRules}
+        onElasticityRulesChange={elasticityRules => patch({ elasticityRules })}
       />
     </div>
   );

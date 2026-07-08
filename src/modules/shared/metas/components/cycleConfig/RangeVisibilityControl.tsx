@@ -4,19 +4,28 @@ import {
   RANGE_MODE_KEYS,
   RANGE_MODE_META,
   setRangeVisibility,
+  type ElasticityRules,
   type RangeVisibility,
 } from '../../logic/rangeConfig';
+import ElasticityRulesControl from './ElasticityRulesControl';
 import styles from './cycleConfig.module.css';
 
 interface RangeVisibilityControlProps {
   value: RangeVisibility;
   onChange: (next: RangeVisibility) => void;
+  elasticityRules: ElasticityRules;
+  onElasticityRulesChange: (next: ElasticityRules) => void;
 }
 
 /* Card 86agk3ba8 · "Visibilidade das Configurações de Range".
    Admin escolhe quais modos de range o colaborador enxerga.
    Regras (exclusividade do Desativado + nunca-vazio) vivem em setRangeVisibility. */
-export default function RangeVisibilityControl({ value, onChange }: RangeVisibilityControlProps) {
+export default function RangeVisibilityControl({
+  value,
+  onChange,
+  elasticityRules,
+  onElasticityRulesChange,
+}: RangeVisibilityControlProps) {
   const modesDisabled = value.disabled;
 
   return (
@@ -59,6 +68,12 @@ export default function RangeVisibilityControl({ value, onChange }: RangeVisibil
           );
         })}
       </ul>
+
+      {/* Regras da Elasticidade · aninhadas abaixo do toggle "Elasticidade do
+          range", só quando o modo elástico está visível. */}
+      {value.elasticity && (
+        <ElasticityRulesControl value={elasticityRules} onChange={onElasticityRulesChange} />
+      )}
     </section>
   );
 }

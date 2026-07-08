@@ -196,6 +196,9 @@
 }
 
 .toggleLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
   font-size: var(--sl-text-sm);
   font-weight: 600;
   color: var(--sl-text-primary);
@@ -238,4 +241,17 @@
 .inlineSelect {
   margin-top: var(--sl-spacing-sm);
   max-width: 260px;
+}
+
+/* Regras da Elasticidade · grupo aninhado abaixo do toggle "Elasticidade do
+   range", indentado pra sinalizar que pertence a ele. */
+.nestedGroup {
+  margin-left: var(--sl-spacing-2xl);
+  padding-left: var(--sl-spacing-xl);
+}
+
+/* Toggles derivados · label com peso menor (mas cor primary, pra não parecer
+   desabilitado) que os toggles de topo · hierarquia via peso + indent. */
+.nestedGroup .toggleLabel {
+  font-weight: 500;
 }

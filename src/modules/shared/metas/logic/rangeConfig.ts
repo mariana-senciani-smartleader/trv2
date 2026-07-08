@@ -85,7 +85,68 @@ export interface RangeTabState {
 
   /** Card 86agk3ba8 · visibilidade das configurações de range. */
   visibility: RangeVisibility;
+
+  /** Card 86agk3ba8 · regras da Elasticidade do range (abaixo do modo elástico). */
+  elasticityRules: ElasticityRules;
 }
+
+/** Regras que o admin define abaixo do modo "Elasticidade do range".
+ *  Os dois primeiros são o PADRÃO aplicado ao colaborador; `visibleToCollaborator`
+ *  controla se ele vê/edita esses dois campos · quando oculto, o padrão do admin
+ *  é aplicado mesmo assim. */
+export interface ElasticityRules {
+  /** "Objetivo fixo" · padrão do admin. */
+  fixedTarget: boolean;
+  /** "Valor elástico como base" · padrão do admin. */
+  elasticBase: boolean;
+  /** Se "Objetivo fixo" e "Valor elástico como base" ficam visíveis pro colaborador. */
+  visibleToCollaborator: boolean;
+}
+
+export const DEFAULT_ELASTICITY_RULES: ElasticityRules = {
+  fixedTarget: false,
+  elasticBase: false,
+  visibleToCollaborator: false,
+};
+
+/** Ordem de exibição dos toggles das regras de elasticidade. */
+export const ELASTICITY_RULES_KEYS = [
+  'fixedTarget',
+  'elasticBase',
+  'visibleToCollaborator',
+] as const;
+
+export const ELASTICITY_RULES_META: Record<
+  keyof ElasticityRules,
+  {
+    label: string;
+    /** Linha de descrição sob o label (quando não há tooltip de ajuda). */
+    description?: string;
+    /** Ícone de ajuda (?) com tooltip completo, no lugar da descrição. */
+    tooltip?: { text: string; supportingText?: string };
+  }
+> = {
+  fixedTarget: {
+    label: 'Objetivo fixo',
+    description:
+      'Quando ativado, o objetivo (meta) é tratado como ponto fixo na interpolação · o range se ajusta ao redor dele.',
+  },
+  elasticBase: {
+    label: 'Valor de range como base',
+    description:
+      'Quando ativado, o resultado mínimo e máximo continua sendo o do range padrão, independente dos valores da elasticidade.',
+    tooltip: {
+      text: 'Quando ativado, a elasticidade preserva o delta do Range padrão: os resultados mínimo e máximo continuam sendo os do range padrão. O delta da elasticidade é adequado ao do range padrão · muda apenas quais valores apurados atingem esses extremos.',
+      supportingText:
+        'Exemplo (Range padrão 80%–125%): o apurado mínimo (ex.: 50%) resulta em 80% e o apurado máximo (ex.: 180%) resulta em 125% · os extremos do resultado coincidem com o range padrão.',
+    },
+  },
+  visibleToCollaborator: {
+    label: 'Visível para o colaborador',
+    description:
+      'Quando ativado, o colaborador vê e pode ajustar os dois botões acima. Desativado, o padrão definido aqui é aplicado e os botões ficam ocultos.',
+  },
+};
 
 export const DEFAULT_RANGE_TAB_STATE: RangeTabState = {
   companyLevelEnabled: true,
@@ -93,6 +154,7 @@ export const DEFAULT_RANGE_TAB_STATE: RangeTabState = {
   companyRangeTo: '120,00%',
   elasticFieldsVisibility: 'ambos',
   visibility: { ...DEFAULT_RANGE_VISIBILITY },
+  elasticityRules: { ...DEFAULT_ELASTICITY_RULES },
 };
 
 export const ELASTIC_FIELDS_OPTIONS: { value: ElasticFieldsVisibility; label: string }[] = [
