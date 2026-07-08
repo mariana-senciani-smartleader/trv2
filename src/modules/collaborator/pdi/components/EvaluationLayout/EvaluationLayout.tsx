@@ -10,6 +10,8 @@ export interface EvaluationLayoutProps {
   children: ReactNode;
   /** Barra inferior fixa (botões de etapa). Ausente = sem footer (read-only). */
   footer?: ReactNode;
+  /** Painel docado à direita (mesma dinâmica do painel esquerdo) · ex.: drawer de PDI. */
+  rightPanel?: ReactNode;
 }
 
 /**
@@ -63,7 +65,7 @@ function useFullBleedContentWrapper(layoutRef: React.RefObject<HTMLDivElement | 
   }, [layoutRef]);
 }
 
-export function EvaluationLayout({ person, steps, onClose, children, footer }: EvaluationLayoutProps) {
+export function EvaluationLayout({ person, steps, onClose, children, footer, rightPanel }: EvaluationLayoutProps) {
   const layoutRef = useRef<HTMLDivElement>(null);
   useFullBleedContentWrapper(layoutRef);
 
@@ -76,6 +78,7 @@ export function EvaluationLayout({ person, steps, onClose, children, footer }: E
         </div>
         {footer && <div className={styles.footer}>{footer}</div>}
       </div>
+      {rightPanel}
     </div>
   );
 }

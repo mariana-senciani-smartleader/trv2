@@ -1,0 +1,230 @@
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xl);
+}
+
+/* --- Hero · foto da avaliada + marca da SIA --- */
+.hero {
+  --hero-accent: var(--sl-brand-600);
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+  padding: var(--sl-spacing-lg);
+  border-radius: var(--sl-radius-xl);
+  background: linear-gradient(
+    120deg,
+    color-mix(in srgb, var(--hero-accent) 16%, var(--sl-bg-primary)) 0%,
+    var(--sl-bg-primary) 100%
+  );
+  border: 1px solid color-mix(in srgb, var(--hero-accent) 22%, transparent);
+}
+
+.heroAvatar {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.heroSpark {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--sl-radius-full);
+  background: var(--hero-accent, var(--sl-brand-600));
+  color: #fff;
+  box-shadow: 0 0 0 2px var(--sl-bg-primary);
+}
+
+.heroText {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.heroEyebrow {
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--hero-accent, var(--sl-brand-600));
+}
+
+.heroTitle {
+  margin: 0;
+  font-size: var(--sl-text-lg);
+  font-weight: var(--sl-font-bold);
+  color: var(--sl-text-primary);
+  line-height: 1.3;
+}
+
+.heroSub {
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}
+
+.intro {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  line-height: 1.55;
+  color: var(--sl-text-tertiary);
+}
+
+/* --- Campos · destaque no topo + grid de 2 colunas abaixo --- */
+.fieldsWrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+}
+
+.fields {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sl-spacing-md);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xs);
+  padding: var(--sl-spacing-lg);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-lg);
+  background: var(--sl-bg-primary);
+}
+
+/* Campo em destaque (O que desenvolver) · full-width, mais proeminente. */
+.fieldFeatured {
+  background: var(--sl-bg-secondary);
+  border-color: var(--sl-border-primary);
+}
+
+.fieldFeatured .fieldValue {
+  font-size: var(--sl-text-md);
+  line-height: 1.55;
+}
+
+.fieldIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--sl-radius-md);
+  background: color-mix(in srgb, var(--sl-brand-600) 10%, transparent);
+  color: var(--sl-brand-600);
+}
+
+.fieldLabel {
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-tertiary);
+}
+
+.fieldValue {
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-primary);
+  line-height: 1.5;
+}
+
+/* --- Avaliação por estrelas (preenchidas, compactas) --- */
+.rating {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-sm);
+  padding: var(--sl-spacing-lg);
+  border-radius: var(--sl-radius-lg);
+  background: var(--sl-bg-secondary);
+}
+
+.ratingLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.ratingLabel svg {
+  color: var(--sl-brand-600);
+}
+
+.starsRow {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+}
+
+.stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.star {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--sl-gray-200);
+  cursor: pointer;
+  border-radius: var(--sl-radius-sm);
+  transition: color 120ms ease, transform 120ms ease;
+}
+
+.star:hover {
+  transform: scale(1.12);
+}
+
+.star[data-on='true'] {
+  color: var(--sl-warning-500);
+}
+
+.star:focus-visible {
+  outline: 2px solid var(--sl-brand-600);
+  outline-offset: 1px;
+}
+
+.ratingHint {
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-secondary);
+}
+
+.ratingThanks {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+  margin: 0;
+  font-size: var(--sl-text-xs);
+  color: var(--sl-success-600);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .star:hover {
+    transform: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .fields {
+    grid-template-columns: 1fr;
+  }
+}

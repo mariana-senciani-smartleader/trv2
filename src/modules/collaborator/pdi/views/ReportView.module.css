@@ -4,34 +4,20 @@
   padding: var(--sl-spacing-3xl) var(--sl-spacing-4xl) var(--sl-spacing-6xl);
 }
 
-.split {
-  display: flex;
-  align-items: flex-start;
-  gap: 0;
-  padding: var(--sl-spacing-2xl) 0 var(--sl-spacing-6xl) var(--sl-spacing-3xl);
-}
-
-.splitReport {
-  flex: 1 1 auto;
-  min-width: 0;
-  padding-right: var(--sl-spacing-2xl);
-}
-
-/* Drawer acoplado à direita · redimensionável, sticky, com scroll interno. */
+/* Drawer docado à direita · mesma dinâmica do painel esquerdo (ProfilePanel):
+   coluna irmã, altura cheia, só borda, sem sombra/raio, redimensionável. */
 .drawer {
-  position: sticky;
-  top: var(--sl-spacing-2xl);
-  align-self: flex-start;
+  position: relative;
+  align-self: stretch;
   display: flex;
   flex-direction: column;
   min-width: 0;
+  min-height: 0;
   background: var(--sl-bg-primary);
   border-left: 1px solid var(--sl-border-secondary);
-  height: calc(100vh - var(--sl-topmenu-height) - 140px);
-  max-height: calc(100vh - var(--sl-topmenu-height) - 140px);
 }
 
-/* Scroll único do drawer · sugestões + formulário fluem juntos. */
+/* Scroll do drawer nas fases loading/list · sugestões fluem juntas. */
 .drawerScroll {
   flex: 1 1 auto;
   min-height: 0;
@@ -40,6 +26,19 @@
   flex-direction: column;
   gap: var(--sl-spacing-2xl);
   padding: var(--sl-spacing-xl);
+}
+
+/* Fase edit · corpo rola, ações ficam fixas no rodapé do drawer. */
+.editPane {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.editHead {
+  flex-shrink: 0;
+  padding: var(--sl-spacing-lg) var(--sl-spacing-xl) 0;
 }
 
 .drawerResize {
@@ -74,11 +73,54 @@
   border-radius: var(--sl-radius-sm);
 }
 
-.suggestions {
+.groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-2xl);
+}
+
+.catGroup {
   display: flex;
   flex-direction: column;
   gap: var(--sl-spacing-md);
+}
+
+.catHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  padding-bottom: var(--sl-spacing-xs);
+  border-bottom: 1px solid var(--sl-border-secondary);
+}
+
+.catDot {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--sl-radius-full);
   flex-shrink: 0;
+}
+
+.catName {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.catCount {
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-bold);
+  color: var(--sl-text-tertiary);
+  background: var(--sl-gray-100);
+  border-radius: var(--sl-radius-full);
+  padding: 1px var(--sl-spacing-md);
+}
+
+.catCards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
 }
 
 .suggestionsTitle {
@@ -102,6 +144,20 @@
 
 .footerHint svg {
   color: var(--sl-success-600);
+}
+
+.footerEditing {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  margin-right: auto;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-brand-600);
+}
+
+.footerEditing svg {
+  color: var(--sl-brand-600);
 }
 
 /* --- Estado de loading (SIA processando) --- */
@@ -220,7 +276,6 @@
 }
 
 /* --- Criar do zero / voltar --- */
-.scratchLink,
 .backLink {
   display: inline-flex;
   align-items: center;
@@ -229,71 +284,14 @@
   padding: var(--sl-spacing-sm) 0;
   border: none;
   background: transparent;
-  color: var(--sl-brand-600);
+  color: var(--sl-text-tertiary);
   font-family: inherit;
   font-size: var(--sl-text-sm);
   font-weight: var(--sl-font-semibold);
   cursor: pointer;
 }
 
-.scratchLink:hover,
 .backLink:hover {
   text-decoration: underline;
 }
 
-.backLink {
-  color: var(--sl-text-tertiary);
-}
-
-/* --- Preview (Ver PDI) --- */
-.preview {
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--sl-spacing-lg);
-}
-
-.previewRow {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.previewRow dt {
-  font-size: var(--sl-text-xs);
-  font-weight: var(--sl-font-semibold);
-  color: var(--sl-text-tertiary);
-}
-
-.previewRow dd {
-  margin: 0;
-  font-size: var(--sl-text-sm);
-  color: var(--sl-text-primary);
-  line-height: 1.5;
-}
-
-@media (max-width: 1100px) {
-  .split {
-    flex-direction: column;
-    padding-right: var(--sl-spacing-3xl);
-  }
-  .splitReport {
-    padding-right: 0;
-  }
-  /* Empilhado no estreito · drawer vira bloco full-width sem resize. */
-  .drawer {
-    position: static;
-    width: 100% !important;
-    flex: 1 1 auto !important;
-    height: auto;
-    max-height: none;
-    border-left: none;
-  }
-  .drawerScroll {
-    overflow: visible;
-    padding: 0;
-  }
-  .drawerResize {
-    display: none;
-  }
-}

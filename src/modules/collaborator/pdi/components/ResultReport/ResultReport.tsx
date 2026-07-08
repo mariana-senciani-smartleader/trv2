@@ -1,6 +1,6 @@
 import { Avatar, Badge, Button, Icon, LineChart } from '@smartleader/ui';
 import { COMPETENCIES, METRICS } from '../../data/mock';
-import type { Person } from '../../data/types';
+import type { EvaluationMetrics, Person } from '../../data/types';
 import styles from './ResultReport.module.css';
 
 export interface ResultReportProps {
@@ -8,7 +8,11 @@ export interface ResultReportProps {
   evaluated: Person;
   /** Rótulo do badge de status no topo do relatório. */
   badgeLabel: string;
-  badgeColor?: 'blue' | 'success';
+  badgeColor?: 'blue' | 'success' | 'error' | 'purple';
+  /** Métricas (nota/percentual/desvios). Default = METRICS. */
+  metrics?: EvaluationMetrics;
+  /** Oculta identidade do avaliado (avaliação às cegas). */
+  anonymized?: boolean;
   /** Mostra ações de utilidade (Gerar análise / Imprimir). */
   showActions?: boolean;
   /** Versão compacta usada no split view (Tela 7). */
@@ -25,6 +29,8 @@ export function ResultReport({
   evaluated,
   badgeLabel,
   badgeColor = 'blue',
+  metrics = METRICS,
+  anonymized = false,
   showActions = false,
   compact = false,
   onGenerateAnalysis,
@@ -41,13 +47,7 @@ export function ResultReport({
     <div className={`${styles.report} ${compact ? styles.compact : ''}`}>
       <div className={styles.header}>
         <div className={styles.headerLeft}>
-          <Badge
-            className={styles.statusBadge}
-            type="pill-color"
-            color={badgeColor === 'success' ? 'success' : 'blue'}
-            icon="dot"
-            size="sm"
-          >
+          <Badge className={styles.statusBadge} type="pill-color" color={badgeColor} icon="dot" size="sm">
             {badgeLabel}
           </Badge>
           <h1 className={styles.title}>Resultados da Avaliação</h1>
@@ -76,11 +76,15 @@ export function ResultReport({
         </div>
         {!compact && (
           <div className={styles.person}>
-            <Avatar size="md" src={evaluated.avatarUrl} alt={evaluated.name} />
+            {anonymized ? (
+              <span className={styles.anonAvatar} aria-hidden="true" />
+            ) : (
+              <Avatar size="md" src={evaluated.avatarUrl} alt={evaluated.name} />
+            )}
             <div>
               <p className={styles.personRole}>Avaliado</p>
-              <p className={styles.personName}>{evaluated.name}</p>
-              <p className={styles.personMeta}>{evaluated.role}</p>
+              <p className={styles.personName}>{anonymized ? 'Avaliado(a)' : evaluated.name}</p>
+              <p className={styles.personMeta}>{anonymized ? '••••••••' : evaluated.role}</p>
             </div>
           </div>
         )}
@@ -89,25 +93,25 @@ export function ResultReport({
       <div className={styles.metrics}>
         <div className={styles.metric}>
           <span className={styles.metricLabel}>Nota Final</span>
-          <span className={styles.metricValue}>{numberBR(METRICS.finalScore)}</span>
+          <span className={styles.metricValue}>{numberBR(metrics.finalScore)}</span>
         </div>
         <div className={styles.metric}>
           <span className={styles.metricLabel}>Percentual</span>
-          <span className={styles.metricValue}>{numberBR(METRICS.percent)}%</span>
+          <span className={styles.metricValue}>{numberBR(metrics.percent)}%</span>
         </div>
         <div className={styles.metric}>
           <span className={styles.metricLabel}>Escala</span>
-          <span className={styles.metricScale}>{METRICS.scaleLabel}</span>
+          <span className={styles.metricScale}>{metrics.scaleLabel}</span>
         </div>
         <div className={styles.metric}>
           <span className={styles.metricLabel}>Desvio</span>
           <div className={styles.deviations}>
             <span className={styles.deviation}>
-              <Icon name="arrow-down" size={14} /> {numberBR(METRICS.companyDeviation)}%
+              <Icon name="arrow-down" size={14} /> {numberBR(metrics.companyDeviation)}%
               <span className={styles.deviationRef}>Média Empresa</span>
             </span>
             <span className={styles.deviation}>
-              <Icon name="arrow-down" size={14} /> {numberBR(METRICS.teamDeviation)}%
+              <Icon name="arrow-down" size={14} /> {numberBR(metrics.teamDeviation)}%
               <span className={styles.deviationRef}>Média Equipe</span>
             </span>
           </div>

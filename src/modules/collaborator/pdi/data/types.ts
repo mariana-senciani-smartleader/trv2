@@ -37,6 +37,8 @@ export interface Competency {
   id: string;
   name: string;
   description: string;
+  /** Ícone representativo da categoria (nome do Icon do DS). */
+  icon: import('@smartleader/ui').IconName;
   indicators: Indicator[];
   /** Nota final mockada da competência (0..3). */
   score: number;

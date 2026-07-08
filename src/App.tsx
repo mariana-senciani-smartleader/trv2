@@ -34,8 +34,9 @@ function ModuleRouter() {
       /* Admin gerencia unidades de retirada; colaborador vê o marketplace. */
       return currentProfile === 'admin' ? <AdminMarketplaceModule /> : <MarketplaceModule />;
     case 'pdi':
-      /* Fluxo de Avaliação Formal + PDI (Desempenho) · disponível pro colaborador. */
-      return <PdiModule />;
+      /* Fluxo de Avaliação Formal + PDI (Desempenho). Líder = fluxo do Gestor
+         (avaliando membro da equipe); colaborador = Autoavaliação. */
+      return <PdiModule relation={currentProfile === 'leader' ? 'leader' : 'self'} />;
     default:
       return <InicioModule />;
   }

@@ -12,7 +12,6 @@ export function FinishConfirmModal({ open, onClose, onConfirm }: FinishConfirmMo
       open={open}
       onClose={onClose}
       size="sm"
-      headerType="centerAligned"
       featuredIcon={<Icon name="alert-triangle" size={24} />}
       featuredIconVariant="warning"
       title="Deseja finalizar a avaliação?"

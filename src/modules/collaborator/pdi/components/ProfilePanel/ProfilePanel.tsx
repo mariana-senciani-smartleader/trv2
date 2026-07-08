@@ -1,12 +1,15 @@
 import { useCallback, useRef, useState } from 'react';
 import { Avatar, Icon, Select } from '@smartleader/ui';
 import type { Person } from '../../data/types';
+import { useFlow } from '../../hooks/useFlow';
+import { SelfAssessmentDrawer } from '../panels/SelfAssessmentDrawer';
+import { ConsolidatedReportModal } from '../modals/ConsolidatedReportModal';
 import styles from './ProfilePanel.module.css';
 
 const MIN_WIDTH = 280;
 const MAX_WIDTH = 640;
-/* Largura padrão: cabe as 4 colunas de stats (Melhoria/Favoráveis/Especiais/Solicitados) numa linha só. */
 const DEFAULT_WIDTH = 380;
+const COLLAPSED_WIDTH = 76;
 const STORAGE_KEY = 'pdi-panel-width';
 
 function readStoredWidth(): number {
@@ -84,10 +87,15 @@ const SECTIONS: AccordionSection[] = [
 ];
 
 export function ProfilePanel({ person, steps, onClose }: ProfilePanelProps) {
+  const { relation, anonymized, toggleAnonymized, leftCollapsed, setLeftCollapsed } = useFlow();
+  const isLeader = relation === 'leader';
+
   const [tab, setTab] = useState<ProfileTab>('resultados');
   const [openSection, setOpenSection] = useState<string | null>(null);
   const [year, setYear] = useState('2026');
   const [width, setWidth] = useState(readStoredWidth);
+  const [selfOpen, setSelfOpen] = useState(false);
+  const [consolidatedOpen, setConsolidatedOpen] = useState(false);
   const widthRef = useRef(width);
 
   const persistWidth = useCallback(() => {
@@ -141,29 +149,120 @@ export function ProfilePanel({ person, steps, onClose }: ProfilePanelProps) {
     [persistWidth],
   );
 
+  const badgeLabel = isLeader ? 'Equipe' : 'Autoavaliação';
+  const displayName = anonymized ? 'Avaliado(a)' : person.name;
+  const displayRole = anonymized ? '••••••••' : person.role;
+
+  const leaderPanels = isLeader && (
+    <>
+      <SelfAssessmentDrawer open={selfOpen} onClose={() => setSelfOpen(false)} />
+      <ConsolidatedReportModal open={consolidatedOpen} onClose={() => setConsolidatedOpen(false)} />
+    </>
+  );
+
+  if (leftCollapsed) {
+    return (
+      <aside
+        className={`${styles.panel} ${styles.panelCollapsed}`}
+        style={{ flex: `0 0 ${COLLAPSED_WIDTH}px`, width: COLLAPSED_WIDTH }}
+      >
+        <div className={styles.railTop}>
+          <button
+            type="button"
+            className={styles.iconBtn}
+            onClick={() => setLeftCollapsed(false)}
+            aria-label="Expandir painel"
+          >
+            <Icon name="chevron-right" size={20} />
+          </button>
+        </div>
+        <div className={styles.railBody}>
+          {anonymized ? (
+            <span className={styles.blob} data-size="md" aria-hidden="true" />
+          ) : (
+            <Avatar size="md" src={person.avatarUrl} alt={person.name} />
+          )}
+          <button
+            type="button"
+            className={`${styles.railTab} ${tab === 'resultados' ? styles.railTabActive : ''}`}
+            onClick={() => {
+              setTab('resultados');
+              setLeftCollapsed(false);
+            }}
+            aria-label="Resultados"
+          >
+            <Icon name="user-01" size={18} />
+          </button>
+          <button
+            type="button"
+            className={`${styles.railTab} ${tab === 'etapas' ? styles.railTabActive : ''}`}
+            onClick={() => {
+              setTab('etapas');
+              setLeftCollapsed(false);
+            }}
+            aria-label="Etapas"
+          >
+            <Icon name="zap" size={18} />
+          </button>
+        </div>
+        {leaderPanels}
+      </aside>
+    );
+  }
+
   return (
     <aside className={styles.panel} style={{ flex: `0 0 ${width}px`, width }}>
       <div className={styles.topBar}>
-        <button
-          type="button"
-          className={styles.iconBtn}
-          onClick={onClose}
-          aria-label="Fechar"
-        >
+        <button type="button" className={styles.iconBtn} onClick={onClose} aria-label="Fechar">
           <Icon name="x" size={20} />
         </button>
-        <button type="button" className={styles.iconBtn} aria-label="Visualizar">
-          <Icon name="eye" size={20} />
-        </button>
+        <div className={styles.topBarActions}>
+          {isLeader && (
+            <button
+              type="button"
+              className={styles.iconBtn}
+              onClick={toggleAnonymized}
+              aria-label={anonymized ? 'Mostrar identidade' : 'Ocultar identidade'}
+              aria-pressed={anonymized}
+            >
+              <Icon name={anonymized ? 'eye-off' : 'eye'} size={20} />
+            </button>
+          )}
+          <button
+            type="button"
+            className={styles.iconBtn}
+            onClick={() => setLeftCollapsed(true)}
+            aria-label="Minimizar painel"
+          >
+            <Icon name="chevron-left" size={20} />
+          </button>
+        </div>
       </div>
 
       <div className={styles.identity}>
         <div className={styles.avatarWrap}>
-          <Avatar size="2xl" src={person.avatarUrl} alt={person.name} />
-          <span className={styles.selfBadge}>Autoavaliação</span>
+          {anonymized ? (
+            <span className={styles.blob} aria-hidden="true" />
+          ) : (
+            <Avatar size="2xl" src={person.avatarUrl} alt={person.name} />
+          )}
+          <span className={styles.selfBadge} data-variant={isLeader ? 'team' : 'self'}>
+            {badgeLabel}
+          </span>
         </div>
-        <h2 className={styles.name}>{person.name}</h2>
-        <p className={styles.role}>{person.role}</p>
+        <h2 className={styles.name}>{displayName}</h2>
+        <p className={styles.role}>{displayRole}</p>
+
+        {isLeader && (
+          <div className={styles.leaderActions}>
+            <button type="button" className={styles.leaderBtn} onClick={() => setSelfOpen(true)}>
+              <Icon name="user-check-01" size={16} /> Ver Autoavaliação
+            </button>
+            <button type="button" className={styles.leaderBtn} onClick={() => setConsolidatedOpen(true)}>
+              <Icon name="file-05" size={16} /> Ver relatório consolidado
+            </button>
+          </div>
+        )}
       </div>
 
       <div className={styles.tabs} role="tablist" aria-label="Contexto do avaliado">
@@ -273,6 +372,8 @@ export function ProfilePanel({ person, steps, onClose }: ProfilePanelProps) {
       >
         <span className={styles.resizeGrip} aria-hidden="true" />
       </div>
+
+      {leaderPanels}
     </aside>
   );
 }

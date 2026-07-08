@@ -1,18 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Badge, Button, Icon, ProgressBar } from '@smartleader/ui';
 import { EvaluationLayout } from '../components/EvaluationLayout/EvaluationLayout';
-import type { ProfilePanelStep } from '../components/ProfilePanel/ProfilePanel';
-import { COMPETENCIES, EVALUATIONS, INDICATOR_OPTIONS, JULIA } from '../data/mock';
+import { COMPETENCIES, EVALUATIONS, INDICATOR_OPTIONS, JULIA, TEAM_MEMBER } from '../data/mock';
 import type { SelfAssessmentAnswers } from '../data/types';
+import { buildSteps } from '../steps';
 import { useFlow } from '../hooks/useFlow';
 import { useToast } from '../hooks/useToast';
 import styles from './SelfEvaluationFormView.module.css';
-
-const STEPS: ProfilePanelStep[] = [
-  { label: '1. Realizar Avaliação', state: 'active' },
-  { label: '2. Plano Individual (PDI)', state: 'pending' },
-  { label: '3. Relatório', state: 'pending' },
-];
 
 const EVALUATION = EVALUATIONS[0];
 
@@ -88,8 +82,10 @@ function firstIncompleteId(answers: SelfAssessmentAnswers): string | null {
 }
 
 export function SelfEvaluationFormView() {
-  const { goToList, goToReport, answers, setAnswer, justifications, setJustification } = useFlow();
+  const { relation, goToList, goToFeedback, goToReport, answers, setAnswer, justifications, setJustification } =
+    useFlow();
   const { show } = useToast();
+  const person = relation === 'leader' ? TEAM_MEMBER : JULIA;
   const [autoSaved, setAutoSaved] = useState(false);
   const [showScrollHint, setShowScrollHint] = useState(false);
   const [expandedId, setExpandedId] = useState<string | null>(
@@ -178,13 +174,14 @@ export function SelfEvaluationFormView() {
 
   function handleAdvance() {
     show({ message: 'Avaliação salva com sucesso!', variant: 'success' });
-    goToReport();
+    if (relation === 'leader') goToFeedback();
+    else goToReport();
   }
 
   return (
     <EvaluationLayout
-      person={JULIA}
-      steps={STEPS}
+      person={person}
+      steps={buildSteps(relation, 'form')}
       onClose={goToList}
       footer={
         <>
