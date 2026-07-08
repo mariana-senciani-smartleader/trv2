@@ -157,7 +157,7 @@ export default function MetasSelect({
     <div className={styles.root} ref={rootRef}>
       {searchable ? (
         <div
-          className={styles.trigger}
+          className={disabled ? `${styles.trigger} ${styles.triggerDisabled}` : styles.trigger}
           onClick={() => {
             if (disabled) return;
             setOpen(true);

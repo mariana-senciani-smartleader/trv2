@@ -60,8 +60,11 @@ function ChildKrFormBody({
   const [targetValue, setTargetValue] = useState(
     editing ? String(editing.targetValue) : '',
   );
-  const [unit, setUnit] = useState(editing?.unit ?? '');
-  const [type, setType] = useState<KRType>(editing?.type ?? 'growth');
+  // KR filho SEMPRE segue o perfil (crescimento/redução) e a unidade de medida
+  // do KR pai · campos travados (read-only) no form. A soma das metas dos filhos
+  // é comparada na unidade do pai, então divergir não faria sentido.
+  const [unit, setUnit] = useState(parentKr.unit ?? '');
+  const [type, setType] = useState<KRType>(parentKr.type);
   const [restricted, setRestricted] = useState(editing?.restricted ?? false);
   const [error, setError] = useState<string | null>(null);
 
@@ -154,13 +157,14 @@ function ChildKrFormBody({
             value={type}
             onChange={v => setType(v as KRType)}
             options={TYPE_OPTIONS.map(o => ({ value: o.value, label: o.label }))}
+            disabled
           />
         </div>
         <div className={formStyles.formField}>
           <span className={formStyles.formLabel}>
             Unidade de medida <span className={formStyles.requiredMark}>*</span>
           </span>
-          <UnitSelect value={unit} onChange={setUnit} />
+          <UnitSelect value={unit} onChange={setUnit} disabled />
         </div>
       </div>
 

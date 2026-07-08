@@ -29,8 +29,9 @@ export default function InlineChildKrForm({ parentKr, onClose }: InlineChildKrFo
   const [responsible, setResponsible] = useState(currentUserName(viewProfile));
   const [initialValue, setInitialValue] = useState('');
   const [targetValue, setTargetValue] = useState('');
-  const [unit, setUnit] = useState('');
-  const [type, setType] = useState<KRType>('growth');
+  // KR filho herda perfil (crescimento/redução) e unidade de medida do KR pai.
+  const [unit, setUnit] = useState(parentKr.unit ?? '');
+  const [type, setType] = useState<KRType>(parentKr.type);
   const [restricted, setRestricted] = useState(false);
 
   const isValid = title.trim() && responsible.trim() && targetValue.trim();
@@ -96,7 +97,7 @@ export default function InlineChildKrForm({ parentKr, onClose }: InlineChildKrFo
       <div className={formStyles.formGrid2}>
         <div className={formStyles.formField}>
           <span className={formStyles.formLabel}>Unidade de medida</span>
-          <UnitSelect value={unit} onChange={setUnit} />
+          <UnitSelect value={unit} onChange={setUnit} disabled />
         </div>
         <div className={formStyles.formField}>
           <span className={formStyles.formLabel}>Tipo</span>
@@ -104,6 +105,7 @@ export default function InlineChildKrForm({ parentKr, onClose }: InlineChildKrFo
             value={type}
             onChange={v => setType(v as KRType)}
             options={TYPE_OPTIONS.map(o => ({ value: o.value, label: o.label }))}
+            disabled
           />
         </div>
       </div>

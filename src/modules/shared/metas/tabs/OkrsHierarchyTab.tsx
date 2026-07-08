@@ -289,6 +289,8 @@ export default function OkrsHierarchyTab({ onCycleCreated }: OkrsHierarchyTabPro
   const handleCreateChildKrFromInline = (parentKrId: string, okrId: string, title: string) => {
     const parent = krs.find(k => k.id === parentKrId);
     if (!parent) return;
+    // KR filho herda perfil e unidade de medida do KR pai já no stub, pra que
+    // o modal (que abre em edit mode sobre o stub) reflita a herança.
     const stub = {
       okrId,
       parentKrId,
@@ -296,7 +298,8 @@ export default function OkrsHierarchyTab({ onCycleCreated }: OkrsHierarchyTabPro
       responsible: currentPersona ?? '',
       targetValue: 0,
       initialValue: 0,
-      type: 'growth' as const,
+      type: parent.type,
+      unit: parent.unit,
     };
     const newId = addKR(stub);
     draftChildKrIdRef.current = newId;

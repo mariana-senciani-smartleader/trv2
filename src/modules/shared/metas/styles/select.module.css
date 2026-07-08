@@ -61,6 +61,7 @@
 
 .searchInput:disabled {
   cursor: not-allowed;
+  color: var(--sl-text-placeholder);
 }
 
 /* Empty state da busca · "Nenhum resultado". */
@@ -72,6 +73,14 @@
 }
 
 .trigger:disabled {
+  background-color: var(--sl-bg-secondary);
+  color: var(--sl-text-placeholder);
+  cursor: not-allowed;
+}
+
+/* Variante searchable · o trigger é uma <div> (não <button>), então `:disabled`
+   não se aplica · replica o visual desabilitado no wrapper. */
+.triggerDisabled {
   background-color: var(--sl-bg-secondary);
   color: var(--sl-text-placeholder);
   cursor: not-allowed;
