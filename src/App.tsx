@@ -19,7 +19,14 @@ import { useOnboarding } from './hooks/useOnboarding';
 import { SmartBoarding } from './modules/shared/onboarding/SmartBoarding';
 
 function ModuleRouter() {
-  const { activeModuleId } = useNavigation();
+  const { activeModuleId, activeSubNavId } = useNavigation();
+
+  /* Recrutamento é subitem de "Equipe" na navegação (Equipe → Recrutamento).
+     O clique no subitem seta activeModuleId='equipe' + activeSubNavId='recrutamento',
+     então roteamos pelo subnav pra abrir o módulo (senão cairia no default → Início). */
+  if (activeSubNavId === 'recrutamento') {
+    return <RecrutamentoModule />;
+  }
 
   switch (activeModuleId) {
     case 'smartapps':
