@@ -2,6 +2,8 @@ import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
 import { MetasContext } from './MetasContext';
 import type {
   CheckIn,
+  CheckInAttachment,
+  CheckInManagerComment,
   Cycle,
   CycleAuditAction,
   CycleAuditEntry,
@@ -68,6 +70,9 @@ export function MetasProvider({ children }: { children: ReactNode }) {
   const [okrs, setOkrs] = useState<OKR[]>(mockOKRs);
   const [krs, setKrs] = useState<KeyResult[]>(() => recomputeParents(mockKRs));
   const [checkIns, setCheckIns] = useState<CheckIn[]>(mockCheckIns);
+  /* Comentários de análise já lidos · chave `${persona}::${commentId}` (leitura é
+     por pessoa). Marcado ao expandir o check-in · in-memory no protótipo. */
+  const [readCommentEntries, setReadCommentEntries] = useState<Set<string>>(() => new Set());
   const [activeCycleId, setActiveCycleId] = useState<string>(mockCycles[0]?.id ?? '');
   /* Ciclos escondidos só do dropdown de seleção · NÃO afeta os dados nem o relatório. */
   const [hiddenDropdownCycleIds, setHiddenDropdownCycleIds] = useState<Set<string>>(new Set());
@@ -424,6 +429,149 @@ export function MetasProvider({ children }: { children: ReactNode }) {
     return newId;
   }, []);
 
+  const updateCheckInComment = useCallback((id: string, comment: string) => {
+    const trimmed = comment.trim();
+    setCheckIns(prev =>
+      prev.map(ci =>
+        ci.id === id
+          ? { ...ci, comment: trimmed || undefined, commentEditedAt: new Date().toISOString() }
+          : ci,
+      ),
+    );
+  }, []);
+
+  const addCheckInManagerComment = useCallback(
+    (checkInId: string, comment: { author: string; text: string }) => {
+      const text = comment.text.trim();
+      if (!text) return;
+      const newComment: CheckInManagerComment = {
+        id: genId('cic'),
+        author: comment.author,
+        text,
+        createdAt: new Date().toISOString(),
+      };
+      setCheckIns(prev =>
+        prev.map(ci =>
+          ci.id === checkInId
+            ? { ...ci, managerComments: [...(ci.managerComments ?? []), newComment] }
+            : ci,
+        ),
+      );
+    },
+    [],
+  );
+
+  const updateCheckInManagerComment = useCallback(
+    (checkInId: string, commentId: string, text: string) => {
+      const trimmed = text.trim();
+      if (!trimmed) return;
+      setCheckIns(prev =>
+        prev.map(ci =>
+          ci.id === checkInId
+            ? {
+                ...ci,
+                managerComments: (ci.managerComments ?? []).map(c =>
+                  c.id === commentId
+                    ? { ...c, text: trimmed, editedAt: new Date().toISOString() }
+                    : c,
+                ),
+              }
+            : ci,
+        ),
+      );
+    },
+    [],
+  );
+
+  const deleteCheckInManagerComment = useCallback(
+    (checkInId: string, commentId: string) => {
+      setCheckIns(prev =>
+        prev.map(ci =>
+          ci.id === checkInId
+            ? {
+                ...ci,
+                managerComments: (ci.managerComments ?? []).filter(c => c.id !== commentId),
+              }
+            : ci,
+        ),
+      );
+    },
+    [],
+  );
+
+  const isCommentRead = useCallback(
+    (persona: string, commentId: string) => readCommentEntries.has(`${persona}::${commentId}`),
+    [readCommentEntries],
+  );
+
+  const markCheckInCommentsRead = useCallback((persona: string, commentIds: string[]) => {
+    if (commentIds.length === 0) return;
+    setReadCommentEntries(prev => {
+      let changed = false;
+      const next = new Set(prev);
+      for (const id of commentIds) {
+        const key = `${persona}::${id}`;
+        if (!next.has(key)) {
+          next.add(key);
+          changed = true;
+        }
+      }
+      return changed ? next : prev;
+    });
+  }, []);
+
+  const addCheckInAttachment = useCallback(
+    (checkInId: string, newAttachments: CheckInAttachment[]) => {
+      if (newAttachments.length === 0) return;
+      setCheckIns(prev =>
+        prev.map(ci =>
+          ci.id === checkInId
+            ? { ...ci, attachments: [...(ci.attachments ?? []), ...newAttachments] }
+            : ci,
+        ),
+      );
+    },
+    [],
+  );
+
+  const deleteCheckInAttachment = useCallback(
+    (checkInId: string, attachmentId: string) => {
+      setCheckIns(prev =>
+        prev.map(ci =>
+          ci.id === checkInId
+            ? { ...ci, attachments: (ci.attachments ?? []).filter(a => a.id !== attachmentId) }
+            : ci,
+        ),
+      );
+    },
+    [],
+  );
+
+  const setCheckInResultRejected = useCallback(
+    (checkInId: string, rejected: boolean, by: string) => {
+      setCheckIns(prev =>
+        prev.map(ci =>
+          ci.id === checkInId
+            ? rejected
+              ? {
+                  ...ci,
+                  resultRejected: true,
+                  resultRejectedBy: by,
+                  resultRejectedAt: new Date().toISOString(),
+                }
+              : {
+                  ...ci,
+                  resultRejected: false,
+                  resultRejectedBy: undefined,
+                  resultRejectedAt: undefined,
+                }
+            : ci,
+        ),
+      );
+    },
+    [],
+  );
+
   /**
    * Clona um ciclo · cria o novo ciclo (data do form) e copia os OKRs/KRs ativos
    * de origem com responsáveis e metas (targets) preservados, mas atingimento
@@ -539,6 +687,15 @@ export function MetasProvider({ children }: { children: ReactNode }) {
       deleteKR,
       reopenKR,
       addCheckIn,
+      updateCheckInComment,
+      addCheckInManagerComment,
+      updateCheckInManagerComment,
+      deleteCheckInManagerComment,
+      addCheckInAttachment,
+      deleteCheckInAttachment,
+      setCheckInResultRejected,
+      isCommentRead,
+      markCheckInCommentsRead,
     }),
     [
       effectiveCycles,
@@ -571,6 +728,15 @@ export function MetasProvider({ children }: { children: ReactNode }) {
       deleteKR,
       reopenKR,
       addCheckIn,
+      updateCheckInComment,
+      addCheckInManagerComment,
+      updateCheckInManagerComment,
+      deleteCheckInManagerComment,
+      addCheckInAttachment,
+      deleteCheckInAttachment,
+      setCheckInResultRejected,
+      isCommentRead,
+      markCheckInCommentsRead,
     ],
   );
 

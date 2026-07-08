@@ -1,6 +1,7 @@
 import { createContext } from 'react';
 import type {
   CheckIn,
+  CheckInAttachment,
   Cycle,
   CycleAuditEntry,
   KeyResult,
@@ -66,6 +67,29 @@ export interface MetasContextValue {
   /** Reabre um KR encerrado · `active:true`, em cascata pros KRs filho. */
   reopenKR: (id: string) => void;
   addCheckIn: (checkIn: Omit<CheckIn, 'id' | 'createdAt'>) => string;
+  /** Edita a observação (`comment`) de um check-in já registrado e marca `commentEditedAt`.
+   *  Permissão (autor/Admin) é aplicada na UI (`canEditCheckInComment`). */
+  updateCheckInComment: (id: string, comment: string) => void;
+  /** Acrescenta um comentário de análise (gestor/Admin) ao histórico de um check-in. */
+  addCheckInManagerComment: (
+    checkInId: string,
+    comment: { author: string; text: string },
+  ) => void;
+  /** Edita o texto de um comentário de análise · marca `editedAt`. */
+  updateCheckInManagerComment: (checkInId: string, commentId: string, text: string) => void;
+  /** Remove um comentário de análise do check-in. */
+  deleteCheckInManagerComment: (checkInId: string, commentId: string) => void;
+  /** Sinaliza (ou reverte) que o resultado de um check-in não foi aceito pelo líder/gestor.
+   *  `by` carimba o autor da sinalização. Permissão aplicada na UI (`canReviewCheckIn`). */
+  setCheckInResultRejected: (checkInId: string, rejected: boolean, by: string) => void;
+  /** Acrescenta evidências (anexos) a um check-in. Permissão na UI (autor/Admin · `canEditCheckInComment`). */
+  addCheckInAttachment: (checkInId: string, attachments: CheckInAttachment[]) => void;
+  /** Remove uma evidência (anexo) de um check-in. Permissão na UI (autor/Admin · `canEditCheckInComment`). */
+  deleteCheckInAttachment: (checkInId: string, attachmentId: string) => void;
+  /** Comentário de análise já lido pela `persona` (leitura é por pessoa). */
+  isCommentRead: (persona: string, commentId: string) => boolean;
+  /** Marca comentários de análise como lidos pela `persona` (ao expandir o check-in). */
+  markCheckInCommentsRead: (persona: string, commentIds: string[]) => void;
 }
 
 export const MetasContext = createContext<MetasContextValue | null>(null);

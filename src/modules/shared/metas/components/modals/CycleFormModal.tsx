@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ChevronDown, Type } from 'lucide-react';
 import { Button, Input, Modal } from '@smartleader/ui';
 import { useMetas } from '../../../../../hooks/useMetas';
@@ -49,6 +49,20 @@ function CycleFormBody({
 
   const mode: CycleValidationMode = editing ? 'edit' : copyFromCycleId ? 'copy' : 'create';
   const isValid = Boolean(name.trim() && period.start && period.end);
+  /* Ciclo de referência para a criação · o de maior endDate entre os não-excluídos
+     (mesma regra da janela de transição em validateCycleDates). Serve de âncora
+     visual: mostra onde o ciclo anterior termina pra guiar o início do novo. */
+  const referenceCycle = useMemo(() => {
+    const others = cycles.filter(c => !deletedCycleIds.has(c.id) && c.id !== editing?.id);
+    if (others.length === 0) return null;
+    return others.reduce((latest, c) =>
+      new Date(c.endDate).getTime() > new Date(latest.endDate).getTime() ? c : latest,
+    );
+  }, [cycles, deletedCycleIds, editing]);
+  const periodHint =
+    mode !== 'edit' && referenceCycle
+      ? `Selecione data de início e fim. Ciclo anterior (${referenceCycle.name}) termina em ${formatDateBR(referenceCycle.endDate)}.`
+      : 'Selecione data de início e fim.';
   /* Histórico de versões · cada edição salva empilha o estado prévio. A versão atual
      (estado vivo) é a quantidade de versões anteriores + 1. */
   const priorVersions = editing?.versions ?? [];
@@ -110,7 +124,7 @@ function CycleFormBody({
           setPeriod(next);
           setError(null);
         }}
-        hint="Selecione data de início e fim."
+        hint={periodHint}
       />
       {isV5 && <hr className={krStyles.detailDivider} />}
       <div className={formStyles.formField}>

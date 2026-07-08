@@ -91,6 +91,19 @@ export interface CheckInAttachment {
   url?: string;
 }
 
+/**
+ * Comentário de análise que o gestor do KR (ou Admin) deixa no histórico de um
+ * check-in. Thread visível ao colaborador · vira um diálogo de acompanhamento.
+ * `editedAt` marca edição (não guardamos histórico completo no protótipo).
+ */
+export interface CheckInManagerComment {
+  id: string;
+  author: string;
+  text: string;
+  createdAt: string;
+  editedAt?: string;
+}
+
 export interface CheckIn {
   id: string;
   krId: string;
@@ -98,6 +111,16 @@ export interface CheckIn {
   previousValue: number;
   responsible: string;
   comment?: string;
+  /** Marca de edição da observação (`comment`) · só autor/Admin editam (visibility). */
+  commentEditedAt?: string;
+  /** Comentários de análise do gestor/Admin no histórico deste check-in. */
+  managerComments?: CheckInManagerComment[];
+  /** Líder/gestor sinalizou que NÃO concorda com o resultado deste check-in.
+   *  Destinado a uma coluna própria no relatório (backend/HU · fora do protótipo). */
+  resultRejected?: boolean;
+  /** Quem sinalizou a não-aceitação e quando (trilha para o relatório). */
+  resultRejectedBy?: string;
+  resultRejectedAt?: string;
   /** Evidências anexadas no check-in (opcional · V7). */
   attachments?: CheckInAttachment[];
   createdAt: string;

@@ -1,6 +1,7 @@
-import type { OKR, KeyResult } from '../types';
+import type { OKR, KeyResult, CheckIn, CheckInManagerComment } from '../types';
 import type { ProfileRole } from '../../../../contexts/ProfileContext';
 import type { MetasLeaderView } from '../../../../contexts/MetasLeaderViewContext';
+import { getManagerForKr } from './managers';
 
 /**
  * Visibilidade do módulo Metas por perfil de visualização.
@@ -272,6 +273,60 @@ export function canCheckInKr(view: MetasViewProfile, kr: KeyResult): boolean {
   if (!persona) return true;
   if (view === 'collaborator') return kr.responsible === persona;
   return true;
+}
+
+/**
+ * Pode editar a observação (`comment`) de um check-in já registrado?
+ * Só quem escreveu (responsável do check-in) ou Admin. Líder NÃO edita a
+ * observação de um liderado · ele comenta (análise) via canReviewCheckIn.
+ */
+export function canEditCheckInComment(view: MetasViewProfile, checkIn: CheckIn): boolean {
+  if (isAllAccessView(view)) return true;
+  return personaForViewProfile(view) === checkIn.responsible;
+}
+
+/**
+ * Pode comentar (deixar análise) e sinalizar "resultado não aceito" no histórico
+ * de um check-in? Qualquer LÍDER que gerencia o KR, ou Admin. Colaborador só lê o
+ * thread (não comenta nem rejeita).
+ *
+ * "Gerencia o KR" (mesma noção de canCloseKr, sem incluir o próprio responsável):
+ *   - é o gestor direto do KR (getManagerForKr), OU
+ *   - é líder e o KR está sob um OKR que ele criou (subtree), OU
+ *   - é líder e aparece na cadeia de KR pai acima deste KR.
+ */
+export function canReviewCheckIn(
+  view: MetasViewProfile,
+  kr: KeyResult,
+  okrs: OKR[],
+  krs: KeyResult[],
+): boolean {
+  if (isAllAccessView(view)) return true;
+  const persona = personaForViewProfile(view);
+  if (!persona) return false;
+  // Só líderes analisam · colaborador não é reviewer (mesmo sendo responsável).
+  if (view !== 'leader-org' && view !== 'leader-team') return false;
+  if (getManagerForKr(kr, okrs, krs) === persona) return true;
+  // Líder acima do KR · KRs sob OKRs que criou + cadeia de KR pai.
+  if (expandSubtree(ownedOkrIds(persona, okrs), okrs).has(kr.okrId)) return true;
+  let current: KeyResult | undefined = kr;
+  const seen = new Set<string>();
+  while (current?.parentKrId && !seen.has(current.id)) {
+    seen.add(current.id);
+    const parent = krs.find(k => k.id === current!.parentKrId);
+    if (parent?.responsible === persona) return true;
+    current = parent;
+  }
+  return false;
+}
+
+/** Pode editar/remover um comentário de análise? Só o autor do comentário ou Admin. */
+export function canEditManagerComment(
+  view: MetasViewProfile,
+  comment: CheckInManagerComment,
+): boolean {
+  if (isAllAccessView(view)) return true;
+  return personaForViewProfile(view) === comment.author;
 }
 
 /**

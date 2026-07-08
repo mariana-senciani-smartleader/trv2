@@ -6,7 +6,15 @@ const DAY_MS = 1000 * 60 * 60 * 24;
 // Q1 · primeiro trimestre representado como 12 semanas exatas (gráfico S0..S12).
 const cycleStartDate = new Date(now.getFullYear(), now.getMonth() - 1, 1);
 const cycleStart = cycleStartDate.toISOString();
-const cycleEnd = new Date(cycleStartDate.getTime() + 12 * 7 * DAY_MS).toISOString();
+const cycleEndMs = cycleStartDate.getTime() + 12 * 7 * DAY_MS;
+const cycleEnd = new Date(cycleEndMs).toISOString();
+
+// Próximo ciclo · agendado (standby). Começa no dia seguinte ao fim do Q1, que
+// ainda está no futuro relativo a hoje · exercita o estado derivado `standby`
+// no seletor e na Overview sem precisar simular data. Vira `active` sozinho
+// quando a data simulada passar do startDate.
+const nextCycleStart = new Date(cycleEndMs + DAY_MS).toISOString();
+const nextCycleEnd = new Date(cycleEndMs + DAY_MS + 12 * 7 * DAY_MS).toISOString();
 
 const daysAgo = (n: number) => new Date(now.getTime() - n * DAY_MS).toISOString();
 
@@ -27,6 +35,15 @@ export const mockCycles: Cycle[] = [
     description: 'Primeiro trimestre · foco em crescimento e retenção',
     startDate: cycleStart,
     endDate: cycleEnd,
+    status: 'active',
+    createdAt: cycleStart,
+  },
+  {
+    id: 'cycle-q2-2026',
+    name: 'Q2 2026',
+    description: 'Segundo trimestre · agendado, inicia ao fim do Q1',
+    startDate: nextCycleStart,
+    endDate: nextCycleEnd,
     status: 'active',
     createdAt: cycleStart,
   },
@@ -411,6 +428,15 @@ export const mockCheckIns: CheckIn[] = [
         size: 96,
         type: 'text/plain',
         url: 'data:text/plain;charset=utf-8,Resumo%20da%20semana:%203%20contratos%20fechados,%20MRR%20de%20290k%20para%20320k.',
+      },
+    ],
+    // Análise do gestor no histórico · thread visível ao colaborador (exemplo).
+    managerComments: [
+      {
+        id: 'cic-ci1-1',
+        author: 'Roberto Almeida',
+        text: 'Ótimo avanço. Anexa o pipeline do próximo mês pra acompanharmos a tendência.',
+        createdAt: daysAgo(1),
       },
     ],
     createdAt: daysAgo(2),
