@@ -14,15 +14,15 @@ Organograma role-aware. Mesma tela serve Admin, Gestor (líder) e Colaborador, c
 
 ```
 src/modules/shared/hierarquia/
-├── index.tsx                         · wrapper · monta o VisibilityFlagsProvider + HierarchyView
+├── index.tsx                         · só monta HierarchyView (provider vive no main.tsx · ver "Flags")
 ├── types.ts                          · OrgNode, Lotes 1/2/3/Sensível, VisibilityFlags, DTOs
 ├── data/mockOrg.ts                   · árvore mock (CEO raiz, desligados filtrados, vagas ausentes) · avatarUrl deriva do id (public/assets/profiles/profile-<id>.png)
 ├── lib/
 │   ├── orgTree.ts                    · helpers de árvore + escopos (subtree, colaborador)
-│   └── visibility.ts                 · resolver por persona/flag + DTOs + logNodeView (stub LGPD)
+│   └── visibility.ts                 · resolver por persona/flag + DTOs + logNodeView (LGPD) + logFlagChange (auditoria de flag)
 ├── context/
 │   ├── VisibilityFlagsContext.ts     · createContext + DEFAULT_FLAGS + hook useVisibilityFlags
-│   └── VisibilityFlagsProvider.tsx   · estado das flags · persiste em localStorage
+│   └── VisibilityFlagsProvider.tsx   · estado das flags · persiste em localStorage · hoisted no main.tsx
 ├── components/
 │   ├── HierarchyView.tsx             · view principal (header, toolbar, chart, modais, lazy load)
 │   ├── OrgChart.tsx                  · canvas com pan/zoom, conectores CSS, recursão
@@ -47,19 +47,21 @@ src/modules/shared/hierarquia/
 
 - **Admin**: tudo clicável, Lotes 1+2+3, métricas, contato sempre, "Ver perfil completo".
 - **Gestor**: inTeam (subárvore do líder) → clicável, 1+2+3, métricas, contato por flag Gestor. Externo: Flag 1 OFF não renderiza; Flag 1 ON + Flag 2 OFF renderiza dimmed e não clicável; Flag 1+2 ON igual ao inTeam.
-- **Colaborador**: módulo gated por flag (padrão OFF → tela bloqueada). Escopo = ele + pares + gestor direto → clicável, só Lote 1, nunca métricas, contato por flag Colaborador. Fora do escopo: visível por expansão se a flag estiver ON, mas não clicável.
+- **Colaborador**: módulo gated por `collaboratorModuleEnabled` (padrão OFF → item some do menu, ver "Navegação"). Escopo = ele + pares + gestor direto → clicável, só Lote 1, nunca métricas, contato por flag Colaborador. Fora do escopo: Flag 3 OFF não renderiza; Flag 3 ON + Flag 4 OFF renderiza por expansão mas não clicável (sem card); Flag 3+4 ON clicável com Lote 1 (nunca Lotes 2/3 nem métricas).
 
 O nó nunca some: quando renderizado, sempre mostra avatar + nome + cargo. O que muda é clicabilidade, métricas e o conteúdo do modal.
 
 ## Flags (Admin)
 
-`VisibilityFlags` (default em `VisibilityFlagsContext.ts`, persistido em `localStorage` chave `sl-hierarchy-flags`):
+`VisibilityFlags` (default em `VisibilityFlagsContext.ts`, persistido em `localStorage` chave `sl-hierarchy-flags`). **Todas nascem OFF** (spec do card · o Admin liga o que expor):
 
-- `leaderSeesExternal` (Flag 1, default ON), `leaderOpensExternal` (Flag 2, default OFF, requer Flag 1)
-- `collaboratorModuleEnabled` (default OFF), `collaboratorSeesExternal` (default ON, requer módulo)
-- `contact.phone.{leader,collaborator}` e `contact.email.{leader,collaborator}` (seletores granulares)
+- **Gestores**: `leaderSeesExternal` (Flag 1 · visualizam toda a hierarquia), `leaderOpensExternal` (Flag 2 · dados de perfis de toda a empresa, requer Flag 1)
+- **Colaboradores**: `collaboratorModuleEnabled` (gate de acesso ao módulo · fora dos 4 flags do card), `collaboratorSeesExternal` (Flag 3 · visualizam toda a hierarquia, requer módulo), `collaboratorOpensExternal` (Flag 4 · dados de perfis de toda a empresa, requer Flag 3)
+- **Dados de Contato**: `contact.phone.{leader,collaborator}` e `contact.email.{leader,collaborator}` (granular por canal e persona)
 
-Admin sempre vê e-mail e telefone, independente das flags de contato.
+Admin sempre vê e-mail e telefone, independente das flags de contato. Toda mudança de flag chama `logFlagChange` (stub de auditoria · actor, flag, anterior, novo, timestamp).
+
+O `VisibilityFlagsProvider` é **hoisted no `main.tsx`** (acima do `SiaBridge`), não no `index.tsx` do módulo: a navegação (`useNavigationItems`) precisa ler as flags pra esconder o Organograma do menu do colaborador quando `collaboratorModuleEnabled` está OFF.
 
 ## Performance · lazy load
 
@@ -69,7 +71,7 @@ Ao abrir: renderiza 1 nível acima (o gestor direto vira raiz visível) + o nó 
 
 - ModuleRouter (`src/App.tsx`) → `case 'hierarquia'`.
 - Admin e Líder: `Equipe > Organograma` (id `hierarquia`) no SideMenu.
-- Colaborador: item de topo `Hierarquia` no SideMenu (`config/navigation/collaborator.tsx`). O antigo ícone de organograma no header do colaborador foi removido.
+- Colaborador: item de topo `Hierarquia` no SideMenu (`config/navigation/collaborator.tsx`). O antigo ícone de organograma no header do colaborador foi removido. **`useNavigationItems` filtra esse item quando `collaboratorModuleEnabled` está OFF** · o Organograma nem aparece no menu do colaborador. `HierarchyView` mantém a tela "Organograma indisponível" como rede de segurança se o módulo for acessado direto.
 
 ## LGPD
 

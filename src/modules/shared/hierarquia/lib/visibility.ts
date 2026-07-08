@@ -99,25 +99,45 @@ export function resolveNode(
     };
   }
 
-  // collaborator
+  // collaborator · only ever gets Lote 1, never métricas nor lotes 2/3.
   if (!flags.collaboratorModuleEnabled) return HIDDEN;
+  const collaboratorContact = {
+    email: flags.contact.email.collaborator,
+    phone: flags.contact.phone.collaborator,
+  };
+  const LOTE_1_ONLY = { basics: true, complementary: false, operational: false };
   if (inScope) {
     return {
       rendered: true,
       clickable: true,
       showMetrics: false,
       inScope: true,
-      lotes: { basics: true, complementary: false, operational: false },
-      contact: {
-        email: flags.contact.email.collaborator,
-        phone: flags.contact.phone.collaborator,
-      },
+      lotes: LOTE_1_ONLY,
+      contact: collaboratorContact,
+      canViewFullProfile: false,
+    };
+  }
+  // External node · Flag 3 gates rendering via expansion, Flag 4 gates opening.
+  if (!flags.collaboratorSeesExternal) return HIDDEN;
+  if (!flags.collaboratorOpensExternal) {
+    return {
+      rendered: true,
+      clickable: false,
+      showMetrics: false,
+      inScope: false,
+      lotes: NO_LOTES,
+      contact: { email: false, phone: false },
       canViewFullProfile: false,
     };
   }
   return {
-    ...HIDDEN,
-    rendered: flags.collaboratorSeesExternal,
+    rendered: true,
+    clickable: true,
+    showMetrics: false,
+    inScope: false,
+    lotes: LOTE_1_ONLY,
+    contact: collaboratorContact,
+    canViewFullProfile: false,
   };
 }
 
@@ -196,4 +216,34 @@ export function logNodeView(viewerId: string, viewedId: string): void {
 
 export function getViewLog(): readonly NodeViewLog[] {
   return viewLog;
+}
+
+export interface FlagChangeLog {
+  actor: string;
+  flag: string;
+  previous: boolean;
+  next: boolean;
+  timestamp: string;
+}
+
+const flagChangeLog: FlagChangeLog[] = [];
+
+/* Audit · records who changed which flag, from what to what and when (stub).
+   Backend owns the real audit trail; this mirrors the LGPD logNodeView stub. */
+export function logFlagChange(actor: string, flag: string, previous: boolean, next: boolean): void {
+  const entry: FlagChangeLog = {
+    actor,
+    flag,
+    previous,
+    next,
+    timestamp: new Date().toISOString(),
+  };
+  flagChangeLog.push(entry);
+  if (import.meta.env.DEV) {
+    console.info('[hierarquia] flag change', entry);
+  }
+}
+
+export function getFlagChangeLog(): readonly FlagChangeLog[] {
+  return flagChangeLog;
 }

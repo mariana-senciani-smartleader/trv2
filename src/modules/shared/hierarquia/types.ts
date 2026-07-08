@@ -78,14 +78,19 @@ export interface ContactFlags {
 }
 
 export interface VisibilityFlags {
-  /** Flag 1 · Gestor sees nodes outside their scope. */
+  /** Flag 1 · Gestores visualizam toda a hierarquia (nós fora do escopo do líder). */
   leaderSeesExternal: boolean;
-  /** Flag 2 · Gestor can open external nodes with full lotes (requires Flag 1). */
+  /** Flag 2 · Gestores visualizam dados de perfis de toda a empresa (requires Flag 1). */
   leaderOpensExternal: boolean;
-  /** Module flag · Colaborador access to the hierarchy (default OFF). */
+  /** Module gate · Colaborador access to the hierarchy. When OFF the org chart
+      item is hidden from the collaborator menu entirely. Not one of the card's
+      four flags · a separate navigation gate. Default OFF. */
   collaboratorModuleEnabled: boolean;
-  /** Colaborador sees out-of-scope nodes via expansion (not clickable). */
+  /** Flag 3 · Colaboradores visualizam toda a hierarquia (nós fora do escopo). */
   collaboratorSeesExternal: boolean;
+  /** Flag 4 · Colaboradores visualizam dados de perfis de toda a empresa · abre
+      o profile card (Lote 1) de nós externos acessíveis via expansão (requires Flag 3). */
+  collaboratorOpensExternal: boolean;
   contact: ContactFlags;
 }
 

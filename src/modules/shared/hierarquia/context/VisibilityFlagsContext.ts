@@ -1,14 +1,16 @@
 import { createContext, useContext } from 'react';
 import type { VisibilityFlags } from '../types';
 
+/* Card spec · todas as flags nascem OFF. O Admin liga o que quiser expor. */
 export const DEFAULT_FLAGS: VisibilityFlags = {
-  leaderSeesExternal: true,
+  leaderSeesExternal: false,
   leaderOpensExternal: false,
   collaboratorModuleEnabled: false,
-  collaboratorSeesExternal: true,
+  collaboratorSeesExternal: false,
+  collaboratorOpensExternal: false,
   contact: {
-    phone: { leader: true, collaborator: false },
-    email: { leader: true, collaborator: true },
+    phone: { leader: false, collaborator: false },
+    email: { leader: false, collaborator: false },
   },
 };
 

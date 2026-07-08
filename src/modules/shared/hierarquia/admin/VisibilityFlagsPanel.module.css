@@ -58,6 +58,33 @@
   color: var(--sl-text-primary);
 }
 
+/* Flui inline logo após a última palavra do título · em títulos que quebram
+   em duas linhas, o "i" acompanha o fim do texto (não flutua ao lado). Esta é
+   a caixa inline que participa do fluxo · controla o alinhamento vertical. */
+.flagInfo {
+  display: inline-flex;
+  align-items: center;
+  margin-left: var(--sl-spacing-xs);
+  vertical-align: middle;
+  color: var(--sl-text-quaternary);
+}
+
+.flagInfoIcon {
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--sl-radius-xs);
+  cursor: help;
+}
+
+.flagInfoIcon:hover {
+  color: var(--sl-text-secondary);
+}
+
+.flagInfoIcon:focus-visible {
+  outline: 2px solid var(--sl-brand-600);
+  outline-offset: 2px;
+}
+
 .flagDescription {
   margin: 0;
   font-size: var(--sl-text-xs);
