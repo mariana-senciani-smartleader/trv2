@@ -31,10 +31,10 @@
   outline-offset: 2px;
 }
 
-/* Out-of-scope nodes · never disappear, but read-only and dimmed. */
+/* Out-of-scope nodes · visualmente idênticos aos demais (sem transparência nem
+   cadeado), apenas read-only · a ausência das métricas é o único diferenciador. */
 .locked {
   cursor: default;
-  opacity: 0.6;
 }
 
 .self {
@@ -67,14 +67,6 @@
   letter-spacing: 0.02em;
   border-radius: var(--sl-radius-full);
   white-space: nowrap;
-}
-
-.lock {
-  position: absolute;
-  top: var(--sl-spacing-md);
-  right: var(--sl-spacing-md);
-  display: inline-flex;
-  color: var(--sl-text-quaternary);
 }
 
 .identity {

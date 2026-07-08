@@ -188,7 +188,7 @@ export default function HierarchyView() {
         <Modal
           open={configOpen}
           onClose={() => setConfigOpen(false)}
-          size="lg"
+          size="xl"
           maxHeight="viewport"
           title="Configurações de visibilidade"
           subtitle="Defina o que cada persona enxerga no organograma"

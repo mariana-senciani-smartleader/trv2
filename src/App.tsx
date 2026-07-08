@@ -19,10 +19,32 @@ import { useProfile } from './hooks/useProfile';
 import { useOnboarding } from './hooks/useOnboarding';
 import { SmartBoarding } from './modules/shared/onboarding/SmartBoarding';
 
-function ModuleRouter() {
-  const { activeModuleId } = useNavigation();
+/* Ids que o ModuleRouter sabe renderizar. Usado pra resolver folhas de
+   submenu: o SideMenu dispara onSubMenuSelect(paiId, folhaId), então
+   navigateToSub grava activeModuleId = id do pai (ex. 'equipe'), que não é um
+   módulo. Nesse caso, roteamos pela folha (activeSubNavId) · é assim que admin
+   e líder abrem o Organograma em Equipe > Organograma. Quando activeModuleId já
+   é um módulo conhecido (ex. 'universidade-corporativa', que usa activeSubNavId
+   pras próprias rotas internas), ele vence · evita colisão com subnavs internos. */
+const MODULE_IDS = new Set([
+  'hierarquia',
+  'smartapps',
+  'treinamento',
+  'universidade-corporativa',
+  'recrutamento',
+  'smartboarding',
+]);
 
-  switch (activeModuleId) {
+function ModuleRouter() {
+  const { activeModuleId, activeSubNavId } = useNavigation();
+
+  const moduleId = MODULE_IDS.has(activeModuleId)
+    ? activeModuleId
+    : activeSubNavId && MODULE_IDS.has(activeSubNavId)
+      ? activeSubNavId
+      : activeModuleId;
+
+  switch (moduleId) {
     case 'hierarquia':
       return <HierarquiaModule />;
     case 'smartapps':

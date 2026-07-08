@@ -19,6 +19,10 @@ Nav items declarados em arquivos independentes por perfil, consumidos via hook c
 - `useNavigationItems()` hook · lê `ProfileContext` → retorna `{ mainNavItems, footerNavItems }`
 - SideMenuClassic e SideMenuModern consomem via hook, não importam direto
 
+## Folha de submenu → módulo (resolução no ModuleRouter)
+
+Um item de submenu que é um módulo (ex. `equipe > hierarquia` para admin/líder) dispara `onSubMenuSelect(paiId, folhaId)` no SideMenu → `navigateToSub`, que grava `activeModuleId = paiId` (o container, não um módulo) e `activeSubNavId = folhaId`. Por isso o `ModuleRouter` em `App.tsx` resolve via `MODULE_IDS`: `activeModuleId` conhecido vence; senão roteia pela folha `activeSubNavId`. **Ao adicionar um módulo acessível por folha de submenu, incluir o id em `MODULE_IDS`** · caso contrário o clique para no Início. A UC (`universidade-corporativa`) usa `activeSubNavId` pras próprias rotas internas, então o `activeModuleId` conhecido tem que vencer (não inverter a ordem). Um módulo que também é item top-level (ex. `hierarquia` no menu do colaborador) roteia direto por `activeModuleId` · a resolução por folha só entra quando o pai não é módulo.
+
 ## Regras de visibilidade
 
 - **Smartapps** aparece apenas pra Admin (`footerNavItems` vazio para Líder e Colaborador)

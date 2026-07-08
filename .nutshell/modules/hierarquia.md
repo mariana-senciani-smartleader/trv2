@@ -26,7 +26,7 @@ src/modules/shared/hierarquia/
 ├── components/
 │   ├── HierarchyView.tsx             · view principal (header, toolbar, chart, modais, lazy load)
 │   ├── OrgChart.tsx                  · canvas com pan/zoom, conectores CSS, recursão
-│   ├── OrgNodeCard.tsx               · card do nó (estados clickable/dimmed, métricas gated)
+│   ├── OrgNodeCard.tsx               · card do nó (clickable vs não clicável, métricas gated)
 │   ├── HierarchyToolbar.tsx          · busca + Filtro Smart + Exportar (sem "exibir tudo")
 │   ├── NodeProfileModal.tsx          · Profile Card · drawer flutuante à direita (8px de folga, cantos arredondados), só lotes autorizados, nunca sensível
 │   └── Toggle.tsx                    · switch local (não há Toggle no @smartleader/ui)
@@ -46,8 +46,10 @@ src/modules/shared/hierarquia/
 ## Regras por persona (`lib/visibility.ts`)
 
 - **Admin**: tudo clicável, Lotes 1+2+3, métricas, contato sempre, "Ver perfil completo".
-- **Gestor**: inTeam (subárvore do líder) → clicável, 1+2+3, métricas, contato por flag Gestor. Externo: Flag 1 OFF não renderiza; Flag 1 ON + Flag 2 OFF renderiza dimmed e não clicável; Flag 1+2 ON igual ao inTeam.
-- **Colaborador**: módulo gated por `collaboratorModuleEnabled` (padrão OFF → item some do menu, ver "Navegação"). Escopo = ele + pares + gestor direto → clicável, só Lote 1, nunca métricas, contato por flag Colaborador. Fora do escopo: Flag 3 OFF não renderiza; Flag 3 ON + Flag 4 OFF renderiza por expansão mas não clicável (sem card); Flag 3+4 ON clicável com Lote 1 (nunca Lotes 2/3 nem métricas).
+- **Gestor**: inTeam (subárvore do líder) → clicável, 1+2+3, métricas, contato por flag Gestor. Externo: Flag 1 OFF não renderiza; Flag 1 ON + Flag 2 OFF renderiza visível e não clicável (sem métricas · sem transparência, sem cadeado); Flag 1+2 ON igual ao inTeam.
+- **Colaborador**: módulo gated por `collaboratorModuleEnabled` (padrão OFF → item some do menu, ver "Navegação"). Escopo = ele + pares + gestor direto → clicável, só Lote 1, nunca métricas, contato por flag Colaborador. Fora do escopo: Flag 3 OFF não renderiza; Flag 3 ON + Flag 4 OFF renderiza por expansão, visível e não clicável (sem métricas · sem transparência, sem cadeado); Flag 3+4 ON clicável com Lote 1 (nunca Lotes 2/3 nem métricas).
+
+> Card não clicável (fora do escopo) fica **visualmente idêntico** aos demais · só perde as métricas. Não há mais efeito de transparência (`opacity`) nem ícone de cadeado · decisão de produto (jul/2026). Estado `.locked` no `OrgNodeCard` hoje só remove o `cursor: pointer`.
 
 O nó nunca some: quando renderizado, sempre mostra avatar + nome + cargo. O que muda é clicabilidade, métricas e o conteúdo do modal.
 
@@ -70,7 +72,7 @@ Ao abrir: renderiza 1 nível acima (o gestor direto vira raiz visível) + o nó 
 ## Navegação / entry points
 
 - ModuleRouter (`src/App.tsx`) → `case 'hierarquia'`.
-- Admin e Líder: `Equipe > Organograma` (id `hierarquia`) no SideMenu.
+- Admin e Líder: `Equipe > Organograma` (id `hierarquia`) no SideMenu · **folha de submenu**. O SideMenu dispara `onSubMenuSelect('equipe', 'hierarquia')`, então `navigateToSub` grava `activeModuleId = 'equipe'` (o pai, não um módulo). Por isso o ModuleRouter resolve via `MODULE_IDS`: `activeModuleId` conhecido vence, senão roteia pela folha `activeSubNavId` (`'hierarquia'`). Sem essa resolução, o clique parava no Início · admin/líder não abriam o Organograma.
 - Colaborador: item de topo `Hierarquia` no SideMenu (`config/navigation/collaborator.tsx`). O antigo ícone de organograma no header do colaborador foi removido. **`useNavigationItems` filtra esse item quando `collaboratorModuleEnabled` está OFF** · o Organograma nem aparece no menu do colaborador. `HierarchyView` mantém a tela "Organograma indisponível" como rede de segurança se o módulo for acessado direto.
 
 ## LGPD

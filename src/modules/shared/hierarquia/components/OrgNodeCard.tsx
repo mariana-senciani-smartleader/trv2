@@ -64,12 +64,6 @@ export default function OrgNodeCard({
             Você está aqui
           </span>
         )}
-        {!card.clickable && (
-          <span className={styles.lock} title="Fora do seu escopo de visualização">
-            <Icon name="lock-03" variant="single" size={14} strokeWidth={1.75} />
-          </span>
-        )}
-
         <div className={styles.identity}>
           <Avatar
             size="lg"
