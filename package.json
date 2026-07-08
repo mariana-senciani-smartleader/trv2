@@ -6,7 +6,10 @@
   "scripts": {
     "setup": "node scripts/setup-npm-auth.cjs",
     "setup:clean": "node scripts/setup-clean.cjs",
+    "check:sml-ui": "node scripts/check-sml-ui-exports.mjs",
+    "predev": "node scripts/check-sml-ui-exports.mjs",
     "dev": "vite",
+    "prebuild": "node scripts/check-sml-ui-exports.mjs",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
@@ -20,14 +23,18 @@
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
     "@react-pdf/renderer": "^4.5.1",
-    "@smartleader/ui": "^0.17.0",
+    "@smartleader/ui": "^0.20.0",
     "@smartleader/ui-tokens": "^0.1.0",
     "@tiptap/extension-collaboration": "3.27.0",
     "@tiptap/y-tiptap": "3.0.5",
+    "clsx": "^2.1.1",
     "country-flag-icons": "^1.6.17",
     "lucide-react": "^1.21.0",
+    "next-themes": "^0.4.6",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
+    "recharts": "^2.15.4",
+    "tailwind-merge": "^3.6.0",
     "y-protocols": "1.0.7",
     "yjs": "13.6.31"
   },
@@ -37,10 +44,14 @@
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.2",
+    "autoprefixer": "^10.5.2",
     "eslint": "^10.5.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.3",
     "globals": "^17.6.0",
+    "postcss": "^8.5.15",
+    "tailwindcss": "^3.4.19",
+    "tailwindcss-animate": "^1.0.7",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.61.1",
     "vite": "^8.0.16"
@@ -48,6 +59,13 @@
   "comment:tiptap": "@smartleader/ui usa @tiptap/extension-drag-handle, que importa @tiptap/extension-collaboration + @tiptap/y-tiptap (e a stack Yjs: yjs/y-protocols/lib0) como PEER deps · com --legacy-peer-deps (necessario pelo conflito react 19 do @emoji-mart/react) o npm nao instala peers, entao declaramos os 4 topo-de-arvore aqui (lib0/isomorphic.js entram como deps regulares). overrides forca @tiptap/core + @tiptap/pm a uma instancia unica · o pacote 0.15.0 mistura pins 3.27.0 exatos e ranges ^3 (->3.27.1), duplicando o ProseMirror e matando os plugins de suggestion (/ e :). Remover quando o sml-ui pinar os @tiptap/* numa versao so.",
   "overrides": {
     "@tiptap/core": "3.27.1",
-    "@tiptap/pm": "3.27.1"
+    "@tiptap/pm": "3.27.1",
+    "@emoji-mart/react": {
+      "react": "$react"
+    },
+    "recharts": {
+      "react": "$react",
+      "react-dom": "$react-dom"
+    }
   }
 }

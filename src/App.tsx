@@ -4,6 +4,8 @@ import SuperAdminShell from './components/layout/superadmin/SuperAdminShell';
 import InicioModule from './modules/shared/inicio';
 import HierarquiaModule from './modules/shared/hierarquia';
 import SmartAppsModule from './modules/admin/smartapps';
+import TreinamentoModule from './modules/admin/treinamento';
+import UniversidadeCorporativaModule from './modules/admin/universidade-corporativa';
 import RecrutamentoModule from './modules/admin/recrutamento';
 import SmartboardingModule from './modules/admin/smartboarding';
 import WhiteboardWelcomeModal from './components/devmode/WhiteboardWelcomeModal';
@@ -25,6 +27,10 @@ function ModuleRouter() {
       return <HierarquiaModule />;
     case 'smartapps':
       return <SmartAppsModule />;
+    case 'treinamento':
+      return <TreinamentoModule />;
+    case 'universidade-corporativa':
+      return <UniversidadeCorporativaModule />;
     case 'recrutamento':
       return <RecrutamentoModule />;
     case 'smartboarding':

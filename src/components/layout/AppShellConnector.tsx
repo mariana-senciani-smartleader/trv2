@@ -84,7 +84,7 @@ export default function AppShellConnector({
   const { variant: sidebarVariant, setVariant: setSidebarVariant, isModern, isCollapsed, toggleCollapsed } = useSidebarVariant();
   const { isOpen: newsOpen, variant: newsVariant, dismiss: dismissNews } = useNewsPop();
   const { activeAccount, otherAccounts, isAdmin, removeAccount } = useLinkedAccounts();
-  const { activeModuleId, navigateTo } = useNavigation();
+  const { activeModuleId, navigateTo, navigateToSub } = useNavigation();
   const { mainNavItems, footerNavItems } = useNavigationItems();
   const { open: openSia } = useSiaActions();
   const { currentProfile } = useProfile();
@@ -124,6 +124,14 @@ export default function AppShellConnector({
       ),
       iconColor: 'var(--sl-sia-tone-orange)',
       href: 'https://wa.me/5511963033550',
+      external: true,
+    },
+    {
+      id: 'central-ajuda',
+      label: 'Central de Ajuda',
+      icon: <Icon name="life-buoy-01" variant="duo" size={20} />,
+      iconColor: 'var(--sl-sia-tone-gray)',
+      href: 'https://help.smartleader.com.br/',
       external: true,
     },
     {
@@ -227,6 +235,7 @@ export default function AppShellConnector({
           footerNavItems,
           activeId: activeModuleId,
           onSelect: navigateTo,
+          onSubMenuSelect: navigateToSub,
           isCollapsed,
           onToggleCollapsed: toggleCollapsed,
           supportSlot: (

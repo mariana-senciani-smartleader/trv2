@@ -104,6 +104,15 @@ export const adminNav: NavigationConfig = {
         { id: 'facilitador', label: 'Facilitador', badge: 'Novo' },
       ],
     },
+    {
+      id: 'universidade-corporativa', label: 'Universidade', icon: <Icon name="book-open-01" variant="duo" />,
+      subMenu: [
+        { id: 'uc-academias', label: 'Academias' },
+        { id: 'uc-conteudos', label: 'Conteúdos' },
+        { id: 'uc-pessoas', label: 'Pessoas' },
+        { id: 'uc-acesso', label: 'Acesso & Permissões' },
+      ],
+    },
     { id: 'pesquisas', label: 'Pesquisas', icon: <Icon name="clipboard-check" variant="single" strokeWidth={1.5} /> },
     {
       id: 'gamificacao', label: 'Gamificação', icon: <Icon name="trophy-01" variant="single" strokeWidth={1.5} />,
