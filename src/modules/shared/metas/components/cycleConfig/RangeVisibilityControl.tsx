@@ -1,4 +1,4 @@
-import { Toggle } from '@smartleader/ui';
+import { Icon, Toggle, Tooltip } from '@smartleader/ui';
 import {
   RANGE_DISABLED_META,
   RANGE_MODE_KEYS,
@@ -15,6 +15,10 @@ interface RangeVisibilityControlProps {
   onChange: (next: RangeVisibility) => void;
   elasticityRules: ElasticityRules;
   onElasticityRulesChange: (next: ElasticityRules) => void;
+  /** Range fixado a nível de empresa (enforce). Muda a descrição desta seção:
+   *  com enforce, os campos visíveis são SOMENTE LEITURA; sem enforce, o
+   *  colaborador vê E edita na própria meta (comunicação visão × edição). */
+  companyEnforced: boolean;
 }
 
 /* Card 86agk3ba8 · "Visibilidade das Configurações de Range".
@@ -25,12 +29,28 @@ export default function RangeVisibilityControl({
   onChange,
   elasticityRules,
   onElasticityRulesChange,
+  companyEnforced,
 }: RangeVisibilityControlProps) {
   const modesDisabled = value.disabled;
 
+  // Comunicação dinâmica (alinhamento técnico · Jorge): o texto acompanha o
+  // enforce · empresa fixou o range = só visão; sem enforce = visão e edição.
+  const description = companyEnforced
+    ? 'Escolha quais perfis de range aparecem para o colaborador na criação e edição de suas metas.'
+    : 'Escolha quais perfis de range aparecem para o colaborador ver e editar na criação e edição de suas metas.';
+
+  // Título acompanha o enforce (mesma lógica da descrição · Jorge): com range
+  // fixado é só visão; sem enforce o colaborador também edita, então diz "edição".
+  const title = companyEnforced
+    ? 'Visibilidade das configurações'
+    : 'Visibilidade e edição das configurações';
+
   return (
     <section className={styles.section} aria-label="Visibilidade das Configurações de Range">
-      <h3 className={styles.sectionTitle}>Visibilidade das Configurações</h3>
+      <div className={styles.sectionHeader}>
+        <h3 className={styles.sectionTitle}>{title}</h3>
+        <p className={styles.sectionDescription}>{description}</p>
+      </div>
 
       <ul className={styles.toggleList}>
         <li className={styles.toggleRow}>
@@ -48,6 +68,9 @@ export default function RangeVisibilityControl({
 
         {RANGE_MODE_KEYS.map(key => {
           const meta = RANGE_MODE_META[key];
+          // Só o modo "Range padrão" fica read-only quando a empresa fixa o range
+          // (enforce) · os demais modos seguem editáveis pelo colaborador.
+          const isReadOnly = companyEnforced && key === 'standard';
           return (
             <li
               key={key}
@@ -61,7 +84,20 @@ export default function RangeVisibilityControl({
                 aria-label={meta.label}
               />
               <div className={styles.toggleText}>
-                <span className={styles.toggleLabel}>{meta.label}</span>
+                <span className={styles.toggleLabel}>
+                  {meta.label}
+                  {isReadOnly && (
+                    <Tooltip
+                      text="Como a empresa fixou o Range padrão, ele fica somente leitura para o colaborador · ele vê os valores na meta, mas não pode editá-los."
+                      side="top"
+                    >
+                      <span className={styles.readonlyBadge}>
+                        <Icon name="lock-01" variant="single" size={12} strokeWidth={1.67} />
+                        Somente leitura
+                      </span>
+                    </Tooltip>
+                  )}
+                </span>
                 <span className={styles.toggleDescription}>{meta.description}</span>
               </div>
             </li>

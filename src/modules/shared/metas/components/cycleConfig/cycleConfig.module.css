@@ -152,13 +152,16 @@
 .tabBody {
   display: flex;
   flex-direction: column;
-  gap: var(--sl-spacing-4xl);
+  gap: var(--sl-spacing-6xl);
 }
 
+/* Ritmo vertical do drawer: 48px entre seções (.tabBody) · 24px título→corpo
+   (.section) e entre linhas de toggle (.toggleList) · 12px toggle→texto · 6px
+   label→desc. O contraste 48/24 dá o "chunk" de seção; h3 ancora o topo. */
 .section {
   display: flex;
   flex-direction: column;
-  gap: var(--sl-spacing-2xl);
+  gap: var(--sl-spacing-3xl);
 }
 
 .sectionTitle {
@@ -166,6 +169,20 @@
   font-size: var(--sl-text-md);
   font-weight: 600;
   color: var(--sl-text-primary);
+}
+
+/* Título + descrição da seção, agrupados junto (a seção usa gap 2xl entre blocos). */
+.sectionHeader {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-sm);
+}
+
+.sectionDescription {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+  line-height: 1.4;
 }
 
 /* Linha toggle + texto (usada nas 3 seções). */
@@ -210,6 +227,21 @@
   line-height: 1.4;
 }
 
+/* Badge "Somente leitura" no modo Range padrão quando a empresa fixou o range
+   (enforce) · sinaliza que o campo será read-only na criação/edição de meta. */
+.readonlyBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-xxs);
+  padding: 2px var(--sl-spacing-sm);
+  border-radius: var(--sl-radius-sm);
+  background: var(--sl-bg-secondary);
+  font-size: var(--sl-text-xs);
+  font-weight: 500;
+  color: var(--sl-text-tertiary);
+  white-space: nowrap;
+}
+
 /* Bloco De/Até do Nível Empresa. */
 .fieldBlock {
   display: flex;
@@ -239,7 +271,6 @@
 /* Regras · seletor abaixo da descrição (dentro da coluna de texto).
    Usa o Select do DS com searchable={false} (dropdown simples, sem busca). */
 .inlineSelect {
-  margin-top: var(--sl-spacing-sm);
   max-width: 260px;
 }
 
@@ -254,4 +285,10 @@
    desabilitado) que os toggles de topo · hierarquia via peso + indent. */
 .nestedGroup .toggleLabel {
   font-weight: 500;
+}
+
+/* Grupo aninhado respira um pouco menos que os toggles de topo (20 vs 24) ·
+   reforça que é um sub-nível derivado da Elasticidade do range. */
+.nestedGroup .toggleList {
+  gap: var(--sl-spacing-2xl);
 }

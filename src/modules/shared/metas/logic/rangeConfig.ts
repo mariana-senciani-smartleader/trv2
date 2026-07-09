@@ -158,9 +158,9 @@ export const DEFAULT_RANGE_TAB_STATE: RangeTabState = {
 };
 
 export const ELASTIC_FIELDS_OPTIONS: { value: ElasticFieldsVisibility; label: string }[] = [
-  { value: 'ambos', label: 'Ambos' },
   { value: 'porcentagem', label: 'Porcentagem' },
   { value: 'unidade', label: 'Unidade de medida' },
+  { value: 'ambos', label: 'Ambos' },
 ];
 
 export const RANGE_MODE_META: Record<
@@ -170,12 +170,12 @@ export const RANGE_MODE_META: Record<
   standard: {
     label: 'Range padrão',
     description:
-      'Quando ativado, define um piso e um teto para o resultado: abaixo do mínimo vai a zero, acima do máximo trava no teto.',
+      'Quando ativado, define um piso e um teto para o resultado: abaixo do piso não é contabilizado, acima do teto não é contabilizado.',
   },
   intervals: {
     label: 'Range com intervalos',
     description:
-      'Quando ativado, o resultado é calculado por faixas escalonadas, onde cada banda pode ter um valor fixo ou o valor real apurado.',
+      'Quando ativado, o resultado é calculado por faixas escalonadas a serem configuradas.',
   },
   elasticity: {
     label: 'Elasticidade do range',

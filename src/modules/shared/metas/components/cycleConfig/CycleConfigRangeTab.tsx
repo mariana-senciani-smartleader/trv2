@@ -22,20 +22,23 @@ export default function CycleConfigRangeTab({ state, onChange }: CycleConfigRang
     <div className={styles.tabBody}>
       {/* ── Nível Empresa ─────────────────────────────────────────────── */}
       <section className={styles.section}>
-        <h3 className={styles.sectionTitle}>Nível Empresa</h3>
+        <h3 className={styles.sectionTitle}>Range padrão</h3>
 
         <div className={styles.toggleRow}>
           <Toggle
             size="sm"
             checked={state.companyLevelEnabled}
             onChange={checked => patch({ companyLevelEnabled: checked })}
-            aria-label="Habilitar range padrão nas metas da empresa"
+            aria-label="Fixar um range padrão para todas as metas"
           />
           <div className={styles.toggleText}>
-            <span className={styles.toggleLabel}>Habilitar range padrão nas metas da empresa?</span>
+            <span className={styles.toggleLabel}>
+              Fixar um range padrão para todas as metas?
+            </span>
             <span className={styles.toggleDescription}>
-              Ativado, a empresa fixa o range de todas as metas. Desativado, o range pode ser
-              definido pelo colaborador na sua meta.
+              Ativado: o Range padrão fica somente leitura nas metas · o colaborador poderá
+              ver, mas não poderá editar. Desativado: o colaborador pode definir e editar o
+              Range padrão na própria meta.
             </span>
           </div>
         </div>
@@ -68,22 +71,22 @@ export default function CycleConfigRangeTab({ state, onChange }: CycleConfigRang
 
       {/* ── Visibilidade de campos do range ──────────────────────────── */}
       <section className={styles.section}>
-        <div className={styles.toggleText}>
-          <span className={styles.toggleLabel}>Visibilidade de campos do range</span>
-          <span className={styles.toggleDescription}>
+        <div className={styles.sectionHeader}>
+          <h3 className={styles.sectionTitle}>Campos de range visíveis</h3>
+          <p className={styles.sectionDescription}>
             Defina quais tipos de campos serão apresentados aos colaboradores.
-          </span>
-          <div className={styles.inlineSelect}>
-            <Select
-              id="elastic-fields-visibility"
-              options={ELASTIC_FIELDS_OPTIONS}
-              value={state.elasticFieldsVisibility}
-              searchable={false}
-              onChange={value =>
-                patch({ elasticFieldsVisibility: value as ElasticFieldsVisibility })
-              }
-            />
-          </div>
+          </p>
+        </div>
+        <div className={styles.inlineSelect}>
+          <Select
+            id="elastic-fields-visibility"
+            options={ELASTIC_FIELDS_OPTIONS}
+            value={state.elasticFieldsVisibility}
+            searchable={false}
+            onChange={value =>
+              patch({ elasticFieldsVisibility: value as ElasticFieldsVisibility })
+            }
+          />
         </div>
       </section>
 
@@ -93,6 +96,7 @@ export default function CycleConfigRangeTab({ state, onChange }: CycleConfigRang
         onChange={visibility => patch({ visibility })}
         elasticityRules={state.elasticityRules}
         onElasticityRulesChange={elasticityRules => patch({ elasticityRules })}
+        companyEnforced={state.companyLevelEnabled}
       />
     </div>
   );
