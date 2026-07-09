@@ -33,16 +33,12 @@ export default function RangeVisibilityControl({
 }: RangeVisibilityControlProps) {
   const modesDisabled = value.disabled;
 
-  // Comunicação dinâmica (alinhamento técnico · Jorge): o texto acompanha o
-  // enforce · empresa fixou o range = só visão; sem enforce = visão e edição.
-  const description = companyEnforced
-    ? 'Escolha quais perfis de range aparecem para o colaborador na criação e edição de suas metas.'
-    : 'Escolha quais perfis de range aparecem para o colaborador ver e editar na criação e edição de suas metas.';
-
-  // Título fixo com "e edição": mesmo com range fixado, só o modo Range padrão
-  // trava (badge) · intervalos e elasticidade seguem editáveis, então edição
-  // sempre vale pra algum modo. A exceção do read-only fica a cargo do badge.
+  // Título e subtítulo fixos: mesmo com range fixado, só o modo Range padrão
+  // trava (badge) · intervalos e elasticidade seguem editáveis, então "ver e
+  // editar" sempre vale pra algum modo. A exceção do read-only fica no badge.
   const title = 'Visibilidade e edição das configurações';
+  const description =
+    'Escolha quais perfis de range aparecem para o colaborador ver e editar em suas metas.';
 
   return (
     <section className={styles.section} aria-label="Visibilidade das Configurações de Range">
@@ -87,7 +83,7 @@ export default function RangeVisibilityControl({
                   {meta.label}
                   {isReadOnly && (
                     <Tooltip
-                      text="Como a empresa fixou o Range padrão, ele fica somente leitura para o colaborador · ele vê os valores na meta, mas não pode editá-los."
+                      text="Como o Range padrão está fixado, ele fica somente leitura para o colaborador · ele vê os valores na meta, mas não pode editá-los."
                       side="top"
                     >
                       <span className={styles.readonlyBadge}>
