@@ -186,5 +186,5 @@ export const RANGE_MODE_META: Record<
 
 export const RANGE_DISABLED_META = {
   label: 'Desativado',
-  description: 'Ativa ou desativa todos os ranges.',
+  description: 'Quando ativado, oculta a seção Configurações de Range na Criação/Edição de meta.',
 } as const;
