@@ -116,7 +116,7 @@
   align-items: baseline;
   gap: 2px;
   font-size: var(--sl-text-sm);
-  font-weight: var(--sl-font-semibold);
+  font-weight: var(--sl-font-weight-title, var(--sl-font-semibold));
   color: var(--sl-text-primary);
   line-height: 20px;
 }
@@ -236,7 +236,7 @@
 
 .itemTitle {
   font-size: var(--sl-text-sm);
-  font-weight: var(--sl-font-semibold);
+  font-weight: var(--sl-font-weight-title, var(--sl-font-semibold));
   color: var(--sl-text-primary);
   line-height: 20px;
   word-break: break-word;

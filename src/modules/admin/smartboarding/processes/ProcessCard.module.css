@@ -72,7 +72,7 @@
 .name {
   margin: 0;
   font-size: var(--sl-text-md);
-  font-weight: var(--sl-font-semibold);
+  font-weight: var(--sl-font-weight-title, var(--sl-font-semibold));
   color: var(--sl-text-primary);
   letter-spacing: -0.01em;
 }
