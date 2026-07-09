@@ -35,3 +35,12 @@ if echo "$staged" | grep -qE "^package(-lock)?\.json$"; then
     exit 1
   fi
 fi
+
+# ── 3. consistência de fonte · hardcode fora da allowlist ──
+# Só roda se algum .css/.ts/.tsx em src/ foi staged (evita custo em commits que
+# não tocam UI). O script imprime a própria mensagem acionável e sai 1.
+if echo "$staged" | grep -qE "^src/.*\.(css|ts|tsx)$"; then
+  if ! node scripts/check-fonts.mjs; then
+    exit 1
+  fi
+fi
