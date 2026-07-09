@@ -39,11 +39,10 @@ export default function RangeVisibilityControl({
     ? 'Escolha quais perfis de range aparecem para o colaborador na criação e edição de suas metas.'
     : 'Escolha quais perfis de range aparecem para o colaborador ver e editar na criação e edição de suas metas.';
 
-  // Título acompanha o enforce (mesma lógica da descrição · Jorge): com range
-  // fixado é só visão; sem enforce o colaborador também edita, então diz "edição".
-  const title = companyEnforced
-    ? 'Visibilidade das configurações'
-    : 'Visibilidade e edição das configurações';
+  // Título fixo com "e edição": mesmo com range fixado, só o modo Range padrão
+  // trava (badge) · intervalos e elasticidade seguem editáveis, então edição
+  // sempre vale pra algum modo. A exceção do read-only fica a cargo do badge.
+  const title = 'Visibilidade e edição das configurações';
 
   return (
     <section className={styles.section} aria-label="Visibilidade das Configurações de Range">
