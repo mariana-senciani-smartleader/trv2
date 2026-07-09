@@ -38,9 +38,7 @@ export default function DevFloatingBar() {
 
   return (
     <>
-      <div className={`${styles.dock} ${barHidden ? styles.barHidden : ''}`}>
-        <div className={styles.bar} aria-label="Controles de desenvolvedor">
-        <div className={styles.content}>
+      <div className={`${styles.bar} ${barHidden ? styles.barHidden : ''}`}>
         <button
           type="button"
           className={`${styles.toolBtn} ${styles.tooltipHost}`}
@@ -90,8 +88,6 @@ export default function DevFloatingBar() {
             <Moon size={18} strokeWidth={2} />
           )}
         </button>
-        </div>
-        </div>
       </div>
 
       <ProfileSwitchModal
