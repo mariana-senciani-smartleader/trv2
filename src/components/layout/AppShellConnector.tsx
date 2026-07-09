@@ -3,7 +3,6 @@ import {
   Compass,
   Key,
   LogOut,
-  Network,
   Settings,
   SlidersHorizontal,
   User,
@@ -218,15 +217,6 @@ export default function AppShellConnector({
             actionLabel: accountActionLabel,
             onClick: () => setAccountModalOpen(true),
           },
-          /* Colaborador acessa o organograma direto pelo header · saiu do
-             sidemenu pra não ocupar espaço de menu lateral. */
-          leftAction: currentProfile === 'collaborator'
-            ? {
-                icon: <Network size={22} color="#F9FAFB" strokeWidth={1.5} />,
-                ariaLabel: 'Organograma',
-                onClick: () => navigateTo('hierarquia'),
-              }
-            : undefined,
           onSiaClick: openSia,
           avisosOpen: newsOpen,
           avisosSlot: (
