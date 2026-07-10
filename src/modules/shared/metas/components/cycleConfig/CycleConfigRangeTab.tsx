@@ -47,7 +47,7 @@ export default function CycleConfigRangeTab({ state, onChange }: CycleConfigRang
           <div className={styles.fieldBlock}>
             <span className={styles.fieldGroupLabel}>
               Defina o range para as metas
-              <Tooltip text="Piso e teto aplicados às metas da empresa." side="top">
+              <Tooltip text="Piso e teto aplicados a todas as metas." side="top">
                 <Icon name="help-circle" variant="single" size={14} strokeWidth={1.67} />
               </Tooltip>
             </span>

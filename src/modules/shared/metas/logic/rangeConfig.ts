@@ -138,7 +138,7 @@ export const ELASTICITY_RULES_META: Record<
     tooltip: {
       text: 'Quando ativado, a elasticidade preserva o delta do Range padrão: os resultados mínimo e máximo continuam sendo os do range padrão. O delta da elasticidade é adequado ao do range padrão · muda apenas quais valores apurados atingem esses extremos.',
       supportingText:
-        'Exemplo (Range padrão 80%–125%): o apurado mínimo (ex.: 50%) resulta em 80% e o apurado máximo (ex.: 180%) resulta em 125% · os extremos do resultado coincidem com o range padrão.',
+        'Exemplo (Range padrão 80%-125%): o apurado mínimo (ex.: 50%) resulta em 80% e o apurado máximo (ex.: 180%) resulta em 125% · os extremos do resultado coincidem com o range padrão.',
     },
   },
   visibleToCollaborator: {
