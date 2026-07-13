@@ -6,6 +6,10 @@ export interface DevModeContextValue {
   dismissWelcome: () => void;
   modalOpen: boolean;
   setModalOpen: (open: boolean) => void;
+  /** DevFloatingBar visível · fechável pelo próprio bar, reabrível pelo TopMenu. */
+  barOpen: boolean;
+  openBar: () => void;
+  closeBar: () => void;
 }
 
 export const DevModeContext = createContext<DevModeContextValue>({
@@ -14,4 +18,7 @@ export const DevModeContext = createContext<DevModeContextValue>({
   dismissWelcome: () => {},
   modalOpen: false,
   setModalOpen: () => {},
+  barOpen: true,
+  openBar: () => {},
+  closeBar: () => {},
 });

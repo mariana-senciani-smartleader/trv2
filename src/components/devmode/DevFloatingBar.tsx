@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Crown, Shield, Users, User, Sparkles, Sun, Moon } from 'lucide-react';
+import { Crown, Shield, Users, User, Sparkles, Sun, Moon, X } from 'lucide-react';
 import { Icon } from '@smartleader/ui';
 import { useProfile } from '../../hooks/useProfile';
 import { useDevMode } from '../../hooks/useDevMode';
@@ -25,13 +25,14 @@ const PROFILE_LABELS: Record<ProfileRole, string> = {
 };
 
 export default function DevFloatingBar() {
-  const { isDevMode, modalOpen } = useDevMode();
+  const { isDevMode, modalOpen, barOpen, closeBar } = useDevMode();
   const { currentProfile } = useProfile();
   const { start: startOnboarding, active: onboardingActive } = useOnboarding();
   const { isDark, toggleTheme } = useTheme();
   const [switchOpen, setSwitchOpen] = useState(false);
 
-  if (!isDevMode) return null;
+  /* Fechada pelo próprio bar · reabre pelo botão no TopMenu (leftAction). */
+  if (!isDevMode || !barOpen) return null;
 
   const ProfileIcon = PROFILE_ICONS[currentProfile];
   const barHidden = modalOpen || switchOpen;
@@ -89,6 +90,18 @@ export default function DevFloatingBar() {
           ) : (
             <Moon size={18} strokeWidth={2} />
           )}
+        </button>
+
+        <div className={styles.separator} />
+
+        <button
+          type="button"
+          className={`${styles.toolBtn} ${styles.toolBtnClose} ${styles.tooltipHost}`}
+          onClick={closeBar}
+          data-tooltip="Fechar barra · reabre no menu superior"
+          aria-label="Fechar barra de desenvolvedor"
+        >
+          <X size={18} strokeWidth={2} />
         </button>
         </div>
         </div>
