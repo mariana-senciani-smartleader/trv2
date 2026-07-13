@@ -1,0 +1,119 @@
+/* Scroller próprio · mesma receita da NovaVagaView (o AppShell.content perde o
+   min-height:0 no chain do flex · recriamos o scroller que cola rente às
+   bordas). Altura = região abaixo do topbar. */
+.page {
+  box-sizing: border-box;
+  position: relative;
+  /* max-height (não height fixo) · a página mede pelo conteúdo e só chega ao
+     limite do viewport quando ele é alto (lista cheia / kanban cheio · aí rola
+     internamente). Com kanban esparso não sobra vão de página · o rodapé fica
+     nos 16px do padding, sem scroll exagerado pra dentro do vazio. */
+  max-height: calc(100vh - var(--sl-topmenu-height));
+  margin: calc(var(--sl-spacing-4xl) * -1);
+  padding: var(--sl-spacing-xl) var(--sl-spacing-4xl);
+  display: block;
+  /* Scroller vertical-only · o board tem seu próprio overflow-x pras colunas.
+     (overflow-y sozinho computaria overflow-x: auto pela regra do CSS · daria
+     scroll horizontal de página fantasma.) */
+  overflow: hidden auto;
+}
+
+/* Breadcrumb · full-width (irmão do InternalContainer · sem inset próprio). */
+.breadcrumbBar {
+  background: var(--sl-bg-primary);
+  border-bottom: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl) var(--sl-radius-xl) 0 0;
+}
+
+.breadcrumbInner {
+  padding: 12px 24px;
+}
+
+/* Coluna de seções (header · tabs · toolbar · tabela) dentro do
+   InternalContainer (inset 24px). Espaçamento vertical constante. */
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xl);
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sl-spacing-xl);
+}
+
+.headerText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-sm);
+  min-width: 0;
+}
+
+.title {
+  font-size: var(--sl-display-xs);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+  line-height: 32px;
+  margin: 0;
+}
+
+.sub {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+}
+
+.subDot {
+  color: var(--sl-text-quaternary);
+  font-size: var(--sl-text-xs);
+  line-height: 18px;
+}
+
+.subCount {
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-quaternary);
+  line-height: 20px;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-spacing-md);
+}
+
+.toolbarLeft {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  min-width: 0;
+}
+
+.searchWrap {
+  width: 320px;
+  max-width: 100%;
+}
+
+/* Âncora do popover de filtros · envolve o botão "Filtros" sem alterar o layout. */
+.filterAnchor {
+  display: inline-flex;
+}
+
+.tableCard {
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+  background: var(--sl-bg-primary);
+  overflow: hidden;
+}
+
+.paginationWrap {
+  border-top: 1px solid var(--sl-border-secondary);
+  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
+}
+
+.emptyWrap {
+  padding: var(--sl-spacing-7xl) var(--sl-spacing-2xl);
+}

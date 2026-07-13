@@ -100,6 +100,11 @@
   background: var(--sl-bg-secondary);
 }
 
+/* Vaga publicada (ativa/congelada) · a linha inteira leva ao acompanhamento. */
+.row[data-clickable='true'] {
+  cursor: pointer;
+}
+
 .row[data-selected='true'] {
   background: var(--sl-brand-25);
 }

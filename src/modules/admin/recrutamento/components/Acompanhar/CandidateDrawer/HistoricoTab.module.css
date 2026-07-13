@@ -1,0 +1,218 @@
+/* Tab Histórico do drawer (Figma 171-6102) · header (título + filtros) + timeline. */
+.historico {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-2xl);
+  padding: var(--sl-spacing-3xl);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-spacing-md);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+  line-height: 24px;
+}
+
+.filters {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  flex-shrink: 0;
+}
+
+/* ─── Dropdown compacto (gatilho) ──────────────────────────────────────────── */
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+  padding: var(--sl-spacing-sm) var(--sl-spacing-md);
+  border: 1px solid var(--sl-border-primary);
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-bg-primary);
+  font-family: inherit;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-secondary);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.trigger:hover,
+.trigger[data-open='true'] {
+  background: var(--sl-bg-secondary);
+  border-color: var(--sl-border-primary);
+}
+
+.trigger:focus-visible {
+  outline: 2px solid var(--sl-brand-500);
+  outline-offset: 2px;
+}
+
+.triggerLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ─── Menu portalizado (acima do overlay do drawer) ────────────────────────── */
+.menu {
+  position: fixed;
+  z-index: 8500;
+  background: var(--sl-bg-primary);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+  box-shadow:
+    0 4px 6px -1px rgba(10, 13, 18, 0.1),
+    0 2px 4px -2px rgba(10, 13, 18, 0.06);
+  padding: var(--sl-spacing-md);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transform-origin: top right;
+  animation: hist-menu-in 150ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.menuItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-spacing-md);
+  width: 100%;
+  padding: var(--sl-spacing-md);
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-secondary);
+  text-align: left;
+  border-radius: var(--sl-radius-md);
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.menuItem:hover {
+  background: var(--sl-bg-secondary);
+  color: var(--sl-text-primary);
+}
+
+.menuItem[data-active='true'] {
+  color: var(--sl-brand-700);
+  font-weight: var(--sl-font-semibold);
+}
+
+.menuItemLabel {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ─── Timeline ─────────────────────────────────────────────────────────────── */
+.timeline {
+  display: flex;
+  flex-direction: column;
+}
+
+.event {
+  display: flex;
+  gap: var(--sl-spacing-lg);
+  position: relative;
+}
+
+.event:not(:last-child) {
+  padding-bottom: var(--sl-spacing-5xl);
+}
+
+/* Coluna do marcador · bolinha (alinhada ao título) + linha conectando. */
+.marker {
+  width: 12px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  box-sizing: border-box;
+  border-radius: var(--sl-radius-full);
+  background: var(--sl-brand-600);
+  border: 2px solid var(--sl-brand-200);
+  flex-shrink: 0;
+  /* centra a bolinha (10px) na 1ª linha do título (line-height 20px). */
+  margin-top: 5px;
+}
+
+/* Linha conectando duas bolinhas · absoluta pra ter o MESMO gap (5px) acima
+   (até a bolinha de cima) e abaixo (até a bolinha de baixo). top = margin-top da
+   bolinha (5) + altura (10) + gap (5) = 20 · bottom:0 = base do padding, e a
+   próxima bolinha fica 5px (= o gap) abaixo. */
+.line {
+  position: absolute;
+  left: 5px;
+  top: 20px;
+  bottom: 0;
+  width: 2px;
+  background: var(--sl-border-secondary);
+}
+
+.eventBody {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xxs);
+}
+
+.eventTitle {
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+  line-height: 20px;
+}
+
+.eventMeta {
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+  line-height: 20px;
+}
+
+.eventNote {
+  margin-top: var(--sl-spacing-sm);
+}
+
+.emptyHint {
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-quaternary);
+  font-style: italic;
+}
+
+@keyframes hist-menu-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu {
+    animation-duration: 0ms;
+  }
+  .trigger {
+    transition: none;
+  }
+}
