@@ -1,93 +1,75 @@
-import { useState, useCallback, useEffect, useContext, useRef, type ReactNode } from 'react';
+import {
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  type ReactNode,
+} from 'react';
+import { useLocation, useNavigate } from 'react-router';
 import { NavigationContext } from './NavigationContext';
 import { ProfileContext } from './ProfileContext';
 import {
-  isStudioPath,
-  resolveUcStudioRoute,
-  resolveUcSubNavFromPath,
-  UC_DEFAULT_ROUTE,
-} from '../config/navigation/uc-studio-routes';
+  pathForModule,
+  pathForNavItem,
+  pathForSub,
+  resolveNavFromPath,
+} from '../config/navigation/routes';
+import { getNavItemsForProfile } from '../config/navigation';
 
-const UC_MODULE_ID = 'universidade-corporativa';
-
-function syncStudioUrl(href: string): void {
-  if (typeof window === 'undefined') return;
-  window.history.replaceState({}, '', href);
-  window.dispatchEvent(new Event('uc-navigate'));
-}
-
-function readNavigationFromUrl(): { activeModuleId: string; activeSubNavId: string | null } {
-  if (typeof window === 'undefined') {
-    return { activeModuleId: 'inicio', activeSubNavId: null };
-  }
-  const { pathname, search } = window.location;
-  if (isStudioPath(pathname)) {
-    return {
-      activeModuleId: UC_MODULE_ID,
-      activeSubNavId: resolveUcSubNavFromPath(pathname, search),
-    };
-  }
-  return { activeModuleId: 'inicio', activeSubNavId: null };
-}
-
+/**
+ * Adaptador do React Router pra API estável de navegação do Nutshell.
+ *
+ * `activeModuleId`/`activeSubNavId` são derivados do `location` (derived state ·
+ * sem `setState` em effect, alinha com `conventions/react-hooks.md`). O SideMenu
+ * do @smartleader/ui continua prop-driven: recebe `activeId` daqui e dispara
+ * `navigateTo`/`navigateToSub`, que agora chamam `navigate()`. O React Router é
+ * a única fonte de histórico · inclusive pro UC Studio (ver next-navigation-shim).
+ */
 export function NavigationProvider({ children }: { children: ReactNode }) {
-  const [activeModuleId, setActiveModuleId] = useState(
-    () => readNavigationFromUrl().activeModuleId,
-  );
-  const [activeSubNavId, setActiveSubNavId] = useState<string | null>(
-    () => readNavigationFromUrl().activeSubNavId,
-  );
+  const location = useLocation();
+  const navigate = useNavigate();
   const { currentProfile } = useContext(ProfileContext);
   const prevProfileRef = useRef(currentProfile);
 
-  const navigateTo = useCallback((moduleId: string) => {
-    setActiveModuleId(moduleId);
-    setActiveSubNavId(null);
-    if (moduleId === UC_MODULE_ID) {
-      syncStudioUrl(UC_DEFAULT_ROUTE);
-    } else if (typeof window !== 'undefined' && isStudioPath(window.location.pathname)) {
-      window.history.replaceState({}, '', '/');
-      window.dispatchEvent(new Event('uc-navigate'));
-    }
-  }, []);
+  const { activeModuleId, activeSubNavId } = useMemo(
+    () => resolveNavFromPath(location.pathname, location.search),
+    [location.pathname, location.search],
+  );
 
-  const navigateToSub = useCallback((moduleId: string, subNavId: string) => {
-    setActiveModuleId(moduleId);
-    setActiveSubNavId(subNavId);
-    if (moduleId === UC_MODULE_ID) {
-      syncStudioUrl(resolveUcStudioRoute(subNavId));
-    }
-  }, []);
+  const navigateTo = useCallback(
+    (moduleId: string) => {
+      /* Clique num item com submenu assume o primeiro leaf · o root geralmente
+         não tem tela própria. `pathForNavItem` resolve pelo config do perfil. */
+      const config = getNavItemsForProfile(currentProfile);
+      const item = [...config.mainNavItems, ...config.footerNavItems].find(
+        (i) => i.id === moduleId,
+      );
+      navigate(item ? pathForNavItem(item) : pathForModule(moduleId));
+    },
+    [navigate, currentProfile],
+  );
 
-  /* Deep links: /studio… deve ativar o módulo UC mesmo em refresh direto. */
-  useEffect(() => {
-    function syncFromUrl() {
-      const { pathname, search } = window.location;
-      if (isStudioPath(pathname)) {
-        setActiveModuleId(UC_MODULE_ID);
-        setActiveSubNavId(resolveUcSubNavFromPath(pathname, search));
-      }
-    }
-    window.addEventListener('popstate', syncFromUrl);
-    window.addEventListener('uc-navigate', syncFromUrl);
-    return () => {
-      window.removeEventListener('popstate', syncFromUrl);
-      window.removeEventListener('uc-navigate', syncFromUrl);
-    };
-  }, []);
+  const navigateToSub = useCallback(
+    (moduleId: string, subNavId: string) => {
+      navigate(pathForSub(moduleId, subNavId));
+    },
+    [navigate],
+  );
 
-  /* Reset to Inicio when profile changes */
+  /* Troca de perfil reseta pro Início · efeito de navegação (não é setState em
+     effect · muda a URL, que por sua vez deriva o módulo ativo). */
   useEffect(() => {
     if (prevProfileRef.current !== currentProfile) {
       prevProfileRef.current = currentProfile;
-      setActiveModuleId('inicio');
-      setActiveSubNavId(null);
+      navigate('/home');
     }
-  }, [currentProfile]);
+  }, [currentProfile, navigate]);
 
-  return (
-    <NavigationContext value={{ activeModuleId, activeSubNavId, navigateTo, navigateToSub }}>
-      {children}
-    </NavigationContext>
+  const value = useMemo(
+    () => ({ activeModuleId, activeSubNavId, navigateTo, navigateToSub }),
+    [activeModuleId, activeSubNavId, navigateTo, navigateToSub],
   );
+
+  return <NavigationContext value={value}>{children}</NavigationContext>;
 }
