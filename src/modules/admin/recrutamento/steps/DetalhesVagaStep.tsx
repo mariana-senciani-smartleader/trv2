@@ -1,8 +1,8 @@
-import { DatePicker, Input, Select } from '@smartleader/ui';
+import { useCallback, useRef } from 'react';
+import { DatePicker, Input, Select, SiaTextEditor, type SiaTextEditorHandle } from '@smartleader/ui';
 import { SectionCard } from '../components/NovaVaga/SectionCard/SectionCard';
 import { ToggleField } from '../components/NovaVaga/fields/ToggleField';
 import { ModalidadePicker } from '../components/NovaVaga/fields/ModalidadePicker';
-import { SiaTextarea } from '../components/NovaVaga/SiaTextarea/SiaTextarea';
 import { AnimatedReveal } from '../components/Aplicacao/AnimatedReveal';
 import {
   AREA_OPTIONS,
@@ -13,6 +13,7 @@ import {
   WORKING_HOURS_OPTIONS,
 } from '../data/nova-vaga-options';
 import { getLanguageOptionsWithFlags } from '../data/language-options-with-flags';
+import { useToast } from '../hooks/useToast';
 import type {
   NovaVagaErrors,
   NovaVagaState,
@@ -44,6 +45,43 @@ function dateToISO(d: Date | null): string {
   return `${y}-${m}-${day}`;
 }
 
+function escapeHtml(s: string): string {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function labelFor(
+  options: readonly { value: string; label: string }[],
+  value: string,
+  fallback: string,
+): string {
+  return options.find((o) => o.value === value)?.label ?? fallback;
+}
+
+/* Geração mock client-side · monta uma descrição em HTML (headings, listas,
+   divisor) a partir do estado do formulário pra alimentar o SiaTextEditor.
+   Substituível pela geração real da SIA quando o backend conectar. */
+function buildDescriptionHtml(state: NovaVagaState): string {
+  const title = escapeHtml(state.title || 'Vaga');
+  const area = escapeHtml(labelFor(AREA_OPTIONS, state.area, 'área a definir'));
+  const level = labelFor(LEVEL_OPTIONS, state.level, 'nível a definir');
+  const schooling = escapeHtml(labelFor(SCHOOLING_OPTIONS, state.schooling, 'sem requisito específico'));
+  const contract = escapeHtml(labelFor(CONTRACT_TYPE_OPTIONS, state.contractType, 'a definir'));
+  const period = labelFor(PERIOD_OPTIONS, state.period, 'a combinar');
+  const hours = escapeHtml(labelFor(WORKING_HOURS_OPTIONS, state.workingHours, 'a combinar'));
+  return [
+    `<h1>${title}</h1>`,
+    '<h2>Sobre a vaga</h2>',
+    `<p>Estamos contratando um(a) <strong>${title}</strong> para integrar nosso time de ${area}, em uma posição ${escapeHtml(level.toLowerCase())} e regime ${escapeHtml(period.toLowerCase())}.</p>`,
+    '<h2>Responsabilidades</h2>',
+    `<ul><li>Atuar de forma protagonista nos desafios de ${area}, propondo e executando soluções com qualidade.</li><li>Colaborar com times multidisciplinares e evoluir os processos continuamente.</li><li>Garantir entregas alinhadas aos objetivos estratégicos da empresa.</li></ul>`,
+    '<h2>Requisitos</h2>',
+    `<ul><li>Formação ${schooling}.</li><li>Experiência compatível com o nível ${escapeHtml(level.toLowerCase())}.</li><li>Boa comunicação e postura colaborativa.</li></ul>`,
+    '<hr>',
+    '<h2>O que oferecemos</h2>',
+    `<ul><li>Contrato ${contract}, ${escapeHtml(period.toLowerCase())}, horário ${hours}.</li><li>Pacote de benefícios competitivo e cultura de desenvolvimento contínuo.</li></ul>`,
+  ].join('');
+}
+
 export function DetalhesVagaStep({
   state,
   errors,
@@ -55,6 +93,32 @@ export function DetalhesVagaStep({
      data/language-options-with-flags.tsx · reusado também no step 2. */
   const languageOptions = getLanguageOptionsWithFlags();
   const conf = state.confidencialidade;
+  const { show: showToast } = useToast();
+  const editorRef = useRef<SiaTextEditorHandle>(null);
+
+  /* Recomendações mostradas no painel da SIA · derivadas do formulário. */
+  const recommendations = [
+    labelFor(AREA_OPTIONS, state.area, ''),
+    labelFor(LEVEL_OPTIONS, state.level, ''),
+    labelFor(CONTRACT_TYPE_OPTIONS, state.contractType, ''),
+  ].filter(Boolean);
+
+  /* "Gerar" da SIA · mock · monta a descrição a partir do formulário e aplica
+     no editor via ref. Gated por canGenerateDescription (título+área+contrato). */
+  const handleGenerate = useCallback(async () => {
+    if (!canGenerateDescription) {
+      showToast({
+        message: 'Preencha título, área e tipo de contrato pra gerar com a SIA',
+        variant: 'error',
+      });
+      return;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 1200));
+    const html = buildDescriptionHtml(state);
+    editorRef.current?.setContent(html);
+    set('description', html);
+    showToast({ message: 'Descrição gerada pela SIA', variant: 'success' });
+  }, [canGenerateDescription, state, set, showToast]);
 
   return (
     <div className={styles.stack}>
@@ -303,11 +367,14 @@ export function DetalhesVagaStep({
         title="Descrição"
         subtitle="Conte sobre a vaga · use SIA pra gerar automaticamente"
       >
-        <SiaTextarea
-          value={state.description}
-          onChange={(v) => set('description', v)}
-          formState={state}
-          canGenerate={canGenerateDescription}
+        <SiaTextEditor
+          ref={editorRef}
+          defaultValue={state.description}
+          onChange={(v) => { if (typeof v === 'string') set('description', v); }}
+          placeholder="Descreva a vaga · ou use a SIA pra gerar automaticamente."
+          recommendations={recommendations}
+          onGenerate={handleGenerate}
+          aria-label="Descrição da vaga"
         />
       </SectionCard>
     </div>
