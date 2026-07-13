@@ -33,8 +33,9 @@ Dev mode é um modo exclusivo do `npm run dev`, com identidade visual própria (
 ## DevFloatingBar
 
 - Pill glassmorphism fixo no bottom-center, z-index 400
-- Status dot verde pulsante + "WHITEBOARD CREATION" + perfil atual + "Trocar"
-- Some quando modal está aberta (`opacity: 0, pointer-events: none`)
+- **Collapse expansível como elemento único**: a própria `.bar` morfa · colapsada é uma pílula vazia (56×16, radius full, `.content` invisível); ao passar o mouse ou focar via teclado (`.dock:hover` / `.dock:focus-within`) ela cresce ancorada no bottom (192×48, radius 12) e revela os controles. Não há cross-fade de dois elementos · a caixa transiciona `width`/`height`/`padding`/`border-radius` e o `.content` faz fade com pequeno delay. CSS puro, sem estado JS. Largura expandida fixa (~192px) · atualizar se o conjunto de controles mudar. Acesso por teclado: os botões dentro de `.content` permanecem focáveis (focus-within revela a barra)
+- Controles (ícone-only, tooltip custom): Trocar perfil · Smart Boarding · Component System (NutBook) · alternar tema
+- Some quando modal está aberta (`opacity: 0, pointer-events: none` via `.barHidden` no `.dock`)
 
 ## Consequências
 

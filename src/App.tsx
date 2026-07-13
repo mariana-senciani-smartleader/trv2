@@ -2,6 +2,7 @@ import { useState, useRef, useCallback, useEffect } from 'react';
 import AppShell from './components/layout/AppShellConnector';
 import SuperAdminShell from './components/layout/superadmin/SuperAdminShell';
 import InicioModule from './modules/shared/inicio';
+import HierarquiaModule from './modules/shared/hierarquia';
 import SmartAppsModule from './modules/admin/smartapps';
 import TreinamentoModule from './modules/admin/treinamento';
 import UniversidadeCorporativaModule from './modules/admin/universidade-corporativa';
@@ -18,17 +19,34 @@ import { useProfile } from './hooks/useProfile';
 import { useOnboarding } from './hooks/useOnboarding';
 import { SmartBoarding } from './modules/shared/onboarding/SmartBoarding';
 
+/* Ids que o ModuleRouter sabe renderizar. Usado pra resolver folhas de
+   submenu: o SideMenu dispara onSubMenuSelect(paiId, folhaId), então
+   navigateToSub grava activeModuleId = id do pai (ex. 'equipe'), que não é um
+   módulo. Nesse caso, roteamos pela folha (activeSubNavId) · é assim que admin
+   e líder abrem o Organograma em Equipe > Organograma. Quando activeModuleId já
+   é um módulo conhecido (ex. 'universidade-corporativa', que usa activeSubNavId
+   pras próprias rotas internas), ele vence · evita colisão com subnavs internos. */
+const MODULE_IDS = new Set([
+  'hierarquia',
+  'smartapps',
+  'treinamento',
+  'universidade-corporativa',
+  'recrutamento',
+  'smartboarding',
+]);
+
 function ModuleRouter() {
   const { activeModuleId, activeSubNavId } = useNavigation();
 
-  /* Recrutamento é subitem de "Equipe" na navegação (Equipe → Recrutamento).
-     O clique no subitem seta activeModuleId='equipe' + activeSubNavId='recrutamento',
-     então roteamos pelo subnav pra abrir o módulo (senão cairia no default → Início). */
-  if (activeSubNavId === 'recrutamento') {
-    return <RecrutamentoModule />;
-  }
+  const moduleId = MODULE_IDS.has(activeModuleId)
+    ? activeModuleId
+    : activeSubNavId && MODULE_IDS.has(activeSubNavId)
+      ? activeSubNavId
+      : activeModuleId;
 
-  switch (activeModuleId) {
+  switch (moduleId) {
+    case 'hierarquia':
+      return <HierarquiaModule />;
     case 'smartapps':
       return <SmartAppsModule />;
     case 'treinamento':

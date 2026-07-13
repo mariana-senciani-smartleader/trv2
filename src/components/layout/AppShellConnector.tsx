@@ -3,7 +3,6 @@ import {
   Compass,
   Key,
   LogOut,
-  Network,
   Settings,
   SlidersHorizontal,
   User,
@@ -25,6 +24,7 @@ import DE from 'country-flag-icons/react/3x2/DE';
 import type { LinkedAccount } from '../../contexts/LinkedAccountsContext';
 import { useCompanyDefaults } from '../../hooks/useCompanyDefaults';
 import { useFontFamily } from '../../hooks/useFontFamily';
+import type { FontFamily } from '../../contexts/FontFamilyContext';
 import { useLanguage } from '../../hooks/useLanguage';
 import { useLinkedAccounts } from '../../hooks/useLinkedAccounts';
 import { useNavigation } from '../../hooks/useNavigation';
@@ -50,6 +50,7 @@ const ROLE_LABELS = {
 const FONT_OPTIONS = [
   { id: 'inter', name: 'Inter', family: "'Inter', sans-serif", preview: 'A tipografia define a personalidade.' },
   { id: 'nunito-sans', name: 'Nunito Sans', family: "'Nunito Sans', sans-serif", preview: 'A tipografia define a personalidade.' },
+  { id: 'matter', name: 'Matter', family: "'Matter', 'Hanken Grotesk', sans-serif", preview: 'A tipografia define a personalidade.' },
 ];
 
 const FLAG_STYLE: CSSProperties = { width: 21, height: 14, borderRadius: 3, display: 'block' };
@@ -216,15 +217,6 @@ export default function AppShellConnector({
             actionLabel: accountActionLabel,
             onClick: () => setAccountModalOpen(true),
           },
-          /* Colaborador acessa o organograma direto pelo header · saiu do
-             sidemenu pra não ocupar espaço de menu lateral. */
-          leftAction: currentProfile === 'collaborator'
-            ? {
-                icon: <Network size={22} color="#F9FAFB" strokeWidth={1.5} />,
-                ariaLabel: 'Organograma',
-                onClick: () => navigateTo('hierarquia'),
-              }
-            : undefined,
           onSiaClick: openSia,
           avisosOpen: newsOpen,
           avisosSlot: (
@@ -302,7 +294,7 @@ export default function AppShellConnector({
             onHeaderColorsChange: setHeaderColors,
             fontOptions: FONT_OPTIONS,
             fontFamily,
-            onFontFamilyChange: (id: string) => setFontFamily(id as 'inter' | 'nunito-sans'),
+            onFontFamilyChange: (id: string) => setFontFamily(id as FontFamily),
           }}
           defaults={{
             themeDefault: companyDefaults.theme,
