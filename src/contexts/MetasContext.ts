@@ -66,6 +66,11 @@ export interface MetasContextValue {
   deleteKR: (id: string) => void;
   /** Reabre um KR encerrado · `active:true`, em cascata pros KRs filho. */
   reopenKR: (id: string) => void;
+  /** Política do Admin (Configurações) · ao remover um KR filho que já tem resultado:
+   *  true = preservar (o filho vira read-only e segue contando no consolidado da origem);
+   *  false = limpar (o filho sai e o consolidado é recalculado sem ele). */
+  preserveChildResultOnRemoval: boolean;
+  setPreserveChildResultOnRemoval: (value: boolean) => void;
   addCheckIn: (checkIn: Omit<CheckIn, 'id' | 'createdAt'>) => string;
   /** Edita a observação (`comment`) de um check-in já registrado e marca `commentEditedAt`.
    *  Permissão (autor/Admin) é aplicada na UI (`canEditCheckInComment`). */

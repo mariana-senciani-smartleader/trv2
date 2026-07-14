@@ -74,6 +74,11 @@ function KrFormBody({
   const children = editing ? krs.filter(k => k.active && k.parentKrId === editing.id) : [];
   const isDecomposedParent = children.length > 0;
   const childrenTargetSum = children.reduce((acc, c) => acc + c.targetValue, 0);
+  // Mudar a unidade de medida depois que já existe check-in num filho distorce os
+  // valores já registrados (ex.: "5 unidades" viraria "5 reais") · card 86ahbgzaa /
+  // alinhamento técnico. Um filho com `lastCheckinDate` preenchido já recebeu check-in ·
+  // basta um pra travar a unidade da decomposição.
+  const decompositionHasCheckin = children.some(c => c.lastCheckinDate != null);
   // Trocar o tipo (perfil) com filhos existentes é destrutivo: os filhos foram
   // criados sob outro perfil, então serão apagados (confirmação antes de salvar).
   const typeChanged = isDecomposedParent && editing != null && type !== editing.type;
@@ -88,7 +93,7 @@ function KrFormBody({
     parsedTarget < childrenTargetSum;
   const unitSuffix = unit ? ` ${unit}` : '';
   const metaBelowChildrenError = metaBelowChildren
-    ? `A meta (${parsedTarget}${unitSuffix}) está abaixo da soma das metas dos KRs filhos (${childrenTargetSum}${unitSuffix}). Ajuste os KRs filhos antes de reduzir a meta do pai.`
+    ? `A meta (${parsedTarget}${unitSuffix}) está abaixo da soma das metas dos KRs filhos (${childrenTargetSum}${unitSuffix}). Ajuste os KRs filhos antes de reduzir a meta do KR de origem.`
     : null;
 
   // Valor inicial obrigatório, mas aceita 0 · valida preenchimento (string não
@@ -214,7 +219,29 @@ function KrFormBody({
             <span className={formStyles.formLabel}>
               Unidade de medida <span className={formStyles.requiredMark}>*</span>
             </span>
-            <UnitSelect value={unit} onChange={setUnit} />
+            <UnitSelect value={unit} onChange={setUnit} disabled={decompositionHasCheckin} />
+            {decompositionHasCheckin && (
+              <span
+                className={formStyles.fieldHint}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 'var(--sl-spacing-xxs)',
+                }}
+              >
+                Unidade travada · já existe check-in na decomposição
+                <Tooltip
+                  text="Alterar a unidade agora distorceria os valores já registrados nos check-ins."
+                  side="top"
+                >
+                  <HelpCircle
+                    size={13}
+                    aria-label="Por que a unidade está travada"
+                    style={{ cursor: 'help', flexShrink: 0 }}
+                  />
+                </Tooltip>
+              </span>
+            )}
           </div>
         </div>
 

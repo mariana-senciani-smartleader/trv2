@@ -18,6 +18,7 @@ import {
   mockOKRs,
 } from '../modules/shared/metas/data';
 import { withEffectiveStatus } from '../modules/shared/metas/logic/cycles';
+import { krProgressFraction } from '../modules/shared/metas/logic/progress';
 
 const DAY_MS = 86_400_000;
 
@@ -30,8 +31,15 @@ function genId(prefix: string): string {
  * PRD §11/§12.4). Rodada após TODA mutação de KR/check-in · mantém o pai derivado sem
  * tocar nos consumidores (progresso, anéis, gráficos e média do OKR leem os campos do KR):
  *
- *  - `currentValue` do pai = soma dos `currentValue` dos filhos ativos · a fórmula do
- *    próprio pai (`calculateKRProgress`) resolve growth/redução em cima desse valor.
+ *  - `currentValue` do pai = reconstruído a partir do PROGRESSO PONDERADO dos filhos
+ *    (card 86ahbgzaa): `progresso_pai = Σ(fração_filho_capada × peso_filho)`, com
+ *    `peso = |meta − inicial|` (a fatia da meta que o filho representa) e cada fração
+ *    LIMITADA a 100% (coerência com a média de OKR · superávit do filho não contamina o
+ *    pai; ele aparece no número do filho e propaga o badge via krTreeHasSurplus). Funciona
+ *    igual para aumento e redução (distância percorrida ÷ planejada) · para aumento aditivo
+ *    bem-formado o número coincide com a soma dos valores (sem filho em superávit). O valor
+ *    absoluto é reprojetado no eixo inicial→meta do pai para os consumidores (progresso,
+ *    anéis, gráficos) seguirem lendo `currentValue` + `calculateKRProgress` sem mudança.
  *  - `lastCheckinDate` do pai = a PIOR data entre os filhos (a mais antiga · maior atraso),
  *    ou `undefined` se algum filho nunca fez check-in · assim `getKRUpdateStatus` entrega
  *    automaticamente o "pior status entre os filhos" (PRD §15).
@@ -42,7 +50,8 @@ function genId(prefix: string): string {
 function recomputeParents(krs: KeyResult[]): KeyResult[] {
   const childrenByParent = new Map<string, KeyResult[]>();
   for (const kr of krs) {
-    if (kr.active && kr.parentKrId) {
+    // Filhos ativos + os removidos com resultado preservado (seguem no consolidado).
+    if ((kr.active || kr.resultPreserved) && kr.parentKrId) {
       const arr = childrenByParent.get(kr.parentKrId);
       if (arr) arr.push(kr);
       else childrenByParent.set(kr.parentKrId, [kr]);
@@ -52,7 +61,23 @@ function recomputeParents(krs: KeyResult[]): KeyResult[] {
   return krs.map(kr => {
     const children = childrenByParent.get(kr.id);
     if (!children) return kr;
-    const currentValue = children.reduce((acc, c) => acc + c.currentValue, 0);
+    // Progresso ponderado dos filhos → fração consolidada do pai. Peso = tamanho da meta
+    // do filho (|meta − inicial|). Cada filho contribui LIMITADO a 100% (mesma regra da
+    // média de OKR · krProgressCapped): o superávit aparece no número do FILHO e o badge
+    // propaga pelo krTreeHasSurplus, mas NÃO contamina o consolidado do pai. Se todos os
+    // filhos têm meta nula (peso 0), cai na média simples para não dividir por zero.
+    const weights = children.map(c => Math.abs(c.targetValue - c.initialValue));
+    const totalWeight = weights.reduce((acc, w) => acc + w, 0);
+    const cappedFractions = children.map(c => Math.min(1, krProgressFraction(c)));
+    const fraction =
+      totalWeight === 0
+        ? cappedFractions.reduce((acc, f) => acc + f, 0) / children.length
+        : cappedFractions.reduce((acc, f, i) => acc + f * weights[i], 0) / totalWeight;
+    // Reprojeta a fração no eixo inicial→meta do pai (respeita aumento vs redução).
+    const currentValue =
+      kr.type === 'growth'
+        ? kr.initialValue + fraction * (kr.targetValue - kr.initialValue)
+        : kr.initialValue - fraction * (kr.initialValue - kr.targetValue);
     const anyNever = children.some(c => !c.lastCheckinDate);
     const lastCheckinDate = anyNever
       ? undefined
@@ -70,6 +95,9 @@ export function MetasProvider({ children }: { children: ReactNode }) {
   const [okrs, setOkrs] = useState<OKR[]>(mockOKRs);
   const [krs, setKrs] = useState<KeyResult[]>(() => recomputeParents(mockKRs));
   const [checkIns, setCheckIns] = useState<CheckIn[]>(mockCheckIns);
+  // Política do Admin (Configurações) · ao remover um KR filho com resultado: preservar
+  // (padrão) mantém a contribuição no consolidado da origem; limpar recalcula sem ele.
+  const [preserveChildResultOnRemoval, setPreserveChildResultOnRemoval] = useState(true);
   /* Comentários de análise já lidos · chave `${persona}::${commentId}` (leitura é
      por pessoa). Marcado ao expandir o check-in · in-memory no protótipo. */
   const [readCommentEntries, setReadCommentEntries] = useState<Set<string>>(() => new Set());
@@ -686,6 +714,8 @@ export function MetasProvider({ children }: { children: ReactNode }) {
       updateKR,
       deleteKR,
       reopenKR,
+      preserveChildResultOnRemoval,
+      setPreserveChildResultOnRemoval,
       addCheckIn,
       updateCheckInComment,
       addCheckInManagerComment,
@@ -727,6 +757,7 @@ export function MetasProvider({ children }: { children: ReactNode }) {
       updateKR,
       deleteKR,
       reopenKR,
+      preserveChildResultOnRemoval,
       addCheckIn,
       updateCheckInComment,
       addCheckInManagerComment,

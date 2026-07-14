@@ -4,18 +4,27 @@ const DAY_MS = 1000 * 60 * 60 * 24;
 const UPDATED_THRESHOLD_DAYS = 7;
 const LATE_THRESHOLD_DAYS = 14;
 
+/**
+ * Fração de progresso (0..∞, piso 0) SEM arredondar · base do % exibido e da
+ * consolidação ponderada do pai. Resolve aumento (growth) e redução na mesma
+ * direção "distância percorrida ÷ distância planejada".
+ */
+export function krProgressFraction(kr: KeyResult): number {
+  if (kr.type === 'growth') {
+    const denominator = kr.targetValue - kr.initialValue;
+    if (denominator === 0) return 1;
+    return Math.max(0, (kr.currentValue - kr.initialValue) / denominator);
+  }
+  const denominator = kr.initialValue - kr.targetValue;
+  if (denominator === 0) return 1;
+  return Math.max(0, (kr.initialValue - kr.currentValue) / denominator);
+}
+
 export function calculateKRProgress(kr: KeyResult): number {
   // Progresso medido da linha de base (valor inicial · obrigatório) até a meta · PRD §10.
   // SEM teto de 100: superávit (passar da meta) aparece no número (ex.: 180%). Piso 0.
   // Quem desenha barra/anel é que trava o PREENCHIMENTO visual em 100%, não o número.
-  if (kr.type === 'growth') {
-    const denominator = kr.targetValue - kr.initialValue;
-    if (denominator === 0) return 100;
-    return Math.max(0, Math.round(((kr.currentValue - kr.initialValue) / denominator) * 100));
-  }
-  const denominator = kr.initialValue - kr.targetValue;
-  if (denominator === 0) return 100;
-  return Math.max(0, Math.round(((kr.initialValue - kr.currentValue) / denominator) * 100));
+  return Math.round(krProgressFraction(kr) * 100);
 }
 
 export function getKRUpdateStatus(kr: KeyResult, now: Date = new Date()): UpdateStatus {

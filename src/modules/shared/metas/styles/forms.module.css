@@ -70,6 +70,12 @@
   color: var(--sl-brand-600);
 }
 
+.fieldHint {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+  margin-top: var(--sl-spacing-xxs);
+}
+
 .textarea {
   width: 100%;
   min-height: 80px;

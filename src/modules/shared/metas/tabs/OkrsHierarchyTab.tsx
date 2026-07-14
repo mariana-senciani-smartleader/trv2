@@ -148,7 +148,10 @@ export default function OkrsHierarchyTab({ onCycleCreated }: OkrsHierarchyTabPro
   // Base de VISIBILIDADE · encerrados só aparecem (esmaecidos) com o toggle ligado.
   const cycleOkrs = calcOkrs.filter(o => o.active || showClosedOkrs);
   const cycleKrs = calcKrs.filter(
-    kr => cycleOkrs.some(o => o.id === kr.okrId) && (kr.active || showClosedOkrs),
+    kr =>
+      cycleOkrs.some(o => o.id === kr.okrId) &&
+      // Preservados (removidos mas com resultado mantido) aparecem sempre · read-only.
+      (kr.active || kr.resultPreserved || showClosedOkrs),
   );
 
   const { visibleOkrIds, visibleKrIds, matchedKrIds, okrCardIds } = computeSearchVisibility(

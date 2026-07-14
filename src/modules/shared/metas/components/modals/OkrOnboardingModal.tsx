@@ -137,9 +137,9 @@ function buildSteps(profile: OnboardingProfile): OnboardingStep[] {
             <div className={styles.treeChild}>KR filho 2: Gerar 200 leads</div>
           </div>
           <ul className={styles.bullets}>
-            <li>O KR pai não recebe check-in · o check-in acontece nos filhos.</li>
-            <li>O resultado do pai é a <strong>soma dos filhos</strong>.</li>
-            <li>O pai assume o <strong>pior status</strong> entre os filhos.</li>
+            <li>O KR de origem não recebe check-in · o check-in acontece nos filhos.</li>
+            <li>O resultado do KR de origem é a <strong>soma dos filhos</strong>.</li>
+            <li>O KR de origem assume o <strong>pior status</strong> entre os filhos.</li>
           </ul>
         </>
       ),

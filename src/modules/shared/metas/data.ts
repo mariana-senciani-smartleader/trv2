@@ -403,6 +403,50 @@ export const mockKRs: KeyResult[] = [
     lastCheckinDate: daysAgo(11),
     createdAt: cycleStart,
   },
+  // Decomposição SEM check-in ainda · progresso ZERO nos filhos (nenhum tem
+  // lastCheckinDate). Demonstra o KR pai com a unidade de medida ainda EDITÁVEL · a
+  // trava de unidade só passa a valer após o primeiro check-in num filho (card 86ahbgzaa).
+  {
+    id: 'kr-18',
+    okrId: 'okr-3',
+    title: 'Publicar 4 estudos de caso de clientes',
+    responsible: 'Mariana Costa',
+    targetValue: 4,
+    currentValue: 0,
+    initialValue: 0,
+    type: 'growth',
+    unit: 'UN',
+    active: true,
+    createdAt: cycleStart,
+  },
+  {
+    id: 'kr-19',
+    okrId: 'okr-3',
+    parentKrId: 'kr-18',
+    title: 'Publicar 2 estudos do setor financeiro',
+    responsible: 'Fernanda Alves',
+    targetValue: 2,
+    currentValue: 0,
+    initialValue: 0,
+    type: 'growth',
+    unit: 'UN',
+    active: true,
+    createdAt: cycleStart,
+  },
+  {
+    id: 'kr-20',
+    okrId: 'okr-3',
+    parentKrId: 'kr-18',
+    title: 'Publicar 2 estudos do setor varejo',
+    responsible: 'Bruno Tavares',
+    targetValue: 2,
+    currentValue: 0,
+    initialValue: 0,
+    type: 'growth',
+    unit: 'UN',
+    active: true,
+    createdAt: cycleStart,
+  },
 ];
 
 export const mockCheckIns: CheckIn[] = [

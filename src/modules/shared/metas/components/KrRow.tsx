@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { ChevronRight, KeyRound, Plus } from 'lucide-react';
+import { ChevronRight, EyeOff, KeyRound, Plus } from 'lucide-react';
+import { Tooltip } from '@smartleader/ui';
 import type { KeyResult, OKR } from '../types';
 import { calculateKRProgress, krTreeHasSurplus } from '../logic/progress';
 import { isKrComplete } from '../logic/completeness';
@@ -185,6 +186,23 @@ export default function KrRow({
                     {allChildren.length} {allChildren.length === 1 ? 'KR Filho' : 'KRs Filhos'}
                   </span>
                 )}
+                {/* Há filhos com Visibilidade restrita que este perfil não enxerga · avisa
+                    que a contagem/consolidado inclui KRs ocultos (card 86ahbgzaa · evita
+                    a leitura de "conta N, mostra menos" como bug). */}
+                {allChildren.length > children.length && (
+                  <Tooltip
+                    text="Este KR tem KRs filhos com visibilidade restrita que você não pode ver."
+                    supportingText="A contagem e o progresso consolidado incluem esses KRs ocultos."
+                    side="top"
+                  >
+                    <span
+                      className={krStyles.krMeta}
+                      style={{ display: 'inline-flex', alignItems: 'center', cursor: 'help' }}
+                    >
+                      <EyeOff size={12} aria-label="Contém KRs filhos restritos" />
+                    </span>
+                  </Tooltip>
+                )}
               </div>
             )}
           </div>
@@ -207,10 +225,14 @@ export default function KrRow({
                     ...(canManageKr
                       ? [{ label: 'Editar', onClick: guardWrite(() => onEditKr(kr)) }]
                       : []),
-                    {
-                      label: 'Criar KR filho',
-                      onClick: guardWrite(() => setCreatingChild(true)),
-                    },
+                    // Decompor (criar KR filho) = mesma permissão de gerir o KR ·
+                    // responsável do KR pai, Admin e Gestor (canCloseKr). Card 86ahbgzaa.
+                    ...(canManageKr
+                      ? [{
+                          label: 'Criar KR filho',
+                          onClick: guardWrite(() => setCreatingChild(true)),
+                        }]
+                      : []),
                     ...(canManageKr
                       ? [{
                           label: 'Encerrar KR',

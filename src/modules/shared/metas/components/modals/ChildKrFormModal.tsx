@@ -86,10 +86,10 @@ function ChildKrFormBody({
   const exceedsParent = targetValue.trim() !== '' && remaining < 0;
   const sumShortWarning =
     targetValue.trim() !== '' && remaining > 0
-      ? `A soma das metas dos filhos (${plannedSum} ${parentUnit}) ainda não completa a meta do KR pai (${parentKr.targetValue} ${parentUnit}). Faltam ${remaining} ${parentUnit}. Você pode salvar assim mesmo.`
+      ? `A soma das metas dos filhos (${plannedSum} ${parentUnit}) ainda não completa a meta do KR de origem (${parentKr.targetValue} ${parentUnit}). Faltam ${remaining} ${parentUnit}. Você pode salvar assim mesmo.`
       : null;
   const sumExceedError = exceedsParent
-    ? `A soma das metas dos filhos (${plannedSum} ${parentUnit}) excede a meta do KR pai (${parentKr.targetValue} ${parentUnit}) em ${Math.abs(remaining)} ${parentUnit}. Ajuste os valores para não ultrapassar a meta do pai.`
+    ? `A soma das metas dos filhos (${plannedSum} ${parentUnit}) excede a meta do KR de origem (${parentKr.targetValue} ${parentUnit}) em ${Math.abs(remaining)} ${parentUnit}. Ajuste os valores para não ultrapassar a meta do KR de origem.`
     : null;
 
   const handleSave = () => {
