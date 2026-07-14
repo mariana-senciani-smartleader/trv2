@@ -1,11 +1,8 @@
 import { useState } from 'react';
 import { Bell, BellOff, Clock, Crown, Settings, User, X } from 'lucide-react';
 import { Toggle } from '@smartleader/ui';
-import {
-  DEFAULT_FREQUENCY,
-  frequencyLabel,
-  type Frequency,
-} from '../logic/settings';
+import { frequencyLabel, type Frequency } from '../logic/settings';
+import { useMetas } from '../../../../hooks/useMetas';
 import SettingsFrequencySection from './SettingsFrequencySection';
 import styles from '../styles/settingsModal.module.css';
 
@@ -34,14 +31,22 @@ function OkrsSettingsModalBody({
   onClose: () => void;
   onSaved?: (toast: SettingsToastPayload) => void;
 }) {
+  const { notificationSettings, updateNotificationSettings } = useMetas();
   const [activeSection, setActiveSection] = useState<Section>('notifications');
-  const [notificationsEnabled, setNotificationsEnabled] = useState(true);
-  const [collaboratorFreq, setCollaboratorFreq] = useState<Frequency>(DEFAULT_FREQUENCY);
-  const [leaderFreq, setLeaderFreq] = useState<Frequency>(DEFAULT_FREQUENCY);
+  const [notificationsEnabled, setNotificationsEnabled] = useState(notificationSettings.enabled);
+  const [collaboratorFreq, setCollaboratorFreq] = useState<Frequency>(
+    notificationSettings.collaborator,
+  );
+  const [leaderFreq, setLeaderFreq] = useState<Frequency>(notificationSettings.leader);
 
   // Não fecha por Escape nem clique fora · só pelo X ou por uma action (item 6).
 
   const handleSave = () => {
+    updateNotificationSettings({
+      enabled: notificationsEnabled,
+      collaborator: collaboratorFreq,
+      leader: leaderFreq,
+    });
     if (!notificationsEnabled) {
       onSaved?.({
         title: 'Configurações salvas',
@@ -54,7 +59,7 @@ function OkrsSettingsModalBody({
           <>
             Colaborador: {frequencyLabel(collaboratorFreq)}
             <br />
-            Líder: {frequencyLabel(leaderFreq)}
+            Gestor: {frequencyLabel(leaderFreq)}
           </>
         ),
       });
@@ -85,7 +90,7 @@ function OkrsSettingsModalBody({
               Configurações de OKR
             </span>
             <span className={styles.headerSubtitle}>
-              Defina como o módulo notifica colaboradores e líderes sobre check-ins
+              Defina como o módulo notifica colaboradores e gestores sobre check-ins
             </span>
           </div>
           <button
@@ -139,7 +144,7 @@ function OkrsSettingsModalBody({
                     <div className={styles.masterText}>
                       <h3 className={styles.masterTitle}>Ativar notificações do módulo de OKR</h3>
                       <p className={styles.masterHint}>
-                        Quando desativado, nenhuma notificação de OKR será enviada a colaboradores ou líderes, independentemente da frequência configurada.
+                        Quando desativado, nenhuma notificação de OKR será enviada a colaboradores ou gestores, independentemente da frequência configurada.
                       </p>
                     </div>
                   </div>
@@ -157,7 +162,7 @@ function OkrsSettingsModalBody({
                 <div className={styles.sectionHeader}>
                   <span className={styles.sectionTitle}>Frequência de notificação</span>
                   <span className={styles.sectionSubtitle}>
-                    Defina o intervalo de lembretes para colaboradores e líderes.
+                    Defina o intervalo de lembretes para colaboradores e gestores.
                   </span>
                 </div>
 
@@ -174,8 +179,8 @@ function OkrsSettingsModalBody({
                 <SettingsFrequencySection
                   profile="leader"
                   icon={<Crown size={16} strokeWidth={2} />}
-                  title="Líder"
-                  description="Frequência com que o líder será notificado sobre os liderados que não realizaram o check-in."
+                  title="Gestor"
+                  description="Frequência com que o gestor será notificado sobre os liderados que não realizaram o check-in."
                   value={leaderFreq}
                   onChange={setLeaderFreq}
                   disabled={!notificationsEnabled}

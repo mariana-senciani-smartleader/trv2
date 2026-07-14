@@ -1,11 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Bell, BellOff, Calendar, Crown, GitBranch, User } from 'lucide-react';
 import { Button, Notification, Toggle } from '@smartleader/ui';
-import {
-  DEFAULT_FREQUENCY,
-  frequencyLabel,
-  type Frequency,
-} from '../logic/settings';
+import { frequencyLabel, type Frequency } from '../logic/settings';
 import { useMetas } from '../../../../hooks/useMetas';
 import { useMetasOkrVersion } from '../../../../hooks/useMetasOkrVersion';
 import SettingsFrequencySection from '../components/SettingsFrequencySection';
@@ -24,11 +20,18 @@ interface ToastState {
 
 export default function OkrsSettingsTab() {
   const { version } = useMetasOkrVersion();
-  const { preserveChildResultOnRemoval, setPreserveChildResultOnRemoval } = useMetas();
+  const {
+    preserveChildResultOnRemoval,
+    setPreserveChildResultOnRemoval,
+    notificationSettings,
+    updateNotificationSettings,
+  } = useMetas();
   const isV5 = version === 'v5' || version === 'v6' || version === 'v7';
-  const [notificationsEnabled, setNotificationsEnabled] = useState(true);
-  const [collaboratorFreq, setCollaboratorFreq] = useState<Frequency>(DEFAULT_FREQUENCY);
-  const [leaderFreq, setLeaderFreq] = useState<Frequency>(DEFAULT_FREQUENCY);
+  const [notificationsEnabled, setNotificationsEnabled] = useState(notificationSettings.enabled);
+  const [collaboratorFreq, setCollaboratorFreq] = useState<Frequency>(
+    notificationSettings.collaborator,
+  );
+  const [leaderFreq, setLeaderFreq] = useState<Frequency>(notificationSettings.leader);
   const [toast, setToast] = useState<ToastState | null>(null);
   const toastTimer = useRef<number | null>(null);
 
@@ -42,6 +45,11 @@ export default function OkrsSettingsTab() {
   }, [toast]);
 
   const handleSave = () => {
+    updateNotificationSettings({
+      enabled: notificationsEnabled,
+      collaborator: collaboratorFreq,
+      leader: leaderFreq,
+    });
     if (!notificationsEnabled) {
       setToast({
         id: Date.now(),
@@ -57,7 +65,7 @@ export default function OkrsSettingsTab() {
         <>
           Colaborador: {frequencyLabel(collaboratorFreq)}
           <br />
-          Líder: {frequencyLabel(leaderFreq)}
+          Gestor: {frequencyLabel(leaderFreq)}
         </>
       ),
     });
@@ -90,7 +98,7 @@ export default function OkrsSettingsTab() {
           <div className={styles.masterText}>
             <h3 className={styles.masterTitle}>Ativar notificações do módulo de OKR</h3>
             <p className={styles.masterHint}>
-              Quando desativado, nenhuma notificação de OKR será enviada a colaboradores ou líderes, independentemente da frequência configurada.
+              Quando desativado, nenhuma notificação de OKR será enviada a colaboradores ou gestores, independentemente da frequência configurada.
             </p>
           </div>
         </div>
@@ -115,8 +123,8 @@ export default function OkrsSettingsTab() {
       <SettingsFrequencySection
         profile="leader"
         icon={<Crown size={16} strokeWidth={2} />}
-        title="Líder"
-        description="Frequência com que o líder será notificado sobre os liderados que não realizaram o check-in."
+        title="Gestor"
+        description="Frequência com que o gestor será notificado sobre os liderados que não realizaram o check-in."
         value={leaderFreq}
         onChange={setLeaderFreq}
         disabled={!notificationsEnabled}

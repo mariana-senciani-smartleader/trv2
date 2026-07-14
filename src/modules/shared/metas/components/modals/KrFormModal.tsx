@@ -32,6 +32,29 @@ const TYPE_OPTIONS = [
   { value: 'reduction', label: 'Redução' },
 ] as const;
 
+/** Hint de campo travado (unidade/tipo) · label + tooltip explicando o porquê. */
+function FieldLockHint({ label, tooltip }: { label: string; tooltip: string }) {
+  return (
+    <span
+      className={formStyles.fieldHint}
+      style={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: 'var(--sl-spacing-xxs)',
+      }}
+    >
+      {label}
+      <Tooltip text={tooltip} side="top">
+        <HelpCircle
+          size={13}
+          aria-label="Por que este campo está travado"
+          style={{ cursor: 'help', flexShrink: 0 }}
+        />
+      </Tooltip>
+    </span>
+  );
+}
+
 function KrFormBody({
   okrId,
   editing,
@@ -79,6 +102,13 @@ function KrFormBody({
   // alinhamento técnico. Um filho com `lastCheckinDate` preenchido já recebeu check-in ·
   // basta um pra travar a unidade da decomposição.
   const decompositionHasCheckin = children.some(c => c.lastCheckinDate != null);
+  // Um KR comum (sem filhos) que já recebeu check-in direto corre o mesmo risco:
+  // trocar a unidade OU o tipo (crescimento ↔ redução) depois distorce os valores
+  // já registrados nos check-ins (ex.: "vendi 5 unidades" viraria "vendi 5 reais").
+  // Trava ambos nesse caso · card 86ahbgzaa / alinhamento técnico.
+  const ownHasCheckin = !isDecomposedParent && editing?.lastCheckinDate != null;
+  const unitLocked = decompositionHasCheckin || ownHasCheckin;
+  const typeLocked = ownHasCheckin;
   // Trocar o tipo (perfil) com filhos existentes é destrutivo: os filhos foram
   // criados sob outro perfil, então serão apagados (confirmação antes de salvar).
   const typeChanged = isDecomposedParent && editing != null && type !== editing.type;
@@ -213,34 +243,25 @@ function KrFormBody({
               value={type}
               onChange={v => setType(v as KRType)}
               options={TYPE_OPTIONS.map(o => ({ value: o.value, label: o.label }))}
+              disabled={typeLocked}
             />
+            {typeLocked && (
+              <FieldLockHint
+                label="Tipo travado · já existe check-in registrado"
+                tooltip="Alterar o tipo agora distorceria os valores já registrados nos check-ins."
+              />
+            )}
           </div>
           <div className={formStyles.formField}>
             <span className={formStyles.formLabel}>
               Unidade de medida <span className={formStyles.requiredMark}>*</span>
             </span>
-            <UnitSelect value={unit} onChange={setUnit} disabled={decompositionHasCheckin} />
-            {decompositionHasCheckin && (
-              <span
-                className={formStyles.fieldHint}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 'var(--sl-spacing-xxs)',
-                }}
-              >
-                Unidade travada · já existe check-in na decomposição
-                <Tooltip
-                  text="Alterar a unidade agora distorceria os valores já registrados nos check-ins."
-                  side="top"
-                >
-                  <HelpCircle
-                    size={13}
-                    aria-label="Por que a unidade está travada"
-                    style={{ cursor: 'help', flexShrink: 0 }}
-                  />
-                </Tooltip>
-              </span>
+            <UnitSelect value={unit} onChange={setUnit} disabled={unitLocked} />
+            {unitLocked && (
+              <FieldLockHint
+                label="Unidade travada · já existe check-in registrado"
+                tooltip="Alterar a unidade agora distorceria os valores já registrados nos check-ins."
+              />
             )}
           </div>
         </div>

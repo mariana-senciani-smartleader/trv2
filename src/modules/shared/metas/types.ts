@@ -116,6 +116,10 @@ export interface CheckIn {
   comment?: string;
   /** Marca de edição da observação (`comment`) · só autor/Admin editam (visibility). */
   commentEditedAt?: string;
+  /** Marca de edição do valor do check-in (correção de erro de digitação) · só
+   *  autor/Admin editam. Editar o valor do último check-in recalcula o valor atual
+   *  do KR; nos anteriores, corrige só o registro do histórico. */
+  valueEditedAt?: string;
   /** Comentários de análise do gestor/Admin no histórico deste check-in. */
   managerComments?: CheckInManagerComment[];
   /** Líder/gestor sinalizou que NÃO concorda com o resultado deste check-in.

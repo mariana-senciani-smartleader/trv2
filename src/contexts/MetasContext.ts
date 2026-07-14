@@ -7,6 +7,7 @@ import type {
   KeyResult,
   OKR,
 } from '../modules/shared/metas/types';
+import type { NotificationSettings } from '../modules/shared/metas/logic/settings';
 
 export interface MetasContextValue {
   cycles: Cycle[];
@@ -71,10 +72,18 @@ export interface MetasContextValue {
    *  false = limpar (o filho sai e o consolidado é recalculado sem ele). */
   preserveChildResultOnRemoval: boolean;
   setPreserveChildResultOnRemoval: (value: boolean) => void;
+  /** Configurações de notificação de check-in (Admin · Configurações). Compartilhado
+   *  entre a tela de settings e o tooltip de notificações no detalhe do KR. */
+  notificationSettings: NotificationSettings;
+  updateNotificationSettings: (patch: Partial<NotificationSettings>) => void;
   addCheckIn: (checkIn: Omit<CheckIn, 'id' | 'createdAt'>) => string;
   /** Edita a observação (`comment`) de um check-in já registrado e marca `commentEditedAt`.
    *  Permissão (autor/Admin) é aplicada na UI (`canEditCheckInComment`). */
   updateCheckInComment: (id: string, comment: string) => void;
+  /** Edita o valor de um check-in já registrado (correção de erro) e marca `valueEditedAt`.
+   *  Quando `isLatest`, recalcula o valor atual do KR (`krId`) · senão corrige só o
+   *  registro do histórico. Permissão (autor/Admin) aplicada na UI. */
+  updateCheckInValue: (checkInId: string, krId: string, value: number, isLatest: boolean) => void;
   /** Acrescenta um comentário de análise (gestor/Admin) ao histórico de um check-in. */
   addCheckInManagerComment: (
     checkInId: string,
@@ -95,6 +104,11 @@ export interface MetasContextValue {
   isCommentRead: (persona: string, commentId: string) => boolean;
   /** Marca comentários de análise como lidos pela `persona` (ao expandir o check-in). */
   markCheckInCommentsRead: (persona: string, commentIds: string[]) => void;
+  /** Check-in já aberto (expandido) pela `persona`. Usado pra sinalizar ao gestor/Admin,
+   *  no histórico consolidado, quais check-ins de filhos ele ainda não revisou. */
+  isCheckinSeen: (persona: string, checkInId: string) => boolean;
+  /** Marca um check-in como aberto pela `persona` (ao expandir). */
+  markCheckinSeen: (persona: string, checkInId: string) => void;
 }
 
 export const MetasContext = createContext<MetasContextValue | null>(null);

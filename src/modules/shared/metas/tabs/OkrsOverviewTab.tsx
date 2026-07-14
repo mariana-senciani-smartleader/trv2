@@ -324,6 +324,8 @@ export default function OkrsOverviewTab({ onCycleCreated }: OkrsOverviewTabProps
         open={checkInKr !== null}
         onClose={closeCheckIn}
         kr={checkInKrFresh}
+        pendingKrs={pendingKrs}
+        onSelectNext={setCheckInKr}
         onSaved={() => showSuccessToast('Check-in realizado com sucesso.')}
       />
       {successToast && (

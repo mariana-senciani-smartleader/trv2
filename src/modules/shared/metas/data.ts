@@ -493,13 +493,32 @@ export const mockCheckIns: CheckIn[] = [
     responsible: 'Carlos Silva',
     createdAt: daysAgo(7),
   },
+  // Check-ins da decomposição de kr-5 · vivem nos FILHOS (o KR de origem não recebe
+  // check-in direto). O detalhe do pai mostra estes de forma consolidada (read-only).
   {
     id: 'ci-3',
-    krId: 'kr-5',
-    value: 2100,
-    previousValue: 1800,
-    responsible: 'Julia Mendes',
+    krId: 'kr-7',
+    value: 800,
+    previousValue: 0,
+    responsible: 'Fernanda Alves',
+    createdAt: daysAgo(20),
+  },
+  {
+    id: 'ci-4',
+    krId: 'kr-7',
+    value: 1400,
+    previousValue: 800,
+    responsible: 'Fernanda Alves',
     comment: 'Campanha de LinkedIn performando bem',
-    createdAt: daysAgo(2),
+    createdAt: daysAgo(12),
+  },
+  {
+    id: 'ci-5',
+    krId: 'kr-8',
+    value: 3000,
+    previousValue: 1200,
+    responsible: 'Bruno Tavares',
+    comment: 'Google Ads escalou acima do previsto',
+    createdAt: daysAgo(7),
   },
 ];

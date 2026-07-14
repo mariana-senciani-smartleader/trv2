@@ -211,6 +211,63 @@
   min-width: 64px;
 }
 
+/* Preview de check-in · barra dentro de barra. Base sólida (progresso que
+   permanece) + segmento do delta: verde quando aumenta, vermelho quando reduz.
+   Preenchimento trava em 100%; o label mostra o valor real (superávit visível). */
+.checkinPreview {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+  width: 100%;
+}
+
+.checkinPreviewTrack {
+  flex: 1;
+  display: flex;
+  height: 6px;
+  border-radius: var(--sl-radius-full);
+  background-color: var(--sl-gray-200);
+  overflow: hidden;
+}
+
+.checkinPreviewBase {
+  height: 100%;
+  flex-shrink: 0;
+  background-color: var(--sl-brand-500);
+  transition: width 0.3s ease;
+}
+
+.checkinPreviewDelta {
+  height: 100%;
+  flex-shrink: 0;
+  transition: width 0.3s ease;
+}
+
+.checkinPreviewDeltaGain {
+  background-color: var(--sl-success-600);
+}
+
+.checkinPreviewDeltaLoss {
+  background-color: var(--sl-error-600);
+}
+
+/* Ponta que lidera o preenchimento · arredonda só a extremidade direita (a
+   esquerda é clipada pelo track; a junção base↔delta fica reta). */
+.checkinPreviewLead {
+  border-top-right-radius: var(--sl-radius-full);
+  border-bottom-right-radius: var(--sl-radius-full);
+}
+
+.checkinPreviewLabel {
+  font-size: var(--sl-text-sm);
+  font-weight: 500;
+  color: var(--sl-text-secondary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-align: right;
+  min-width: 64px;
+}
+
 /* KR expanded panel */
 .krExpandedWrapper {
   padding: var(--sl-spacing-md) var(--sl-spacing-xl);
@@ -385,6 +442,16 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Origem do check-in no histórico consolidado (nome do KR filho). */
+.historySource {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--sl-text-secondary);
+  font-weight: 500;
+}
+
 .historyComment {
   color: var(--sl-text-quaternary);
   white-space: nowrap;
@@ -555,12 +622,51 @@
   font-weight: 600;
 }
 
-/* Conteúdo expandido do check-in (observação, evidências, thread). */
+/* Conteúdo expandido do check-in · grupos rotulados (Resultado, Observação,
+   Evidências, Análise) com espaçamento maior ENTRE grupos que dentro deles. */
 .historyItemBody {
   display: flex;
   flex-direction: column;
-  gap: var(--sl-spacing-sm);
+  gap: var(--sl-spacing-md);
   margin-top: var(--sl-spacing-sm);
+}
+
+/* Grupo rotulado · eyebrow + conteúdo (gap interno curto). */
+.historyField {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xxs);
+}
+
+.historyFieldLabel {
+  font-size: var(--sl-text-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--sl-text-quaternary);
+}
+
+/* Resultado · elemento primário do corpo (valor em destaque). */
+.historyResultRow {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sl-spacing-sm);
+}
+
+.historyResultValue {
+  font-size: var(--sl-text-sm);
+  font-weight: 600;
+  color: var(--sl-text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Zona de análise do gestor (não-aceite + thread) · separada por divisória. */
+.historyAnalysis {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-sm);
+  padding-top: var(--sl-spacing-sm);
+  border-top: 1px dashed var(--sl-border-secondary);
 }
 
 /* Check-in cujo resultado o líder/gestor não aceitou · borda âmbar em todo o item. */
@@ -658,9 +764,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--sl-spacing-sm);
-  margin-top: var(--sl-spacing-xs);
-  padding-top: var(--sl-spacing-sm);
-  border-top: 1px dashed var(--sl-border-secondary);
 }
 
 .reviewComment {

@@ -1,9 +1,10 @@
 import { useRef, useState } from 'react';
-import { Button, Checkbox, Modal, Tag } from '@smartleader/ui';
+import { Button, Checkbox, Input, Modal, Tag, Tooltip } from '@smartleader/ui';
 import {
   AlertTriangle,
   ChevronDown,
   ChevronRight,
+  HelpCircle,
   MessageSquare,
   MessageSquarePlus,
   Paperclip,
@@ -25,16 +26,21 @@ import {
   canEditCheckInComment,
   canEditManagerComment,
   canReviewCheckIn,
+  computeMetasVisibility,
   currentUserName,
 } from '../../logic/visibility';
 import SiaTextarea from '../SiaTextarea';
-import { calculateKRProgress } from '../../logic/progress';
+import { calculateKRProgress, krTreeHasSurplus } from '../../logic/progress';
 import { krHasChildren } from '../../logic/overview';
 import { getManagerForKr } from '../../logic/managers';
 import { getTeamLabel } from '../../logic/teams';
+import { unitInputAddons } from '../../logic/unitInputAddons';
+import { frequencyAdverb, gestorCadence } from '../../logic/settings';
+import { EVIDENCE_MAX_MB, rejectEvidenceReason } from '../../logic/evidence';
 import { formatDateBR, truncate, KR_TITLE_MAX_DISPLAY } from '../../logic/format';
 import { KR_HISTORY_PREVIEW_LIMIT } from '../../logic/constants';
 import MiniProgress from '../MiniProgress';
+import SurplusBadge from '../SurplusBadge';
 import ConfirmDeleteEvidenceModal from './ConfirmDeleteEvidenceModal';
 import krStyles from '../../styles/kr.module.css';
 
@@ -137,14 +143,24 @@ function CheckInHistoryItem({
   kr,
   okrs,
   krs,
+  isLatest,
+  sourceLabel,
 }: {
   checkIn: CheckIn;
+  /** KR dono deste check-in. No consolidado do KR de origem é o KR FILHO · assim as
+   *  ações (editar valor/observação, análise) operam no filho, replicando o que é
+   *  possível na tela do próprio filho. */
   kr: KeyResult;
   okrs: OKR[];
   krs: KeyResult[];
+  /** É o check-in mais recente do KR (filho)? Só ele recalcula o valor atual ao editar. */
+  isLatest: boolean;
+  /** Rótulo da origem do check-in (nome do KR filho) · exibido no consolidado. */
+  sourceLabel?: string;
 }) {
   const {
     updateCheckInComment,
+    updateCheckInValue,
     addCheckInManagerComment,
     updateCheckInManagerComment,
     deleteCheckInManagerComment,
@@ -152,6 +168,8 @@ function CheckInHistoryItem({
     setCheckInResultRejected,
     isCommentRead,
     markCheckInCommentsRead,
+    isCheckinSeen,
+    markCheckinSeen,
   } = useMetas();
   const viewProfile = useMetasViewProfile();
   const viewer = currentUserName(viewProfile);
@@ -160,21 +178,35 @@ function CheckInHistoryItem({
   const reviews = checkIn.managerComments ?? [];
   const rejected = Boolean(checkIn.resultRejected);
   const attachments = checkIn.attachments ?? [];
+  // Superávit deste check-in · valor acima da meta do KR (folha). Sinaliza ao gestor/Admin
+  // que o excedente é real · explica por que o consolidado do pai trava em 100% (não é bug).
+  const isSurplus = calculateKRProgress({ ...kr, currentValue: checkIn.value }) > 100;
   // Comentário não lido = de outra pessoa e ainda não visto por quem olha agora.
   const hasUnread = reviews.some(c => c.author !== viewer && !isCommentRead(viewer, c.id));
+  // Gestor/Admin não recebem comentário (eles escrevem), então não têm o sinal de não
+  // lido. Pra eles, a borda azul marca o check-in que ainda NÃO foi aberto (revisado) ·
+  // "já visto vs falta" no histórico consolidado. Só vale pra quem pode revisar.
+  const notSeen = canReview && !isCheckinSeen(viewer, checkIn.id);
+  const needsAttention = hasUnread || notSeen;
   // Cada check-in colapsa numa linha · expande pra revelar observação/evidências/thread.
   const [expanded, setExpanded] = useState(false);
   const toggleExpanded = () => {
     const next = !expanded;
     setExpanded(next);
-    // Abrir marca os comentários como lidos por quem está olhando.
-    if (next && reviews.length > 0) {
-      markCheckInCommentsRead(viewer, reviews.map(c => c.id));
+    // Abrir marca o check-in como visto e os comentários como lidos por quem está olhando.
+    if (next) {
+      markCheckinSeen(viewer, checkIn.id);
+      if (reviews.length > 0) {
+        markCheckInCommentsRead(viewer, reviews.map(c => c.id));
+      }
     }
   };
 
   const [editingObs, setEditingObs] = useState(false);
   const [obsDraft, setObsDraft] = useState(checkIn.comment ?? '');
+  const [editingValue, setEditingValue] = useState(false);
+  const [valueDraft, setValueDraft] = useState(String(checkIn.value));
+  const unitSuffix = kr.unit ? ` ${kr.unit}` : '';
   const [addingReview, setAddingReview] = useState(false);
   const [reviewDraft, setReviewDraft] = useState('');
   const [editingReviewId, setEditingReviewId] = useState<string | null>(null);
@@ -182,6 +214,8 @@ function CheckInHistoryItem({
   // Evidência marcada pra exclusão (abre o modal de confirmação). Só autor/Admin remove.
   const canDeleteEvidence = canEditObs;
   const [pendingDeleteAtt, setPendingDeleteAtt] = useState<CheckInAttachment | null>(null);
+  // Evidência acima do teto (logic/evidence) não sobe · avisa neste modal informativo.
+  const [oversizeMsg, setOversizeMsg] = useState<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const startEditObs = () => {
@@ -192,17 +226,44 @@ function CheckInHistoryItem({
     updateCheckInComment(checkIn.id, obsDraft);
     setEditingObs(false);
   };
+  const startEditValue = () => {
+    setValueDraft(String(checkIn.value));
+    setEditingValue(true);
+  };
+  const parsedValueDraft = parseFloat(valueDraft);
+  const isValueDraftValid = valueDraft.trim() !== '' && !Number.isNaN(parsedValueDraft);
+  const saveValue = () => {
+    if (!isValueDraftValid) return;
+    updateCheckInValue(checkIn.id, kr.id, parsedValueDraft, isLatest);
+    setEditingValue(false);
+  };
   const handleAttachFiles = (fileList: FileList | null) => {
     if (!fileList || fileList.length === 0) return;
-    // Sem backend · o anexo vira object URL pra abrir/baixar dentro da sessão.
-    const added: CheckInAttachment[] = Array.from(fileList).map((f, i) => ({
-      id: `${checkIn.id}-att-${attachments.length + i}-${f.name}`,
-      name: f.name,
-      size: f.size,
-      type: f.type,
-      url: URL.createObjectURL(f),
-    }));
-    addCheckInAttachment(checkIn.id, added);
+    // Regra de evidência (tamanho · logic/evidence): acima do teto não sobe · avisa em
+    // modal informativo. Sem backend · o anexo vira object URL pra abrir/baixar na sessão.
+    const valid: File[] = [];
+    const rejected: File[] = [];
+    for (const f of Array.from(fileList)) {
+      (rejectEvidenceReason(f) ? rejected : valid).push(f);
+    }
+    if (valid.length > 0) {
+      const added: CheckInAttachment[] = valid.map((f, i) => ({
+        id: `${checkIn.id}-att-${attachments.length + i}-${f.name}`,
+        name: f.name,
+        size: f.size,
+        type: f.type,
+        url: URL.createObjectURL(f),
+      }));
+      addCheckInAttachment(checkIn.id, added);
+    }
+    if (rejected.length > 0) {
+      const names = rejected.map(f => f.name).join(', ');
+      setOversizeMsg(
+        rejected.length === 1
+          ? `"${names}" tem mais de ${EVIDENCE_MAX_MB} MB e não foi anexado.`
+          : `${rejected.length} arquivos têm mais de ${EVIDENCE_MAX_MB} MB e não foram anexados: ${names}.`,
+      );
+    }
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
   const submitReview = () => {
@@ -227,7 +288,7 @@ function CheckInHistoryItem({
   return (
     <div
       className={`${krStyles.historyItemRich} ${
-        hasUnread
+        needsAttention
           ? krStyles.historyItemUnread
           : rejected
             ? krStyles.historyItemRejected
@@ -244,6 +305,12 @@ function CheckInHistoryItem({
       >
         <ChevronDown size={12} className={krStyles.historyItemChevron} aria-hidden="true" />
         <span className={krStyles.historyDate}>{formatDateBR(checkIn.createdAt)}</span>
+        {sourceLabel && (
+          <span className={krStyles.historySource} title={sourceLabel}>
+            {truncate(sourceLabel, 32)}
+          </span>
+        )}
+        {isSurplus && <SurplusBadge variant="source" />}
         <span className={krStyles.historyItemMeta}>
           {rejected && (
             <span
@@ -284,234 +351,302 @@ function CheckInHistoryItem({
 
       {expanded && (
         <div className={krStyles.historyItemBody}>
-          {/* Sinalização do líder/gestor · não concorda com o resultado do check-in.
-             Editável pelo gestor/Admin (canReview); os demais só veem a marca. */}
-          {canReview ? (
-        <div className={krStyles.historyRejectRow}>
-          <Checkbox
-            size="sm"
-            checked={rejected}
-            onChange={checked =>
-              setCheckInResultRejected(checkIn.id, checked, currentUserName(viewProfile))
-            }
-          >
-            Resultado não aceito
-          </Checkbox>
-          {rejected && checkIn.resultRejectedBy && (
-            <span className={krStyles.historyRejectBy}>· {checkIn.resultRejectedBy}</span>
-          )}
-        </div>
-      ) : (
-        rejected && (
-          <div className={krStyles.historyRejectRow}>
-            <Tag size="sm" color="warning">
-              Resultado não aceito
-            </Tag>
-            {checkIn.resultRejectedBy && (
-              <span className={krStyles.historyRejectBy}>· {checkIn.resultRejectedBy}</span>
-            )}
-          </div>
-        )
-      )}
-
-      {editingObs ? (
-        <div className={krStyles.editorBlock}>
-          <SiaTextarea
-            id={`obs-${checkIn.id}`}
-            value={obsDraft}
-            onChange={setObsDraft}
-            context={kr.title}
-          />
-          <input
-            ref={fileInputRef}
-            type="file"
-            multiple
-            hidden
-            onChange={e => handleAttachFiles(e.target.files)}
-          />
-          <div className={krStyles.editorActionsSplit}>
-            <Button
-              variant="secondary"
-              size="sm"
-              iconLeading={<Paperclip size={14} strokeWidth={2} aria-hidden="true" />}
-              onClick={() => fileInputRef.current?.click()}
-            >
-              Anexar
-            </Button>
-            <div className={krStyles.editorActionsRight}>
-              <Button variant="secondary" size="sm" onClick={() => setEditingObs(false)}>
-                Cancelar
-              </Button>
-              <Button variant="primary" size="sm" onClick={saveObs}>
-                Salvar
-              </Button>
-            </div>
-          </div>
-        </div>
-      ) : (
-        <div className={krStyles.historyObs}>
-          <span
-            className={`${krStyles.historyObsText} ${checkIn.comment ? '' : krStyles.historyObsEmpty}`}
-          >
-            {checkIn.comment ?? 'Sem observação.'}
-            {checkIn.commentEditedAt && <span className={krStyles.editedMark}> · editado</span>}
-          </span>
-          {canEditObs && (
-            <button
-              type="button"
-              className={krStyles.iconBtn}
-              onClick={startEditObs}
-              aria-label="Editar observação"
-              title="Editar observação"
-            >
-              <Pencil size={13} strokeWidth={2} aria-hidden="true" />
-            </button>
-          )}
-        </div>
-      )}
-
-      {attachments.length > 0 && (
-        <div className={krStyles.historyAttachments}>
-          {attachments.map(att => (
-            <span key={att.id} className={krStyles.evidencePill}>
-              <a
-                className={krStyles.evidenceDownload}
-                href={att.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                download={att.name}
-                title={`Baixar ${att.name} · ${formatFileSize(att.size)}`}
-              >
-                <Paperclip size={12} strokeWidth={2} aria-hidden="true" />
-                <span className={krStyles.evidenceName}>{att.name}</span>
-              </a>
-              {canDeleteEvidence && (
-                <button
-                  type="button"
-                  className={krStyles.evidenceRemove}
-                  onClick={() => setPendingDeleteAtt(att)}
-                  aria-label={`Excluir evidência ${att.name}`}
-                  title="Excluir evidência"
-                >
-                  <X size={12} strokeWidth={2.5} aria-hidden="true" />
-                </button>
-              )}
-            </span>
-          ))}
-        </div>
-      )}
-
-      {(reviews.length > 0 || canReview) && (
-        <div className={krStyles.reviewThread}>
-          {reviews.map(c => {
-            const canEditThis = canEditManagerComment(viewProfile, c);
-            const isEditing = editingReviewId === c.id;
-            return (
-              <div key={c.id} className={krStyles.reviewComment}>
-                <div className={krStyles.reviewHead}>
-                  <span className={krStyles.reviewAuthor}>{c.author}</span>
-                  <span className={krStyles.reviewDate}>
-                    {formatDateBR(c.createdAt)}
-                    {c.editedAt ? ' · editado' : ''}
-                  </span>
-                  {canEditThis && !isEditing && (
-                    <span className={krStyles.reviewActions}>
-                      <button
-                        type="button"
-                        className={krStyles.iconBtn}
-                        onClick={() => startEditReview(c)}
-                        aria-label="Editar comentário"
-                        title="Editar comentário"
-                      >
-                        <Pencil size={13} strokeWidth={2} aria-hidden="true" />
-                      </button>
-                      <button
-                        type="button"
-                        className={krStyles.iconBtn}
-                        onClick={() => deleteCheckInManagerComment(checkIn.id, c.id)}
-                        aria-label="Excluir comentário"
-                        title="Excluir comentário"
-                      >
-                        <Trash2 size={13} strokeWidth={2} aria-hidden="true" />
-                      </button>
-                    </span>
-                  )}
-                </div>
-                {isEditing ? (
-                  <div className={krStyles.editorBlock}>
-                    <SiaTextarea
-                      id={`review-edit-${c.id}`}
-                      value={reviewEditDraft}
-                      onChange={setReviewEditDraft}
-                      context={kr.title}
-                    />
-                    <div className={krStyles.editorActions}>
-                      <Button
-                        variant="secondary"
-                        size="sm"
-                        onClick={() => setEditingReviewId(null)}
-                      >
-                        Cancelar
-                      </Button>
-                      <Button
-                        variant="primary"
-                        size="sm"
-                        disabled={!reviewEditDraft.trim()}
-                        onClick={() => saveEditReview(c.id)}
-                      >
-                        Salvar
-                      </Button>
-                    </div>
-                  </div>
-                ) : (
-                  <span className={krStyles.reviewText}>{c.text}</span>
-                )}
-              </div>
-            );
-          })}
-
-          {canReview &&
-            (addingReview ? (
+          {/* Resultado · elemento primário. Editável (autor/Admin) pra corrigir erro de
+             digitação: editar o último recalcula o valor atual do KR; os anteriores
+             corrigem o registro e a base do seguinte. */}
+          <div className={krStyles.historyField}>
+            <span className={krStyles.historyFieldLabel}>Resultado</span>
+            {editingValue ? (
               <div className={krStyles.editorBlock}>
-                <SiaTextarea
-                  id={`review-new-${checkIn.id}`}
-                  value={reviewDraft}
-                  onChange={setReviewDraft}
-                  context={kr.title}
+                <Input
+                  {...unitInputAddons(kr.unit ?? '')}
+                  type="number"
+                  value={valueDraft}
+                  onChange={e => setValueDraft(e.target.value)}
+                  aria-label="Valor do check-in"
+                  autoFocus
                 />
                 <div className={krStyles.editorActions}>
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => {
-                      setAddingReview(false);
-                      setReviewDraft('');
-                    }}
-                  >
+                  <Button variant="secondary" size="sm" onClick={() => setEditingValue(false)}>
                     Cancelar
                   </Button>
                   <Button
                     variant="primary"
                     size="sm"
-                    disabled={!reviewDraft.trim()}
-                    onClick={submitReview}
+                    disabled={!isValueDraftValid}
+                    onClick={saveValue}
                   >
-                    Comentar
+                    Salvar
                   </Button>
                 </div>
               </div>
             ) : (
-              <button
-                type="button"
-                className={krStyles.reviewAddBtn}
-                onClick={() => setAddingReview(true)}
-              >
-                <MessageSquarePlus size={14} strokeWidth={2} aria-hidden="true" />
-                Comentar
-              </button>
-            ))}
-        </div>
-      )}
+              <div className={krStyles.historyResultRow}>
+                <span className={krStyles.historyResultValue}>
+                  {checkIn.previousValue}
+                  {unitSuffix} → {checkIn.value}
+                  {unitSuffix}
+                </span>
+                {checkIn.valueEditedAt && (
+                  <span className={krStyles.editedMark}>· editado</span>
+                )}
+                {canEditObs && (
+                  <button
+                    type="button"
+                    className={krStyles.iconBtn}
+                    style={{ marginLeft: 'auto' }}
+                    onClick={startEditValue}
+                    aria-label="Editar valor do check-in"
+                    title="Editar valor do check-in"
+                  >
+                    <Pencil size={13} strokeWidth={2} aria-hidden="true" />
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* Observação */}
+          <div className={krStyles.historyField}>
+            <span className={krStyles.historyFieldLabel}>Observação</span>
+            {editingObs ? (
+              <div className={krStyles.editorBlock}>
+                <SiaTextarea
+                  id={`obs-${checkIn.id}`}
+                  value={obsDraft}
+                  onChange={setObsDraft}
+                  context={kr.title}
+                />
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  multiple
+                  hidden
+                  onChange={e => handleAttachFiles(e.target.files)}
+                />
+                <div className={krStyles.editorActionsSplit}>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    iconLeading={<Paperclip size={14} strokeWidth={2} aria-hidden="true" />}
+                    onClick={() => fileInputRef.current?.click()}
+                  >
+                    Anexar
+                  </Button>
+                  <div className={krStyles.editorActionsRight}>
+                    <Button variant="secondary" size="sm" onClick={() => setEditingObs(false)}>
+                      Cancelar
+                    </Button>
+                    <Button variant="primary" size="sm" onClick={saveObs}>
+                      Salvar
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className={krStyles.historyObs}>
+                <span
+                  className={`${krStyles.historyObsText} ${checkIn.comment ? '' : krStyles.historyObsEmpty}`}
+                >
+                  {checkIn.comment ?? 'Sem observação.'}
+                  {checkIn.commentEditedAt && (
+                    <span className={krStyles.editedMark}> · editado</span>
+                  )}
+                </span>
+                {canEditObs && (
+                  <button
+                    type="button"
+                    className={krStyles.iconBtn}
+                    onClick={startEditObs}
+                    aria-label="Editar observação"
+                    title="Editar observação"
+                  >
+                    <Pencil size={13} strokeWidth={2} aria-hidden="true" />
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* Evidências */}
+          {attachments.length > 0 && (
+            <div className={krStyles.historyField}>
+              <span className={krStyles.historyFieldLabel}>Evidências</span>
+              <div className={krStyles.historyAttachments}>
+                {attachments.map(att => (
+                  <span key={att.id} className={krStyles.evidencePill}>
+                    <a
+                      className={krStyles.evidenceDownload}
+                      href={att.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      download={att.name}
+                      title={`Baixar ${att.name} · ${formatFileSize(att.size)}`}
+                    >
+                      <Paperclip size={12} strokeWidth={2} aria-hidden="true" />
+                      <span className={krStyles.evidenceName}>{att.name}</span>
+                    </a>
+                    {canDeleteEvidence && (
+                      <button
+                        type="button"
+                        className={krStyles.evidenceRemove}
+                        onClick={() => setPendingDeleteAtt(att)}
+                        aria-label={`Excluir evidência ${att.name}`}
+                        title="Excluir evidência"
+                      >
+                        <X size={12} strokeWidth={2.5} aria-hidden="true" />
+                      </button>
+                    )}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Análise · zona do gestor (não-aceite do resultado + thread de comentários). */}
+          {(canReview || rejected || reviews.length > 0) && (
+            <div className={krStyles.historyAnalysis}>
+              <span className={krStyles.historyFieldLabel}>Análise</span>
+              {canReview ? (
+                <div className={krStyles.historyRejectRow}>
+                  <Checkbox
+                    size="sm"
+                    checked={rejected}
+                    onChange={checked =>
+                      setCheckInResultRejected(checkIn.id, checked, currentUserName(viewProfile))
+                    }
+                  >
+                    Resultado não aceito
+                  </Checkbox>
+                  {rejected && checkIn.resultRejectedBy && (
+                    <span className={krStyles.historyRejectBy}>· {checkIn.resultRejectedBy}</span>
+                  )}
+                </div>
+              ) : (
+                rejected && (
+                  <div className={krStyles.historyRejectRow}>
+                    <Tag size="sm" color="warning">
+                      Resultado não aceito
+                    </Tag>
+                    {checkIn.resultRejectedBy && (
+                      <span className={krStyles.historyRejectBy}>· {checkIn.resultRejectedBy}</span>
+                    )}
+                  </div>
+                )
+              )}
+              {(reviews.length > 0 || canReview) && (
+                <div className={krStyles.reviewThread}>
+                  {reviews.map(c => {
+                    const canEditThis = canEditManagerComment(viewProfile, c);
+                    const isEditing = editingReviewId === c.id;
+                    return (
+                      <div key={c.id} className={krStyles.reviewComment}>
+                        <div className={krStyles.reviewHead}>
+                          <span className={krStyles.reviewAuthor}>{c.author}</span>
+                          <span className={krStyles.reviewDate}>
+                            {formatDateBR(c.createdAt)}
+                            {c.editedAt ? ' · editado' : ''}
+                          </span>
+                          {canEditThis && !isEditing && (
+                            <span className={krStyles.reviewActions}>
+                              <button
+                                type="button"
+                                className={krStyles.iconBtn}
+                                onClick={() => startEditReview(c)}
+                                aria-label="Editar comentário"
+                                title="Editar comentário"
+                              >
+                                <Pencil size={13} strokeWidth={2} aria-hidden="true" />
+                              </button>
+                              <button
+                                type="button"
+                                className={krStyles.iconBtn}
+                                onClick={() => deleteCheckInManagerComment(checkIn.id, c.id)}
+                                aria-label="Excluir comentário"
+                                title="Excluir comentário"
+                              >
+                                <Trash2 size={13} strokeWidth={2} aria-hidden="true" />
+                              </button>
+                            </span>
+                          )}
+                        </div>
+                        {isEditing ? (
+                          <div className={krStyles.editorBlock}>
+                            <SiaTextarea
+                              id={`review-edit-${c.id}`}
+                              value={reviewEditDraft}
+                              onChange={setReviewEditDraft}
+                              context={kr.title}
+                            />
+                            <div className={krStyles.editorActions}>
+                              <Button
+                                variant="secondary"
+                                size="sm"
+                                onClick={() => setEditingReviewId(null)}
+                              >
+                                Cancelar
+                              </Button>
+                              <Button
+                                variant="primary"
+                                size="sm"
+                                disabled={!reviewEditDraft.trim()}
+                                onClick={() => saveEditReview(c.id)}
+                              >
+                                Salvar
+                              </Button>
+                            </div>
+                          </div>
+                        ) : (
+                          <span className={krStyles.reviewText}>{c.text}</span>
+                        )}
+                      </div>
+                    );
+                  })}
+
+                  {canReview &&
+                    (addingReview ? (
+                      <div className={krStyles.editorBlock}>
+                        <SiaTextarea
+                          id={`review-new-${checkIn.id}`}
+                          value={reviewDraft}
+                          onChange={setReviewDraft}
+                          context={kr.title}
+                        />
+                        <div className={krStyles.editorActions}>
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => {
+                              setAddingReview(false);
+                              setReviewDraft('');
+                            }}
+                          >
+                            Cancelar
+                          </Button>
+                          <Button
+                            variant="primary"
+                            size="sm"
+                            disabled={!reviewDraft.trim()}
+                            onClick={submitReview}
+                          >
+                            Comentar
+                          </Button>
+                        </div>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        className={krStyles.reviewAddBtn}
+                        onClick={() => setAddingReview(true)}
+                      >
+                        <MessageSquarePlus size={14} strokeWidth={2} aria-hidden="true" />
+                        Comentar
+                      </button>
+                    ))}
+                </div>
+              )}
+            </div>
+          )}
         </div>
       )}
 
@@ -521,6 +656,31 @@ function CheckInHistoryItem({
         checkInId={checkIn.id}
         attachment={pendingDeleteAtt}
       />
+
+      <Modal
+        open={oversizeMsg !== null}
+        onClose={() => setOversizeMsg(null)}
+        dismissible
+        title="Evidência acima do limite"
+        size="sm"
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sl-spacing-lg)' }}>
+          <p
+            style={{
+              margin: 0,
+              fontSize: 'var(--sl-text-sm)',
+              color: 'var(--sl-text-secondary)',
+            }}
+          >
+            {oversizeMsg}
+          </p>
+          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <Button variant="primary" size="md" onClick={() => setOversizeMsg(null)}>
+              Entendi
+            </Button>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 }
@@ -540,7 +700,7 @@ function KrDetailModalV7Body({
   onCheckIn: (kr: KeyResult) => void;
   disabled?: boolean;
 }) {
-  const { checkIns } = useMetas();
+  const { checkIns, notificationSettings } = useMetas();
   const viewProfile = useMetasViewProfile();
   // Check-in só pra quem é responsável (colaborador não faz check-in de KR de colega).
   // KR pai (com desdobramentos) NÃO faz check-in · o resultado vem dos filhos.
@@ -558,6 +718,39 @@ function KrDetailModalV7Body({
   const typeLabel = kr.type === 'growth' ? 'Crescimento' : 'Redução';
   const manager = getManagerForKr(kr, okrs, krs);
   const progress = calculateKRProgress(kr);
+  // Superávit deste KR ou de algum descendente · o KR de origem que trava em 100% mas
+  // carrega um filho acima da meta mostra "Contém superávit" (não é bug de cálculo).
+  const hasSurplus = krTreeHasSurplus(kr.id, krs);
+
+  // Notificações de check-in · escalonamento dos gestores acima do responsável,
+  // com a cadência configurada pelo admin (Configurações). Vira o tooltip do campo
+  // Gestor (card 86ahbgzaa). O responsável pelo KR não entra aqui · já aparece no
+  // campo Responsável e o tooltip é sobre a cadência de quem acompanha/cobra:
+  //   1. responsável pelo KR de origem acompanha · cadência + 1 dia (só quando o KR
+  //      é filho e o pai tem responsável distinto)
+  //   2. gestor/dono do OKR cobra os pendentes · cadência de gestor
+  // Descreve por papel (não por nome) · os nomes já aparecem no modal e a regra
+  // adapta pro KR comum (só o gestor do OKR).
+  const parentKr = kr.parentKrId ? krs.find(k => k.id === kr.parentKrId) : undefined;
+  const okrOwner = directOkr ? directOkr.responsible ?? directOkr.owner : undefined;
+  const { enabled: notifEnabled, collaborator: collabFreq, leader: leaderFreq } =
+    notificationSettings;
+  const originTiming =
+    collabFreq === 'desabilitado'
+      ? 'sem notificação'
+      : `${frequencyAdverb(collabFreq)} mais 1 dia`;
+  const notifyLevels: string[] = [];
+  if (notifEnabled) {
+    if (parentKr && parentKr.responsible !== kr.responsible) {
+      notifyLevels.push(`Responsável pelo KR de origem: ${originTiming}`);
+    }
+    if (okrOwner && okrOwner !== kr.responsible && okrOwner !== parentKr?.responsible) {
+      notifyLevels.push(`Gestor do OKR: ${gestorCadence(leaderFreq)}`);
+    }
+  }
+  const notifyTooltip = notifEnabled
+    ? notifyLevels.join(' · ')
+    : 'Notificações do módulo desativadas.';
 
   // Árvore completa vs. colapsada (só o OKR ligado + o KR atual).
   const fullCrumbs = buildAncestryCrumbs(kr, okrs, krs);
@@ -567,10 +760,28 @@ function KrDetailModalV7Body({
     linkedOkrCrumb && currentCrumb ? [linkedOkrCrumb, currentCrumb] : fullCrumbs;
   const hasHiddenAncestors = fullCrumbs.length > collapsedCrumbs.length;
   const crumbs = treeOpen || !hasHiddenAncestors ? fullCrumbs : collapsedCrumbs;
-  const krCheckIns = checkIns
-    .filter(ci => ci.krId === kr.id)
-    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-  const preview = krCheckIns.slice(0, KR_HISTORY_PREVIEW_LIMIT);
+  // Histórico · KR comum mostra os próprios check-ins. KR de origem desdobrado não
+  // recebe check-in direto: mostra o CONSOLIDADO dos filhos VISÍVEIS (respeita
+  // Visualização restrita), cada linha rotulada com o filho. Ação centralizada · cada
+  // item opera no KR filho de origem (as mesmas ações possíveis na tela do filho).
+  const isDecomposedParent = krHasChildren(kr.id, krs);
+  const profileVis = computeMetasVisibility(viewProfile, okrs, krs);
+  const visibleChildren = krs.filter(
+    k => k.parentKrId === kr.id && (!profileVis || profileVis.krIds.has(k.id)),
+  );
+  const childKrById = new Map(visibleChildren.map(k => [k.id, k]));
+  const historyCheckIns = (
+    isDecomposedParent
+      ? checkIns.filter(ci => childKrById.has(ci.krId))
+      : checkIns.filter(ci => ci.krId === kr.id)
+  ).sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  // Último check-in POR KR (o mais recente de cada · lista está em ordem decrescente):
+  // só o último de um KR recalcula o valor atual dele ao editar.
+  const latestByKr = new Map<string, string>();
+  for (const ci of historyCheckIns) {
+    if (!latestByKr.has(ci.krId)) latestByKr.set(ci.krId, ci.id);
+  }
+  const preview = historyCheckIns.slice(0, KR_HISTORY_PREVIEW_LIMIT);
 
   return (
     <>
@@ -640,6 +851,11 @@ function KrDetailModalV7Body({
           <p className={krStyles.detailKrSubtitle}>
             {typeLabel} · {linkLabel}
           </p>
+          {hasSurplus && (
+            <div style={{ marginTop: 'var(--sl-spacing-xs)' }}>
+              <SurplusBadge variant={progress > 100 ? 'source' : 'contains'} />
+            </div>
+          )}
         </div>
 
         <hr className={krStyles.detailDivider} />
@@ -650,7 +866,21 @@ function KrDetailModalV7Body({
             <p className={krStyles.detailFieldValue}>{kr.responsible}</p>
           </div>
           <div>
-            <p className={krStyles.detailFieldLabel}>Gestor</p>
+            <p
+              className={krStyles.detailFieldLabel}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sl-spacing-xxs)' }}
+            >
+              Gestor
+              {notifyTooltip && (
+                <Tooltip text="Notificações de check-in" supportingText={notifyTooltip} side="top">
+                  <HelpCircle
+                    size={12}
+                    aria-label="Quando os gestores são notificados do check-in"
+                    style={{ cursor: 'help', flexShrink: 0 }}
+                  />
+                </Tooltip>
+              )}
+            </p>
             <p className={krStyles.detailFieldValue}>{manager ?? '·'}</p>
           </div>
           <div>
@@ -671,7 +901,7 @@ function KrDetailModalV7Body({
 
         <MiniProgress value={progress} hideLabel tone={progressTone} />
 
-        {krCheckIns.length > 0 && (
+        {historyCheckIns.length > 0 && (
           <div className={historyOpen ? krStyles.historyOpen : ''}>
             <button
               type="button"
@@ -680,19 +910,26 @@ function KrDetailModalV7Body({
               aria-expanded={historyOpen}
             >
               <ChevronDown size={12} className={krStyles.historyChevron} aria-hidden="true" />
-              Ver histórico ({krCheckIns.length})
+              {isDecomposedParent ? 'Ver histórico consolidado' : 'Ver histórico'} (
+              {historyCheckIns.length})
             </button>
             {historyOpen && (
               <div className={krStyles.historyList}>
-                {preview.map(ci => (
-                  <CheckInHistoryItem
-                    key={ci.id}
-                    checkIn={ci}
-                    kr={kr}
-                    okrs={okrs}
-                    krs={krs}
-                  />
-                ))}
+                {preview.map(ci => {
+                  // No consolidado, o item opera no KR FILHO dono do check-in.
+                  const itemKr = childKrById.get(ci.krId) ?? kr;
+                  return (
+                    <CheckInHistoryItem
+                      key={ci.id}
+                      checkIn={ci}
+                      kr={itemKr}
+                      okrs={okrs}
+                      krs={krs}
+                      isLatest={latestByKr.get(ci.krId) === ci.id}
+                      sourceLabel={isDecomposedParent ? itemKr.title : undefined}
+                    />
+                  );
+                })}
               </div>
             )}
           </div>

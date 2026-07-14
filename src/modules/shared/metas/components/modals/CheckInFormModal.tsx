@@ -3,11 +3,16 @@ import { ArrowRight } from 'lucide-react';
 import { Button, FileUpload, Input, Modal, type UploadedFile } from '@smartleader/ui';
 import type { CheckInAttachment, KeyResult } from '../../types';
 import { calculateKRProgress } from '../../logic/progress';
+import {
+  EVIDENCE_HINT,
+  evidenceRejectMessage,
+  rejectEvidenceReason,
+} from '../../logic/evidence';
+import { truncate, KR_TITLE_MAX_DISPLAY } from '../../logic/format';
 import { selectOnFocus } from '../../logic/selectOnFocus';
 import { unitInputAddons } from '../../logic/unitInputAddons';
 import { useMetas } from '../../../../../hooks/useMetas';
 import { useMetasOkrVersion } from '../../../../../hooks/useMetasOkrVersion';
-import MiniProgress from '../MiniProgress';
 import SiaTextarea from '../SiaTextarea';
 import formStyles from '../../styles/forms.module.css';
 import overviewStyles from '../../styles/overview.module.css';
@@ -21,16 +26,30 @@ interface CheckInFormModalProps {
   kr: KeyResult | null;
   /** Disparado após registrar o check-in · usado pra toast de sucesso no pai. */
   onSaved?: () => void;
+  /** Wizard de check-in em massa · lista de KRs pendentes do usuário (folhas). Com
+   *  `onSelectNext`, após salvar o modal oferece "Próximo" enquanto sobrar pendente. */
+  pendingKrs?: KeyResult[];
+  /** Avança o wizard pro próximo KR pendente (o pai troca o KR do modal). */
+  onSelectNext?: (kr: KeyResult) => void;
 }
 
 function CheckInFormBody({
   kr,
   onClose,
   onSaved,
+  pendingKrs = [],
+  onSelectNext,
+  justSaved,
+  onMarkSaved,
 }: {
   kr: KeyResult;
   onClose: () => void;
   onSaved?: () => void;
+  pendingKrs?: KeyResult[];
+  onSelectNext?: (kr: KeyResult) => void;
+  /** Passo do wizard (check-in salvo) · controlado pelo wrapper pra ajustar a largura do modal. */
+  justSaved: boolean;
+  onMarkSaved: () => void;
 }) {
   const { addCheckIn } = useMetas();
   const { version } = useMetasOkrVersion();
@@ -41,6 +60,11 @@ function CheckInFormBody({
   const [comment, setComment] = useState('');
   // Evidência (V7) · anexos opcionais que comprovam a atualização do valor.
   const [files, setFiles] = useState<UploadedFile[]>([]);
+  // Wizard de check-in em massa · após salvar, se sobra pendente (além deste), o modal
+  // oferece "Próximo" em vez de fechar. `nextPending` exclui o KR atual. O passo salvo
+  // (`justSaved`) é controlado pelo wrapper (ele estreita o modal nesse passo).
+  const nextPending = pendingKrs.filter(k => k.id !== kr.id);
+  const wizardMode = Boolean(onSelectNext) && nextPending.length > 0;
 
   const isValid = value.trim() !== '' && !Number.isNaN(parseFloat(value));
   const currentProgress = calculateKRProgress(kr);
@@ -53,12 +77,23 @@ function CheckInFormBody({
   const progressDelta = projectedProgress - currentProgress;
   const unitSuffix = kr.unit ? ` ${kr.unit}` : '';
 
+  // Barra dentro de barra · base sólida = progresso que permanece (menor entre
+  // atual e projetado); segmento do delta = o que muda, verde se aumenta / vermelho
+  // se reduz. Visual trava em 100% (superávit aparece só no label).
+  const currentFill = Math.min(100, Math.max(0, currentProgress));
+  const projectedFill = Math.min(100, Math.max(0, projectedProgress));
+  const previewBase = Math.min(currentFill, projectedFill);
+  const previewDelta = Math.abs(projectedFill - currentFill);
+  const isGain = projectedProgress >= currentProgress;
+
   const handleSubmit = () => {
     if (!isValid) return;
-    // Sem backend · o anexo vira object URL pra abrir/baixar dentro da sessão.
+    // Sem backend · o anexo vira object URL pra abrir/baixar dentro da sessão. Só
+    // entram evidências válidas (rejeitadas por tipo/tamanho ficam como erro no form).
+    const validFiles = files.filter(f => f.status === 'complete' && f.file);
     const attachments: CheckInAttachment[] | undefined =
-      files.length > 0
-        ? files.map(f => ({
+      validFiles.length > 0
+        ? validFiles.map(f => ({
             id: f.id,
             name: f.name,
             size: f.size,
@@ -75,8 +110,49 @@ function CheckInFormBody({
       attachments,
     });
     onSaved?.();
-    onClose();
+    // Wizard · se ainda há pendente além deste, oferece o próximo em vez de fechar.
+    if (wizardMode) onMarkSaved();
+    else onClose();
   };
+
+  // Passo do wizard · check-in salvo, ainda há pendentes. Sinaliza quantos faltam e
+  // oferece seguir pro próximo ou voltar.
+  if (justSaved) {
+    const next = nextPending[0];
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sl-spacing-lg)' }}>
+        <div className={overviewStyles.detailMetaRow}>
+          <p className={overviewStyles.detailEyebrow}>Check-in salvo</p>
+          <p className={overviewStyles.detailValueText}>
+            {nextPending.length === 1
+              ? 'Falta 1 KR pendente de check-in.'
+              : `Faltam ${nextPending.length} KRs pendentes de check-in.`}
+          </p>
+        </div>
+        {next && (
+          <div className={overviewStyles.detailMetaRow}>
+            <p className={overviewStyles.detailEyebrow}>Próximo</p>
+            <p className={overviewStyles.detailValueText}>
+              {truncate(next.title, KR_TITLE_MAX_DISPLAY)}
+            </p>
+          </div>
+        )}
+        <div className={isV5 ? formStyles.formActionsSpread : formStyles.formActions}>
+          <Button variant="secondary" size="md" onClick={onClose}>
+            Voltar
+          </Button>
+          <Button
+            variant="primary"
+            size="md"
+            disabled={!next}
+            onClick={() => next && onSelectNext?.(next)}
+          >
+            Próximo
+          </Button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sl-spacing-lg)' }}>
@@ -92,10 +168,24 @@ function CheckInFormBody({
         <p className={overviewStyles.detailValueText}>{kr.responsible}</p>
       </div>
 
-      <div className={overviewStyles.modalKrRow}>
-        <div className={overviewStyles.modalKrProgress}>
-          <MiniProgress value={projectedProgress} label={`${projectedProgress}%`} tone="brand" />
+      <div className={krStyles.checkinPreview}>
+        <div className={krStyles.checkinPreviewTrack} aria-hidden="true">
+          <div
+            className={`${krStyles.checkinPreviewBase} ${
+              previewDelta > 0 ? '' : krStyles.checkinPreviewLead
+            }`}
+            style={{ width: `${previewBase}%` }}
+          />
+          {previewDelta > 0 && (
+            <div
+              className={`${krStyles.checkinPreviewDelta} ${
+                isGain ? krStyles.checkinPreviewDeltaGain : krStyles.checkinPreviewDeltaLoss
+              } ${krStyles.checkinPreviewLead}`}
+              style={{ width: `${previewDelta}%` }}
+            />
+          )}
         </div>
+        <span className={krStyles.checkinPreviewLabel}>{projectedProgress}%</span>
       </div>
       {hasProjection && (
         <div
@@ -165,19 +255,24 @@ function CheckInFormBody({
           <FileUpload
             multiple
             files={files}
-            hint="Anexe arquivos que comprovem a atualização (qualquer formato)."
+            hint={EVIDENCE_HINT}
             onFilesAdd={adds =>
               setFiles(prev => [
                 ...prev,
-                ...adds.map((f, i) => ({
-                  id: `${kr.id}-${prev.length + i}-${f.name}`,
-                  name: f.name,
-                  size: f.size,
-                  type: f.type,
-                  progress: 100,
-                  status: 'complete' as const,
-                  file: f,
-                })),
+                ...adds.map((f, i) => {
+                  const base = {
+                    id: `${kr.id}-${prev.length + i}-${f.name}`,
+                    name: f.name,
+                    size: f.size,
+                    type: f.type,
+                    progress: 100,
+                  };
+                  // Tipo/tamanho fora da regra → item de erro (não entra no check-in).
+                  const reason = rejectEvidenceReason(f);
+                  return reason
+                    ? { ...base, status: 'error' as const, errorMessage: evidenceRejectMessage(reason) }
+                    : { ...base, status: 'complete' as const, file: f };
+                }),
               ])
             }
             onFileRemove={id => setFiles(prev => prev.filter(f => f.id !== id))}
@@ -197,19 +292,47 @@ function CheckInFormBody({
   );
 }
 
-export default function CheckInFormModal({ open, onClose, kr, onSaved }: CheckInFormModalProps) {
-  const { version } = useMetasOkrVersion();
-  const isV5 = version === 'v5' || version === 'v6' || version === 'v7';
+export default function CheckInFormModal({
+  open,
+  onClose,
+  kr,
+  onSaved,
+  pendingKrs,
+  onSelectNext,
+}: CheckInFormModalProps) {
+  const [justSaved, setJustSaved] = useState(false);
+  // Formulário = modal largo (xl); passo do wizard (check-in salvo) = estreito (md).
+  const wide = !justSaved;
+  // Fechar e avançar resetam o passo · o body remonta por `key` no avanço.
+  const handleClose = () => {
+    setJustSaved(false);
+    onClose();
+  };
+  const handleNext = (next: KeyResult) => {
+    setJustSaved(false);
+    onSelectNext?.(next);
+  };
   return (
     <Modal
       open={open}
-      onClose={onClose}
+      onClose={handleClose}
       dismissible={false}
       title="Check-in"
-      size={isV5 ? 'xl' : 'md'}
-      className={isV5 ? krStyles.modalLargeV5 : undefined}
+      size={wide ? 'xl' : 'md'}
+      className={wide ? krStyles.modalLargeV5 : undefined}
     >
-      {open && kr && <CheckInFormBody key={kr.id} kr={kr} onClose={onClose} onSaved={onSaved} />}
+      {open && kr && (
+        <CheckInFormBody
+          key={kr.id}
+          kr={kr}
+          onClose={handleClose}
+          onSaved={onSaved}
+          pendingKrs={pendingKrs}
+          onSelectNext={handleNext}
+          justSaved={justSaved}
+          onMarkSaved={() => setJustSaved(true)}
+        />
+      )}
     </Modal>
   );
 }

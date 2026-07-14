@@ -19,6 +19,10 @@ import {
 } from '../modules/shared/metas/data';
 import { withEffectiveStatus } from '../modules/shared/metas/logic/cycles';
 import { krProgressFraction } from '../modules/shared/metas/logic/progress';
+import {
+  DEFAULT_NOTIFICATION_SETTINGS,
+  type NotificationSettings,
+} from '../modules/shared/metas/logic/settings';
 
 const DAY_MS = 86_400_000;
 
@@ -74,10 +78,13 @@ function recomputeParents(krs: KeyResult[]): KeyResult[] {
         ? cappedFractions.reduce((acc, f) => acc + f, 0) / children.length
         : cappedFractions.reduce((acc, f, i) => acc + f * weights[i], 0) / totalWeight;
     // Reprojeta a fração no eixo inicial→meta do pai (respeita aumento vs redução).
-    const currentValue =
+    // Arredonda a 6 casas pra remover ruído de ponto flutuante (ex.: 3400.0000000000005
+    // → 3400) sem perder decimais legítimos (moeda, frações reais).
+    const rawCurrentValue =
       kr.type === 'growth'
         ? kr.initialValue + fraction * (kr.targetValue - kr.initialValue)
         : kr.initialValue - fraction * (kr.initialValue - kr.targetValue);
+    const currentValue = Math.round(rawCurrentValue * 1e6) / 1e6;
     const anyNever = children.some(c => !c.lastCheckinDate);
     const lastCheckinDate = anyNever
       ? undefined
@@ -98,9 +105,20 @@ export function MetasProvider({ children }: { children: ReactNode }) {
   // Política do Admin (Configurações) · ao remover um KR filho com resultado: preservar
   // (padrão) mantém a contribuição no consolidado da origem; limpar recalcula sem ele.
   const [preserveChildResultOnRemoval, setPreserveChildResultOnRemoval] = useState(true);
+  // Configurações de notificação de check-in (Admin · Configurações) · a tela de
+  // settings commita aqui no Salvar; o detalhe do KR lê pra montar o tooltip.
+  const [notificationSettings, setNotificationSettings] = useState<NotificationSettings>(
+    DEFAULT_NOTIFICATION_SETTINGS,
+  );
+  const updateNotificationSettings = useCallback((patch: Partial<NotificationSettings>) => {
+    setNotificationSettings(prev => ({ ...prev, ...patch }));
+  }, []);
   /* Comentários de análise já lidos · chave `${persona}::${commentId}` (leitura é
      por pessoa). Marcado ao expandir o check-in · in-memory no protótipo. */
   const [readCommentEntries, setReadCommentEntries] = useState<Set<string>>(() => new Set());
+  /* Check-ins já abertos (expandidos) por persona · chave `${persona}::${checkInId}`.
+     Sinaliza ao gestor/Admin, no consolidado, o que ainda falta revisar. In-memory. */
+  const [seenCheckinEntries, setSeenCheckinEntries] = useState<Set<string>>(() => new Set());
   const [activeCycleId, setActiveCycleId] = useState<string>(mockCycles[0]?.id ?? '');
   /* Ciclos escondidos só do dropdown de seleção · NÃO afeta os dados nem o relatório. */
   const [hiddenDropdownCycleIds, setHiddenDropdownCycleIds] = useState<Set<string>>(new Set());
@@ -468,6 +486,38 @@ export function MetasProvider({ children }: { children: ReactNode }) {
     );
   }, []);
 
+  const updateCheckInValue = useCallback(
+    (checkInId: string, krId: string, value: number, isLatest: boolean) => {
+      const editedAt = new Date().toISOString();
+      setCheckIns(prev => {
+        const target = prev.find(ci => ci.id === checkInId);
+        if (!target) return prev;
+        // O `previousValue` de um check-in é a base = valor do check-in anterior. Ao
+        // editar este valor, o PRÓXIMO check-in do mesmo KR (por data) tem sua base
+        // atualizada, mantendo a cadeia `anterior → novo` consistente. Os demais valores
+        // (absolutos, informados pelo usuário) não mudam.
+        const targetTime = new Date(target.createdAt).getTime();
+        const nextCheckIn = prev
+          .filter(ci => ci.krId === krId && new Date(ci.createdAt).getTime() > targetTime)
+          .sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())[0];
+        return prev.map(ci => {
+          if (ci.id === checkInId) return { ...ci, value, valueEditedAt: editedAt };
+          if (nextCheckIn && ci.id === nextCheckIn.id) return { ...ci, previousValue: value };
+          return ci;
+        });
+      });
+      // O valor atual do KR reflete o último check-in · só ele recalcula o currentValue
+      // (e propaga pro consolidado da origem via recomputeParents). Editar um check-in
+      // anterior corrige o registro e a base do seguinte, mas não o valor vigente do KR.
+      if (isLatest) {
+        setKrs(prev =>
+          recomputeParents(prev.map(kr => (kr.id === krId ? { ...kr, currentValue: value } : kr))),
+        );
+      }
+    },
+    [],
+  );
+
   const addCheckInManagerComment = useCallback(
     (checkInId: string, comment: { author: string; text: string }) => {
       const text = comment.text.trim();
@@ -545,6 +595,21 @@ export function MetasProvider({ children }: { children: ReactNode }) {
         }
       }
       return changed ? next : prev;
+    });
+  }, []);
+
+  const isCheckinSeen = useCallback(
+    (persona: string, checkInId: string) => seenCheckinEntries.has(`${persona}::${checkInId}`),
+    [seenCheckinEntries],
+  );
+
+  const markCheckinSeen = useCallback((persona: string, checkInId: string) => {
+    setSeenCheckinEntries(prev => {
+      const key = `${persona}::${checkInId}`;
+      if (prev.has(key)) return prev;
+      const next = new Set(prev);
+      next.add(key);
+      return next;
     });
   }, []);
 
@@ -716,8 +781,11 @@ export function MetasProvider({ children }: { children: ReactNode }) {
       reopenKR,
       preserveChildResultOnRemoval,
       setPreserveChildResultOnRemoval,
+      notificationSettings,
+      updateNotificationSettings,
       addCheckIn,
       updateCheckInComment,
+      updateCheckInValue,
       addCheckInManagerComment,
       updateCheckInManagerComment,
       deleteCheckInManagerComment,
@@ -726,6 +794,8 @@ export function MetasProvider({ children }: { children: ReactNode }) {
       setCheckInResultRejected,
       isCommentRead,
       markCheckInCommentsRead,
+      isCheckinSeen,
+      markCheckinSeen,
     }),
     [
       effectiveCycles,
@@ -758,8 +828,11 @@ export function MetasProvider({ children }: { children: ReactNode }) {
       deleteKR,
       reopenKR,
       preserveChildResultOnRemoval,
+      notificationSettings,
+      updateNotificationSettings,
       addCheckIn,
       updateCheckInComment,
+      updateCheckInValue,
       addCheckInManagerComment,
       updateCheckInManagerComment,
       deleteCheckInManagerComment,
@@ -768,6 +841,8 @@ export function MetasProvider({ children }: { children: ReactNode }) {
       setCheckInResultRejected,
       isCommentRead,
       markCheckInCommentsRead,
+      isCheckinSeen,
+      markCheckinSeen,
     ],
   );
 
