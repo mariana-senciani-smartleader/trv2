@@ -1,4 +1,5 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
+import { Routes, Route, Navigate } from 'react-router';
 import AppShell from './components/layout/AppShellConnector';
 import SuperAdminShell from './components/layout/superadmin/SuperAdminShell';
 import InicioModule from './modules/shared/inicio';
@@ -14,52 +15,43 @@ import { Sia, AccountTransitionOverlay } from '@smartleader/ui';
 import type { LinkedAccount } from './contexts/LinkedAccountsContext';
 import { useLinkedAccounts } from './hooks/useLinkedAccounts';
 import { useDevMode } from './hooks/useDevMode';
-import { useNavigation } from './hooks/useNavigation';
 import { useProfile } from './hooks/useProfile';
 import { useOnboarding } from './hooks/useOnboarding';
 import { SmartBoarding } from './modules/shared/onboarding/SmartBoarding';
+import { MODULE_SLUGS } from './config/navigation/routes';
 
-/* Ids que o ModuleRouter sabe renderizar. Usado pra resolver folhas de
-   submenu: o SideMenu dispara onSubMenuSelect(paiId, folhaId), então
-   navigateToSub grava activeModuleId = id do pai (ex. 'equipe'), que não é um
-   módulo. Nesse caso, roteamos pela folha (activeSubNavId) · é assim que admin
-   e líder abrem o Organograma em Equipe > Organograma. Quando activeModuleId já
-   é um módulo conhecido (ex. 'universidade-corporativa', que usa activeSubNavId
-   pras próprias rotas internas), ele vence · evita colisão com subnavs internos. */
-const MODULE_IDS = new Set([
-  'hierarquia',
-  'smartapps',
-  'treinamento',
-  'universidade-corporativa',
-  'recrutamento',
-  'smartboarding',
-]);
+/* Slugs com módulo próprio · não geram rota placeholder (têm <Route> explícito
+   abaixo · training/studio usam splat pras rotas internas). */
+const REAL_ROOTS = new Set(['home', 'org-chart', 'onboarding', 'smartapps', 'training', 'studio']);
 
-function ModuleRouter() {
-  const { activeModuleId, activeSubNavId } = useNavigation();
+/* Todo item de menu sem módulo dedicado renderiza o Início (preserva o default
+   antigo do ModuleRouter), mas com URL própria · deep link e highlight do menu
+   funcionam. Rotas geradas do registry: `/${slug}` e `/${slug}/:sub`. Segmentos
+   estáticos (ex. team/org-chart) vencem os dinâmicos (:sub) no ranking do
+   React Router, então os módulos reais aninhados têm precedência. */
+const PLACEHOLDER_PATHS = Object.values(MODULE_SLUGS)
+  .filter((slug) => !REAL_ROOTS.has(slug))
+  .flatMap((slug) => [`/${slug}`, `/${slug}/:sub`]);
 
-  const moduleId = MODULE_IDS.has(activeModuleId)
-    ? activeModuleId
-    : activeSubNavId && MODULE_IDS.has(activeSubNavId)
-      ? activeSubNavId
-      : activeModuleId;
-
-  switch (moduleId) {
-    case 'hierarquia':
-      return <HierarquiaModule />;
-    case 'smartapps':
-      return <SmartAppsModule />;
-    case 'treinamento':
-      return <TreinamentoModule />;
-    case 'universidade-corporativa':
-      return <UniversidadeCorporativaModule />;
-    case 'recrutamento':
-      return <RecrutamentoModule />;
-    case 'smartboarding':
-      return <SmartboardingModule />;
-    default:
-      return <InicioModule />;
-  }
+/* Roteador de módulos · compartilhado pelo AppShell e pelo SuperAdminShell. */
+function ModuleRoutes() {
+  return (
+    <Routes>
+      <Route path="/" element={<Navigate to="/home" replace />} />
+      <Route path="/home" element={<InicioModule />} />
+      <Route path="/org-chart" element={<HierarquiaModule />} />
+      <Route path="/team/org-chart" element={<HierarquiaModule />} />
+      <Route path="/team/recruitment" element={<RecrutamentoModule />} />
+      <Route path="/training/*" element={<TreinamentoModule />} />
+      <Route path="/studio/*" element={<UniversidadeCorporativaModule />} />
+      <Route path="/onboarding" element={<SmartboardingModule />} />
+      <Route path="/smartapps" element={<SmartAppsModule />} />
+      {PLACEHOLDER_PATHS.map((path) => (
+        <Route key={path} path={path} element={<InicioModule />} />
+      ))}
+      <Route path="*" element={<Navigate to="/home" replace />} />
+    </Routes>
+  );
 }
 
 export default function App() {
@@ -133,14 +125,14 @@ export default function App() {
         <SuperAdminShell>
           {/* id usado pela SIA pra capturar o contexto da tela (screenContextProvider). */}
           <div id="sl-module-content" data-module-content>
-            <ModuleRouter />
+            <ModuleRoutes />
           </div>
         </SuperAdminShell>
       ) : (
         <AppShell subHeaderVariant="none" onSwitchStart={handleSwitchStart}>
           {/* id usado pela SIA pra capturar o contexto da tela (screenContextProvider). */}
           <div id="sl-module-content" data-module-content>
-            <ModuleRouter />
+            <ModuleRoutes />
           </div>
         </AppShell>
       )}

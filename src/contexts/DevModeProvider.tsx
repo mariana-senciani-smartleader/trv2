@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useCallback, useState, type ReactNode } from 'react';
 import { DevModeContext } from './DevModeContext';
 
 function shouldShowWelcome(): boolean {
@@ -11,14 +11,20 @@ export function DevModeProvider({ children }: { children: ReactNode }) {
   const isDevMode = import.meta.env.DEV;
   const [showWelcome, setShowWelcome] = useState(() => isDevMode && shouldShowWelcome());
   const [modalOpen, setModalOpen] = useState(false);
+  const [barOpen, setBarOpen] = useState(true);
 
   function dismissWelcome() {
     setShowWelcome(false);
     try { sessionStorage.setItem('sl-dev-welcome-seen', '1'); } catch { /* ignore */ }
   }
 
+  const openBar = useCallback(() => setBarOpen(true), []);
+  const closeBar = useCallback(() => setBarOpen(false), []);
+
   return (
-    <DevModeContext.Provider value={{ isDevMode, showWelcome, dismissWelcome, modalOpen, setModalOpen }}>
+    <DevModeContext.Provider
+      value={{ isDevMode, showWelcome, dismissWelcome, modalOpen, setModalOpen, barOpen, openBar, closeBar }}
+    >
       {children}
     </DevModeContext.Provider>
   );

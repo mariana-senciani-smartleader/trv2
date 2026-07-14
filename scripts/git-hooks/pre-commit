@@ -44,3 +44,12 @@ if echo "$staged" | grep -qE "^src/.*\.(css|ts|tsx)$"; then
     exit 1
   fi
 fi
+
+# ── 4. menu ↔ rotas · todo id de menu tem slug no registry ──
+# Só roda se o registry de rotas ou algum nav config foi staged. O script
+# imprime a própria mensagem acionável e sai 1.
+if echo "$staged" | grep -qE "^src/config/navigation/.*\.(ts|tsx)$"; then
+  if ! node scripts/check-routes.mjs; then
+    exit 1
+  fi
+fi

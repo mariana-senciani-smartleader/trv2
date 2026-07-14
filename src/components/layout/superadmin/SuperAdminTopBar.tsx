@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { LogOut, User } from 'lucide-react';
+import { LogOut, User, Wrench } from 'lucide-react';
 import { Avatar } from '@smartleader/ui';
 import type { NavItemData } from '../../../config/navigation/types';
+import { useDevMode } from '../../../hooks/useDevMode';
 import SuperAdminNavCenter from './SuperAdminNavCenter';
 import styles from './SuperAdminTopBar.module.css';
 
@@ -29,6 +30,7 @@ export default function SuperAdminTopBar({
 }: SuperAdminTopBarProps) {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const anchorRef = useRef<HTMLDivElement>(null);
+  const { isDevMode, barOpen, openBar } = useDevMode();
 
   /* Fecha dropdown ao clicar fora · pattern simples sem dependência externa.
      Cleanup remove o listener no unmount/dropdown-close pra evitar leak. */
@@ -77,6 +79,18 @@ export default function SuperAdminTopBar({
       </div>
 
       <div className={styles.right}>
+        {isDevMode && !barOpen && (
+          <button
+            type="button"
+            className={styles.devReopen}
+            onClick={openBar}
+            aria-label="Reabrir barra de desenvolvedor"
+            title="Reabrir barra de desenvolvedor"
+          >
+            <Wrench size={18} strokeWidth={2} />
+          </button>
+        )}
+
         <div className={styles.dropdownAnchor} ref={anchorRef}>
           <button
             type="button"

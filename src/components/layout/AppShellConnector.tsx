@@ -6,6 +6,7 @@ import {
   Settings,
   SlidersHorizontal,
   User,
+  Wrench,
 } from 'lucide-react';
 import {
   AppShell,
@@ -23,6 +24,7 @@ import US from 'country-flag-icons/react/3x2/US';
 import DE from 'country-flag-icons/react/3x2/DE';
 import type { LinkedAccount } from '../../contexts/LinkedAccountsContext';
 import { useCompanyDefaults } from '../../hooks/useCompanyDefaults';
+import { useDevMode } from '../../hooks/useDevMode';
 import { useFontFamily } from '../../hooks/useFontFamily';
 import type { FontFamily } from '../../contexts/FontFamilyContext';
 import { useLanguage } from '../../hooks/useLanguage';
@@ -97,6 +99,7 @@ export default function AppShellConnector({
     setLanguageDefault,
     setSidebarVariantDefault,
   } = useCompanyDefaults();
+  const { isDevMode, barOpen, openBar } = useDevMode();
 
   const communicationItems: CommunicationHubItem[] = [
     {
@@ -218,6 +221,15 @@ export default function AppShellConnector({
             onClick: () => setAccountModalOpen(true),
           },
           onSiaClick: openSia,
+          /* Dev-only · reabre a DevFloatingBar quando ela foi fechada. Some
+             assim que a barra volta. leftAction fica livre fora do dev mode. */
+          leftAction: isDevMode && !barOpen
+            ? {
+                icon: <Wrench size={20} strokeWidth={2} />,
+                ariaLabel: 'Reabrir barra de desenvolvedor',
+                onClick: openBar,
+              }
+            : undefined,
           avisosOpen: newsOpen,
           avisosSlot: (
             <NewsPop

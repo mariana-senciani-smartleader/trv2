@@ -1,5 +1,6 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { BrowserRouter } from 'react-router';
 import './styles/global.css';
 import '@smartleader/ui/styles.css';
 /* Tokens legacy do sml-ui · `--sl-color-*` exigidos pelos componentes legacy
@@ -24,7 +25,8 @@ import App from './App.tsx';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <CompanyDefaultsProvider>
+    <BrowserRouter>
+      <CompanyDefaultsProvider>
       <LanguageProvider>
         <ThemeProvider>
           <FontFamilyProvider>
@@ -55,6 +57,7 @@ createRoot(document.getElementById('root')!).render(
           </FontFamilyProvider>
         </ThemeProvider>
       </LanguageProvider>
-    </CompanyDefaultsProvider>
+      </CompanyDefaultsProvider>
+    </BrowserRouter>
   </StrictMode>,
 );
