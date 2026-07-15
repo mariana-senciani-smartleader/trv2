@@ -195,8 +195,8 @@ export default function OkrsSettingsTab() {
               ) : (
                 <>
                   <strong>Desativado</strong>, limpa o KR filho, removendo-o do progresso do KR de
-                  origem, que é recalculado sem ele. Se era o último KR filho, o KR de origem volta
-                  ao valor inicial e passa a receber check-in direto.
+                  origem, que é recalculado sem ele. Use quando quiser desconsiderar os valores
+                  gerados pelos check-ins do KR filho removido.
                 </>
               )}
             </p>
