@@ -61,6 +61,14 @@ export function PdiFlowProvider({
     setPdiActions((prev) => [...prev, action]);
   }, []);
 
+  const updatePdiAction = useCallback((action: PdiAction) => {
+    setPdiActions((prev) => prev.map((a) => (a.id === action.id ? action : a)));
+  }, []);
+
+  const removePdiAction = useCallback((id: string) => {
+    setPdiActions((prev) => prev.filter((a) => a.id !== id));
+  }, []);
+
   const toggleAnonymized = useCallback(() => setAnonymized((prev) => !prev), []);
 
   const setLeftCollapsed = useCallback((collapsed: boolean) => {
@@ -89,6 +97,8 @@ export function PdiFlowProvider({
       setJustification,
       pdiActions,
       addPdiAction,
+      updatePdiAction,
+      removePdiAction,
       anonymized,
       toggleAnonymized,
       leftCollapsed,
@@ -110,6 +120,8 @@ export function PdiFlowProvider({
       setJustification,
       pdiActions,
       addPdiAction,
+      updatePdiAction,
+      removePdiAction,
       anonymized,
       toggleAnonymized,
       leftCollapsed,

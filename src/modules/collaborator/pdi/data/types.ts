@@ -54,6 +54,22 @@ export interface EvaluationMetrics {
   teamDeviation: number;
 }
 
+/** Metodologia 70:20:10 de cada tarefa do plano. */
+export type TaskMethodology = 'pratica' | 'social' | 'formal';
+
+/** Tarefa sugerida pela SIA dentro de uma ação. */
+export interface SuggestedTask {
+  title: string;
+  methodology: TaskMethodology;
+  offsetDays: number;
+}
+
+/** Conteúdo (treinamento) recomendado do catálogo. */
+export interface RecommendedContent {
+  title: string;
+  meta: string;
+}
+
 /** Card de sugestão de ação gerado pela CIA/SIA. */
 export interface AiActionSuggestion {
   id: string;
@@ -61,9 +77,27 @@ export interface AiActionSuggestion {
   competencyName: string;
   title: string;
   develop: string;
+  /** Por que a ação importa agora (justificativa da SIA). */
+  why?: string;
+  /** Competência principal (rótulo). */
+  mainCompetency?: string;
   training?: string;
   deadlineOffsetDays: number;
   competencies: string[];
+  /** Tarefas sugeridas (70:20:10). */
+  tasks?: SuggestedTask[];
+  /** Conteúdo recomendado do catálogo. */
+  recommendedContent?: RecommendedContent;
+}
+
+/** Tarefa concreta de um plano de desenvolvimento. */
+export interface PdiTask {
+  id: string;
+  title: string;
+  methodology: TaskMethodology;
+  /** Prazo da tarefa (dd/mm/aaaa). */
+  date: string;
+  done: boolean;
 }
 
 /** Estado de uma ação de PDI criada/salva. */
@@ -74,9 +108,15 @@ export interface PdiAction {
   category: string;
   action: string;
   develop: string;
+  /** Por que isso importa agora. */
+  why: string;
   deadline: string;
   training: string;
   competencies: string[];
+  /** Competência principal (rótulo). */
+  mainCompetency: string;
+  /** Tarefas do plano (metodologia 70:20:10). */
+  tasks: PdiTask[];
   /** Responsável pela ação · default = avaliado. */
   responsible: string;
   notes: string;

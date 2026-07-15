@@ -1,5 +1,5 @@
 import { useState, type CSSProperties } from 'react';
-import { Avatar, Badge, Button, Icon, Modal } from '@smartleader/ui';
+import { Avatar, Badge, Button, Icon, Sheet } from '@smartleader/ui';
 import type { IconName } from '@smartleader/ui';
 import { DEADLINE_PRESETS, JULIA } from '../../data/mock';
 import type { AiActionSuggestion } from '../../data/types';
@@ -52,13 +52,12 @@ export function PdiSuggestionPreviewModal({
   const activeStars = hovered || rating;
 
   return (
-    <Modal
+    <Sheet
       open
       onClose={onClose}
-      maxWidth={880}
-      closeButton
-      divider={false}
-      actionsType="horizontalFill"
+      side="right"
+      size="lg"
+      title="Ver PDI"
       actions={
         <>
           <Button variant="secondary" onClick={onClose}>
@@ -84,9 +83,7 @@ export function PdiSuggestionPreviewModal({
           </div>
           <div className={styles.heroText}>
             <span className={styles.heroEyebrow}>Recomendação da SIA</span>
-            <h2 id="sl-modal-title" className={styles.heroTitle}>
-              Sugestões de PDI para {JULIA.name}
-            </h2>
+            <h2 className={styles.heroTitle}>Sugestões de PDI para {JULIA.name}</h2>
             <span className={styles.heroSub}>{JULIA.role}</span>
           </div>
           <Badge type="pill-color" color="blue-light" size="sm">
@@ -155,6 +152,6 @@ export function PdiSuggestionPreviewModal({
           )}
         </div>
       </div>
-    </Modal>
+    </Sheet>
   );
 }

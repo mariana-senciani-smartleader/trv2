@@ -1,0 +1,223 @@
+.bar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-2xl);
+  padding: var(--sl-spacing-md) var(--sl-spacing-2xl);
+  background: var(--sl-bg-primary);
+  border-bottom: 1px solid var(--sl-border-secondary);
+}
+
+/* --- Lead: fechar + chip do avaliado --- */
+.lead {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+}
+
+.iconBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: var(--sl-radius-md);
+  background: none;
+  color: var(--sl-text-secondary);
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.iconBtn:hover {
+  background: var(--sl-bg-secondary);
+  color: var(--sl-text-primary);
+}
+
+.profileChip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  padding: 4px var(--sl-spacing-md) 4px 4px;
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-full);
+  background: var(--sl-bg-primary);
+  color: var(--sl-text-primary);
+  cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+
+.profileChip:hover {
+  background: var(--sl-bg-secondary);
+  border-color: var(--sl-border-primary);
+}
+
+.profileChip svg {
+  color: var(--sl-text-tertiary);
+}
+
+.chipName {
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+}
+
+.chipBlob {
+  width: 24px;
+  height: 24px;
+  border-radius: var(--sl-radius-full);
+  background: linear-gradient(135deg, var(--sl-warning-500), var(--sl-warning-400, var(--sl-warning-500)));
+}
+
+.leadDivider {
+  width: 1px;
+  height: 26px;
+  background: var(--sl-border-secondary);
+}
+
+/* Painel do popover (className do Popover) · resultados roláveis. */
+.profilePopover {
+  width: 380px;
+  max-width: calc(100vw - var(--sl-spacing-2xl) * 2);
+  max-height: 72vh;
+  overflow-y: auto;
+  padding: 0;
+}
+
+.steps {
+  list-style: none;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  min-width: 0;
+  overflow-x: auto;
+  /* Folga vertical pra o anel de pulso do marcador ativo não ser recortado
+     pelo overflow (overflow-x força overflow-y a auto). O margin negativo
+     compensa a folga, mantendo a altura da barra. */
+  padding: 12px 0;
+  margin-block: -12px;
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  white-space: nowrap;
+}
+
+.marker {
+  position: relative;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--sl-radius-full);
+  border: 2px solid var(--sl-border-primary);
+  background: var(--sl-bg-primary);
+  color: var(--sl-text-tertiary);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-semibold);
+}
+
+.step[data-state='done'] .marker {
+  background: var(--sl-success-500);
+  border-color: var(--sl-success-500);
+  color: #fff;
+}
+
+.step[data-state='active'] .marker {
+  background: var(--sl-brand-600);
+  border-color: var(--sl-brand-600);
+  color: #fff;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--sl-brand-600) 18%, transparent);
+}
+
+/* Anel de pulso · expande e some, sem afetar o layout (pseudo-elemento). */
+.step[data-state='active'] .marker::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  animation: pdi-step-pulse 1.8s ease-out infinite;
+}
+
+@keyframes pdi-step-pulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--sl-brand-600) 45%, transparent);
+  }
+  70% {
+    box-shadow: 0 0 0 10px color-mix(in srgb, var(--sl-brand-600) 0%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--sl-brand-600) 0%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step[data-state='active'] .marker::after {
+    animation: none;
+  }
+}
+
+.label {
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-secondary);
+}
+
+.step[data-state='pending'] .label {
+  color: var(--sl-text-quaternary);
+}
+
+.step[data-state='active'] .label {
+  color: var(--sl-text-primary);
+  font-weight: var(--sl-font-semibold);
+}
+
+.connector {
+  width: 28px;
+  height: 2px;
+  border-radius: var(--sl-radius-full);
+  background: var(--sl-border-secondary);
+  margin: 0 var(--sl-spacing-xs);
+}
+
+.step[data-state='done'] .connector {
+  background: var(--sl-success-500);
+}
+
+.meta {
+  flex-shrink: 0;
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+}
+
+.metaLabel {
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--sl-text-tertiary);
+  white-space: nowrap;
+}
+
+.metaProgress {
+  width: 120px;
+}
+
+.metaPct {
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-bold);
+  color: var(--sl-brand-600);
+}
+
+@media (max-width: 1100px) {
+  .meta {
+    display: none;
+  }
+}

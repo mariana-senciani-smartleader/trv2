@@ -10,7 +10,7 @@ import { useToast } from '../hooks/useToast';
 import styles from './FeedbackView.module.css';
 
 export function FeedbackView() {
-  const { relation, goToList, goToReport, anonymized } = useFlow();
+  const { relation, goToList, goToForm, goToReport, anonymized } = useFlow();
   const { show } = useToast();
   const [feedbackOpen, setFeedbackOpen] = useState(false);
 
@@ -27,6 +27,9 @@ export function FeedbackView() {
             onClick={() => setFeedbackOpen(true)}
           >
             Registrar Feedback
+          </Button>
+          <Button variant="secondary" onClick={goToForm}>
+            Voltar
           </Button>
           <Button variant="primary" onClick={goToReport}>
             Próxima Etapa

@@ -18,7 +18,7 @@ export interface ConsensoViewProps {
 }
 
 export function ConsensoView({ onConfirmFinish }: ConsensoViewProps) {
-  const { relation, goToList, answers, setAnswer } = useFlow();
+  const { relation, goToList, goToReport, answers, setAnswer } = useFlow();
   const { show } = useToast();
   const [lerMaisOpen, setLerMaisOpen] = useState(false);
 
@@ -33,9 +33,14 @@ export function ConsensoView({ onConfirmFinish }: ConsensoViewProps) {
       steps={buildSteps(relation, 'consenso')}
       onClose={goToList}
       footer={
-        <Button variant="primary" onClick={handleSave}>
-          Salvar Consenso
-        </Button>
+        <>
+          <Button variant="secondary" onClick={goToReport}>
+            Voltar
+          </Button>
+          <Button variant="primary" onClick={handleSave}>
+            Salvar Consenso
+          </Button>
+        </>
       }
     >
       <div className={styles.content}>

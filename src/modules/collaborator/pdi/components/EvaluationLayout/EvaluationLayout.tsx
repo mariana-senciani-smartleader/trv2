@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react';
-import { ProfilePanel, type ProfilePanelStep } from '../ProfilePanel/ProfilePanel';
+import type { ProfilePanelStep } from '../ProfilePanel/ProfilePanel';
+import { StepperBar } from '../StepperBar/StepperBar';
 import type { Person } from '../../data/types';
 import styles from './EvaluationLayout.module.css';
 
@@ -44,6 +45,11 @@ function useFullBleedContentWrapper(layoutRef: React.RefObject<HTMLDivElement | 
     wrapper.style.margin = '0';
     wrapper.style.overflow = 'hidden';
 
+    /* Modo imersivo: esconde topmenu + sidebar do AppShell (via CSS global
+       ancorado neste atributo). Experiência de "takeover" durante as etapas de
+       Avaliação/PDI/Relatório · revertido no unmount. */
+    document.body.setAttribute('data-pdi-immersive', 'true');
+
     /* Em vez de "chutar" 100vh - topmenu, mede o offset real do topo do layout e
        fixa a altura exata até a base do viewport. Assim o footer (flex-shrink:0)
        fica sempre no rodapé e o conteúdo rola só internamente. Robusto a
@@ -54,9 +60,19 @@ function useFullBleedContentWrapper(layoutRef: React.RefObject<HTMLDivElement | 
     };
     applyHeight();
 
+    /* Esconder o chrome muda o topo/altura disponível de forma assíncrona (o
+       CSS imersivo só aplica no próximo recálculo de estilo). Um ResizeObserver
+       no wrapper + no documento garante que a altura seja recalculada quando o
+       reflow acontecer, sem depender de medição num único frame. */
+    const ro = new ResizeObserver(() => applyHeight());
+    ro.observe(wrapper);
+    ro.observe(document.documentElement);
+
     window.addEventListener('resize', applyHeight);
     return () => {
+      ro.disconnect();
       window.removeEventListener('resize', applyHeight);
+      document.body.removeAttribute('data-pdi-immersive');
       wrapper.style.padding = prevWrapper.padding;
       wrapper.style.maxWidth = prevWrapper.maxWidth;
       wrapper.style.margin = prevWrapper.margin;
@@ -71,8 +87,9 @@ export function EvaluationLayout({ person, steps, onClose, children, footer, rig
 
   return (
     <div className={styles.layout} ref={layoutRef}>
-      <ProfilePanel person={person} steps={steps} onClose={onClose} />
       <div className={styles.main}>
+        {/* Stepper horizontal fixo · perfil (popover) + etapas + progresso. */}
+        <StepperBar person={person} steps={steps} onClose={onClose} />
         <div className={styles.content} data-eval-scroll>
           {children}
         </div>

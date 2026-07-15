@@ -1,3 +1,23 @@
+/* Modo imersivo · esconde o topmenu e a sidebar do AppShell enquanto uma etapa
+   de Avaliação/PDI/Relatório está montada (atributo setado no EvaluationLayout).
+   Seletores por prefixo de classe do DS (estáveis mesmo com hash no sufixo). */
+:global(body[data-pdi-immersive]) :global(header[class*='_topMenu_']),
+:global(body[data-pdi-immersive]) :global(aside[class*='_sidebar_']) {
+  display: none !important;
+}
+
+/* Com o chrome escondido, remove o espaço reservado pra ele: o body do shell
+   tem padding-top (altura do topmenu) e o main tem margin-left (largura da
+   sidebar). Ancorado na cadeia do shell pra não afetar wrappers do módulo. */
+:global(body[data-pdi-immersive]) :global(div[class*='_shell_'] > div[class*='_body_']) {
+  padding-top: 0 !important;
+}
+
+:global(body[data-pdi-immersive])
+  :global(div[class*='_shell_'] > div[class*='_body_'] > div[class*='_main_']) {
+  margin-left: 0 !important;
+}
+
 .layout {
   display: flex;
   /* height é definido inline via medição (EvaluationLayout) pra preencher

@@ -6,21 +6,22 @@ import { EvaluationListView } from './views/EvaluationListView';
 import { KanbanView } from './views/KanbanView';
 import { SelfEvaluationFormView } from './views/SelfEvaluationFormView';
 import { FeedbackView } from './views/FeedbackView';
+import { PdiView } from './views/PdiView';
 import { ReportView } from './views/ReportView';
 import { ConsensoView } from './views/ConsensoView';
-import { SuccessCelebration } from './components/modals/SuccessCelebration';
+import { ResultsLoading } from './components/modals/ResultsLoading';
 import { useFlow } from './hooks/useFlow';
 
 function PdiRouter() {
   const { step, finish } = useFlow();
-  const [celebrating, setCelebrating] = useState(false);
+  const [loadingResults, setLoadingResults] = useState(false);
 
   const handleConfirmFinish = useCallback(() => {
-    setCelebrating(true);
+    setLoadingResults(true);
   }, []);
 
-  const handleCelebrationDone = useCallback(() => {
-    setCelebrating(false);
+  const handleResultsReady = useCallback(() => {
+    setLoadingResults(false);
     finish();
   }, [finish]);
 
@@ -30,11 +31,11 @@ function PdiRouter() {
       {step === 'kanban' && <KanbanView />}
       {step === 'form' && <SelfEvaluationFormView />}
       {step === 'feedback' && <FeedbackView />}
-      {step === 'report' && <ReportView onConfirmFinish={handleConfirmFinish} />}
+      {step === 'report' && <PdiView onConfirmFinish={handleConfirmFinish} />}
       {step === 'consenso' && <ConsensoView onConfirmFinish={handleConfirmFinish} />}
       {step === 'finished' && <ReportView readOnly />}
 
-      {celebrating && <SuccessCelebration onDone={handleCelebrationDone} />}
+      {loadingResults && <ResultsLoading onDone={handleResultsReady} />}
     </>
   );
 }

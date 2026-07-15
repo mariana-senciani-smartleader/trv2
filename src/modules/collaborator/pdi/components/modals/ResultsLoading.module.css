@@ -7,24 +7,7 @@
   justify-content: center;
   background: color-mix(in srgb, var(--sl-gray-900) 40%, transparent);
   backdrop-filter: blur(2px);
-  animation: pdi-fade-in 200ms ease both;
-}
-
-.confetti {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.piece {
-  position: absolute;
-  top: -12px;
-  width: 8px;
-  height: 14px;
-  border-radius: 2px;
-  opacity: 0.9;
-  animation: pdi-confetti-fall 2.4s linear infinite;
+  animation: pdi-loading-fade 200ms ease both;
 }
 
 .card {
@@ -37,19 +20,37 @@
   background: var(--sl-bg-primary);
   border-radius: var(--sl-radius-2xl);
   box-shadow: 0 20px 48px rgba(10, 13, 18, 0.24);
-  animation: pdi-pop-in 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: pdi-loading-pop 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-.trophy {
+.ring {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 72px;
   height: 72px;
-  border-radius: var(--sl-radius-full);
-  background: color-mix(in srgb, var(--sl-warning-500) 16%, transparent);
-  color: var(--sl-warning-500);
   margin-bottom: var(--sl-spacing-sm);
+}
+
+.spinner {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--sl-radius-full);
+  border: 3px solid color-mix(in srgb, var(--sl-brand-600) 18%, transparent);
+  border-top-color: var(--sl-brand-600);
+  animation: pdi-loading-spin 0.8s linear infinite;
+}
+
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--sl-radius-full);
+  background: color-mix(in srgb, var(--sl-brand-600) 12%, transparent);
+  color: var(--sl-brand-600);
 }
 
 .title {
@@ -65,18 +66,13 @@
   color: var(--sl-text-tertiary);
 }
 
-@keyframes pdi-confetti-fall {
-  0% {
-    transform: translateY(0) rotate(0deg);
-    opacity: 1;
-  }
-  100% {
-    transform: translateY(105vh) rotate(540deg);
-    opacity: 0.6;
+@keyframes pdi-loading-spin {
+  to {
+    transform: rotate(360deg);
   }
 }
 
-@keyframes pdi-pop-in {
+@keyframes pdi-loading-pop {
   from {
     opacity: 0;
     transform: scale(0.85);
@@ -87,7 +83,7 @@
   }
 }
 
-@keyframes pdi-fade-in {
+@keyframes pdi-loading-fade {
   from {
     opacity: 0;
   }
@@ -97,8 +93,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .piece {
-    display: none;
+  .spinner {
+    animation-duration: 1.6s;
   }
   .card {
     animation-duration: 0ms;

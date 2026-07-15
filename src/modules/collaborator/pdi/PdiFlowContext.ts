@@ -28,6 +28,8 @@ export interface PdiFlowValue {
 
   pdiActions: PdiAction[];
   addPdiAction: (action: PdiAction) => void;
+  updatePdiAction: (action: PdiAction) => void;
+  removePdiAction: (id: string) => void;
 
   /** Avaliação "às cegas" · esconde foto/nome do avaliado (só relevante no leader). */
   anonymized: boolean;
@@ -56,6 +58,8 @@ export const PdiFlowContext = createContext<PdiFlowValue>({
   setJustification: noop,
   pdiActions: [],
   addPdiAction: noop,
+  updatePdiAction: noop,
+  removePdiAction: noop,
   anonymized: false,
   toggleAnonymized: noop,
   leftCollapsed: false,
