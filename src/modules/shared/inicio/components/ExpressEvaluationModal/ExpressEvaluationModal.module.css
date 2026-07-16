@@ -1,0 +1,136 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xl);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-sm);
+}
+
+.fieldLabel {
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-secondary);
+}
+
+.required {
+  color: var(--sl-text-brand-primary, var(--sl-brand-600));
+}
+
+/* ─── Seções (título bold puro · não é card) ─── */
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.relationsList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+}
+
+/* ─── Grid Data limite / Liberar / Notificar + os 2 campos novos ───
+   3 colunas · a data ocupa a coluna esquerda (mais larga); Liberar e
+   Notificar à direita. Os 2 campos novos ficam na linha de baixo,
+   alinhados sob Liberar/Notificar (o spacer ocupa a coluna da data). */
+.fieldsGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--sl-spacing-lg) var(--sl-spacing-md);
+  align-items: start;
+}
+
+/* Campos novos · largura total do modal, divididos 50/50. */
+.newFieldsRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--sl-spacing-md);
+  align-items: start;
+}
+
+/* ─── Row genérica de 2 colunas (Repetir / Realizar a cada · Quando termina) ─── */
+.rowTwo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--sl-spacing-md);
+  align-items: start;
+}
+
+.repeatEvery {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 110px);
+  gap: var(--sl-spacing-sm);
+  align-items: start;
+}
+
+.metaField {
+  max-width: 140px;
+}
+
+/* ─── Ícone de info + tooltip (padrão do FlagRow · VisibilityFlagsPanel) ─── */
+.infoWrap {
+  display: inline-flex;
+  align-items: center;
+  margin-left: var(--sl-spacing-xs);
+  vertical-align: middle;
+  color: var(--sl-text-quaternary);
+}
+
+.infoIcon {
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--sl-radius-xs);
+  cursor: help;
+}
+
+.infoIcon:hover {
+  color: var(--sl-text-secondary);
+}
+
+.infoIcon:focus-visible {
+  outline: 2px solid var(--sl-brand-600);
+  outline-offset: 2px;
+}
+
+/* ─── Seções de filtro (estáticas · só o trigger) ─── */
+.filterRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sl-spacing-sm);
+}
+
+/* ─── Salvar full-width ─── */
+.saveFooter {
+  display: flex;
+}
+
+.saveButton {
+  width: 100%;
+  justify-content: center;
+}
+
+@media (max-width: 640px) {
+  .fieldsGrid,
+  .newFieldsRow,
+  .rowTwo,
+  .repeatEvery {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .metaField {
+    max-width: none;
+  }
+}

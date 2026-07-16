@@ -79,7 +79,9 @@ const files = [];
 const violations = []; // { rel, line, snippet }
 
 for (const file of files) {
-  const rel = file.replace(ROOT + '/', '');
+  // Path relativo POSIX · normaliza separador pra allowlist casar no Windows
+  // (join() usa `\` no Windows · a ALLOWLIST usa `/`).
+  const rel = file.slice(ROOT.length + 1).split('\\').join('/');
   if (isAllowlisted(rel)) continue;
   const src = readFileSync(file, 'utf8');
   const lines = src.split('\n');

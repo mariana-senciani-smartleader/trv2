@@ -1,0 +1,418 @@
+import { useState, type ReactNode } from 'react';
+import {
+  Button,
+  DatePicker,
+  Icon,
+  Input,
+  Modal,
+  Select,
+  SiaTextEditor,
+  Tooltip,
+} from '@smartleader/ui';
+import { ToggleField } from '../../../../admin/recrutamento/components/NovaVaga/fields/ToggleField';
+import styles from './ExpressEvaluationModal.module.css';
+
+export interface ExpressEvaluationModalProps {
+  open: boolean;
+  onClose: () => void;
+}
+
+/* Relações avaliador → avaliado (Figma · print "Configure a avaliação"). */
+interface EvaluationRelations {
+  selfEvaluation: boolean;
+  managerToLed: boolean;
+  ledToManager: boolean;
+  coLeaderToCoLed: boolean;
+  coLedToCoLeader: boolean;
+  peerToPeer: boolean;
+}
+
+interface ExpressEvaluationForm {
+  name: string;
+  description: string;
+  relations: EvaluationRelations;
+  trigger: string;
+  firstDeadline: Date | null;
+  releaseDaysBefore: string;
+  notifyDaysBefore: string;
+  /** Prazo máximo de dias para realização da avaliação (campo novo). */
+  completionLimit: string;
+  /** Dias antes do encerramento pra notificar o colaborador (campo novo). */
+  closingNotification: string;
+  repeat: string;
+  repeatEvery: string;
+  repeatUnit: string;
+  endsWhen: string;
+  goal: string;
+  blockReportView: boolean;
+}
+
+/* Estado inicial · modal abre em "default empty" (só os 2 relacionamentos
+   ligados por default e o gatilho contínuo pré-selecionado · resto vazio). */
+const INITIAL_FORM: ExpressEvaluationForm = {
+  name: '',
+  description: '',
+  relations: {
+    selfEvaluation: true,
+    managerToLed: true,
+    ledToManager: false,
+    coLeaderToCoLed: false,
+    coLedToCoLeader: false,
+    peerToPeer: false,
+  },
+  trigger: 'continuous',
+  firstDeadline: null,
+  releaseDaysBefore: '',
+  notifyDaysBefore: '',
+  completionLimit: '',
+  closingNotification: '',
+  repeat: '',
+  repeatEvery: '',
+  repeatUnit: '',
+  endsWhen: '',
+  goal: '',
+  blockReportView: false,
+};
+
+const TRIGGER_OPTIONS = [{ value: 'continuous', label: 'Avaliações contínuas' }];
+
+const REPEAT_OPTIONS = [
+  { value: 'yes', label: 'Sim' },
+  { value: 'no', label: 'Não' },
+];
+
+const REPEAT_UNIT_OPTIONS = [
+  { value: 'year', label: 'Ano' },
+  { value: 'month', label: 'Mês' },
+  { value: 'week', label: 'Semana' },
+  { value: 'day', label: 'Dia' },
+];
+
+const ENDS_WHEN_OPTIONS = [
+  { value: 'never', label: 'Nunca' },
+  { value: 'on-date', label: 'Em uma data' },
+  { value: 'after', label: 'Após N ocorrências' },
+];
+
+const RELATION_ROWS: { key: keyof EvaluationRelations; label: string }[] = [
+  { key: 'selfEvaluation', label: 'Permitir autoavaliação' },
+  { key: 'managerToLed', label: 'Gestor → Liderado' },
+  { key: 'ledToManager', label: 'Liderado → Gestor' },
+  { key: 'coLeaderToCoLed', label: 'Colíder → Coliderado' },
+  { key: 'coLedToCoLeader', label: 'Coliderado → Colíder' },
+  { key: 'peerToPeer', label: 'Pares → Pares' },
+];
+
+/* Label com ícone de info + tooltip · mesmo padrão do FlagRow
+   (VisibilityFlagsPanel) · o "i" é focável por teclado. */
+function LabelWithInfo({
+  label,
+  tooltip,
+}: {
+  label: string;
+  tooltip: string;
+}): ReactNode {
+  return (
+    <span className={styles.fieldLabel}>
+      {label}
+      <span className={styles.infoWrap}>
+        <Tooltip text={tooltip} side="top" arrow>
+          <span
+            className={styles.infoIcon}
+            tabIndex={0}
+            role="img"
+            aria-label={tooltip}
+          >
+            <Icon name="info-circle" variant="single" size={14} strokeWidth={1.75} />
+          </span>
+        </Tooltip>
+      </span>
+    </span>
+  );
+}
+
+/* Modal "Configure a avaliação" · feature Avaliação expressa automatizada.
+   Build visual (estado local · Salvar fecha). Abre pelo CTA da tela inicial
+   do admin (AdminInicio). */
+export function ExpressEvaluationModal({
+  open,
+  onClose,
+}: ExpressEvaluationModalProps) {
+  const [form, setForm] = useState<ExpressEvaluationForm>(INITIAL_FORM);
+  const [prevOpen, setPrevOpen] = useState(open);
+
+  /* Reset ao abrir · adjust-state-during-render, sem setState-in-effect
+     (invariante #10 · mesmo padrão do NotificacoesModal). */
+  if (open !== prevOpen) {
+    setPrevOpen(open);
+    if (open) setForm(INITIAL_FORM);
+  }
+
+  function setField<K extends keyof ExpressEvaluationForm>(
+    key: K,
+    value: ExpressEvaluationForm[K],
+  ) {
+    setForm((prev) => ({ ...prev, [key]: value }));
+  }
+
+  function setRelation(key: keyof EvaluationRelations, value: boolean) {
+    setForm((prev) => ({
+      ...prev,
+      relations: { ...prev.relations, [key]: value },
+    }));
+  }
+
+  function handleSave() {
+    // Build visual · sem persistência. Loga o estado e fecha.
+    console.log('Avaliação expressa automatizada · salvar', form);
+    onClose();
+  }
+
+  return (
+    <Modal
+      open={open}
+      onClose={onClose}
+      title="Configure a avaliação"
+      maxWidth={720}
+      maxHeight="viewport"
+      divider
+    >
+      <div className={styles.form}>
+        {/* Nome da automação */}
+        <Input
+          id="ee-name"
+          label="Nome da automação"
+          required
+          value={form.name}
+          onChange={(e) => setField('name', e.target.value)}
+          placeholder="Dê um nome para esta automação"
+        />
+
+        {/* Descrição · editor rich-text canônico do repo */}
+        <div className={styles.field}>
+          <span className={styles.fieldLabel}>
+            Descrição
+            <span className={styles.required} aria-hidden="true">
+              {' '}
+              *
+            </span>
+          </span>
+          <SiaTextEditor
+            key={prevOpen ? 'ee-desc-open' : 'ee-desc-closed'}
+            defaultValue={form.description}
+            format="html"
+            onChange={(value) => {
+              if (typeof value === 'string') setField('description', value);
+            }}
+            placeholder="Descreva a avaliação"
+            aria-label="Descrição da avaliação"
+            hideAssistant
+            hideReview
+          />
+        </div>
+
+        {/* Relações */}
+        <section className={styles.section}>
+          <h3 className={styles.sectionTitle}>Relações</h3>
+          <div className={styles.relationsList}>
+            {RELATION_ROWS.map((row) => (
+              <ToggleField
+                key={row.key}
+                label={row.label}
+                checked={form.relations[row.key]}
+                onChange={(checked) => setRelation(row.key, checked)}
+              />
+            ))}
+          </div>
+        </section>
+
+        {/* Gatilho */}
+        <Select
+          id="ee-trigger"
+          label="Gatilho"
+          iconLeading={<Icon name="calendar" size={16} />}
+          options={TRIGGER_OPTIONS}
+          value={form.trigger}
+          onChange={(value) => setField('trigger', value)}
+          placeholder="Selecione o gatilho"
+        />
+
+        {/* Data limite · Liberar avaliação · Notificar · + 2 campos novos */}
+        <div className={styles.fieldsGrid}>
+          <DatePicker
+            id="ee-first-deadline"
+            label="Data limite da primeira avaliação"
+            value={form.firstDeadline}
+            onChange={(date) => setField('firstDeadline', date)}
+          />
+          <Input
+            id="ee-release-days"
+            type="number"
+            min={0}
+            label="Liberar avaliação"
+            iconLeading={<Icon name="calendar" size={16} />}
+            hint="Dias antes da data"
+            value={form.releaseDaysBefore}
+            onChange={(e) => setField('releaseDaysBefore', e.target.value)}
+            placeholder="24"
+          />
+          <Input
+            id="ee-notify-days"
+            type="number"
+            min={0}
+            label="Notificar"
+            iconLeading={<Icon name="calendar" size={16} />}
+            hint="Dias antes da data"
+            value={form.notifyDaysBefore}
+            onChange={(e) => setField('notifyDaysBefore', e.target.value)}
+            placeholder="24"
+          />
+        </div>
+
+        {/* Campos novos · ocupam 100% da largura, divididos 50/50 */}
+        <div className={styles.newFieldsRow}>
+          <div className={styles.field}>
+            <LabelWithInfo
+              label="Limite para finalização"
+              tooltip="Prazo máximo de dias para realização da avaliação"
+            />
+            <Input
+              id="ee-completion-limit"
+              type="number"
+              min={0}
+              iconLeading={<Icon name="calendar" size={16} />}
+              hint="Dias"
+              value={form.completionLimit}
+              onChange={(e) => setField('completionLimit', e.target.value)}
+              placeholder="0"
+            />
+          </div>
+
+          <div className={styles.field}>
+            <LabelWithInfo
+              label="Notificação de encerramento"
+              tooltip="Quantos dias antes do encerramento o colaborador recebe a notificação de que a avaliação será encerrada"
+            />
+            <Input
+              id="ee-closing-notification"
+              type="number"
+              min={0}
+              iconLeading={<Icon name="calendar" size={16} />}
+              hint="Dias antes do encerramento"
+              value={form.closingNotification}
+              onChange={(e) => setField('closingNotification', e.target.value)}
+              placeholder="0"
+            />
+          </div>
+        </div>
+
+        {/* Repetir · Realizar a cada */}
+        <div className={styles.rowTwo}>
+          <Select
+            id="ee-repeat"
+            label="Repetir"
+            options={REPEAT_OPTIONS}
+            value={form.repeat}
+            onChange={(value) => setField('repeat', value)}
+            placeholder="Selecione"
+          />
+          <div className={styles.field}>
+            <span className={styles.fieldLabel}>Realizar a cada</span>
+            <div className={styles.repeatEvery}>
+              <Input
+                id="ee-repeat-every"
+                type="number"
+                min={1}
+                iconLeading={<Icon name="calendar" size={16} />}
+                value={form.repeatEvery}
+                onChange={(e) => setField('repeatEvery', e.target.value)}
+                placeholder="1"
+              />
+              <Select
+                id="ee-repeat-unit"
+                options={REPEAT_UNIT_OPTIONS}
+                value={form.repeatUnit}
+                onChange={(value) => setField('repeatUnit', value)}
+                placeholder="Ano"
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Quando termina */}
+        <div className={styles.rowTwo}>
+          <Select
+            id="ee-ends-when"
+            label="Quando termina"
+            options={ENDS_WHEN_OPTIONS}
+            value={form.endsWhen}
+            onChange={(value) => setField('endsWhen', value)}
+            placeholder="Selecione"
+          />
+        </div>
+
+        {/* Meta da avaliação */}
+        <div className={styles.metaField}>
+          <Input
+            id="ee-goal"
+            label="Meta da avaliação"
+            type="number"
+            min={0}
+            max={100}
+            suffix="%"
+            value={form.goal}
+            onChange={(e) => setField('goal', e.target.value)}
+            placeholder="%"
+          />
+        </div>
+
+        {/* Visualização do relatório */}
+        <section className={styles.section}>
+          <h3 className={styles.sectionTitle}>Visualização do relatório</h3>
+          <ToggleField
+            label="Bloquear visualização do relatório"
+            supporting="Quando ativo, apenas o administrador acessa os resultados. O colaborador e o líder não conseguem visualizar nem habilitar o relatório individual."
+            checked={form.blockReportView}
+            onChange={(checked) => setField('blockReportView', checked)}
+          />
+        </section>
+
+        {/* Segmentação · empty (só o trigger, sem chips) */}
+        <section className={styles.section}>
+          <h3 className={styles.sectionTitle}>Segmentação</h3>
+          <div className={styles.filterRow}>
+            <Button
+              variant="secondary"
+              iconLeading={<Icon name="filter-lines" size={16} />}
+            >
+              Segmentar
+            </Button>
+          </div>
+        </section>
+
+        {/* Competências · empty */}
+        <section className={styles.section}>
+          <h3 className={styles.sectionTitle}>Competências</h3>
+          <div className={styles.filterRow}>
+            <Button variant="secondary">Competências</Button>
+          </div>
+        </section>
+
+        {/* Classificação final · empty */}
+        <section className={styles.section}>
+          <h3 className={styles.sectionTitle}>Classificação final</h3>
+          <div className={styles.filterRow}>
+            <Button variant="secondary">Classificação final</Button>
+          </div>
+        </section>
+
+        {/* Salvar · full-width (matches print) */}
+        <div className={styles.saveFooter}>
+          <Button variant="primary" className={styles.saveButton} onClick={handleSave}>
+            Salvar
+          </Button>
+        </div>
+      </div>
+    </Modal>
+  );
+}
