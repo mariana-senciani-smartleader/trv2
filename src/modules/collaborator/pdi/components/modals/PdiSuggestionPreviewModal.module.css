@@ -12,11 +12,7 @@
   gap: var(--sl-spacing-lg);
   padding: var(--sl-spacing-lg);
   border-radius: var(--sl-radius-xl);
-  background: linear-gradient(
-    120deg,
-    color-mix(in srgb, var(--hero-accent) 16%, var(--sl-bg-primary)) 0%,
-    var(--sl-bg-primary) 100%
-  );
+  background: var(--sl-bg-primary);
   border: 1px solid color-mix(in srgb, var(--hero-accent) 22%, transparent);
 }
 

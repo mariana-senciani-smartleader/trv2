@@ -34,6 +34,7 @@ export interface PdiTaskValue {
   id: string;
   title: string;
   methodology: TaskMethodology;
+  customLabel?: string;
   date: Date | null;
   done: boolean;
 }
@@ -89,6 +90,8 @@ export interface PdiActionFormProps {
   initialValues?: Partial<PdiFormValues>;
   /** Título da sugestão da SIA que originou o plano (mostra "Originado de"). */
   sourceTitle?: string;
+  /** Plano-semente usado quando se gera com a SIA a partir do zero. */
+  siaSeed?: Partial<PdiFormValues>;
   onSave: (action: PdiAction) => void;
 }
 
@@ -124,13 +127,22 @@ function resolveDeadline(values: PdiFormValues): string {
   return formatDate(addDays(preset?.days ?? 90));
 }
 
+const CUSTOM_COLOR = 'var(--sl-sia-tone-violet)';
+const NONE_COLOR = 'var(--sl-text-tertiary)';
+
 function methodologyColor(m: TaskMethodology): string {
-  return METHODOLOGY_OPTIONS.find((o) => o.value === m)?.color ?? 'var(--sl-text-tertiary)';
+  if (m === 'custom') return CUSTOM_COLOR;
+  if (m === 'none') return NONE_COLOR;
+  return METHODOLOGY_OPTIONS.find((o) => o.value === m)?.color ?? NONE_COLOR;
 }
 
-function methodologyLabel(m: TaskMethodology): string {
-  return METHODOLOGY_OPTIONS.find((o) => o.value === m)?.label ?? m;
+function methodologyLabel(task: Pick<PdiTaskValue, 'methodology' | 'customLabel'>): string {
+  if (task.methodology === 'custom') return task.customLabel?.trim() || 'Personalizada';
+  if (task.methodology === 'none') return 'Sem metodologia';
+  return METHODOLOGY_OPTIONS.find((o) => o.value === task.methodology)?.label ?? task.methodology;
 }
+
+const STANDARD_METHODOLOGIES = ['pratica', 'social', 'formal'];
 
 /* Reescritas alternativas do "por que importa" · dão sensação de regeneração
    pela SIA a cada "Refazer" (mock · no produto viriam da API). */
@@ -166,15 +178,17 @@ function buildVariant(base: Partial<PdiFormValues>, variant: number): Partial<Pd
 }
 
 export const PdiActionForm = forwardRef<PdiActionFormHandle, PdiActionFormProps>(function PdiActionForm(
-  { initialValues, sourceTitle, onSave },
+  { initialValues, sourceTitle, siaSeed, onSave },
   ref,
 ) {
   const siaValues = useRef<Partial<PdiFormValues>>(initialValues ?? {});
   const [values, setValues] = useState<PdiFormValues>({ ...EMPTY, ...initialValues });
   const [manual, setManual] = useState(false);
+  const [generated, setGenerated] = useState(Boolean(sourceTitle));
   const [actionError, setActionError] = useState('');
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [openMethodTaskId, setOpenMethodTaskId] = useState<string | null>(null);
+  const [customInput, setCustomInput] = useState<{ taskId: string; value: string } | null>(null);
   const [composeMode, setComposeMode] = useState(false);
   const [prompt, setPrompt] = useState('');
   const [generating, setGenerating] = useState(false);
@@ -188,7 +202,9 @@ export const PdiActionForm = forwardRef<PdiActionFormHandle, PdiActionFormProps>
     [],
   );
 
-  const isSuggested = Boolean(sourceTitle) && !manual;
+  /* SIA disponível no topo enquanto o usuário não optar por preencher manualmente
+     · vale tanto pra plano vindo de sugestão quanto criado do zero. */
+  const siaActive = !manual;
 
   function set<K extends keyof PdiFormValues>(key: K, value: PdiFormValues[K]) {
     setValues((prev) => ({ ...prev, [key]: value }));
@@ -215,15 +231,19 @@ export const PdiActionForm = forwardRef<PdiActionFormHandle, PdiActionFormProps>
     setValues((prev) => ({ ...prev, tasks: prev.tasks.filter((t) => t.id !== id) }));
   }
 
-  /** Gera o plano com skeleton · aplica uma variação da SIA a cada chamada. */
+  /** Gera o plano com skeleton · aplica uma variação da SIA a cada chamada.
+     Sem valores de origem (plano do zero), usa o seed padrão. */
   function runGeneration() {
     setGenerating(true);
     variantRef.current += 1;
     const variant = variantRef.current;
+    const hasSiaContent = Boolean(siaValues.current.action || siaValues.current.tasks?.length);
+    const base = hasSiaContent ? siaValues.current : (siaSeed ?? {});
     if (genTimer.current !== null) window.clearTimeout(genTimer.current);
     genTimer.current = window.setTimeout(() => {
-      setValues({ ...EMPTY, ...buildVariant(siaValues.current, variant) });
+      setValues((prev) => ({ ...EMPTY, ...buildVariant(base, variant), responsible: prev.responsible }));
       setManual(false);
+      setGenerated(true);
       setGenerating(false);
     }, 1400);
   }
@@ -266,6 +286,7 @@ export const PdiActionForm = forwardRef<PdiActionFormHandle, PdiActionFormProps>
         id: t.id,
         title: t.title.trim(),
         methodology: t.methodology,
+        customLabel: t.methodology === 'custom' ? t.customLabel?.trim() : undefined,
         date: t.date ? formatDate(t.date) : '',
         done: t.done,
       }));
@@ -292,21 +313,37 @@ export const PdiActionForm = forwardRef<PdiActionFormHandle, PdiActionFormProps>
 
   const distribution = useMemo(() => {
     const total = values.tasks.length || 1;
-    return METHODOLOGY_OPTIONS.map((o) => ({
-      ...o,
-      count: values.tasks.filter((t) => t.methodology === o.value).length,
-      pct: (values.tasks.filter((t) => t.methodology === o.value).length / total) * 100,
-    }));
+    const standard = METHODOLOGY_OPTIONS.map((o) => {
+      const count = values.tasks.filter((t) => t.methodology === o.value).length;
+      return { key: o.value as string, label: o.label as string, color: o.color as string, count, pct: (count / total) * 100 };
+    });
+    const otherCount = values.tasks.filter((t) => !STANDARD_METHODOLOGIES.includes(t.methodology)).length;
+    if (otherCount > 0) {
+      standard.push({
+        key: 'other',
+        label: 'Outros',
+        color: 'var(--sl-gray-300, var(--sl-text-tertiary))',
+        count: otherCount,
+        pct: (otherCount / total) * 100,
+      });
+    }
+    return standard;
   }, [values.tasks]);
 
   const hasContent = values.recommendedContentTitle.trim().length > 0;
 
   return (
     <div className={styles.form}>
-      {isSuggested && (
+      {siaActive && (
         <div className={styles.source}>
-          <span className={styles.sourceLabel}>Originado de</span>
-          <p className={styles.sourceTitle}>{sourceTitle}</p>
+          {sourceTitle ? (
+            <>
+              <span className={styles.sourceLabel}>Originado de</span>
+              <p className={styles.sourceTitle}>{sourceTitle}</p>
+            </>
+          ) : (
+            <span className={styles.sourceLabel}>Montar com a SIA</span>
+          )}
 
           {composeMode ? (
             <>
@@ -340,7 +377,10 @@ export const PdiActionForm = forwardRef<PdiActionFormHandle, PdiActionFormProps>
           ) : (
             <div className={styles.sourceMeta}>
               <span className={styles.sourceOrigin}>
-                <Icon name="stars-02" size={14} /> Gerado a partir da análise de desempenho
+                <Icon name="stars-02" size={14} />{' '}
+                {sourceTitle
+                  ? 'Gerado a partir da análise de desempenho'
+                  : 'Descreva a situação e a SIA monta o plano pra você'}
               </span>
               <button type="button" className={styles.sourceLink} onClick={() => setComposeMode(true)}>
                 Usar SIA
@@ -368,7 +408,7 @@ export const PdiActionForm = forwardRef<PdiActionFormHandle, PdiActionFormProps>
         </div>
       ) : (
         <>
-          {isSuggested && (
+          {siaActive && generated && (
             <div className={styles.suggestedHead}>
               <span className={styles.suggestedLabel}>
                 <Icon name="stars-02" size={15} /> Plano sugerido
@@ -435,7 +475,10 @@ export const PdiActionForm = forwardRef<PdiActionFormHandle, PdiActionFormProps>
               <div className={styles.taskBottom}>
                 <Popover
                   open={openMethodTaskId === task.id}
-                  onOpenChange={(o) => setOpenMethodTaskId(o ? task.id : null)}
+                  onOpenChange={(o) => {
+                    setOpenMethodTaskId(o ? task.id : null);
+                    if (!o) setCustomInput(null);
+                  }}
                   placement="bottom-start"
                   trigger={
                     <button
@@ -445,33 +488,106 @@ export const PdiActionForm = forwardRef<PdiActionFormHandle, PdiActionFormProps>
                       aria-label="Metodologia da tarefa"
                     >
                       <span className={styles.methodDot} />
-                      {methodologyLabel(task.methodology)}
+                      {methodologyLabel(task)}
                       <Icon name="chevron-down" size={12} />
                     </button>
                   }
                 >
-                  <div className={styles.methodMenu}>
-                    {METHODOLOGY_OPTIONS.map((o) => (
+                  {customInput?.taskId === task.id ? (
+                    <div className={styles.methodCustom}>
+                      <span className={styles.methodCustomLabel}>Metodologia personalizada</span>
+                      <input
+                        className={styles.methodCustomInput}
+                        autoFocus
+                        placeholder="Ex.: Mentoria, Job rotation…"
+                        value={customInput.value}
+                        onChange={(e) => setCustomInput({ taskId: task.id, value: e.target.value })}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' && customInput.value.trim()) {
+                            updateTask(task.id, { methodology: 'custom', customLabel: customInput.value.trim() });
+                            setCustomInput(null);
+                            setOpenMethodTaskId(null);
+                          }
+                        }}
+                      />
+                      <div className={styles.methodCustomActions}>
+                        <button
+                          type="button"
+                          className={styles.methodCustomCancel}
+                          onClick={() => setCustomInput(null)}
+                        >
+                          Cancelar
+                        </button>
+                        <button
+                          type="button"
+                          className={styles.methodCustomSave}
+                          disabled={!customInput.value.trim()}
+                          onClick={() => {
+                            updateTask(task.id, { methodology: 'custom', customLabel: customInput.value.trim() });
+                            setCustomInput(null);
+                            setOpenMethodTaskId(null);
+                          }}
+                        >
+                          Adicionar
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className={styles.methodMenu}>
+                      {METHODOLOGY_OPTIONS.map((o) => (
+                        <button
+                          key={o.value}
+                          type="button"
+                          className={styles.methodOption}
+                          data-active={o.value === task.methodology ? 'true' : 'false'}
+                          onClick={() => {
+                            updateTask(task.id, { methodology: o.value, customLabel: undefined });
+                            setOpenMethodTaskId(null);
+                          }}
+                        >
+                          <span className={styles.methodOptionDot} style={{ background: o.color }} />
+                          <span className={styles.methodOptionText}>
+                            <span className={styles.methodOptionTitle}>
+                              {o.weight}% — {o.title}
+                            </span>
+                            <span className={styles.methodOptionHint}>{o.hint}</span>
+                          </span>
+                        </button>
+                      ))}
+
+                      <div className={styles.methodDivider} />
+
                       <button
-                        key={o.value}
                         type="button"
                         className={styles.methodOption}
-                        data-active={o.value === task.methodology ? 'true' : 'false'}
+                        data-active={task.methodology === 'none' ? 'true' : 'false'}
                         onClick={() => {
-                          updateTask(task.id, { methodology: o.value });
+                          updateTask(task.id, { methodology: 'none', customLabel: undefined });
                           setOpenMethodTaskId(null);
                         }}
                       >
-                        <span className={styles.methodOptionDot} style={{ background: o.color }} />
+                        <span className={styles.methodOptionDot} style={{ background: NONE_COLOR }} />
                         <span className={styles.methodOptionText}>
-                          <span className={styles.methodOptionTitle}>
-                            {o.weight}% — {o.title}
-                          </span>
-                          <span className={styles.methodOptionHint}>{o.hint}</span>
+                          <span className={styles.methodOptionTitle}>Sem metodologia</span>
+                          <span className={styles.methodOptionHint}>Tarefa livre, fora do 70:20:10</span>
                         </span>
                       </button>
-                    ))}
-                  </div>
+
+                      <button
+                        type="button"
+                        className={styles.methodOption}
+                        onClick={() => setCustomInput({ taskId: task.id, value: task.customLabel ?? '' })}
+                      >
+                        <span className={styles.methodOptionIcon}>
+                          <Icon name="plus" size={14} />
+                        </span>
+                        <span className={styles.methodOptionText}>
+                          <span className={styles.methodOptionTitle}>Personalizada…</span>
+                          <span className={styles.methodOptionHint}>Criar uma metodologia própria</span>
+                        </span>
+                      </button>
+                    </div>
+                  )}
                 </Popover>
                 <input
                   type="date"
@@ -495,17 +611,17 @@ export const PdiActionForm = forwardRef<PdiActionFormHandle, PdiActionFormProps>
             <div className={styles.distBar}>
               {distribution.map((d) => (
                 <span
-                  key={d.value}
+                  key={d.key}
                   className={styles.distSeg}
                   style={{ width: `${d.pct}%`, background: d.color }}
                 />
               ))}
             </div>
             <div className={styles.distLegend}>
-              {METHODOLOGY_OPTIONS.map((o) => (
-                <span key={o.value} className={styles.distLegendItem}>
-                  <span className={styles.distDot} style={{ background: o.color }} />
-                  {o.label}
+              {distribution.map((d) => (
+                <span key={d.key} className={styles.distLegendItem}>
+                  <span className={styles.distDot} style={{ background: d.color }} />
+                  {d.label}
                 </span>
               ))}
             </div>

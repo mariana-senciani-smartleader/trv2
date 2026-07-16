@@ -13,13 +13,11 @@ const EVALUATION = EVALUATIONS[0];
 /** ~30s por questão · estimativa amigável de tempo restante. */
 const SECONDS_PER_QUESTION = 30;
 
-const SCROLL_DURATION_MS = 560;
+const SCROLL_DURATION_MS = 680;
 
-/** Ease-out com leve overshoot · dá o "bounce" suave no fim do scroll. */
-function easeOutBack(t: number): number {
-  const c1 = 1.1;
-  const c3 = c1 + 1;
-  return 1 + c3 * (t - 1) ** 3 + c1 * (t - 1) ** 2;
+/** Ease-in-out suave · acelera e desacelera, sem overshoot · movimento natural. */
+function easeInOutCubic(t: number): number {
+  return t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
 }
 
 function prefersReducedMotion(): boolean {
@@ -46,7 +44,7 @@ function animateScrollTo(scroller: HTMLElement, targetTop: number, rafRef: RafRe
   const startTime = performance.now();
   const step = (now: number) => {
     const t = Math.min(1, (now - startTime) / SCROLL_DURATION_MS);
-    scroller.scrollTop = startTop + delta * easeOutBack(t);
+    scroller.scrollTop = startTop + delta * easeInOutCubic(t);
     if (t < 1) {
       rafRef.current = requestAnimationFrame(step);
     } else {
@@ -156,15 +154,10 @@ export function SelfEvaluationFormView() {
           }
         });
       });
-    } else {
-      /* Ainda dentro da categoria · avança pro próximo indicador não respondido. */
-      const nextIndicator = competency.indicators.find((i) => !updated[i.id]);
-      requestAnimationFrame(() => {
-        if (nextIndicator) {
-          scrollElementIntoView(scrollerRef.current, indicatorRefs.current[nextIndicator.id], 'center', scrollRafRef);
-        }
-      });
     }
+    /* Dentro da mesma categoria não há auto-scroll · o usuário responde os
+       indicadores no seu ritmo (evita o "puxão" a cada resposta). O avanço
+       automático acontece só na virada de categoria (acima). */
   }
 
   function handleScrollDown() {

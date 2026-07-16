@@ -54,8 +54,8 @@ export interface EvaluationMetrics {
   teamDeviation: number;
 }
 
-/** Metodologia 70:20:10 de cada tarefa do plano. */
-export type TaskMethodology = 'pratica' | 'social' | 'formal';
+/** Metodologia de cada tarefa · 70:20:10, sem metodologia ou personalizada. */
+export type TaskMethodology = 'pratica' | 'social' | 'formal' | 'none' | 'custom';
 
 /** Tarefa sugerida pela SIA dentro de uma ação. */
 export interface SuggestedTask {
@@ -95,6 +95,8 @@ export interface PdiTask {
   id: string;
   title: string;
   methodology: TaskMethodology;
+  /** Rótulo quando methodology = 'custom'. */
+  customLabel?: string;
   /** Prazo da tarefa (dd/mm/aaaa). */
   date: string;
   done: boolean;

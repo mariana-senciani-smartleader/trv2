@@ -233,6 +233,31 @@
   gap: var(--sl-spacing-md);
 }
 
+/* Criar do zero · sempre disponível abaixo da lista de PDIs criados. */
+.addScratch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sl-spacing-sm);
+  margin-top: var(--sl-spacing-md);
+  padding: var(--sl-spacing-lg);
+  border: 1px dashed var(--sl-border-primary);
+  border-radius: var(--sl-radius-lg);
+  background: none;
+  font-family: inherit;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-secondary);
+  cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.addScratch:hover {
+  background: var(--sl-bg-secondary);
+  border-color: var(--sl-brand-600);
+  color: var(--sl-brand-600);
+}
+
 .createdItem {
   display: flex;
   align-items: flex-start;

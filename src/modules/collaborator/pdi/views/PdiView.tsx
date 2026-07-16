@@ -79,6 +79,7 @@ function actionToValues(action: PdiAction): Partial<PdiFormValues> {
       id: t.id,
       title: t.title,
       methodology: t.methodology,
+      customLabel: t.customLabel,
       date: parseBrDate(t.date),
       done: t.done,
     })),
@@ -264,7 +265,7 @@ export function PdiView({ onConfirmFinish }: PdiViewProps) {
               <section className={styles.section}>
                 <div className={styles.analysisHead}>
                   <p className={styles.sectionTitle}>
-                    <Icon name="stars-02" size={18} /> Análise com IA
+                    <Icon name="stars-02" size={18} /> Análise com a SIA
                   </p>
                 </div>
                 <span className={styles.aiBadge}>
@@ -304,6 +305,7 @@ export function PdiView({ onConfirmFinish }: PdiViewProps) {
                 </div>
 
                 {hasPdi ? (
+                  <>
                   <ul className={styles.createdList}>
                     {pdiActions.map((action) => (
                       <li key={action.id} className={styles.createdItem}>
@@ -345,6 +347,10 @@ export function PdiView({ onConfirmFinish }: PdiViewProps) {
                       </li>
                     ))}
                   </ul>
+                  <button type="button" className={styles.addScratch} onClick={() => openEdit(null)}>
+                    <Icon name="plus" size={16} /> Criar PDI do zero
+                  </button>
+                  </>
                 ) : (
                   <div className={styles.planEmpty}>
                     <span className={styles.planEmptyIcon}>
@@ -420,6 +426,7 @@ export function PdiView({ onConfirmFinish }: PdiViewProps) {
           ref={formRef}
           initialValues={appliedValues}
           sourceTitle={editingSuggestionId ? sourceTitle : undefined}
+          siaSeed={suggestionToValues(AI_SUGGESTIONS[0])}
           onSave={handleSave}
         />
       </Sheet>
