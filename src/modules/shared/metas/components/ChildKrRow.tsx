@@ -10,7 +10,7 @@ import { useMetasViewProfile } from '../../../../hooks/useMetasViewProfile';
 import { canCloseKr } from '../logic/visibility';
 import KrAvatarsWithTooltips from './KrAvatarsWithTooltips';
 import KrExpandedPanel from './KrExpandedPanel';
-import MetasDropdownMenu from './MetasDropdownMenu';
+import { DropdownMenu } from '@smartleader/ui';
 import MiniProgress from './MiniProgress';
 import SurplusBadge from './SurplusBadge';
 import hierarchyStyles from '../styles/hierarchy.module.css';
@@ -149,29 +149,30 @@ export default function ChildKrRow({
           tone={isV5 && parentVariant === 'kr-team' ? 'team' : 'brand'}
         />
         <div onClick={event => event.stopPropagation()}>
-          <MetasDropdownMenu
+          <DropdownMenu
             items={
               isPreserved
                 ? // Preservado · read-only · sem ações (o resultado segue no consolidado).
                   []
                 : isClosed
                 ? canManageKr
-                  ? [{ label: 'Reabrir KR', onClick: guardWrite(() => reopenKR(kr.id)) }]
+                  ? [{ id: 'reopen', label: 'Reabrir KR', onSelect: guardWrite(() => reopenKR(kr.id)) }]
                   : []
                 : [
                     ...(canManageKr
-                      ? [{ label: 'Editar', onClick: guardWrite(onEdit) }]
+                      ? [{ id: 'edit', label: 'Editar', onSelect: guardWrite(onEdit) }]
                       : []),
                     ...(canManageKr
                       ? [{
+                          id: 'close',
                           label: 'Encerrar KR',
-                          onClick: guardWrite(() =>
+                          onSelect: guardWrite(() =>
                             onCloseChildKr ? onCloseChildKr() : updateKR(kr.id, { active: false }),
                           ),
                         }]
                       : []),
                     ...(canManageKr
-                      ? [{ label: 'Excluir', onClick: guardWrite(onDelete), danger: true }]
+                      ? [{ id: 'delete', label: 'Excluir', onSelect: guardWrite(onDelete), destructive: true }]
                       : []),
                   ]
             }

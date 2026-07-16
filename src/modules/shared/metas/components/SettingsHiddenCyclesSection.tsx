@@ -1,8 +1,7 @@
 import { useMemo, useState } from 'react';
 import { RotateCcw, ListChecks } from 'lucide-react';
-import { Button } from '@smartleader/ui';
+import { Button, MultiSelect, type SelectOption } from '@smartleader/ui';
 import { useMetas } from '../../../../hooks/useMetas';
-import MetasMultiSelect, { type MultiSelectOption } from './MetasMultiSelect';
 import styles from '../styles/settings.module.css';
 
 interface SettingsHiddenCyclesSectionProps {
@@ -24,7 +23,7 @@ export default function SettingsHiddenCyclesSection({
   const { cycles, hiddenDropdownCycleIds, deletedCycleIds, restoreCycleToDropdown } = useMetas();
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
-  const hiddenOptions: MultiSelectOption[] = useMemo(
+  const hiddenOptions: SelectOption[] = useMemo(
     () =>
       cycles
         .filter(c => hiddenDropdownCycleIds.has(c.id) && !deletedCycleIds.has(c.id))
@@ -50,7 +49,7 @@ export default function SettingsHiddenCyclesSection({
       </div>
 
       <div className={styles.hiddenControls}>
-        <MetasMultiSelect
+        <MultiSelect
           id="hidden-cycles-multiselect"
           options={hiddenOptions}
           value={selectedIds}
@@ -58,6 +57,7 @@ export default function SettingsHiddenCyclesSection({
           iconLeading={<ListChecks size={16} strokeWidth={2} />}
           placeholder="Selecione um ou mais"
           emptyMessage="Nenhum ciclo oculto no seletor"
+          selectAll
         />
         <Button
           variant="primary"

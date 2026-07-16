@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ChevronRight, EyeOff, KeyRound, Plus } from 'lucide-react';
-import { Tooltip } from '@smartleader/ui';
+import { DropdownMenu, Tooltip } from '@smartleader/ui';
 import type { KeyResult, OKR } from '../types';
 import { calculateKRProgress, krTreeHasSurplus } from '../logic/progress';
 import { isKrComplete } from '../logic/completeness';
@@ -15,7 +15,6 @@ import InlineChildKrForm from './forms/InlineChildKrForm';
 import QuickAddInline from './forms/QuickAddInline';
 import KrAvatarsWithTooltips from './KrAvatarsWithTooltips';
 import KrExpandedPanel from './KrExpandedPanel';
-import MetasDropdownMenu from './MetasDropdownMenu';
 import MiniProgress from './MiniProgress';
 import SurplusBadge from './SurplusBadge';
 import hierarchyStyles from '../styles/hierarchy.module.css';
@@ -214,38 +213,41 @@ export default function KrRow({
           tone={isV5 && variant === 'kr-team' ? 'team' : 'brand'}
         />
         <div onClick={event => event.stopPropagation()}>
-          <MetasDropdownMenu
+          <DropdownMenu
             items={
               isClosed
                 ? // Encerrado · read-only · única ação é reabrir (se tiver permissão).
                   canManageKr
-                  ? [{ label: 'Reabrir KR', onClick: guardWrite(() => reopenKR(kr.id)) }]
+                  ? [{ id: 'reopen', label: 'Reabrir KR', onSelect: guardWrite(() => reopenKR(kr.id)) }]
                   : []
                 : [
                     ...(canManageKr
-                      ? [{ label: 'Editar', onClick: guardWrite(() => onEditKr(kr)) }]
+                      ? [{ id: 'edit', label: 'Editar', onSelect: guardWrite(() => onEditKr(kr)) }]
                       : []),
                     // Decompor (criar KR filho) = mesma permissão de gerir o KR ·
                     // responsável do KR pai, Admin e Gestor (canCloseKr). Card 86ahbgzaa.
                     ...(canManageKr
                       ? [{
+                          id: 'create-child',
                           label: 'Criar KR filho',
-                          onClick: guardWrite(() => setCreatingChild(true)),
+                          onSelect: guardWrite(() => setCreatingChild(true)),
                         }]
                       : []),
                     ...(canManageKr
                       ? [{
+                          id: 'close',
                           label: 'Encerrar KR',
-                          onClick: guardWrite(() =>
+                          onSelect: guardWrite(() =>
                             onCloseKr ? onCloseKr(kr) : updateKR(kr.id, { active: false }),
                           ),
                         }]
                       : []),
                     ...(canManageKr
                       ? [{
+                          id: 'delete',
                           label: 'Excluir',
-                          onClick: guardWrite(() => onDeleteKr(kr)),
-                          danger: true,
+                          onSelect: guardWrite(() => onDeleteKr(kr)),
+                          destructive: true,
                         }]
                       : []),
                   ]

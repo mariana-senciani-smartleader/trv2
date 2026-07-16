@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Settings } from 'lucide-react';
 import {
   Button,
   ModuleHeader,
   Notification,
+  Select,
   type ModuleHeaderTab,
 } from '@smartleader/ui';
 import { useMetas } from '../../../../hooks/useMetas';
@@ -14,7 +15,6 @@ import { useMetasViewProfile } from '../../../../hooks/useMetasViewProfile';
 import type { MetasLeaderView } from '../../../../contexts/MetasLeaderViewContext';
 import CycleClosedBanner from './CycleClosedBanner';
 import CycleStandbyBanner from './CycleStandbyBanner';
-import MetasSelect from './MetasSelect';
 import OkrsOverviewTab from '../tabs/OkrsOverviewTab';
 import OkrsHierarchyTab from '../tabs/OkrsHierarchyTab';
 import OkrsReportsTab from '../tabs/OkrsReportsTab';
@@ -123,12 +123,16 @@ export default function OkrsModuleContent() {
     setToast({ id: Date.now(), ...payload });
   };
 
+  const leaderViewId = useId();
+
   const headerActions = (
     <div className={styles.headerActions}>
       {/* Sub-seletor de tipo de líder · só quando o perfil global é "Líder". */}
       {showLeaderViewSelect && (
         <div className={styles.versionSelectWrap}>
-          <MetasSelect
+          <Select
+            id={leaderViewId}
+            searchable={false}
             value={leaderView}
             onChange={v => setLeaderView(v as MetasLeaderView)}
             options={LEADER_VIEW_OPTIONS}

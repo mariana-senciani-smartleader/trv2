@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Avatar, Tooltip, SegmentedControl } from '@smartleader/ui';
+import { Avatar, DropdownMenu, SegmentedControl, Tooltip } from '@smartleader/ui';
 import { ChevronRight, Plus, Target, Users } from 'lucide-react';
 import type { KeyResult, OKR } from '../types';
 import { calculateOKRProgress, okrTreeHasSurplus } from '../logic/progress';
@@ -16,7 +16,6 @@ import InlineTeamOkrForm from './forms/InlineTeamOkrForm';
 import QuickAddInline from './forms/QuickAddInline';
 import KrRow from './KrRow';
 import KrsPill from './KrsPill';
-import MetasDropdownMenu from './MetasDropdownMenu';
 import MiniProgress from './MiniProgress';
 import SubsectionHeader from './SubsectionHeader';
 import SurplusBadge from './SurplusBadge';
@@ -254,20 +253,21 @@ export default function OkrCard(props: OkrCardProps) {
         </Tooltip>
         <MiniProgress value={progress} label={`${progress}%`} tone={isV4 && isTeam ? 'team' : 'brand'} />
         <div onClick={event => event.stopPropagation()}>
-          <MetasDropdownMenu
+          <DropdownMenu
             items={
               isClosed
                 ? // Encerrado · read-only · única ação é reabrir (se tiver permissão).
                   canManageOkr
-                  ? [{ label: 'Reabrir OKR', onClick: guardWrite(() => reopenOKR(okr.id)) }]
+                  ? [{ id: 'reopen', label: 'Reabrir OKR', onSelect: guardWrite(() => reopenOKR(okr.id)) }]
                   : []
                 : [
                     ...(canEdit
-                      ? [{ label: 'Editar', onClick: guardWrite(() => onEditOkr(okr)) }]
+                      ? [{ id: 'edit', label: 'Editar', onSelect: guardWrite(() => onEditOkr(okr)) }]
                       : []),
                     {
+                      id: 'create-kr',
                       label: 'Criar KR',
-                      onClick: guardWrite(() => {
+                      onSelect: guardWrite(() => {
                         /* Garante que o card esteja expandido pra mostrar o form/quick-add inline.
                            Não usa toggle binário (que fecharia se já estivesse aberto). */
                         if (!selectedOkrIds.has(okr.id)) toggleOkrSelection(okr.id);
@@ -278,17 +278,19 @@ export default function OkrCard(props: OkrCardProps) {
                     },
                     ...(canManageOkr
                       ? [{
+                          id: 'close',
                           label: 'Encerrar OKR',
-                          onClick: guardWrite(() =>
+                          onSelect: guardWrite(() =>
                             onCloseOkr ? onCloseOkr(okr) : deactivateOKR(okr.id),
                           ),
                         }]
                       : []),
                     ...(canManageOkr
                       ? [{
+                          id: 'delete',
                           label: 'Excluir',
-                          onClick: guardWrite(() => onDeleteOkr(okr)),
-                          danger: true,
+                          onSelect: guardWrite(() => onDeleteOkr(okr)),
+                          destructive: true,
                         }]
                       : []),
                   ]

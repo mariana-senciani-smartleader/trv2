@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { Button, Notification } from '@smartleader/ui';
+import { useEffect, useId, useRef, useState } from 'react';
+import { Button, DropdownMenu, Notification, Select } from '@smartleader/ui';
 import { ArrowDown, Flag, Funnel, Plus, Search, Users } from 'lucide-react';
 import { useMetas } from '../../../../hooks/useMetas';
 import { useMetasOkrVersion } from '../../../../hooks/useMetasOkrVersion';
@@ -11,8 +11,6 @@ import { computeMetasVisibility, personaForViewProfile, canCreateOkr } from '../
 // persona já importado acima · usado tb pro pre-fill do quick-add (Líder/Colab veem o stub).
 import CycleProgressRing from '../components/CycleProgressRing';
 import CycleEmptyState from '../components/CycleEmptyState';
-import MetasSelect from '../components/MetasSelect';
-import MetasDropdownMenu from '../components/MetasDropdownMenu';
 import OkrCard from '../components/OkrCard';
 import KrRow from '../components/KrRow';
 import OrgOkrPill from '../components/OrgOkrPill';
@@ -62,6 +60,7 @@ export default function OkrsHierarchyTab({ onCycleCreated }: OkrsHierarchyTabPro
   } = useMetas();
 
   const { version } = useMetasOkrVersion();
+  const cycleSelectId = useId();
   const viewProfile = useMetasViewProfile();
   // Admin vê e interage com tudo · Líder(es)/Colaborador têm visibilidade restrita.
   const isAdmin = viewProfile === 'admin';
@@ -391,7 +390,9 @@ export default function OkrsHierarchyTab({ onCycleCreated }: OkrsHierarchyTabPro
         {/* Dropdown de ciclo permanece colorido/ativo mesmo com ciclo encerrado:
             é o que permite navegar pra outro ciclo. */}
         <div style={{ minWidth: 200 }}>
-          <MetasSelect
+          <Select
+            id={cycleSelectId}
+            searchable={false}
             value={activeCycle.id}
             onChange={setActiveCycleId}
             options={cyclesByRecent
@@ -464,28 +465,31 @@ export default function OkrsHierarchyTab({ onCycleCreated }: OkrsHierarchyTabPro
           </Button>
           {/* Copiar/Editar/Excluir o ciclo SELECIONADO · Excluir sempre clicável (o modal
               bloqueia ciclo ativo e confirma o encerrado). */}
-          <MetasDropdownMenu
-            ariaLabel={`Ações do ciclo ${activeCycle.name}`}
+          <DropdownMenu
+            triggerLabel={`Ações do ciclo ${activeCycle.name}`}
             tone="solid"
             items={[
               {
+                id: 'copy',
                 label: 'Copiar ciclo',
-                onClick: () => setCopyCycleExplainOpen(true),
+                onSelect: () => setCopyCycleExplainOpen(true),
               },
               {
+                id: 'edit',
                 label: 'Editar ciclo',
                 // Ciclo encerrado não se edita · só Copiar/Excluir fazem sentido.
                 disabled: isCycleClosed,
-                onClick: () => {
+                onSelect: () => {
                   setCycleCopyFromId(null);
                   setEditingCycle(activeCycle);
                   setCycleModalOpen(true);
                 },
               },
               {
+                id: 'delete',
                 label: 'Excluir ciclo',
-                danger: true,
-                onClick: () => setCycleToDelete(activeCycle),
+                destructive: true,
+                onSelect: () => setCycleToDelete(activeCycle),
               },
             ]}
           />

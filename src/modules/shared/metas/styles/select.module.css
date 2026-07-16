@@ -1,4 +1,5 @@
-/* MetasSelect · CSS Module próprio · gap de DS */
+/* CSS Module do ResponsibleSelect (combobox de pessoa · avatar + nome).
+   Antes compartilhado com o MetasSelect local, hoje migrado pro Select do DS. */
 
 .root {
   position: relative;

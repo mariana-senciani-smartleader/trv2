@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { HelpCircle, Type } from 'lucide-react';
-import { Button, Input, Modal, Tooltip } from '@smartleader/ui';
+import { Button, Input, Modal, Select, Tooltip } from '@smartleader/ui';
 import type { KeyResult, KRType } from '../../types';
 import { useMetas } from '../../../../../hooks/useMetas';
 import { useMetasOkrVersion } from '../../../../../hooks/useMetasOkrVersion';
@@ -9,7 +9,6 @@ import { currentUserName, isAllAccessView } from '../../logic/visibility';
 import { collaboratorSector } from '../../logic/collaborators';
 import { selectOnFocus } from '../../logic/selectOnFocus';
 import { unitInputAddons } from '../../logic/unitInputAddons';
-import MetasSelect from '../MetasSelect';
 import ResponsibleField from '../ResponsibleField';
 import UnitSelect from '../UnitSelect';
 import ConfirmDiscardModal from './ConfirmDiscardModal';
@@ -73,6 +72,7 @@ function KrFormBody({
   const { version } = useMetasOkrVersion();
   const viewProfile = useMetasViewProfile();
   const isV5 = version === 'v5' || version === 'v6' || version === 'v7';
+  const typeId = useId();
   const [title, setTitle] = useState(editing?.title ?? '');
   // Admin abre sem responsável (precisa atribuir); demais perfis pré-preenchem
   // com quem executa a ação. Em edição/stub, o valor existente prevalece.
@@ -239,7 +239,9 @@ function KrFormBody({
             <span className={formStyles.formLabel}>
               Tipo <span className={formStyles.requiredMark}>*</span>
             </span>
-            <MetasSelect
+            <Select
+              id={typeId}
+              searchable={false}
               value={type}
               onChange={v => setType(v as KRType)}
               options={TYPE_OPTIONS.map(o => ({ value: o.value, label: o.label }))}
