@@ -87,16 +87,15 @@
 .steps {
   list-style: none;
   margin: 0;
+  padding: 0;
   display: flex;
   align-items: center;
   gap: var(--sl-spacing-md);
   min-width: 0;
-  overflow-x: auto;
-  /* Folga vertical pra o anel de pulso do marcador ativo não ser recortado
-     pelo overflow (overflow-x força overflow-y a auto). O margin negativo
-     compensa a folga, mantendo a altura da barra. */
-  padding: 12px 0;
-  margin-block: -12px;
+  flex-wrap: wrap;
+  /* overflow visível pra o anel de pulso do marcador ativo aparecer inteiro
+     (qualquer overflow != visible recorta o box-shadow em todos os lados). */
+  overflow: visible;
 }
 
 .step {
