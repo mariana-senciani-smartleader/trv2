@@ -386,6 +386,40 @@ export const COMPETENCY_SCORES: CompetencyScore[] = [
   { name: 'Visão estratégica', score: 5.8, delta: -0.2 },
 ];
 
+/** Resultados por ano/ciclo · trocar o ano regenera os números no painel. */
+export interface YearResults {
+  cycleLabel: string;
+  scores: CycleScore[];
+  competencies: CompetencyScore[];
+}
+
+export const YEAR_OPTIONS = ['2026', '2025'] as const;
+
+export const RESULTS_BY_YEAR: Record<string, YearResults> = {
+  '2026': {
+    cycleLabel: CYCLE_LABEL,
+    scores: CYCLE_SCORES,
+    competencies: COMPETENCY_SCORES,
+  },
+  '2025': {
+    cycleLabel: 'Ciclo 2025.2',
+    scores: [
+      { key: 'auto', label: 'Autoavaliação', value: 8.7 },
+      { key: 'gestor', label: 'Gestor', value: 7.2 },
+      { key: 'pares', label: 'Pares', value: 6.9 },
+      { key: 'consenso', label: 'Consenso', value: 7.5 },
+    ],
+    competencies: [
+      { name: 'Qualidade técnica', score: 8.4, delta: 0.4 },
+      { name: 'Entrega e prazo', score: 8.2, delta: 0.6 },
+      { name: 'Comunicação', score: 7.3, delta: 0.2 },
+      { name: 'Liderança', score: 6.5, delta: -0.1 },
+      { name: 'Colaboração', score: 6.9, delta: 0.5 },
+      { name: 'Visão estratégica', score: 6.0, delta: 0.3 },
+    ],
+  },
+};
+
 /** Feedback qualitativo (citação) exibido no painel do avaliado. `{name}` é
    substituído pelo primeiro nome do avaliado na renderização. */
 export interface QualitativeFeedback {

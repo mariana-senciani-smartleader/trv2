@@ -1,12 +1,7 @@
-import { useState, type CSSProperties } from 'react';
-import { Avatar, Icon, Select } from '@smartleader/ui';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { Avatar, Icon } from '@smartleader/ui';
 import type { Person } from '../../data/types';
-import {
-  COMPETENCY_SCORES,
-  CYCLE_LABEL,
-  CYCLE_SCORES,
-  QUALITATIVE_FEEDBACKS,
-} from '../../data/mock';
+import { QUALITATIVE_FEEDBACKS, RESULTS_BY_YEAR, YEAR_OPTIONS } from '../../data/mock';
 import { useFlow } from '../../hooks/useFlow';
 import styles from './ProfilePanel.module.css';
 
@@ -92,6 +87,25 @@ export function ProfileResults({ person, onOpenSelf, onOpenConsolidated }: Profi
 
   const [openSection, setOpenSection] = useState<string | null>('feedbacks');
   const [year, setYear] = useState('2026');
+  const [loading, setLoading] = useState(false);
+  const loadTimer = useRef<number | null>(null);
+
+  const data = RESULTS_BY_YEAR[year] ?? RESULTS_BY_YEAR['2026'];
+
+  useEffect(
+    () => () => {
+      if (loadTimer.current !== null) window.clearTimeout(loadTimer.current);
+    },
+    [],
+  );
+
+  function selectYear(next: string) {
+    if (next === year) return;
+    setYear(next);
+    setLoading(true);
+    if (loadTimer.current !== null) window.clearTimeout(loadTimer.current);
+    loadTimer.current = window.setTimeout(() => setLoading(false), 850);
+  }
 
   const badgeLabel = isLeader ? 'Equipe' : 'Autoavaliação';
   const displayName = anonymized ? 'Avaliado(a)' : person.name;
@@ -131,87 +145,108 @@ export function ProfileResults({ person, onOpenSelf, onOpenConsolidated }: Profi
       <div className={styles.resultsInline}>
         <div className={styles.resultsHeader}>
           <span className={styles.resultsTitle}>Resultados de {displayName}</span>
-          <Select
-            id="pdi-year-filter"
-            options={[
-              { value: '2026', label: '2026' },
-              { value: '2025', label: '2025' },
-            ]}
-            value={year}
-            onChange={setYear}
-          />
+          <div className={styles.yearSeg} role="group" aria-label="Ano do ciclo">
+            {YEAR_OPTIONS.map((y) => (
+              <button
+                key={y}
+                type="button"
+                className={`${styles.yearPill} ${year === y ? styles.yearPillActive : ''}`}
+                aria-pressed={year === y}
+                onClick={() => selectYear(y)}
+              >
+                {y}
+              </button>
+            ))}
+          </div>
         </div>
 
-        {/* Resultado geral · medidores por origem. */}
-        <section className={styles.overall}>
-          <div className={styles.overallHead}>
-            <span className={styles.blockTitle}>
-              <Icon name="bar-chart-square-02" size={16} /> Resultado geral
-            </span>
-            <span className={styles.cycleTag}>{CYCLE_LABEL}</span>
+        {loading ? (
+          <div className={styles.resSkeleton} aria-hidden="true">
+            <span className={styles.skelTitle} />
+            <div className={styles.skelGauges}>
+              {[0, 1, 2, 3].map((i) => (
+                <span key={i} className={styles.skelGauge} />
+              ))}
+            </div>
+            <span className={styles.skelTitle} />
+            {[0, 1, 2, 3, 4, 5].map((i) => (
+              <span key={i} className={styles.skelBar} />
+            ))}
           </div>
-          <div className={styles.gauges}>
-            {CYCLE_SCORES.map((s) => {
-              const tone = scoreTone(s.value);
-              return (
-                <div key={s.key} className={styles.gaugeCell}>
-                  <div
-                    className={styles.gauge}
-                    style={
-                      {
-                        '--gauge-color': tone.color,
-                        '--gauge-pct': `${s.value * 10}`,
-                      } as CSSProperties
-                    }
-                  >
-                    <span className={styles.gaugeInner}>{numberBR(s.value)}</span>
-                  </div>
-                  <span className={styles.gaugeLabel}>{s.label}</span>
-                  <span className={styles.gaugeBand} style={{ color: tone.color }}>
-                    {tone.label}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-        </section>
+        ) : (
+          <>
+            {/* Resultado geral · medidores por origem. */}
+            <section className={styles.overall}>
+              <div className={styles.overallHead}>
+                <span className={styles.blockTitle}>
+                  <Icon name="bar-chart-square-02" size={16} /> Resultado geral
+                </span>
+                <span className={styles.cycleTag}>{data.cycleLabel}</span>
+              </div>
+              <div className={styles.gauges}>
+                {data.scores.map((s) => {
+                  const tone = scoreTone(s.value);
+                  return (
+                    <div key={s.key} className={styles.gaugeCell}>
+                      <div
+                        className={styles.gauge}
+                        style={
+                          {
+                            '--gauge-color': tone.color,
+                            '--gauge-pct': `${s.value * 10}`,
+                          } as CSSProperties
+                        }
+                      >
+                        <span className={styles.gaugeInner}>{numberBR(s.value)}</span>
+                      </div>
+                      <span className={styles.gaugeLabel}>{s.label}</span>
+                      <span className={styles.gaugeBand} style={{ color: tone.color }}>
+                        {tone.label}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
 
-        {/* Competências avaliadas · barras + variação. */}
-        <section className={styles.competencies}>
-          <span className={styles.blockTitle}>
-            <Icon name="award-03" size={16} /> Competências avaliadas
-          </span>
-          <ul className={styles.compList}>
-            {COMPETENCY_SCORES.map((c) => {
-              const tone = scoreTone(c.score);
-              const up = c.delta > 0;
-              const flat = c.delta === 0;
-              const deltaColor = flat
-                ? 'var(--sl-text-tertiary)'
-                : up
-                  ? 'var(--sl-success-600)'
-                  : 'var(--sl-error-500)';
-              return (
-                <li key={c.name} className={styles.compRow}>
-                  <div className={styles.compTop}>
-                    <span className={styles.compName}>{c.name}</span>
-                    <span className={styles.compScore}>{numberBR(c.score)}</span>
-                    <span className={styles.compDelta} style={{ color: deltaColor }}>
-                      <Icon name={flat ? 'minus' : up ? 'arrow-up-right' : 'arrow-down-right'} size={12} />
-                      {flat ? '0.0' : `${up ? '+' : '−'}${numberBR(Math.abs(c.delta))}`}
-                    </span>
-                  </div>
-                  <span className={styles.compBar}>
-                    <span
-                      className={styles.compFill}
-                      style={{ width: `${c.score * 10}%`, background: tone.color }}
-                    />
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
+            {/* Competências avaliadas · barras + variação. */}
+            <section className={styles.competencies}>
+              <span className={styles.blockTitle}>
+                <Icon name="award-03" size={16} /> Competências avaliadas
+              </span>
+              <ul className={styles.compList}>
+                {data.competencies.map((c) => {
+                  const tone = scoreTone(c.score);
+                  const up = c.delta > 0;
+                  const flat = c.delta === 0;
+                  const deltaColor = flat
+                    ? 'var(--sl-text-tertiary)'
+                    : up
+                      ? 'var(--sl-success-600)'
+                      : 'var(--sl-error-500)';
+                  return (
+                    <li key={c.name} className={styles.compRow}>
+                      <div className={styles.compTop}>
+                        <span className={styles.compName}>{c.name}</span>
+                        <span className={styles.compScore}>{numberBR(c.score)}</span>
+                        <span className={styles.compDelta} style={{ color: deltaColor }}>
+                          <Icon name={flat ? 'minus' : up ? 'arrow-up-right' : 'arrow-down-right'} size={12} />
+                          {flat ? '0.0' : `${up ? '+' : '−'}${numberBR(Math.abs(c.delta))}`}
+                        </span>
+                      </div>
+                      <span className={styles.compBar}>
+                        <span
+                          className={styles.compFill}
+                          style={{ width: `${c.score * 10}%`, background: tone.color }}
+                        />
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          </>
+        )}
 
         <div className={styles.accordions}>
           {SECTIONS.map((section) => {

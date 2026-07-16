@@ -141,6 +141,100 @@
   padding: 0 var(--sl-spacing-lg) var(--sl-spacing-md);
 }
 
+/* --- Seletor de ano (pills, sem dropdown) --- */
+.yearSeg {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-bg-secondary);
+  border: 1px solid var(--sl-border-secondary);
+}
+
+.yearPill {
+  border: none;
+  background: none;
+  padding: 3px var(--sl-spacing-md);
+  border-radius: var(--sl-radius-sm);
+  font-family: inherit;
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-tertiary);
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.yearPill:hover {
+  color: var(--sl-text-secondary);
+}
+
+.yearPillActive {
+  background: var(--sl-bg-primary);
+  color: var(--sl-brand-600);
+  box-shadow: 0 1px 2px rgba(10, 13, 18, 0.06);
+}
+
+/* --- Skeleton dos resultados (troca de ano) --- */
+.resSkeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+}
+
+.skelGauges {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--sl-spacing-md);
+  margin-bottom: var(--sl-spacing-sm);
+}
+
+.skelTitle,
+.skelGauge,
+.skelBar {
+  border-radius: var(--sl-radius-md);
+  background: linear-gradient(
+    90deg,
+    var(--sl-gray-100) 25%,
+    var(--sl-bg-secondary) 37%,
+    var(--sl-gray-100) 63%
+  );
+  background-size: 400% 100%;
+  animation: pdi-res-shimmer 1.4s ease infinite;
+}
+
+.skelTitle {
+  width: 140px;
+  height: 14px;
+}
+
+.skelGauge {
+  height: 52px;
+  border-radius: var(--sl-radius-full);
+}
+
+.skelBar {
+  height: 22px;
+  width: 100%;
+}
+
+@keyframes pdi-res-shimmer {
+  0% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0 50%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skelTitle,
+  .skelGauge,
+  .skelBar {
+    animation: none;
+  }
+}
+
 /* --- Resultado geral (medidores) --- */
 .blockTitle {
   display: inline-flex;
