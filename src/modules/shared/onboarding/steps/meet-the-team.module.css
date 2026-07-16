@@ -73,7 +73,7 @@
 
 .name {
   font-size: var(--sl-text-sm);
-  font-weight: var(--sl-font-semibold);
+  font-weight: var(--sl-font-weight-title, var(--sl-font-semibold));
   color: var(--sl-text-primary);
   margin: 0;
   line-height: 1.2;

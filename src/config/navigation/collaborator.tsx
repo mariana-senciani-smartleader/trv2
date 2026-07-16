@@ -5,6 +5,7 @@ export const collaboratorNav: NavigationConfig = {
   mainNavItems: [
     { id: 'inicio', label: 'Inicio', icon: <Icon name="home-01" variant="single" strokeWidth={1.5} /> },
     { id: 'reunioes', label: 'Reuniões', icon: <Icon name="calendar-check-01" variant="single" strokeWidth={1.5} /> },
+    { id: 'hierarquia', label: 'Hierarquia', icon: <Icon name="dataflow-03" variant="single" strokeWidth={1.5} /> },
     {
       id: 'metas', label: 'Metas', icon: <Icon name="target-01" variant="single" strokeWidth={1.5} />,
       subMenu: [
@@ -15,7 +16,7 @@ export const collaboratorNav: NavigationConfig = {
             { id: 'metas-pendencias', label: 'Pendências' },
           ],
         },
-        { id: 'okr', label: 'OKR' },
+        { id: 'okrs', label: 'OKR' },
       ],
     },
     {

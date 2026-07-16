@@ -3,10 +3,10 @@ import {
   Compass,
   Key,
   LogOut,
-  Network,
   Settings,
   SlidersHorizontal,
   User,
+  Wrench,
 } from 'lucide-react';
 import {
   AppShell,
@@ -24,7 +24,9 @@ import US from 'country-flag-icons/react/3x2/US';
 import DE from 'country-flag-icons/react/3x2/DE';
 import type { LinkedAccount } from '../../contexts/LinkedAccountsContext';
 import { useCompanyDefaults } from '../../hooks/useCompanyDefaults';
+import { useDevMode } from '../../hooks/useDevMode';
 import { useFontFamily } from '../../hooks/useFontFamily';
+import type { FontFamily } from '../../contexts/FontFamilyContext';
 import { useLanguage } from '../../hooks/useLanguage';
 import { useLinkedAccounts } from '../../hooks/useLinkedAccounts';
 import { useNavigation } from '../../hooks/useNavigation';
@@ -50,6 +52,7 @@ const ROLE_LABELS = {
 const FONT_OPTIONS = [
   { id: 'inter', name: 'Inter', family: "'Inter', sans-serif", preview: 'A tipografia define a personalidade.' },
   { id: 'nunito-sans', name: 'Nunito Sans', family: "'Nunito Sans', sans-serif", preview: 'A tipografia define a personalidade.' },
+  { id: 'matter', name: 'Matter', family: "'Matter', 'Hanken Grotesk', sans-serif", preview: 'A tipografia define a personalidade.' },
 ];
 
 const FLAG_STYLE: CSSProperties = { width: 21, height: 14, borderRadius: 3, display: 'block' };
@@ -85,7 +88,7 @@ export default function AppShellConnector({
   const { variant: sidebarVariant, setVariant: setSidebarVariant, isModern, isCollapsed, toggleCollapsed } = useSidebarVariant();
   const { isOpen: newsOpen, variant: newsVariant, dismiss: dismissNews } = useNewsPop();
   const { activeAccount, otherAccounts, isAdmin, removeAccount } = useLinkedAccounts();
-  const { activeModuleId, navigateTo } = useNavigation();
+  const { activeModuleId, navigateTo, navigateToSub } = useNavigation();
   const { mainNavItems, footerNavItems } = useNavigationItems();
   const { open: openSia } = useSiaActions();
   const { currentProfile } = useProfile();
@@ -96,6 +99,7 @@ export default function AppShellConnector({
     setLanguageDefault,
     setSidebarVariantDefault,
   } = useCompanyDefaults();
+  const { isDevMode, barOpen, openBar } = useDevMode();
 
   const communicationItems: CommunicationHubItem[] = [
     {
@@ -125,6 +129,14 @@ export default function AppShellConnector({
       ),
       iconColor: 'var(--sl-sia-tone-orange)',
       href: 'https://wa.me/5511963033550',
+      external: true,
+    },
+    {
+      id: 'central-ajuda',
+      label: 'Central de Ajuda',
+      icon: <Icon name="life-buoy-01" variant="duo" size={20} />,
+      iconColor: 'var(--sl-sia-tone-gray)',
+      href: 'https://help.smartleader.com.br/',
       external: true,
     },
     {
@@ -208,16 +220,16 @@ export default function AppShellConnector({
             actionLabel: accountActionLabel,
             onClick: () => setAccountModalOpen(true),
           },
-          /* Colaborador acessa o organograma direto pelo header · saiu do
-             sidemenu pra não ocupar espaço de menu lateral. */
-          leftAction: currentProfile === 'collaborator'
+          onSiaClick: openSia,
+          /* Dev-only · reabre a DevFloatingBar quando ela foi fechada. Some
+             assim que a barra volta. leftAction fica livre fora do dev mode. */
+          leftAction: isDevMode && !barOpen
             ? {
-                icon: <Network size={22} color="#F9FAFB" strokeWidth={1.5} />,
-                ariaLabel: 'Organograma',
-                onClick: () => navigateTo('hierarquia'),
+                icon: <Wrench size={20} strokeWidth={2} />,
+                ariaLabel: 'Reabrir barra de desenvolvedor',
+                onClick: openBar,
               }
             : undefined,
-          onSiaClick: openSia,
           avisosOpen: newsOpen,
           avisosSlot: (
             <NewsPop
@@ -237,6 +249,7 @@ export default function AppShellConnector({
           footerNavItems,
           activeId: activeModuleId,
           onSelect: navigateTo,
+          onSubMenuSelect: navigateToSub,
           isCollapsed,
           onToggleCollapsed: toggleCollapsed,
           supportSlot: (
@@ -293,7 +306,7 @@ export default function AppShellConnector({
             onHeaderColorsChange: setHeaderColors,
             fontOptions: FONT_OPTIONS,
             fontFamily,
-            onFontFamilyChange: (id: string) => setFontFamily(id as 'inter' | 'nunito-sans'),
+            onFontFamilyChange: (id: string) => setFontFamily(id as FontFamily),
           }}
           defaults={{
             themeDefault: companyDefaults.theme,

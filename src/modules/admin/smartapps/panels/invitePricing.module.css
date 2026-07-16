@@ -122,7 +122,7 @@
 .tiersTitle {
   margin: 0;
   font-family: var(--sl-font-family-display);
-  font-weight: var(--sl-font-semibold);
+  font-weight: var(--sl-font-weight-title, var(--sl-font-semibold));
   font-size: var(--sl-text-lg);
   color: var(--sl-text-primary);
 }
@@ -245,7 +245,7 @@
 
 .chartTitle {
   font-size: var(--sl-text-md);
-  font-weight: var(--sl-font-semibold);
+  font-weight: var(--sl-font-weight-title, var(--sl-font-semibold));
   color: var(--sl-text-primary);
 }
 

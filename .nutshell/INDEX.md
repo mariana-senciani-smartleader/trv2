@@ -18,6 +18,7 @@ Para entender como essa pasta funciona, leia [README.md](README.md). Para o prot
 - [003 · Multi-account switching](architecture/003-multi-account.md) · LinkedAccountsContext, switching sem reload
 - [004 · Navigation por perfil](architecture/004-profile-navigation.md) · admin/leader/collaborator nav config
 - [005 · Dev mode · Whiteboard Creation](architecture/005-dev-mode.md) · identidade verde, welcome modal, floating bar
+- [006 · React Router](architecture/006-react-router.md) · substitui roteamento soft · registry menu ↔ URL · UC Studio unificado · guardrail check:routes
 - [Project structure](architecture/project-structure.md) · árvore de pastas anotada
 
 ## Design System · fundamentos visuais
@@ -74,6 +75,7 @@ Para entender como essa pasta funciona, leia [README.md](README.md). Para o prot
 - [TypeScript](conventions/typescript.md) · strict, interfaces, no any/as/ts-ignore
 - [Accessibility](conventions/accessibility.md) · ARIA, keyboard, contraste
 - [Contexts](conventions/contexts.md) · split obrigatório `XContext.ts` + `XProvider.tsx`, HMR, ordem de provider
+- [Routing](conventions/routing.md) · React Router, registry menu ↔ URL, como adicionar rota, proibições de soft routing
 - [CSS](conventions/css.md) · tokens obrigatórios, module isolation, naming
 - [Copy](conventions/copy.md) · aponta pra product/tone-of-voice
 - [Dark mode](conventions/dark-mode.md) · regras obrigatórias em novos componentes

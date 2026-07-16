@@ -25,7 +25,7 @@
 .title {
   margin: 0;
   font-size: var(--sl-text-lg);
-  font-weight: var(--sl-font-semibold);
+  font-weight: var(--sl-font-weight-title, var(--sl-font-semibold));
   color: var(--sl-text-primary);
   line-height: 28px;
 }
@@ -151,7 +151,7 @@
 
 .stageTitle {
   font-size: var(--sl-text-sm);
-  font-weight: var(--sl-font-semibold);
+  font-weight: var(--sl-font-weight-title, var(--sl-font-semibold));
   color: var(--sl-text-primary);
   word-break: break-word;
 }

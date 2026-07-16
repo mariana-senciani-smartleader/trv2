@@ -32,7 +32,9 @@ export type FeatureVisual =
   /* Marketplace-specific visuals */
   | 'catalog' | 'coin' | 'redemption' | 'credits' | 'approval'
   /* SIA-specific visuals */
-  | 'prompt' | 'brain';
+  | 'prompt' | 'brain'
+  /* R&S-specific visuals */
+  | 'rsJobAi' | 'rsStages' | 'rsExam' | 'rsReview' | 'rsApply' | 'rsFunnel';
 
 export interface SmartAppFeature {
   label: string;
@@ -40,6 +42,31 @@ export interface SmartAppFeature {
   title?: string;
   description?: string;
   visual?: FeatureVisual;
+}
+
+/* ===================================================================
+   Roadmap / cobertura por tema (R&S e futuros produtos por capacidade)
+   Renderiza um mapa de capacidades agrupadas por tema. Cada item é
+   "disponível agora" (check) ou "Em breve" (pill · soon=true). Sem data.
+   =================================================================== */
+
+export interface RoadmapItem {
+  label: string;
+  description?: string;
+  /** true → capacidade ainda não disponível (selo "Em breve"). */
+  soon?: boolean;
+}
+
+export interface RoadmapGroup {
+  theme: string;
+  /** Ícone do tema · nome de ícone Lucide (via LucideIcon map local). */
+  icon: string;
+  items: RoadmapItem[];
+}
+
+/** Item da faixa compacta de robustez/segurança (SSO, LGPD, uptime, etc). */
+export interface TrustItem {
+  label: string;
 }
 
 export interface FaqItem {
@@ -204,7 +231,7 @@ export interface SmartAppProduct {
   accentColor?: string;
   gradientFrom: string;
   gradientTo: string;
-  iconName: 'pesquisas' | 'marketplace' | 'jornada' | 'sia' | 'connector';
+  iconName: 'pesquisas' | 'marketplace' | 'jornada' | 'sia' | 'connector' | 'rs';
   tagline: string;
   contentTitle: string;
   contentSubtitle?: string;
@@ -215,12 +242,21 @@ export interface SmartAppProduct {
   mediaItems?: MediaItem[];
   steps: string[];
   pricingPlans?: PricingPlan[];
+  /** Copy da seção de planos · sobrescreve o default genérico do PricingSection
+      (o default fala em grátis/Básico/PRO · produtos com outro modelo, ex R&S
+      Essencial/Profissional/Enterprise, definem a própria). */
+  pricingTitle?: string;
+  pricingSubtitle?: string;
   faq?: FaqItem[];
   apiConfig?: ApiConfig;
   usageData?: UsageData;
   billingData?: BillingData;
   /** Pesquisas · pay-as-you-go por convites (faixas + uso + extrato mensal). */
   invitePricing?: InvitePricingData;
+  /** R&S · mapa de capacidades por tema (disponível agora + Em breve). */
+  roadmap?: RoadmapGroup[];
+  /** R&S · faixa compacta de robustez/segurança (SSO, LGPD, OWASP, uptime). */
+  trust?: TrustItem[];
 }
 
 /* Deterministic seed for the Smart Connector daily usage history — keeps
@@ -1611,5 +1647,317 @@ export const SMART_APPS: SmartAppProduct[] = [
         { id: 'cap-200k', name: 'CAP +200.000', additionalCalls: 200000, price: 599.00, tagline: 'Para operações de alto volume por período' },
       ],
     },
+  },
+  {
+    id: 'rs',
+    name: 'R&S',
+    description: 'Recrutamento e seleção de ponta a ponta, com IA em cada etapa do processo.',
+    plan: 'basic',
+    status: 'new',
+    iconGradientFrom: '#14b8a6',
+    iconGradientTo: '#10b981',
+    gradientFrom: '#0d9488',
+    gradientTo: '#047857',
+    accentColor: '#10b981',
+    iconName: 'rs',
+    tagline: 'Do anúncio da vaga à contratação, tudo num só lugar. Recrute melhor e mais rápido.',
+    contentTitle: 'Recrutamento e seleção com inteligência',
+    contentSubtitle:
+      'Crie vagas e processos com apoio da IA, receba candidaturas num microsite próprio e conduza triagem, provas e avaliações sem trocar de ferramenta. Tudo com a robustez de quem aguenta 300 mil candidaturas por ano.',
+    featuresTitle: 'O que já move o seu recrutamento',
+    featuresSubtitle: 'Recursos disponíveis agora para acelerar cada etapa do processo seletivo.',
+    mediaItems: [
+      { type: 'image', src: '/assets/images/smartapps/rs/job-builder.svg', alt: 'Montagem de vaga e etapas do processo com apoio da IA' },
+      { type: 'image', src: '/assets/images/smartapps/rs/candidate-apply.svg', alt: 'Candidato se candidatando a uma vaga pelo microsite' },
+      { type: 'image', src: '/assets/images/smartapps/rs/selection-funnel.svg', alt: 'Funil do processo seletivo com conversão por etapa' },
+      { type: 'image', src: '/assets/images/smartapps/rs/results-dashboard.svg', alt: 'Dashboard de resultados e métricas de recrutamento' },
+    ],
+    contentBlocks: [
+      { heading: 'IA em cada etapa' },
+      { text: 'Da criação da descrição da vaga à geração de perguntas de prova, a inteligência da Smartleader acelera o trabalho do time de R&S.' },
+      { heading: 'Experiência do candidato' },
+      { text: 'Microsite, portal e comunicação que tornam a candidatura simples e o acompanhamento transparente do início ao fim.' },
+      { heading: 'Decisão com dados' },
+      { text: 'Funil, efetividade e dashboards mostram onde o processo trava e onde dá pra acelerar a contratação.' },
+      { heading: 'Robusto e seguro' },
+      { text: 'SSO, LGPD e infraestrutura preparada para 300 mil candidaturas por ano e milhares de processos simultâneos, sem travar.' },
+    ],
+    features: [
+      {
+        label: 'IA na jornada de contratação',
+        title: 'IA na jornada de contratação',
+        description: 'Sugestão de cargos e descrição de vaga a partir de palavras-chave, com autocorretor integrado para uma comunicação impecável.',
+        visual: 'rsJobAi',
+      },
+      {
+        label: 'Montagem de vagas e processos em minutos',
+        title: 'Vagas e processos em minutos',
+        description: 'Modelos de processo reutilizáveis e etapas em ordem livre, arrastar e soltar. Configure uma vez, replique sempre.',
+        visual: 'rsStages',
+      },
+      {
+        label: 'Provas e avaliações ilimitadas',
+        title: 'Avaliações ilimitadas',
+        description: 'Aplique provas, testes e entrevistas sem limite de quantidade, com etapas de avaliação configuráveis por template.',
+        visual: 'rsExam',
+      },
+      {
+        label: 'Pareceres e feedback estruturado',
+        title: 'Pareceres estruturados',
+        description: 'Lance notas, pareceres e feedback dos avaliadores direto no sistema, com histórico e rastreabilidade em cada etapa.',
+        visual: 'rsReview',
+      },
+      {
+        label: 'Candidatura sem atrito',
+        title: 'Candidatura sem atrito',
+        description: 'Fluxo de inscrição simplificado no microsite: o candidato preenche o currículo e participa das etapas sem burocracia.',
+        visual: 'rsApply',
+      },
+      {
+        label: 'Visão do funil e efetividade',
+        title: 'Funil e efetividade',
+        description: 'Indicador de efetividade do processo seletivo e visão do funil para entender onde os candidatos avançam ou param.',
+        visual: 'rsFunnel',
+      },
+    ],
+    /* Cobertura completa por tema · itens sem `soon` = disponível agora,
+       `soon: true` = "Em breve". "Onda" é termo interno, não aparece na tela. */
+    roadmap: [
+      {
+        theme: 'Criação de vagas e processos',
+        icon: 'wand',
+        items: [
+          { label: 'Descrição de vaga com IA e autocorretor' },
+          { label: 'Editor com formatação e destaques' },
+          { label: 'Modelos de processo reutilizáveis' },
+          { label: 'Sequenciamento de etapas arrastar e soltar' },
+          { label: 'Criação de etapas personalizadas', soon: true },
+          { label: 'Campos de vaga personalizáveis', soon: true },
+          { label: 'Cronograma detalhado por etapa', soon: true },
+          { label: 'Edição de vaga no ar: descrição, etapas e provas', soon: true },
+          { label: 'Fluxos flexíveis: contínuo, reserva técnica, subprocessos', soon: true },
+          { label: 'Processo 100% digital com workflow de aprovação', soon: true },
+          { label: 'Atributos por etapa: duração, peso e envio automático', soon: true },
+        ],
+      },
+      {
+        theme: 'Provas e avaliações',
+        icon: 'clipboard',
+        items: [
+          { label: 'Provas, testes e entrevistas ilimitados' },
+          { label: 'Etapas de avaliação configuráveis por template' },
+          { label: 'Notas, pareceres e feedback dos avaliadores' },
+          { label: 'Perguntas de prova geradas por IA', soon: true },
+          { label: 'Provas randomizadas com correção automática', soon: true },
+          { label: 'Banco de cases e questões com gabarito', soon: true },
+          { label: 'Perguntas eliminatórias na inscrição', soon: true },
+          { label: 'Testes psicométricos e DISC', soon: true },
+          { label: 'Agendamento flexível de avaliações', soon: true },
+        ],
+      },
+      {
+        theme: 'Triagem e inteligência',
+        icon: 'brain',
+        items: [
+          { label: 'Triagem automática com IA e score', soon: true },
+          { label: 'Busca avançada por múltiplos filtros', soon: true },
+          { label: 'Análise preditiva e ranqueamento por ML', soon: true },
+          { label: 'Sugestão de candidatos do banco de talentos por IA', soon: true },
+          { label: 'Banco de talentos e repescagem', soon: true },
+          { label: 'Análise de gaps de competências', soon: true },
+          { label: 'Previsão de tempo de contratação', soon: true },
+        ],
+      },
+      {
+        theme: 'Integridade e antifraude',
+        icon: 'shield',
+        items: [
+          { label: 'Bloqueio de atalhos e múltiplas abas nas provas', soon: true },
+          { label: 'Detecção de IA e plágio nas respostas', soon: true },
+          { label: 'Entrevista às cegas: omissão de imagem e voz', soon: true },
+          { label: 'Entrevistas com análise de vídeo e voz por IA', soon: true },
+          { label: 'Monitoramento de prova com webcam e tela', soon: true },
+          { label: 'Triagem comportamental por chatbot, vídeo ou voz', soon: true },
+          { label: 'Leitura e validação de documentos por OCR', soon: true },
+        ],
+      },
+      {
+        theme: 'Portal e microsite do candidato',
+        icon: 'globe',
+        items: [
+          { label: 'Candidatura otimizada e simplificada' },
+          { label: 'Microsite com filtros por local, área, cargo e cronograma', soon: true },
+          { label: 'Conteúdo institucional e vídeos no portal', soon: true },
+          { label: 'CMS administrativo de banners e conteúdo', soon: true },
+          { label: 'Portal do candidato aprimorado: status, documentos, benefícios', soon: true },
+          { label: 'Acesso multi-dispositivo, mobile responsivo', soon: true },
+          { label: 'Acessibilidade universal para PCD', soon: true },
+        ],
+      },
+      {
+        theme: 'Comunicação e jornada',
+        icon: 'message',
+        items: [
+          { label: 'E-mails personalizados com IA por etapa', soon: true },
+          { label: 'Status por e-mail, SMS e WhatsApp', soon: true },
+          { label: 'Notificações automáticas de prazos', soon: true },
+          { label: 'Acompanhamento de status em tempo real', soon: true },
+          { label: 'Envio e checklist de documentos por etapa', soon: true },
+          { label: 'Atualização de currículo sem impactar processos em andamento', soon: true },
+          { label: 'Compartilhamento facilitado de currículos', soon: true },
+          { label: 'Chatbot para candidatos e chat da equipe', soon: true },
+          { label: 'Pesquisas de satisfação na jornada, CX', soon: true },
+        ],
+      },
+      {
+        theme: 'Dashboards e analytics',
+        icon: 'chart',
+        items: [
+          { label: 'Indicador de efetividade do processo seletivo' },
+          { label: 'Dashboard em tempo real de métricas de R&S', soon: true },
+          { label: 'Funil com conversão por etapa', soon: true },
+          { label: 'Dashboards por regional com acesso por perfil', soon: true },
+          { label: 'Banco de candidatos aprovados com exportação', soon: true },
+          { label: 'Dashboards personalizáveis com visão D+1', soon: true },
+          { label: 'Taxa de retrabalho: etapas refeitas', soon: true },
+        ],
+      },
+      {
+        theme: 'Base de currículos e candidatos',
+        icon: 'database',
+        items: [
+          { label: 'Banco centralizado de currículos com busca', soon: true },
+          { label: 'Parsing semântico de currículos com alta acurácia', soon: true },
+          { label: 'Armazenamento por 10+ anos com controle de acesso', soon: true },
+          { label: 'Gestão de candidaturas por processo com comunicação automática', soon: true },
+          { label: 'Recebimento centralizado multicanal com deduplicação', soon: true },
+        ],
+      },
+      {
+        theme: 'Governança, regras e integrações',
+        icon: 'plug',
+        items: [
+          { label: 'Perfis e permissões granulares, RBAC', soon: true },
+          { label: 'Regras de corte e classificação por etapa', soon: true },
+          { label: 'Transições automáticas entre etapas por regra', soon: true },
+          { label: 'Divulgação de resultados com fórmulas de nota final', soon: true },
+          { label: 'Divulgação de cronogramas e erratas', soon: true },
+          { label: 'Publicação automática em LinkedIn e job boards', soon: true },
+          { label: 'Integração com sistemas via API', soon: true },
+          { label: 'Identificação por CPF: colaborador ativo ou ex', soon: true },
+          { label: 'Exportação de dados via API REST', soon: true },
+          { label: 'Agendamento inteligente conciliando agendas', soon: true },
+          { label: 'Gestão de erros de integração, dead-letter', soon: true },
+        ],
+      },
+    ],
+    trust: [
+      { label: 'SSO: SAML, LDAP e AD' },
+      { label: 'Conformidade com a LGPD' },
+      { label: 'Criptografia de ponta a ponta' },
+      { label: 'Proteção contra OWASP Top 10' },
+      { label: 'Uptime de 99,5%' },
+      { label: '300 mil candidaturas por ano' },
+      { label: '2.500+ processos simultâneos' },
+      { label: 'Alta performance e baixa latência' },
+      { label: 'Auditoria e logs completos' },
+      { label: 'Atualização contínua em SaaS' },
+    ],
+    /* Planos · valores placeholder a confirmar com o comercial (a planilha
+       de entrega não traz preço). Ativar funciona via activePlanId. */
+    /* Copy da seção de planos · o R&S não tem plano grátis nem modelo Básico/PRO
+       (é Essencial/Profissional/Enterprise, pagos), então sobrescreve o default
+       genérico do PricingSection. */
+    pricingTitle: 'Planos que crescem com a sua operação',
+    pricingSubtitle: 'Escolha a faixa do tamanho da sua operação · Essencial para começar, Profissional para escalar a triagem e o volume, Enterprise sob medida para alto volume.',
+    /* Faixas derivadas do estudo de mercado (.nutshell/product/rs-pricing-research.md).
+       Valores em R$ = estimativa de posicionamento competitivo (undercut da Abler, único
+       preço público confirmado no BR: Essencial R$ 500/mês). Reconfirmar com o comercial. */
+    pricingPlans: [
+      {
+        id: 'essencial',
+        name: 'Essencial',
+        monthlyPrice: 'R$ 299',
+        priceFrom: true,
+        priceSecondary: 'por mês · até 5 vagas ativas · 1 recrutador',
+        ctaLabel: 'Ativar',
+        ctaVariant: 'outline',
+        tagline: 'Para começar a estruturar seu recrutamento com vagas, processos e avaliações.',
+        features: [],
+      },
+      {
+        id: 'profissional',
+        name: 'Profissional',
+        recommended: true,
+        monthlyPrice: 'R$ 899',
+        priceFrom: true,
+        priceSecondary: 'por mês · vagas ilimitadas · até 5 recrutadores · IA de triagem',
+        ctaLabel: 'Ativar',
+        ctaVariant: 'primary',
+        tagline: 'Recrutamento completo com IA, microsite, dashboards e comunicação com o candidato.',
+        features: [],
+      },
+      {
+        id: 'enterprise',
+        name: 'Enterprise',
+        monthlyPrice: 'Sob consulta',
+        priceSecondary: 'recrutadores e vagas ilimitados · alto volume',
+        ctaLabel: 'Falar com consultor',
+        ctaVariant: 'outline',
+        tagline: 'Recrutadores e processos ilimitados, API aberta, multicanal e RBAC granular para operações de alto volume.',
+        features: [],
+      },
+    ],
+    steps: [
+      'Crie a vaga e o processo com apoio da IA',
+      'Divulgue no microsite e receba candidaturas',
+      'Conduza triagem, avaliações e contratação num só lugar',
+    ],
+    faq: [
+      {
+        question: 'O R&S dá conta de alto volume de candidaturas?',
+        answer: 'Sim. A plataforma foi dimensionada para 300 mil candidaturas por ano e mais de 2.500 processos seletivos simultâneos, com uptime de 99,5%.',
+      },
+      {
+        question: 'Como a IA ajuda no processo seletivo?',
+        answer: 'A IA sugere cargos e descrições de vaga, ajuda a gerar perguntas de prova e, nas próximas entregas, apoia a triagem com score e ranqueamento dos candidatos.',
+      },
+      {
+        question: 'E a conformidade com a LGPD?',
+        answer: 'O R&S é compatível com a LGPD, com criptografia de ponta a ponta, controle de acesso a dados sensíveis e trilha de auditoria completa.',
+      },
+      {
+        question: 'O que já está disponível e o que vem por aí?',
+        answer: 'Criação de vagas e processos, avaliações ilimitadas, pareceres e a candidatura no microsite já estão no ar. Dashboards, triagem por IA, portal do candidato e integrações estão marcados como Em breve.',
+      },
+      {
+        question: 'O R&S substitui a ferramenta de recrutamento que já uso?',
+        answer: 'Sim. Ele cobre o processo de ponta a ponta: criação de vagas com apoio da IA, etapas e provas configuráveis, candidatura no microsite e registro de pareceres, num só lugar. Dashboards, triagem por IA e portal do candidato estão marcados como Em breve.',
+      },
+      {
+        question: 'Quais tipos de avaliação posso aplicar?',
+        answer: 'Provas, testes e entrevistas ilimitados, com etapas configuráveis por template. Em breve: provas randomizadas com correção automática, banco de cases e questões com gabarito, perguntas eliminatórias na inscrição e testes psicométricos e DISC.',
+      },
+      {
+        question: 'Consigo personalizar a página de vagas?',
+        answer: 'A candidatura otimizada já está disponível. Em breve: microsite com filtros por local, área, cargo e cronograma, conteúdo institucional e vídeos, e um CMS para gerenciar banners e conteúdos.',
+      },
+      {
+        question: 'O R&S integra com os meus sistemas?',
+        answer: 'No roadmap (Em breve): integração com sistemas via API, exportação de dados via API REST, publicação automática em LinkedIn e job boards, e recebimento centralizado multicanal com deduplicação.',
+      },
+      {
+        question: 'Por onde o candidato se candidata?',
+        answer: 'Pelo microsite de vagas da empresa: ele encontra a vaga, anexa o currículo e participa das etapas sem burocracia e sem login corporativo. A candidatura otimizada já está disponível. Em breve: portal do candidato aprimorado (status, documentos e benefícios), acesso multi-dispositivo (mobile) e acessibilidade para PCD.',
+      },
+      {
+        question: 'Por quais canais o candidato recebe as comunicações?',
+        answer: 'No roadmap (Em breve): e-mails personalizados por etapa, notificações automáticas de prazos, atualização de status por e-mail, SMS e WhatsApp, e acompanhamento em tempo real. Também previstos chatbot para dúvidas do candidato e pesquisas de satisfação ao longo da jornada (CX).',
+      },
+      {
+        question: 'Como funciona o acesso da equipe de recrutamento?',
+        answer: 'O acesso da equipe de RH (recrutadores e gestores) é via SSO, que o Smartleader já oferece por padrão. Perfis e permissões granulares (RBAC) por função e dashboards com acesso por regional estão marcados como Em breve. Candidatos não precisam de login corporativo: se inscrevem direto no microsite.',
+      },
+    ],
   },
 ];

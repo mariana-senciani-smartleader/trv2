@@ -61,7 +61,7 @@
 
 .title {
   font-size: var(--sl-text-md);
-  font-weight: var(--sl-font-semibold);
+  font-weight: var(--sl-font-weight-title, var(--sl-font-semibold));
   color: var(--sl-text-primary);
   line-height: 24px;
   margin: 0;

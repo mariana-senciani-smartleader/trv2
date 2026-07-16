@@ -1,0 +1,165 @@
+.canvas {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: var(--sl-radius-2xl);
+  border: 1px solid var(--sl-border-secondary);
+  background-color: var(--sl-bg-secondary);
+  /* Subtle blueprint grid · uses border token so it adapts to dark mode. */
+  background-image:
+    linear-gradient(to right, var(--sl-border-secondary) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--sl-border-secondary) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.viewport {
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+  touch-action: none;
+}
+
+.viewport:active {
+  cursor: grabbing;
+}
+
+.inner {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform-origin: top center;
+  will-change: transform;
+  padding: var(--sl-spacing-5xl);
+}
+
+/* ===== CSS org-tree connectors ===== */
+.tree,
+.children {
+  display: flex;
+  justify-content: center;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.children {
+  position: relative;
+  padding-top: 28px;
+}
+
+/* Vertical drop from a parent down to its children's horizontal bus. */
+.children::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 0;
+  height: 28px;
+  border-left: 2px solid var(--sl-border-primary);
+}
+
+.tree.children::before {
+  display: none;
+}
+
+.branch {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 28px var(--sl-spacing-lg) 0;
+}
+
+/* Horizontal bus halves + per-child vertical riser. */
+.branch::before,
+.branch::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 50%;
+  width: 50%;
+  height: 28px;
+  border-top: 2px solid var(--sl-border-primary);
+}
+
+.branch::after {
+  right: auto;
+  left: 50%;
+  border-left: 2px solid var(--sl-border-primary);
+}
+
+.branch:only-child::before,
+.branch:only-child::after {
+  display: none;
+}
+
+/* Single child · the parent's vertical drop reaches the card directly. */
+.branch:only-child {
+  padding-top: 0;
+}
+
+.branch:first-child::before,
+.branch:last-child::after {
+  border: 0 none;
+}
+
+.branch:last-child::before {
+  border-right: 2px solid var(--sl-border-primary);
+  border-radius: 0 6px 0 0;
+}
+
+.branch:first-child::after {
+  border-radius: 6px 0 0 0;
+}
+
+/* Root branch sits directly under .tree · no incoming connector. */
+.tree > .branch {
+  padding-top: 0;
+}
+
+.tree > .branch::before,
+.tree > .branch::after {
+  display: none;
+}
+
+.nodeAnchor {
+  position: relative;
+  z-index: 1;
+}
+
+/* ===== Zoom / recenter controls ===== */
+.controls {
+  position: absolute;
+  top: var(--sl-spacing-xl);
+  right: var(--sl-spacing-xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+}
+
+.controlBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  background: var(--sl-bg-primary);
+  border: 1px solid var(--sl-border-primary);
+  border-radius: var(--sl-radius-md);
+  color: var(--sl-text-secondary);
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.08);
+  transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.controlBtn:hover {
+  background: var(--sl-brand-50);
+  border-color: var(--sl-brand-300);
+  color: var(--sl-brand-700);
+}
+
+.controlBtn:focus-visible {
+  outline: 2px solid var(--sl-brand-500);
+  outline-offset: 2px;
+}

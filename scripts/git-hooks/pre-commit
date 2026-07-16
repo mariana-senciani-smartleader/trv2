@@ -1,21 +1,55 @@
 #!/usr/bin/env bash
-# Bloqueia commits com `file:.yalc/` em package.json ou package-lock.json.
-# Yalc é dev-only · se vai pro git, quebra `npm install` de quem clona sem ../sml-ui.
+# Git pre-commit do Nutshell. Bloqueia:
+#  1. token de auth no .npmrc (o .npmrc é commitado SÓ com mapeamento de escopo ·
+#     o token vive no ~/.npmrc, nunca no repo).
+#  2. `file:.yalc/` em package.json/package-lock.json (yalc é dev-only).
 # Instalado por scripts/install-git-hooks.cjs (chamado pelo `npm run setup`).
 
 set -uo pipefail
 
 staged=$(git diff --cached --name-only)
-echo "$staged" | grep -qE "^package(-lock)?\.json$" || exit 0
 
-if git diff --cached -- package.json package-lock.json | grep -q "file:\.yalc/"; then
-  printf "\n\033[1;31m✗ commit bloqueado\033[0m · package.json/lock contém \033[1mfile:.yalc/\033[0m\n\n"
-  printf "  Yalc reescreveu as deps pro modo dev local. Esse formato não pode ir pro git\n"
-  printf "  (consumers sem ../sml-ui ao lado quebram no npm install).\n\n"
-  printf "  Pra resolver:\n"
-  printf "    \033[1mnpm run setup:clean\033[0m   # restaura semver no package.json\n"
-  printf "    \033[1mnpm install\033[0m           # regenera package-lock.json\n"
-  printf "    git add package.json package-lock.json\n\n"
-  printf "  Bypass (não recomendado): \033[1mgit commit --no-verify\033[0m\n\n"
-  exit 1
+# ── 1. .npmrc não pode conter token ──
+if echo "$staged" | grep -qE "^\.npmrc$"; then
+  if git show ":.npmrc" 2>/dev/null | grep -qE ":_authToken=.+"; then
+    printf "\n\033[1;31m✗ commit bloqueado\033[0m · \033[1m.npmrc\033[0m contém um \033[1m_authToken\033[0m\n\n"
+    printf "  O .npmrc do repo é commitado só com o mapeamento de escopo (sem token).\n"
+    printf "  O token de auth vive no ~/.npmrc (global) · rode \033[1mnpm run setup\033[0m.\n\n"
+    printf "  Remova a linha de _authToken do .npmrc antes de commitar.\n"
+    printf "  Bypass (não recomendado): \033[1mgit commit --no-verify\033[0m\n\n"
+    exit 1
+  fi
+fi
+
+# ── 2. package.json/lock não podem conter file:.yalc/ ──
+if echo "$staged" | grep -qE "^package(-lock)?\.json$"; then
+  if git diff --cached -- package.json package-lock.json | grep -q "file:\.yalc/"; then
+    printf "\n\033[1;31m✗ commit bloqueado\033[0m · package.json/lock contém \033[1mfile:.yalc/\033[0m\n\n"
+    printf "  Yalc reescreveu as deps pro modo dev local. Esse formato não pode ir pro git\n"
+    printf "  (consumers sem ../sml-ui ao lado quebram no npm install).\n\n"
+    printf "  Pra resolver:\n"
+    printf "    \033[1mnpm run setup:clean\033[0m   # restaura semver no package.json\n"
+    printf "    \033[1mnpm install\033[0m           # regenera package-lock.json\n"
+    printf "    git add package.json package-lock.json\n\n"
+    printf "  Bypass (não recomendado): \033[1mgit commit --no-verify\033[0m\n\n"
+    exit 1
+  fi
+fi
+
+# ── 3. consistência de fonte · hardcode fora da allowlist ──
+# Só roda se algum .css/.ts/.tsx em src/ foi staged (evita custo em commits que
+# não tocam UI). O script imprime a própria mensagem acionável e sai 1.
+if echo "$staged" | grep -qE "^src/.*\.(css|ts|tsx)$"; then
+  if ! node scripts/check-fonts.mjs; then
+    exit 1
+  fi
+fi
+
+# ── 4. menu ↔ rotas · todo id de menu tem slug no registry ──
+# Só roda se o registry de rotas ou algum nav config foi staged. O script
+# imprime a própria mensagem acionável e sai 1.
+if echo "$staged" | grep -qE "^src/config/navigation/.*\.(ts|tsx)$"; then
+  if ! node scripts/check-routes.mjs; then
+    exit 1
+  fi
 fi

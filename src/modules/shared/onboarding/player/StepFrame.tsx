@@ -58,7 +58,7 @@ export function StepFrame({
         <span className={styles.brandIcon} aria-hidden="true">
           <Icon name="heart-hand" variant="duo" size={22} />
         </span>
-        <span>Smart Boarding</span>
+        <span>Onboarding</span>
       </div>
 
       <div className={styles.eyebrow}>

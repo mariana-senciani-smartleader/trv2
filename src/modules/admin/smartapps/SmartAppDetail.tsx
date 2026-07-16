@@ -8,29 +8,36 @@ import {
   BadgeCheck,
   BarChart3,
   BookOpen,
+  Brain,
   Check,
   CheckCircle2,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  ClipboardCheck,
   Code,
+  Database,
   Gamepad2,
   Gift,
+  Globe,
   Lock,
   Mail,
   Megaphone,
+  MessagesSquare,
   Maximize2,
   Play,
+  Plug,
   Receipt,
   RefreshCw,
   Share2,
   ShieldCheck,
   Sparkles,
+  Wand2,
   X,
 } from 'lucide-react';
 import { createPortal } from 'react-dom';
-import { ContentContainer } from '@smartleader/ui';
-import type { BillingData, FaqItem, FeatureVisual, PricingPlan, SmartAppFeature, SmartAppProduct, UsageData } from './data';
+import { ContentContainer, OptionLedger } from '@smartleader/ui';
+import type { BillingData, FaqItem, FeatureVisual, PricingPlan, RoadmapGroup, SmartAppFeature, SmartAppProduct, UsageData } from './data';
 import ApiPanel from './panels/ApiPanel';
 import UsagePanel from './panels/UsagePanel';
 import BillingPanel from './panels/BillingPanel';
@@ -543,6 +550,13 @@ const FEATURE_VARIANT_CLASS: Record<FeatureVisual, string> = {
   /* SIA-specific gradients */
   prompt:     'featureVisualPrompt',
   brain:      'featureVisualBrain',
+  /* R&S-specific gradients */
+  rsJobAi:    'featureVisualRsJobAi',
+  rsStages:   'featureVisualRsStages',
+  rsExam:     'featureVisualRsExam',
+  rsReview:   'featureVisualRsReview',
+  rsApply:    'featureVisualRsApply',
+  rsFunnel:   'featureVisualRsFunnel',
 };
 
 function FeatureVisualArt({ visual }: { visual: FeatureVisual }) {
@@ -1615,6 +1629,116 @@ function FeatureVisualArt({ visual }: { visual: FeatureVisual }) {
         </svg>
       );
 
+    case 'rsJobAi':
+      /* R&S · vaga sendo escrita pela IA · linhas "digitam" e o sparkle pulsa */
+      return (
+        <svg className={styles.featureArt} viewBox="0 0 240 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+          <rect x="72" y="24" width="96" height="80" rx="9" fill="currentColor" opacity="0.14" />
+          <rect x="72" y="24" width="96" height="80" rx="9" fill="none" stroke="currentColor" strokeWidth="1" opacity="0.35" />
+          <rect x="84" y="38" width="44" height="7" rx="3.5" fill="currentColor" opacity="0.92" />
+          <rect className={styles.artJobLine1} x="84" y="56" width="72" height="6" rx="3" fill="currentColor" opacity="0.6" />
+          <rect className={styles.artJobLine2} x="84" y="70" width="60" height="6" rx="3" fill="currentColor" opacity="0.6" />
+          <rect className={styles.artJobLine3} x="84" y="84" width="68" height="6" rx="3" fill="currentColor" opacity="0.6" />
+          <g className={styles.artJobSparkle}>
+            <path d="M170 28 l3.2 7 7 3.2 -7 3.2 -3.2 7 -3.2 -7 -7 -3.2 7 -3.2 z" fill="#ffffff" opacity="0.95" />
+            <circle cx="184" cy="22" r="1.8" fill="#ffffff" opacity="0.85" />
+          </g>
+        </svg>
+      );
+
+    case 'rsStages':
+      /* R&S · etapas do processo · chips encaixam de cima pra baixo */
+      return (
+        <svg className={styles.featureArt} viewBox="0 0 240 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+          <line x1="60" y1="30" x2="60" y2="94" stroke="currentColor" strokeWidth="2" opacity="0.3" />
+          <g className={styles.artStage1}>
+            <circle cx="60" cy="32" r="6" fill="#ffffff" opacity="0.95" />
+            <rect x="76" y="24" width="104" height="16" rx="8" fill="currentColor" opacity="0.24" />
+          </g>
+          <g className={styles.artStage2}>
+            <circle cx="60" cy="53" r="6" fill="#ffffff" opacity="0.95" />
+            <rect x="76" y="45" width="88" height="16" rx="8" fill="currentColor" opacity="0.24" />
+          </g>
+          <g className={styles.artStage3}>
+            <circle cx="60" cy="74" r="6" fill="#ffffff" opacity="0.95" />
+            <rect x="76" y="66" width="96" height="16" rx="8" fill="currentColor" opacity="0.24" />
+          </g>
+          <g className={styles.artStage4}>
+            <circle cx="60" cy="95" r="6" fill="#ffffff" opacity="0.95" />
+            <rect x="76" y="87" width="80" height="16" rx="8" fill="currentColor" opacity="0.24" />
+          </g>
+        </svg>
+      );
+
+    case 'rsExam':
+      /* R&S · prova/avaliação · caixas de resposta recebem check em sequência */
+      return (
+        <svg className={styles.featureArt} viewBox="0 0 240 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+          <rect x="64" y="22" width="112" height="80" rx="9" fill="currentColor" opacity="0.12" />
+          <rect x="64" y="22" width="112" height="80" rx="9" fill="none" stroke="currentColor" strokeWidth="1" opacity="0.32" />
+          {/* row 1 */}
+          <rect x="78" y="34" width="16" height="16" rx="4" fill="none" stroke="currentColor" strokeWidth="1.5" opacity="0.7" />
+          <rect x="102" y="39" width="58" height="6" rx="3" fill="currentColor" opacity="0.5" />
+          <path className={styles.artExamCheck1} d="M81 42 l3.4 3.4 6.4 -7.4" fill="none" stroke="#ffffff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+          {/* row 2 */}
+          <rect x="78" y="56" width="16" height="16" rx="4" fill="none" stroke="currentColor" strokeWidth="1.5" opacity="0.7" />
+          <rect x="102" y="61" width="66" height="6" rx="3" fill="currentColor" opacity="0.5" />
+          <path className={styles.artExamCheck2} d="M81 64 l3.4 3.4 6.4 -7.4" fill="none" stroke="#ffffff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+          {/* row 3 */}
+          <rect x="78" y="78" width="16" height="16" rx="4" fill="none" stroke="currentColor" strokeWidth="1.5" opacity="0.7" />
+          <rect x="102" y="83" width="50" height="6" rx="3" fill="currentColor" opacity="0.5" />
+          <path className={styles.artExamCheck3} d="M81 86 l3.4 3.4 6.4 -7.4" fill="none" stroke="#ffffff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      );
+
+    case 'rsReview':
+      /* R&S · parecer/avaliação · estrelas preenchem da esquerda pra direita */
+      return (
+        <svg className={styles.featureArt} viewBox="0 0 240 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+          <rect x="60" y="30" width="120" height="60" rx="10" fill="currentColor" opacity="0.12" />
+          <rect x="76" y="70" width="88" height="6" rx="3" fill="currentColor" opacity="0.4" />
+          <g fill="#ffffff">
+            <g transform="translate(84,54)"><path className={styles.artStar1} d="M0 -9 L2.6 -2.8 9.5 -2.8 3.8 1.5 5.9 8.5 0 4.5 -5.9 8.5 -3.8 1.5 -9.5 -2.8 -2.6 -2.8 Z" /></g>
+            <g transform="translate(102,54)"><path className={styles.artStar2} d="M0 -9 L2.6 -2.8 9.5 -2.8 3.8 1.5 5.9 8.5 0 4.5 -5.9 8.5 -3.8 1.5 -9.5 -2.8 -2.6 -2.8 Z" /></g>
+            <g transform="translate(120,54)"><path className={styles.artStar3} d="M0 -9 L2.6 -2.8 9.5 -2.8 3.8 1.5 5.9 8.5 0 4.5 -5.9 8.5 -3.8 1.5 -9.5 -2.8 -2.6 -2.8 Z" /></g>
+            <g transform="translate(138,54)"><path className={styles.artStar4} d="M0 -9 L2.6 -2.8 9.5 -2.8 3.8 1.5 5.9 8.5 0 4.5 -5.9 8.5 -3.8 1.5 -9.5 -2.8 -2.6 -2.8 Z" /></g>
+            <g transform="translate(156,54)"><path className={styles.artStar5} d="M0 -9 L2.6 -2.8 9.5 -2.8 3.8 1.5 5.9 8.5 0 4.5 -5.9 8.5 -3.8 1.5 -9.5 -2.8 -2.6 -2.8 Z" /></g>
+          </g>
+        </svg>
+      );
+
+    case 'rsApply':
+      /* R&S · candidatura · cursor clica em "Candidatar-se" e o check confirma */
+      return (
+        <svg className={styles.featureArt} viewBox="0 0 240 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+          <rect x="66" y="20" width="108" height="82" rx="10" fill="currentColor" opacity="0.12" />
+          <circle cx="88" cy="42" r="11" fill="#ffffff" opacity="0.9" />
+          <rect x="106" y="35" width="52" height="6" rx="3" fill="currentColor" opacity="0.55" />
+          <rect x="106" y="47" width="38" height="6" rx="3" fill="currentColor" opacity="0.4" />
+          <g className={styles.artApplyBtn}>
+            <rect x="80" y="70" width="80" height="22" rx="11" fill="#ffffff" opacity="0.95" />
+            <rect x="98" y="79" width="44" height="5" rx="2.5" fill="currentColor" opacity="0.5" />
+          </g>
+          <path className={styles.artApplyCursor} d="M0 0 L0 15 L4 11 L7 17 L9 16 L6 10 L11 10 Z" fill="#ffffff" stroke="currentColor" strokeWidth="0.8" />
+          <g className={styles.artApplyCheck}>
+            <circle cx="160" cy="42" r="12" fill="#ffffff" />
+            <path d="M154 42 l4 4 8 -9" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+          </g>
+        </svg>
+      );
+
+    case 'rsFunnel':
+      /* R&S · funil do processo · faixas abrem em sequência e a gota desce */
+      return (
+        <svg className={styles.featureArt} viewBox="0 0 240 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+          <rect className={styles.artFunnelBar1} x="60" y="26" width="120" height="14" rx="4" fill="currentColor" opacity="0.85" />
+          <rect className={styles.artFunnelBar2} x="74" y="46" width="92" height="14" rx="4" fill="currentColor" opacity="0.68" />
+          <rect className={styles.artFunnelBar3} x="88" y="66" width="64" height="14" rx="4" fill="currentColor" opacity="0.52" />
+          <rect className={styles.artFunnelBar4} x="100" y="86" width="40" height="14" rx="4" fill="currentColor" opacity="0.42" />
+          <circle className={styles.artFunnelDrop} cx="120" cy="20" r="4.5" fill="#ffffff" opacity="0.95" />
+        </svg>
+      );
+
     default:
       return null;
   }
@@ -2091,6 +2215,103 @@ function PricingSection({
         </div>,
         document.body,
       )}
+    </>
+  );
+}
+
+/* =====================================================
+   Roadmap / cobertura por tema (R&S). Mapa de capacidades
+   agrupadas por tema, cada item "disponível agora" (check)
+   ou "Em breve" (pill). Data-driven via product.roadmap.
+   ===================================================== */
+const ROADMAP_THEME_ICONS: Record<string, ReactNode> = {
+  wand: <Wand2 size={18} strokeWidth={2} />,
+  clipboard: <ClipboardCheck size={18} strokeWidth={2} />,
+  brain: <Brain size={18} strokeWidth={2} />,
+  shield: <ShieldCheck size={18} strokeWidth={2} />,
+  globe: <Globe size={18} strokeWidth={2} />,
+  message: <MessagesSquare size={18} strokeWidth={2} />,
+  chart: <BarChart3 size={18} strokeWidth={2} />,
+  database: <Database size={18} strokeWidth={2} />,
+  plug: <Plug size={18} strokeWidth={2} />,
+};
+
+function RoadmapPanelContent({ group }: { group: RoadmapGroup }) {
+  const available = group.items.filter((i) => !i.soon);
+  const soon = group.items.filter((i) => i.soon);
+  return (
+    <>
+      <div className={styles.ledgerPanelHeader}>
+        <div className={styles.ledgerPanelHeadText}>
+          <h3 className={styles.ledgerPanelTitle}>{group.theme}</h3>
+          <span className={styles.ledgerPanelRatio}>
+            <strong>{available.length}</strong> de {group.items.length} recursos no ar hoje
+          </span>
+        </div>
+      </div>
+      {available.length > 0 && (
+        <>
+          <div className={styles.ledgerGroupTitle}>Disponível agora</div>
+          <ul className={styles.ledgerItemList}>
+            {available.map((item) => (
+              <li key={item.label} className={styles.ledgerItem}>
+                <span className={styles.ledgerDotHave} aria-hidden="true" />
+                <span className={styles.ledgerItemLabel}>{item.label}</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {soon.length > 0 && (
+        <>
+          <div className={`${styles.ledgerGroupTitle} ${available.length > 0 ? styles.ledgerGroupTitleGap : ''}`}>Em breve</div>
+          <ul className={styles.ledgerItemList}>
+            {soon.map((item) => (
+              <li key={item.label} className={`${styles.ledgerItem} ${styles.ledgerItemSoon}`}>
+                <span className={styles.ledgerDotSoon} aria-hidden="true" />
+                <span className={styles.ledgerItemLabel}>{item.label}</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </>
+  );
+}
+
+/* Acento vivo por tema · uma cor base por tema (o OptionLedger deriva
+   tint/fg/strong/dot, light+dark). i % 9 = mesma paleta decorativa de antes. */
+const ROADMAP_ACCENT_COLORS = [
+  '#10b981', '#3b82f6', '#8b5cf6', '#f59e0b', '#f43f5e',
+  '#14b8a6', '#d946ef', '#06b6d4', '#6366f1',
+];
+
+function RoadmapSection({ groups }: { groups: RoadmapGroup[] }) {
+  const items = groups.map((group, i) => {
+    const avail = group.items.filter((it) => !it.soon).length;
+    return {
+      id: group.theme,
+      title: group.theme,
+      icon: ROADMAP_THEME_ICONS[group.icon] ?? <Sparkles size={16} strokeWidth={2} />,
+      color: ROADMAP_ACCENT_COLORS[i % ROADMAP_ACCENT_COLORS.length],
+      meta: `${avail}/${group.items.length}`,
+      content: <RoadmapPanelContent group={group} />,
+    };
+  });
+
+  return (
+    <>
+      <div className={styles.sectionTitleGroup}>
+        <h2 className={styles.sectionTitle}>O que você tem, e o que vem por aí</h2>
+        <p className={styles.sectionSubtitle}>
+          Todas as capacidades organizadas por tema. O que já está no ar e o que está a caminho.
+        </p>
+      </div>
+      <OptionLedger
+        aria-label="Áreas de recrutamento"
+        items={items}
+        className={styles.roadmapLedgerConstrain}
+      />
     </>
   );
 }
@@ -2582,6 +2803,17 @@ export default function SmartAppDetail({ product, icon, onBack }: SmartAppDetail
             </section>
           )}
 
+          {/* Roadmap / cobertura por tema — capacidades agrupadas
+             (disponível agora + Em breve) + faixa de robustez. Só renderiza
+             para produtos que declaram roadmap (hoje: R&S). */}
+          {product.roadmap && product.roadmap.length > 0 && (
+            <section className={`${styles.sectionBlock} ${styles.sectionBlockMesh}`}>
+              <div className={styles.sectionBlockInner}>
+                <RoadmapSection groups={product.roadmap} />
+              </div>
+            </section>
+          )}
+
           {/* Product-specific callouts · placed BEFORE pricing so narrative
              comes before price. Marketplace gets Ciclo da Recompensa;
              Jornada gets Game Callout · both now coexist with PricingSection. */}
@@ -2629,6 +2861,8 @@ export default function SmartAppDetail({ product, icon, onBack }: SmartAppDetail
                   plans={product.pricingPlans}
                   activePlanId={activePlanId}
                   onActivePlanChange={handleActivePlanChange}
+                  title={product.pricingTitle}
+                  subtitle={product.pricingSubtitle}
                 />
               </div>
             </section>

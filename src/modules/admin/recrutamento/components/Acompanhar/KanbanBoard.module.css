@@ -1,0 +1,219 @@
+/* Board · colunas lado a lado, scroll horizontal. */
+.board {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sl-spacing-xl);
+  overflow-x: auto;
+  padding-bottom: var(--sl-spacing-md);
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  width: 320px;
+  flex-shrink: 0;
+  /* Altura = viewport menos o chrome acima do board (topmenu + breadcrumb +
+     header + toolbar + insets) e a folga abaixo · faz o board caber na página
+     sem scroll vertical de página · as colunas rolam internamente. */
+  max-height: calc(100vh - 340px);
+  background: var(--sl-bg-secondary);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+/* Coluna sob o card sendo arrastado · destaque brand. */
+.column[data-over='true'] {
+  background: var(--sl-brand-50);
+  border-color: var(--sl-brand-200);
+}
+
+.colHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+  padding: var(--sl-spacing-xl) var(--sl-spacing-2xl) var(--sl-spacing-md);
+  flex-shrink: 0;
+}
+
+.pie {
+  width: 16px;
+  height: 16px;
+  border-radius: var(--sl-radius-full);
+  flex-shrink: 0;
+}
+
+/* Coluna "Aprovados" · círculo verde preenchido com check branco. */
+.pieApproved {
+  width: 16px;
+  height: 16px;
+  border-radius: var(--sl-radius-full);
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--sl-success-500);
+  color: var(--sl-color-white);
+}
+
+.colName {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.countTag {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  padding: 3px var(--sl-spacing-md);
+  background: var(--sl-bg-primary);
+  border: 1px solid var(--sl-border-primary);
+  border-radius: var(--sl-radius-sm);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-secondary);
+  line-height: 18px;
+}
+
+.colList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-sm);
+  padding: var(--sl-spacing-md);
+  /* x travado · só rola vertical (senão o card arrastado infla scroll horizontal
+     · e overflow-y sozinho computaria overflow-x: auto pela regra do CSS). */
+  overflow: hidden auto;
+  flex: 1;
+  min-height: 80px;
+  /* Containing block pros inputs `position: absolute` dos Checkbox do sml-ui ·
+     sem isto eles ancoram no ancestral posicionado (.page) e ESCAPAM do clip
+     desta coluna, empilhando top: N*177px e inflando o scroll da página até
+     milhares de px. Com relative, o input ancora aqui e o overflow o clipa. */
+  position: relative;
+}
+
+.cardDrag {
+  cursor: grab;
+}
+
+.cardDrag:active {
+  cursor: grabbing;
+}
+
+.colEmpty {
+  padding: var(--sl-spacing-2xl);
+  text-align: center;
+  color: var(--sl-text-quaternary);
+  font-size: var(--sl-text-sm);
+}
+
+/* ─── Kebab portalizado (espelho da CandidatosTable) ──────────────────────── */
+.menu {
+  position: fixed;
+  z-index: 8000;
+  width: 232px;
+  background: var(--sl-bg-primary);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+  box-shadow:
+    0 4px 6px -1px rgba(10, 13, 18, 0.1),
+    0 2px 4px -2px rgba(10, 13, 18, 0.06);
+  padding: var(--sl-spacing-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xs);
+  transform-origin: top right;
+  animation: kanban-menu-in 150ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  width: 100%;
+  padding: var(--sl-spacing-md);
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-secondary);
+  text-align: left;
+  border-radius: var(--sl-radius-md);
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease, transform 80ms ease;
+}
+
+.option:hover {
+  background: var(--sl-bg-secondary);
+  color: var(--sl-text-primary);
+}
+
+.option:focus-visible {
+  outline: 2px solid var(--sl-brand-600);
+  outline-offset: -2px;
+}
+
+.option:active {
+  transform: scale(0.98);
+  background: var(--sl-gray-100);
+}
+
+.option[data-destructive='true'] {
+  color: var(--sl-error-600);
+}
+
+.option[data-destructive='true']:hover {
+  background: var(--sl-error-50);
+  color: var(--sl-error-700);
+}
+
+.optionIcon {
+  display: inline-flex;
+  width: 18px;
+  height: 18px;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.divider {
+  height: 1px;
+  background: var(--sl-border-secondary);
+  margin: var(--sl-spacing-xs) 0;
+}
+
+@keyframes kanban-menu-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .column {
+    transition: none;
+  }
+  .menu {
+    animation-duration: 0ms;
+  }
+  .option {
+    transition: none;
+  }
+}

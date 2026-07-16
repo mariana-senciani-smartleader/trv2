@@ -1,21 +1,18 @@
-import type { ReactNode } from 'react';
 import {
   Icon,
-  Checkbox,
   Badge,
+  Checkbox,
   type BadgeColor,
-  type BadgeIcon,
   type IconName,
 } from '@smartleader/ui';
 import {
   type Job,
-  type JobStatus,
   type JobType,
-  JOB_STATUS_LABEL,
   JOB_TYPE_LABEL,
   JOB_CONTRACT_LABEL,
 } from '../../data/types';
 import type { SortColumn, SortDir } from '../../hooks/useJobsFilter';
+import { JobStatusBadge } from './jobStatusBadge';
 import styles from './JobsTable.module.css';
 
 const TYPE_BADGE: Record<JobType, BadgeColor> = {
@@ -23,23 +20,6 @@ const TYPE_BADGE: Record<JobType, BadgeColor> = {
   externo: 'brand',
   'interno-externo': 'purple',
   'nao-publicada': 'gray',
-};
-
-interface StatusBadgeConfig {
-  color: BadgeColor;
-  icon: BadgeIcon;
-  iconNode?: ReactNode;
-}
-
-const STATUS_BADGE: Record<JobStatus, StatusBadgeConfig> = {
-  ativa:     { color: 'success', icon: 'dot' },
-  encerrada: { color: 'gray',    icon: 'dot' },
-  rascunho:  { color: 'warning', icon: 'dot' },
-  congelada: {
-    color: 'brand',
-    icon: 'icon-leading',
-    iconNode: <Icon name="snowflake-01" size={12} />,
-  },
 };
 
 function formatDate(iso: string | null): string {
@@ -60,6 +40,8 @@ export interface JobsTableProps {
   onToggleAllOnPage: () => void;
   onOpenRowMenu: (jobId: string, anchor: HTMLElement) => void;
   openedRowMenuId: string | null;
+  /** Click na linha de uma vaga publicada (ativa/congelada) · abre o acompanhamento. */
+  onOpenJob: (job: Job) => void;
 }
 
 interface SortableHeaderProps {
@@ -114,6 +96,7 @@ export function JobsTable({
   onToggleAllOnPage,
   onOpenRowMenu,
   openedRowMenuId,
+  onOpenJob,
 }: JobsTableProps) {
   return (
     <div className={styles.tableWrapper}>
@@ -175,16 +158,22 @@ export function JobsTable({
         <tbody>
           {jobs.map((job) => {
             const isSelected = selectedIds.has(job.id);
-            const statusCfg = STATUS_BADGE[job.status];
+            /* Linha clicável · publicada (ativa/congelada) leva ao acompanhamento;
+               rascunho leva ao fluxo de criação/edição pra publicar. O consumidor
+               (onOpenJob) decide o destino conforme o status. */
+            const clickable =
+              job.status === 'ativa' || job.status === 'congelada' || job.status === 'rascunho';
             return (
               <tr
                 key={job.id}
                 className={styles.row}
                 data-selected={isSelected}
+                data-clickable={clickable || undefined}
+                onClick={clickable ? () => onOpenJob(job) : undefined}
               >
                 <td className={styles.td}>
                   <div className={styles.leadCell}>
-                    <span className={styles.checkboxCell}>
+                    <span className={styles.checkboxCell} onClick={(e) => e.stopPropagation()}>
                       <Checkbox
                         checked={isSelected}
                         onChange={() => onToggleRow(job.id)}
@@ -218,21 +207,17 @@ export function JobsTable({
                   {job.applicants}
                 </td>
                 <td className={styles.td}>
-                  <Badge
-                    type="badge-modern"
-                    color={statusCfg.color}
-                    icon={statusCfg.icon}
-                    iconLeading={statusCfg.iconNode}
-                  >
-                    {JOB_STATUS_LABEL[job.status]}
-                  </Badge>
+                  <JobStatusBadge status={job.status} />
                 </td>
                 <td className={`${styles.td} ${styles['td--actions']}`}>
                   <button
                     type="button"
                     className={styles.kebabBtn}
                     data-active={openedRowMenuId === job.id}
-                    onClick={(e) => onOpenRowMenu(job.id, e.currentTarget)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onOpenRowMenu(job.id, e.currentTarget);
+                    }}
                     aria-label={`Ações para ${job.title}`}
                     aria-haspopup="menu"
                     aria-expanded={openedRowMenuId === job.id}
