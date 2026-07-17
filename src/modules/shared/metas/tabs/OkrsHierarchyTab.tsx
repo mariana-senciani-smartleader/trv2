@@ -182,14 +182,19 @@ export default function OkrsHierarchyTab({ onCycleCreated }: OkrsHierarchyTabPro
   // Filtro por perfil (null = Admin vê tudo). Aplica antes do "Meus OKRs" e da busca.
   const profileVis = computeMetasVisibility(viewProfile, cycleOkrs, cycleKrs);
 
-  /* "Meus OKRs": os OKRs em que sou responsável/dono. No V5+ o OKR de Time
-     aninha sob o OKR de Org pai · sob o toggle mostro meus OKRs SOLTOS no topo
-     (sem o pai org), e os KRs visíveis são só os do(s) MEU(S) OKR(s). */
+  /* "Meus OKRs" · Colaborador participa do RESULTADO via KRs, então mostra os OKRs
+     que têm KR(s) dele vinculados (inclui sub-KRs · todo KR carrega okrId). Demais
+     perfis mantêm o critério de posse (OKRs em que sou responsável/dono). No V5+ o
+     OKR de Time aninha sob o pai org · sob o toggle mostro os OKRs SOLTOS no topo. */
   const mineOkrIds = myOkrsOnly
     ? new Set(
-        cycleOkrs
-          .filter(o => (o.responsible ?? o.owner) === currentUser)
-          .map(o => o.id),
+        isCollaborator
+          ? cycleKrs
+              .filter(kr => kr.responsible === currentUser)
+              .map(kr => kr.okrId)
+          : cycleOkrs
+              .filter(o => (o.responsible ?? o.owner) === currentUser)
+              .map(o => o.id),
       )
     : null;
   // Meus OKRs (qualquer tipo) achatados no topo · usado no V5+ que aninha time no pai.
@@ -537,17 +542,16 @@ export default function OkrsHierarchyTab({ onCycleCreated }: OkrsHierarchyTabPro
       >
         {isV4 ? 'Smartfilter' : 'Filtro Smart'}
       </Button>
-      {/* Colaborador já vê só o que é seu · o toggle "Meus OKRs" não faz sentido. */}
-      {!isCollaborator && (
-        <label className={isV4 ? hierarchyStyles.toolbarToggleSwitchV4 : hierarchyStyles.toolbarToggle}>
-          <input
-            type="checkbox"
-            checked={myOkrsOnly}
-            onChange={e => setMyOkrsOnly(e.target.checked)}
-          />
-          Meus OKRs
-        </label>
-      )}
+      {/* "Meus OKRs" disponível a todos os perfis (inclui Colaborador): filtra do que
+         o usuário enxerga pros OKRs em que ele participa/é responsável. */}
+      <label className={isV4 ? hierarchyStyles.toolbarToggleSwitchV4 : hierarchyStyles.toolbarToggle}>
+        <input
+          type="checkbox"
+          checked={myOkrsOnly}
+          onChange={e => setMyOkrsOnly(e.target.checked)}
+        />
+        Meus OKRs
+      </label>
       {/* V7 · revela OKRs encerrados (esmaecidos, read-only) no lugar de origem · só pra reabrir. */}
       {isV7 && (
         <label className={hierarchyStyles.toolbarToggleSwitchV4}>
