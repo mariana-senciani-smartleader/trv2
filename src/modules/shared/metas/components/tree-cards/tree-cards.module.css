@@ -1,0 +1,718 @@
+/* Tree Cards · apresentação alternativa (A/B) da árvore de OKR/KR.
+ *
+ * Porte do modelo HTML do PO (okr-hierarquia4.html) adequado ao DS: estrutura
+ * (bg/borda/texto/radius/spacing) 100% via tokens `var(--sl-*)`; Org usa a
+ * família brand (azul). O acento de Time (violeta) NÃO tem token `--sl`
+ * dedicado hoje (o metas atual usa #7a5af8 hardcoded em kr.module.css) · até
+ * existir um token, mantemos uma paleta LOCAL `--tree-team-*` num único bloco
+ * documentado abaixo (light + dark), em vez de espalhar hex pelo arquivo. */
+
+.tree {
+  /* Cor de Time · mesma da apresentação Atual (#7a5af8, hardcoded no
+     kr.module.css do V7). Tints derivados via color-mix sobre o bg do tema ·
+     auto-adaptam a light/dark. O acento cheio usa o #7a5af8 puro, igual à Atual. */
+  --tree-team-50: color-mix(in srgb, #7a5af8 8%, var(--sl-bg-primary));
+  --tree-team-100: color-mix(in srgb, #7a5af8 12%, var(--sl-bg-primary));
+  --tree-team-200: color-mix(in srgb, #7a5af8 28%, var(--sl-bg-primary));
+  --tree-team-400: #7a5af8;
+  --tree-team-500: #7a5af8;
+  --tree-team-700: #7a5af8;
+  --tree-team-800: #7a5af8;
+  --tree-team-900: #7a5af8;
+
+  display: flex;
+  flex-direction: column;
+  /* Espaçamento vertical padronizado da árvore · 15px em tudo (entre blocos de
+     OKR de Org, pill de seção → primeiro card, e topo/toolbar). Igual ao gap
+     entre os OKRs de time. */
+  gap: 15px;
+  padding-top: 15px;
+}
+
+/* ============== SECTION TAG ============== */
+.sectionTag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  padding: 6px 12px;
+  border-radius: var(--sl-radius-full);
+  width: fit-content;
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-semibold, 600);
+  letter-spacing: 0.3px;
+  /* Sem uppercase · preserva o casing "OKRs da Organização" (s minúsculo). */
+  background: var(--sl-brand-50);
+  color: var(--sl-brand-800);
+  /* Espaçamento vertical fica por conta do `gap` do `.tree`. */
+  margin-bottom: 0;
+}
+
+.sectionCount {
+  color: var(--sl-brand-600);
+  font-weight: var(--sl-font-semibold, 600);
+}
+
+.empty {
+  padding: var(--sl-spacing-lg);
+  color: var(--sl-text-tertiary);
+  font-size: var(--sl-text-sm);
+}
+
+/* ============== PARENT BLOCK + HIERARCHY LINE ============== */
+.parentBlock {
+  position: relative;
+  /* Colapsado: só o gap do `.tree` (15px). Expandido: +5px (parentBlockOpen)
+     = 20px. */
+  margin-bottom: 0;
+}
+
+/* Card de Org aberto · +5px de respiro abaixo (total 20px entre os OKRs de Org). */
+.parentBlockOpen {
+  margin-bottom: 5px;
+}
+
+/* Animação de expandir · entrada ao abrir os chips (o conteúdo monta = abre).
+   Fade + leve deslize de cima, no estilo das entradas do DS (curtas, <400ms).
+   Sem overflow/clipping · preserva os conectores da hierarquia (left negativos). */
+@keyframes treeExpand {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .teamChildren,
+  .okrBody,
+  .krChildRow {
+    animation: none;
+  }
+}
+
+/* Spine vertical ligando o card Org aos OKRs de Time aninhados · desenhada por
+   wrap (ver `.okrTimeWrap::after`), então a linha termina exatamente no conector
+   do ÚLTIMO card de time, sem excesso. */
+.teamChildren {
+  position: relative;
+  margin-top: 15px;
+  animation: treeExpand 0.2s ease-out;
+}
+
+/* ============== OKR CARD ============== */
+.okrCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  /* Corpo branco (como a Atual) · box definido por borda sutil em volta; só o
+     header é tingido (Org brand-25 / Time roxo sutil). */
+  background: var(--sl-bg-primary);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-2xl);
+  overflow: hidden;
+  transition: box-shadow 0.15s ease;
+}
+
+/* Hover · eleva o card com a sombra dos cards do Overview (token dark-safe). */
+.okrCard:hover {
+  box-shadow: var(--sl-shadow-card-hover);
+}
+
+.okrCardClosed {
+  opacity: 0.55;
+}
+
+/* Chips (KRs / OKR de time) fixos logo abaixo do header · expandir empurra o
+   conteúdo pra baixo deles. Ordena os filhos do card (flex column). */
+.okrHeader {
+  order: 1;
+}
+.okrDescription {
+  order: 2;
+}
+.okrActions {
+  order: 3;
+}
+.okrBody {
+  order: 4;
+}
+
+/* Painel de Descrição · aberto ao clicar no header. Transparente · herda a cor
+   do card (Org tint claro / Time branco), sem divisória com o header. */
+.okrDescription {
+  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
+  background: transparent;
+}
+
+.okrDescriptionLabel {
+  margin: 0 0 2px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--sl-text-quaternary);
+}
+
+.okrDescriptionText {
+  margin: 0;
+  font-size: var(--sl-text-xs);
+  line-height: 1.6;
+  color: var(--sl-text-primary);
+}
+
+/* Cor do card (design flat, alinhado à UI) · Org num tint claro (brand 5%), Time
+   branco. Header, descrição, chips-bar e corpo herdam essa cor (transparentes) ·
+   só os chips de descolapse são pills brancas destacadas. */
+.okrOrg {
+  background: color-mix(in srgb, var(--sl-brand-600) 5%, var(--sl-bg-primary));
+}
+
+.okrTeam {
+  background: var(--sl-bg-primary);
+}
+
+/* ============== HEADER ============== */
+.okrHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  padding: 14px 16px;
+  user-select: none;
+  cursor: pointer;
+  border: none;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+}
+
+/* Header herda a cor do card (Org tint claro / Time branco) · transparente.
+   Time só ajusta o padding. */
+.okrTeam .okrHeader {
+  padding: 12px 16px;
+}
+
+.okrIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--sl-radius-md);
+  flex-shrink: 0;
+}
+
+.okrOrg .okrIcon {
+  background: var(--sl-brand-50);
+  color: var(--sl-brand-600);
+}
+
+.okrTeam .okrIcon {
+  width: 30px;
+  height: 30px;
+  background: var(--tree-team-100);
+  color: var(--tree-team-500);
+}
+
+.okrText {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Título e label · cores neutras iguais à Atual (não coloridas por tipo). */
+.okrTitle {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  font-weight: 500;
+  color: var(--sl-text-primary);
+}
+
+/* Subtítulo + pill "Contém superávit" na mesma linha (à direita do subtítulo). */
+.subtitleRow {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  margin-top: 2px;
+}
+
+.okrSubtitle {
+  margin: 0;
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+}
+
+.metaRow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  margin-top: 4px;
+}
+
+.metaText {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+}
+
+.headerRight {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  flex-shrink: 0;
+}
+
+/* ============== ACTIONS BAR (chips de rodapé) ============== */
+.okrActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sl-spacing-sm);
+  padding: var(--sl-spacing-sm) var(--sl-spacing-lg);
+  background: transparent;
+  /* Sobre o fundo tingido do card · só os chips (pills brancas) se destacam. */
+}
+
+.toggleChip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  padding: 6px 12px;
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-medium, 500);
+  cursor: pointer;
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-full);
+  background: var(--sl-bg-primary);
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.toggleChevron {
+  transition: transform 0.2s ease;
+  opacity: 0.7;
+}
+
+.toggleChipOpen .toggleChevron {
+  transform: rotate(180deg);
+  opacity: 1;
+}
+
+.chipKrs {
+  color: var(--sl-brand-600);
+}
+
+.chipKrs:hover,
+.chipKrs.toggleChipOpen {
+  border-color: var(--sl-brand-400);
+  color: var(--sl-brand-800);
+}
+
+.chipTeams {
+  color: var(--tree-team-700);
+}
+
+.chipTeams:hover,
+.chipTeams.toggleChipOpen {
+  border-color: var(--tree-team-400);
+  color: var(--tree-team-800);
+}
+
+/* ============== BODY / KRs ============== */
+.okrBody {
+  display: flex;
+  flex-direction: column;
+  animation: treeExpand 0.2s ease-out;
+}
+
+.krGroup {
+  position: relative;
+}
+
+.krRow {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  padding: 12px 16px 12px 100px;
+  border-top: 1px solid var(--sl-border-secondary);
+  /* Transparente · mostra o tint do card (sem faixa branca no corpo). */
+  background: transparent;
+  transition: background 0.15s ease;
+  cursor: pointer;
+  border-left: none;
+  border-right: none;
+  border-bottom: none;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+}
+
+.krRow:hover {
+  background: var(--sl-bg-secondary);
+}
+
+/* Conector em L do KR (vertical + horizontal) */
+.krRow::before {
+  content: '';
+  position: absolute;
+  left: 63px;
+  top: 0;
+  bottom: 50%;
+  width: 2px;
+  background: var(--sl-border-secondary);
+}
+
+.krRow::after {
+  content: '';
+  position: absolute;
+  left: 65px;
+  top: 50%;
+  width: 20px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--sl-border-secondary);
+}
+
+.okrTeam .krRow::before,
+.okrTeam .krRow::after {
+  background: var(--sl-border-secondary);
+}
+
+.krIcon {
+  color: var(--sl-brand-600);
+  flex-shrink: 0;
+}
+
+.okrTeam .krIcon {
+  color: var(--tree-team-500);
+}
+
+/* Título + pills (superávit/restrito) inline, na mesma linha. */
+.krText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+}
+
+.krTitle {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+/* Slot de largura fixa pro MiniProgress (que é width:100%) · impede que ele
+   coma o espaço do título/flex da linha (espelha o progress-wrap min-width:200
+   do modelo). Vale pro header do OKR e pras linhas de KR/sub-KR. */
+.progressSlot {
+  display: flex;
+  align-items: center;
+  flex: 0 0 200px;
+  /* +5px de respiro entre o avatar e a barra de progresso (além do gap do container). */
+  margin-left: 5px;
+}
+
+.krMetaRow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  flex-shrink: 0;
+}
+
+.krMeta {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+}
+
+/* Badge "Restrito" (Visibilidade restrita) · igual à apresentação Atual. */
+.restrictedBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+  padding: 2px var(--sl-spacing-sm);
+  border-radius: var(--sl-radius-sm);
+  background-color: var(--sl-warning-100);
+  color: var(--sl-warning-700);
+  font-size: 10px;
+  font-weight: 500;
+}
+
+/* Wrapper do título do sub-KR · título + pills inline, na mesma linha. */
+.krChildText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+}
+
+/* Mini-toggle "N sub-KRs" */
+/* Pill "N sub-KRs" · inativa: sem contorno + levemente saturada; ativa (aberta):
+   com contorno + mais saturada. */
+.subToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 8px;
+  border-radius: var(--sl-radius-full);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-medium, 500);
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+  background: var(--sl-brand-50);
+  color: var(--sl-brand-600);
+}
+
+.subToggle:hover,
+.subToggleOpen {
+  background: var(--sl-brand-100);
+  border-color: var(--sl-brand-400);
+}
+
+.okrTeam .subToggle {
+  background: var(--tree-team-50);
+  color: var(--tree-team-700);
+}
+
+.okrTeam .subToggle:hover,
+.okrTeam .subToggleOpen {
+  background: var(--tree-team-100);
+  border-color: var(--tree-team-400);
+}
+
+.subToggleChevron {
+  transition: transform 0.2s ease;
+}
+
+.subToggleOpen .subToggleChevron {
+  transform: rotate(180deg);
+}
+
+/* ============== KR FILHO ============== */
+.krChildRow {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  padding: 10px 16px 10px 140px;
+  border-top: 1px solid var(--sl-border-secondary);
+  /* Transparente · mostra o tint do card (mesma cor · sub-KRs recuam pelo indent
+     + conector, não por faixa de cor). */
+  background: transparent;
+  transition: background 0.15s ease;
+  animation: treeExpand 0.2s ease-out;
+  cursor: pointer;
+  border-left: none;
+  border-right: none;
+  border-bottom: none;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+}
+
+.krChildRow:hover {
+  background: var(--sl-bg-tertiary, var(--sl-bg-secondary));
+}
+
+.krChildRow::before {
+  content: '';
+  position: absolute;
+  left: 107px;
+  top: 0;
+  bottom: 50%;
+  width: 2px;
+  background: var(--sl-border-secondary);
+}
+
+.krChildRow::after {
+  content: '';
+  position: absolute;
+  left: 109px;
+  top: 50%;
+  width: 18px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--sl-border-secondary);
+}
+
+.okrTeam .krChildRow::before,
+.okrTeam .krChildRow::after {
+  background: var(--sl-border-secondary);
+}
+
+.krChildIcon {
+  color: var(--sl-brand-400);
+  flex-shrink: 0;
+}
+
+.okrTeam .krChildIcon {
+  color: var(--tree-team-400);
+}
+
+.krChildTitle {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ============== CREATE ROWS ============== */
+.createRow {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  border-top: 1px solid var(--sl-border-secondary);
+  /* Transparente · mostra o tint do card (todo na mesma cor). */
+  background: transparent;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+  cursor: pointer;
+  border-left: none;
+  border-right: none;
+  border-bottom: none;
+  width: 100%;
+  text-align: left;
+  font-family: inherit;
+  transition: color 0.15s ease;
+}
+
+.createRow:hover {
+  color: var(--sl-text-secondary);
+}
+
+.createKr {
+  padding: 10px 16px 12px 100px;
+}
+
+.createSubKr {
+  padding: 8px 16px 10px 140px;
+  font-size: var(--sl-text-xs);
+}
+
+.createTeamOkr {
+  margin: 12px 0 0 48px;
+  padding: 8px 16px;
+  font-size: var(--sl-text-sm);
+  /* Link simples indentado (como o modelo) · sem a base de linha do createRow:
+     sem borda-topo, sem faixa branca e sem width:100% (que, com o margin-left,
+     transbordava o shell pela direita). */
+  width: auto;
+  border-top: none;
+  background: transparent;
+}
+
+.quickAddWrap {
+  position: relative;
+  padding: 8px 16px 10px 100px;
+  border-top: 1px solid var(--sl-border-secondary);
+}
+
+/* Conector em L do quick-add de KR · igual ao da linha de KR (.krRow). */
+.quickAddWrap::before {
+  content: '';
+  position: absolute;
+  left: 63px;
+  top: 0;
+  bottom: 50%;
+  width: 2px;
+  background: var(--sl-border-secondary);
+}
+
+.quickAddWrap::after {
+  content: '';
+  position: absolute;
+  left: 65px;
+  top: 50%;
+  width: 20px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--sl-border-secondary);
+}
+
+.quickAddWrapChild {
+  position: relative;
+  padding: 8px 16px 10px 140px;
+  /* Transparente · mostra o tint do card (todo na mesma cor). */
+  background: transparent;
+  /* Linha horizontal que divide a nova linha (igual à divisória das linhas de KR/sub-KR). */
+  border-top: 1px solid var(--sl-border-secondary);
+}
+
+/* Conector em L do quick-add de sub-KR · igual ao da linha de sub-KR (.krChildRow). */
+.quickAddWrapChild::before {
+  content: '';
+  position: absolute;
+  left: 107px;
+  top: 0;
+  bottom: 50%;
+  width: 2px;
+  background: var(--sl-border-secondary);
+}
+
+.quickAddWrapChild::after {
+  content: '';
+  position: absolute;
+  left: 109px;
+  top: 50%;
+  width: 18px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--sl-border-secondary);
+}
+
+.quickAddWrapTeam {
+  padding: 8px 16px 10px 48px;
+}
+
+/* ============== OKR DE TIME (aninhado) ============== */
+.okrTimeWrap {
+  position: relative;
+  margin-left: 48px;
+  margin-bottom: 15px;
+}
+
+/* Conector L do card de Time (a partir do spine à esquerda) */
+/* Conector horizontal (L) · da spine até o card. */
+.okrTimeWrap::before {
+  content: '';
+  position: absolute;
+  left: -29px;
+  top: 28px;
+  width: 29px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--sl-border-secondary);
+}
+
+/* Segmento vertical da spine · por wrap · empilhados formam a linha contínua.
+   top:-12px cobre o gap acima (margin-bottom do wrap anterior · md=12px). */
+.okrTimeWrap::after {
+  content: '';
+  position: absolute;
+  left: -29px;
+  top: -15px;
+  bottom: 0;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--sl-border-secondary);
+}
+
+/* No último wrap a linha para no conector (top:28px) · sem sobrar abaixo.
+   height = gap acima (15px) + posição do conector (28px). */
+.okrTimeWrap:last-child::after {
+  bottom: auto;
+  height: 43px;
+}
+

@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { Button, DropdownMenu, Notification, Select } from '@smartleader/ui';
+import { Button, DropdownMenu, Notification, SegmentedControl, Select } from '@smartleader/ui';
 import { ArrowDown, Flag, Funnel, Plus, Search, Users } from 'lucide-react';
 import { useMetas } from '../../../../hooks/useMetas';
 import { useMetasOkrVersion } from '../../../../hooks/useMetasOkrVersion';
@@ -13,6 +13,7 @@ import CycleProgressRing from '../components/CycleProgressRing';
 import CycleEmptyState from '../components/CycleEmptyState';
 import OkrCard from '../components/OkrCard';
 import KrRow from '../components/KrRow';
+import OkrCardsTree from '../components/tree-cards/OkrCardsTree';
 import OrgOkrPill from '../components/OrgOkrPill';
 import CycleFormModal from '../components/modals/CycleFormModal';
 import CopyCycleModal from '../components/modals/CopyCycleModal';
@@ -78,6 +79,24 @@ export default function OkrsHierarchyTab({ onCycleCreated }: OkrsHierarchyTabPro
   /* "Mostrar encerrados" · revela os OKRs encerrados no lugar de origem na árvore,
      esmaecidos e read-only (só "Reabrir"). Não entram em contagem/progresso. */
   const [showClosedOkrs, setShowClosedOkrs] = useState(false);
+  /* A/B (V7) · apresentação da árvore: "current" (V7 tabela) vs "new" (cards do
+     modelo do PO). Só troca a renderização da árvore · resto da UI intocado.
+     Persistido pra conveniência do teste A/B. */
+  const [treeVariant, setTreeVariant] = useState<'current' | 'new'>(() => {
+    try {
+      return localStorage.getItem('okr-tree-variant') === 'new' ? 'new' : 'current';
+    } catch {
+      return 'current';
+    }
+  });
+  const changeTreeVariant = (next: 'current' | 'new') => {
+    setTreeVariant(next);
+    try {
+      localStorage.setItem('okr-tree-variant', next);
+    } catch {
+      /* sandbox · ignora */
+    }
+  };
 
   /* Modals */
   const [cycleModalOpen, setCycleModalOpen] = useState(false);
@@ -382,7 +401,7 @@ export default function OkrsHierarchyTab({ onCycleCreated }: OkrsHierarchyTabPro
     : selectedKrIds;
 
   const cycleBarMarkup = (
-    <div className={`${hierarchyStyles.cycleBar} ${isV2 ? hierarchyStyles.cycleBarV2 : ''}`.trim()}>
+    <div className={`${hierarchyStyles.cycleBar} ${isV2 ? hierarchyStyles.cycleBarV2 : ''} ${isV7 && treeVariant === 'new' ? hierarchyStyles.cycleBarNova : ''}`.trim().replace(/\s+/g, ' ')}>
       <div className={hierarchyStyles.cycleBarStart}>
         <span className={isCycleClosed ? hierarchyStyles.dimmed : undefined}>
           <CycleProgressRing value={cycleProgress} />
@@ -541,6 +560,18 @@ export default function OkrsHierarchyTab({ onCycleCreated }: OkrsHierarchyTabPro
         </label>
       )}
       <div className={hierarchyStyles.toolbarSpacer} />
+      {/* A/B (V7) · alterna a apresentação da árvore entre a atual e a nova (cards). */}
+      {isV7 && (
+        <SegmentedControl
+          value={treeVariant}
+          onChange={changeTreeVariant}
+          ariaLabel="Apresentação da árvore"
+          options={[
+            { value: 'current', label: 'Atual' },
+            { value: 'new', label: 'Nova' },
+          ]}
+        />
+      )}
       {/* Só Administrador ou Gestor (Líder) criam OKR · Colaborador não vê o CTA
           (card OKR V2 · Cenário 10). */}
       {canCreateOkr(viewProfile) && (
@@ -566,7 +597,7 @@ export default function OkrsHierarchyTab({ onCycleCreated }: OkrsHierarchyTabPro
   return (
     <div className={hierarchyStyles.shellWrapper}>
       <div
-        className={`${hierarchyStyles.shell} ${isV2 ? hierarchyStyles.shellV2 : ''}`.trim()}
+        className={`${hierarchyStyles.shell} ${isV2 ? hierarchyStyles.shellV2 : ''} ${isV7 && treeVariant === 'new' ? hierarchyStyles.shellNova : ''}`.trim().replace(/\s+/g, ' ')}
       >
         {isV2 ? (
           <div className={hierarchyStyles.cycleControlsCardV2}>
@@ -580,7 +611,35 @@ export default function OkrsHierarchyTab({ onCycleCreated }: OkrsHierarchyTabPro
           </>
         )}
 
-        {isV4 ? (
+        {isV7 && treeVariant === 'new' ? (
+          <OkrCardsTree
+            orgOkrs={orgOkrs}
+            searchFlatKrs={searchFlatKrs}
+            cycleOkrs={cycleOkrs}
+            cycleKrs={cycleKrs}
+            selectedKrIds={effectiveSelectedKrIds}
+            toggleKrSelection={toggleKrSelection}
+            isOkrVisible={isOkrVisible}
+            isKrVisible={isKrVisible}
+            hasActiveSearch={hasActiveSearch}
+            onEditOkr={handleEditOkr}
+            onDeleteOkr={setDeleteOkrTarget}
+            onCloseOkr={setCloseOkrTarget}
+            onEditKr={handleEditKr}
+            onDeleteKr={setDeleteKrTarget}
+            onCloseKr={setCloseKrTarget}
+            onEditChildKr={handleEditChildKr}
+            onDeleteChildKr={setDeleteKrTarget}
+            onCloseChildKr={setCloseKrTarget}
+            onCreateKrFromInline={handleCreateKrFromInline}
+            onCreateChildKrFromInline={handleCreateChildKrFromInline}
+            onCreateTeamOkrFromInline={handleCreateTeamOkrFromInline}
+            onOpenKrDetail={setDetailKr}
+            onOpenOkrDetail={setDetailOkr}
+            disabled={isCycleClosed}
+            onBlockedWrite={requestBlocked}
+          />
+        ) : isV4 ? (
           <>
             {/* V4 · Org OKRs section · tabela com headers de coluna */}
             <div className={`${hierarchyStyles.tableSectionV4} ${isCycleClosed ? hierarchyStyles.dimmed : ''}`.trim()}>

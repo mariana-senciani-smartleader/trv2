@@ -13,6 +13,13 @@
   transition: filter 0.2s ease, opacity 0.2s ease;
 }
 
+/* A/B · apresentação "Nova" (cards) · sem a moldura do shell · a árvore flutua
+   no painel externo (que já é arredondado). Só o Nova · a "Atual" mantém o frame. */
+.shellNova {
+  border: none;
+  background: transparent;
+}
+
 .shellWrapper {
   position: relative;
 }
@@ -72,6 +79,13 @@
   border-top-left-radius: var(--sl-radius-3xl);
   border-top-right-radius: var(--sl-radius-3xl);
   padding: var(--sl-spacing-xl) var(--sl-spacing-3xl);
+}
+
+/* A/B "Nova" · o shell não tem moldura, então o cycleBar vira um card com borda
+   completa e cantos arredondados (control card). */
+.cycleBarNova {
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-2xl);
 }
 
 .cycleBarStart {

@@ -6,9 +6,17 @@ interface QuickAddInlineProps {
   placeholder: string;
   onSave: (title: string) => void;
   onCancel: () => void;
+  /** `plain` · fundo branco (bg-primary) em vez do cinza padrão. Usado na
+   *  apresentação "Nova" da árvore. */
+  surface?: 'default' | 'plain';
 }
 
-export default function QuickAddInline({ placeholder, onSave, onCancel }: QuickAddInlineProps) {
+export default function QuickAddInline({
+  placeholder,
+  onSave,
+  onCancel,
+  surface = 'default',
+}: QuickAddInlineProps) {
   const [title, setTitle] = useState('');
   const trimmed = title.trim();
   const canSave = trimmed.length > 0;
@@ -19,7 +27,7 @@ export default function QuickAddInline({ placeholder, onSave, onCancel }: QuickA
   };
 
   return (
-    <div className={formStyles.quickAddRow}>
+    <div className={`${formStyles.quickAddRow} ${surface === 'plain' ? formStyles.quickAddRowPlain : ''}`.trim()}>
       <input
         autoFocus
         type="text"

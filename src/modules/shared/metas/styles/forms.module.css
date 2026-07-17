@@ -181,6 +181,11 @@
   margin: var(--sl-spacing-sm) var(--sl-spacing-xl);
 }
 
+/* Variante `plain` (apresentação Nova) · fundo branco em vez do cinza. */
+.quickAddRowPlain {
+  background-color: var(--sl-bg-primary);
+}
+
 .quickAddInput {
   flex: 1;
   background: transparent;
