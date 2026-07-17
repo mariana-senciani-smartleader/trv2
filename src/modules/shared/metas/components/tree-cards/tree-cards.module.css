@@ -74,10 +74,30 @@
 /* Animação de expandir · entrada ao abrir os chips (o conteúdo monta = abre).
    Fade + leve deslize de cima, no estilo das entradas do DS (curtas, <400ms).
    Sem overflow/clipping · preserva os conectores da hierarquia (left negativos). */
+/* Reveal · a linha "escorrega" pra baixo saindo de trás/dentro do card aberto:
+   parte recortada no topo (clip-path) + deslocada pra cima, revelando de cima
+   pra baixo até assentar. */
 @keyframes treeExpand {
   from {
     opacity: 0;
-    transform: translateY(-4px);
+    transform: translateY(-20px);
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* Slide sem clip · pro nível de card (OKRs de time), cujo spine mora no gutter
+   (left:-29px, fora da caixa). O clip-path do treeExpand recortaria esse spine
+   até o fim da animação (aí ele "pularia" pra baixo da sombra). Aqui a guia
+   escorrega junto do conteúdo e assenta na sequência certa. */
+@keyframes treeSlide {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
   }
   to {
     opacity: 1;
@@ -99,7 +119,7 @@
 .teamChildren {
   position: relative;
   margin-top: 15px;
-  animation: treeExpand 0.2s ease-out;
+  animation: treeSlide 0.225s ease-out;
 }
 
 /* ============== OKR CARD ============== */
@@ -321,7 +341,7 @@
 .okrBody {
   display: flex;
   flex-direction: column;
-  animation: treeExpand 0.2s ease-out;
+  animation: treeExpand 0.225s ease-out;
 }
 
 .krGroup {
@@ -365,9 +385,9 @@
 .krRow::after {
   content: '';
   position: absolute;
-  left: 65px;
+  left: 63px;
   top: 50%;
-  width: 20px;
+  width: 22px;
   height: 2px;
   border-radius: 2px;
   background: var(--sl-border-secondary);
@@ -453,8 +473,8 @@
 }
 
 /* Mini-toggle "N sub-KRs" */
-/* Pill "N sub-KRs" · inativa: sem contorno + levemente saturada; ativa (aberta):
-   com contorno + mais saturada. */
+/* Pill "N sub-KRs" · inativa (fechada): branca com borda sutil; ativa (aberta):
+   com contorno da marca + fundo saturado. */
 .subToggle {
   display: inline-flex;
   align-items: center;
@@ -464,10 +484,10 @@
   font-size: var(--sl-text-xs);
   font-weight: var(--sl-font-medium, 500);
   cursor: pointer;
-  border: 1px solid transparent;
+  border: 1px solid var(--sl-border-secondary);
   transition: all 0.15s ease;
   white-space: nowrap;
-  background: var(--sl-brand-50);
+  background: var(--sl-bg-primary);
   color: var(--sl-brand-600);
 }
 
@@ -478,7 +498,7 @@
 }
 
 .okrTeam .subToggle {
-  background: var(--tree-team-50);
+  background: var(--sl-bg-primary);
   color: var(--tree-team-700);
 }
 
@@ -508,7 +528,7 @@
      + conector, não por faixa de cor). */
   background: transparent;
   transition: background 0.15s ease;
-  animation: treeExpand 0.2s ease-out;
+  animation: treeExpand 0.225s ease-out;
   cursor: pointer;
   border-left: none;
   border-right: none;
@@ -535,9 +555,9 @@
 .krChildRow::after {
   content: '';
   position: absolute;
-  left: 109px;
+  left: 107px;
   top: 50%;
-  width: 18px;
+  width: 20px;
   height: 2px;
   border-radius: 2px;
   background: var(--sl-border-secondary);
@@ -633,9 +653,9 @@
 .quickAddWrap::after {
   content: '';
   position: absolute;
-  left: 65px;
+  left: 63px;
   top: 50%;
-  width: 20px;
+  width: 22px;
   height: 2px;
   border-radius: 2px;
   background: var(--sl-border-secondary);
@@ -664,9 +684,9 @@
 .quickAddWrapChild::after {
   content: '';
   position: absolute;
-  left: 109px;
+  left: 107px;
   top: 50%;
-  width: 18px;
+  width: 20px;
   height: 2px;
   border-radius: 2px;
   background: var(--sl-border-secondary);

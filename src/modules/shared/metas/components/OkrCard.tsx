@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Avatar, DropdownMenu, SegmentedControl, Tooltip } from '@smartleader/ui';
 import { ChevronRight, Plus, Target, Users } from 'lucide-react';
 import type { KeyResult, OKR } from '../types';
@@ -20,6 +20,7 @@ import MiniProgress from './MiniProgress';
 import SubsectionHeader from './SubsectionHeader';
 import SurplusBadge from './SurplusBadge';
 import TeamOkrPill from './TeamOkrPill';
+import { getOkrCardExpand, setOkrCardExpand } from './okrCardExpandStore';
 import hierarchyStyles from '../styles/hierarchy.module.css';
 
 interface OkrCardProps {
@@ -111,12 +112,24 @@ export default function OkrCard(props: OkrCardProps) {
   const isV7 = version === 'v7';
   const [creatingKr, setCreatingKr] = useState(false);
   const [creatingTeamOkr, setCreatingTeamOkr] = useState(false);
-  // V5 · seção "KRs" aninhada · toggle expand/collapse local · default aberto
-  const [krsSectionExpanded, setKrsSectionExpanded] = useState(true);
-  // V5 · seção "OKRs DO TIME" aninhada · toggle expand/collapse local · default aberto
-  const [teamSectionExpanded, setTeamSectionExpanded] = useState(true);
+  // V5 · seção "KRs" aninhada · toggle expand/collapse · default aberto. Em V7 (A do
+  // A/B) o estado vem do store de sessão pra sobreviver ao alternar A↔B (igual à B).
+  const [krsSectionExpanded, setKrsSectionExpanded] = useState(() =>
+    isV7 ? getOkrCardExpand(okr.id).krs : true,
+  );
+  // V5 · seção "OKRs DO TIME" aninhada · toggle expand/collapse · default aberto (mesmo store em V7).
+  const [teamSectionExpanded, setTeamSectionExpanded] = useState(() =>
+    isV7 ? getOkrCardExpand(okr.id).teams : true,
+  );
   // V6 · aba ativa do body do OKR pai · substitui as pills-toggle de V5
   const [activeCardTab, setActiveCardTab] = useState<'krs' | 'team'>('krs');
+
+  // V7 (A do A/B) · persiste o expand das seções no store de sessão pra sobreviver
+  // ao desmonte do card ao alternar A↔B (write externo · não é setState).
+  useEffect(() => {
+    if (!isV7) return;
+    setOkrCardExpand(okr.id, { krs: krsSectionExpanded, teams: teamSectionExpanded });
+  }, [isV7, okr.id, krsSectionExpanded, teamSectionExpanded]);
 
   const isTeam = okr.ownerType === 'team';
   // OKR encerrado · renderiza esmaecido e read-only (só "Reabrir" no menu). Aparece

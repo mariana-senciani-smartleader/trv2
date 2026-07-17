@@ -62,6 +62,8 @@ interface KrDetailModalV7Props {
   disabled?: boolean;
   /** Classe extra no modal (ex.: grayscale quando o ciclo está encerrado). */
   className?: string;
+  /** Label da pill de KR desdobrado no breadcrumb. A/baseline: "KR F" · B/Nova: "sub-KR". */
+  childKrPillLabel?: string;
 }
 
 type PillColor = 'purple' | 'brand';
@@ -79,7 +81,12 @@ interface Crumb {
  * sobe por `parentKrId` (KR filho → KR pai) e depois por `parentOkrId`
  * (OKR de Time → OKR de Org). Ex.: KR filho → KR pai → OKR Time → OKR Org.
  */
-function buildAncestryCrumbs(kr: KeyResult, okrs: OKR[], krs: KeyResult[]): Crumb[] {
+function buildAncestryCrumbs(
+  kr: KeyResult,
+  okrs: OKR[],
+  krs: KeyResult[],
+  childKrPillLabel: string,
+): Crumb[] {
   // Cadeia de KRs, da folha (atual) até a raiz, via parentKrId.
   const krChain: KeyResult[] = [];
   const seenKr = new Set<string>();
@@ -120,12 +127,13 @@ function buildAncestryCrumbs(kr: KeyResult, okrs: OKR[], krs: KeyResult[]): Crum
       responsible: okr.owner,
     });
   }
-  // KRs da raiz (KR pai) pra folha (KR atual). KR filho (tem parentKrId) = "KR F".
+  // KRs da raiz pra folha (KR atual). KR com parentKrId usa o label configurável
+  // (A: "KR F" · B/Nova: "sub-KR") · KR raiz permanece "KR".
   for (const node of [...krChain].reverse()) {
     crumbs.push({
       key: `kr-${node.id}`,
       pillColor: krPillColor,
-      pillLabel: node.parentKrId ? 'KR F' : 'KR',
+      pillLabel: node.parentKrId ? childKrPillLabel : 'KR',
       title: node.title,
       responsible: node.responsible,
     });
@@ -692,6 +700,7 @@ function KrDetailModalV7Body({
   onClose,
   onCheckIn,
   disabled,
+  childKrPillLabel,
 }: {
   kr: KeyResult;
   okrs: OKR[];
@@ -699,6 +708,7 @@ function KrDetailModalV7Body({
   onClose: () => void;
   onCheckIn: (kr: KeyResult) => void;
   disabled?: boolean;
+  childKrPillLabel: string;
 }) {
   const { checkIns, notificationSettings } = useMetas();
   const viewProfile = useMetasViewProfile();
@@ -753,7 +763,7 @@ function KrDetailModalV7Body({
     : 'Notificações do módulo desativadas.';
 
   // Árvore completa vs. colapsada (só o OKR ligado + o KR atual).
-  const fullCrumbs = buildAncestryCrumbs(kr, okrs, krs);
+  const fullCrumbs = buildAncestryCrumbs(kr, okrs, krs, childKrPillLabel);
   const currentCrumb = fullCrumbs[fullCrumbs.length - 1];
   const linkedOkrCrumb = fullCrumbs.find(c => c.key === `okr-${kr.okrId}`);
   const collapsedCrumbs =
@@ -964,6 +974,7 @@ export default function KrDetailModalV7({
   onCheckIn,
   disabled,
   className,
+  childKrPillLabel = 'KR F',
 }: KrDetailModalV7Props) {
   return (
     <Modal
@@ -983,6 +994,7 @@ export default function KrDetailModalV7({
           onClose={onClose}
           onCheckIn={onCheckIn}
           disabled={disabled}
+          childKrPillLabel={childKrPillLabel}
         />
       )}
     </Modal>

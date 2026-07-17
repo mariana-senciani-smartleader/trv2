@@ -567,8 +567,8 @@ export default function OkrsHierarchyTab({ onCycleCreated }: OkrsHierarchyTabPro
           onChange={changeTreeVariant}
           ariaLabel="Apresentação da árvore"
           options={[
-            { value: 'current', label: 'Atual' },
-            { value: 'new', label: 'Nova' },
+            { value: 'current', label: 'A' },
+            { value: 'new', label: 'B' },
           ]}
         />
       )}
@@ -991,6 +991,7 @@ export default function OkrsHierarchyTab({ onCycleCreated }: OkrsHierarchyTabPro
               krs={cycleKrs}
               onCheckIn={handleCheckInFromDetail}
               className={isCycleClosed ? hierarchyStyles.dimmedModal : undefined}
+              childKrPillLabel={treeVariant === 'new' ? 'sub-KR' : 'KR F'}
             />
           ) : (
             <KrDetailModalV5

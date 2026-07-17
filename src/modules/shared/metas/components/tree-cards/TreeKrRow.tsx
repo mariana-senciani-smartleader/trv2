@@ -108,7 +108,7 @@ export default function TreeKrRow({
         ...(canManageKr
           ? [{
               id: 'create-child',
-              label: 'Criar KR filho',
+              label: 'Criar sub-KR',
               onSelect: guardWrite(() => setCreatingChild(true)),
             }]
           : []),
@@ -162,12 +162,12 @@ export default function TreeKrRow({
               )}
               {allChildren.length > children.length && (
                 <Tooltip
-                  text="Este KR tem KRs filhos com visibilidade restrita que você não pode ver."
+                  text="Este KR tem sub-KRs com visibilidade restrita que você não pode ver."
                   supportingText="A contagem e o progresso consolidado incluem esses KRs ocultos."
                   side="top"
                 >
                   <span className={styles.krMeta} style={{ display: 'inline-flex', cursor: 'help' }}>
-                    <EyeOff size={12} aria-label="Contém KRs filhos restritos" />
+                    <EyeOff size={12} aria-label="Contém sub-KRs restritos" />
                   </span>
                 </Tooltip>
               )}
@@ -179,7 +179,7 @@ export default function TreeKrRow({
             type="button"
             className={`${styles.subToggle} ${isExpanded ? styles.subToggleOpen : ''}`.trim()}
             aria-expanded={isExpanded}
-            aria-label={isExpanded ? 'Colapsar KRs filhos' : 'Expandir KRs filhos'}
+            aria-label={isExpanded ? 'Colapsar sub-KRs' : 'Expandir sub-KRs'}
             onClick={event => {
               event.stopPropagation();
               toggleKrSelection(kr.id);
@@ -276,7 +276,7 @@ export default function TreeKrRow({
       {isExpanded && creatingChild && !disabled && (
         <div className={styles.quickAddWrapChild}>
           <QuickAddInline
-            placeholder="Nome do Key Result Filho..."
+            placeholder="Nome do sub-KR..."
             surface="plain"
             onSave={title => {
               setCreatingChild(false);
