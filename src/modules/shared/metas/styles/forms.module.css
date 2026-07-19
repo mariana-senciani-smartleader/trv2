@@ -186,6 +186,12 @@
   background-color: var(--sl-bg-primary);
 }
 
+/* `flush` · sem margem · o input preenche o container edge-to-edge (usado no
+   criar OKR de Time, dentro do wrap do card · casa a largura do card de time). */
+.quickAddRowFlush {
+  margin: 0;
+}
+
 .quickAddInput {
   flex: 1;
   background: transparent;

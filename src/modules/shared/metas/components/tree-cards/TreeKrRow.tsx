@@ -151,23 +151,13 @@ export default function TreeKrRow({
           <p className={styles.krTitle} title={kr.title}>
             {truncate(kr.title, KR_TITLE_MAX_DISPLAY)}
           </p>
-          {(hasSurplus || kr.restricted || allChildren.length > children.length) && (
+          {(hasSurplus || kr.restricted) && (
             <div className={styles.krMetaRow}>
               {hasSurplus && <SurplusBadge variant={progress > 100 ? 'source' : 'contains'} />}
               {kr.restricted && (
-                <span className={styles.restrictedBadge}>
-                  <EyeOff size={10} strokeWidth={2.2} aria-hidden="true" />
-                  Restrito
-                </span>
-              )}
-              {allChildren.length > children.length && (
-                <Tooltip
-                  text="Este KR tem sub-KRs com visibilidade restrita que você não pode ver."
-                  supportingText="A contagem e o progresso consolidado incluem esses KRs ocultos."
-                  side="top"
-                >
+                <Tooltip text="Visibilidade restrita" side="top">
                   <span className={styles.krMeta} style={{ display: 'inline-flex', cursor: 'help' }}>
-                    <EyeOff size={12} aria-label="Contém sub-KRs restritos" />
+                    <EyeOff size={12} aria-label="Visibilidade restrita" />
                   </span>
                 </Tooltip>
               )}
@@ -175,54 +165,81 @@ export default function TreeKrRow({
           )}
         </div>
         {hasChildren && (
-          <button
-            type="button"
-            className={`${styles.subToggle} ${isExpanded ? styles.subToggleOpen : ''}`.trim()}
-            aria-expanded={isExpanded}
-            aria-label={isExpanded ? 'Colapsar sub-KRs' : 'Expandir sub-KRs'}
-            onClick={event => {
-              event.stopPropagation();
-              toggleKrSelection(kr.id);
-            }}
-          >
-            <KeyRound size={11} strokeWidth={2} aria-hidden="true" />
-            {allChildren.length} {allChildren.length === 1 ? 'sub-KR' : 'sub-KRs'}
-            <ChevronDown size={11} strokeWidth={2} className={styles.subToggleChevron} aria-hidden="true" />
-          </button>
+          <div className={styles.subToggleGroup}>
+            {allChildren.length > children.length && (
+              <Tooltip
+                text="Este KR tem sub-KRs com visibilidade restrita que você não pode ver."
+                supportingText="A contagem e o progresso consolidado incluem esses KRs ocultos."
+                side="top"
+              >
+                <span className={styles.krMeta} style={{ display: 'inline-flex', cursor: 'help' }}>
+                  <EyeOff size={12} aria-label="Contém sub-KRs restritos" />
+                </span>
+              </Tooltip>
+            )}
+            <button
+              type="button"
+              className={`${styles.subToggle} ${isExpanded ? styles.subToggleOpen : ''}`.trim()}
+              aria-expanded={isExpanded}
+              aria-label={isExpanded ? 'Colapsar sub-KRs' : 'Expandir sub-KRs'}
+              onClick={event => {
+                event.stopPropagation();
+                toggleKrSelection(kr.id);
+              }}
+            >
+              <KeyRound size={11} strokeWidth={2} aria-hidden="true" />
+              {allChildren.length} {allChildren.length === 1 ? 'sub-KR' : 'sub-KRs'}
+              <ChevronDown size={11} strokeWidth={2} className={styles.subToggleChevron} aria-hidden="true" />
+            </button>
+          </div>
         )}
         <KrAvatarsWithTooltips responsible={kr.responsible} manager={manager} />
         <div className={styles.progressSlot}>
-          <MiniProgress value={progress} label={label} tone={isTeam ? 'team' : 'brand'} />
+          <MiniProgress
+            value={progress}
+            label={label}
+            tone={isTeam ? 'team' : 'brand'}
+            labelWeight={400}
+            labelColor="var(--sl-text-primary)"
+          />
         </div>
-        <div onClick={event => event.stopPropagation()}>
-          <DropdownMenu items={menuItems} />
-        </div>
+        {menuItems.length > 0 ? (
+          <div onClick={event => event.stopPropagation()}>
+            <DropdownMenu items={menuItems} />
+          </div>
+        ) : (
+          <span className={styles.menuSpacer} aria-hidden="true" />
+        )}
       </div>
 
       {isExpanded &&
         children.map(child => {
           const childProgress = calculateKRProgress(child);
           const childClosed = !child.active;
-          const childMenu = childClosed
-            ? canManageKr
+          // Permissão POR sub-KR · colaborador só gerencia o sub-KR de que é
+          // responsável (canCloseKr pula a lógica de líder pra colaborador).
+          // Sem isso, Editar/Encerrar/Excluir apareciam pra qualquer sub-KR visível.
+          const canManageChild = canCloseKr(viewProfile, child, okrs, krs);
+          const childMenu = !canManageChild
+            ? []
+            : childClosed
               ? [{ id: 'reopen', label: 'Reabrir KR', onSelect: guardWrite(() => reopenKR(child.id)) }]
-              : []
-            : [
-                { id: 'edit', label: 'Editar', onSelect: guardWrite(() => onEditChildKr(child)) },
-                {
-                  id: 'close',
-                  label: 'Encerrar KR',
-                  onSelect: guardWrite(() =>
-                    onCloseChildKr ? onCloseChildKr(child) : updateKR(child.id, { active: false }),
-                  ),
-                },
-                {
-                  id: 'delete',
-                  label: 'Excluir',
-                  onSelect: guardWrite(() => onDeleteChildKr(child)),
-                  destructive: true,
-                },
-              ];
+              : [
+                  { id: 'edit', label: 'Editar', onSelect: guardWrite(() => onEditChildKr(child)) },
+                  {
+                    id: 'close',
+                    label: 'Encerrar KR',
+                    onSelect: guardWrite(() =>
+                      onCloseChildKr ? onCloseChildKr(child) : updateKR(child.id, { active: false }),
+                    ),
+                  },
+                  {
+                    id: 'delete',
+                    label: 'Excluir',
+                    onSelect: guardWrite(() => onDeleteChildKr(child)),
+                    destructive: true,
+                  },
+                ];
           return (
             <div
               key={child.id}
@@ -247,10 +264,11 @@ export default function TreeKrRow({
                   <div className={styles.krMetaRow}>
                     {childProgress > 100 && <SurplusBadge variant="source" />}
                     {child.restricted && (
-                      <span className={styles.restrictedBadge}>
-                        <EyeOff size={10} strokeWidth={2.2} aria-hidden="true" />
-                        Restrito
-                      </span>
+                      <Tooltip text="Visibilidade restrita" side="top">
+                        <span className={styles.krMeta} style={{ display: 'inline-flex', cursor: 'help' }}>
+                          <EyeOff size={12} aria-label="Visibilidade restrita" />
+                        </span>
+                      </Tooltip>
                     )}
                   </div>
                 )}
@@ -264,11 +282,16 @@ export default function TreeKrRow({
                   value={childProgress}
                   label={formatKrValue(child.currentValue, child.targetValue, child.unit)}
                   tone={isTeam ? 'team' : 'brand'}
+                  labelWeight={400}
                 />
               </div>
-              <div onClick={event => event.stopPropagation()}>
-                <DropdownMenu items={childMenu} />
-              </div>
+              {childMenu.length > 0 ? (
+                <div onClick={event => event.stopPropagation()}>
+                  <DropdownMenu items={childMenu} />
+                </div>
+              ) : (
+                <span className={styles.menuSpacer} aria-hidden="true" />
+              )}
             </div>
           );
         })}

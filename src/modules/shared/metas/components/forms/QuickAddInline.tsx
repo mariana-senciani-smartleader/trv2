@@ -9,6 +9,9 @@ interface QuickAddInlineProps {
   /** `plain` · fundo branco (bg-primary) em vez do cinza padrão. Usado na
    *  apresentação "Nova" da árvore. */
   surface?: 'default' | 'plain';
+  /** Remove a margem horizontal/vertical do row · pro input preencher o
+   *  container edge-to-edge (ex: dentro do wrap de card de OKR de Time). */
+  flush?: boolean;
 }
 
 export default function QuickAddInline({
@@ -16,6 +19,7 @@ export default function QuickAddInline({
   onSave,
   onCancel,
   surface = 'default',
+  flush = false,
 }: QuickAddInlineProps) {
   const [title, setTitle] = useState('');
   const trimmed = title.trim();
@@ -27,7 +31,11 @@ export default function QuickAddInline({
   };
 
   return (
-    <div className={`${formStyles.quickAddRow} ${surface === 'plain' ? formStyles.quickAddRowPlain : ''}`.trim()}>
+    <div
+      className={`${formStyles.quickAddRow} ${surface === 'plain' ? formStyles.quickAddRowPlain : ''} ${flush ? formStyles.quickAddRowFlush : ''}`
+        .trim()
+        .replace(/\s+/g, ' ')}
+    >
       <input
         autoFocus
         type="text"

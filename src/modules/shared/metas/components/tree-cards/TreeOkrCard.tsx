@@ -64,6 +64,7 @@ export default function TreeOkrCard(props: TreeOkrCardProps) {
     onCloseOkr,
     onCreateKrFromInline,
     onCreateTeamOkrFromInline,
+    onOpenOkrDetail,
     nested = false,
     disabled = false,
     onBlockedWrite,
@@ -107,11 +108,18 @@ export default function TreeOkrCard(props: TreeOkrCardProps) {
     action();
   };
 
-  // Clicar no header (card de OKR) abre/fecha a Descrição. Card incompleto (stub
-  // do quick-add) reabre a edição pra completar em vez de abrir a descrição.
+  // Clicar no header do card de OKR:
+  //  - Card incompleto (stub do quick-add) → reabre a edição pra completar.
+  //  - OKR de Time → abre o modal de detalhe (o clique no card é a entrada
+  //    principal pro detalhe; a descrição fica acessível pelo modal).
+  //  - OKR de Org → alterna a Descrição inline (comportamento mantido).
   const handleHeaderActivate = () => {
     if (!okrComplete && canEdit && !isClosed) {
       guardWrite(() => onEditOkr(okr))();
+      return;
+    }
+    if (isTeam) {
+      onOpenOkrDetail?.(okr);
       return;
     }
     setDescOpen(prev => !prev);
@@ -150,8 +158,11 @@ export default function TreeOkrCard(props: TreeOkrCardProps) {
           : []),
       ];
 
+  // Separador "·" em vez de preposição ("de/do/da") · evita concordância de
+  // gênero errada com o nome do setor seguinte (ex: "OKR · Marketing"). Usa o
+  // middle dot (mesmo separador do resto do produto), leve e no peso do texto.
   const subtitle = isTeam
-    ? `OKR de ${okr.sector ? getTeamLabel(okr, cycleOkrs) : 'time'}`
+    ? `OKR · ${okr.sector ? getTeamLabel(okr, cycleOkrs) : 'Time'}`
     : 'OKR Organizacional';
 
   // Permissões de criação (mesma regra da Atual) · liberam o chip + o botão de
@@ -207,11 +218,21 @@ export default function TreeOkrCard(props: TreeOkrCardProps) {
             </span>
           </Tooltip>
           <div className={styles.progressSlot}>
-            <MiniProgress value={progress} label={`${progress}%`} tone={isTeam ? 'team' : 'brand'} />
+            <MiniProgress
+              value={progress}
+              label={`${progress}%`}
+              tone={isTeam ? 'team' : 'brand'}
+              labelWeight={600}
+              labelColor="var(--sl-text-primary)"
+            />
           </div>
-          <div onClick={event => event.stopPropagation()}>
-            <DropdownMenu items={menuItems} />
-          </div>
+          {menuItems.length > 0 ? (
+            <div onClick={event => event.stopPropagation()}>
+              <DropdownMenu items={menuItems} />
+            </div>
+          ) : (
+            <span className={styles.menuSpacer} aria-hidden="true" />
+          )}
         </div>
       </div>
 
@@ -345,31 +366,33 @@ export default function TreeOkrCard(props: TreeOkrCardProps) {
                 <TreeOkrCard {...props} okr={team} nested />
               </div>
             ))}
+            {/* Input de criação no MESMO wrap dos cards de time (okrTimeWrap) ·
+                herda a indentação/largura e a linha-guia (spine) conectada, como
+                se fosse o próximo card de time. */}
+            {creatingTeamOkr && !disabled && (
+              <div className={styles.okrTimeWrap}>
+                <QuickAddInline
+                  placeholder="Nome do OKR de Time..."
+                  surface="plain"
+                  flush
+                  onSave={title => {
+                    setCreatingTeamOkr(false);
+                    onCreateTeamOkrFromInline?.(okr.id, okr.cycleId, title);
+                  }}
+                  onCancel={() => setCreatingTeamOkr(false)}
+                />
+              </div>
+            )}
           </div>
-          {creatingTeamOkr && !disabled ? (
-            <div className={styles.quickAddWrapTeam}>
-              <QuickAddInline
-                placeholder="Nome do OKR de Time..."
-                surface="plain"
-                onSave={title => {
-                  setCreatingTeamOkr(false);
-                  onCreateTeamOkrFromInline?.(okr.id, okr.cycleId, title);
-                }}
-                onCancel={() => setCreatingTeamOkr(false)}
-              />
-            </div>
-          ) : (
-            !isClosed &&
-            canCreateOkr(viewProfile) && (
-              <button
-                type="button"
-                className={`${styles.createRow} ${styles.createTeamOkr}`}
-                onClick={guardWrite(() => setCreatingTeamOkr(true))}
-              >
-                <Plus size={15} strokeWidth={2} aria-hidden="true" />
-                Criar OKR de Time vinculado
-              </button>
-            )
+          {!creatingTeamOkr && !isClosed && canCreateOkr(viewProfile) && (
+            <button
+              type="button"
+              className={`${styles.createRow} ${styles.createTeamOkr}`}
+              onClick={guardWrite(() => setCreatingTeamOkr(true))}
+            >
+              <Plus size={15} strokeWidth={2} aria-hidden="true" />
+              Criar OKR de Time vinculado
+            </button>
           )}
         </>
       )}
