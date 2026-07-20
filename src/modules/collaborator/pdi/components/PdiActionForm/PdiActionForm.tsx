@@ -14,6 +14,7 @@ import {
   MultiselectField,
   Popover,
   Select,
+  SiaTextEditor,
   Textarea,
   Toggle,
 } from '@smartleader/ui';
@@ -92,6 +93,8 @@ export interface PdiActionFormProps {
   sourceTitle?: string;
   /** Plano-semente usado quando se gera com a SIA a partir do zero. */
   siaSeed?: Partial<PdiFormValues>;
+  /** SIA ligada · exibe o bloco da SIA no topo. Desligada, o form é 100% manual. */
+  siaEnabled?: boolean;
   onSave: (action: PdiAction) => void;
 }
 
@@ -178,7 +181,7 @@ function buildVariant(base: Partial<PdiFormValues>, variant: number): Partial<Pd
 }
 
 export const PdiActionForm = forwardRef<PdiActionFormHandle, PdiActionFormProps>(function PdiActionForm(
-  { initialValues, sourceTitle, siaSeed, onSave },
+  { initialValues, sourceTitle, siaSeed, siaEnabled = true, onSave },
   ref,
 ) {
   const siaValues = useRef<Partial<PdiFormValues>>(initialValues ?? {});
@@ -189,8 +192,9 @@ export const PdiActionForm = forwardRef<PdiActionFormHandle, PdiActionFormProps>
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [openMethodTaskId, setOpenMethodTaskId] = useState<string | null>(null);
   const [customInput, setCustomInput] = useState<{ taskId: string; value: string } | null>(null);
-  const [composeMode, setComposeMode] = useState(false);
-  const [prompt, setPrompt] = useState('');
+  /* Criar do zero (sem sugestão de origem) já abre o editor da SIA direto ·
+     vindo de sugestão, começa no meta compacto ("Usar SIA"). */
+  const [composeMode, setComposeMode] = useState(!sourceTitle);
   const [generating, setGenerating] = useState(false);
   const genTimer = useRef<number | null>(null);
   const variantRef = useRef(0);
@@ -203,8 +207,14 @@ export const PdiActionForm = forwardRef<PdiActionFormHandle, PdiActionFormProps>
   );
 
   /* SIA disponível no topo enquanto o usuário não optar por preencher manualmente
-     · vale tanto pra plano vindo de sugestão quanto criado do zero. */
-  const siaActive = !manual;
+     · vale tanto pra plano vindo de sugestão quanto criado do zero. Desligada a
+     SIA (modo manual global), o bloco nunca aparece. */
+  const siaActive = siaEnabled && !manual;
+
+  /* Corpo do form só aparece depois de uma ação: gerar com a SIA (`generated`),
+     preencher manualmente (`manual`), ou editar um plano existente
+     (`generated` já inicia true via `sourceTitle`). Sem SIA, aparece direto. */
+  const showForm = !siaEnabled || generated || manual;
 
   function set<K extends keyof PdiFormValues>(key: K, value: PdiFormValues[K]) {
     setValues((prev) => ({ ...prev, [key]: value }));
@@ -255,10 +265,6 @@ export const PdiActionForm = forwardRef<PdiActionFormHandle, PdiActionFormProps>
   function generateWithSia() {
     setComposeMode(false);
     runGeneration();
-  }
-
-  function addChip(text: string) {
-    setPrompt((p) => (p.trim() ? `${p.trim()} ${text}` : text));
   }
 
   function fillManually() {
@@ -350,29 +356,15 @@ export const PdiActionForm = forwardRef<PdiActionFormHandle, PdiActionFormProps>
               <span className={styles.composeHead}>
                 <Icon name="stars-02" size={15} /> Descreva a situação. A SIA cria o plano.
               </span>
-              <textarea
-                className={styles.composeInput}
-                rows={2}
+              <SiaTextEditor
+                className={styles.siaEditor}
+                rows={3}
                 placeholder="Descreva o contexto, o problema ou o objetivo…"
-                value={prompt}
-                onChange={(e) => setPrompt(e.target.value)}
+                aria-label="Descreva a situação para a SIA"
+                recommendations={SIA_PROMPT_CHIPS.map((c) => c.prompt)}
+                onGenerate={() => generateWithSia()}
+                hideReview
               />
-              <div className={styles.chips}>
-                {SIA_PROMPT_CHIPS.map((c) => (
-                  <button
-                    key={c.label}
-                    type="button"
-                    className={styles.chip}
-                    title={c.prompt}
-                    onClick={() => addChip(c.prompt)}
-                  >
-                    <Icon name={c.icon} size={14} /> {c.label}
-                  </button>
-                ))}
-              </div>
-              <button type="button" className={styles.generateBtn} onClick={generateWithSia}>
-                <Icon name="stars-02" size={16} /> Gerar com SIA
-              </button>
             </>
           ) : (
             <div className={styles.sourceMeta}>
@@ -406,7 +398,7 @@ export const PdiActionForm = forwardRef<PdiActionFormHandle, PdiActionFormProps>
           <span className={styles.skelCard} />
           <span className={styles.skelCard} />
         </div>
-      ) : (
+      ) : showForm ? (
         <>
           {siaActive && generated && (
             <div className={styles.suggestedHead}>
@@ -758,7 +750,7 @@ export const PdiActionForm = forwardRef<PdiActionFormHandle, PdiActionFormProps>
         )}
       </div>
         </>
-      )}
+      ) : null}
     </div>
   );
 });

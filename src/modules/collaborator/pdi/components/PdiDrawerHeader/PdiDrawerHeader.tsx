@@ -29,7 +29,7 @@ export function PdiDrawerHeader({ person, pdiCount, onClose, onCreateFromScratch
           iconLeading={<Icon name="plus" size={16} />}
           onClick={onCreateFromScratch}
         >
-          Criar PDI do zero
+          Criar novo PDI
         </Button>
       </div>
 

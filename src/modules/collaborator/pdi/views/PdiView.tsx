@@ -24,6 +24,7 @@ import { suggestionToValues, suggestionVisual } from '../pdiSuggestions';
 import { buildSteps } from '../steps';
 import { useFlow } from '../hooks/useFlow';
 import { useToast } from '../hooks/useToast';
+import { useDevMode } from '../../../../hooks/useDevMode';
 import styles from './PdiView.module.css';
 
 const SIA_LOADING_MS = 1300;
@@ -108,6 +109,7 @@ export function PdiView({ onConfirmFinish }: PdiViewProps) {
     updatePdiAction,
     removePdiAction,
   } = useFlow();
+  const { siaEnabled } = useDevMode();
   const { show } = useToast();
 
   const isLeader = relation === 'leader';
@@ -246,13 +248,13 @@ export function PdiView({ onConfirmFinish }: PdiViewProps) {
               </Badge>
               <h1 className={styles.title}>Plano de Desenvolvimento Individual</h1>
               <p className={styles.desc}>
-                Defina ao menos uma ação de desenvolvimento para {firstName}. Aplique uma sugestão da SIA ou crie um
-                PDI do zero.
+                Defina ao menos uma ação de desenvolvimento para {firstName}.{' '}
+                {siaEnabled ? 'Aplique uma sugestão da SIA ou crie um PDI do zero.' : 'Crie um PDI do zero.'}
               </p>
             </div>
           </header>
 
-          {loading ? (
+          {siaEnabled && loading ? (
             <div className={styles.loading}>
               <span className={styles.spinner} aria-hidden="true" />
               <p className={styles.loadingTitle}>A SIA está gerando sugestões de PDI...</p>
@@ -262,37 +264,39 @@ export function PdiView({ onConfirmFinish }: PdiViewProps) {
             </div>
           ) : (
             <div className={styles.stack}>
-              <section className={styles.section}>
-                <div className={styles.analysisHead}>
-                  <p className={styles.sectionTitle}>
-                    <Icon name="stars-02" size={18} /> Análise com a SIA
+              {siaEnabled && (
+                <section className={styles.section}>
+                  <div className={styles.analysisHead}>
+                    <p className={styles.sectionTitle}>
+                      <Icon name="stars-02" size={18} /> Análise com a SIA
+                    </p>
+                  </div>
+                  <span className={styles.aiBadge}>
+                    <Icon name="stars-02" size={13} /> análise gerada pela IA
+                  </span>
+                  <p className={styles.analysisText}>
+                    <strong className={styles.analysisStrong}>{firstName}</strong>{' '}
+                    {renderHighlighted(SIA_ANALYSIS)}
                   </p>
-                </div>
-                <span className={styles.aiBadge}>
-                  <Icon name="stars-02" size={13} /> análise gerada pela IA
-                </span>
-                <p className={styles.analysisText}>
-                  <strong className={styles.analysisStrong}>{firstName}</strong>{' '}
-                  {renderHighlighted(SIA_ANALYSIS)}
-                </p>
-                <p className={styles.suggestedLabel}>PDIs sugeridos · {suggestions.length}</p>
-                <div className={styles.grid}>
-                  {suggestions.map(({ suggestion, accent, icon }) => (
-                    <AiSuggestionCard
-                      key={suggestion.id}
-                      suggestion={suggestion}
-                      accent={accent}
-                      icon={icon}
-                      categoryName={suggestion.competencyName}
-                      deadlineLabel={deadlineFromOffset(suggestion.deadlineOffsetDays)}
-                      applied={appliedIds.includes(suggestion.id)}
-                      appliedToName={evaluated.name}
-                      onApply={applySuggestion}
-                      onView={viewSuggestion}
-                    />
-                  ))}
-                </div>
-              </section>
+                  <p className={styles.suggestedLabel}>PDIs sugeridos · {suggestions.length}</p>
+                  <div className={styles.grid}>
+                    {suggestions.map(({ suggestion, accent, icon }) => (
+                      <AiSuggestionCard
+                        key={suggestion.id}
+                        suggestion={suggestion}
+                        accent={accent}
+                        icon={icon}
+                        categoryName={suggestion.competencyName}
+                        deadlineLabel={deadlineFromOffset(suggestion.deadlineOffsetDays)}
+                        applied={appliedIds.includes(suggestion.id)}
+                        appliedToName={evaluated.name}
+                        onApply={applySuggestion}
+                        onView={viewSuggestion}
+                      />
+                    ))}
+                  </div>
+                </section>
+              )}
 
               <section className={styles.section}>
                 <div className={styles.planHead}>
@@ -348,7 +352,7 @@ export function PdiView({ onConfirmFinish }: PdiViewProps) {
                     ))}
                   </ul>
                   <button type="button" className={styles.addScratch} onClick={() => openEdit(null)}>
-                    <Icon name="plus" size={16} /> Criar PDI do zero
+                    <Icon name="plus" size={16} /> Criar novo PDI
                   </button>
                   </>
                 ) : (
@@ -359,7 +363,9 @@ export function PdiView({ onConfirmFinish }: PdiViewProps) {
                     <div className={styles.planEmptyText}>
                       <p className={styles.planEmptyTitle}>Nenhuma ação ainda</p>
                       <p className={styles.planEmptySub}>
-                        Esta etapa é obrigatória. Aplique uma sugestão acima ou crie um PDI do zero.
+                        {siaEnabled
+                          ? 'Esta etapa é obrigatória. Aplique uma sugestão acima ou crie um PDI do zero.'
+                          : 'Crie um novo PDI para seguir'}
                       </p>
                     </div>
                     <Button
@@ -368,7 +374,7 @@ export function PdiView({ onConfirmFinish }: PdiViewProps) {
                       iconLeading={<Icon name="plus" size={16} />}
                       onClick={() => openEdit(null)}
                     >
-                      Criar PDI do zero
+                      Criar novo PDI
                     </Button>
                   </div>
                 )}
@@ -427,6 +433,7 @@ export function PdiView({ onConfirmFinish }: PdiViewProps) {
           initialValues={appliedValues}
           sourceTitle={editingSuggestionId ? sourceTitle : undefined}
           siaSeed={suggestionToValues(AI_SUGGESTIONS[0])}
+          siaEnabled={siaEnabled}
           onSave={handleSave}
         />
       </Sheet>

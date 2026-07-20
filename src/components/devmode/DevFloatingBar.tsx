@@ -25,7 +25,7 @@ const PROFILE_LABELS: Record<ProfileRole, string> = {
 };
 
 export default function DevFloatingBar() {
-  const { isDevMode, modalOpen } = useDevMode();
+  const { isDevMode, modalOpen, siaEnabled, setSiaEnabled } = useDevMode();
   const { currentProfile } = useProfile();
   const { start: startOnboarding, active: onboardingActive } = useOnboarding();
   const { isDark, toggleTheme } = useTheme();
@@ -87,6 +87,19 @@ export default function DevFloatingBar() {
           ) : (
             <Moon size={18} strokeWidth={2} />
           )}
+        </button>
+
+        <div className={styles.separator} />
+
+        <button
+          type="button"
+          className={`${styles.toolBtn} ${siaEnabled ? styles.toolBtnPurple : ''} ${styles.tooltipHost}`}
+          onClick={() => setSiaEnabled(!siaEnabled)}
+          data-tooltip={siaEnabled ? 'SIA · ligada (clique p/ desligar)' : 'SIA · desligada (clique p/ ligar)'}
+          aria-label={siaEnabled ? 'Desligar SIA' : 'Ligar SIA'}
+          aria-pressed={siaEnabled}
+        >
+          <Icon name="stars-02" variant={siaEnabled ? 'duo' : 'single'} size={18} />
         </button>
       </div>
 

@@ -15,6 +15,10 @@ const SECONDS_PER_QUESTION = 30;
 
 const SCROLL_DURATION_MS = 680;
 
+/** Delay leve antes de recolher a competência concluída e abrir a próxima ·
+    tempo pro usuário perceber a conclusão e acompanhar a transição. */
+const COMPLETE_ADVANCE_DELAY_MS = 620;
+
 /** Ease-in-out suave · acelera e desacelera, sem overshoot · movimento natural. */
 function easeInOutCubic(t: number): number {
   return t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
@@ -95,6 +99,7 @@ export function SelfEvaluationFormView() {
   const indicatorRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const categoryRefs = useRef<Record<string, HTMLElement | null>>({});
   const scrollRafRef = useRef<number | null>(null);
+  const advanceTimerRef = useRef<number | null>(null);
 
   const indicatorIds = useMemo(
     () => COMPETENCIES.flatMap((c) => c.indicators).map((i) => i.id),
@@ -125,8 +130,30 @@ export function SelfEvaluationFormView() {
     };
   }, []);
 
+  /* Limpa timer/raf pendentes ao desmontar · evita avançar após sair da view. */
+  useEffect(
+    () => () => {
+      if (advanceTimerRef.current !== null) clearTimeout(advanceTimerRef.current);
+      if (scrollRafRef.current !== null) cancelAnimationFrame(scrollRafRef.current);
+    },
+    [],
+  );
+
   function toggleCategory(id: string) {
     setExpandedId((prev) => (prev === id ? null : id));
+  }
+
+  /* Clique numa opção já selecionada remove o valor · a escala volta a "sem
+     resposta" (o radio nativo não desmarca sozinho). */
+  function handleDeselect(indicatorId: string) {
+    setAnswer(indicatorId, '');
+    setAutoSaved(true);
+    /* Se havia um avanço agendado (competência tinha acabado de completar),
+       cancela · ela deixou de estar completa. */
+    if (advanceTimerRef.current !== null) {
+      clearTimeout(advanceTimerRef.current);
+      advanceTimerRef.current = null;
+    }
   }
 
   function handleSelect(competencyId: string, indicatorId: string, value: string) {
@@ -143,21 +170,52 @@ export function SelfEvaluationFormView() {
       /* Categoria concluída · fecha e abre a próxima incompleta, rolando até ela.
          Espera dois frames pro corpo da próxima categoria já estar renderizado. */
       const nextId = firstIncompleteId(updated);
-      setExpandedId(nextId);
-      requestAnimationFrame(() => {
+      const runAdvance = () => {
+        setExpandedId(nextId);
         requestAnimationFrame(() => {
-          if (nextId) {
-            scrollElementIntoView(scrollerRef.current, categoryRefs.current[nextId], 'start', scrollRafRef);
-          } else {
-            const scroller = scrollerRef.current;
-            if (scroller) animateScrollTo(scroller, scroller.scrollHeight, scrollRafRef);
-          }
+          requestAnimationFrame(() => {
+            if (nextId) {
+              /* Ancora no topo a competência mais acima entre a que fechou e a
+                 que abriu · assim a anterior (fechada) e a nova (aberta) ficam
+                 ambas visíveis, venha o scroll de cima ou de baixo. */
+              const completedIdx = COMPETENCIES.findIndex((c) => c.id === competencyId);
+              const nextIdx = COMPETENCIES.findIndex((c) => c.id === nextId);
+              const anchorId = nextIdx < completedIdx ? nextId : competencyId;
+              scrollElementIntoView(scrollerRef.current, categoryRefs.current[anchorId], 'start', scrollRafRef);
+            } else {
+              const scroller = scrollerRef.current;
+              if (scroller) animateScrollTo(scroller, scroller.scrollHeight, scrollRafRef);
+            }
+          });
         });
-      });
+      };
+
+      /* Delay leve antes de recolher · o usuário vê a competência marcar como
+         concluída (check verde) e acompanha a transição de fechar/abrir, em vez
+         do "salto" instantâneo. Sem espera se prefers-reduced-motion. */
+      if (advanceTimerRef.current !== null) clearTimeout(advanceTimerRef.current);
+      if (prefersReducedMotion()) {
+        runAdvance();
+      } else {
+        advanceTimerRef.current = window.setTimeout(() => {
+          advanceTimerRef.current = null;
+          runAdvance();
+        }, COMPLETE_ADVANCE_DELAY_MS);
+      }
+    } else {
+      /* Ainda na mesma competência · rola até o próximo comportamento não
+         respondido. Prioriza os que estão abaixo do atual; se não houver,
+         volta pro primeiro pendente acima (usuário respondeu fora de ordem). */
+      const idx = competency.indicators.findIndex((i) => i.id === indicatorId);
+      const nextIndicator =
+        competency.indicators.slice(idx + 1).find((i) => !updated[i.id]) ??
+        competency.indicators.slice(0, idx).find((i) => !updated[i.id]);
+      if (nextIndicator) {
+        requestAnimationFrame(() => {
+          scrollElementIntoView(scrollerRef.current, indicatorRefs.current[nextIndicator.id], 'center', scrollRafRef);
+        });
+      }
     }
-    /* Dentro da mesma categoria não há auto-scroll · o usuário responde os
-       indicadores no seu ritmo (evita o "puxão" a cada resposta). O avanço
-       automático acontece só na virada de categoria (acima). */
   }
 
   function handleScrollDown() {
@@ -285,6 +343,12 @@ export function SelfEvaluationFormView() {
                                 value={option.value}
                                 checked={selected}
                                 onChange={() => handleSelect(competency.id, indicator.id, option.value)}
+                                onClick={() => {
+                                  /* Clicar na opção já marcada remove a seleção.
+                                     onChange não dispara nesse caso (valor não
+                                     muda), então o clear vive no onClick. */
+                                  if (selected) handleDeselect(indicator.id);
+                                }}
                                 className={styles.radioInput}
                               />
                               <span className={styles.radioDot} aria-hidden="true" />

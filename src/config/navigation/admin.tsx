@@ -65,7 +65,6 @@ export const adminNav: NavigationConfig = {
             { id: 'ae-configuracoes', label: 'Configurações' },
           ],
         },
-        { id: 'pdi', label: 'PDI' },
       ],
     },
     {

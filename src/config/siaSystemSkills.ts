@@ -211,7 +211,7 @@ export const SMARTLEADER_SYSTEM_SKILLS: readonly SiaSkill[] = [
 export const MODULE_TO_SUGGESTED_SKILLS: Readonly<Record<string, readonly SiaSkillId[]>> = {
   inicio: [id('pulse'), id('pdi'), id('feedback')],
   pesquisas: [id('pulse'), id('clima')],
-  pdi: [id('pdi'), id('feedback')],
+  avaliacoes: [id('pdi'), id('feedback')],
   metas: [id('pdi'), id('feedback')],
   feedback: [id('feedback'), id('pdi')],
   treinamento: [id('pdi')],
