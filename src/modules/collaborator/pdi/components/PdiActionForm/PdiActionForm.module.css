@@ -85,10 +85,83 @@
   color: var(--sl-brand-600);
 }
 
-/* Editor rich-text da SIA (@smartleader/ui) · só layout externo aqui · o
-   visual interno é responsabilidade do pacote (zero override). */
-.siaEditor {
+/* Campo de texto puro da SIA · sem borda/formatação, cresce com o conteúdo ·
+   os controles externos (chips + CTA) complementam. */
+.composeInput {
   width: 100%;
+  box-sizing: border-box;
+  border: none;
+  background: transparent;
+  padding: var(--sl-spacing-xs) 0;
+  resize: none;
+  overflow: hidden;
+  font-family: inherit;
+  font-size: var(--sl-text-md);
+  line-height: 1.5;
+  color: var(--sl-text-primary);
+}
+
+.composeInput::placeholder {
+  color: var(--sl-text-tertiary);
+}
+
+.composeInput:focus-visible {
+  outline: none;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sl-spacing-sm);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+  padding: 4px var(--sl-spacing-md);
+  border: 1px solid var(--sl-border-primary);
+  border-radius: var(--sl-radius-full);
+  background: var(--sl-bg-primary);
+  font-family: inherit;
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-secondary);
+  cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.chip:hover {
+  background: var(--sl-bg-secondary);
+  border-color: var(--sl-brand-600);
+  color: var(--sl-brand-600);
+}
+
+.generateBtn {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sl-spacing-sm);
+  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
+  border: none;
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-brand-600);
+  color: #fff;
+  font-family: inherit;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  cursor: pointer;
+  transition: background 120ms ease, opacity 120ms ease;
+}
+
+.generateBtn:hover {
+  background: color-mix(in srgb, var(--sl-brand-600) 88%, #000);
+}
+
+.generateBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 /* --- Skeleton (geração da SIA) --- */

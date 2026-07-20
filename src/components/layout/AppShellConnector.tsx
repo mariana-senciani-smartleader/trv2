@@ -99,7 +99,7 @@ export default function AppShellConnector({
     setLanguageDefault,
     setSidebarVariantDefault,
   } = useCompanyDefaults();
-  const { isDevMode, barOpen, openBar } = useDevMode();
+  const { isDevMode, barOpen, openBar, siaEnabled } = useDevMode();
 
   const communicationItems: CommunicationHubItem[] = [
     {
@@ -220,7 +220,7 @@ export default function AppShellConnector({
             actionLabel: accountActionLabel,
             onClick: () => setAccountModalOpen(true),
           },
-          onSiaClick: openSia,
+          onSiaClick: siaEnabled ? openSia : undefined,
           /* Dev-only · reabre a DevFloatingBar quando ela foi fechada. Some
              assim que a barra volta. leftAction fica livre fora do dev mode. */
           leftAction: isDevMode && !barOpen

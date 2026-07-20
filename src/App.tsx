@@ -63,7 +63,7 @@ function ModuleRoutes() {
 }
 
 export default function App() {
-  const { showWelcome } = useDevMode();
+  const { showWelcome, siaEnabled } = useDevMode();
   const { switchAccount } = useLinkedAccounts();
   const { currentProfile } = useProfile();
   const { active: onboardingActive } = useOnboarding();
@@ -150,7 +150,7 @@ export default function App() {
         onSelect={() => {}}
       />
 
-      <Sia />
+      {siaEnabled && <Sia />}
 
       <DevFloatingBar />
 

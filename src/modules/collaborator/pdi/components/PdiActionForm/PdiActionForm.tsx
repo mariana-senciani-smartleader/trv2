@@ -14,7 +14,6 @@ import {
   MultiselectField,
   Popover,
   Select,
-  SiaTextEditor,
   Textarea,
   Toggle,
 } from '@smartleader/ui';
@@ -195,6 +194,7 @@ export const PdiActionForm = forwardRef<PdiActionFormHandle, PdiActionFormProps>
   /* Criar do zero (sem sugestão de origem) já abre o editor da SIA direto ·
      vindo de sugestão, começa no meta compacto ("Usar SIA"). */
   const [composeMode, setComposeMode] = useState(!sourceTitle);
+  const [prompt, setPrompt] = useState('');
   const [generating, setGenerating] = useState(false);
   const genTimer = useRef<number | null>(null);
   const variantRef = useRef(0);
@@ -262,7 +262,15 @@ export const PdiActionForm = forwardRef<PdiActionFormHandle, PdiActionFormProps>
     runGeneration();
   }
 
+  function addChip(text: string) {
+    setPrompt((p) => (p.trim() ? `${p.trim()} ${text}` : text));
+  }
+
+  /* CTA "Gerar com SIA" · envia o texto descrito (o prompt) pra consulta e
+     gera o plano. (Mock: `runGeneration` usa o seed; o prompt fica pronto pra
+     alimentar o backend real quando existir.) */
   function generateWithSia() {
+    if (!prompt.trim()) return;
     setComposeMode(false);
     runGeneration();
   }
@@ -356,15 +364,40 @@ export const PdiActionForm = forwardRef<PdiActionFormHandle, PdiActionFormProps>
               <span className={styles.composeHead}>
                 <Icon name="stars-02" size={15} /> Descreva a situação. A SIA cria o plano.
               </span>
-              <SiaTextEditor
-                className={styles.siaEditor}
-                rows={3}
+              <textarea
+                className={styles.composeInput}
+                rows={2}
                 placeholder="Descreva o contexto, o problema ou o objetivo…"
                 aria-label="Descreva a situação para a SIA"
-                recommendations={SIA_PROMPT_CHIPS.map((c) => c.prompt)}
-                onGenerate={() => generateWithSia()}
-                hideReview
+                value={prompt}
+                onChange={(e) => {
+                  setPrompt(e.target.value);
+                  /* auto-grow · acompanha o conteúdo sem barra de rolagem */
+                  e.target.style.height = 'auto';
+                  e.target.style.height = `${e.target.scrollHeight}px`;
+                }}
               />
+              <div className={styles.chips}>
+                {SIA_PROMPT_CHIPS.map((c) => (
+                  <button
+                    key={c.label}
+                    type="button"
+                    className={styles.chip}
+                    title={c.prompt}
+                    onClick={() => addChip(c.prompt)}
+                  >
+                    <Icon name={c.icon} size={14} /> {c.label}
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                className={styles.generateBtn}
+                onClick={generateWithSia}
+                disabled={!prompt.trim()}
+              >
+                <Icon name="stars-02" size={16} /> Gerar com SIA
+              </button>
             </>
           ) : (
             <div className={styles.sourceMeta}>
