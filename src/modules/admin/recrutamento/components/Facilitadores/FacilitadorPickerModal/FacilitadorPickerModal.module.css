@@ -237,7 +237,7 @@
 .detailIntroTitle {
   margin: 0;
   font-size: var(--sl-text-sm);
-  font-weight: var(--sl-font-semibold);
+  font-weight: var(--sl-font-weight-title, var(--sl-font-semibold));
   color: var(--sl-text-primary);
 }
 
@@ -289,7 +289,7 @@
 .detailEmptyTitle {
   margin: 0;
   font-size: var(--sl-text-sm);
-  font-weight: var(--sl-font-semibold);
+  font-weight: var(--sl-font-weight-title, var(--sl-font-semibold));
   color: var(--sl-text-primary);
 }
 
@@ -379,7 +379,7 @@
 
 .filterSidebarTitle {
   font-size: var(--sl-text-sm);
-  font-weight: var(--sl-font-semibold);
+  font-weight: var(--sl-font-weight-title, var(--sl-font-semibold));
   color: var(--sl-text-primary);
 }
 
@@ -745,7 +745,7 @@
 
 .adicionadosTitle {
   font-size: var(--sl-text-sm);
-  font-weight: var(--sl-font-semibold);
+  font-weight: var(--sl-font-weight-title, var(--sl-font-semibold));
   color: var(--sl-text-primary);
 }
 
@@ -787,7 +787,7 @@
 .adicionadosEmptyTitle {
   margin: 0;
   font-size: var(--sl-text-sm);
-  font-weight: var(--sl-font-semibold);
+  font-weight: var(--sl-font-weight-title, var(--sl-font-semibold));
   color: var(--sl-text-primary);
 }
 

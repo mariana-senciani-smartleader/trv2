@@ -1,12 +1,14 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
+import { Routes, Route, Navigate } from 'react-router';
 import AppShell from './components/layout/AppShellConnector';
 import SuperAdminShell from './components/layout/superadmin/SuperAdminShell';
 import InicioModule from './modules/shared/inicio';
+import HierarquiaModule from './modules/shared/hierarquia';
 import SmartAppsModule from './modules/admin/smartapps';
+import TreinamentoModule from './modules/admin/treinamento';
+import UniversidadeCorporativaModule from './modules/admin/universidade-corporativa';
 import RecrutamentoModule from './modules/admin/recrutamento';
 import SmartboardingModule from './modules/admin/smartboarding';
-import MarketplaceModule from './modules/collaborator/marketplace';
-import AdminMarketplaceModule from './modules/admin/marketplace';
 import PdiModule from './modules/collaborator/pdi';
 import WhiteboardWelcomeModal from './components/devmode/WhiteboardWelcomeModal';
 import DevFloatingBar from './components/devmode/DevFloatingBar';
@@ -14,32 +16,50 @@ import { Sia, AccountTransitionOverlay } from '@smartleader/ui';
 import type { LinkedAccount } from './contexts/LinkedAccountsContext';
 import { useLinkedAccounts } from './hooks/useLinkedAccounts';
 import { useDevMode } from './hooks/useDevMode';
-import { useNavigation } from './hooks/useNavigation';
 import { useProfile } from './hooks/useProfile';
 import { useOnboarding } from './hooks/useOnboarding';
 import { SmartBoarding } from './modules/shared/onboarding/SmartBoarding';
+import { MODULE_SLUGS } from './config/navigation/routes';
 
-function ModuleRouter() {
-  const { activeModuleId } = useNavigation();
+/* Slugs com módulo próprio · não geram rota placeholder (têm <Route> explícito
+   abaixo · training/studio usam splat pras rotas internas). */
+const REAL_ROOTS = new Set(['home', 'org-chart', 'onboarding', 'smartapps', 'training', 'studio']);
+
+/* Todo item de menu sem módulo dedicado renderiza o Início (preserva o default
+   antigo do ModuleRouter), mas com URL própria · deep link e highlight do menu
+   funcionam. Rotas geradas do registry: `/${slug}` e `/${slug}/:sub`. Segmentos
+   estáticos (ex. team/org-chart) vencem os dinâmicos (:sub) no ranking do
+   React Router, então os módulos reais aninhados têm precedência. */
+const PLACEHOLDER_PATHS = Object.values(MODULE_SLUGS)
+  .filter((slug) => !REAL_ROOTS.has(slug))
+  .flatMap((slug) => [`/${slug}`, `/${slug}/:sub`]);
+
+/* Roteador de módulos · compartilhado pelo AppShell e pelo SuperAdminShell. */
+function ModuleRoutes() {
   const { currentProfile } = useProfile();
-
-  switch (activeModuleId) {
-    case 'smartapps':
-      return <SmartAppsModule />;
-    case 'recrutamento':
-      return <RecrutamentoModule />;
-    case 'smartboarding':
-      return <SmartboardingModule />;
-    case 'marketplace':
-      /* Admin gerencia unidades de retirada; colaborador vê o marketplace. */
-      return currentProfile === 'admin' ? <AdminMarketplaceModule /> : <MarketplaceModule />;
-    case 'avaliacoes':
-      /* Fluxo de Avaliação Formal + PDI (Desempenho). Líder = fluxo do Gestor
-         (avaliando membro da equipe); colaborador = Autoavaliação. */
-      return <PdiModule relation={currentProfile === 'leader' ? 'leader' : 'self'} />;
-    default:
-      return <InicioModule />;
-  }
+  return (
+    <Routes>
+      <Route path="/" element={<Navigate to="/home" replace />} />
+      <Route path="/home" element={<InicioModule />} />
+      <Route path="/org-chart" element={<HierarquiaModule />} />
+      <Route path="/team/org-chart" element={<HierarquiaModule />} />
+      <Route path="/team/recruitment" element={<RecrutamentoModule />} />
+      <Route path="/training/*" element={<TreinamentoModule />} />
+      <Route path="/studio/*" element={<UniversidadeCorporativaModule />} />
+      <Route path="/onboarding" element={<SmartboardingModule />} />
+      <Route path="/smartapps" element={<SmartAppsModule />} />
+      {/* Avaliação Formal + PDI (Desempenho). Líder = fluxo do Gestor
+          (avaliando membro da equipe); colaborador = Autoavaliação. */}
+      <Route
+        path="/performance/evaluations"
+        element={<PdiModule relation={currentProfile === 'leader' ? 'leader' : 'self'} />}
+      />
+      {PLACEHOLDER_PATHS.map((path) => (
+        <Route key={path} path={path} element={<InicioModule />} />
+      ))}
+      <Route path="*" element={<Navigate to="/home" replace />} />
+    </Routes>
+  );
 }
 
 export default function App() {
@@ -113,14 +133,14 @@ export default function App() {
         <SuperAdminShell>
           {/* id usado pela SIA pra capturar o contexto da tela (screenContextProvider). */}
           <div id="sl-module-content" data-module-content>
-            <ModuleRouter />
+            <ModuleRoutes />
           </div>
         </SuperAdminShell>
       ) : (
         <AppShell subHeaderVariant="none" onSwitchStart={handleSwitchStart}>
           {/* id usado pela SIA pra capturar o contexto da tela (screenContextProvider). */}
           <div id="sl-module-content" data-module-content>
-            <ModuleRouter />
+            <ModuleRoutes />
           </div>
         </AppShell>
       )}
