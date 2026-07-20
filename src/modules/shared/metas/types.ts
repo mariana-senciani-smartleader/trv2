@@ -76,6 +76,13 @@ export interface KeyResult {
   sector?: string;
   parentKrId?: string;
   restricted?: boolean;
+  /** "Bloquear edição" · quando ativo, só o Admin e quem criou (`createdBy`)
+   *  podem editar o KR. Enforcement na apresentação Nova (tree-cards). */
+  editLocked?: boolean;
+  /** Persona de quem CRIOU o KR, capturada na criação. Distinto de `responsible`
+   *  (que pode ser reatribuído a outra pessoa). undefined = criado por Admin (sem
+   *  persona) ou KR legado. Base do "Bloquear edição". */
+  createdBy?: string;
   /** KR filho removido com a política "Preservar" (Configurações): sai da gestão
    *  (read-only, sem check-in) mas continua contando no consolidado do KR de origem. */
   resultPreserved?: boolean;

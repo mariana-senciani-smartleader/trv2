@@ -726,6 +726,8 @@ export function MetasProvider({ children }: { children: ReactNode }) {
           sector: kr.sector,
           parentKrId: kr.parentKrId ? krIdMap.get(kr.parentKrId) : undefined,
           restricted: kr.restricted,
+          editLocked: kr.editLocked,
+          createdBy: kr.createdBy,
         });
         // Atingimento zerado (0%) conforme a fórmula de progresso:
         //  - growth · progresso = current/target → current = 0.

@@ -112,6 +112,19 @@ export function canEditOkr(view: MetasViewProfile, okr: OKR): boolean {
   return persona != null && okrResponsible(okr) === persona;
 }
 
+/**
+ * Pode editar este KR? Com "Bloquear edição" (editLocked) ativo, só o Admin e
+ * quem criou o KR (`createdBy`) editam · NÃO o responsável, que pode ter sido
+ * reatribuído a outra pessoa. Sem trava, a decisão fica com o gate de gestão do
+ * KR (canCloseKr) · este helper não restringe.
+ */
+export function canEditKr(view: MetasViewProfile, kr: KeyResult): boolean {
+  if (!kr.editLocked) return true;
+  if (isAllAccessView(view)) return true;
+  const persona = personaForViewProfile(view);
+  return persona != null && kr.createdBy === persona;
+}
+
 /** Há OKR de Time ou KR vinculado a este OKR (descendente direto, não deletado)? */
 export function okrHasLinkedItems(
   okrId: string,
@@ -204,6 +217,29 @@ function domainOkrIds(view: MetasViewProfile, persona: string, okrs: OKR[], krs:
   return expandSubtree(roots, okrs);
 }
 
+/**
+ * KRs descendentes (qualquer profundidade) de algum KR cujo responsável é a
+ * persona. O dono do KR de origem gerencia toda a decomposição abaixo, então vê
+ * todos os sub-KRs · inclusive os marcados como Visibilidade restrita.
+ */
+function descendantsOfKrsOwnedBy(persona: string, krs: KeyResult[]): Set<string> {
+  const byId = new Map(krs.map(k => [k.id, k]));
+  const result = new Set<string>();
+  for (const kr of krs) {
+    let current = kr.parentKrId ? byId.get(kr.parentKrId) : undefined;
+    const seen = new Set<string>();
+    while (current && !seen.has(current.id)) {
+      seen.add(current.id);
+      if (current.responsible === persona) {
+        result.add(kr.id);
+        break;
+      }
+      current = current.parentKrId ? byId.get(current.parentKrId) : undefined;
+    }
+  }
+  return result;
+}
+
 export interface MetasVisibility {
   okrIds: Set<string>;
   krIds: Set<string>;
@@ -257,6 +293,12 @@ export function computeMetasVisibility(
       if (domain.has(kr.okrId) || kr.responsible === persona) krIds.add(kr.id);
     }
   }
+
+  // Dono do KR de origem · quem é responsável de um KR enxerga TODO o desdobramento
+  // abaixo dele (sub-KRs em qualquer profundidade), restrito ou não · é o gestor
+  // daquela decomposição. Vale pra líder e colaborador. Não anula o `restricted`
+  // entre irmãos-pares (quem só tem um sub-KR ao lado continua sem ver o restrito).
+  for (const id of descendantsOfKrsOwnedBy(persona, krs)) krIds.add(id);
 
   return { okrIds, krIds };
 }

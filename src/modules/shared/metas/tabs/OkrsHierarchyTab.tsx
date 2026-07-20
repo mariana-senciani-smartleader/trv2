@@ -298,6 +298,7 @@ export default function OkrsHierarchyTab({ onCycleCreated }: OkrsHierarchyTabPro
       targetValue: 0,
       initialValue: 0,
       type: 'growth' as const,
+      createdBy: currentPersona ?? undefined,
     };
     const newId = addKR(stub);
     draftKrIdRef.current = newId;
@@ -326,6 +327,7 @@ export default function OkrsHierarchyTab({ onCycleCreated }: OkrsHierarchyTabPro
       initialValue: 0,
       type: parent.type,
       unit: parent.unit,
+      createdBy: currentPersona ?? undefined,
     };
     const newId = addKR(stub);
     draftChildKrIdRef.current = newId;
@@ -919,6 +921,7 @@ export default function OkrsHierarchyTab({ onCycleCreated }: OkrsHierarchyTabPro
         }}
         okrId={krModalOkrId}
         editing={editingKr}
+        novaPresentation={isV7 && treeVariant === 'new'}
       />
       {childKrModalParent && (
         <ChildKrFormModal
@@ -939,6 +942,7 @@ export default function OkrsHierarchyTab({ onCycleCreated }: OkrsHierarchyTabPro
           }}
           parentKr={childKrModalParent}
           editing={editingChildKr}
+          novaPresentation={isV7 && treeVariant === 'new'}
         />
       )}
       <ConfirmCloseCycleModal

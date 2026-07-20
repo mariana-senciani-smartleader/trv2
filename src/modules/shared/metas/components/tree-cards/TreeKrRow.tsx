@@ -6,7 +6,7 @@ import { calculateKRProgress, krTreeHasSurplus } from '../../logic/progress';
 import { isKrComplete } from '../../logic/completeness';
 import { getManagerForKr } from '../../logic/managers';
 import { formatKrValue, truncate, KR_TITLE_MAX_DISPLAY } from '../../logic/format';
-import { canCloseKr } from '../../logic/visibility';
+import { canCloseKr, canEditKr } from '../../logic/visibility';
 import { useMetas } from '../../../../../hooks/useMetas';
 import { useMetasViewProfile } from '../../../../../hooks/useMetasViewProfile';
 import KrAvatarsWithTooltips from '../KrAvatarsWithTooltips';
@@ -62,6 +62,10 @@ export default function TreeKrRow({
   const { updateKR, reopenKR } = useMetas();
   const viewProfile = useMetasViewProfile();
   const canManageKr = canCloseKr(viewProfile, kr, okrs, krs);
+  // "Bloquear edição" (editLocked) · com trava, só quem criou + Admin editam
+  // (canEditKr), independente de gestão. Sem trava, o gate de gestão decide.
+  // Encerrar/Excluir/Criar sub-KR seguem sempre no canManageKr.
+  const canEditThisKr = kr.editLocked ? canEditKr(viewProfile, kr) : canManageKr;
   const [creatingChild, setCreatingChild] = useState(false);
 
   const guardWrite = (action: () => void) => () => {
@@ -89,7 +93,7 @@ export default function TreeKrRow({
   const handleRowActivate = () => {
     if (onOpenKrDetail) {
       // V7 · incompleto + tem permissão · reabre edit; senão abre o detalhe.
-      if (!isKrComplete(kr) && canManageKr) {
+      if (!isKrComplete(kr) && canEditThisKr) {
         guardWrite(() => onEditKr(kr))();
         return;
       }
@@ -102,14 +106,19 @@ export default function TreeKrRow({
       ? [{ id: 'reopen', label: 'Reabrir KR', onSelect: guardWrite(() => reopenKR(kr.id)) }]
       : []
     : [
-        ...(canManageKr
+        ...(canEditThisKr
           ? [{ id: 'edit', label: 'Editar', onSelect: guardWrite(() => onEditKr(kr)) }]
           : []),
         ...(canManageKr
           ? [{
               id: 'create-child',
               label: 'Criar sub-KR',
-              onSelect: guardWrite(() => setCreatingChild(true)),
+              // O quick-add inline só renderiza com a linha expandida · abrir pelo
+              // menu com o KR colapsado precisa expandir antes, senão nada aparece.
+              onSelect: guardWrite(() => {
+                if (!isExpanded) toggleKrSelection(kr.id);
+                setCreatingChild(true);
+              }),
             }]
           : []),
         ...(canManageKr
@@ -220,12 +229,17 @@ export default function TreeKrRow({
           // responsável (canCloseKr pula a lógica de líder pra colaborador).
           // Sem isso, Editar/Encerrar/Excluir apareciam pra qualquer sub-KR visível.
           const canManageChild = canCloseKr(viewProfile, child, okrs, krs);
+          const canEditThisChild = child.editLocked
+            ? canEditKr(viewProfile, child)
+            : canManageChild;
           const childMenu = !canManageChild
             ? []
             : childClosed
               ? [{ id: 'reopen', label: 'Reabrir KR', onSelect: guardWrite(() => reopenKR(child.id)) }]
               : [
-                  { id: 'edit', label: 'Editar', onSelect: guardWrite(() => onEditChildKr(child)) },
+                  ...(canEditThisChild
+                    ? [{ id: 'edit', label: 'Editar', onSelect: guardWrite(() => onEditChildKr(child)) }]
+                    : []),
                   {
                     id: 'close',
                     label: 'Encerrar KR',
