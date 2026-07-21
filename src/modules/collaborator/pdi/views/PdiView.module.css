@@ -1,10 +1,18 @@
 .content {
   max-width: var(--sl-container-max-width);
   margin: 0 auto;
-  padding: var(--sl-spacing-3xl) var(--sl-spacing-4xl) var(--sl-spacing-6xl);
+  padding: var(--sl-spacing-4xl) var(--sl-spacing-4xl) var(--sl-spacing-6xl);
   display: flex;
   flex-direction: column;
-  gap: var(--sl-spacing-2xl);
+  gap: var(--sl-spacing-3xl);
+}
+
+/* Caixa dos blocos de texto sem card próprio (intro + análise da SIA). */
+.panel {
+  background: var(--sl-bg-primary);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-2xl);
+  padding: var(--sl-spacing-2xl) var(--sl-spacing-3xl);
 }
 
 /* --- Header --- */
@@ -40,63 +48,121 @@
   color: var(--sl-text-tertiary);
 }
 
-/* --- Loading --- */
-.loading {
-  display: flex;
-  flex-direction: column;
+/* --- Loading generativo (skeletons in-context) --- */
+.siaStatus {
+  display: inline-flex;
   align-items: center;
-  text-align: center;
-  gap: var(--sl-spacing-sm);
-  padding: var(--sl-spacing-8xl) var(--sl-spacing-md);
-}
-
-.spinner {
-  width: 36px;
-  height: 36px;
-  border-radius: var(--sl-radius-full);
-  border: 3px solid var(--sl-border-secondary);
-  border-top-color: var(--sl-brand-600);
-  animation: pdi-spin 0.8s linear infinite;
-  margin-bottom: var(--sl-spacing-md);
-}
-
-.loadingTitle {
-  margin: 0;
-  font-size: var(--sl-text-md);
-  font-weight: var(--sl-font-semibold);
-  color: var(--sl-text-primary);
-}
-
-.loadingSub {
+  gap: var(--sl-spacing-xs);
   margin: 0;
   font-size: var(--sl-text-sm);
-  color: var(--sl-text-tertiary);
-  max-width: 380px;
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-brand-600);
 }
 
-@keyframes pdi-spin {
-  to {
-    transform: rotate(360deg);
+.siaStatusIcon {
+  display: inline-flex;
+  animation: pdi-sia-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes pdi-sia-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .spinner {
-    animation-duration: 1.6s;
+  .siaStatusIcon {
+    animation: none;
   }
+}
+
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--sl-bg-secondary);
+  border-radius: var(--sl-radius-sm);
+}
+
+.skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--sl-text-tertiary) 12%, transparent) 50%,
+    transparent 100%
+  );
+  transform: translateX(-100%);
+  animation: pdi-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes pdi-shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton::after {
+    animation: none;
+  }
+}
+
+.analysisSkeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-sm);
+}
+
+.skelText {
+  height: 12px;
+  width: 100%;
+}
+
+.comboSkeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+  padding: var(--sl-spacing-lg);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-lg);
+  background: var(--sl-bg-primary);
+}
+
+.skelBadge {
+  height: 16px;
+  width: 120px;
+}
+
+.skelTitle {
+  height: 18px;
+  width: 65%;
+}
+
+.skelChips {
+  height: 20px;
+  width: 45%;
+  border-radius: var(--sl-radius-full);
 }
 
 /* --- Seções empilhadas (uma abaixo da outra, largura total) --- */
 .stack {
   display: flex;
   flex-direction: column;
-  gap: var(--sl-spacing-3xl);
+  gap: var(--sl-spacing-4xl);
 }
 
 .section {
   display: flex;
   flex-direction: column;
-  gap: var(--sl-spacing-lg);
+  gap: var(--sl-spacing-xl);
 }
 
 .sectionTitle {
@@ -129,21 +195,12 @@
 
 /* --- Bloco "Análise com IA" --- */
 .analysisHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-spacing-lg);
   padding-bottom: var(--sl-spacing-md);
   border-bottom: 1px solid var(--sl-border-secondary);
-}
-
-.aiBadge {
-  align-self: flex-start;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sl-spacing-xs);
-  padding: 3px var(--sl-spacing-md);
-  border-radius: var(--sl-radius-full);
-  background: color-mix(in srgb, var(--sl-success-500) 14%, transparent);
-  color: var(--sl-success-600);
-  font-size: var(--sl-text-xs);
-  font-weight: var(--sl-font-semibold);
 }
 
 .analysisText {
@@ -158,24 +215,30 @@
   color: var(--sl-text-primary);
 }
 
-.suggestedLabel {
-  margin: var(--sl-spacing-sm) 0 0;
-  font-size: var(--sl-text-xs);
-  font-weight: var(--sl-font-bold);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--sl-text-tertiary);
-}
-
-/* Lista vertical · cada card ocupa a linha inteira, um embaixo do outro
-   (como o card "Visão Sistêmica" quando ficava sozinho na linha). */
-.grid {
+/* Lista de sugestões (combos) pendentes · uma abaixo da outra (visão lista). */
+.comboList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--sl-spacing-md);
+  gap: var(--sl-spacing-2xl);
 }
 
-/* --- "Seu plano" · seção full-width abaixo das sugestões --- */
+/* Visão grid · cards de sugestão 50/50 lado a lado. */
+.comboList[data-view='grid'] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+
+@media (max-width: 640px) {
+  .comboList[data-view='grid'] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* --- "Seu plano" · seção full-width com frentes sugeridas + PDIs aceitos --- */
 .planHead {
   display: flex;
   align-items: center;
@@ -230,7 +293,7 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--sl-spacing-md);
+  gap: var(--sl-spacing-lg);
 }
 
 /* Criar do zero · sempre disponível abaixo da lista de PDIs criados. */
@@ -264,7 +327,6 @@
   gap: var(--sl-spacing-lg);
   padding: var(--sl-spacing-lg);
   border: 1px solid var(--sl-border-secondary);
-  border-left: 3px solid var(--sl-success-500);
   border-radius: var(--sl-radius-lg);
   background: var(--sl-bg-primary);
 }

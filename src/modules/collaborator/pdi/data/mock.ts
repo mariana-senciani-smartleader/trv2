@@ -350,6 +350,84 @@ export const AI_SUGGESTIONS: AiActionSuggestion[] = [
   },
 ];
 
+/* Clusters de afinidade · competências "próximas" sob uma mesma frente de
+   desenvolvimento. A SIA agrupa as competências a desenvolver nessas frentes e
+   a quantidade de combos gerados respeita a escala (1 / 2 / 3). No produto os
+   agrupamentos e a copy viriam da API. */
+export interface ComboCluster {
+  id: string;
+  name: string;
+  icon: import('@smartleader/ui').IconName;
+  accent: 'blue' | 'green' | 'orange' | 'violet' | 'gray';
+  /** Competências (ids) que pertencem a esta frente, por afinidade. */
+  competencyIds: string[];
+  /** Solução-título da frente. */
+  title: string;
+  /** Por que a frente importa (justificativa do agrupamento). */
+  why: string;
+  /** Ângulos alternativos usados ao regerar a sugestão (mesmo agrupamento, outra abordagem). */
+  alternates: { title: string; why: string }[];
+}
+
+export const COMBO_CLUSTERS: ComboCluster[] = [
+  {
+    id: 'pessoas-lideranca',
+    name: 'Liderança & Pessoas',
+    icon: 'users-01',
+    accent: 'violet',
+    competencyIds: ['gestao-pessoas', 'lideranca', 'comunicacao'],
+    title: 'Fortalecer liderança de pessoas e comunicação',
+    why:
+      'Gestão de pessoas e comunicação andam juntas: uma cadência de 1:1s somada à escuta ativa cria espaço pra feedback contínuo, destrava a equipe e reduz ruídos de alinhamento. Tratar as duas na mesma frente acelera o ganho.',
+    alternates: [
+      {
+        title: 'Criar um ritmo de feedback e escuta com o time',
+        why:
+          'Em vez de tratar liderança e comunicação separadas, ancore as duas num único ritmo de feedback: rounds curtos de escuta ativa nas reuniões e 1:1s objetivos. O hábito sustenta a evolução sem depender de esforço pontual.',
+      },
+      {
+        title: 'Desenvolver influência e clareza como líder',
+        why:
+          'Foque em como suas mensagens chegam: estruture decisões com clareza pra stakeholders não-técnicos e use os 1:1s pra calibrar. Influência e comunicação crescem juntas quando praticadas no dia a dia.',
+      },
+    ],
+  },
+  {
+    id: 'organizacao-execucao',
+    name: 'Organização & Execução',
+    icon: 'clipboard-check',
+    accent: 'orange',
+    competencyIds: ['organizacao', 'inovacao'],
+    title: 'Estruturar priorização e execução com foco',
+    why:
+      'Organização e inovação se reforçam: um ritual de priorização traz previsibilidade e abre espaço mental pra propor melhorias. A mesma frente reduz retrabalho e libera foco pro que gera mais impacto.',
+    alternates: [
+      {
+        title: 'Reduzir retrabalho com um sistema de prioridades',
+        why:
+          'Ataque a raiz do retrabalho: um sistema simples de prioridades (impacto × esforço) revisado semanalmente. Com a execução previsível, sobra energia pra experimentar e inovar sem virar caos.',
+      },
+    ],
+  },
+  {
+    id: 'visao-estrategia',
+    name: 'Visão & Estratégia',
+    icon: 'globe-02',
+    accent: 'gray',
+    competencyIds: ['visao-sistemica'],
+    title: 'Ampliar a visão sistêmica nas decisões',
+    why:
+      'Decisões com visão de ponta a ponta reduzem efeitos colaterais entre áreas. Mapear stakeholders e impactos antes de decidir fortalece a coordenação e a estratégia.',
+    alternates: [
+      {
+        title: 'Antecipar impactos antes de decidir',
+        why:
+          'Transforme visão sistêmica em prática: antes de cada decisão relevante, um checklist rápido de stakeholders e impactos em áreas vizinhas. Pequeno esforço, grande redução de conflito e retrabalho depois.',
+      },
+    ],
+  },
+];
+
 /** Metodologia 70:20:10 · rótulo, tom, proporção-alvo e descrição de cada tipo. */
 export const METHODOLOGY_OPTIONS = [
   {

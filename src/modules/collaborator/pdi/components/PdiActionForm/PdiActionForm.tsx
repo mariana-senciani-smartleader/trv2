@@ -315,6 +315,8 @@ export const PdiActionForm = forwardRef<PdiActionFormHandle, PdiActionFormProps>
       why: values.why.trim(),
       deadline: resolveDeadline(values),
       training: values.training.trim(),
+      recommendedContentTitle: values.recommendedContentTitle.trim(),
+      recommendedContentMeta: values.recommendedContentMeta.trim(),
       competencies: values.competencies,
       mainCompetency: values.mainCompetency.trim(),
       tasks,

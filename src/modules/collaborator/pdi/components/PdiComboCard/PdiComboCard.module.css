@@ -1,0 +1,196 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-lg);
+  padding: var(--sl-spacing-lg);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-lg);
+  background: var(--sl-bg-primary);
+  transition: box-shadow 140ms ease, transform 140ms ease, border-color 140ms ease;
+}
+
+.card:hover {
+  box-shadow: 0 6px 16px rgba(10, 13, 18, 0.1);
+  transform: translateY(-2px);
+  border-color: var(--sl-border-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: box-shadow 140ms ease, border-color 140ms ease;
+  }
+  .card:hover {
+    transform: none;
+  }
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+}
+
+.sia {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-tertiary);
+}
+
+.sia svg {
+  color: var(--sl-brand-600);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+  line-height: 1.35;
+}
+
+.comps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sl-spacing-xs);
+}
+
+.comp {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+  padding: 2px 2px 2px var(--sl-spacing-sm);
+  border-radius: var(--sl-radius-full);
+  background: var(--sl-bg-secondary);
+  font-size: 11px;
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-secondary);
+}
+
+/* Nota da avaliação · dá peso à sugestão. Tom mais forte = gap maior. */
+.compScore {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  padding: 0 var(--sl-spacing-xs);
+  border-radius: var(--sl-radius-full);
+  font-size: 10px;
+  font-weight: var(--sl-font-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+.comp[data-tone='critical'] .compScore {
+  background: color-mix(in srgb, var(--sl-error-500) 16%, transparent);
+  color: var(--sl-error-600);
+}
+
+.comp[data-tone='warning'] .compScore {
+  background: color-mix(in srgb, var(--sl-warning-500) 18%, transparent);
+  color: var(--sl-warning-600);
+}
+
+.comp[data-tone='ok'] .compScore {
+  background: color-mix(in srgb, var(--sl-success-500) 16%, transparent);
+  color: var(--sl-success-600);
+}
+
+.why {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  line-height: 1.55;
+  color: var(--sl-text-tertiary);
+}
+
+/* --- Atividades foco --- */
+.activities {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+  padding: var(--sl-spacing-lg);
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-bg-secondary);
+}
+
+.activitiesLabel {
+  margin: 0;
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-bold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--sl-text-tertiary);
+}
+
+.activityList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+}
+
+.activity {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+}
+
+/* Badge do tipo de tarefa (70:20:10) · à esquerda da atividade. */
+.activityBadge {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 60px;
+  padding: 2px var(--sl-spacing-sm);
+  border-radius: var(--sl-radius-full);
+  font-size: 10px;
+  font-weight: var(--sl-font-bold);
+}
+
+.activityText {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: var(--sl-text-sm);
+  line-height: 1.4;
+  color: var(--sl-text-secondary);
+}
+
+/* --- Rodapé --- */
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-spacing-md);
+  flex-wrap: wrap;
+}
+
+.deadline {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  margin-left: auto;
+}
+
+@media (max-width: 640px) {
+  .foot {
+    align-items: stretch;
+  }
+  .actions {
+    width: 100%;
+  }
+  .actions > * {
+    flex: 1 1 auto;
+  }
+}

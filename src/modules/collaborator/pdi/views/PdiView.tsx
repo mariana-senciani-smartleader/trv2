@@ -1,13 +1,13 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Avatar, Badge, Button, Icon, Sheet } from '@smartleader/ui';
+import { Avatar, Badge, Button, Icon, SegmentedControl, Sheet } from '@smartleader/ui';
 import { EvaluationLayout } from '../components/EvaluationLayout/EvaluationLayout';
-import { AiSuggestionCard } from '../components/AiSuggestionCard/AiSuggestionCard';
+import { PdiComboCard } from '../components/PdiComboCard/PdiComboCard';
+import { RegeneratePdiModal } from '../components/modals/RegeneratePdiModal';
 import {
   PdiActionForm,
   type PdiActionFormHandle,
   type PdiFormValues,
 } from '../components/PdiActionForm/PdiActionForm';
-import { PdiSuggestionPreviewModal } from '../components/modals/PdiSuggestionPreviewModal';
 import {
   AI_SUGGESTIONS,
   COMPETENCIES,
@@ -19,8 +19,8 @@ import {
   SIA_ANALYSIS,
   TEAM_MEMBER,
 } from '../data/mock';
-import type { AiActionSuggestion, PdiAction } from '../data/types';
-import { suggestionToValues, suggestionVisual } from '../pdiSuggestions';
+import type { PdiAction, PdiCombo } from '../data/types';
+import { buildCombos, comboToAction, suggestionToValues } from '../pdiSuggestions';
 import { buildSteps } from '../steps';
 import { useFlow } from '../hooks/useFlow';
 import { useToast } from '../hooks/useToast';
@@ -43,13 +43,6 @@ function responsibleLabel(value: string): string {
 
 function deadlineText(action: PdiAction): string {
   return DEADLINE_PRESETS.find((p) => p.value === action.deadline)?.label ?? action.deadline;
-}
-
-/** Prazo absoluto (dd/mm/aaaa) a partir do offset em dias da sugestão. */
-function deadlineFromOffset(days: number): string {
-  const date = new Date();
-  date.setDate(date.getDate() + days);
-  return date.toLocaleDateString('pt-BR');
 }
 
 /** Renderiza texto com trechos **...** em negrito de destaque. */
@@ -89,6 +82,8 @@ function actionToValues(action: PdiAction): Partial<PdiFormValues> {
     deadline: parseBrDate(action.deadline),
     deadlinePreset: 'custom',
     training: action.training,
+    recommendedContentTitle: action.recommendedContentTitle ?? '',
+    recommendedContentMeta: action.recommendedContentMeta ?? '',
     responsible: action.responsible,
     category: action.category,
     notes: action.notes,
@@ -119,45 +114,69 @@ export function PdiView({ onConfirmFinish }: PdiViewProps) {
   const [loading, setLoading] = useState(true);
   const [editOpen, setEditOpen] = useState(false);
   const [appliedValues, setAppliedValues] = useState<Partial<PdiFormValues>>({});
-  const [editingSuggestionId, setEditingSuggestionId] = useState<string | null>(null);
   const [editingActionId, setEditingActionId] = useState<string | null>(null);
-  const [appliedIds, setAppliedIds] = useState<string[]>([]);
-  const [previewSuggestion, setPreviewSuggestion] = useState<AiActionSuggestion | null>(null);
+  const [dismissedComboIds, setDismissedComboIds] = useState<string[]>([]);
+  const [acceptedComboIds, setAcceptedComboIds] = useState<string[]>([]);
+  const [planView, setPlanView] = useState<'list' | 'grid'>('list');
   const [formKey, setFormKey] = useState(0);
   const formRef = useRef<PdiActionFormHandle>(null);
 
-  const sourceTitle = editingSuggestionId
-    ? AI_SUGGESTIONS.find((s) => s.id === editingSuggestionId)?.title
-    : undefined;
+  /* A SIA sintetiza as competências a desenvolver em sugestões (combos), agrupando
+     competências próximas. A quantidade escala com o nº de competências. O usuário
+     pode regerar por prompt · cada regeração produz uma variação com id próprio, então
+     novas sugestões reaparecem mesmo que as anteriores tenham sido aceitas/removidas. */
+  const [combos, setCombos] = useState<PdiCombo[]>(() => buildCombos());
+  const [prompt, setPrompt] = useState('');
+  const [regenerating, setRegenerating] = useState(false);
+  const [regenOpen, setRegenOpen] = useState(false);
+  const comboVariantRef = useRef(0);
+  const regenTimerRef = useRef<number | null>(null);
 
-  /* DoD · no máximo 5 sugestões, com acento/ícone/nome da categoria. */
-  const suggestions = useMemo(
-    () => AI_SUGGESTIONS.slice(0, 5).map((s) => ({ suggestion: s, ...suggestionVisual(s) })),
-    [],
+  const pendingCombos = useMemo(
+    () =>
+      siaEnabled
+        ? combos.filter((c) => !dismissedComboIds.includes(c.id) && !acceptedComboIds.includes(c.id))
+        : [],
+    [siaEnabled, combos, dismissedComboIds, acceptedComboIds],
   );
+
   const loadTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     loadTimerRef.current = window.setTimeout(() => setLoading(false), SIA_LOADING_MS);
     return () => {
       if (loadTimerRef.current !== null) window.clearTimeout(loadTimerRef.current);
+      if (regenTimerRef.current !== null) window.clearTimeout(regenTimerRef.current);
     };
   }, []);
 
-  const openEdit = useCallback(
-    (suggestion: AiActionSuggestion | null) => {
-      const base = suggestion ? suggestionToValues(suggestion) : {};
-      setEditingSuggestionId(suggestion?.id ?? null);
-      setEditingActionId(null);
-      setAppliedValues({ ...base, responsible: defaultResponsible });
-      setFormKey((k) => k + 1);
-      setEditOpen(true);
-    },
-    [defaultResponsible],
-  );
+  const regenerate = useCallback(() => {
+    if (regenerating) return;
+    setRegenerating(true);
+    comboVariantRef.current += 1;
+    const variant = comboVariantRef.current;
+    const promptText = prompt;
+    if (regenTimerRef.current !== null) window.clearTimeout(regenTimerRef.current);
+    regenTimerRef.current = window.setTimeout(() => {
+      setCombos(buildCombos(variant, promptText));
+      setRegenerating(false);
+      setRegenOpen(false);
+      show({ message: 'Novas sugestões geradas pela SIA', variant: 'success' });
+    }, 1200);
+  }, [prompt, regenerating, show]);
+
+  const addPromptChip = useCallback((text: string) => {
+    setPrompt((p) => (p.trim() ? `${p.trim()} ${text}` : text));
+  }, []);
+
+  const openNewPlan = useCallback(() => {
+    setEditingActionId(null);
+    setAppliedValues({ responsible: defaultResponsible });
+    setFormKey((k) => k + 1);
+    setEditOpen(true);
+  }, [defaultResponsible]);
 
   const openEditAction = useCallback((action: PdiAction) => {
-    setEditingSuggestionId(null);
     setEditingActionId(action.id);
     setAppliedValues(actionToValues(action));
     setFormKey((k) => k + 1);
@@ -172,21 +191,22 @@ export function PdiView({ onConfirmFinish }: PdiViewProps) {
     [removePdiAction, show],
   );
 
-  const applySuggestion = useCallback(
-    (suggestion: AiActionSuggestion) => {
-      setPreviewSuggestion(null);
-      show({ message: 'Sugestão aplicada · revise e salve o PDI', variant: 'info' });
-      openEdit(suggestion);
+  const acceptCombo = useCallback(
+    (combo: PdiCombo) => {
+      const id = `pdi-${Date.now()}-${combo.id}`;
+      addPdiAction(comboToAction(combo, defaultResponsible, id));
+      setAcceptedComboIds((prev) => [...prev, combo.id]);
+      show({ message: 'Sugestão adicionada ao plano · revise se quiser', variant: 'success' });
     },
-    [openEdit, show],
+    [addPdiAction, defaultResponsible, show],
   );
 
-  const viewSuggestion = useCallback(
-    (suggestion: AiActionSuggestion) => {
-      if (appliedIds.includes(suggestion.id)) openEdit(suggestion);
-      else setPreviewSuggestion(suggestion);
+  const dismissCombo = useCallback(
+    (combo: PdiCombo) => {
+      setDismissedComboIds((prev) => [...prev, combo.id]);
+      show({ message: 'Sugestão removida', variant: 'info' });
     },
-    [appliedIds, openEdit],
+    [show],
   );
 
   function handleSave(action: PdiAction) {
@@ -197,14 +217,15 @@ export function PdiView({ onConfirmFinish }: PdiViewProps) {
       return;
     }
     addPdiAction(action);
-    if (editingSuggestionId) {
-      setAppliedIds((prev) => (prev.includes(editingSuggestionId) ? prev : [...prev, editingSuggestionId]));
-    }
     setEditOpen(false);
     show({ message: 'Ação de PDI salva com sucesso!', variant: 'success' });
   }
 
   const hasPdi = pdiActions.length > 0;
+  const hasPending = pendingCombos.length > 0;
+  /* Loading generativo · a SIA está montando análise + sugestões (skeletons no lugar). */
+  const suggestionsLoading = siaEnabled && loading;
+  const skeletonCount = Math.max(combos.length, 1);
   const firstName = evaluated.name.split(' ')[0];
 
   return (
@@ -241,7 +262,7 @@ export function PdiView({ onConfirmFinish }: PdiViewProps) {
         }
       >
         <div className={styles.content}>
-          <header className={styles.intro}>
+          <header className={`${styles.intro} ${styles.panel}`}>
             <div className={styles.introText}>
               <Badge className={styles.introBadge} type="pill-color" color="blue" icon="dot" size="sm">
                 Plano Individual (PDI)
@@ -249,52 +270,113 @@ export function PdiView({ onConfirmFinish }: PdiViewProps) {
               <h1 className={styles.title}>Plano de Desenvolvimento Individual</h1>
               <p className={styles.desc}>
                 Defina ao menos uma ação de desenvolvimento para {firstName}.{' '}
-                {siaEnabled ? 'Aplique uma sugestão da SIA ou crie um PDI do zero.' : 'Crie um PDI do zero.'}
+                {siaEnabled
+                  ? 'Aceite uma sugestão da SIA ou crie um PDI do zero.'
+                  : 'Crie um PDI do zero.'}
               </p>
             </div>
           </header>
 
-          {siaEnabled && loading ? (
-            <div className={styles.loading}>
-              <span className={styles.spinner} aria-hidden="true" />
-              <p className={styles.loadingTitle}>A SIA está gerando sugestões de PDI...</p>
-              <p className={styles.loadingSub}>
-                Analisando os resultados da avaliação, competências e o histórico recente.
-              </p>
-            </div>
-          ) : (
-            <div className={styles.stack}>
+          <div className={styles.stack}>
               {siaEnabled && (
-                <section className={styles.section}>
+                <section className={`${styles.section} ${styles.panel}`}>
                   <div className={styles.analysisHead}>
                     <p className={styles.sectionTitle}>
                       <Icon name="stars-02" size={18} /> Análise com a SIA
                     </p>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      iconLeading={<Icon name="refresh-cw-01" size={16} />}
+                      onClick={() => setRegenOpen(true)}
+                      disabled={loading}
+                    >
+                      Regerar sugestões
+                    </Button>
                   </div>
-                  <span className={styles.aiBadge}>
-                    <Icon name="stars-02" size={13} /> análise gerada pela IA
-                  </span>
-                  <p className={styles.analysisText}>
-                    <strong className={styles.analysisStrong}>{firstName}</strong>{' '}
-                    {renderHighlighted(SIA_ANALYSIS)}
-                  </p>
-                  <p className={styles.suggestedLabel}>PDIs sugeridos · {suggestions.length}</p>
-                  <div className={styles.grid}>
-                    {suggestions.map(({ suggestion, accent, icon }) => (
-                      <AiSuggestionCard
-                        key={suggestion.id}
-                        suggestion={suggestion}
-                        accent={accent}
-                        icon={icon}
-                        categoryName={suggestion.competencyName}
-                        deadlineLabel={deadlineFromOffset(suggestion.deadlineOffsetDays)}
-                        applied={appliedIds.includes(suggestion.id)}
-                        appliedToName={evaluated.name}
-                        onApply={applySuggestion}
-                        onView={viewSuggestion}
+                  {loading ? (
+                    <>
+                      <p role="status" className={styles.siaStatus}>
+                        <span className={styles.siaStatusIcon}>
+                          <Icon name="stars-02" size={15} />
+                        </span>
+                        A SIA está analisando o desempenho e as competências…
+                      </p>
+                      <div className={styles.analysisSkeleton} aria-hidden="true">
+                        <span className={`${styles.skeleton} ${styles.skelText}`} />
+                        <span className={`${styles.skeleton} ${styles.skelText}`} />
+                        <span
+                          className={`${styles.skeleton} ${styles.skelText}`}
+                          style={{ width: '68%' }}
+                        />
+                      </div>
+                    </>
+                  ) : (
+                    <p className={styles.analysisText}>
+                      <strong className={styles.analysisStrong}>{firstName}</strong>{' '}
+                      {renderHighlighted(SIA_ANALYSIS)}
+                    </p>
+                  )}
+                </section>
+              )}
+
+              {siaEnabled && (suggestionsLoading || hasPending) && (
+                <section className={styles.section}>
+                  <div className={styles.planHead}>
+                    <p className={styles.sectionTitle}>
+                      <Icon name="lightbulb-02" size={18} /> Sugestões
+                      {hasPending && !suggestionsLoading && (
+                        <span className={styles.sectionCount}>{pendingCombos.length}</span>
+                      )}
+                    </p>
+                    {hasPending && !suggestionsLoading && (
+                      <SegmentedControl
+                        ariaLabel="Visualização das sugestões"
+                        value={planView}
+                        onChange={setPlanView}
+                        options={[
+                          { value: 'list', label: <Icon name="rows-01" size={16} /> },
+                          { value: 'grid', label: <Icon name="grid-01" size={16} /> },
+                        ]}
                       />
-                    ))}
+                    )}
                   </div>
+
+                  {suggestionsLoading ? (
+                    <>
+                      <p role="status" className={styles.siaStatus}>
+                        <span className={styles.siaStatusIcon}>
+                          <Icon name="stars-02" size={15} />
+                        </span>
+                        A SIA está gerando sugestões de PDI…
+                      </p>
+                      <ul className={styles.comboList} aria-hidden="true">
+                        {Array.from({ length: skeletonCount }).map((_, i) => (
+                          <li key={i} className={styles.comboSkeleton}>
+                            <span className={`${styles.skeleton} ${styles.skelBadge}`} />
+                            <span className={`${styles.skeleton} ${styles.skelTitle}`} />
+                            <span className={`${styles.skeleton} ${styles.skelChips}`} />
+                            <span className={`${styles.skeleton} ${styles.skelText}`} />
+                            <span
+                              className={`${styles.skeleton} ${styles.skelText}`}
+                              style={{ width: '82%' }}
+                            />
+                          </li>
+                        ))}
+                      </ul>
+                    </>
+                  ) : (
+                    <ul className={styles.comboList} data-view={planView}>
+                      {pendingCombos.map((combo) => (
+                        <PdiComboCard
+                          key={combo.id}
+                          combo={combo}
+                          onAccept={acceptCombo}
+                          onDismiss={dismissCombo}
+                        />
+                      ))}
+                    </ul>
+                  )}
                 </section>
               )}
 
@@ -310,50 +392,50 @@ export function PdiView({ onConfirmFinish }: PdiViewProps) {
 
                 {hasPdi ? (
                   <>
-                  <ul className={styles.createdList}>
-                    {pdiActions.map((action) => (
-                      <li key={action.id} className={styles.createdItem}>
-                        <div className={styles.createdBody}>
-                          <p className={styles.createdTitle}>{action.action}</p>
-                          {action.develop && <p className={styles.createdDevelop}>{action.develop}</p>}
-                          <div className={styles.createdMeta}>
-                            <span className={styles.metaChip}>
-                              <Icon name="calendar-check-01" size={12} /> {deadlineText(action)}
-                            </span>
-                            <span className={styles.metaChip}>
-                              <Icon name="user-01" size={12} /> {responsibleLabel(action.responsible)}
-                            </span>
-                            {action.competencies.map((id) => (
-                              <span key={id} className={styles.metaTag}>
-                                {competencyName(id)}
+                    <ul className={styles.createdList}>
+                      {pdiActions.map((action) => (
+                        <li key={action.id} className={styles.createdItem}>
+                          <div className={styles.createdBody}>
+                            <p className={styles.createdTitle}>{action.action}</p>
+                            {action.develop && <p className={styles.createdDevelop}>{action.develop}</p>}
+                            <div className={styles.createdMeta}>
+                              <span className={styles.metaChip}>
+                                <Icon name="calendar-check-01" size={12} /> {deadlineText(action)}
                               </span>
-                            ))}
+                              <span className={styles.metaChip}>
+                                <Icon name="user-01" size={12} /> {responsibleLabel(action.responsible)}
+                              </span>
+                              {action.competencies.map((id) => (
+                                <span key={id} className={styles.metaTag}>
+                                  {competencyName(id)}
+                                </span>
+                              ))}
+                            </div>
                           </div>
-                        </div>
-                        <div className={styles.createdActions}>
-                          <button
-                            type="button"
-                            className={styles.createdAction}
-                            aria-label="Editar PDI"
-                            onClick={() => openEditAction(action)}
-                          >
-                            <Icon name="edit-02" size={16} />
-                          </button>
-                          <button
-                            type="button"
-                            className={`${styles.createdAction} ${styles.createdActionDanger}`}
-                            aria-label="Remover PDI"
-                            onClick={() => handleRemove(action)}
-                          >
-                            <Icon name="trash-01" size={16} />
-                          </button>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                  <button type="button" className={styles.addScratch} onClick={() => openEdit(null)}>
-                    <Icon name="plus" size={16} /> Criar novo PDI
-                  </button>
+                          <div className={styles.createdActions}>
+                            <button
+                              type="button"
+                              className={styles.createdAction}
+                              aria-label="Editar PDI"
+                              onClick={() => openEditAction(action)}
+                            >
+                              <Icon name="edit-02" size={16} />
+                            </button>
+                            <button
+                              type="button"
+                              className={`${styles.createdAction} ${styles.createdActionDanger}`}
+                              aria-label="Remover PDI"
+                              onClick={() => handleRemove(action)}
+                            >
+                              <Icon name="trash-01" size={16} />
+                            </button>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                    <button type="button" className={styles.addScratch} onClick={openNewPlan}>
+                      <Icon name="plus" size={16} /> Criar novo PDI
+                    </button>
                   </>
                 ) : (
                   <div className={styles.planEmpty}>
@@ -364,7 +446,7 @@ export function PdiView({ onConfirmFinish }: PdiViewProps) {
                       <p className={styles.planEmptyTitle}>Nenhuma ação ainda</p>
                       <p className={styles.planEmptySub}>
                         {siaEnabled
-                          ? 'Esta etapa é obrigatória. Aplique uma sugestão acima ou crie um PDI do zero.'
+                          ? 'Aceite uma sugestão acima ou crie um PDI do zero.'
                           : 'Crie um novo PDI para seguir'}
                       </p>
                     </div>
@@ -372,7 +454,7 @@ export function PdiView({ onConfirmFinish }: PdiViewProps) {
                       variant="primary"
                       size="md"
                       iconLeading={<Icon name="plus" size={16} />}
-                      onClick={() => openEdit(null)}
+                      onClick={openNewPlan}
                     >
                       Criar novo PDI
                     </Button>
@@ -380,20 +462,18 @@ export function PdiView({ onConfirmFinish }: PdiViewProps) {
                 )}
               </section>
             </div>
-          )}
         </div>
       </EvaluationLayout>
 
-      {previewSuggestion && (
-        <PdiSuggestionPreviewModal
-          key={previewSuggestion.id}
-          suggestion={previewSuggestion}
-          accent={suggestionVisual(previewSuggestion).accent}
-          icon={suggestionVisual(previewSuggestion).icon}
-          onApply={applySuggestion}
-          onClose={() => setPreviewSuggestion(null)}
-        />
-      )}
+      <RegeneratePdiModal
+        open={regenOpen}
+        prompt={prompt}
+        regenerating={regenerating}
+        onPromptChange={setPrompt}
+        onAddChip={addPromptChip}
+        onRegenerate={regenerate}
+        onClose={() => setRegenOpen(false)}
+      />
 
       <Sheet
         open={editOpen}
@@ -405,9 +485,7 @@ export function PdiView({ onConfirmFinish }: PdiViewProps) {
             <Avatar size="md" src={evaluated.avatarUrl} alt={evaluated.name} />
             <span className={styles.drawerTitleText}>
               <span className={styles.drawerTitleName}>
-                {editingActionId || appliedIds.includes(editingSuggestionId ?? '')
-                  ? 'Editar plano de desenvolvimento'
-                  : 'Novo plano de desenvolvimento'}
+                {editingActionId ? 'Editar plano de desenvolvimento' : 'Novo plano de desenvolvimento'}
               </span>
               <span className={styles.drawerTitleSub}>
                 {evaluated.name} · {evaluated.role}
@@ -431,7 +509,6 @@ export function PdiView({ onConfirmFinish }: PdiViewProps) {
           key={formKey}
           ref={formRef}
           initialValues={appliedValues}
-          sourceTitle={editingSuggestionId ? sourceTitle : undefined}
           siaSeed={suggestionToValues(AI_SUGGESTIONS[0])}
           siaEnabled={siaEnabled}
           onSave={handleSave}
