@@ -14,6 +14,7 @@ import CycleEmptyState from '../components/CycleEmptyState';
 import OkrCard from '../components/OkrCard';
 import KrRow from '../components/KrRow';
 import OkrCardsTree from '../components/tree-cards/OkrCardsTree';
+import VisibilityFilter from '../components/VisibilityFilter';
 import OrgOkrPill from '../components/OrgOkrPill';
 import CycleFormModal from '../components/modals/CycleFormModal';
 import CopyCycleModal from '../components/modals/CopyCycleModal';
@@ -79,6 +80,10 @@ export default function OkrsHierarchyTab({ onCycleCreated }: OkrsHierarchyTabPro
   /* "Mostrar encerrados" · revela os OKRs encerrados no lugar de origem na árvore,
      esmaecidos e read-only (só "Reabrir"). Não entram em contagem/progresso. */
   const [showClosedOkrs, setShowClosedOkrs] = useState(false);
+  /* B (Nova) · "Mostrar excluídos" · revela os KRs filhos removidos com resultado
+     preservado (read-only). Separado de "Mostrar encerrados" · são estados distintos
+     no seletor "Visibilidade". Só a apresentação Nova usa esse controle. */
+  const [showPreservedKrs, setShowPreservedKrs] = useState(false);
   /* A/B (V7) · apresentação da árvore: "current" (V7 tabela) vs "new" (cards do
      modelo do PO). Só troca a renderização da árvore · resto da UI intocado.
      Persistido pra conveniência do teste A/B. */
@@ -134,6 +139,11 @@ export default function OkrsHierarchyTab({ onCycleCreated }: OkrsHierarchyTabPro
   const [deleteKrTarget, setDeleteKrTarget] = useState<KeyResult | null>(null);
   const [closeOkrTarget, setCloseOkrTarget] = useState<OKR | null>(null);
   const [closeKrTarget, setCloseKrTarget] = useState<KeyResult | null>(null);
+  /* B (Nova) · KRs recém-excluídos (soft-delete) ficam 5s na tela e somem com fade ·
+     depois só reaparecem pelo "Mostrar excluídos". `grace` = exibição transitória;
+     `fading` = na animação de saída. */
+  const [graceExcludedKrIds, setGraceExcludedKrIds] = useState<Set<string>>(() => new Set());
+  const [fadingExcludedKrIds, setFadingExcludedKrIds] = useState<Set<string>>(() => new Set());
   /* V5 · clique no row abre detalhe · check-in via modal · criação via quick-add inline (OkrCard/KrRow) */
   const [detailKr, setDetailKr] = useState<KeyResult | null>(null);
   const [detailOkr, setDetailOkr] = useState<OKR | null>(null);
@@ -171,6 +181,56 @@ export default function OkrsHierarchyTab({ onCycleCreated }: OkrsHierarchyTabPro
       // Preservados (removidos mas com resultado mantido) aparecem sempre · read-only.
       (kr.active || kr.resultPreserved || showClosedOkrs),
   );
+
+  /* B (Nova) · na apresentação Nova o preservado-removido NÃO aparece na árvore por
+     padrão: some após a janela de 5s e só volta sob o toggle "Mostrar encerrados"
+     (que passa a valer pra encerrados + preservados-removidos). É um esconder de
+     RENDER · a lista completa (cycleKrs) segue no cálculo, então o resultado
+     preservado continua contando no consolidado/superávit do KR de origem. A base
+     A (cycleKrs) continua intacta · preservado sempre visível. */
+  const isExcluded = (kr: KeyResult) => !kr.active && (!!kr.deleted || !!kr.resultPreserved);
+  const isKrHiddenInNova = (kr: KeyResult) =>
+    isExcluded(kr) && !showPreservedKrs && !graceExcludedKrIds.has(kr.id);
+  const isKrFading = (krId: string) => fadingExcludedKrIds.has(krId);
+
+  /* B (Nova) · ao excluir (soft-delete), mantém o KR + subárvore 5s na tela e
+     depois toca o fade de saída (~0,45s) antes de removê-los da árvore. */
+  const handleKrExcluded = (krIds: string[]) => {
+    setGraceExcludedKrIds(prev => {
+      const next = new Set(prev);
+      krIds.forEach(id => next.add(id));
+      return next;
+    });
+    window.setTimeout(() => {
+      setFadingExcludedKrIds(prev => {
+        const next = new Set(prev);
+        krIds.forEach(id => next.add(id));
+        return next;
+      });
+      window.setTimeout(() => {
+        setGraceExcludedKrIds(prev => {
+          const next = new Set(prev);
+          krIds.forEach(id => next.delete(id));
+          return next;
+        });
+        setFadingExcludedKrIds(prev => {
+          const next = new Set(prev);
+          krIds.forEach(id => next.delete(id));
+          return next;
+        });
+      }, 450);
+    }, 5000);
+  };
+
+  /* B (Nova) · a árvore Nova precisa dos excluídos (soft-delete) DISPONÍVEIS pra
+     revelar via "Mostrar excluídos". Eles ficam fora do cycleKrs compartilhado (a
+     versão A faz hard-delete · nunca os vê) · aqui junta os que faltam só pra B.
+     A ocultação/fade é no RENDER (isKrHidden/isKrFading), o cálculo usa a lista toda. */
+  const cycleKrIdSet = new Set(cycleKrs.map(k => k.id));
+  const novaExtraExcludedKrs = calcKrs.filter(kr => isExcluded(kr) && !cycleKrIdSet.has(kr.id));
+  const novaCycleKrs = novaExtraExcludedKrs.length
+    ? [...cycleKrs, ...novaExtraExcludedKrs]
+    : cycleKrs;
 
   const { visibleOkrIds, visibleKrIds, matchedKrIds, okrCardIds } = computeSearchVisibility(
     searchQuery,
@@ -544,26 +604,44 @@ export default function OkrsHierarchyTab({ onCycleCreated }: OkrsHierarchyTabPro
       >
         {isV4 ? 'Smartfilter' : 'Filtro Smart'}
       </Button>
-      {/* "Meus OKRs" disponível a todos os perfis (inclui Colaborador): filtra do que
-         o usuário enxerga pros OKRs em que ele participa/é responsável. */}
-      <label className={isV4 ? hierarchyStyles.toolbarToggleSwitchV4 : hierarchyStyles.toolbarToggle}>
-        <input
-          type="checkbox"
-          checked={myOkrsOnly}
-          onChange={e => setMyOkrsOnly(e.target.checked)}
-        />
-        Meus OKRs
-      </label>
-      {/* V7 · revela OKRs encerrados (esmaecidos, read-only) no lugar de origem · só pra reabrir. */}
-      {isV7 && (
-        <label className={hierarchyStyles.toolbarToggleSwitchV4}>
-          <input
-            type="checkbox"
-            checked={showClosedOkrs}
-            onChange={e => setShowClosedOkrs(e.target.checked)}
+      {/* B (Nova) · seletor "Visibilidade" no lugar dos toggles "Meus OKRs" +
+          "Mostrar encerrados" · multi-escolha do que aparece (inclui excluídos). */}
+      {isV7 && treeVariant === 'new' ? (
+        <div className={hierarchyStyles.toolbarVisibility}>
+          <span className={hierarchyStyles.toolbarVisibilityLabel}>Visibilidade</span>
+          <VisibilityFilter
+            value={{ myOkrsOnly, showClosed: showClosedOkrs, showDeleted: showPreservedKrs }}
+            onChange={next => {
+              setMyOkrsOnly(next.myOkrsOnly);
+              setShowClosedOkrs(next.showClosed);
+              setShowPreservedKrs(next.showDeleted);
+            }}
           />
-          Mostrar encerrados
-        </label>
+        </div>
+      ) : (
+        <>
+          {/* "Meus OKRs" disponível a todos os perfis (inclui Colaborador): filtra do que
+             o usuário enxerga pros OKRs em que ele participa/é responsável. */}
+          <label className={isV4 ? hierarchyStyles.toolbarToggleSwitchV4 : hierarchyStyles.toolbarToggle}>
+            <input
+              type="checkbox"
+              checked={myOkrsOnly}
+              onChange={e => setMyOkrsOnly(e.target.checked)}
+            />
+            Meus OKRs
+          </label>
+          {/* V7 · revela OKRs encerrados (esmaecidos, read-only) no lugar de origem · só pra reabrir. */}
+          {isV7 && (
+            <label className={hierarchyStyles.toolbarToggleSwitchV4}>
+              <input
+                type="checkbox"
+                checked={showClosedOkrs}
+                onChange={e => setShowClosedOkrs(e.target.checked)}
+              />
+              Mostrar encerrados
+            </label>
+          )}
+        </>
       )}
       <div className={hierarchyStyles.toolbarSpacer} />
       {/* A/B (V7) · alterna a apresentação da árvore entre a atual e a nova (cards). */}
@@ -620,13 +698,15 @@ export default function OkrsHierarchyTab({ onCycleCreated }: OkrsHierarchyTabPro
         {isV7 && treeVariant === 'new' ? (
           <OkrCardsTree
             orgOkrs={orgOkrs}
-            searchFlatKrs={searchFlatKrs}
+            searchFlatKrs={searchFlatKrs.filter(kr => !isKrHiddenInNova(kr))}
             cycleOkrs={cycleOkrs}
-            cycleKrs={cycleKrs}
+            cycleKrs={novaCycleKrs}
             selectedKrIds={effectiveSelectedKrIds}
             toggleKrSelection={toggleKrSelection}
             isOkrVisible={isOkrVisible}
             isKrVisible={isKrVisible}
+            isKrHidden={isKrHiddenInNova}
+            isKrFading={isKrFading}
             hasActiveSearch={hasActiveSearch}
             onEditOkr={handleEditOkr}
             onDeleteOkr={setDeleteOkrTarget}
@@ -973,6 +1053,8 @@ export default function OkrsHierarchyTab({ onCycleCreated }: OkrsHierarchyTabPro
         onClose={() => setDeleteKrTarget(null)}
         kr={deleteKrTarget}
         onConfirmed={() => showSuccessToast('KR excluído com sucesso.')}
+        softDelete={isV7 && treeVariant === 'new'}
+        onExcluded={handleKrExcluded}
       />
       <ConfirmCloseOkrModal
         open={closeOkrTarget !== null}

@@ -52,7 +52,8 @@ export function krProgressCapped(kr: KeyResult): number {
 }
 
 export function calculateOKRProgress(okrId: string, krs: KeyResult[]): number {
-  const okrKrs = krs.filter(kr => kr.okrId === okrId && !kr.parentKrId);
+  // Encerrado segue contabilizado (card OKR V2); excluído (soft-delete) NÃO conta.
+  const okrKrs = krs.filter(kr => kr.okrId === okrId && !kr.parentKrId && !kr.deleted);
   if (okrKrs.length === 0) return 0;
   const sum = okrKrs.reduce((acc, kr) => acc + krProgressCapped(kr), 0);
   return Math.round(sum / okrKrs.length);
@@ -74,8 +75,9 @@ export function isKrSurplus(kr: KeyResult): boolean {
  */
 export function krTreeHasSurplus(krId: string, krs: KeyResult[]): boolean {
   const self = krs.find(k => k.id === krId);
+  if (self?.deleted) return false; // excluído (soft-delete) não propaga superávit.
   if (self && isKrSurplus(self)) return true;
-  return krs.some(k => k.parentKrId === krId && krTreeHasSurplus(k.id, krs));
+  return krs.some(k => k.parentKrId === krId && !k.deleted && krTreeHasSurplus(k.id, krs));
 }
 
 /**
@@ -84,6 +86,6 @@ export function krTreeHasSurplus(krId: string, krs: KeyResult[]): boolean {
  * colaborador ficaria enterrado fundo na árvore. Progresso (média com teto) não muda.
  */
 export function okrTreeHasSurplus(okrId: string, okrs: OKR[], krs: KeyResult[]): boolean {
-  if (krs.some(kr => kr.okrId === okrId && isKrSurplus(kr))) return true;
+  if (krs.some(kr => kr.okrId === okrId && !kr.deleted && isKrSurplus(kr))) return true;
   return okrs.some(o => o.parentOkrId === okrId && okrTreeHasSurplus(o.id, okrs, krs));
 }

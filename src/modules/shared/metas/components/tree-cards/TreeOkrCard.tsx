@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Avatar, DropdownMenu, Tooltip } from '@smartleader/ui';
-import { ChevronDown, Plus, Target } from 'lucide-react';
+import { ChevronDown, Flag, Plus, Target } from 'lucide-react';
 import type { KeyResult, OKR } from '../../types';
 import { calculateOKRProgress, okrTreeHasSurplus } from '../../logic/progress';
 import { isOkrComplete } from '../../logic/completeness';
@@ -25,6 +25,10 @@ export interface TreeOkrCardProps {
   toggleKrSelection: (id: string) => void;
   isOkrVisible: (okr: OKR) => boolean;
   isKrVisible: (kr: KeyResult) => boolean;
+  /** B (Nova) · KR preservado-removido que sai da árvore · esconde só no RENDER. */
+  isKrHidden?: (kr: KeyResult) => boolean;
+  /** B (Nova) · KR preservado-removido na janela de saída · aplica fade antes de sumir. */
+  isKrFading?: (krId: string) => boolean;
   onEditOkr: (okr: OKR) => void;
   onDeleteOkr: (okr: OKR) => void;
   onCloseOkr?: (okr: OKR) => void;
@@ -82,7 +86,15 @@ export default function TreeOkrCard(props: TreeOkrCardProps) {
   const hasSurplus = okrTreeHasSurplus(okr.id, cycleOkrs, allKrs);
   const responsibleLabel = okr.responsible ?? okr.owner;
 
-  const okrKrs = cycleKrs.filter(kr => kr.okrId === okr.id && !kr.parentKrId && isKrVisible(kr));
+  // Esconde do RENDER os KRs de topo excluídos (soft-delete) fora da janela/toggle ·
+  // seguem em cycleKrs pro cálculo, mas não aparecem na árvore.
+  const okrKrs = cycleKrs.filter(
+    kr =>
+      kr.okrId === okr.id &&
+      !kr.parentKrId &&
+      isKrVisible(kr) &&
+      !(props.isKrHidden?.(kr) ?? false),
+  );
   const teamChildren = !isTeam
     ? cycleOkrs.filter(o => o.parentOkrId === okr.id && o.ownerType === 'team' && isOkrVisible(o))
     : [];
@@ -203,6 +215,12 @@ export default function TreeOkrCard(props: TreeOkrCardProps) {
           <div className={styles.subtitleRow}>
             <span className={styles.okrSubtitle}>{subtitle}</span>
             {hasSurplus && <SurplusBadge variant="contains" />}
+            {isClosed && (
+              <span className={styles.closedBadge}>
+                <Flag size={10} strokeWidth={2.2} aria-hidden="true" />
+                Encerrado
+              </span>
+            )}
           </div>
         </div>
         <div className={styles.headerRight}>
@@ -266,6 +284,8 @@ export default function TreeOkrCard(props: TreeOkrCardProps) {
               onCreateChildKrFromInline={props.onCreateChildKrFromInline}
               onOpenKrDetail={props.onOpenKrDetail}
               isKrVisible={isKrVisible}
+              isKrHidden={props.isKrHidden}
+              isKrFading={props.isKrFading}
               disabled={disabled}
               onBlockedWrite={onBlockedWrite}
             />
@@ -307,14 +327,16 @@ export default function TreeOkrCard(props: TreeOkrCardProps) {
             aria-expanded={krsExpanded}
             onClick={() => {
               // Expandir abre a descrição junto (o clique no header a esconde).
-              // Colapsar com o outro chip já fechado volta ao repouso · esconde a
-              // descrição e o card assume a cor de repouso (isOpen = false).
+              // Acordeão · abrir os KRs fecha os OKRs de time (exclusão mútua).
+              // Colapsar volta ao repouso · esconde a descrição e o card assume
+              // a cor de repouso (isOpen = false).
               if (!krsExpanded) {
+                setTeamsExpanded(false);
                 setDescOpen(true);
                 setKrsExpanded(true);
               } else {
                 setKrsExpanded(false);
-                if (!teamsExpanded) setDescOpen(false);
+                setDescOpen(false);
               }
             }}
           >
@@ -329,14 +351,16 @@ export default function TreeOkrCard(props: TreeOkrCardProps) {
             aria-expanded={teamsExpanded}
             onClick={() => {
               // Expandir abre a descrição junto (o clique no header a esconde).
-              // Colapsar com o outro chip já fechado volta ao repouso · esconde a
-              // descrição e o card assume a cor de repouso (isOpen = false).
+              // Acordeão · abrir os OKRs de time fecha os KRs (exclusão mútua).
+              // Colapsar volta ao repouso · esconde a descrição e o card assume
+              // a cor de repouso (isOpen = false).
               if (!teamsExpanded) {
+                setKrsExpanded(false);
                 setDescOpen(true);
                 setTeamsExpanded(true);
               } else {
                 setTeamsExpanded(false);
-                if (!krsExpanded) setDescOpen(false);
+                setDescOpen(false);
               }
             }}
           >

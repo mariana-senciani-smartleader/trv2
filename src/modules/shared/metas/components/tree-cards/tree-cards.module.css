@@ -457,6 +457,57 @@
   color: var(--sl-text-tertiary);
 }
 
+/* B (Nova) · saída do KR preservado-removido · após 5s na tela, esmaece e some.
+   Parte de 0.55 (mesma opacidade do estado encerrado/esmaecido) até sumir. */
+@keyframes preservedFadeOut {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.preservedLeaving {
+  animation: preservedFadeOut 0.45s ease forwards;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .preservedLeaving {
+    animation-duration: 0.01ms;
+  }
+}
+
+/* Badge "Resultado preservado" · KR filho removido com a política "Preservar"
+   (Configurações). Mesmo selo warning da versão A (kr.module.css .restrictedBadge). */
+.preservedBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+  padding: 2px var(--sl-spacing-sm);
+  border-radius: var(--sl-radius-sm);
+  background-color: var(--sl-warning-100);
+  color: var(--sl-warning-700);
+  font-size: 10px;
+  font-weight: 500;
+}
+
+/* Pill "Encerrado" · identifica OKR/KR encerrado (read-only, esmaecido) revelado
+   pelo "Mostrar encerrados". Tom neutro · distinto do warning (preservado) e do
+   verde (superávit). */
+.closedBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+  padding: 2px var(--sl-spacing-sm);
+  border-radius: var(--sl-radius-sm);
+  background-color: var(--sl-bg-tertiary);
+  color: var(--sl-text-tertiary);
+  font-size: 10px;
+  font-weight: 500;
+}
+
 /* Wrapper do título do sub-KR · título + pills inline, na mesma linha. */
 .krChildText {
   flex: 1;

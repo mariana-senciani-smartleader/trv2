@@ -8,9 +8,15 @@ interface ConfirmDeleteKrModalProps {
   kr: KeyResult | null;
   /** Disparado após excluir com sucesso · usado pra toast de sucesso no pai. */
   onConfirmed?: () => void;
+  /** B (Nova) · exclusão vira soft-delete retido (revelável por "Mostrar excluídos")
+   *  em vez de hard-delete. A versão A (atual) mantém a remoção definitiva. */
+  softDelete?: boolean;
+  /** B (Nova) · ids soft-excluídos (KR + subárvore). Usado pra exibição transitória
+   *  de 5s + fade antes de sumir da árvore. */
+  onExcluded?: (krIds: string[]) => void;
 }
 
-export default function ConfirmDeleteKrModal({ open, onClose, kr, onConfirmed }: ConfirmDeleteKrModalProps) {
+export default function ConfirmDeleteKrModal({ open, onClose, kr, onConfirmed, softDelete, onExcluded }: ConfirmDeleteKrModalProps) {
   const { deleteKR, updateKR, krs, preserveChildResultOnRemoval } = useMetas();
   if (!kr) return null;
 
@@ -23,26 +29,39 @@ export default function ConfirmDeleteKrModal({ open, onClose, kr, onConfirmed }:
   const parent = kr.parentKrId ? krs.find(k => k.id === kr.parentKrId) : undefined;
   const childHasResult = !!kr.parentKrId && kr.lastCheckinDate != null;
 
+  const recalcParentIfLastChild = () => {
+    if (!(childHasResult && parent)) return;
+    const remaining = krs.filter(
+      k => k.id !== kr.id && k.parentKrId === kr.parentKrId && (k.active || k.resultPreserved),
+    );
+    if (remaining.length === 0) {
+      updateKR(parent.id, { currentValue: parent.initialValue, lastCheckinDate: undefined });
+    }
+  };
+
   const handleConfirm = () => {
-    if (childHasResult && parent) {
-      if (preserveChildResultOnRemoval) {
-        // Preservar · soft-remove mantendo a contribuição no consolidado (read-only).
-        updateKR(kr.id, { active: false, resultPreserved: true });
-      } else {
-        // Limpar · remove e recalcula. Sem mais filhos ativos/preservados, a origem
-        // volta ao valor inicial e a receber check-in direto.
-        deleteKR(kr.id);
-        const remaining = krs.filter(
-          k =>
-            k.id !== kr.id &&
-            k.parentKrId === kr.parentKrId &&
-            (k.active || k.resultPreserved),
-        );
-        if (remaining.length === 0) {
-          updateKR(parent.id, { currentValue: parent.initialValue, lastCheckinDate: undefined });
-        }
-      }
+    const preserve = childHasResult && !!parent && preserveChildResultOnRemoval;
+
+    if (softDelete) {
+      // B (Nova) · soft-delete: o KR fica retido no estado (recycle bin) e a árvore
+      // o esconde · "Mostrar excluídos" revela. `resultPreserved` segue sendo o
+      // subcaso de filho-com-resultado que continua no consolidado da origem.
+      updateKR(kr.id, { active: false, deleted: true, resultPreserved: preserve });
+      // Cascata · sub-KRs saem junto (não preservam · não são filho-com-resultado).
+      subKrs.forEach(sk => updateKR(sk.id, { active: false, deleted: true }));
+      // Limpar (política off) · recomputeParents já ignora deletado não-preservado;
+      // se era o último filho que contava, volta a origem ao valor inicial.
+      if (!preserve) recalcParentIfLastChild();
+      onExcluded?.([kr.id, ...subKrs.map(s => s.id)]);
+    } else if (preserve) {
+      // A (atual) · preserva sem soft-delete de árvore (comportamento baseline).
+      updateKR(kr.id, { active: false, resultPreserved: true });
+    } else if (childHasResult && parent) {
+      // A (atual) · limpar · remove e recalcula.
+      deleteKR(kr.id);
+      recalcParentIfLastChild();
     } else {
+      // A (atual) · hard-delete (remove KR + sub-KRs do estado).
       deleteKR(kr.id);
     }
     onConfirmed?.();

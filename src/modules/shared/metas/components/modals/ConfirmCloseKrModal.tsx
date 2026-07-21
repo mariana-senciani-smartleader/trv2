@@ -11,16 +11,17 @@ interface ConfirmCloseKrModalProps {
 }
 
 export default function ConfirmCloseKrModal({ open, onClose, kr, onConfirmed }: ConfirmCloseKrModalProps) {
-  const { updateKR } = useMetas();
+  const { closeKR, krs } = useMetas();
   if (!kr) return null;
 
   const handleConfirm = () => {
-    updateKR(kr.id, { active: false });
+    closeKR(kr.id);
     onConfirmed?.();
     onClose();
   };
 
   const isChild = Boolean(kr.parentKrId);
+  const activeSubKrs = krs.filter(child => child.parentKrId === kr.id && child.active);
 
   return (
     <Modal
@@ -43,6 +44,14 @@ export default function ConfirmCloseKrModal({ open, onClose, kr, onConfirmed }: 
       <p style={{ color: 'var(--sl-text-secondary)', fontSize: 'var(--sl-text-sm)', margin: 0 }}>
         Você está prestes a encerrar o KR <strong>{kr.title}</strong>. Após o encerramento, ele
         deixa de receber check-ins e some da lista de KRs ativos.
+        {activeSubKrs.length > 0 && (
+          <>
+            {' '}
+            Os <strong>{activeSubKrs.length}</strong>{' '}
+            {activeSubKrs.length === 1 ? 'sub-KR ativo' : 'sub-KRs ativos'} também{' '}
+            {activeSubKrs.length === 1 ? 'será encerrado' : 'serão encerrados'} em cascata.
+          </>
+        )}
       </p>
     </Modal>
   );

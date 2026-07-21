@@ -437,11 +437,8 @@ export function MetasProvider({ children }: { children: ReactNode }) {
     setCheckIns(prev => prev.filter(ci => ci.krId !== id));
   }, []);
 
-  /**
-   * Reabre um KR encerrado · `active:true`, em cascata pros KRs filho (qualquer
-   * profundidade via parentKrId). Encerrar KR usa `updateKR(id, { active:false })`.
-   */
-  const reopenKR = useCallback(
+  /** Coleta o id + todos os descendentes (qualquer profundidade via parentKrId). */
+  const collectKrSubtree = useCallback(
     (id: string) => {
       const ids = new Set([id]);
       const stack = [id];
@@ -454,9 +451,33 @@ export function MetasProvider({ children }: { children: ReactNode }) {
           }
         }
       }
-      setKrs(prev => recomputeParents(prev.map(kr => (ids.has(kr.id) ? { ...kr, active: true } : kr))));
+      return ids;
     },
     [krs],
+  );
+
+  /**
+   * Reabre um KR encerrado · `active:true`, em cascata pros KRs filho (qualquer
+   * profundidade via parentKrId).
+   */
+  const reopenKR = useCallback(
+    (id: string) => {
+      const ids = collectKrSubtree(id);
+      setKrs(prev => recomputeParents(prev.map(kr => (ids.has(kr.id) ? { ...kr, active: true } : kr))));
+    },
+    [collectKrSubtree],
+  );
+
+  /**
+   * Encerra um KR · `active:false`, em cascata pros KRs filho (qualquer profundidade).
+   * Encerrar a origem encerra a decomposição junto · simétrico ao reopenKR.
+   */
+  const closeKR = useCallback(
+    (id: string) => {
+      const ids = collectKrSubtree(id);
+      setKrs(prev => recomputeParents(prev.map(kr => (ids.has(kr.id) ? { ...kr, active: false } : kr))));
+    },
+    [collectKrSubtree],
   );
 
   const addCheckIn = useCallback((data: Omit<CheckIn, 'id' | 'createdAt'>): string => {
@@ -781,6 +802,7 @@ export function MetasProvider({ children }: { children: ReactNode }) {
       updateKR,
       deleteKR,
       reopenKR,
+      closeKR,
       preserveChildResultOnRemoval,
       setPreserveChildResultOnRemoval,
       notificationSettings,
@@ -829,6 +851,7 @@ export function MetasProvider({ children }: { children: ReactNode }) {
       updateKR,
       deleteKR,
       reopenKR,
+      closeKR,
       preserveChildResultOnRemoval,
       notificationSettings,
       updateNotificationSettings,

@@ -117,6 +117,31 @@
   max-width: 420px;
 }
 
+/* B (Nova) · com o seletor "Visibilidade" na barra, a busca ganha largura fixa
+   (não encolhe). Assim a borda esquerda do seletor fica ancorada e ele cresce pra
+   DIREITA · o espaçador à direita absorve o crescimento em vez de puxar a busca. */
+.toolbar:has(.toolbarVisibility) .toolbarSearchWrapper {
+  flex: 0 0 auto;
+  width: 360px;
+}
+
+/* B (Nova) · seletor "Visibilidade" (MultiSelect) no lugar dos toggles · título
+   inline à esquerda + controle de largura fixa pra não esticar na barra. */
+.toolbarVisibility {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  flex-shrink: 0;
+}
+
+.toolbarVisibilityLabel {
+  font-size: var(--sl-text-sm);
+  font-weight: 500;
+  color: var(--sl-text-secondary);
+  white-space: nowrap;
+}
+
+
 .toolbarSearchIcon {
   position: absolute;
   left: var(--sl-spacing-lg);

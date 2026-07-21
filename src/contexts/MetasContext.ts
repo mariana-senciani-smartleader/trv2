@@ -67,6 +67,8 @@ export interface MetasContextValue {
   deleteKR: (id: string) => void;
   /** Reabre um KR encerrado · `active:true`, em cascata pros KRs filho. */
   reopenKR: (id: string) => void;
+  /** Encerra um KR · `active:false`, em cascata pros KRs filho (simétrico ao reopen). */
+  closeKR: (id: string) => void;
   /** Política do Admin (Configurações) · ao remover um KR filho que já tem resultado:
    *  true = preservar (o filho vira read-only e segue contando no consolidado da origem);
    *  false = limpar (o filho sai e o consolidado é recalculado sem ele). */

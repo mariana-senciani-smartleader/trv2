@@ -86,6 +86,10 @@ export interface KeyResult {
   /** KR filho removido com a política "Preservar" (Configurações): sai da gestão
    *  (read-only, sem check-in) mas continua contando no consolidado do KR de origem. */
   resultPreserved?: boolean;
+  /** Excluído em soft-delete (apresentação Nova/B): sai da árvore mas fica retido
+   *  no estado · revelável pelo "Mostrar excluídos". `resultPreserved` é o subcaso
+   *  de filho que segue contando no consolidado. A versão A faz hard-delete. */
+  deleted?: boolean;
   lastCheckinDate?: string;
   active: boolean;
   createdAt: string;

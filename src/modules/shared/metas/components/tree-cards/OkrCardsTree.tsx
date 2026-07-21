@@ -14,6 +14,11 @@ interface OkrCardsTreeProps {
   toggleKrSelection: (id: string) => void;
   isOkrVisible: (okr: OKR) => boolean;
   isKrVisible: (kr: KeyResult) => boolean;
+  /** B (Nova) · KR preservado-removido que sai da árvore (fora da janela de 5s e
+   *  sem o toggle "Mostrar encerrados"). Esconde só no RENDER · segue no cálculo. */
+  isKrHidden?: (kr: KeyResult) => boolean;
+  /** B (Nova) · KR preservado-removido na janela de saída · aplica fade antes de sumir. */
+  isKrFading?: (krId: string) => boolean;
   hasActiveSearch: boolean;
   onEditOkr: (okr: OKR) => void;
   onDeleteOkr: (okr: OKR) => void;
@@ -99,6 +104,8 @@ export default function OkrCardsTree({
               onCreateChildKrFromInline={rest.onCreateChildKrFromInline}
               onOpenKrDetail={onOpenKrDetail}
               isKrVisible={isKrVisible}
+              isKrHidden={rest.isKrHidden}
+              isKrFading={rest.isKrFading}
               disabled={rest.disabled}
               onBlockedWrite={rest.onBlockedWrite}
             />

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronDown, EyeOff, KeyRound, Plus } from 'lucide-react';
+import { ChevronDown, EyeOff, Flag, KeyRound, Plus, Trash2 } from 'lucide-react';
 import { DropdownMenu, Tooltip } from '@smartleader/ui';
 import type { KeyResult, OKR } from '../../types';
 import { calculateKRProgress, krTreeHasSurplus } from '../../logic/progress';
@@ -31,6 +31,11 @@ interface TreeKrRowProps {
   onCreateChildKrFromInline?: (parentKrId: string, okrId: string, title: string) => void;
   onOpenKrDetail?: (kr: KeyResult) => void;
   isKrVisible: (kr: KeyResult) => boolean;
+  /** B (Nova) · KR preservado-removido que sai da árvore · esconde só no RENDER
+   *  (continua em `krs` pro cálculo de progresso/superávit do KR de origem). */
+  isKrHidden?: (kr: KeyResult) => boolean;
+  /** B (Nova) · KR preservado-removido na janela de saída · aplica fade antes de sumir. */
+  isKrFading?: (krId: string) => boolean;
   disabled?: boolean;
   onBlockedWrite?: () => void;
 }
@@ -56,6 +61,8 @@ export default function TreeKrRow({
   onCreateChildKrFromInline,
   onOpenKrDetail,
   isKrVisible,
+  isKrHidden,
+  isKrFading,
   disabled,
   onBlockedWrite,
 }: TreeKrRowProps) {
@@ -81,9 +88,20 @@ export default function TreeKrRow({
   const progress = calculateKRProgress(kr);
   const hasSurplus = krTreeHasSurplus(kr.id, krs);
   const isClosed = !kr.active;
+  // KR filho removido com resultado preservado · em B mantém o esmaecimento de
+  // encerrado (isClosed) mas ganha o badge "Resultado preservado" (paridade com A).
+  const isPreserved = !!kr.resultPreserved;
+  // Excluído sem preservação (soft-delete) · marca só com o ícone de lixeira.
+  const isExcludedOnly = !!kr.deleted && !kr.resultPreserved;
+  // Encerrado "puro" (nem excluído, nem preservado) · ganha a pill "Encerrado".
+  const isClosedOnly = isClosed && !isPreserved && !kr.deleted;
+  // Janela de saída (5s pós-exclusão preservada) · toca o fade antes de sumir.
+  const isFading = isKrFading?.(kr.id) ?? false;
   const isExpanded = selectedKrIds.has(kr.id);
 
-  const allChildren = krs.filter(c => c.parentKrId === kr.id);
+  // `krs` completo alimenta o cálculo (progresso/superávit); o filho preservado-
+  // removido é escondido do RENDER via isKrHidden mas segue contando no consolidado.
+  const allChildren = krs.filter(c => c.parentKrId === kr.id && !(isKrHidden?.(c) ?? false));
   const children = allChildren.filter(isKrVisible);
   const hasChildren = allChildren.length > 0;
   const label = hasChildren
@@ -145,8 +163,8 @@ export default function TreeKrRow({
       <div
         role="button"
         tabIndex={0}
-        className={styles.krRow}
-        style={isClosed ? { opacity: 0.55 } : undefined}
+        className={`${styles.krRow} ${isFading ? styles.preservedLeaving : ''}`.trim()}
+        style={isClosed && !isFading ? { opacity: 0.55 } : undefined}
         onClick={handleRowActivate}
         onKeyDown={event => {
           if (event.key === 'Enter' || event.key === ' ') {
@@ -160,9 +178,29 @@ export default function TreeKrRow({
           <p className={styles.krTitle} title={kr.title}>
             {truncate(kr.title, KR_TITLE_MAX_DISPLAY)}
           </p>
-          {(hasSurplus || kr.restricted) && (
+          {(hasSurplus || isClosedOnly || isExcludedOnly || isPreserved || kr.restricted) && (
             <div className={styles.krMetaRow}>
               {hasSurplus && <SurplusBadge variant={progress > 100 ? 'source' : 'contains'} />}
+              {isClosedOnly && (
+                <span className={styles.closedBadge}>
+                  <Flag size={10} strokeWidth={2.2} aria-hidden="true" />
+                  Encerrado
+                </span>
+              )}
+              {isPreserved && (
+                <span className={styles.preservedBadge}>
+                  <Trash2 size={10} strokeWidth={2.2} aria-hidden="true" />
+                  Resultado preservado
+                </span>
+              )}
+              {isExcludedOnly && (
+                <Tooltip text="Excluído" side="top">
+                  <span className={styles.krMeta} style={{ display: 'inline-flex', cursor: 'help' }}>
+                    <Trash2 size={12} aria-label="Excluído" />
+                  </span>
+                </Tooltip>
+              )}
+              {/* Visibilidade restrita · sempre por último na meta row. */}
               {kr.restricted && (
                 <Tooltip text="Visibilidade restrita" side="top">
                   <span className={styles.krMeta} style={{ display: 'inline-flex', cursor: 'help' }}>
@@ -225,6 +263,10 @@ export default function TreeKrRow({
         children.map(child => {
           const childProgress = calculateKRProgress(child);
           const childClosed = !child.active;
+          const childPreserved = !!child.resultPreserved;
+          const childExcludedOnly = !!child.deleted && !child.resultPreserved;
+          const childClosedOnly = childClosed && !childPreserved && !child.deleted;
+          const childFading = isKrFading?.(child.id) ?? false;
           // Permissão POR sub-KR · colaborador só gerencia o sub-KR de que é
           // responsável (canCloseKr pula a lógica de líder pra colaborador).
           // Sem isso, Editar/Encerrar/Excluir apareciam pra qualquer sub-KR visível.
@@ -259,8 +301,8 @@ export default function TreeKrRow({
               key={child.id}
               role="button"
               tabIndex={0}
-              className={styles.krChildRow}
-              style={childClosed ? { opacity: 0.55 } : undefined}
+              className={`${styles.krChildRow} ${childFading ? styles.preservedLeaving : ''}`.trim()}
+              style={childClosed && !childFading ? { opacity: 0.55 } : undefined}
               onClick={() => onOpenKrDetail?.(child)}
               onKeyDown={event => {
                 if (event.key === 'Enter' || event.key === ' ') {
@@ -274,9 +316,29 @@ export default function TreeKrRow({
                 <p className={styles.krChildTitle} title={child.title}>
                   {truncate(child.title, KR_TITLE_MAX_DISPLAY)}
                 </p>
-                {(childProgress > 100 || child.restricted) && (
+                {(childProgress > 100 || childClosedOnly || childExcludedOnly || childPreserved || child.restricted) && (
                   <div className={styles.krMetaRow}>
                     {childProgress > 100 && <SurplusBadge variant="source" />}
+                    {childClosedOnly && (
+                      <span className={styles.closedBadge}>
+                        <Flag size={10} strokeWidth={2.2} aria-hidden="true" />
+                        Encerrado
+                      </span>
+                    )}
+                    {childPreserved && (
+                      <span className={styles.preservedBadge}>
+                        <Trash2 size={10} strokeWidth={2.2} aria-hidden="true" />
+                        Resultado preservado
+                      </span>
+                    )}
+                    {childExcludedOnly && (
+                      <Tooltip text="Excluído" side="top">
+                        <span className={styles.krMeta} style={{ display: 'inline-flex', cursor: 'help' }}>
+                          <Trash2 size={12} aria-label="Excluído" />
+                        </span>
+                      </Tooltip>
+                    )}
+                    {/* Visibilidade restrita · sempre por último na meta row. */}
                     {child.restricted && (
                       <Tooltip text="Visibilidade restrita" side="top">
                         <span className={styles.krMeta} style={{ display: 'inline-flex', cursor: 'help' }}>
