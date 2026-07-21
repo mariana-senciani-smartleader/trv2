@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Badge, Button, Icon } from '@smartleader/ui';
 import { EvaluationLayout } from '../components/EvaluationLayout/EvaluationLayout';
 import { LerMaisModal } from '../components/modals/LerMaisModal';
-import { COMPETENCIES, EVALUATIONS, INDICATOR_OPTIONS, LEADER_METRICS, TEAM_MEMBER } from '../data/mock';
+import { competencyItems, COMPETENCIES, EVALUATIONS, INDICATOR_OPTIONS, LEADER_METRICS, TEAM_MEMBER } from '../data/mock';
 import { buildSteps } from '../steps';
 import { useFlow } from '../hooks/useFlow';
 import { useToast } from '../hooks/useToast';
@@ -80,11 +80,11 @@ export function ConsensoView({ onConfirmFinish }: ConsensoViewProps) {
               <p className={styles.competencyDesc}>{competency.description}</p>
             </div>
 
-            {competency.indicators.map((indicator) => (
+            {competencyItems(competency).map((indicator) => (
               <div key={indicator.id} className={styles.indicator} data-accent={indicator.accent}>
                 <div className={styles.indicatorMain}>
-                  <p className={styles.indicatorDesc}>{indicator.description}</p>
-                  <div className={styles.options} role="radiogroup" aria-label={indicator.description}>
+                  {indicator.description && <p className={styles.indicatorDesc}>{indicator.description}</p>}
+                  <div className={styles.options} role="radiogroup" aria-label={indicator.description || competency.name}>
                     {INDICATOR_OPTIONS.map((option) => {
                       const selected = answers[indicator.id] === option.value;
                       return (

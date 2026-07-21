@@ -3,6 +3,7 @@ import type {
   Competency,
   EvaluationMetrics,
   EvaluationSummary,
+  Indicator,
   IndicatorOption,
   Person,
 } from './types';
@@ -96,7 +97,30 @@ export const COMPETENCIES: Competency[] = [
       { id: 'vs-2', description: 'Antecipa impactos das suas escolhas em outras áreas.', accent: 'gray' },
     ],
   },
+  {
+    /* Exemplo de competência avaliada direto (sem comportamentos) · simula um
+       formulário diverso: `indicators` vazio faz a escala aparecer no nível da
+       própria competência. */
+    id: 'inovacao',
+    name: 'Inovação',
+    description: 'Propõe melhorias e busca soluções criativas para os desafios do dia a dia.',
+    icon: 'lightbulb-02',
+    score: 2.5,
+    target: 3.0,
+    indicators: [],
+  },
 ];
+
+/** Itens avaliáveis de uma competência · os comportamentos (indicadores) ou, se
+   não houver, a própria competência (form diverso · avaliação no nível dela). O
+   item sintético reusa o shape de Indicator, então a mesma UI de escala serve
+   pros dois casos, keyed por `competency.id`. */
+export function competencyItems(competency: Competency): Indicator[] {
+  if (competency.indicators.length > 0) return competency.indicators;
+  /* Item sintético sem descrição · a competência é avaliada direto (a escala
+     aparece sem o prompt colorido, o cabeçalho da competência já dá o contexto). */
+  return [{ id: competency.id, description: '', accent: 'blue' }];
+}
 
 export const METRICS: EvaluationMetrics = {
   finalScore: 2.4,

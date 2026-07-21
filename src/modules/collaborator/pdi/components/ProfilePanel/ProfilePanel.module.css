@@ -18,7 +18,8 @@
   display: flex;
   align-items: center;
   gap: var(--sl-spacing-md);
-  padding: var(--sl-spacing-lg);
+  /* Respiro maior embaixo · separa o subtítulo (cargo) do divisor. */
+  padding: var(--sl-spacing-lg) var(--sl-spacing-lg) var(--sl-spacing-xl);
   border-bottom: 1px solid var(--sl-border-secondary);
 }
 
@@ -142,37 +143,72 @@
 }
 
 /* --- Seletor de ano (pills, sem dropdown) --- */
-.yearSeg {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  padding: 2px;
-  border-radius: var(--sl-radius-md);
-  background: var(--sl-bg-secondary);
-  border: 1px solid var(--sl-border-secondary);
+/* Seletor de ano · dropdown simples inline (não portalizado · evita fechar o
+   popover pai). Trigger "ANO ⌄" + menu absoluto. */
+.yearSelect {
+  position: relative;
+  flex-shrink: 0;
 }
 
-.yearPill {
-  border: none;
-  background: none;
-  padding: 3px var(--sl-spacing-md);
-  border-radius: var(--sl-radius-sm);
+.yearTrigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+  padding: 4px var(--sl-spacing-sm) 4px var(--sl-spacing-md);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-bg-primary);
+  color: var(--sl-text-primary);
   font-family: inherit;
   font-size: var(--sl-text-xs);
   font-weight: var(--sl-font-semibold);
-  color: var(--sl-text-tertiary);
+  cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+
+.yearTrigger:hover {
+  background: var(--sl-bg-secondary);
+  border-color: var(--sl-border-primary);
+}
+
+.yearMenu {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 5;
+  min-width: 88px;
+  margin: 0;
+  padding: var(--sl-spacing-xs);
+  list-style: none;
+  background: var(--sl-bg-primary);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-md);
+  box-shadow: 0 8px 24px -6px rgba(10, 13, 18, 0.18);
+}
+
+.yearOption {
+  display: block;
+  width: 100%;
+  padding: var(--sl-spacing-sm) var(--sl-spacing-md);
+  border: none;
+  border-radius: var(--sl-radius-sm);
+  background: transparent;
+  color: var(--sl-text-secondary);
+  font-family: inherit;
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-medium);
+  text-align: left;
   cursor: pointer;
   transition: background 120ms ease, color 120ms ease;
 }
 
-.yearPill:hover {
-  color: var(--sl-text-secondary);
+.yearOption:hover {
+  background: var(--sl-bg-secondary);
 }
 
-.yearPillActive {
-  background: var(--sl-bg-primary);
+.yearOptionActive {
   color: var(--sl-brand-600);
-  box-shadow: 0 1px 2px rgba(10, 13, 18, 0.06);
+  font-weight: var(--sl-font-semibold);
 }
 
 /* --- Skeleton dos resultados (troca de ano) --- */
@@ -260,11 +296,8 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--sl-spacing-sm);
-}
-
-.cycleTag {
-  font-size: var(--sl-text-xs);
-  color: var(--sl-text-tertiary);
+  /* Afasta o subtítulo "Resultados" do divisor do cabeçalho acima. */
+  margin-top: var(--sl-spacing-md);
 }
 
 .gauges {
@@ -323,6 +356,40 @@
   display: flex;
   flex-direction: column;
   gap: var(--sl-spacing-md);
+}
+
+/* Ícone "i" no título · dispara o tooltip (comparativo com a empresa). */
+.infoIcon {
+  display: inline-flex;
+  align-items: center;
+  color: var(--sl-text-tertiary);
+  cursor: help;
+}
+
+.infoIcon:focus-visible {
+  outline: 2px solid var(--sl-brand-600);
+  outline-offset: 2px;
+  border-radius: var(--sl-radius-full);
+}
+
+/* Toggle "ver mais / ver menos" das competências. */
+.showMore {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+  padding: 2px 0;
+  border: none;
+  background: transparent;
+  color: var(--sl-brand-600);
+  font-family: inherit;
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-semibold);
+  cursor: pointer;
+}
+
+.showMore:hover {
+  text-decoration: underline;
 }
 
 .compList {
@@ -596,18 +663,6 @@
   .resultsInline {
     animation: none;
   }
-}
-
-.resultsHeader {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sl-spacing-sm);
-}
-
-.resultsTitle {
-  font-size: var(--sl-text-sm);
-  font-weight: var(--sl-font-semibold);
-  color: var(--sl-text-primary);
 }
 
 .accordions {

@@ -55,9 +55,12 @@ export function ResultReport({
         </div>
         {showActions && (
           <div className={styles.headerActions}>
-            <Button variant="secondary" size="sm" iconLeading={<Icon name="stars-02" size={16} />} onClick={onGenerateAnalysis}>
-              Gerar análise
-            </Button>
+            {/* "Gerar análise" só quando há handler · gateado pelo trigger da SIA. */}
+            {onGenerateAnalysis && (
+              <Button variant="secondary" size="sm" iconLeading={<Icon name="stars-02" size={16} />} onClick={onGenerateAnalysis}>
+                Gerar análise
+              </Button>
+            )}
             <Button variant="secondary" size="sm" iconLeading={<Icon name="printer" size={16} />} onClick={onPrint}>
               Imprimir
             </Button>

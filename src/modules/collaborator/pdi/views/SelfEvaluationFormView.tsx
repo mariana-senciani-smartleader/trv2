@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Badge, Button, Icon, ProgressBar } from '@smartleader/ui';
 import { EvaluationLayout } from '../components/EvaluationLayout/EvaluationLayout';
-import { COMPETENCIES, EVALUATIONS, INDICATOR_OPTIONS, JULIA, TEAM_MEMBER } from '../data/mock';
+import { competencyItems, COMPETENCIES, EVALUATIONS, INDICATOR_OPTIONS, JULIA, TEAM_MEMBER } from '../data/mock';
 import type { SelfAssessmentAnswers } from '../data/types';
 import { buildSteps } from '../steps';
 import { useFlow } from '../hooks/useFlow';
@@ -75,7 +75,7 @@ function scrollElementIntoView(
 function isCompetencyComplete(competencyId: string, answers: SelfAssessmentAnswers): boolean {
   const competency = COMPETENCIES.find((c) => c.id === competencyId);
   if (!competency) return false;
-  return competency.indicators.every((i) => Boolean(answers[i.id]));
+  return competencyItems(competency).every((i) => Boolean(answers[i.id]));
 }
 
 function firstIncompleteId(answers: SelfAssessmentAnswers): string | null {
@@ -102,7 +102,7 @@ export function SelfEvaluationFormView() {
   const advanceTimerRef = useRef<number | null>(null);
 
   const indicatorIds = useMemo(
-    () => COMPETENCIES.flatMap((c) => c.indicators).map((i) => i.id),
+    () => COMPETENCIES.flatMap((c) => competencyItems(c)).map((i) => i.id),
     [],
   );
   const total = indicatorIds.length;
@@ -164,7 +164,7 @@ export function SelfEvaluationFormView() {
     const competency = COMPETENCIES.find((c) => c.id === competencyId);
     if (!competency) return;
 
-    const competencyComplete = competency.indicators.every((i) => Boolean(updated[i.id]));
+    const competencyComplete = competencyItems(competency).every((i) => Boolean(updated[i.id]));
 
     if (competencyComplete) {
       /* Categoria concluída · fecha e abre a próxima incompleta, rolando até ela.
@@ -281,8 +281,9 @@ export function SelfEvaluationFormView() {
         </div>
 
         {COMPETENCIES.map((competency, index) => {
-          const answeredInComp = competency.indicators.filter((i) => answers[i.id]).length;
-          const complete = answeredInComp === competency.indicators.length;
+          const items = competencyItems(competency);
+          const answeredInComp = items.filter((i) => answers[i.id]).length;
+          const complete = answeredInComp === items.length;
           const open = expandedId === competency.id;
           return (
             <section
@@ -309,7 +310,7 @@ export function SelfEvaluationFormView() {
                 </span>
                 <span className={styles.categoryMeta}>
                   <span className={styles.categoryCount} data-complete={complete ? 'true' : 'false'}>
-                    {answeredInComp}/{competency.indicators.length}
+                    {answeredInComp}/{items.length}
                   </span>
                   <Icon name={open ? 'chevron-up' : 'chevron-down'} size={18} />
                 </span>
@@ -317,7 +318,7 @@ export function SelfEvaluationFormView() {
 
               {open && (
                 <div className={styles.categoryBody}>
-                  {competency.indicators.map((indicator) => (
+                  {items.map((indicator) => (
                     <div
                       key={indicator.id}
                       ref={(el) => {
@@ -327,9 +328,9 @@ export function SelfEvaluationFormView() {
                       data-accent={indicator.accent}
                       data-answered={answers[indicator.id] ? 'true' : 'false'}
                     >
-                      <p className={styles.indicatorDesc}>{indicator.description}</p>
+                      {indicator.description && <p className={styles.indicatorDesc}>{indicator.description}</p>}
 
-                      <div className={styles.options} role="radiogroup" aria-label={indicator.description}>
+                      <div className={styles.options} role="radiogroup" aria-label={indicator.description || competency.name}>
                         {INDICATOR_OPTIONS.map((option) => {
                           const selected = answers[indicator.id] === option.value;
                           return (

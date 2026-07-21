@@ -4,6 +4,7 @@ import { EVALUATOR, JULIA, LEADER_METRICS, METRICS, TEAM_MEMBER } from '../data/
 import { buildSteps } from '../steps';
 import { useFlow } from '../hooks/useFlow';
 import { useToast } from '../hooks/useToast';
+import { useDevMode } from '../../../../hooks/useDevMode';
 import styles from './ReportView.module.css';
 
 export interface ReportViewProps {
@@ -17,6 +18,7 @@ export function ReportView(_props: ReportViewProps) {
   void _props;
   const { relation, goToList, anonymized } = useFlow();
   const { show } = useToast();
+  const { siaEnabled } = useDevMode();
 
   const isLeader = relation === 'leader';
   const evaluated = isLeader ? TEAM_MEMBER : JULIA;
@@ -43,7 +45,7 @@ export function ReportView(_props: ReportViewProps) {
           badgeColor="success"
           showActions
           onPrint={handlePrint}
-          onGenerateAnalysis={handleGenerateAnalysis}
+          onGenerateAnalysis={siaEnabled ? handleGenerateAnalysis : undefined}
         />
       </div>
     </EvaluationLayout>

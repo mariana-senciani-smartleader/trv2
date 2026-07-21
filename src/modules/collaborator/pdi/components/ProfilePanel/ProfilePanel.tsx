@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { Avatar, Icon } from '@smartleader/ui';
+import { Avatar, Icon, Tooltip } from '@smartleader/ui';
 import type { Person } from '../../data/types';
 import { QUALITATIVE_FEEDBACKS, RESULTS_BY_YEAR, YEAR_OPTIONS } from '../../data/mock';
 import { useFlow } from '../../hooks/useFlow';
@@ -23,6 +23,9 @@ function scoreTone(v: number): { color: string; label: string } {
 
 const numberBR = (v: number) =>
   v.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+/** Nº de competências mostradas antes do "ver mais". */
+const COMP_LIMIT = 5;
 
 interface AccordionStat {
   label: string;
@@ -86,9 +89,12 @@ export function ProfileResults({ person, onOpenSelf, onOpenConsolidated }: Profi
   const isLeader = relation === 'leader';
 
   const [openSection, setOpenSection] = useState<string | null>('feedbacks');
+  const [showAllComps, setShowAllComps] = useState(false);
   const [year, setYear] = useState('2026');
+  const [yearOpen, setYearOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const loadTimer = useRef<number | null>(null);
+  const yearRef = useRef<HTMLDivElement>(null);
 
   const data = RESULTS_BY_YEAR[year] ?? RESULTS_BY_YEAR['2026'];
 
@@ -99,6 +105,16 @@ export function ProfileResults({ person, onOpenSelf, onOpenConsolidated }: Profi
     [],
   );
 
+  /* Fecha o dropdown de ano ao clicar fora dele. */
+  useEffect(() => {
+    if (!yearOpen) return;
+    function onDocMouseDown(e: MouseEvent) {
+      if (!yearRef.current?.contains(e.target as Node)) setYearOpen(false);
+    }
+    document.addEventListener('mousedown', onDocMouseDown);
+    return () => document.removeEventListener('mousedown', onDocMouseDown);
+  }, [yearOpen]);
+
   function selectYear(next: string) {
     if (next === year) return;
     setYear(next);
@@ -108,9 +124,9 @@ export function ProfileResults({ person, onOpenSelf, onOpenConsolidated }: Profi
   }
 
   const badgeLabel = isLeader ? 'Equipe' : 'Autoavaliação';
-  const displayName = anonymized ? 'Avaliado(a)' : person.name;
-  const displayRole = anonymized ? '••••••••' : person.role;
-  const firstName = displayName.split(' ')[0];
+  const displayName = anonymized ? '* * * *' : person.name;
+  const displayRole = anonymized ? '* * *' : person.role;
+  const firstName = anonymized ? displayName : displayName.split(' ')[0];
 
   const avatarNode = anonymized ? (
     <span className={styles.blob} aria-hidden="true" />
@@ -129,40 +145,61 @@ export function ProfileResults({ person, onOpenSelf, onOpenConsolidated }: Profi
           <span className={styles.name}>{displayName}</span>
           <span className={styles.role}>{displayRole}</span>
         </span>
-        {isLeader && (
-          <button
-            type="button"
-            className={styles.iconBtn}
-            onClick={toggleAnonymized}
-            aria-label={anonymized ? 'Mostrar identidade' : 'Ocultar identidade'}
-            aria-pressed={anonymized}
-          >
-            <Icon name={anonymized ? 'eye-off' : 'eye'} size={18} />
-          </button>
-        )}
+        <button
+          type="button"
+          className={styles.iconBtn}
+          onClick={toggleAnonymized}
+          aria-label={anonymized ? 'Mostrar informações do avaliado' : 'Ocultar informações do avaliado'}
+          aria-pressed={anonymized}
+        >
+          <Icon name={anonymized ? 'eye-off' : 'eye'} size={18} />
+        </button>
       </div>
 
       <div className={styles.resultsInline}>
-        <div className={styles.resultsHeader}>
-          <span className={styles.resultsTitle}>Resultados de {displayName}</span>
-          <div className={styles.yearSeg} role="group" aria-label="Ano do ciclo">
-            {YEAR_OPTIONS.map((y) => (
-              <button
-                key={y}
-                type="button"
-                className={`${styles.yearPill} ${year === y ? styles.yearPillActive : ''}`}
-                aria-pressed={year === y}
-                onClick={() => selectYear(y)}
-              >
-                {y}
-              </button>
-            ))}
+        {/* Cabeçalho persistente · título + seletor de ano (fica visível mesmo
+            durante o loading, que troca só os dados abaixo). */}
+        <div className={styles.overallHead}>
+          <span className={styles.blockTitle}>
+            <Icon name="bar-chart-square-02" size={16} /> Resultados
+          </span>
+          <div className={styles.yearSelect} ref={yearRef}>
+            <button
+              type="button"
+              className={styles.yearTrigger}
+              onClick={() => setYearOpen((v) => !v)}
+              aria-haspopup="listbox"
+              aria-expanded={yearOpen}
+              aria-label={`Ano · ${year}`}
+            >
+              {year}
+              <Icon name="chevron-down" size={14} />
+            </button>
+            {yearOpen && (
+              <ul className={styles.yearMenu} role="listbox" aria-label="Ano do ciclo">
+                {YEAR_OPTIONS.map((y) => (
+                  <li key={y}>
+                    <button
+                      type="button"
+                      role="option"
+                      aria-selected={year === y}
+                      className={`${styles.yearOption} ${year === y ? styles.yearOptionActive : ''}`}
+                      onClick={() => {
+                        selectYear(y);
+                        setYearOpen(false);
+                      }}
+                    >
+                      {y}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         </div>
 
         {loading ? (
           <div className={styles.resSkeleton} aria-hidden="true">
-            <span className={styles.skelTitle} />
             <div className={styles.skelGauges}>
               {[0, 1, 2, 3].map((i) => (
                 <span key={i} className={styles.skelGauge} />
@@ -177,12 +214,6 @@ export function ProfileResults({ person, onOpenSelf, onOpenConsolidated }: Profi
           <>
             {/* Resultado geral · medidores por origem. */}
             <section className={styles.overall}>
-              <div className={styles.overallHead}>
-                <span className={styles.blockTitle}>
-                  <Icon name="bar-chart-square-02" size={16} /> Resultado geral
-                </span>
-                <span className={styles.cycleTag}>{data.cycleLabel}</span>
-              </div>
               <div className={styles.gauges}>
                 {data.scores.map((s) => {
                   const tone = scoreTone(s.value);
@@ -213,9 +244,19 @@ export function ProfileResults({ person, onOpenSelf, onOpenConsolidated }: Profi
             <section className={styles.competencies}>
               <span className={styles.blockTitle}>
                 <Icon name="award-03" size={16} /> Competências avaliadas
+                <Tooltip text="Comparado com as notas da empresa" side="top" arrow>
+                  <span
+                    className={styles.infoIcon}
+                    tabIndex={0}
+                    role="img"
+                    aria-label="A variação é comparada com as notas da empresa"
+                  >
+                    <Icon name="info-circle" size={14} strokeWidth={1.75} />
+                  </span>
+                </Tooltip>
               </span>
               <ul className={styles.compList}>
-                {data.competencies.map((c) => {
+                {(showAllComps ? data.competencies : data.competencies.slice(0, COMP_LIMIT)).map((c) => {
                   const tone = scoreTone(c.score);
                   const up = c.delta > 0;
                   const flat = c.delta === 0;
@@ -244,6 +285,19 @@ export function ProfileResults({ person, onOpenSelf, onOpenConsolidated }: Profi
                   );
                 })}
               </ul>
+              {data.competencies.length > COMP_LIMIT && (
+                <button
+                  type="button"
+                  className={styles.showMore}
+                  onClick={() => setShowAllComps((v) => !v)}
+                  aria-expanded={showAllComps}
+                >
+                  {showAllComps
+                    ? 'Ver menos'
+                    : `Ver mais (${data.competencies.length - COMP_LIMIT})`}
+                  <Icon name={showAllComps ? 'chevron-up' : 'chevron-down'} size={14} />
+                </button>
+              )}
             </section>
           </>
         )}

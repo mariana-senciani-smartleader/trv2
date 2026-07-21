@@ -37,8 +37,8 @@ export function StepperBar({ person, steps, onClose }: StepperBarProps) {
   const currentNumber = allDone ? steps.length : Math.max(0, activeIdx) + 1;
   const progress = steps.length > 0 ? (allDone ? 100 : (doneCount / steps.length) * 100) : 0;
 
-  const displayName = anonymized ? 'Avaliado(a)' : person.name;
-  const firstName = displayName.split(' ')[0];
+  const displayName = anonymized ? '* * *' : person.name;
+  const firstName = anonymized ? displayName : displayName.split(' ')[0];
 
   return (
     <div className={styles.bar}>
