@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Bell, BellOff, Calendar, Crown, GitBranch, User } from 'lucide-react';
+import { Bell, BellOff, Calendar, Crown, Lock, User } from 'lucide-react';
 import { Button, Notification, Toggle } from '@smartleader/ui';
 import { frequencyLabel, type Frequency } from '../logic/settings';
 import { useMetas } from '../../../../hooks/useMetas';
@@ -21,8 +21,8 @@ interface ToastState {
 export default function OkrsSettingsTab() {
   const { version } = useMetasOkrVersion();
   const {
-    preserveChildResultOnRemoval,
-    setPreserveChildResultOnRemoval,
+    krEditRestrictedToManager,
+    setKrEditRestrictedToManager,
     notificationSettings,
     updateNotificationSettings,
   } = useMetas();
@@ -167,11 +167,11 @@ export default function OkrsSettingsTab() {
 
       <div className={`${isV5 ? styles.introV5 : styles.intro} ${styles.sectionGroupHeader}`}>
         {isV5 ? (
-          <h2 className={styles.introTitle}>Decomposição de KR</h2>
+          <h2 className={styles.introTitle}>Edição de KR</h2>
         ) : (
           <div className={styles.introTitleRow}>
-            <GitBranch size={20} strokeWidth={2} aria-hidden="true" />
-            <h2 className={styles.introTitle}>Decomposição de KR</h2>
+            <Lock size={20} strokeWidth={2} aria-hidden="true" />
+            <h2 className={styles.introTitle}>Edição de KR</h2>
           </div>
         )}
       </div>
@@ -180,32 +180,30 @@ export default function OkrsSettingsTab() {
         <div className={styles.masterTextBlock}>
           {!isV5 && (
             <span className={styles.masterIcon} aria-hidden="true">
-              <GitBranch size={16} strokeWidth={2} />
+              <Lock size={16} strokeWidth={2} />
             </span>
           )}
           <div className={styles.masterText}>
-            <h3 className={styles.masterTitle}>Ao remover um KR filho que já tem resultado</h3>
+            <h3 className={styles.masterTitle}>Restringir edição de KR ao Gestor</h3>
             <p className={styles.masterHint}>
-              {preserveChildResultOnRemoval ? (
+              {krEditRestrictedToManager ? (
                 <>
-                  <strong>Ativado</strong>, preserva o KR filho, mantendo-o como um registro
-                  somente leitura, e seu resultado continua somando ao progresso do KR de origem.
-                  Use para não perder a apuração já feita.
+                  <strong>Ativado</strong>, apenas Gestores e Administradores editam os KRs. O
+                  Colaborador só visualiza · o item "Editar" some do menu dele.
                 </>
               ) : (
                 <>
-                  <strong>Desativado</strong>, limpa o KR filho, removendo-o do progresso do KR de
-                  origem, que é recalculado sem ele. Use quando quiser desconsiderar os valores
-                  gerados pelos check-ins do KR filho removido.
+                  <strong>Desativado</strong>, o Colaborador pode editar os KRs sob sua
+                  responsabilidade.
                 </>
               )}
             </p>
           </div>
         </div>
         <Toggle
-          checked={preserveChildResultOnRemoval}
-          onChange={setPreserveChildResultOnRemoval}
-          aria-label="Preservar o resultado ao remover um KR filho"
+          checked={krEditRestrictedToManager}
+          onChange={setKrEditRestrictedToManager}
+          aria-label="Restringir edição de KR ao Gestor"
         />
       </section>
 

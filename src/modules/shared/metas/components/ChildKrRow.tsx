@@ -1,4 +1,4 @@
-import { Archive, ChevronRight, EyeOff, KeyRound } from 'lucide-react';
+import { ChevronRight, EyeOff, KeyRound } from 'lucide-react';
 import type { KeyResult, OKR } from '../types';
 import { calculateKRProgress } from '../logic/progress';
 import { isKrComplete } from '../logic/completeness';
@@ -47,22 +47,23 @@ export default function ChildKrRow({
   onBlockedWrite,
   parentVariant = 'kr',
 }: ChildKrRowProps) {
-  const { updateKR, reopenKR } = useMetas();
+  const { updateKR, reopenKR, krEditRestrictedToManager } = useMetas();
   const { version } = useMetasOkrVersion();
   const viewProfile = useMetasViewProfile();
   // Encerrar/Excluir KR · Admin, criador (responsável), ou Líder via subtree/cadeia de pai.
   const canManageKr = canCloseKr(viewProfile, kr, okrs, krs);
+  // Editar · segue o gate de gestão, MAS a policy "edição restrita ao Gestor" (Admin)
+  // tira a edição do Colaborador. Encerrar/Excluir seguem no canManageKr.
+  const canEditThisKr = canManageKr && !(krEditRestrictedToManager && viewProfile === 'collaborator');
   // V3 herda o visual da V2 · V4 cai no fallback V1 · V5 substitui painel inline por modal
   const isV2 = version === 'v2' || version === 'v3';
   const isV5 = version === 'v5' || version === 'v6' || version === 'v7';
   const isV7 = version === 'v7';
   const manager = getManagerForKr(kr, okrs, krs);
   const progress = calculateKRProgress(kr);
-  // KR filho removido com resultado preservado · read-only, sem ações, mas segue
-  // contando no consolidado da origem (política do Admin · Configurações).
-  const isPreserved = !!kr.resultPreserved;
-  // KR filho encerrado · read-only e esmaecido (só "Reabrir KR"). Não vale pra preservado.
-  const isClosed = !kr.active && !isPreserved;
+  // KR filho encerrado · read-only e esmaecido (só "Reabrir KR"). O resultado segue
+  // contando no consolidado da origem. Excluir é hard-delete · o filho some do estado.
+  const isClosed = !kr.active;
 
   // Ciclo encerrado · qualquer escrita pede reabertura em vez de executar.
   const guardWrite = (action: () => void) => () => {
@@ -75,8 +76,8 @@ export default function ChildKrRow({
 
   const handleActivate = () => {
     if (isV5 && onOpenKrDetail) {
-      // V7 · incompleto + tem permissão · reabre edit. Sem permissão · detalhe.
-      if (isV7 && !isKrComplete(kr) && canManageKr) {
+      // V7 · incompleto + pode editar · reabre edit. Sem permissão de edição · detalhe.
+      if (isV7 && !isKrComplete(kr) && canEditThisKr) {
         guardWrite(onEdit)();
         return;
       }
@@ -123,19 +124,13 @@ export default function ChildKrRow({
             <p className={krStyles.krTitle} title={kr.title}>
               {truncate(kr.title, KR_TITLE_MAX_DISPLAY)}
             </p>
-            {(progress > 100 || kr.restricted || isPreserved) && (
+            {(progress > 100 || kr.restricted) && (
               <div className={krStyles.krMetaRow}>
                 {progress > 100 && <SurplusBadge variant="source" />}
                 {kr.restricted && (
                   <span className={krStyles.restrictedBadge}>
                     <EyeOff size={10} strokeWidth={2.2} aria-hidden="true" />
                     Restrito
-                  </span>
-                )}
-                {isPreserved && (
-                  <span className={krStyles.restrictedBadge}>
-                    <Archive size={10} strokeWidth={2.2} aria-hidden="true" />
-                    Resultado preservado
                   </span>
                 )}
               </div>
@@ -151,15 +146,12 @@ export default function ChildKrRow({
         <div onClick={event => event.stopPropagation()}>
           <DropdownMenu
             items={
-              isPreserved
-                ? // Preservado · read-only · sem ações (o resultado segue no consolidado).
-                  []
-                : isClosed
+              isClosed
                 ? canManageKr
                   ? [{ id: 'reopen', label: 'Reabrir KR', onSelect: guardWrite(() => reopenKR(kr.id)) }]
                   : []
                 : [
-                    ...(canManageKr
+                    ...(canEditThisKr
                       ? [{ id: 'edit', label: 'Editar', onSelect: guardWrite(onEdit) }]
                       : []),
                     ...(canManageKr

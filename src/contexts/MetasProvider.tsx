@@ -54,8 +54,9 @@ function genId(prefix: string): string {
 function recomputeParents(krs: KeyResult[]): KeyResult[] {
   const childrenByParent = new Map<string, KeyResult[]>();
   for (const kr of krs) {
-    // Filhos ativos + os removidos com resultado preservado (seguem no consolidado).
-    if ((kr.active || kr.resultPreserved) && kr.parentKrId) {
+    // Todo filho presente conta no consolidado · ativo e encerrado (active:false) ambos
+    // (encerrar preserva o resultado). O excluído é hard-delete · já saiu do array.
+    if (kr.parentKrId) {
       const arr = childrenByParent.get(kr.parentKrId);
       if (arr) arr.push(kr);
       else childrenByParent.set(kr.parentKrId, [kr]);
@@ -102,9 +103,9 @@ export function MetasProvider({ children }: { children: ReactNode }) {
   const [okrs, setOkrs] = useState<OKR[]>(mockOKRs);
   const [krs, setKrs] = useState<KeyResult[]>(() => recomputeParents(mockKRs));
   const [checkIns, setCheckIns] = useState<CheckIn[]>(mockCheckIns);
-  // Política do Admin (Configurações) · ao remover um KR filho com resultado: preservar
-  // (padrão) mantém a contribuição no consolidado da origem; limpar recalcula sem ele.
-  const [preserveChildResultOnRemoval, setPreserveChildResultOnRemoval] = useState(true);
+  // Política do Admin (Configurações) · edição de KR restrita ao Gestor. false (padrão) =
+  // Colaborador edita os próprios KRs; true = só Gestor/Admin editam.
+  const [krEditRestrictedToManager, setKrEditRestrictedToManager] = useState(false);
   // Configurações de notificação de check-in (Admin · Configurações) · a tela de
   // settings commita aqui no Salvar; o detalhe do KR lê pra montar o tooltip.
   const [notificationSettings, setNotificationSettings] = useState<NotificationSettings>(
@@ -779,8 +780,8 @@ export function MetasProvider({ children }: { children: ReactNode }) {
       updateKR,
       deleteKR,
       reopenKR,
-      preserveChildResultOnRemoval,
-      setPreserveChildResultOnRemoval,
+      krEditRestrictedToManager,
+      setKrEditRestrictedToManager,
       notificationSettings,
       updateNotificationSettings,
       addCheckIn,
@@ -827,7 +828,7 @@ export function MetasProvider({ children }: { children: ReactNode }) {
       updateKR,
       deleteKR,
       reopenKR,
-      preserveChildResultOnRemoval,
+      krEditRestrictedToManager,
       notificationSettings,
       updateNotificationSettings,
       addCheckIn,

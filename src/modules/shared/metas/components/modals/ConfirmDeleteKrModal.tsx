@@ -11,39 +11,24 @@ interface ConfirmDeleteKrModalProps {
 }
 
 export default function ConfirmDeleteKrModal({ open, onClose, kr, onConfirmed }: ConfirmDeleteKrModalProps) {
-  const { deleteKR, updateKR, krs, preserveChildResultOnRemoval } = useMetas();
+  const { deleteKR, updateKR, krs } = useMetas();
   if (!kr) return null;
 
   const subKrs = krs.filter(child => child.parentKrId === kr.id);
 
-  // Card 86ahbgzaa / alinhamento técnico · a decisão sobre o resultado de um KR filho
-  // removido é uma POLÍTICA do Admin (Configurações), não uma escolha por exclusão:
-  //  - Preservar: o filho vira read-only e segue contando no consolidado da origem.
-  //  - Limpar: o filho sai e o consolidado é recalculado sem ele.
+  // Excluir SEMPRE desconsidera o resultado do consolidado da origem · não há mais
+  // política de "preservar ao excluir" (quem quer manter o resultado usa Encerrar).
   const parent = kr.parentKrId ? krs.find(k => k.id === kr.parentKrId) : undefined;
   const childHasResult = !!kr.parentKrId && kr.lastCheckinDate != null;
 
   const handleConfirm = () => {
+    deleteKR(kr.id);
     if (childHasResult && parent) {
-      if (preserveChildResultOnRemoval) {
-        // Preservar · soft-remove mantendo a contribuição no consolidado (read-only).
-        updateKR(kr.id, { active: false, resultPreserved: true });
-      } else {
-        // Limpar · remove e recalcula. Sem mais filhos ativos/preservados, a origem
-        // volta ao valor inicial e a receber check-in direto.
-        deleteKR(kr.id);
-        const remaining = krs.filter(
-          k =>
-            k.id !== kr.id &&
-            k.parentKrId === kr.parentKrId &&
-            (k.active || k.resultPreserved),
-        );
-        if (remaining.length === 0) {
-          updateKR(parent.id, { currentValue: parent.initialValue, lastCheckinDate: undefined });
-        }
+      // Sem mais filhos, a origem volta ao valor inicial e a receber check-in direto.
+      const remaining = krs.filter(k => k.id !== kr.id && k.parentKrId === kr.parentKrId);
+      if (remaining.length === 0) {
+        updateKR(parent.id, { currentValue: parent.initialValue, lastCheckinDate: undefined });
       }
-    } else {
-      deleteKR(kr.id);
     }
     onConfirmed?.();
     onClose();
@@ -74,22 +59,13 @@ export default function ConfirmDeleteKrModal({ open, onClose, kr, onConfirmed }:
             resultado apurado.
             <br />
             <br />
-            {preserveChildResultOnRemoval ? (
-              <>
-                Pela configuração atual, o resultado será <strong>preservado no KR de origem</strong>:
-                o filho fica somente leitura e continua contando no progresso consolidado.
-              </>
-            ) : (
-              <>
-                Pela configuração atual, o resultado será <strong>removido do consolidado</strong>:
-                o KR de origem é recalculado sem este filho (e volta ao valor inicial se for o
-                último).
-              </>
-            )}
+            O resultado será <strong>desconsiderado do consolidado</strong>: o KR de origem é
+            recalculado sem este filho (e volta ao valor inicial se for o último).
             <br />
             <br />
             <span style={{ color: 'var(--sl-text-tertiary)' }}>
-              O Admin define essa política em Configurações · Decomposição de KR.
+              Para manter o resultado no consolidado, use <strong>Encerrar</strong> em vez de
+              Remover.
             </span>
           </>
         ) : (

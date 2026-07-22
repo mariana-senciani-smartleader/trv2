@@ -76,9 +76,6 @@ export interface KeyResult {
   sector?: string;
   parentKrId?: string;
   restricted?: boolean;
-  /** KR filho removido com a política "Preservar" (Configurações): sai da gestão
-   *  (read-only, sem check-in) mas continua contando no consolidado do KR de origem. */
-  resultPreserved?: boolean;
   lastCheckinDate?: string;
   active: boolean;
   createdAt: string;

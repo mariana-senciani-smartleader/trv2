@@ -41,8 +41,9 @@ export default function ConfirmCloseKrModal({ open, onClose, kr, onConfirmed }: 
       }
     >
       <p style={{ color: 'var(--sl-text-secondary)', fontSize: 'var(--sl-text-sm)', margin: 0 }}>
-        Você está prestes a encerrar o KR <strong>{kr.title}</strong>. Após o encerramento, ele
-        deixa de receber check-ins e some da lista de KRs ativos.
+        Você está prestes a encerrar o KR <strong>{kr.title}</strong>. O resultado apurado fica
+        <strong> congelado e continua contando no consolidado</strong>; ele deixa de receber
+        check-ins e sai da lista de KRs ativos. Você pode reabrir depois.
       </p>
     </Modal>
   );

@@ -62,11 +62,14 @@ export default function KrRow({
   disabled,
   onBlockedWrite,
 }: KrRowProps) {
-  const { updateKR, addKR, reopenKR } = useMetas();
+  const { updateKR, addKR, reopenKR, krEditRestrictedToManager } = useMetas();
   const { version } = useMetasOkrVersion();
   const viewProfile = useMetasViewProfile();
   // Encerrar/Excluir KR · Admin, criador (responsável), ou Líder via subtree/cadeia de pai.
   const canManageKr = canCloseKr(viewProfile, kr, okrs, krs);
+  // Editar · segue o gate de gestão, MAS a policy "edição restrita ao Gestor" (Admin)
+  // tira a edição do Colaborador. Encerrar/Excluir/Criar seguem no canManageKr.
+  const canEditThisKr = canManageKr && !(krEditRestrictedToManager && viewProfile === 'collaborator');
   // V3 herda o visual da V2 · V4 cai no fallback V1 · V5 substitui painel inline por modal
   const isV2 = version === 'v2' || version === 'v3';
   const isV5 = version === 'v5' || version === 'v6' || version === 'v7';
@@ -84,8 +87,8 @@ export default function KrRow({
 
   const handleRowActivate = () => {
     if (isV5 && onOpenKrDetail) {
-      // V7 · incompleto + tem permissão · reabre edit. Sem permissão · detalhe.
-      if (isV7 && !isKrComplete(kr) && canManageKr) {
+      // V7 · incompleto + pode editar · reabre edit. Sem permissão de edição · detalhe.
+      if (isV7 && !isKrComplete(kr) && canEditThisKr) {
         guardWrite(() => onEditKr(kr))();
         return;
       }
@@ -221,7 +224,7 @@ export default function KrRow({
                   ? [{ id: 'reopen', label: 'Reabrir KR', onSelect: guardWrite(() => reopenKR(kr.id)) }]
                   : []
                 : [
-                    ...(canManageKr
+                    ...(canEditThisKr
                       ? [{ id: 'edit', label: 'Editar', onSelect: guardWrite(() => onEditKr(kr)) }]
                       : []),
                     // Decompor (criar KR filho) = mesma permissão de gerir o KR ·
