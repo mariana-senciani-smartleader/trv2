@@ -88,19 +88,16 @@ export default function TreeKrRow({
   const progress = calculateKRProgress(kr);
   const hasSurplus = krTreeHasSurplus(kr.id, krs);
   const isClosed = !kr.active;
-  // KR filho removido com resultado preservado · em B mantém o esmaecimento de
-  // encerrado (isClosed) mas ganha o badge "Resultado preservado" (paridade com A).
-  const isPreserved = !!kr.resultPreserved;
-  // Excluído sem preservação (soft-delete) · marca só com o ícone de lixeira.
-  const isExcludedOnly = !!kr.deleted && !kr.resultPreserved;
-  // Encerrado "puro" (nem excluído, nem preservado) · ganha a pill "Encerrado".
-  const isClosedOnly = isClosed && !isPreserved && !kr.deleted;
-  // Janela de saída (5s pós-exclusão preservada) · toca o fade antes de sumir.
+  // Excluído (soft-delete) · sai do consolidado; marca com o ícone de lixeira.
+  const isExcludedOnly = !!kr.deleted;
+  // Encerrado (não excluído) · ganha a pill "Encerrado" e segue contando no consolidado.
+  const isClosedOnly = isClosed && !kr.deleted;
+  // Janela de saída (5s pós-exclusão) · toca o fade antes de sumir.
   const isFading = isKrFading?.(kr.id) ?? false;
   const isExpanded = selectedKrIds.has(kr.id);
 
-  // `krs` completo alimenta o cálculo (progresso/superávit); o filho preservado-
-  // removido é escondido do RENDER via isKrHidden mas segue contando no consolidado.
+  // `krs` completo alimenta o cálculo (progresso/superávit); o excluído é escondido
+  // do RENDER via isKrHidden e sai do consolidado (recomputeParents ignora deletado).
   const allChildren = krs.filter(c => c.parentKrId === kr.id && !(isKrHidden?.(c) ?? false));
   const children = allChildren.filter(isKrVisible);
   const hasChildren = allChildren.length > 0;
@@ -178,19 +175,13 @@ export default function TreeKrRow({
           <p className={styles.krTitle} title={kr.title}>
             {truncate(kr.title, KR_TITLE_MAX_DISPLAY)}
           </p>
-          {(hasSurplus || isClosedOnly || isExcludedOnly || isPreserved || kr.restricted) && (
+          {(hasSurplus || isClosedOnly || isExcludedOnly || kr.restricted) && (
             <div className={styles.krMetaRow}>
               {hasSurplus && <SurplusBadge variant={progress > 100 ? 'source' : 'contains'} />}
               {isClosedOnly && (
                 <span className={styles.closedBadge}>
                   <Flag size={10} strokeWidth={2.2} aria-hidden="true" />
                   Encerrado
-                </span>
-              )}
-              {isPreserved && (
-                <span className={styles.preservedBadge}>
-                  <Trash2 size={10} strokeWidth={2.2} aria-hidden="true" />
-                  Resultado preservado
                 </span>
               )}
               {isExcludedOnly && (
@@ -263,9 +254,8 @@ export default function TreeKrRow({
         children.map(child => {
           const childProgress = calculateKRProgress(child);
           const childClosed = !child.active;
-          const childPreserved = !!child.resultPreserved;
-          const childExcludedOnly = !!child.deleted && !child.resultPreserved;
-          const childClosedOnly = childClosed && !childPreserved && !child.deleted;
+          const childExcludedOnly = !!child.deleted;
+          const childClosedOnly = childClosed && !child.deleted;
           const childFading = isKrFading?.(child.id) ?? false;
           // Permissão POR sub-KR · colaborador só gerencia o sub-KR de que é
           // responsável (canCloseKr pula a lógica de líder pra colaborador).
@@ -316,19 +306,13 @@ export default function TreeKrRow({
                 <p className={styles.krChildTitle} title={child.title}>
                   {truncate(child.title, KR_TITLE_MAX_DISPLAY)}
                 </p>
-                {(childProgress > 100 || childClosedOnly || childExcludedOnly || childPreserved || child.restricted) && (
+                {(childProgress > 100 || childClosedOnly || childExcludedOnly || child.restricted) && (
                   <div className={styles.krMetaRow}>
                     {childProgress > 100 && <SurplusBadge variant="source" />}
                     {childClosedOnly && (
                       <span className={styles.closedBadge}>
                         <Flag size={10} strokeWidth={2.2} aria-hidden="true" />
                         Encerrado
-                      </span>
-                    )}
-                    {childPreserved && (
-                      <span className={styles.preservedBadge}>
-                        <Trash2 size={10} strokeWidth={2.2} aria-hidden="true" />
-                        Resultado preservado
                       </span>
                     )}
                     {childExcludedOnly && (

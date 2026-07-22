@@ -1,4 +1,4 @@
-import { Archive, ChevronRight, EyeOff, KeyRound } from 'lucide-react';
+import { ChevronRight, EyeOff, KeyRound } from 'lucide-react';
 import type { KeyResult, OKR } from '../types';
 import { calculateKRProgress } from '../logic/progress';
 import { isKrComplete } from '../logic/completeness';
@@ -58,11 +58,9 @@ export default function ChildKrRow({
   const isV7 = version === 'v7';
   const manager = getManagerForKr(kr, okrs, krs);
   const progress = calculateKRProgress(kr);
-  // KR filho removido com resultado preservado · read-only, sem ações, mas segue
-  // contando no consolidado da origem (política do Admin · Configurações).
-  const isPreserved = !!kr.resultPreserved;
-  // KR filho encerrado · read-only e esmaecido (só "Reabrir KR"). Não vale pra preservado.
-  const isClosed = !kr.active && !isPreserved;
+  // KR filho encerrado · read-only e esmaecido (só "Reabrir KR"). O resultado segue
+  // contando no consolidado da origem. Excluído (soft-delete) não chega aqui em A (hard-delete).
+  const isClosed = !kr.active && !kr.deleted;
 
   // Ciclo encerrado · qualquer escrita pede reabertura em vez de executar.
   const guardWrite = (action: () => void) => () => {
@@ -123,19 +121,13 @@ export default function ChildKrRow({
             <p className={krStyles.krTitle} title={kr.title}>
               {truncate(kr.title, KR_TITLE_MAX_DISPLAY)}
             </p>
-            {(progress > 100 || kr.restricted || isPreserved) && (
+            {(progress > 100 || kr.restricted) && (
               <div className={krStyles.krMetaRow}>
                 {progress > 100 && <SurplusBadge variant="source" />}
                 {kr.restricted && (
                   <span className={krStyles.restrictedBadge}>
                     <EyeOff size={10} strokeWidth={2.2} aria-hidden="true" />
                     Restrito
-                  </span>
-                )}
-                {isPreserved && (
-                  <span className={krStyles.restrictedBadge}>
-                    <Archive size={10} strokeWidth={2.2} aria-hidden="true" />
-                    Resultado preservado
                   </span>
                 )}
               </div>
@@ -151,10 +143,7 @@ export default function ChildKrRow({
         <div onClick={event => event.stopPropagation()}>
           <DropdownMenu
             items={
-              isPreserved
-                ? // Preservado · read-only · sem ações (o resultado segue no consolidado).
-                  []
-                : isClosed
+              isClosed
                 ? canManageKr
                   ? [{ id: 'reopen', label: 'Reabrir KR', onSelect: guardWrite(() => reopenKR(kr.id)) }]
                   : []

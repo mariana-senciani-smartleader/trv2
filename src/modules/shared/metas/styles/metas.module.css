@@ -122,6 +122,42 @@
   white-space: nowrap;
 }
 
+/* A/B (V7) · overlay do seletor de apresentação, ancorado à direita da linha de
+   abas do ModuleHeader. O DS não expõe slot na barra de abas · a `.tabsCard` é o
+   último filho do header, então `bottom: 0` (relativo ao .headerWrap) cai na linha
+   de abas. Espelha o max-width/centralização e o padding interno (lg) da
+   `.tabsCardInner` do DS pra alinhar o A/B com a borda direita das abas. */
+.tabsToolbar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  /* Altura da .tabsCardInner do DS (Tabs + padding lg nos dois lados) · como a
+     `.tabsCard` é o último filho do header, casar essa altura com `bottom: 0`
+     centra o A/B na mesma linha das abas (o SegmentedControl é mais baixo que
+     as pills de aba, então sem isso ele descia ~5px). */
+  height: calc(46px + 2 * var(--sl-spacing-lg));
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  pointer-events: none;
+}
+
+.tabsToolbarInner {
+  width: 100%;
+  max-width: var(--sl-container-max-width);
+  box-sizing: border-box;
+  padding: 0 var(--sl-spacing-lg);
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.tabsToolbarInner > * {
+  pointer-events: auto;
+}
+
 .toastWrap {
   position: fixed;
   top: var(--sl-spacing-3xl);

@@ -4,6 +4,7 @@ import {
   Button,
   ModuleHeader,
   Notification,
+  SegmentedControl,
   Select,
   type ModuleHeaderTab,
 } from '@smartleader/ui';
@@ -42,12 +43,16 @@ interface ToastState extends SettingsToastPayload {
   id: number;
 }
 
-function renderTab(tab: OkrTab, onCycleCreated: () => void) {
+function renderTab(
+  tab: OkrTab,
+  onCycleCreated: () => void,
+  treeVariant: 'current' | 'new',
+) {
   switch (tab) {
     case 'overview':
       return <OkrsOverviewTab onCycleCreated={onCycleCreated} />;
     case 'hierarchy':
-      return <OkrsHierarchyTab onCycleCreated={onCycleCreated} />;
+      return <OkrsHierarchyTab onCycleCreated={onCycleCreated} treeVariant={treeVariant} />;
     case 'reports':
       return <OkrsReportsTab />;
     case 'settings':
@@ -67,6 +72,24 @@ export default function OkrsModuleContent() {
   // Sub-seletor de tipo de líder só aparece quando o perfil global é "Líder".
   const showLeaderViewSelect = currentProfile === 'leader';
   const [activeTab, setActiveTab] = useState<OkrTab>('overview');
+  /* A/B (V7) · apresentação da árvore: "current" (tabela) vs "new" (cards). O
+     seletor vive na barra de abas (overlay) e o estado é passado pra OkrsHierarchyTab.
+     Persistido pra conveniência do teste A/B. */
+  const [treeVariant, setTreeVariant] = useState<'current' | 'new'>(() => {
+    try {
+      return localStorage.getItem('okr-tree-variant') === 'new' ? 'new' : 'current';
+    } catch {
+      return 'current';
+    }
+  });
+  const changeTreeVariant = (next: 'current' | 'new') => {
+    setTreeVariant(next);
+    try {
+      localStorage.setItem('okr-tree-variant', next);
+    } catch {
+      /* sandbox · ignora */
+    }
+  };
   const [settingsModalOpen, setSettingsModalOpen] = useState(false);
   const [toast, setToast] = useState<ToastState | null>(null);
   const toastTimer = useRef<number | null>(null);
@@ -176,11 +199,29 @@ export default function OkrsModuleContent() {
         <div className={styles.heroToolbar}>
           <div className={styles.heroToolbarInner}>{headerActions}</div>
         </div>
+        {/* A/B (V7) · seletor de apresentação da árvore ancorado à direita da
+            linha de abas do ModuleHeader. Overlay porque o DS não expõe slot na
+            barra de abas · mesmo padrão do heroToolbar acima. Só na aba OKR. */}
+        {version === 'v7' && effectiveTab === 'hierarchy' && (
+          <div className={styles.tabsToolbar}>
+            <div className={styles.tabsToolbarInner}>
+              <SegmentedControl
+                value={treeVariant}
+                onChange={changeTreeVariant}
+                ariaLabel="Apresentação da árvore"
+                options={[
+                  { value: 'current', label: 'A' },
+                  { value: 'new', label: 'B' },
+                ]}
+              />
+            </div>
+          </div>
+        )}
       </div>
 
       <div className={styles.body}>
         <div className={styles.okrsPanel}>
-          {renderTab(effectiveTab, () => setActiveTab('hierarchy'))}
+          {renderTab(effectiveTab, () => setActiveTab('hierarchy'), treeVariant)}
         </div>
       </div>
 

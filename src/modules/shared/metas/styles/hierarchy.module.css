@@ -110,6 +110,15 @@
   border-bottom: 1px solid var(--sl-border-secondary);
 }
 
+/* A/B "Nova" · o shell não tem moldura e a árvore (`.tree`) e o card de ciclo
+   (`.cycleBarNova`) ficam rentes à borda interna do painel externo. A toolbar
+   herdava o padding lateral 3xl, jogando busca e "Criar OKR" 24px pra dentro ·
+   zera o horizontal pra alinhar as bordas do conteúdo com os cards abaixo. */
+.toolbarNova {
+  padding-left: 0;
+  padding-right: 0;
+}
+
 .toolbarSearchWrapper {
   position: relative;
   flex: 1;

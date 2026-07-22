@@ -19,6 +19,10 @@ interface OkrCardsTreeProps {
   isKrHidden?: (kr: KeyResult) => boolean;
   /** B (Nova) · KR preservado-removido na janela de saída · aplica fade antes de sumir. */
   isKrFading?: (krId: string) => boolean;
+  /** B (Nova) · OKR que sai da árvore (excluído/encerrado) · esconde no RENDER fora da graça/toggle. */
+  isOkrHidden?: (okr: OKR) => boolean;
+  /** B (Nova) · OKR na janela de saída · aplica fade antes de sumir. */
+  isOkrFading?: (okrId: string) => boolean;
   hasActiveSearch: boolean;
   onEditOkr: (okr: OKR) => void;
   onDeleteOkr: (okr: OKR) => void;
@@ -67,15 +71,19 @@ export default function OkrCardsTree({
     ...rest,
   };
 
+  // Esconde do RENDER os OKRs de Org que saíram (excluídos/encerrados) fora da
+  // janela de graça e do toggle · seguem disponíveis pra graça/reveal.
+  const visibleOrgOkrs = orgOkrs.filter(okr => !(rest.isOkrHidden?.(okr) ?? false));
+
   return (
     <div className={styles.tree}>
       <div className={styles.sectionTag}>
         <Globe size={15} strokeWidth={2} aria-hidden="true" />
         OKRs da Organização
-        <span className={styles.sectionCount}>{orgOkrs.length}</span>
+        <span className={styles.sectionCount}>{visibleOrgOkrs.length}</span>
       </div>
 
-      {orgOkrs.length === 0 && searchFlatKrs.length === 0 ? (
+      {visibleOrgOkrs.length === 0 && searchFlatKrs.length === 0 ? (
         <p className={styles.empty}>
           {hasActiveSearch
             ? 'Nenhum OKR encontrado para essa busca'
@@ -83,7 +91,7 @@ export default function OkrCardsTree({
         </p>
       ) : (
         <>
-          {orgOkrs.map(okr => (
+          {visibleOrgOkrs.map(okr => (
             <TreeOkrCard key={okr.id} okr={okr} {...cardProps} />
           ))}
           {searchFlatKrs.map(kr => (

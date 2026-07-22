@@ -29,6 +29,10 @@ export interface TreeOkrCardProps {
   isKrHidden?: (kr: KeyResult) => boolean;
   /** B (Nova) · KR preservado-removido na janela de saída · aplica fade antes de sumir. */
   isKrFading?: (krId: string) => boolean;
+  /** B (Nova) · OKR de Time aninhado que saiu (excluído/encerrado) · esconde no RENDER fora da graça/toggle. */
+  isOkrHidden?: (okr: OKR) => boolean;
+  /** B (Nova) · OKR na janela de saída · aplica fade antes de sumir. */
+  isOkrFading?: (okrId: string) => boolean;
   onEditOkr: (okr: OKR) => void;
   onDeleteOkr: (okr: OKR) => void;
   onCloseOkr?: (okr: OKR) => void;
@@ -96,7 +100,13 @@ export default function TreeOkrCard(props: TreeOkrCardProps) {
       !(props.isKrHidden?.(kr) ?? false),
   );
   const teamChildren = !isTeam
-    ? cycleOkrs.filter(o => o.parentOkrId === okr.id && o.ownerType === 'team' && isOkrVisible(o))
+    ? cycleOkrs.filter(
+        o =>
+          o.parentOkrId === okr.id &&
+          o.ownerType === 'team' &&
+          isOkrVisible(o) &&
+          !(props.isOkrHidden?.(o) ?? false),
+      )
     : [];
 
   // Estado de expansão inicializado do store (sobrevive ao desmonte · troca
@@ -193,7 +203,7 @@ export default function TreeOkrCard(props: TreeOkrCardProps) {
 
   const card = (
     <div
-      className={`${styles.okrCard} ${isTeam ? styles.okrTeam : styles.okrOrg} ${isClosed ? styles.okrCardClosed : ''}`.trim().replace(/\s+/g, ' ')}
+      className={`${styles.okrCard} ${isTeam ? styles.okrTeam : styles.okrOrg} ${isClosed ? styles.okrCardClosed : ''} ${props.isOkrFading?.(okr.id) ? styles.preservedLeaving : ''}`.trim().replace(/\s+/g, ' ')}
     >
       <div
         role="button"

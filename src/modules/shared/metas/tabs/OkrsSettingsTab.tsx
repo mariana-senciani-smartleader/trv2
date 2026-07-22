@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Bell, BellOff, Calendar, Crown, GitBranch, User } from 'lucide-react';
+import { Bell, BellOff, Calendar, Crown, User } from 'lucide-react';
 import { Button, Notification, Toggle } from '@smartleader/ui';
 import { frequencyLabel, type Frequency } from '../logic/settings';
 import { useMetas } from '../../../../hooks/useMetas';
@@ -21,8 +21,6 @@ interface ToastState {
 export default function OkrsSettingsTab() {
   const { version } = useMetasOkrVersion();
   const {
-    preserveChildResultOnRemoval,
-    setPreserveChildResultOnRemoval,
     notificationSettings,
     updateNotificationSettings,
   } = useMetas();
@@ -164,50 +162,6 @@ export default function OkrsSettingsTab() {
       />
 
       <SettingsCycleAuditSection isV5={isV5} />
-
-      <div className={`${isV5 ? styles.introV5 : styles.intro} ${styles.sectionGroupHeader}`}>
-        {isV5 ? (
-          <h2 className={styles.introTitle}>Decomposição de KR</h2>
-        ) : (
-          <div className={styles.introTitleRow}>
-            <GitBranch size={20} strokeWidth={2} aria-hidden="true" />
-            <h2 className={styles.introTitle}>Decomposição de KR</h2>
-          </div>
-        )}
-      </div>
-
-      <section className={isV5 ? styles.sectionRowV5 : `${styles.sectionCard} ${styles.masterCard}`}>
-        <div className={styles.masterTextBlock}>
-          {!isV5 && (
-            <span className={styles.masterIcon} aria-hidden="true">
-              <GitBranch size={16} strokeWidth={2} />
-            </span>
-          )}
-          <div className={styles.masterText}>
-            <h3 className={styles.masterTitle}>Ao remover um KR filho que já tem resultado</h3>
-            <p className={styles.masterHint}>
-              {preserveChildResultOnRemoval ? (
-                <>
-                  <strong>Ativado</strong>, preserva o KR filho, mantendo-o como um registro
-                  somente leitura, e seu resultado continua somando ao progresso do KR de origem.
-                  Use para não perder a apuração já feita.
-                </>
-              ) : (
-                <>
-                  <strong>Desativado</strong>, limpa o KR filho, removendo-o do progresso do KR de
-                  origem, que é recalculado sem ele. Use quando quiser desconsiderar os valores
-                  gerados pelos check-ins do KR filho removido.
-                </>
-              )}
-            </p>
-          </div>
-        </div>
-        <Toggle
-          checked={preserveChildResultOnRemoval}
-          onChange={setPreserveChildResultOnRemoval}
-          aria-label="Preservar o resultado ao remover um KR filho"
-        />
-      </section>
 
       <div className={isV5 ? styles.saveAreaV5 : styles.saveArea}>
         <Button variant="primary" size="md" onClick={handleSave}>

@@ -8,14 +8,20 @@ interface ConfirmCloseKrModalProps {
   kr: KeyResult | null;
   /** Disparado após encerrar com sucesso · usado pra toast de sucesso no pai. */
   onConfirmed?: () => void;
+  /** B (Nova) · ids encerrados (KR + subárvore). Usado pra exibição transitória de
+   *  3s + fade antes de sumir da árvore (mesma animação do soft-delete). */
+  onClosed?: (krIds: string[]) => void;
 }
 
-export default function ConfirmCloseKrModal({ open, onClose, kr, onConfirmed }: ConfirmCloseKrModalProps) {
+export default function ConfirmCloseKrModal({ open, onClose, kr, onConfirmed, onClosed }: ConfirmCloseKrModalProps) {
   const { closeKR, krs } = useMetas();
   if (!kr) return null;
 
+  const subKrs = krs.filter(child => child.parentKrId === kr.id);
+
   const handleConfirm = () => {
     closeKR(kr.id);
+    onClosed?.([kr.id, ...subKrs.map(s => s.id)]);
     onConfirmed?.();
     onClose();
   };
@@ -42,8 +48,10 @@ export default function ConfirmCloseKrModal({ open, onClose, kr, onConfirmed }: 
       }
     >
       <p style={{ color: 'var(--sl-text-secondary)', fontSize: 'var(--sl-text-sm)', margin: 0 }}>
-        Você está prestes a encerrar o KR <strong>{kr.title}</strong>. Após o encerramento, ele
-        deixa de receber check-ins e some da lista de KRs ativos.
+        Você está prestes a encerrar o KR <strong>{kr.title}</strong>. O resultado apurado fica
+        <strong> congelado e continua contando no consolidado</strong>; ele deixa de receber
+        check-ins e cobranças de atualização/atraso, e sai da lista de KRs ativos. Você pode
+        reabrir depois.
         {activeSubKrs.length > 0 && (
           <>
             {' '}

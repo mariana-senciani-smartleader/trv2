@@ -54,8 +54,10 @@ function genId(prefix: string): string {
 function recomputeParents(krs: KeyResult[]): KeyResult[] {
   const childrenByParent = new Map<string, KeyResult[]>();
   for (const kr of krs) {
-    // Filhos ativos + os removidos com resultado preservado (seguem no consolidado).
-    if ((kr.active || kr.resultPreserved) && kr.parentKrId) {
+    // Conta todo filho que NÃO foi excluído · ativo e encerrado (active:false) ambos
+    // seguem no consolidado (encerrar preserva o resultado); só o excluído (soft-delete)
+    // fica de fora. Mesma regra do nível raiz (progress.ts · calculateOKRProgress).
+    if (!kr.deleted && kr.parentKrId) {
       const arr = childrenByParent.get(kr.parentKrId);
       if (arr) arr.push(kr);
       else childrenByParent.set(kr.parentKrId, [kr]);
@@ -102,9 +104,6 @@ export function MetasProvider({ children }: { children: ReactNode }) {
   const [okrs, setOkrs] = useState<OKR[]>(mockOKRs);
   const [krs, setKrs] = useState<KeyResult[]>(() => recomputeParents(mockKRs));
   const [checkIns, setCheckIns] = useState<CheckIn[]>(mockCheckIns);
-  // Política do Admin (Configurações) · ao remover um KR filho com resultado: preservar
-  // (padrão) mantém a contribuição no consolidado da origem; limpar recalcula sem ele.
-  const [preserveChildResultOnRemoval, setPreserveChildResultOnRemoval] = useState(true);
   // Configurações de notificação de check-in (Admin · Configurações) · a tela de
   // settings commita aqui no Salvar; o detalhe do KR lê pra montar o tooltip.
   const [notificationSettings, setNotificationSettings] = useState<NotificationSettings>(
@@ -457,13 +456,18 @@ export function MetasProvider({ children }: { children: ReactNode }) {
   );
 
   /**
-   * Reabre um KR encerrado · `active:true`, em cascata pros KRs filho (qualquer
-   * profundidade via parentKrId).
+   * Reabre/restaura um KR · `active:true` e limpa `deleted`, em cascata pros KRs
+   * filho (qualquer profundidade via parentKrId). Serve tanto pra reabrir um
+   * encerrado quanto pra restaurar um excluído (soft-delete) · o KR volta limpo.
    */
   const reopenKR = useCallback(
     (id: string) => {
       const ids = collectKrSubtree(id);
-      setKrs(prev => recomputeParents(prev.map(kr => (ids.has(kr.id) ? { ...kr, active: true } : kr))));
+      setKrs(prev =>
+        recomputeParents(
+          prev.map(kr => (ids.has(kr.id) ? { ...kr, active: true, deleted: false } : kr)),
+        ),
+      );
     },
     [collectKrSubtree],
   );
@@ -803,8 +807,6 @@ export function MetasProvider({ children }: { children: ReactNode }) {
       deleteKR,
       reopenKR,
       closeKR,
-      preserveChildResultOnRemoval,
-      setPreserveChildResultOnRemoval,
       notificationSettings,
       updateNotificationSettings,
       addCheckIn,
@@ -852,7 +854,6 @@ export function MetasProvider({ children }: { children: ReactNode }) {
       deleteKR,
       reopenKR,
       closeKR,
-      preserveChildResultOnRemoval,
       notificationSettings,
       updateNotificationSettings,
       addCheckIn,

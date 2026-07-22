@@ -83,12 +83,11 @@ export interface KeyResult {
    *  (que pode ser reatribuído a outra pessoa). undefined = criado por Admin (sem
    *  persona) ou KR legado. Base do "Bloquear edição". */
   createdBy?: string;
-  /** KR filho removido com a política "Preservar" (Configurações): sai da gestão
-   *  (read-only, sem check-in) mas continua contando no consolidado do KR de origem. */
-  resultPreserved?: boolean;
-  /** Excluído em soft-delete (apresentação Nova/B): sai da árvore mas fica retido
-   *  no estado · revelável pelo "Mostrar excluídos". `resultPreserved` é o subcaso
-   *  de filho que segue contando no consolidado. A versão A faz hard-delete. */
+  /** Excluído em soft-delete (apresentação Nova/B): sai da árvore e o resultado
+   *  é DESCONSIDERADO do consolidado. Fica retido no estado · revelável por
+   *  "Visibilidade › Excluídos" e restaurável. A versão A faz hard-delete.
+   *  Para MANTER o resultado no consolidado, a ação é "Encerrar" (active:false),
+   *  não excluir · quem não foi excluído (`!deleted`) segue contando. */
   deleted?: boolean;
   lastCheckinDate?: string;
   active: boolean;
