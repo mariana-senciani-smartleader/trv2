@@ -13,6 +13,13 @@
   transition: filter 0.2s ease, opacity 0.2s ease;
 }
 
+/* A/B · apresentação "Nova" (cards) · sem a moldura do shell · a árvore flutua
+   no painel externo (que já é arredondado). Só o Nova · a "Atual" mantém o frame. */
+.shellNova {
+  border: none;
+  background: transparent;
+}
+
 .shellWrapper {
   position: relative;
 }
@@ -74,6 +81,13 @@
   padding: var(--sl-spacing-xl) var(--sl-spacing-3xl);
 }
 
+/* A/B "Nova" · o shell não tem moldura, então o cycleBar vira um card com borda
+   completa e cantos arredondados (control card). */
+.cycleBarNova {
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-2xl);
+}
+
 .cycleBarStart {
   display: flex;
   align-items: center;
@@ -96,12 +110,46 @@
   border-bottom: 1px solid var(--sl-border-secondary);
 }
 
+/* A/B "Nova" · o shell não tem moldura e a árvore (`.tree`) e o card de ciclo
+   (`.cycleBarNova`) ficam rentes à borda interna do painel externo. A toolbar
+   herdava o padding lateral 3xl, jogando busca e "Criar OKR" 24px pra dentro ·
+   zera o horizontal pra alinhar as bordas do conteúdo com os cards abaixo. */
+.toolbarNova {
+  padding-left: 0;
+  padding-right: 0;
+}
+
 .toolbarSearchWrapper {
   position: relative;
   flex: 1;
   min-width: 260px;
   max-width: 420px;
 }
+
+/* B (Nova) · com o seletor "Visibilidade" na barra, a busca ganha largura fixa
+   (não encolhe). Assim a borda esquerda do seletor fica ancorada e ele cresce pra
+   DIREITA · o espaçador à direita absorve o crescimento em vez de puxar a busca. */
+.toolbar:has(.toolbarVisibility) .toolbarSearchWrapper {
+  flex: 0 0 auto;
+  width: 360px;
+}
+
+/* B (Nova) · seletor "Visibilidade" (MultiSelect) no lugar dos toggles · título
+   inline à esquerda + controle de largura fixa pra não esticar na barra. */
+.toolbarVisibility {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  flex-shrink: 0;
+}
+
+.toolbarVisibilityLabel {
+  font-size: var(--sl-text-sm);
+  font-weight: 500;
+  color: var(--sl-text-secondary);
+  white-space: nowrap;
+}
+
 
 .toolbarSearchIcon {
   position: absolute;

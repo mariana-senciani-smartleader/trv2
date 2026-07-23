@@ -252,9 +252,9 @@ export function filterLeafKrs(cycleKrs: KeyResult[]): KeyResult[] {
  * Check-in do KR pai no detalhe e na árvore.
  */
 export function krHasChildren(krId: string, cycleKrs: KeyResult[]): boolean {
-  // Qualquer filho presente conta (ativo ou encerrado) · enquanto houver algum, a origem
-  // segue decomposta (check-in nos filhos, não direto). O excluído é hard-delete · já saiu.
-  return cycleKrs.some(kr => kr.parentKrId === krId);
+  // Filhos não-excluídos contam (ativos e encerrados) · enquanto houver algum, a origem
+  // segue decomposta (check-in nos filhos, não direto). Só o excluído (soft-delete) sai.
+  return cycleKrs.some(kr => !kr.deleted && kr.parentKrId === krId);
 }
 
 /**

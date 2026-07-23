@@ -8,6 +8,9 @@ interface ConfirmDeleteOkrModalProps {
   okr: OKR | null;
   /** Disparado após excluir com sucesso · usado pra toast de sucesso no pai. */
   onConfirmed?: () => void;
+  /** B (Nova) · ids que saem (OKR + OKRs de Time + KRs em cascata) · exibição
+   *  transitória de 3s + fade antes de sumir da árvore. */
+  onLeaving?: (ids: string[]) => void;
 }
 
 export default function ConfirmDeleteOkrModal({
@@ -15,6 +18,7 @@ export default function ConfirmDeleteOkrModal({
   onClose,
   okr,
   onConfirmed,
+  onLeaving,
 }: ConfirmDeleteOkrModalProps) {
   const { deleteOKR, okrs, krs, deletedOkrIds } = useMetas();
   if (!okr) return null;
@@ -36,6 +40,9 @@ export default function ConfirmDeleteOkrModal({
   const krsToRemove = krs.filter(kr => cascadeOkrIds.has(kr.okrId));
 
   const handleConfirm = () => {
+    // Antes de excluir, sinaliza a saída (OKR + descendentes + KRs) pra Nova tocar a
+    // animação de graça+fade · o deleteOKR remove do cálculo, mas o render segura 3s.
+    onLeaving?.([...cascadeOkrIds, ...krsToRemove.map(k => k.id)]);
     deleteOKR(okr.id);
     onConfirmed?.();
     onClose();

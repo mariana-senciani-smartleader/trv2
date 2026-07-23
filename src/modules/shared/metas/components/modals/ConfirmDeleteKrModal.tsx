@@ -8,9 +8,15 @@ interface ConfirmDeleteKrModalProps {
   kr: KeyResult | null;
   /** Disparado após excluir com sucesso · usado pra toast de sucesso no pai. */
   onConfirmed?: () => void;
+  /** B (Nova) · exclusão vira soft-delete retido (revelável por "Mostrar excluídos")
+   *  em vez de hard-delete. A versão A (atual) mantém a remoção definitiva. */
+  softDelete?: boolean;
+  /** B (Nova) · ids soft-excluídos (KR + subárvore). Usado pra exibição transitória
+   *  de 5s + fade antes de sumir da árvore. */
+  onExcluded?: (krIds: string[]) => void;
 }
 
-export default function ConfirmDeleteKrModal({ open, onClose, kr, onConfirmed }: ConfirmDeleteKrModalProps) {
+export default function ConfirmDeleteKrModal({ open, onClose, kr, onConfirmed, softDelete, onExcluded }: ConfirmDeleteKrModalProps) {
   const { deleteKR, updateKR, krs } = useMetas();
   if (!kr) return null;
 
@@ -21,14 +27,30 @@ export default function ConfirmDeleteKrModal({ open, onClose, kr, onConfirmed }:
   const parent = kr.parentKrId ? krs.find(k => k.id === kr.parentKrId) : undefined;
   const childHasResult = !!kr.parentKrId && kr.lastCheckinDate != null;
 
+  const recalcParentIfLastChild = () => {
+    if (!(childHasResult && parent)) return;
+    // recomputeParents ignora o excluído; se era o último sub-KR que contava
+    // (não-excluído), a origem volta ao valor inicial.
+    const remaining = krs.filter(
+      k => k.id !== kr.id && k.parentKrId === kr.parentKrId && !k.deleted,
+    );
+    if (remaining.length === 0) {
+      updateKR(parent.id, { currentValue: parent.initialValue, lastCheckinDate: undefined });
+    }
+  };
+
   const handleConfirm = () => {
-    deleteKR(kr.id);
-    if (childHasResult && parent) {
-      // Sem mais filhos, a origem volta ao valor inicial e a receber check-in direto.
-      const remaining = krs.filter(k => k.id !== kr.id && k.parentKrId === kr.parentKrId);
-      if (remaining.length === 0) {
-        updateKR(parent.id, { currentValue: parent.initialValue, lastCheckinDate: undefined });
-      }
+    if (softDelete) {
+      // B (Nova) · soft-delete: o KR fica retido no estado (revelável por
+      // "Visibilidade › Excluídos") e o resultado sai do consolidado.
+      updateKR(kr.id, { active: false, deleted: true });
+      subKrs.forEach(sk => updateKR(sk.id, { active: false, deleted: true }));
+      recalcParentIfLastChild();
+      onExcluded?.([kr.id, ...subKrs.map(s => s.id)]);
+    } else {
+      // A (atual) · hard-delete (remove KR + sub-KRs do estado) e recalcula a origem.
+      deleteKR(kr.id);
+      recalcParentIfLastChild();
     }
     onConfirmed?.();
     onClose();
@@ -39,7 +61,7 @@ export default function ConfirmDeleteKrModal({ open, onClose, kr, onConfirmed }:
       open={open}
       onClose={onClose}
       dismissible={false}
-      title={kr.parentKrId ? 'Remover KR filho?' : 'Excluir KR?'}
+      title={kr.parentKrId ? 'Remover sub-KR?' : 'Excluir KR?'}
       size="md"
       actions={
         <>
@@ -47,7 +69,7 @@ export default function ConfirmDeleteKrModal({ open, onClose, kr, onConfirmed }:
             Cancelar
           </Button>
           <Button variant="destructive-primary" size="md" onClick={handleConfirm}>
-            {kr.parentKrId ? 'Remover KR filho' : 'Excluir KR'}
+            {kr.parentKrId ? 'Remover sub-KR' : 'Excluir KR'}
           </Button>
         </>
       }
@@ -55,17 +77,17 @@ export default function ConfirmDeleteKrModal({ open, onClose, kr, onConfirmed }:
       <p style={{ color: 'var(--sl-text-secondary)', fontSize: 'var(--sl-text-sm)', margin: 0 }}>
         {childHasResult ? (
           <>
-            Você está prestes a remover o KR filho <strong>{kr.title}</strong>, que já possui
+            Você está prestes a excluir o sub-KR <strong>{kr.title}</strong>, que já possui
             resultado apurado.
             <br />
             <br />
             O resultado será <strong>desconsiderado do consolidado</strong>: o KR de origem é
-            recalculado sem este filho (e volta ao valor inicial se for o último).
+            recalculado sem este sub-KR (e volta ao valor inicial se for o último).
             <br />
             <br />
             <span style={{ color: 'var(--sl-text-tertiary)' }}>
               Para manter o resultado no consolidado, use <strong>Encerrar</strong> em vez de
-              Remover.
+              Excluir.
             </span>
           </>
         ) : (
@@ -81,7 +103,9 @@ export default function ConfirmDeleteKrModal({ open, onClose, kr, onConfirmed }:
             {subKrs.length === 0 && <> Esta ação também excluirá os check-ins relacionados.</>}
             <br />
             <br />
-            Esta operação é permanente e não pode ser desfeita.
+            {softDelete
+              ? 'O resultado sai do consolidado. Você pode restaurar depois em Visibilidade › Excluídos.'
+              : 'Esta operação é permanente e não pode ser desfeita.'}
           </>
         )}
       </p>

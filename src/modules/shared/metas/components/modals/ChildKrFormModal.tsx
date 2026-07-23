@@ -5,7 +5,12 @@ import type { KeyResult, KRType } from '../../types';
 import { useMetas } from '../../../../../hooks/useMetas';
 import { useMetasOkrVersion } from '../../../../../hooks/useMetasOkrVersion';
 import { useMetasViewProfile } from '../../../../../hooks/useMetasViewProfile';
-import { currentUserName, isAllAccessView } from '../../logic/visibility';
+import {
+  currentUserName,
+  isAllAccessView,
+  isKrEditBlockedForViewer,
+  personaForViewProfile,
+} from '../../logic/visibility';
 import { collaboratorSector } from '../../logic/collaborators';
 import { selectOnFocus } from '../../logic/selectOnFocus';
 import { unitInputAddons } from '../../logic/unitInputAddons';
@@ -22,6 +27,9 @@ interface ChildKrFormModalProps {
   editing?: KeyResult | null;
   /** V7 quick-add · chamado quando o Save persiste (antes do onClose). */
   onSaved?: () => void;
+  /** Apresentação "Nova" (A/B) ativa · revela o controle Bloquear edição
+   *  (só existe no experimento B). */
+  novaPresentation?: boolean;
 }
 
 const TYPE_OPTIONS = [
@@ -35,6 +43,7 @@ function ChildKrFormBody({
   onSaved,
   onClose,
   onCancel,
+  novaPresentation,
 }: {
   parentKr: KeyResult;
   editing: KeyResult | null;
@@ -42,8 +51,9 @@ function ChildKrFormBody({
   onClose: () => void;
   /** Cancelar · abre a confirmação de descarte (não fecha direto). */
   onCancel: () => void;
+  novaPresentation?: boolean;
 }) {
-  const { addKR, updateKR, krs } = useMetas();
+  const { addKR, updateKR, krs, krEditRoles } = useMetas();
   const { version } = useMetasOkrVersion();
   const viewProfile = useMetasViewProfile();
   const isV5 = version === 'v5' || version === 'v6' || version === 'v7';
@@ -66,6 +76,7 @@ function ChildKrFormBody({
   const [unit, setUnit] = useState(parentKr.unit ?? '');
   const [type, setType] = useState<KRType>(parentKr.type);
   const [restricted, setRestricted] = useState(editing?.restricted ?? false);
+  const [editLocked, setEditLocked] = useState(editing?.editLocked ?? false);
   const [error, setError] = useState<string | null>(null);
 
   // Valor inicial obrigatório, mas aceita 0 · valida preenchimento, não falsy.
@@ -112,11 +123,25 @@ function ChildKrFormBody({
       unit: unit || 'Unidades',
       type,
       restricted,
+      editLocked,
+      // "Quem marcou edita" · carimba a persona ao ATIVAR o bloqueio; se já estava
+      // travado mantém o marcador original; ao desmarcar limpa. Admin → undefined (só-Admin).
+      editLockedBy: editLocked
+        ? editing?.editLocked
+          ? editing.editLockedBy
+          : personaForViewProfile(viewProfile) ?? undefined
+        : undefined,
     };
     if (editing) {
       updateKR(editing.id, data);
     } else {
-      addKR({ okrId: parentKr.okrId, parentKrId: parentKr.id, ...data });
+      // createdBy só na criação · persona de quem cria (undefined pra Admin).
+      addKR({
+        okrId: parentKr.okrId,
+        parentKrId: parentKr.id,
+        ...data,
+        createdBy: personaForViewProfile(viewProfile) ?? undefined,
+      });
     }
     onSaved?.();
     onClose();
@@ -202,19 +227,43 @@ function ChildKrFormBody({
         </div>
       )}
 
-      <label className={formStyles.checkboxRow}>
-        <input
-          type="checkbox"
-          checked={restricted}
-          onChange={e => setRestricted(e.target.checked)}
-        />
-        <span className={formStyles.checkboxText}>
-          <span className={formStyles.checkboxTitle}>Visibilidade restrita</span>
-          <span className={formStyles.checkboxHint}>
-            Apenas o responsável e gestores podem visualizar
+      <hr className={krStyles.detailDivider} />
+
+      <div className={formStyles.formGrid2}>
+        {/* Bloquear edição à esquerda pra bater com o modal de KR · Visibilidade
+            restrita à direita. Quando Bloquear edição não renderiza (fora da Nova,
+            ou o papel do viewer não pode editar pela config global · aí o checkbox
+            não faz sentido), a Visibilidade restrita ocupa a 1ª célula sozinha. */}
+        {novaPresentation && !isKrEditBlockedForViewer(viewProfile, krEditRoles) && (
+          <label className={formStyles.checkboxRow}>
+            <input
+              type="checkbox"
+              checked={editLocked}
+              onChange={e => setEditLocked(e.target.checked)}
+            />
+            <span className={formStyles.checkboxText}>
+              <span className={formStyles.checkboxTitle}>Bloquear edição</span>
+              <span className={formStyles.checkboxHint}>
+                Ao marcar, apenas você e administradores poderão editar este KR
+              </span>
+            </span>
+          </label>
+        )}
+
+        <label className={formStyles.checkboxRow}>
+          <input
+            type="checkbox"
+            checked={restricted}
+            onChange={e => setRestricted(e.target.checked)}
+          />
+          <span className={formStyles.checkboxText}>
+            <span className={formStyles.checkboxTitle}>Visibilidade restrita</span>
+            <span className={formStyles.checkboxHint}>
+              Apenas o responsável e gestores podem visualizar
+            </span>
           </span>
-        </span>
-      </label>
+        </label>
+      </div>
 
       <div className={isV5 ? formStyles.formActionsSpread : formStyles.formActions}>
         <Button variant="secondary" size="md" onClick={onCancel}>
@@ -239,6 +288,7 @@ export default function ChildKrFormModal({
   parentKr,
   editing,
   onSaved,
+  novaPresentation,
 }: ChildKrFormModalProps) {
   const { version } = useMetasOkrVersion();
   const isV5 = version === 'v5' || version === 'v6' || version === 'v7';
@@ -269,6 +319,7 @@ export default function ChildKrFormModal({
             onSaved={onSaved}
             onClose={onClose}
             onCancel={() => setConfirmingDiscard(true)}
+            novaPresentation={novaPresentation}
           />
         )}
       </Modal>

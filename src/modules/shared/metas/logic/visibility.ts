@@ -25,6 +25,18 @@ import { getManagerForKr } from './managers';
  */
 export type MetasViewProfile = 'admin' | 'leader-org' | 'leader-team' | 'collaborator';
 
+/**
+ * Papéis da config global "Quem pode editar KR" (Admin · Configurações). Granularidade
+ * de permissão (3 papéis), mais grossa que o `MetasViewProfile` (que separa Líder de
+ * Org/Time) · ambos os líderes caem em `leader` (Gestor).
+ */
+export const KR_EDIT_ROLES = ['admin', 'leader', 'collaborator'] as const;
+export type KrEditRole = (typeof KR_EDIT_ROLES)[number];
+
+export function isKrEditRole(value: string): value is KrEditRole {
+  return (KR_EDIT_ROLES as readonly string[]).includes(value);
+}
+
 const VIEW_PERSONA: Partial<Record<MetasViewProfile, string>> = {
   'leader-org': 'Roberta Souza',
   'leader-team': 'Mariana Costa',
@@ -110,6 +122,43 @@ export function canEditOkr(view: MetasViewProfile, okr: OKR): boolean {
   if (isAllAccessView(view)) return true;
   const persona = personaForViewProfile(view);
   return persona != null && okrResponsible(okr) === persona;
+}
+
+/**
+ * Pode editar este KR? Com "Bloquear edição" (editLocked) ativo, só o Admin e
+ * quem MARCOU o bloqueio (`editLockedBy`) editam · NÃO necessariamente quem criou
+ * nem o responsável (que pode ter sido reatribuído). Sem trava, a decisão fica com
+ * o gate de gestão do KR (canCloseKr) · este helper não restringe.
+ */
+export function canEditKr(view: MetasViewProfile, kr: KeyResult): boolean {
+  if (!kr.editLocked) return true;
+  if (isAllAccessView(view)) return true;
+  const persona = personaForViewProfile(view);
+  return persona != null && kr.editLockedBy === persona;
+}
+
+/** Mapeia o perfil de visualização (4 valores) no papel de permissão (3 papéis).
+ *  Líder de Org e de Time colapsam em `leader` (Gestor). */
+export function editRoleForViewProfile(view: MetasViewProfile): KrEditRole {
+  if (view === 'admin') return 'admin';
+  if (view === 'leader-org' || view === 'leader-team') return 'leader';
+  return 'collaborator';
+}
+
+/**
+ * Config global "Quem pode editar KR" (Admin · Configurações). O papel do viewer
+ * precisa estar na lista `editRoles` pra ele editar KR/sub-KR · fora dela, o item
+ * "Editar" some do menu e o checkbox "Bloquear edição" some dos modais (o viewer só
+ * visualiza). Gate ortogonal ao `editLocked` por-KR: vale mesmo sem trava individual.
+ */
+export function isKrEditBlockedForViewer(
+  view: MetasViewProfile,
+  editRoles: readonly KrEditRole[],
+): boolean {
+  const role = editRoleForViewProfile(view);
+  // Admin sempre edita · papel fixo, não desmarcável no MultiSelect de Configurações.
+  if (role === 'admin') return false;
+  return !editRoles.includes(role);
 }
 
 /** Há OKR de Time ou KR vinculado a este OKR (descendente direto, não deletado)? */
@@ -204,6 +253,29 @@ function domainOkrIds(view: MetasViewProfile, persona: string, okrs: OKR[], krs:
   return expandSubtree(roots, okrs);
 }
 
+/**
+ * KRs descendentes (qualquer profundidade) de algum KR cujo responsável é a
+ * persona. O dono do KR de origem gerencia toda a decomposição abaixo, então vê
+ * todos os sub-KRs · inclusive os marcados como Visibilidade restrita.
+ */
+function descendantsOfKrsOwnedBy(persona: string, krs: KeyResult[]): Set<string> {
+  const byId = new Map(krs.map(k => [k.id, k]));
+  const result = new Set<string>();
+  for (const kr of krs) {
+    let current = kr.parentKrId ? byId.get(kr.parentKrId) : undefined;
+    const seen = new Set<string>();
+    while (current && !seen.has(current.id)) {
+      seen.add(current.id);
+      if (current.responsible === persona) {
+        result.add(kr.id);
+        break;
+      }
+      current = current.parentKrId ? byId.get(current.parentKrId) : undefined;
+    }
+  }
+  return result;
+}
+
 export interface MetasVisibility {
   okrIds: Set<string>;
   krIds: Set<string>;
@@ -257,6 +329,12 @@ export function computeMetasVisibility(
       if (domain.has(kr.okrId) || kr.responsible === persona) krIds.add(kr.id);
     }
   }
+
+  // Dono do KR de origem · quem é responsável de um KR enxerga TODO o desdobramento
+  // abaixo dele (sub-KRs em qualquer profundidade), restrito ou não · é o gestor
+  // daquela decomposição. Vale pra líder e colaborador. Não anula o `restricted`
+  // entre irmãos-pares (quem só tem um sub-KR ao lado continua sem ver o restrito).
+  for (const id of descendantsOfKrsOwnedBy(persona, krs)) krIds.add(id);
 
   return { okrIds, krIds };
 }

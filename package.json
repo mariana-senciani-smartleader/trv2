@@ -27,7 +27,7 @@
     "@react-pdf/renderer": "^4.5.1",
     "@smartleader/ui": "^0.21.0",
     "@smartleader/ui-tokens": "^0.21.0",
-    "@tiptap/extension-collaboration": "3.27.3",
+    "@tiptap/extension-collaboration": "3.27.0",
     "@tiptap/y-tiptap": "3.0.5",
     "clsx": "^2.1.1",
     "country-flag-icons": "^1.6.20",

@@ -62,14 +62,14 @@ export default function KrRow({
   disabled,
   onBlockedWrite,
 }: KrRowProps) {
-  const { updateKR, addKR, reopenKR, krEditRestrictedToManager } = useMetas();
+  const { updateKR, addKR, reopenKR } = useMetas();
   const { version } = useMetasOkrVersion();
   const viewProfile = useMetasViewProfile();
   // Encerrar/Excluir KR · Admin, criador (responsável), ou Líder via subtree/cadeia de pai.
   const canManageKr = canCloseKr(viewProfile, kr, okrs, krs);
-  // Editar · segue o gate de gestão, MAS a policy "edição restrita ao Gestor" (Admin)
-  // tira a edição do Colaborador. Encerrar/Excluir/Criar seguem no canManageKr.
-  const canEditThisKr = canManageKr && !(krEditRestrictedToManager && viewProfile === 'collaborator');
+  // Editar segue o gate de gestão. O controle "quem pode editar" (krEditRoles) é
+  // exclusivo da apresentação Nova (B) · a Atual/V7 não restringe edição.
+  const canEditThisKr = canManageKr;
   // V3 herda o visual da V2 · V4 cai no fallback V1 · V5 substitui painel inline por modal
   const isV2 = version === 'v2' || version === 'v3';
   const isV5 = version === 'v5' || version === 'v6' || version === 'v7';

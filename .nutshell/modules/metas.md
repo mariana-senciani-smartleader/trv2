@@ -285,6 +285,17 @@ Todo `delete*` passa por modal de confirmação:
 
 `deactivateOKR` (soft-delete via dropdown "Encerrar OKR") **não** pede confirmação · é reversível mudando `active: false`.
 
+### Encerrar vs Excluir · semântica única (KR, KR filho, OKR)
+
+Modelo em dois estados (o antigo "excluir com resultado preservado" e a flag `resultPreserved` + a política `preserveChildResultOnRemoval` foram **removidos** · redundantes com Encerrar):
+
+| Ação | Flags | Consolidado da origem / média | Notificações | Visibilidade | Reversível |
+|---|---|---|---|---|---|
+| **Encerrar** | `active:false` | **continua contando** (preserva o resultado congelado) | para de cobrar check-in/atraso (filtro `active` na Overview) | esmaecido · toggle "Encerrados" · pill "Encerrado" | "Reabrir KR" (`reopenKR` · `active:true, deleted:false`) |
+| **Excluir** | `deleted:true` (B soft-delete · A hard-delete) | **desconsidera** (sai da conta) | n/a | some · toggle "Excluídos" (só B) | restaurável em B via "Reabrir" |
+
+Regra única de contagem em **todos os níveis**: *conta o que não foi excluído* (`!deleted`). `recomputeParents` (nível filho, `MetasProvider`) foi alinhada ao que `progress.ts`/`calculateOKRProgress` já fazia no nível raiz/OKR. Vale para A **e** B (decisão explícita do PO · a consolidação é dado compartilhado, não daria pra confinar à Nova sem tornar o cálculo presentation-aware). Cópia em `ConfirmCloseKrModal` ("congelado e continua contando") e `ConfirmDeleteKrModal` ("desconsiderado · use Encerrar para manter").
+
 ### CRUD de Ciclo · menu 3-pontos (Admin)
 
 A toolbar de ciclo (`cycleBar` em `OkrsHierarchyTab`) fecha o CRUD do ciclo · tudo restrito ao Admin (o bloco inteiro é `isAdmin &&`). Botões diretos: **Criar ciclo** e **Encerrar ciclo** (destructive, `disabled` quando encerrado). Um `MetasDropdownMenu` (3-pontos) à direita do Encerrar agrupa as ações sobre o **ciclo selecionado** (`activeCycle`):

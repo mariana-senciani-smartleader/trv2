@@ -5,7 +5,12 @@ import type { KeyResult, KRType } from '../../types';
 import { useMetas } from '../../../../../hooks/useMetas';
 import { useMetasOkrVersion } from '../../../../../hooks/useMetasOkrVersion';
 import { useMetasViewProfile } from '../../../../../hooks/useMetasViewProfile';
-import { currentUserName, isAllAccessView } from '../../logic/visibility';
+import {
+  currentUserName,
+  isAllAccessView,
+  isKrEditBlockedForViewer,
+  personaForViewProfile,
+} from '../../logic/visibility';
 import { collaboratorSector } from '../../logic/collaborators';
 import { selectOnFocus } from '../../logic/selectOnFocus';
 import { unitInputAddons } from '../../logic/unitInputAddons';
@@ -24,6 +29,9 @@ interface KrFormModalProps {
   editing?: KeyResult | null;
   /** V7 quick-add · chamado quando o Save persiste (antes do onClose). */
   onSaved?: () => void;
+  /** Apresentação "Nova" (A/B) ativa · revela os controles Visibilidade restrita
+   *  e Bloquear edição (só existem no experimento B). */
+  novaPresentation?: boolean;
 }
 
 const TYPE_OPTIONS = [
@@ -60,6 +68,7 @@ function KrFormBody({
   onSaved,
   onClose,
   onCancel,
+  novaPresentation,
 }: {
   okrId: string;
   editing: KeyResult | null;
@@ -67,8 +76,9 @@ function KrFormBody({
   onClose: () => void;
   /** Cancelar · abre a confirmação de descarte (não fecha direto). */
   onCancel: () => void;
+  novaPresentation?: boolean;
 }) {
-  const { addKR, updateKR, deleteKR, krs } = useMetas();
+  const { addKR, updateKR, deleteKR, krs, krEditRoles } = useMetas();
   const { version } = useMetasOkrVersion();
   const viewProfile = useMetasViewProfile();
   const isV5 = version === 'v5' || version === 'v6' || version === 'v7';
@@ -87,6 +97,7 @@ function KrFormBody({
   );
   const [unit, setUnit] = useState(editing?.unit ?? '');
   const [type, setType] = useState<KRType>(editing?.type ?? 'growth');
+  const [editLocked, setEditLocked] = useState(editing?.editLocked ?? false);
   const [error, setError] = useState<string | null>(null);
   const [confirmingTypeChange, setConfirmingTypeChange] = useState(false);
 
@@ -143,6 +154,14 @@ function KrFormBody({
       targetValue: target,
       unit: unit || 'Unidades',
       type,
+      editLocked,
+      // "Quem marcou edita" · carimba a persona ao ATIVAR o bloqueio; se já estava
+      // travado mantém o marcador original; ao desmarcar limpa. Admin → undefined (só-Admin).
+      editLockedBy: editLocked
+        ? editing?.editLocked
+          ? editing.editLockedBy
+          : personaForViewProfile(viewProfile) ?? undefined
+        : undefined,
     };
     if (editing) {
       if (typeChanged) {
@@ -158,7 +177,8 @@ function KrFormBody({
         }
       }
     } else {
-      addKR({ okrId, ...data });
+      // createdBy só na criação · persona de quem cria (undefined pra Admin).
+      addKR({ okrId, ...data, createdBy: personaForViewProfile(viewProfile) ?? undefined });
     }
     onSaved?.();
     onClose();
@@ -295,6 +315,27 @@ function KrFormBody({
           </div>
         )}
 
+        {/* Config global "Quem pode editar KR" · se o papel do viewer não pode
+            editar, o checkbox não faz sentido pra ele · esconde. */}
+        {novaPresentation && !isKrEditBlockedForViewer(viewProfile, krEditRoles) && (
+          <>
+            <hr className={krStyles.detailDivider} />
+            <label className={formStyles.checkboxRow}>
+              <input
+                type="checkbox"
+                checked={editLocked}
+                onChange={e => setEditLocked(e.target.checked)}
+              />
+              <span className={formStyles.checkboxText}>
+                <span className={formStyles.checkboxTitle}>Bloquear edição</span>
+                <span className={formStyles.checkboxHint}>
+                  Ao marcar, apenas você e administradores poderão editar este KR
+                </span>
+              </span>
+            </label>
+          </>
+        )}
+
         <div className={isV5 ? formStyles.formActionsSpread : formStyles.formActions}>
           <Button variant="secondary" size="md" onClick={onCancel}>
             Cancelar
@@ -351,6 +392,7 @@ export default function KrFormModal({
   okrId,
   editing,
   onSaved,
+  novaPresentation,
 }: KrFormModalProps) {
   const { version } = useMetasOkrVersion();
   const isV5 = version === 'v5' || version === 'v6' || version === 'v7';
@@ -381,6 +423,7 @@ export default function KrFormModal({
             onSaved={onSaved}
             onClose={onClose}
             onCancel={() => setConfirmingDiscard(true)}
+            novaPresentation={novaPresentation}
           />
         )}
       </Modal>

@@ -8,9 +8,12 @@ interface ConfirmCloseOkrModalProps {
   okr: OKR | null;
   /** Disparado após encerrar com sucesso · usado pra toast de sucesso no pai. */
   onConfirmed?: () => void;
+  /** B (Nova) · ids que saem (OKR + OKRs de Time + KRs em cascata) · exibição
+   *  transitória de 3s + fade antes de sumir da árvore. */
+  onLeaving?: (ids: string[]) => void;
 }
 
-export default function ConfirmCloseOkrModal({ open, onClose, okr, onConfirmed }: ConfirmCloseOkrModalProps) {
+export default function ConfirmCloseOkrModal({ open, onClose, okr, onConfirmed, onLeaving }: ConfirmCloseOkrModalProps) {
   const { deactivateOKR, okrs, krs, deletedOkrIds } = useMetas();
   if (!okr) return null;
 
@@ -31,6 +34,9 @@ export default function ConfirmCloseOkrModal({ open, onClose, okr, onConfirmed }
   const linkedKrCount = krs.filter(kr => cascadeOkrIds.has(kr.okrId) && kr.active).length;
 
   const handleConfirm = () => {
+    // Sinaliza a saída (OKR + descendentes + KRs) pra Nova tocar a graça+fade antes de sumir.
+    const leavingKrIds = krs.filter(kr => cascadeOkrIds.has(kr.okrId)).map(kr => kr.id);
+    onLeaving?.([...cascadeOkrIds, ...leavingKrIds]);
     deactivateOKR(okr.id);
     onConfirmed?.();
     onClose();

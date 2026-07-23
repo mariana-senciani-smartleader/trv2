@@ -47,7 +47,9 @@ function renderTab(tab: OkrTab, onCycleCreated: () => void) {
     case 'overview':
       return <OkrsOverviewTab onCycleCreated={onCycleCreated} />;
     case 'hierarchy':
-      return <OkrsHierarchyTab onCycleCreated={onCycleCreated} />;
+      // Apresentação "Nova" (B) é o padrão único desde a vitória no teste A/B ·
+      // o antigo variant "current" (Atual/V7) ficou dormente.
+      return <OkrsHierarchyTab onCycleCreated={onCycleCreated} treeVariant="new" />;
     case 'reports':
       return <OkrsReportsTab />;
     case 'settings':

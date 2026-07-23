@@ -627,7 +627,7 @@
 .historyItemBody {
   display: flex;
   flex-direction: column;
-  gap: var(--sl-spacing-md);
+  gap: var(--sl-spacing-lg);
   margin-top: var(--sl-spacing-sm);
 }
 
@@ -635,7 +635,7 @@
 .historyField {
   display: flex;
   flex-direction: column;
-  gap: var(--sl-spacing-xxs);
+  gap: var(--sl-spacing-xs);
 }
 
 .historyFieldLabel {
@@ -1040,6 +1040,14 @@
   margin: 0;
 }
 
+/* Subtítulo + sinalizador (Contém superávit) na mesma linha, no título do modal. */
+.detailKrSubtitleRow {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  flex-wrap: wrap;
+}
+
 .detailGrid2 {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1060,6 +1068,13 @@
   font-weight: 600;
   color: var(--sl-text-primary);
   margin: 0;
+}
+
+/* Nome do Responsável/Gestor com o avatar à esquerda. */
+.detailFieldValueRow {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
 }
 
 .detailDivider {

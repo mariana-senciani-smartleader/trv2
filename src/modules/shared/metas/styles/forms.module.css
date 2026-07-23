@@ -107,6 +107,15 @@
   user-select: none;
 }
 
+/* Checkbox nativo alinhado com a 1ª linha (o título), não com o topo do bloco
+   título+hint · tamanho fixo + nudge pra centrar na altura de linha do título. */
+.checkboxRow input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+  margin: 2px 0 0;
+  flex-shrink: 0;
+}
+
 .checkboxText {
   display: flex;
   flex-direction: column;
@@ -179,6 +188,17 @@
   border: 1px solid var(--sl-border-secondary);
   border-radius: var(--sl-radius-lg);
   margin: var(--sl-spacing-sm) var(--sl-spacing-xl);
+}
+
+/* Variante `plain` (apresentação Nova) · fundo branco em vez do cinza. */
+.quickAddRowPlain {
+  background-color: var(--sl-bg-primary);
+}
+
+/* `flush` · sem margem · o input preenche o container edge-to-edge (usado no
+   criar OKR de Time, dentro do wrap do card · casa a largura do card de time). */
+.quickAddRowFlush {
+  margin: 0;
 }
 
 .quickAddInput {

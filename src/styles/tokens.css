@@ -51,6 +51,11 @@
   --sl-error-500: #f04438;
   --sl-error-600: #d92d20;
   --sl-error-700: #b42318;
+  /* Ponte pro DS 4.0 · o DropdownMenu pinta o item destrutivo com
+     var(--sl-text-error-primary), token que o ui-tokens linkado não emite (só o
+     legacy --sl-color-text-error-primary) · sem isto "Excluir" herda preto. É o
+     ÚNICO consumidor deste token no DS. Ver .sml-ui-pending/2026-06-03-legacy-tokens-dark-mode.md. */
+  --sl-text-error-primary: var(--sl-error-600);
 
   /* --- Colors: Warning (Orange) --- */
   --sl-warning-25: #fffcf5;

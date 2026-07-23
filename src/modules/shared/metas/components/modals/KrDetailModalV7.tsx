@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Button, Checkbox, Input, Modal, Tag, Tooltip } from '@smartleader/ui';
+import { Avatar, Button, Checkbox, Input, Modal, Tag, Tooltip } from '@smartleader/ui';
 import {
   AlertTriangle,
   ChevronDown,
@@ -33,11 +33,12 @@ import SiaTextarea from '../SiaTextarea';
 import { calculateKRProgress, krTreeHasSurplus } from '../../logic/progress';
 import { krHasChildren } from '../../logic/overview';
 import { getManagerForKr } from '../../logic/managers';
+import { getAvatarUrl } from '../../logic/avatars';
 import { getTeamLabel } from '../../logic/teams';
 import { unitInputAddons } from '../../logic/unitInputAddons';
 import { frequencyAdverb, gestorCadence } from '../../logic/settings';
 import { EVIDENCE_MAX_MB, rejectEvidenceReason } from '../../logic/evidence';
-import { formatDateBR, truncate, KR_TITLE_MAX_DISPLAY } from '../../logic/format';
+import { formatDateBR, getInitials, truncate, KR_TITLE_MAX_DISPLAY } from '../../logic/format';
 import { KR_HISTORY_PREVIEW_LIMIT } from '../../logic/constants';
 import MiniProgress from '../MiniProgress';
 import SurplusBadge from '../SurplusBadge';
@@ -62,6 +63,8 @@ interface KrDetailModalV7Props {
   disabled?: boolean;
   /** Classe extra no modal (ex.: grayscale quando o ciclo está encerrado). */
   className?: string;
+  /** Label da pill de KR desdobrado no breadcrumb. A/baseline: "KR F" · B/Nova: "sub-KR". */
+  childKrPillLabel?: string;
 }
 
 type PillColor = 'purple' | 'brand';
@@ -79,7 +82,12 @@ interface Crumb {
  * sobe por `parentKrId` (KR filho → KR pai) e depois por `parentOkrId`
  * (OKR de Time → OKR de Org). Ex.: KR filho → KR pai → OKR Time → OKR Org.
  */
-function buildAncestryCrumbs(kr: KeyResult, okrs: OKR[], krs: KeyResult[]): Crumb[] {
+function buildAncestryCrumbs(
+  kr: KeyResult,
+  okrs: OKR[],
+  krs: KeyResult[],
+  childKrPillLabel: string,
+): Crumb[] {
   // Cadeia de KRs, da folha (atual) até a raiz, via parentKrId.
   const krChain: KeyResult[] = [];
   const seenKr = new Set<string>();
@@ -120,12 +128,13 @@ function buildAncestryCrumbs(kr: KeyResult, okrs: OKR[], krs: KeyResult[]): Crum
       responsible: okr.owner,
     });
   }
-  // KRs da raiz (KR pai) pra folha (KR atual). KR filho (tem parentKrId) = "KR F".
+  // KRs da raiz pra folha (KR atual). KR com parentKrId usa o label configurável
+  // (A: "KR F" · B/Nova: "sub-KR") · KR raiz permanece "KR".
   for (const node of [...krChain].reverse()) {
     crumbs.push({
       key: `kr-${node.id}`,
       pillColor: krPillColor,
-      pillLabel: node.parentKrId ? 'KR F' : 'KR',
+      pillLabel: node.parentKrId ? childKrPillLabel : 'KR',
       title: node.title,
       responsible: node.responsible,
     });
@@ -685,6 +694,32 @@ function CheckInHistoryItem({
   );
 }
 
+/**
+ * Título do modal · dados do KR (título + subtítulo tipo·time) no lugar do antigo
+ * "Detalhe do KR". O sinalizador "Contém superávit" fica inline com o subtítulo.
+ */
+function KrDetailHeaderTitle({ kr, okrs, krs }: { kr: KeyResult; okrs: OKR[]; krs: KeyResult[] }) {
+  const directOkr = okrs.find(o => o.id === kr.okrId);
+  const linkLabel =
+    directOkr?.ownerType === 'team' ? (getTeamLabel(directOkr, okrs) ?? 'Time') : 'Organização';
+  const typeLabel = kr.type === 'growth' ? 'Crescimento' : 'Redução';
+  const hasSurplus = krTreeHasSurplus(kr.id, krs);
+  const progress = calculateKRProgress(kr);
+  return (
+    <div className={krStyles.detailKrTitleBlock}>
+      <h3 className={krStyles.detailKrTitle} title={kr.title}>
+        {truncate(kr.title, KR_TITLE_MAX_DISPLAY)}
+      </h3>
+      <div className={krStyles.detailKrSubtitleRow}>
+        <span className={krStyles.detailKrSubtitle}>
+          {typeLabel} · {linkLabel}
+        </span>
+        {hasSurplus && <SurplusBadge variant={progress > 100 ? 'source' : 'contains'} />}
+      </div>
+    </div>
+  );
+}
+
 function KrDetailModalV7Body({
   kr,
   okrs,
@@ -692,6 +727,7 @@ function KrDetailModalV7Body({
   onClose,
   onCheckIn,
   disabled,
+  childKrPillLabel,
 }: {
   kr: KeyResult;
   okrs: OKR[];
@@ -699,6 +735,7 @@ function KrDetailModalV7Body({
   onClose: () => void;
   onCheckIn: (kr: KeyResult) => void;
   disabled?: boolean;
+  childKrPillLabel: string;
 }) {
   const { checkIns, notificationSettings } = useMetas();
   const viewProfile = useMetasViewProfile();
@@ -711,16 +748,8 @@ function KrDetailModalV7Body({
   const directOkr = okrs.find(o => o.id === kr.okrId);
   // Barra de progresso dentro do modal é sempre azul (brand), mesmo em OKR de time.
   const progressTone = 'brand' as const;
-  // OKR ao qual o KR está ligado: Time (setor · "Squad N" quando squad) ou Organização.
-  const linkLabel = directOkr?.ownerType === 'team'
-    ? (getTeamLabel(directOkr, okrs) ?? 'Time')
-    : 'Organização';
-  const typeLabel = kr.type === 'growth' ? 'Crescimento' : 'Redução';
   const manager = getManagerForKr(kr, okrs, krs);
   const progress = calculateKRProgress(kr);
-  // Superávit deste KR ou de algum descendente · o KR de origem que trava em 100% mas
-  // carrega um filho acima da meta mostra "Contém superávit" (não é bug de cálculo).
-  const hasSurplus = krTreeHasSurplus(kr.id, krs);
 
   // Notificações de check-in · escalonamento dos gestores acima do responsável,
   // com a cadência configurada pelo admin (Configurações). Vira o tooltip do campo
@@ -753,7 +782,7 @@ function KrDetailModalV7Body({
     : 'Notificações do módulo desativadas.';
 
   // Árvore completa vs. colapsada (só o OKR ligado + o KR atual).
-  const fullCrumbs = buildAncestryCrumbs(kr, okrs, krs);
+  const fullCrumbs = buildAncestryCrumbs(kr, okrs, krs, childKrPillLabel);
   const currentCrumb = fullCrumbs[fullCrumbs.length - 1];
   const linkedOkrCrumb = fullCrumbs.find(c => c.key === `okr-${kr.okrId}`);
   const collapsedCrumbs =
@@ -844,26 +873,18 @@ function KrDetailModalV7Body({
 
         <hr className={krStyles.detailDivider} />
 
-        <div className={krStyles.detailKrTitleBlock}>
-          <h3 className={krStyles.detailKrTitle} title={kr.title}>
-            {truncate(kr.title, KR_TITLE_MAX_DISPLAY)}
-          </h3>
-          <p className={krStyles.detailKrSubtitle}>
-            {typeLabel} · {linkLabel}
-          </p>
-          {hasSurplus && (
-            <div style={{ marginTop: 'var(--sl-spacing-xs)' }}>
-              <SurplusBadge variant={progress > 100 ? 'source' : 'contains'} />
-            </div>
-          )}
-        </div>
-
-        <hr className={krStyles.detailDivider} />
-
         <div className={krStyles.detailGrid2}>
           <div>
             <p className={krStyles.detailFieldLabel}>Responsável</p>
-            <p className={krStyles.detailFieldValue}>{kr.responsible}</p>
+            <div className={krStyles.detailFieldValueRow}>
+              <Avatar
+                size="xs"
+                src={getAvatarUrl(kr.responsible)}
+                initials={getInitials(kr.responsible)}
+                alt={kr.responsible}
+              />
+              <p className={krStyles.detailFieldValue}>{kr.responsible}</p>
+            </div>
           </div>
           <div>
             <p
@@ -881,7 +902,19 @@ function KrDetailModalV7Body({
                 </Tooltip>
               )}
             </p>
-            <p className={krStyles.detailFieldValue}>{manager ?? '·'}</p>
+            {manager ? (
+              <div className={krStyles.detailFieldValueRow}>
+                <Avatar
+                  size="xs"
+                  src={getAvatarUrl(manager)}
+                  initials={getInitials(manager)}
+                  alt={manager}
+                />
+                <p className={krStyles.detailFieldValue}>{manager}</p>
+              </div>
+            ) : (
+              <p className={krStyles.detailFieldValue}>·</p>
+            )}
           </div>
           <div>
             <p className={krStyles.detailFieldLabel}>Atual</p>
@@ -964,13 +997,14 @@ export default function KrDetailModalV7({
   onCheckIn,
   disabled,
   className,
+  childKrPillLabel = 'KR F',
 }: KrDetailModalV7Props) {
   return (
     <Modal
       open={open}
       onClose={onClose}
       dismissible={false}
-      title="Detalhe do KR"
+      title={kr ? <KrDetailHeaderTitle kr={kr} okrs={okrs} krs={krs} /> : 'Detalhe do KR'}
       size="xl"
       className={`${krStyles.modalLargeV5} ${className ?? ''}`.trim()}
     >
@@ -983,6 +1017,7 @@ export default function KrDetailModalV7({
           onClose={onClose}
           onCheckIn={onCheckIn}
           disabled={disabled}
+          childKrPillLabel={childKrPillLabel}
         />
       )}
     </Modal>

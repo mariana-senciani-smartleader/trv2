@@ -76,6 +76,23 @@ export interface KeyResult {
   sector?: string;
   parentKrId?: string;
   restricted?: boolean;
+  /** "Bloquear edição" · quando ativo, só o Admin e quem MARCOU o bloqueio
+   *  (`editLockedBy`) podem editar o KR. Enforcement na apresentação Nova (tree-cards). */
+  editLocked?: boolean;
+  /** Persona de quem MARCOU o "Bloquear edição", capturada quando o checkbox é
+   *  ativado. undefined = marcado por Admin (sem persona · fica só-Admin) ou não
+   *  bloqueado. Base da permissão de edição do KR travado. */
+  editLockedBy?: string;
+  /** Persona de quem CRIOU o KR, capturada na criação. Distinto de `responsible`
+   *  (que pode ser reatribuído a outra pessoa). undefined = criado por Admin (sem
+   *  persona) ou KR legado. */
+  createdBy?: string;
+  /** Excluído em soft-delete (apresentação Nova/B): sai da árvore e o resultado
+   *  é DESCONSIDERADO do consolidado. Fica retido no estado · revelável por
+   *  "Visibilidade › Excluídos" e restaurável. A versão A faz hard-delete.
+   *  Para MANTER o resultado no consolidado, a ação é "Encerrar" (active:false),
+   *  não excluir · quem não foi excluído (`!deleted`) segue contando. */
+  deleted?: boolean;
   lastCheckinDate?: string;
   active: boolean;
   createdAt: string;

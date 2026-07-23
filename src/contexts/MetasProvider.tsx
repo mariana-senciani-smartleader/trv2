@@ -19,6 +19,7 @@ import {
 } from '../modules/shared/metas/data';
 import { withEffectiveStatus } from '../modules/shared/metas/logic/cycles';
 import { krProgressFraction } from '../modules/shared/metas/logic/progress';
+import { KR_EDIT_ROLES, type KrEditRole } from '../modules/shared/metas/logic/visibility';
 import {
   DEFAULT_NOTIFICATION_SETTINGS,
   type NotificationSettings,
@@ -54,9 +55,10 @@ function genId(prefix: string): string {
 function recomputeParents(krs: KeyResult[]): KeyResult[] {
   const childrenByParent = new Map<string, KeyResult[]>();
   for (const kr of krs) {
-    // Todo filho presente conta no consolidado · ativo e encerrado (active:false) ambos
-    // (encerrar preserva o resultado). O excluído é hard-delete · já saiu do array.
-    if (kr.parentKrId) {
+    // Conta todo filho que NÃO foi excluído · ativo e encerrado (active:false) ambos
+    // seguem no consolidado (encerrar preserva o resultado); só o excluído (soft-delete)
+    // fica de fora. Mesma regra do nível raiz (progress.ts · calculateOKRProgress).
+    if (!kr.deleted && kr.parentKrId) {
       const arr = childrenByParent.get(kr.parentKrId);
       if (arr) arr.push(kr);
       else childrenByParent.set(kr.parentKrId, [kr]);
@@ -103,11 +105,11 @@ export function MetasProvider({ children }: { children: ReactNode }) {
   const [okrs, setOkrs] = useState<OKR[]>(mockOKRs);
   const [krs, setKrs] = useState<KeyResult[]>(() => recomputeParents(mockKRs));
   const [checkIns, setCheckIns] = useState<CheckIn[]>(mockCheckIns);
-  // Política do Admin (Configurações) · edição de KR restrita ao Gestor. false (padrão) =
-  // Colaborador edita os próprios KRs; true = só Gestor/Admin editam.
-  const [krEditRestrictedToManager, setKrEditRestrictedToManager] = useState(false);
   // Configurações de notificação de check-in (Admin · Configurações) · a tela de
   // settings commita aqui no Salvar; o detalhe do KR lê pra montar o tooltip.
+  // Config global · papéis autorizados a editar KR (Admin · Configurações). Default
+  // todos · o Admin restringe removendo papéis no MultiSelect de Configurações.
+  const [krEditRoles, setKrEditRoles] = useState<KrEditRole[]>(() => [...KR_EDIT_ROLES]);
   const [notificationSettings, setNotificationSettings] = useState<NotificationSettings>(
     DEFAULT_NOTIFICATION_SETTINGS,
   );
@@ -438,11 +440,8 @@ export function MetasProvider({ children }: { children: ReactNode }) {
     setCheckIns(prev => prev.filter(ci => ci.krId !== id));
   }, []);
 
-  /**
-   * Reabre um KR encerrado · `active:true`, em cascata pros KRs filho (qualquer
-   * profundidade via parentKrId). Encerrar KR usa `updateKR(id, { active:false })`.
-   */
-  const reopenKR = useCallback(
+  /** Coleta o id + todos os descendentes (qualquer profundidade via parentKrId). */
+  const collectKrSubtree = useCallback(
     (id: string) => {
       const ids = new Set([id]);
       const stack = [id];
@@ -455,9 +454,38 @@ export function MetasProvider({ children }: { children: ReactNode }) {
           }
         }
       }
-      setKrs(prev => recomputeParents(prev.map(kr => (ids.has(kr.id) ? { ...kr, active: true } : kr))));
+      return ids;
     },
     [krs],
+  );
+
+  /**
+   * Reabre/restaura um KR · `active:true` e limpa `deleted`, em cascata pros KRs
+   * filho (qualquer profundidade via parentKrId). Serve tanto pra reabrir um
+   * encerrado quanto pra restaurar um excluído (soft-delete) · o KR volta limpo.
+   */
+  const reopenKR = useCallback(
+    (id: string) => {
+      const ids = collectKrSubtree(id);
+      setKrs(prev =>
+        recomputeParents(
+          prev.map(kr => (ids.has(kr.id) ? { ...kr, active: true, deleted: false } : kr)),
+        ),
+      );
+    },
+    [collectKrSubtree],
+  );
+
+  /**
+   * Encerra um KR · `active:false`, em cascata pros KRs filho (qualquer profundidade).
+   * Encerrar a origem encerra a decomposição junto · simétrico ao reopenKR.
+   */
+  const closeKR = useCallback(
+    (id: string) => {
+      const ids = collectKrSubtree(id);
+      setKrs(prev => recomputeParents(prev.map(kr => (ids.has(kr.id) ? { ...kr, active: false } : kr))));
+    },
+    [collectKrSubtree],
   );
 
   const addCheckIn = useCallback((data: Omit<CheckIn, 'id' | 'createdAt'>): string => {
@@ -727,6 +755,8 @@ export function MetasProvider({ children }: { children: ReactNode }) {
           sector: kr.sector,
           parentKrId: kr.parentKrId ? krIdMap.get(kr.parentKrId) : undefined,
           restricted: kr.restricted,
+          editLocked: kr.editLocked,
+          createdBy: kr.createdBy,
         });
         // Atingimento zerado (0%) conforme a fórmula de progresso:
         //  - growth · progresso = current/target → current = 0.
@@ -780,10 +810,11 @@ export function MetasProvider({ children }: { children: ReactNode }) {
       updateKR,
       deleteKR,
       reopenKR,
-      krEditRestrictedToManager,
-      setKrEditRestrictedToManager,
+      closeKR,
       notificationSettings,
       updateNotificationSettings,
+      krEditRoles,
+      setKrEditRoles,
       addCheckIn,
       updateCheckInComment,
       updateCheckInValue,
@@ -828,9 +859,10 @@ export function MetasProvider({ children }: { children: ReactNode }) {
       updateKR,
       deleteKR,
       reopenKR,
-      krEditRestrictedToManager,
+      closeKR,
       notificationSettings,
       updateNotificationSettings,
+      krEditRoles,
       addCheckIn,
       updateCheckInComment,
       updateCheckInValue,

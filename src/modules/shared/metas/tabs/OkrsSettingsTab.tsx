@@ -8,6 +8,7 @@ import SettingsFrequencySection from '../components/SettingsFrequencySection';
 import SettingsHiddenCyclesSection from '../components/SettingsHiddenCyclesSection';
 import SettingsSimulatedDateSection from '../components/SettingsSimulatedDateSection';
 import SettingsCycleAuditSection from '../components/SettingsCycleAuditSection';
+import SettingsKrEditRolesSection from '../components/SettingsKrEditRolesSection';
 import styles from '../styles/settings.module.css';
 
 const TOAST_DURATION_MS = 3000;
@@ -21,8 +22,6 @@ interface ToastState {
 export default function OkrsSettingsTab() {
   const { version } = useMetasOkrVersion();
   const {
-    krEditRestrictedToManager,
-    setKrEditRestrictedToManager,
     notificationSettings,
     updateNotificationSettings,
   } = useMetas();
@@ -176,36 +175,7 @@ export default function OkrsSettingsTab() {
         )}
       </div>
 
-      <section className={isV5 ? styles.sectionRowV5 : `${styles.sectionCard} ${styles.masterCard}`}>
-        <div className={styles.masterTextBlock}>
-          {!isV5 && (
-            <span className={styles.masterIcon} aria-hidden="true">
-              <Lock size={16} strokeWidth={2} />
-            </span>
-          )}
-          <div className={styles.masterText}>
-            <h3 className={styles.masterTitle}>Restringir edição de KR ao Gestor</h3>
-            <p className={styles.masterHint}>
-              {krEditRestrictedToManager ? (
-                <>
-                  <strong>Ativado</strong>, apenas Gestores e Administradores editam os KRs. O
-                  Colaborador só visualiza · o item "Editar" some do menu dele.
-                </>
-              ) : (
-                <>
-                  <strong>Desativado</strong>, o Colaborador pode editar os KRs sob sua
-                  responsabilidade.
-                </>
-              )}
-            </p>
-          </div>
-        </div>
-        <Toggle
-          checked={krEditRestrictedToManager}
-          onChange={setKrEditRestrictedToManager}
-          aria-label="Restringir edição de KR ao Gestor"
-        />
-      </section>
+      <SettingsKrEditRolesSection isV5={isV5} />
 
       <div className={isV5 ? styles.saveAreaV5 : styles.saveArea}>
         <Button variant="primary" size="md" onClick={handleSave}>

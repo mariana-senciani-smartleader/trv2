@@ -8,6 +8,7 @@ import type {
   OKR,
 } from '../modules/shared/metas/types';
 import type { NotificationSettings } from '../modules/shared/metas/logic/settings';
+import type { KrEditRole } from '../modules/shared/metas/logic/visibility';
 
 export interface MetasContextValue {
   cycles: Cycle[];
@@ -67,15 +68,17 @@ export interface MetasContextValue {
   deleteKR: (id: string) => void;
   /** Reabre um KR encerrado · `active:true`, em cascata pros KRs filho. */
   reopenKR: (id: string) => void;
-  /** Política do Admin (Configurações) · edição de KR restrita ao Gestor (Líder+Admin).
-   *  true = Colaborador NÃO edita KR (só Gestor/Admin); false = Colaborador edita os
-   *  KRs sob sua responsabilidade (comportamento padrão). */
-  krEditRestrictedToManager: boolean;
-  setKrEditRestrictedToManager: (value: boolean) => void;
+  /** Encerra um KR · `active:false`, em cascata pros KRs filho (simétrico ao reopen). */
+  closeKR: (id: string) => void;
   /** Configurações de notificação de check-in (Admin · Configurações). Compartilhado
    *  entre a tela de settings e o tooltip de notificações no detalhe do KR. */
   notificationSettings: NotificationSettings;
   updateNotificationSettings: (patch: Partial<NotificationSettings>) => void;
+  /** Config global (Admin · Configurações) · papéis que PODEM editar KRs/sub-KRs.
+   *  Quem não está na lista perde o item "Editar" no menu do KR e o checkbox
+   *  "Bloquear edição" nos modais (passa a só visualizar). Default: os três papéis. */
+  krEditRoles: KrEditRole[];
+  setKrEditRoles: (roles: KrEditRole[]) => void;
   addCheckIn: (checkIn: Omit<CheckIn, 'id' | 'createdAt'>) => string;
   /** Edita a observação (`comment`) de um check-in já registrado e marca `commentEditedAt`.
    *  Permissão (autor/Admin) é aplicada na UI (`canEditCheckInComment`). */
