@@ -6,7 +6,7 @@ import { calculateKRProgress, krTreeHasSurplus } from '../../logic/progress';
 import { isKrComplete } from '../../logic/completeness';
 import { getManagerForKr } from '../../logic/managers';
 import { formatKrValue, truncate, KR_TITLE_MAX_DISPLAY } from '../../logic/format';
-import { canCloseKr, canEditKr, isKrEditBlockedForViewer } from '../../logic/visibility';
+import { canCloseKr, canDeleteKr, canEditKr, isKrEditBlockedForViewer } from '../../logic/visibility';
 import { useMetas } from '../../../../../hooks/useMetas';
 import { useMetasViewProfile } from '../../../../../hooks/useMetasViewProfile';
 import KrAvatarsWithTooltips from '../KrAvatarsWithTooltips';
@@ -66,9 +66,12 @@ export default function TreeKrRow({
   disabled,
   onBlockedWrite,
 }: TreeKrRowProps) {
-  const { updateKR, reopenKR, krEditRoles } = useMetas();
+  const { updateKR, reopenKR, krEditRoles, checkIns } = useMetas();
   const viewProfile = useMetasViewProfile();
   const canManageKr = canCloseKr(viewProfile, kr, okrs, krs);
+  // Excluir tem regra extra: Colaborador não exclui KR (ou subárvore) com check-in
+  // registrado · Encerrar segue no canManageKr (preserva o resultado).
+  const canDeleteThisKr = canDeleteKr(viewProfile, kr, okrs, krs, checkIns);
   // Config global · papéis que podem editar. Se o papel do viewer não está na lista,
   // ele nunca edita (nem KR nem sub-KR), independente de trava/gestão. Gate ortogonal.
   const editBlockedForViewer = isKrEditBlockedForViewer(viewProfile, krEditRoles);
@@ -99,7 +102,7 @@ export default function TreeKrRow({
   const isExcludedOnly = !!kr.deleted;
   // Encerrado (não excluído) · ganha a pill "Encerrado" e segue contando no consolidado.
   const isClosedOnly = isClosed && !kr.deleted;
-  // Janela de saída (5s pós-exclusão) · toca o fade antes de sumir.
+  // Janela de saída (2s pós-exclusão) · toca o fade antes de sumir.
   const isFading = isKrFading?.(kr.id) ?? false;
   const isExpanded = selectedKrIds.has(kr.id);
 
@@ -125,7 +128,13 @@ export default function TreeKrRow({
 
   const menuItems = isClosed
     ? canManageKr
-      ? [{ id: 'reopen', label: 'Reabrir KR', onSelect: guardWrite(() => reopenKR(kr.id)) }]
+      ? [{
+          id: 'reopen',
+          // Excluído (soft-delete) restaura · encerrado reabre. Ambos via reopenKR
+          // (active:true, deleted:false), só o rótulo muda.
+          label: kr.deleted ? 'Restaurar KR' : 'Reabrir KR',
+          onSelect: guardWrite(() => reopenKR(kr.id)),
+        }]
       : []
     : [
         ...(canEditThisKr
@@ -152,7 +161,7 @@ export default function TreeKrRow({
               ),
             }]
           : []),
-        ...(canManageKr
+        ...(canDeleteThisKr
           ? [{
               id: 'delete',
               label: 'Excluir',
@@ -267,6 +276,7 @@ export default function TreeKrRow({
           // responsável (canCloseKr pula a lógica de líder pra colaborador).
           // Sem isso, Editar/Encerrar/Excluir apareciam pra qualquer sub-KR visível.
           const canManageChild = canCloseKr(viewProfile, child, okrs, krs);
+          const canDeleteThisChild = canDeleteKr(viewProfile, child, okrs, krs, checkIns);
           const canEditThisChild = editBlockedForViewer
             ? false
             : child.editLocked
@@ -275,7 +285,11 @@ export default function TreeKrRow({
           const childMenu = !canManageChild
             ? []
             : childClosed
-              ? [{ id: 'reopen', label: 'Reabrir KR', onSelect: guardWrite(() => reopenKR(child.id)) }]
+              ? [{
+                  id: 'reopen',
+                  label: child.deleted ? 'Restaurar KR' : 'Reabrir KR',
+                  onSelect: guardWrite(() => reopenKR(child.id)),
+                }]
               : [
                   ...(canEditThisChild
                     ? [{ id: 'edit', label: 'Editar', onSelect: guardWrite(() => onEditChildKr(child)) }]
@@ -287,12 +301,14 @@ export default function TreeKrRow({
                       onCloseChildKr ? onCloseChildKr(child) : updateKR(child.id, { active: false }),
                     ),
                   },
-                  {
-                    id: 'delete',
-                    label: 'Excluir',
-                    onSelect: guardWrite(() => onDeleteChildKr(child)),
-                    destructive: true,
-                  },
+                  ...(canDeleteThisChild
+                    ? [{
+                        id: 'delete',
+                        label: 'Excluir',
+                        onSelect: guardWrite(() => onDeleteChildKr(child)),
+                        destructive: true,
+                      }]
+                    : []),
                 ];
           return (
             <div

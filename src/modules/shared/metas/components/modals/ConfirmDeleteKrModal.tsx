@@ -12,7 +12,7 @@ interface ConfirmDeleteKrModalProps {
    *  em vez de hard-delete. A versão A (atual) mantém a remoção definitiva. */
   softDelete?: boolean;
   /** B (Nova) · ids soft-excluídos (KR + subárvore). Usado pra exibição transitória
-   *  de 5s + fade antes de sumir da árvore. */
+   *  de 2s + fade antes de sumir da árvore. */
   onExcluded?: (krIds: string[]) => void;
 }
 

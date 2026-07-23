@@ -362,6 +362,30 @@ export function MetasProvider({ children }: { children: ReactNode }) {
     [okrs],
   );
 
+  /**
+   * Restaura um OKR soft-deletado (e a cascata de descendentes que saíram junto):
+   * remove do `deletedOkrIds`. Simétrico ao deleteOKR · o OKR volta a aparecer e a
+   * contar. Espelha o "Restaurar" do KR (reopenKR limpa `deleted`).
+   */
+  const restoreOKR = useCallback(
+    (id: string) => {
+      setDeletedOkrIds(prev => {
+        const next = new Set(prev);
+        const stack = [id];
+        while (stack.length > 0) {
+          const cur = stack.pop()!;
+          if (!next.has(cur)) continue;
+          next.delete(cur);
+          for (const o of okrs) {
+            if (o.parentOkrId === cur && next.has(o.id)) stack.push(o.id);
+          }
+        }
+        return next;
+      });
+    },
+    [okrs],
+  );
+
   /** Coleta o OKR + todos os OKRs de Time descendentes (qualquer profundidade). */
   const collectOkrSubtree = useCallback(
     (id: string): Set<string> => {
@@ -803,6 +827,7 @@ export function MetasProvider({ children }: { children: ReactNode }) {
       addOKR,
       updateOKR,
       deleteOKR,
+      restoreOKR,
       deactivateOKR,
       reopenOKR,
       deletedOkrIds,
@@ -852,6 +877,7 @@ export function MetasProvider({ children }: { children: ReactNode }) {
       addOKR,
       updateOKR,
       deleteOKR,
+      restoreOKR,
       deactivateOKR,
       reopenOKR,
       deletedOkrIds,

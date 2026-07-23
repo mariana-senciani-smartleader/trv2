@@ -878,7 +878,7 @@ function KrDetailModalV7Body({
             <p className={krStyles.detailFieldLabel}>Responsável</p>
             <div className={krStyles.detailFieldValueRow}>
               <Avatar
-                size="xs"
+                size="sm"
                 src={getAvatarUrl(kr.responsible)}
                 initials={getInitials(kr.responsible)}
                 alt={kr.responsible}
@@ -905,7 +905,7 @@ function KrDetailModalV7Body({
             {manager ? (
               <div className={krStyles.detailFieldValueRow}>
                 <Avatar
-                  size="xs"
+                  size="sm"
                   src={getAvatarUrl(manager)}
                   initials={getInitials(manager)}
                   alt={manager}
@@ -932,7 +932,7 @@ function KrDetailModalV7Body({
           </div>
         </div>
 
-        <MiniProgress value={progress} hideLabel tone={progressTone} />
+        <MiniProgress value={progress} tone={progressTone} />
 
         {historyCheckIns.length > 0 && (
           <div className={historyOpen ? krStyles.historyOpen : ''}>

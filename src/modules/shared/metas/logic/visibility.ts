@@ -480,3 +480,42 @@ export function canCloseKr(
   }
   return false;
 }
+
+/** O KR ou algum descendente (sub-KR, qualquer profundidade via parentKrId) tem
+ *  check-in registrado? A exclusão é em cascata, então um sub-KR com resultado conta. */
+export function krSubtreeHasCheckIns(
+  kr: KeyResult,
+  checkIns: CheckIn[],
+  krs: KeyResult[],
+): boolean {
+  const ids = new Set<string>([kr.id]);
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const k of krs) {
+      if (k.parentKrId && ids.has(k.parentKrId) && !ids.has(k.id)) {
+        ids.add(k.id);
+        changed = true;
+      }
+    }
+  }
+  return checkIns.some(ci => ids.has(ci.krId));
+}
+
+/**
+ * Pode EXCLUIR este KR? Além do gate de gestão (canCloseKr, que também rege Encerrar),
+ * o Colaborador NÃO exclui KR que já tem check-in (resultado registrado) · nem se algum
+ * sub-KR tiver, porque a exclusão é em cascata e apagaria o resultado. Encerrar segue
+ * liberado (preserva o resultado). Admin/Gestor não são afetados por esta regra.
+ */
+export function canDeleteKr(
+  view: MetasViewProfile,
+  kr: KeyResult,
+  okrs: OKR[],
+  krs: KeyResult[],
+  checkIns: CheckIn[],
+): boolean {
+  if (!canCloseKr(view, kr, okrs, krs)) return false;
+  if (view === 'collaborator' && krSubtreeHasCheckIns(kr, checkIns, krs)) return false;
+  return true;
+}

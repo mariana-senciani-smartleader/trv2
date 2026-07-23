@@ -57,6 +57,9 @@ export interface MetasContextValue {
    *  toda a interface (consumidores filtram `deletedOkrIds`) mas permanece no estado
    *  · recuperável no backend (versionamento real é HU). */
   deleteOKR: (id: string) => void;
+  /** Restaura um OKR soft-deletado (e a cascata que saiu junto) · remove do
+   *  `deletedOkrIds`. Simétrico ao deleteOKR (ação "Restaurar" na Nova/B). */
+  restoreOKR: (id: string) => void;
   /** Encerra um OKR · `active: false`. Sai da lista de ativos do ciclo. */
   deactivateOKR: (id: string) => void;
   /** Reabre um OKR encerrado · `active: true`. */

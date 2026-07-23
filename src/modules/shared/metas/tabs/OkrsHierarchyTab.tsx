@@ -159,6 +159,15 @@ export default function OkrsHierarchyTab({ onCycleCreated, treeVariant }: OkrsHi
   // resultado do encerrado segue contabilizado · card OKR V2). Independe do toggle.
   const calcOkrs = okrs.filter(o => o.cycleId === activeCycle.id && !deletedOkrIds.has(o.id));
   const calcKrs = krs.filter(kr => calcOkrs.some(o => o.id === kr.okrId));
+  // Ordem original (índice no array de estado) · ao re-injetar na Nova os itens que
+  // saem (grace/encerrado/excluído), reordenamos por ela pra o item ficar no LUGAR
+  // durante o fade, em vez de pular pro fim da lista antes de sumir.
+  const okrOrderIndex = new Map(okrs.map((o, i) => [o.id, i]));
+  const krOrderIndex = new Map(krs.map((k, i) => [k.id, i]));
+  const byOkrOrder = (a: OKR, b: OKR) =>
+    (okrOrderIndex.get(a.id) ?? 0) - (okrOrderIndex.get(b.id) ?? 0);
+  const byKrOrder = (a: KeyResult, b: KeyResult) =>
+    (krOrderIndex.get(a.id) ?? 0) - (krOrderIndex.get(b.id) ?? 0);
   // Base de VISIBILIDADE · encerrados só aparecem (esmaecidos) com o toggle ligado.
   const cycleOkrs = calcOkrs.filter(o => o.active || showClosedOkrs);
   const cycleKrs = calcKrs.filter(
@@ -190,25 +199,30 @@ export default function OkrsHierarchyTab({ onCycleCreated, treeVariant }: OkrsHi
   const isOkrClosedNova = (o: OKR) => !o.active && !deletedOkrIds.has(o.id);
   const isOkrHiddenInNova = (o: OKR) => {
     if (graceLeavingKrIds.has(o.id)) return false; // janela de graça · sempre visível
-    if (isOkrExcluded(o)) return true; // excluído · some após a graça
+    if (isOkrExcluded(o)) return !showDeletedKrs; // excluído · revelável por "Excluídos" (igual ao KR)
     if (isOkrClosedNova(o)) return !showClosedOkrs; // encerrado · toggle "Encerrados" ou graça
     return false;
   };
   const isOkrFading = (okrId: string) => fadingLeavingKrIds.has(okrId);
-  /* OKRs do ciclo em graça que NÃO estão no cycleOkrs normal (excluídos, ou encerrados
-     com o toggle off) · entram só na Nova pra tocar a saída antes de sumir. */
-  const graceOnlyOkrs = okrs.filter(
+  /* OKRs do ciclo que SAÍRAM do cycleOkrs normal · re-injetados só na Nova pra:
+     - excluídos (soft-delete): revelar via "Excluídos" ou tocar a graça+fade;
+     - em graça (encerrado com toggle off): tocar a saída antes de sumir.
+     A ocultação/fade é no RENDER (isOkrHidden/isOkrFading) · a posição original é
+     preservada pelo sort (byOkrOrder), então o item some no lugar, sem pular pro fim. */
+  const novaExitOkrs = okrs.filter(
     o =>
       o.cycleId === activeCycle.id &&
-      graceLeavingKrIds.has(o.id) &&
-      !cycleOkrs.some(c => c.id === o.id),
+      !cycleOkrs.some(c => c.id === o.id) &&
+      (deletedOkrIds.has(o.id) || graceLeavingKrIds.has(o.id)),
   );
-  const graceOnlyOkrIdSet = new Set(graceOnlyOkrs.map(o => o.id));
-  const novaCycleOkrs = graceOnlyOkrs.length ? [...cycleOkrs, ...graceOnlyOkrs] : cycleOkrs;
+  const novaExitOkrIdSet = new Set(novaExitOkrs.map(o => o.id));
+  const novaCycleOkrs = novaExitOkrs.length
+    ? [...cycleOkrs, ...novaExitOkrs].sort(byOkrOrder)
+    : cycleOkrs;
 
-  /* B (Nova) · ao excluir ou encerrar, mantém o KR + subárvore 3s na tela e depois
+  /* B (Nova) · ao excluir ou encerrar, mantém o KR + subárvore 2s na tela e depois
      toca o fade de saída (~0,45s) antes de escondê-los da árvore. */
-  const GRACE_MS = 3000;
+  const GRACE_MS = 2000;
   const FADE_MS = 450;
   const handleKrLeaving = (krIds: string[]) => {
     setGraceLeavingKrIds(prev => {
@@ -246,15 +260,15 @@ export default function OkrsHierarchyTab({ onCycleCreated, treeVariant }: OkrsHi
   const novaExtraKrs = calcKrs.filter(
     kr => !cycleKrIdSet.has(kr.id) && (isExcluded(kr) || isClosedNova(kr)),
   );
-  /* KRs de OKRs em graça (ex.: OKR excluído sai do calcKrs junto) · re-incluídos só
-     pra Nova exibir o card cheio durante a saída. Dedup contra os já adicionados. */
+  /* KRs de OKRs que saíram (excluído sai do calcKrs junto; ou em graça) · re-incluídos
+     pra Nova exibir o card cheio ao revelar/na saída. Dedup contra os já adicionados. */
   const addedKrIdSet = new Set([...cycleKrIdSet, ...novaExtraKrs.map(k => k.id)]);
-  const novaExtraOkrKrs = graceOnlyOkrIdSet.size
-    ? krs.filter(kr => graceOnlyOkrIdSet.has(kr.okrId) && !addedKrIdSet.has(kr.id))
+  const novaExtraOkrKrs = novaExitOkrIdSet.size
+    ? krs.filter(kr => novaExitOkrIdSet.has(kr.okrId) && !addedKrIdSet.has(kr.id))
     : [];
   const novaCycleKrs =
     novaExtraKrs.length || novaExtraOkrKrs.length
-      ? [...cycleKrs, ...novaExtraKrs, ...novaExtraOkrKrs]
+      ? [...cycleKrs, ...novaExtraKrs, ...novaExtraOkrKrs].sort(byKrOrder)
       : cycleKrs;
 
   const { visibleOkrIds, visibleKrIds, matchedKrIds, okrCardIds } = computeSearchVisibility(
@@ -322,8 +336,8 @@ export default function OkrsHierarchyTab({ onCycleCreated, treeVariant }: OkrsHi
   const teamOkrs = cycleOkrs.filter(o => o.ownerType === 'team' && isOkrVisible(o));
   /* B (Nova) · junta os OKRs de Org em graça (não estão no orgOkrs normal) pra aparecerem
      durante a saída · a ocultação/fade é no RENDER (isOkrHidden/isOkrFading). */
-  const novaOrgOkrs = graceOnlyOkrs.length
-    ? [...orgOkrs, ...graceOnlyOkrs.filter(o => o.ownerType === 'organization')]
+  const novaOrgOkrs = novaExitOkrs.length
+    ? [...orgOkrs, ...novaExitOkrs.filter(o => o.ownerType === 'organization')].sort(byOkrOrder)
     : orgOkrs;
 
   // V7 · busca · KRs que casaram direto mas cujo OKR NÃO virou card (só o KR casou) ·

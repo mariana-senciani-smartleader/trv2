@@ -9,7 +9,7 @@ interface ConfirmCloseOkrModalProps {
   /** Disparado após encerrar com sucesso · usado pra toast de sucesso no pai. */
   onConfirmed?: () => void;
   /** B (Nova) · ids que saem (OKR + OKRs de Time + KRs em cascata) · exibição
-   *  transitória de 3s + fade antes de sumir da árvore. */
+   *  transitória de 2s + fade antes de sumir da árvore. */
   onLeaving?: (ids: string[]) => void;
 }
 

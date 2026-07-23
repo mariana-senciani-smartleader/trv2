@@ -9,7 +9,7 @@ interface ConfirmCloseKrModalProps {
   /** Disparado após encerrar com sucesso · usado pra toast de sucesso no pai. */
   onConfirmed?: () => void;
   /** B (Nova) · ids encerrados (KR + subárvore). Usado pra exibição transitória de
-   *  3s + fade antes de sumir da árvore (mesma animação do soft-delete). */
+   *  2s + fade antes de sumir da árvore (mesma animação do soft-delete). */
   onClosed?: (krIds: string[]) => void;
 }
 

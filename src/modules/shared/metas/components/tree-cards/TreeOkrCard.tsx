@@ -78,7 +78,7 @@ export default function TreeOkrCard(props: TreeOkrCardProps) {
     onBlockedWrite,
   } = props;
 
-  const { deactivateOKR, reopenOKR, krs: allKrs, deletedOkrIds } = useMetas();
+  const { deactivateOKR, reopenOKR, restoreOKR, krs: allKrs, deletedOkrIds } = useMetas();
   const viewProfile = useMetasViewProfile();
   const canManageOkr = canCloseOkr(viewProfile, okr, cycleOkrs);
   const canEdit = canEditOkr(viewProfile, okr);
@@ -140,7 +140,7 @@ export default function TreeOkrCard(props: TreeOkrCardProps) {
   //    principal pro detalhe; a descrição fica acessível pelo modal).
   //  - OKR de Org → alterna a Descrição inline (comportamento mantido).
   const handleHeaderActivate = () => {
-    if (!okrComplete && canEdit && !isClosed) {
+    if (!okrComplete && canEdit && !isClosed && !isExcluded) {
       guardWrite(() => onEditOkr(okr))();
       return;
     }
@@ -151,7 +151,11 @@ export default function TreeOkrCard(props: TreeOkrCardProps) {
     setDescOpen(prev => !prev);
   };
 
-  const menuItems = isClosed
+  const menuItems = isExcluded
+    ? canManageOkr
+      ? [{ id: 'restore', label: 'Restaurar OKR', onSelect: guardWrite(() => restoreOKR(okr.id)) }]
+      : []
+    : isClosed
     ? canManageOkr
       ? [{ id: 'reopen', label: 'Reabrir OKR', onSelect: guardWrite(() => reopenOKR(okr.id)) }]
       : []
@@ -194,8 +198,8 @@ export default function TreeOkrCard(props: TreeOkrCardProps) {
   // Permissões de criação (mesma regra da Atual) · liberam o chip + o botão de
   // criar MESMO com 0 itens visíveis (ex: Líder de time num OKR de Org · não vê
   // os KRs, mas pode criar KR/OKR de time vinculado).
-  const canAddKr = !isClosed && canCreateKr(viewProfile, okr, cycleOkrs, cycleKrs);
-  const canAddTeamOkr = !isTeam && !isClosed && canCreateOkr(viewProfile);
+  const canAddKr = !isClosed && !isExcluded && canCreateKr(viewProfile, okr, cycleOkrs, cycleKrs);
+  const canAddTeamOkr = !isTeam && !isClosed && !isExcluded && canCreateOkr(viewProfile);
   const showKrChip = okrKrs.length > 0 || canAddKr;
   const showTeamChip = !isTeam && (teamChildren.length > 0 || canAddTeamOkr);
 
@@ -207,7 +211,7 @@ export default function TreeOkrCard(props: TreeOkrCardProps) {
 
   const card = (
     <div
-      className={`${styles.okrCard} ${isTeam ? styles.okrTeam : styles.okrOrg} ${isClosed ? styles.okrCardClosed : ''} ${props.isOkrFading?.(okr.id) ? styles.preservedLeaving : ''}`.trim().replace(/\s+/g, ' ')}
+      className={`${styles.okrCard} ${isTeam ? styles.okrTeam : styles.okrOrg} ${isClosed || isExcluded ? styles.okrCardClosed : ''} ${props.isOkrFading?.(okr.id) ? styles.preservedLeaving : ''}`.trim().replace(/\s+/g, ' ')}
     >
       <div
         role="button"
@@ -323,7 +327,7 @@ export default function TreeOkrCard(props: TreeOkrCardProps) {
               />
             </div>
           )}
-          {!creatingKr && !isClosed && canCreateKr(viewProfile, okr, cycleOkrs, cycleKrs) && (
+          {!creatingKr && !isClosed && !isExcluded && canCreateKr(viewProfile, okr, cycleOkrs, cycleKrs) && (
             <button
               type="button"
               className={`${styles.createRow} ${styles.createKr}`}
@@ -428,7 +432,7 @@ export default function TreeOkrCard(props: TreeOkrCardProps) {
               </div>
             )}
           </div>
-          {!creatingTeamOkr && !isClosed && canCreateOkr(viewProfile) && (
+          {!creatingTeamOkr && !isClosed && !isExcluded && canCreateOkr(viewProfile) && (
             <button
               type="button"
               className={`${styles.createRow} ${styles.createTeamOkr}`}

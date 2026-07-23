@@ -141,7 +141,7 @@ function OkrDetailModalV7Body({
             <p className={krStyles.detailFieldLabel}>Responsável</p>
             <div className={krStyles.detailFieldValueRow}>
               <Avatar
-                size="xs"
+                size="sm"
                 src={getAvatarUrl(responsible)}
                 initials={getInitials(responsible)}
                 alt={responsible}
@@ -155,7 +155,7 @@ function OkrDetailModalV7Body({
           </div>
         </div>
 
-        {/* Barra de progresso dentro do modal é sempre azul (brand). */}
+        {/* Barra sempre azul (brand) · a % vive na grade (campo Progresso), não no bar. */}
         <MiniProgress value={progress} hideLabel tone="brand" />
 
         {okr.description && (
