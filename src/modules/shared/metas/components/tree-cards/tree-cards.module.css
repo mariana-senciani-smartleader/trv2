@@ -508,6 +508,20 @@
   font-weight: 500;
 }
 
+/* Pill "Excluído" · mesmo formato do "Encerrado" (consistência) · identifica OKR/KR
+   excluído (soft-delete) revelado pelo "Mostrar excluídos". Só o ícone (lixeira) muda. */
+.excludedBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+  padding: 2px var(--sl-spacing-sm);
+  border-radius: var(--sl-radius-sm);
+  background-color: var(--sl-bg-tertiary);
+  color: var(--sl-text-tertiary);
+  font-size: 10px;
+  font-weight: 500;
+}
+
 /* Wrapper do título do sub-KR · título + pills inline, na mesma linha. */
 .krChildText {
   flex: 1;

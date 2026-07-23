@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Avatar, DropdownMenu, Tooltip } from '@smartleader/ui';
-import { ChevronDown, Flag, Plus, Target } from 'lucide-react';
+import { ChevronDown, Flag, Plus, Target, Trash2 } from 'lucide-react';
 import type { KeyResult, OKR } from '../../types';
 import { calculateOKRProgress, okrTreeHasSurplus } from '../../logic/progress';
 import { isOkrComplete } from '../../logic/completeness';
@@ -78,13 +78,17 @@ export default function TreeOkrCard(props: TreeOkrCardProps) {
     onBlockedWrite,
   } = props;
 
-  const { deactivateOKR, reopenOKR, krs: allKrs } = useMetas();
+  const { deactivateOKR, reopenOKR, krs: allKrs, deletedOkrIds } = useMetas();
   const viewProfile = useMetasViewProfile();
   const canManageOkr = canCloseOkr(viewProfile, okr, cycleOkrs);
   const canEdit = canEditOkr(viewProfile, okr);
 
   const isTeam = okr.ownerType === 'team';
+  // Excluído (soft-delete) e encerrado (active:false) são estados distintos ·
+  // badges mutuamente exclusivos (Excluído tem prioridade sobre Encerrado).
+  const isExcluded = deletedOkrIds.has(okr.id);
   const isClosed = !okr.active;
+  const isClosedOnly = isClosed && !isExcluded;
   const okrComplete = isOkrComplete(okr);
   const progress = calculateOKRProgress(okr.id, allKrs);
   const hasSurplus = okrTreeHasSurplus(okr.id, cycleOkrs, allKrs);
@@ -225,10 +229,16 @@ export default function TreeOkrCard(props: TreeOkrCardProps) {
           <div className={styles.subtitleRow}>
             <span className={styles.okrSubtitle}>{subtitle}</span>
             {hasSurplus && <SurplusBadge variant="contains" />}
-            {isClosed && (
+            {isClosedOnly && (
               <span className={styles.closedBadge}>
                 <Flag size={10} strokeWidth={2.2} aria-hidden="true" />
                 Encerrado
+              </span>
+            )}
+            {isExcluded && (
+              <span className={styles.excludedBadge}>
+                <Trash2 size={10} strokeWidth={2.2} aria-hidden="true" />
+                Excluído
               </span>
             )}
           </div>

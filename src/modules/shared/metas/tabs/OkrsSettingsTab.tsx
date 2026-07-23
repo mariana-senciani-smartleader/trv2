@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Bell, BellOff, Calendar, Crown, User } from 'lucide-react';
+import { Bell, BellOff, Calendar, Crown, Lock, User } from 'lucide-react';
 import { Button, Notification, Toggle } from '@smartleader/ui';
 import { frequencyLabel, type Frequency } from '../logic/settings';
 import { useMetas } from '../../../../hooks/useMetas';
@@ -8,6 +8,7 @@ import SettingsFrequencySection from '../components/SettingsFrequencySection';
 import SettingsHiddenCyclesSection from '../components/SettingsHiddenCyclesSection';
 import SettingsSimulatedDateSection from '../components/SettingsSimulatedDateSection';
 import SettingsCycleAuditSection from '../components/SettingsCycleAuditSection';
+import SettingsKrEditRolesSection from '../components/SettingsKrEditRolesSection';
 import styles from '../styles/settings.module.css';
 
 const TOAST_DURATION_MS = 3000;
@@ -162,6 +163,19 @@ export default function OkrsSettingsTab() {
       />
 
       <SettingsCycleAuditSection isV5={isV5} />
+
+      <div className={`${isV5 ? styles.introV5 : styles.intro} ${styles.sectionGroupHeader}`}>
+        {isV5 ? (
+          <h2 className={styles.introTitle}>Edição de KR</h2>
+        ) : (
+          <div className={styles.introTitleRow}>
+            <Lock size={20} strokeWidth={2} aria-hidden="true" />
+            <h2 className={styles.introTitle}>Edição de KR</h2>
+          </div>
+        )}
+      </div>
+
+      <SettingsKrEditRolesSection isV5={isV5} />
 
       <div className={isV5 ? styles.saveAreaV5 : styles.saveArea}>
         <Button variant="primary" size="md" onClick={handleSave}>

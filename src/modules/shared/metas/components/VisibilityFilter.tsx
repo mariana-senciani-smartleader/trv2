@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChevronDown, ListChecks, X } from 'lucide-react';
-import styles from './visibility-filter.module.css';
+import SelectCheckBox from './SelectCheckBox';
+import styles from './multi-select-filter.module.css';
 
 export interface VisibilityState {
   myOkrsOnly: boolean;
@@ -120,41 +121,39 @@ export default function VisibilityFilter({ value, onChange }: VisibilityFilterPr
       </div>
       {open && (
         <div className={styles.panel} role="menu">
-          <label className={`${styles.item} ${styles.itemAll}`}>
-            <input
-              type="checkbox"
-              checked={allSelected}
-              ref={el => {
-                if (el) el.indeterminate = anySelected && !allSelected;
-              }}
-              onChange={toggleAll}
-            />
+          <button
+            type="button"
+            className={`${styles.option} ${styles.selectAllOption}`}
+            onClick={toggleAll}
+          >
+            <SelectCheckBox checked={allSelected} indeterminate={anySelected && !allSelected} />
             {allSelected ? 'Desselecionar todos' : 'Selecionar todos'}
-          </label>
-          <label className={styles.item}>
-            <input
-              type="checkbox"
-              checked={value.myOkrsOnly}
-              onChange={event => onChange({ ...value, myOkrsOnly: event.target.checked })}
-            />
+          </button>
+          <div className={styles.separator} aria-hidden="true" />
+          <button
+            type="button"
+            className={styles.option}
+            onClick={() => onChange({ ...value, myOkrsOnly: !value.myOkrsOnly })}
+          >
+            <SelectCheckBox checked={value.myOkrsOnly} />
             Meus OKRs
-          </label>
-          <label className={styles.item}>
-            <input
-              type="checkbox"
-              checked={value.showClosed}
-              onChange={event => onChange({ ...value, showClosed: event.target.checked })}
-            />
+          </button>
+          <button
+            type="button"
+            className={styles.option}
+            onClick={() => onChange({ ...value, showClosed: !value.showClosed })}
+          >
+            <SelectCheckBox checked={value.showClosed} />
             Encerrados
-          </label>
-          <label className={styles.item}>
-            <input
-              type="checkbox"
-              checked={value.showDeleted}
-              onChange={event => onChange({ ...value, showDeleted: event.target.checked })}
-            />
+          </button>
+          <button
+            type="button"
+            className={styles.option}
+            onClick={() => onChange({ ...value, showDeleted: !value.showDeleted })}
+          >
+            <SelectCheckBox checked={value.showDeleted} />
             Excluídos
-          </label>
+          </button>
         </div>
       )}
     </div>

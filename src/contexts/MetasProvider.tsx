@@ -19,6 +19,7 @@ import {
 } from '../modules/shared/metas/data';
 import { withEffectiveStatus } from '../modules/shared/metas/logic/cycles';
 import { krProgressFraction } from '../modules/shared/metas/logic/progress';
+import { KR_EDIT_ROLES, type KrEditRole } from '../modules/shared/metas/logic/visibility';
 import {
   DEFAULT_NOTIFICATION_SETTINGS,
   type NotificationSettings,
@@ -106,6 +107,9 @@ export function MetasProvider({ children }: { children: ReactNode }) {
   const [checkIns, setCheckIns] = useState<CheckIn[]>(mockCheckIns);
   // Configurações de notificação de check-in (Admin · Configurações) · a tela de
   // settings commita aqui no Salvar; o detalhe do KR lê pra montar o tooltip.
+  // Config global · papéis autorizados a editar KR (Admin · Configurações). Default
+  // todos · o Admin restringe removendo papéis no MultiSelect de Configurações.
+  const [krEditRoles, setKrEditRoles] = useState<KrEditRole[]>(() => [...KR_EDIT_ROLES]);
   const [notificationSettings, setNotificationSettings] = useState<NotificationSettings>(
     DEFAULT_NOTIFICATION_SETTINGS,
   );
@@ -809,6 +813,8 @@ export function MetasProvider({ children }: { children: ReactNode }) {
       closeKR,
       notificationSettings,
       updateNotificationSettings,
+      krEditRoles,
+      setKrEditRoles,
       addCheckIn,
       updateCheckInComment,
       updateCheckInValue,
@@ -856,6 +862,7 @@ export function MetasProvider({ children }: { children: ReactNode }) {
       closeKR,
       notificationSettings,
       updateNotificationSettings,
+      krEditRoles,
       addCheckIn,
       updateCheckInComment,
       updateCheckInValue,

@@ -5,7 +5,12 @@ import type { KeyResult, KRType } from '../../types';
 import { useMetas } from '../../../../../hooks/useMetas';
 import { useMetasOkrVersion } from '../../../../../hooks/useMetasOkrVersion';
 import { useMetasViewProfile } from '../../../../../hooks/useMetasViewProfile';
-import { currentUserName, isAllAccessView, personaForViewProfile } from '../../logic/visibility';
+import {
+  currentUserName,
+  isAllAccessView,
+  isKrEditBlockedForViewer,
+  personaForViewProfile,
+} from '../../logic/visibility';
 import { collaboratorSector } from '../../logic/collaborators';
 import { selectOnFocus } from '../../logic/selectOnFocus';
 import { unitInputAddons } from '../../logic/unitInputAddons';
@@ -48,7 +53,7 @@ function ChildKrFormBody({
   onCancel: () => void;
   novaPresentation?: boolean;
 }) {
-  const { addKR, updateKR, krs } = useMetas();
+  const { addKR, updateKR, krs, krEditRoles } = useMetas();
   const { version } = useMetasOkrVersion();
   const viewProfile = useMetasViewProfile();
   const isV5 = version === 'v5' || version === 'v6' || version === 'v7';
@@ -119,6 +124,13 @@ function ChildKrFormBody({
       type,
       restricted,
       editLocked,
+      // "Quem marcou edita" · carimba a persona ao ATIVAR o bloqueio; se já estava
+      // travado mantém o marcador original; ao desmarcar limpa. Admin → undefined (só-Admin).
+      editLockedBy: editLocked
+        ? editing?.editLocked
+          ? editing.editLockedBy
+          : personaForViewProfile(viewProfile) ?? undefined
+        : undefined,
     };
     if (editing) {
       updateKR(editing.id, data);
@@ -219,9 +231,10 @@ function ChildKrFormBody({
 
       <div className={formStyles.formGrid2}>
         {/* Bloquear edição à esquerda pra bater com o modal de KR · Visibilidade
-            restrita à direita. Quando Bloquear edição não renderiza (fora da Nova),
-            a Visibilidade restrita ocupa a 1ª célula (esquerda) sozinha. */}
-        {novaPresentation && (
+            restrita à direita. Quando Bloquear edição não renderiza (fora da Nova,
+            ou o papel do viewer não pode editar pela config global · aí o checkbox
+            não faz sentido), a Visibilidade restrita ocupa a 1ª célula sozinha. */}
+        {novaPresentation && !isKrEditBlockedForViewer(viewProfile, krEditRoles) && (
           <label className={formStyles.checkboxRow}>
             <input
               type="checkbox"
@@ -231,7 +244,7 @@ function ChildKrFormBody({
             <span className={formStyles.checkboxText}>
               <span className={formStyles.checkboxTitle}>Bloquear edição</span>
               <span className={formStyles.checkboxHint}>
-                Apenas quem criou o KR e administradores podem editar
+                Ao marcar, apenas você e administradores poderão editar este KR
               </span>
             </span>
           </label>

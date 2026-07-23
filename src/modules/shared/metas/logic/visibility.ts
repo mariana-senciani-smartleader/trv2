@@ -25,6 +25,18 @@ import { getManagerForKr } from './managers';
  */
 export type MetasViewProfile = 'admin' | 'leader-org' | 'leader-team' | 'collaborator';
 
+/**
+ * Papéis da config global "Quem pode editar KR" (Admin · Configurações). Granularidade
+ * de permissão (3 papéis), mais grossa que o `MetasViewProfile` (que separa Líder de
+ * Org/Time) · ambos os líderes caem em `leader` (Gestor).
+ */
+export const KR_EDIT_ROLES = ['admin', 'leader', 'collaborator'] as const;
+export type KrEditRole = (typeof KR_EDIT_ROLES)[number];
+
+export function isKrEditRole(value: string): value is KrEditRole {
+  return (KR_EDIT_ROLES as readonly string[]).includes(value);
+}
+
 const VIEW_PERSONA: Partial<Record<MetasViewProfile, string>> = {
   'leader-org': 'Roberta Souza',
   'leader-team': 'Mariana Costa',
@@ -114,15 +126,39 @@ export function canEditOkr(view: MetasViewProfile, okr: OKR): boolean {
 
 /**
  * Pode editar este KR? Com "Bloquear edição" (editLocked) ativo, só o Admin e
- * quem criou o KR (`createdBy`) editam · NÃO o responsável, que pode ter sido
- * reatribuído a outra pessoa. Sem trava, a decisão fica com o gate de gestão do
- * KR (canCloseKr) · este helper não restringe.
+ * quem MARCOU o bloqueio (`editLockedBy`) editam · NÃO necessariamente quem criou
+ * nem o responsável (que pode ter sido reatribuído). Sem trava, a decisão fica com
+ * o gate de gestão do KR (canCloseKr) · este helper não restringe.
  */
 export function canEditKr(view: MetasViewProfile, kr: KeyResult): boolean {
   if (!kr.editLocked) return true;
   if (isAllAccessView(view)) return true;
   const persona = personaForViewProfile(view);
-  return persona != null && kr.createdBy === persona;
+  return persona != null && kr.editLockedBy === persona;
+}
+
+/** Mapeia o perfil de visualização (4 valores) no papel de permissão (3 papéis).
+ *  Líder de Org e de Time colapsam em `leader` (Gestor). */
+export function editRoleForViewProfile(view: MetasViewProfile): KrEditRole {
+  if (view === 'admin') return 'admin';
+  if (view === 'leader-org' || view === 'leader-team') return 'leader';
+  return 'collaborator';
+}
+
+/**
+ * Config global "Quem pode editar KR" (Admin · Configurações). O papel do viewer
+ * precisa estar na lista `editRoles` pra ele editar KR/sub-KR · fora dela, o item
+ * "Editar" some do menu e o checkbox "Bloquear edição" some dos modais (o viewer só
+ * visualiza). Gate ortogonal ao `editLocked` por-KR: vale mesmo sem trava individual.
+ */
+export function isKrEditBlockedForViewer(
+  view: MetasViewProfile,
+  editRoles: readonly KrEditRole[],
+): boolean {
+  const role = editRoleForViewProfile(view);
+  // Admin sempre edita · papel fixo, não desmarcável no MultiSelect de Configurações.
+  if (role === 'admin') return false;
+  return !editRoles.includes(role);
 }
 
 /** Há OKR de Time ou KR vinculado a este OKR (descendente direto, não deletado)? */

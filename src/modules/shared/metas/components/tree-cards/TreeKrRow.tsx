@@ -6,7 +6,7 @@ import { calculateKRProgress, krTreeHasSurplus } from '../../logic/progress';
 import { isKrComplete } from '../../logic/completeness';
 import { getManagerForKr } from '../../logic/managers';
 import { formatKrValue, truncate, KR_TITLE_MAX_DISPLAY } from '../../logic/format';
-import { canCloseKr, canEditKr } from '../../logic/visibility';
+import { canCloseKr, canEditKr, isKrEditBlockedForViewer } from '../../logic/visibility';
 import { useMetas } from '../../../../../hooks/useMetas';
 import { useMetasViewProfile } from '../../../../../hooks/useMetasViewProfile';
 import KrAvatarsWithTooltips from '../KrAvatarsWithTooltips';
@@ -66,13 +66,20 @@ export default function TreeKrRow({
   disabled,
   onBlockedWrite,
 }: TreeKrRowProps) {
-  const { updateKR, reopenKR } = useMetas();
+  const { updateKR, reopenKR, krEditRoles } = useMetas();
   const viewProfile = useMetasViewProfile();
   const canManageKr = canCloseKr(viewProfile, kr, okrs, krs);
+  // Config global · papéis que podem editar. Se o papel do viewer não está na lista,
+  // ele nunca edita (nem KR nem sub-KR), independente de trava/gestão. Gate ortogonal.
+  const editBlockedForViewer = isKrEditBlockedForViewer(viewProfile, krEditRoles);
   // "Bloquear edição" (editLocked) · com trava, só quem criou + Admin editam
   // (canEditKr), independente de gestão. Sem trava, o gate de gestão decide.
   // Encerrar/Excluir/Criar sub-KR seguem sempre no canManageKr.
-  const canEditThisKr = kr.editLocked ? canEditKr(viewProfile, kr) : canManageKr;
+  const canEditThisKr = editBlockedForViewer
+    ? false
+    : kr.editLocked
+      ? canEditKr(viewProfile, kr)
+      : canManageKr;
   const [creatingChild, setCreatingChild] = useState(false);
 
   const guardWrite = (action: () => void) => () => {
@@ -185,11 +192,10 @@ export default function TreeKrRow({
                 </span>
               )}
               {isExcludedOnly && (
-                <Tooltip text="Excluído" side="top">
-                  <span className={styles.krMeta} style={{ display: 'inline-flex', cursor: 'help' }}>
-                    <Trash2 size={12} aria-label="Excluído" />
-                  </span>
-                </Tooltip>
+                <span className={styles.excludedBadge}>
+                  <Trash2 size={10} strokeWidth={2.2} aria-hidden="true" />
+                  Excluído
+                </span>
               )}
               {/* Visibilidade restrita · sempre por último na meta row. */}
               {kr.restricted && (
@@ -261,9 +267,11 @@ export default function TreeKrRow({
           // responsável (canCloseKr pula a lógica de líder pra colaborador).
           // Sem isso, Editar/Encerrar/Excluir apareciam pra qualquer sub-KR visível.
           const canManageChild = canCloseKr(viewProfile, child, okrs, krs);
-          const canEditThisChild = child.editLocked
-            ? canEditKr(viewProfile, child)
-            : canManageChild;
+          const canEditThisChild = editBlockedForViewer
+            ? false
+            : child.editLocked
+              ? canEditKr(viewProfile, child)
+              : canManageChild;
           const childMenu = !canManageChild
             ? []
             : childClosed
@@ -316,11 +324,10 @@ export default function TreeKrRow({
                       </span>
                     )}
                     {childExcludedOnly && (
-                      <Tooltip text="Excluído" side="top">
-                        <span className={styles.krMeta} style={{ display: 'inline-flex', cursor: 'help' }}>
-                          <Trash2 size={12} aria-label="Excluído" />
-                        </span>
-                      </Tooltip>
+                      <span className={styles.excludedBadge}>
+                        <Trash2 size={10} strokeWidth={2.2} aria-hidden="true" />
+                        Excluído
+                      </span>
                     )}
                     {/* Visibilidade restrita · sempre por último na meta row. */}
                     {child.restricted && (
