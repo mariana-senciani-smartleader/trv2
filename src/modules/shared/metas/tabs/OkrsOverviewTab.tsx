@@ -16,7 +16,7 @@ import {
   type ResponsibleEntry,
 } from '../logic/overview';
 import { computeConsolidatedGoals } from '../logic/consolidated';
-import { overviewVisibleKrIds } from '../logic/visibility';
+import { canCheckInKr, overviewVisibleKrIds } from '../logic/visibility';
 import { getTeamLabel } from '../logic/teams';
 import { getManagerForKr } from '../logic/managers';
 import BurnUpChart from '../components/BurnUpChart';
@@ -106,8 +106,8 @@ export default function OkrsOverviewTab({ onCycleCreated }: OkrsOverviewTabProps
   );
 
   const overviewKrIds = overviewVisibleKrIds(viewProfile, cycleOkrs, cycleKrs);
-  // Pendências são por KR FOLHA · o KR pai (com desdobramentos) não faz check-in;
-  // quem aparece em "KRs sem atualização" e "Responsáveis" são os filhos/folhas.
+  // Pendências são por KR FOLHA · o KR de origem (com desdobramentos) não faz check-in;
+  // quem aparece em "KRs sem atualização" e "Responsáveis" são os sub-KRs/folhas.
   const leafKrs = filterLeafKrs(cycleKrs);
   const pendingBaseKrs = overviewKrIds
     ? leafKrs.filter(kr => overviewKrIds.has(kr.id))
@@ -313,6 +313,7 @@ export default function OkrsOverviewTab({ onCycleCreated }: OkrsOverviewTabProps
                   manager={getManagerForKr(kr, cycleOkrs, cycleKrs)}
                   onCheckIn={() => startCheckIn(kr)}
                   onDetail={() => setDetailKr(kr)}
+                  canCheckIn={canCheckInKr(viewProfile, kr)}
                 />
               );
             })}
@@ -378,6 +379,7 @@ export default function OkrsOverviewTab({ onCycleCreated }: OkrsOverviewTabProps
           pendingKrs={pendingKrs.filter(kr => kr.responsible === responsibleDetail.name)}
           okrs={cycleOkrs}
           onCheckInKr={handleResponsibleCheckIn}
+          canCheckIn={kr => canCheckInKr(viewProfile, kr)}
           className={isCycleClosed ? hierarchyStyles.dimmedModal : undefined}
         />
       )}

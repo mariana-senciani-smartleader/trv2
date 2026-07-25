@@ -70,20 +70,21 @@ function ChildKrFormBody({
   const [targetValue, setTargetValue] = useState(
     editing ? String(editing.targetValue) : '',
   );
-  // KR filho SEMPRE segue o perfil (crescimento/redução) e a unidade de medida
-  // do KR pai · campos travados (read-only) no form. A soma das metas dos filhos
+  // sub-KR SEMPRE segue o perfil (crescimento/redução) e a unidade de medida
+  // do KR de origem · campos travados (read-only) no form. A soma das metas dos sub-KRs
   // é comparada na unidade do pai, então divergir não faria sentido.
   const [unit, setUnit] = useState(parentKr.unit ?? '');
   const [type, setType] = useState<KRType>(parentKr.type);
   const [restricted, setRestricted] = useState(editing?.restricted ?? false);
   const [editLocked, setEditLocked] = useState(editing?.editLocked ?? false);
+  const [checkInLocked, setCheckInLocked] = useState(editing?.checkInLocked ?? false);
   const [error, setError] = useState<string | null>(null);
 
   // Valor inicial obrigatório, mas aceita 0 · valida preenchimento, não falsy.
   const isValid =
     title.trim() && responsible.trim() && initialValue.trim() && targetValue.trim();
 
-  // A meta do KR pai é FIXA. Comparação da soma das metas dos filhos (irmãos ativos
+  // A meta do KR de origem é FIXA. Comparação da soma das metas dos sub-KRs (irmãos ativos
   // + este) contra a meta do pai (card OKR V2 · Decomposição de KR):
   //  - soma < meta do pai · aviso NÃO bloqueante (decomposição parcial/em progresso);
   //  - soma > meta do pai · BLOQUEIA salvar (não pode ultrapassar a meta do pai).
@@ -131,6 +132,8 @@ function ChildKrFormBody({
           ? editing.editLockedBy
           : personaForViewProfile(viewProfile) ?? undefined
         : undefined,
+      // "Bloquear check-in" · controle admin-only · só o Admin faz check-in do KR.
+      checkInLocked,
     };
     if (editing) {
       updateKR(editing.id, data);
@@ -230,10 +233,9 @@ function ChildKrFormBody({
       <hr className={krStyles.detailDivider} />
 
       <div className={formStyles.formGrid2}>
-        {/* Bloquear edição à esquerda pra bater com o modal de KR · Visibilidade
-            restrita à direita. Quando Bloquear edição não renderiza (fora da Nova,
-            ou o papel do viewer não pode editar pela config global · aí o checkbox
-            não faz sentido), a Visibilidade restrita ocupa a 1ª célula sozinha. */}
+        {/* Linha 1 · os dois "Bloquear" inline: edição à esquerda, check-in
+            (admin-only) à direita. Visibilidade restrita cai pra linha seguinte.
+            Quando um dos locks não renderiza, o grid reflui. */}
         {novaPresentation && !isKrEditBlockedForViewer(viewProfile, krEditRoles) && (
           <label className={formStyles.checkboxRow}>
             <input
@@ -244,7 +246,25 @@ function ChildKrFormBody({
             <span className={formStyles.checkboxText}>
               <span className={formStyles.checkboxTitle}>Bloquear edição</span>
               <span className={formStyles.checkboxHint}>
-                Ao marcar, apenas você e administradores poderão editar este KR
+                {isAllAccessView(viewProfile)
+                  ? 'Apenas quem marcou e administradores poderão editar este KR'
+                  : 'Apenas você e administradores poderão editar este KR'}
+              </span>
+            </span>
+          </label>
+        )}
+
+        {novaPresentation && isAllAccessView(viewProfile) && (
+          <label className={formStyles.checkboxRow}>
+            <input
+              type="checkbox"
+              checked={checkInLocked}
+              onChange={e => setCheckInLocked(e.target.checked)}
+            />
+            <span className={formStyles.checkboxText}>
+              <span className={formStyles.checkboxTitle}>Bloquear check-in</span>
+              <span className={formStyles.checkboxHint}>
+                Apenas administradores poderão fazer check-in deste KR
               </span>
             </span>
           </label>
@@ -265,7 +285,7 @@ function ChildKrFormBody({
         </label>
       </div>
 
-      <div className={isV5 ? formStyles.formActionsSpread : formStyles.formActions}>
+      <div className={isV5 ? formStyles.formActionsRight : formStyles.formActions}>
         <Button variant="secondary" size="md" onClick={onCancel}>
           Cancelar
         </Button>
@@ -306,7 +326,7 @@ export default function ChildKrFormModal({
         onClose={onClose}
         dismissible={false}
         closeButton={false}
-        title={editing ? 'Editar KR filho' : 'Criar KR filho'}
+        title={editing ? 'Editar sub-KR' : 'Criar sub-KR'}
         size={isV5 ? 'xl' : 'md'}
         maxHeight="viewport"
         className={isV5 ? krStyles.modalLargeV5 : undefined}

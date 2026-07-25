@@ -13,7 +13,7 @@ import { getManagerForKr } from './managers';
  * Como o perfil não guarda identidade, fixamos uma persona por perfil (Opção B):
  *   - leader-org   → Roberta Souza (responsável do OKR de Org okr-2, com 2 OKRs de Time abaixo)
  *   - leader-team  → Mariana Costa (responsável do OKR de Time okr-3 · Marketing)
- *   - collaborator → Fernanda Alves (responsável do KR filho kr-7)
+ *   - collaborator → Fernanda Alves (responsável do sub-KR kr-7)
  *
  * Regras:
  *   - OKRs de Org são públicos: o BOX aparece pra todos. Mas os filhos (KRs e
@@ -307,8 +307,8 @@ export function computeMetasVisibility(
   if (view === 'collaborator') {
     // Colaborador NÃO vê todos os KRs do domínio · só:
     //  - os seus (responsável);
-    //  - o KR pai que ele desdobra (ele tem um KR filho abaixo dele);
-    //  - os KRs irmãos do mesmo desdobramento (mesmo pai), exceto se marcados
+    //  - o KR de origem que ele desdobra (ele tem um sub-KR abaixo dele);
+    //  - os KRs irmãos do mesmo desdobramento (mesmo KR de origem), exceto se marcados
     //    com Visibilidade restrita (`restricted`).
     const parentsHeDesdobra = new Set<string>();
     for (const kr of krs) {
@@ -318,7 +318,7 @@ export function computeMetasVisibility(
       if (kr.responsible === persona) {
         krIds.add(kr.id); // próprio
       } else if (parentsHeDesdobra.has(kr.id)) {
-        krIds.add(kr.id); // pai que ele desdobra
+        krIds.add(kr.id); // KR de origem que ele desdobra
       } else if (kr.parentKrId && parentsHeDesdobra.has(kr.parentKrId) && !kr.restricted) {
         krIds.add(kr.id); // irmão de desdobramento · só se não for restrito
       }
@@ -341,12 +341,18 @@ export function computeMetasVisibility(
 
 /**
  * Pode fazer check-in (atualizar o valor) deste KR?
- *   - Admin/Líder: comportamento atual (sem restrição extra aqui).
+ *   - Admin: sempre (inclusive em KR com "Bloquear check-in").
+ *   - KR com `checkInLocked`: EXCLUSIVO do Admin · Líder/Gestor e Colaborador não
+ *     veem o botão de check-in.
+ *   - Líder: comportamento padrão (sem restrição extra além do bloqueio acima).
  *   - Colaborador: EXCLUSIVO dos KRs em que é responsável. KRs de colega que ele
  *     só visualiza (desdobramento) não recebem check-in dele.
  */
 export function canCheckInKr(view: MetasViewProfile, kr: KeyResult): boolean {
   if (isAllAccessView(view)) return true;
+  // "Bloquear check-in" · Admin travou este KR · só ele faz check-in. O botão
+  // some para Colaborador e Líder/Gestor (Admin já retornou true acima).
+  if (kr.checkInLocked) return false;
   const persona = personaForViewProfile(view);
   if (!persona) return true;
   if (view === 'collaborator') return kr.responsible === persona;
@@ -371,7 +377,7 @@ export function canEditCheckInComment(view: MetasViewProfile, checkIn: CheckIn):
  * "Gerencia o KR" (mesma noção de canCloseKr, sem incluir o próprio responsável):
  *   - é o gestor direto do KR (getManagerForKr), OU
  *   - é líder e o KR está sob um OKR que ele criou (subtree), OU
- *   - é líder e aparece na cadeia de KR pai acima deste KR.
+ *   - é líder e aparece na cadeia de KR de origem acima deste KR.
  */
 export function canReviewCheckIn(
   view: MetasViewProfile,
@@ -385,7 +391,7 @@ export function canReviewCheckIn(
   // Só líderes analisam · colaborador não é reviewer (mesmo sendo responsável).
   if (view !== 'leader-org' && view !== 'leader-team') return false;
   if (getManagerForKr(kr, okrs, krs) === persona) return true;
-  // Líder acima do KR · KRs sob OKRs que criou + cadeia de KR pai.
+  // Líder acima do KR · KRs sob OKRs que criou + cadeia de KR de origem.
   if (expandSubtree(ownedOkrIds(persona, okrs), okrs).has(kr.okrId)) return true;
   let current: KeyResult | undefined = kr;
   const seen = new Set<string>();
@@ -442,7 +448,7 @@ export function overviewVisibleKrIds(
  * Pode encerrar OU excluir um OKR/KR (mesma regra pros dois)?
  *   - Admin: qualquer um.
  *   - Líder (org/time): o que criou (responsável · proxy de "quem criou") + o que
- *     foi criado por liderados diretos/indiretos (subtree de OKR + cadeia de KR pai).
+ *     foi criado por liderados diretos/indiretos (subtree de OKR + cadeia de KR de origem).
  *   - Colaborador: estrito · só o que ele mesmo criou (responsable === persona).
  */
 export function canCloseOkr(view: MetasViewProfile, okr: OKR, okrs: OKR[]): boolean {
@@ -468,7 +474,7 @@ export function canCloseKr(
   if (!persona) return false;
   if (kr.responsible === persona) return true;
   if (view !== 'leader-org' && view !== 'leader-team') return false;
-  // Líder · KRs sob OKRs que ele criou + KRs sob KRs que ele criou (cadeia de pai).
+  // Líder · KRs sob OKRs que ele criou + KRs sob KRs que ele criou (cadeia de KR de origem).
   if (expandSubtree(ownedOkrIds(persona, okrs), okrs).has(kr.okrId)) return true;
   let current: KeyResult | undefined = kr;
   const seen = new Set<string>();

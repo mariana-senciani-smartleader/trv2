@@ -12,9 +12,9 @@ export const FREQUENCY_OPTIONS: FrequencyOption[] = [
     value: 'semanal',
     label: 'Semanalmente',
     hintCollaborator: 'O colaborador receberá 1 lembrete por semana.',
-    // Escalonamento da decomposição: o responsável do KR filho é notificado no dia
+    // Escalonamento da decomposição: o responsável do sub-KR é notificado no dia
     // configurado; o responsável do KR de origem recebe em configurado+1 (quando é
-    // pessoa distinta do filho); o gestor vem depois. Por isso o semanal do gestor
+    // pessoa distinta do sub-KR); o gestor vem depois. Por isso o semanal do gestor
     // é +2 dias · no quinzenal/mensal o escalonamento já era >= +2.
     hintLeader: 'O gestor receberá 1 lembrete por semana mais 2 dias.',
   },

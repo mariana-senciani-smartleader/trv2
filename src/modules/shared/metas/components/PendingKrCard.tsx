@@ -16,6 +16,9 @@ interface PendingKrCardProps {
   manager?: string;
   onCheckIn: () => void;
   onDetail: () => void;
+  /** KR com "Bloquear check-in" · quando false, esconde o botão de check-in
+   *  (só o Admin faz check-in do KR travado). Default true. */
+  canCheckIn?: boolean;
 }
 
 export default function PendingKrCard({
@@ -25,6 +28,7 @@ export default function PendingKrCard({
   manager,
   onCheckIn,
   onDetail,
+  canCheckIn = true,
 }: PendingKrCardProps) {
   const progress = calculateKRProgress(kr);
   const days = Number.isFinite(daysSince(kr.lastCheckinDate))
@@ -64,9 +68,11 @@ export default function PendingKrCard({
           {formatKrValue(kr.currentValue, kr.targetValue, kr.unit)}
         </span>
         <div className={styles.pendingActions}>
-          <Button variant="primary" size="sm" onClick={onCheckIn}>
-            Check-in
-          </Button>
+          {canCheckIn && (
+            <Button variant="primary" size="sm" onClick={onCheckIn}>
+              Check-in
+            </Button>
+          )}
           <button
             type="button"
             className={styles.pendingIconButton}

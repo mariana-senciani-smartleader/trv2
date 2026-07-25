@@ -161,6 +161,12 @@ function krStaleDays(kr: KeyResult, now: Date): number {
 /** KRs sem atualização, ordenados do mais atrasado pro menos. */
 export function computePendingKrs(parentKrs: KeyResult[], now: Date = new Date()): KeyResult[] {
   return parentKrs
+    // "Bloquear check-in" ativo · check-in restrito ao Admin · não faz sentido cobrar
+    // o responsável (que não pode registrar), então o KR não gera notificação de
+    // atualização (check-in). Um KR de origem já não faz check-in (não é folha, nem
+    // entra aqui); seus sub-KRs são folhas próprias e seguem notificando atraso quando
+    // não estão bloqueados. "Bloquear edição" NÃO afeta notificação.
+    .filter(kr => !kr.checkInLocked)
     .filter(kr => getKRUpdateStatus(kr, now) !== 'updated')
     .sort((a, b) => krStaleDays(b, now) - krStaleDays(a, now));
 }
@@ -231,11 +237,11 @@ export function filterParentKrs(cycleKrs: KeyResult[]): KeyResult[] {
 }
 
 /**
- * KRs folha (ativos, sem filhos ativos) · os únicos que recebem check-in. O KR
- * pai com desdobramentos NÃO faz check-in (resultado/status vêm dos filhos), por
+ * KRs folha (ativos, sem sub-KRs ativos) · os únicos que recebem check-in. O KR
+ * de origem com desdobramentos NÃO faz check-in (resultado/status vêm dos sub-KRs), por
  * isso só as folhas entram nas listas de pendência da Overview (KRs sem
- * atualização · Responsáveis por KRs sem atualização). Inclui KR raiz sem filhos
- * e KRs filhos · exclui o pai que tem filhos.
+ * atualização · Responsáveis por KRs sem atualização). Inclui KR raiz sem sub-KRs
+ * e sub-KRs · exclui o KR de origem que tem sub-KRs.
  */
 export function filterLeafKrs(cycleKrs: KeyResult[]): KeyResult[] {
   const parentsWithChildren = new Set(
@@ -247,13 +253,13 @@ export function filterLeafKrs(cycleKrs: KeyResult[]): KeyResult[] {
 }
 
 /**
- * true se o KR tem ao menos um filho ativo · logo é pai (com desdobramentos) e
- * NÃO faz check-in (o check-in é feito nos filhos). Usado pra esconder o CTA de
- * Check-in do KR pai no detalhe e na árvore.
+ * true se o KR tem ao menos um sub-KR ativo · logo é KR de origem (com desdobramentos) e
+ * NÃO faz check-in (o check-in é feito nos sub-KRs). Usado pra esconder o CTA de
+ * Check-in do KR de origem no detalhe e na árvore.
  */
 export function krHasChildren(krId: string, cycleKrs: KeyResult[]): boolean {
-  // Filhos não-excluídos contam (ativos e encerrados) · enquanto houver algum, a origem
-  // segue decomposta (check-in nos filhos, não direto). Só o excluído (soft-delete) sai.
+  // Sub-KRs não-excluídos contam (ativos e encerrados) · enquanto houver algum, a origem
+  // segue decomposta (check-in nos sub-KRs, não direto). Só o excluído (soft-delete) sai.
   return cycleKrs.some(kr => !kr.deleted && kr.parentKrId === krId);
 }
 

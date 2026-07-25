@@ -43,7 +43,7 @@ interface TreeKrRowProps {
 /**
  * Linha de KR da apresentação "Nova" (tree-cards). Espelha o comportamento V7
  * do KrRow (permissões, decompor, encerrar, detalhe, superávit, sub-KRs) com o
- * markup/conectores do modelo do PO. Filhos expandem via `selectedKrIds`.
+ * markup/conectores do modelo do PO. Sub-KRs expandem via `selectedKrIds`.
  */
 export default function TreeKrRow({
   kr,

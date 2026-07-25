@@ -178,7 +178,7 @@ function CycleFormBody({
             ))}
         </div>
       )}
-      <div className={isV5 ? formStyles.formActionsSpread : formStyles.formActions}>
+      <div className={isV5 ? formStyles.formActionsRight : formStyles.formActions}>
         <Button variant="secondary" size="md" onClick={onClose}>
           Voltar
         </Button>

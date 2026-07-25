@@ -10,7 +10,7 @@ function okrResponsible(okr: OKR): string | undefined {
  * Gestor do responsável de um KR.
  *
  * Regra:
- *   - KR filho → gestor é o responsável do KR pai.
+ *   - sub-KR → gestor é o responsável do KR de origem.
  *   - Senão → gestor é o responsável do OKR ao qual o KR está ligado.
  *   - Exceção: quando o responsável do KR é o PRÓPRIO dono do OKR (ex.: o dono
  *     de um OKR de Time pegou um KR direto), sobe um nível e usa o responsável

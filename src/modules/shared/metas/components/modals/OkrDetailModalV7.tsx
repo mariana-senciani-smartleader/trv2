@@ -166,7 +166,7 @@ function OkrDetailModalV7Body({
         )}
       </div>
 
-      <div className={formStyles.formActionsSpread}>
+      <div className={formStyles.formActionsRight}>
         <Button variant="secondary" size="md" onClick={onClose}>
           Voltar
         </Button>

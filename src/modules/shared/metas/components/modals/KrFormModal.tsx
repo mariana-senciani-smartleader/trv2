@@ -98,33 +98,34 @@ function KrFormBody({
   const [unit, setUnit] = useState(editing?.unit ?? '');
   const [type, setType] = useState<KRType>(editing?.type ?? 'growth');
   const [editLocked, setEditLocked] = useState(editing?.editLocked ?? false);
+  const [checkInLocked, setCheckInLocked] = useState(editing?.checkInLocked ?? false);
   const [error, setError] = useState<string | null>(null);
   const [confirmingTypeChange, setConfirmingTypeChange] = useState(false);
 
-  // KR pai desdobrado · tem filhos ativos. Diferente da 1ª versão do card, o pai
+  // KR de origem desdobrado · tem sub-KRs ativos. Diferente da 1ª versão do card, o KR de origem
   // continua EDITÁVEL (ajuste de tipo/unidade/meta pra corrigir a decomposição).
-  // Só o valor atual e o check-in seguem derivados dos filhos (card OKR V2 ·
-  // Decomposição de KR · edição do pai).
+  // Só o valor atual e o check-in seguem derivados dos sub-KRs (card OKR V2 ·
+  // Decomposição de KR · edição do KR de origem).
   const children = editing ? krs.filter(k => k.active && k.parentKrId === editing.id) : [];
   const isDecomposedParent = children.length > 0;
   const childrenTargetSum = children.reduce((acc, c) => acc + c.targetValue, 0);
-  // Mudar a unidade de medida depois que já existe check-in num filho distorce os
+  // Mudar a unidade de medida depois que já existe check-in num sub-KR distorce os
   // valores já registrados (ex.: "5 unidades" viraria "5 reais") · card 86ahbgzaa /
-  // alinhamento técnico. Um filho com `lastCheckinDate` preenchido já recebeu check-in ·
+  // alinhamento técnico. Um sub-KR com `lastCheckinDate` preenchido já recebeu check-in ·
   // basta um pra travar a unidade da decomposição.
   const decompositionHasCheckin = children.some(c => c.lastCheckinDate != null);
-  // Um KR comum (sem filhos) que já recebeu check-in direto corre o mesmo risco:
+  // Um KR comum (sem sub-KRs) que já recebeu check-in direto corre o mesmo risco:
   // trocar a unidade OU o tipo (crescimento ↔ redução) depois distorce os valores
   // já registrados nos check-ins (ex.: "vendi 5 unidades" viraria "vendi 5 reais").
   // Trava ambos nesse caso · card 86ahbgzaa / alinhamento técnico.
   const ownHasCheckin = !isDecomposedParent && editing?.lastCheckinDate != null;
   const unitLocked = decompositionHasCheckin || ownHasCheckin;
   const typeLocked = ownHasCheckin;
-  // Trocar o tipo (perfil) com filhos existentes é destrutivo: os filhos foram
+  // Trocar o tipo (perfil) com sub-KRs existentes é destrutivo: os sub-KRs foram
   // criados sob outro perfil, então serão apagados (confirmação antes de salvar).
   const typeChanged = isDecomposedParent && editing != null && type !== editing.type;
-  // Meta (valor final) do pai é o teto da soma das metas dos filhos · não pode
-  // ficar abaixo dela. Não se aplica quando o tipo muda (os filhos serão apagados).
+  // Meta (valor final) do KR de origem é o teto da soma das metas dos sub-KRs · não pode
+  // ficar abaixo dela. Não se aplica quando o tipo muda (os sub-KRs serão apagados).
   const parsedTarget = parseFloat(targetValue);
   const metaBelowChildren =
     isDecomposedParent &&
@@ -134,7 +135,7 @@ function KrFormBody({
     parsedTarget < childrenTargetSum;
   const unitSuffix = unit ? ` ${unit}` : '';
   const metaBelowChildrenError = metaBelowChildren
-    ? `A meta (${parsedTarget}${unitSuffix}) está abaixo da soma das metas dos KRs filhos (${childrenTargetSum}${unitSuffix}). Ajuste os KRs filhos antes de reduzir a meta do KR de origem.`
+    ? `A meta (${parsedTarget}${unitSuffix}) está abaixo da soma das metas dos sub-KRs (${childrenTargetSum}${unitSuffix}). Ajuste os sub-KRs antes de reduzir a meta do KR de origem.`
     : null;
 
   // Valor inicial obrigatório, mas aceita 0 · valida preenchimento (string não
@@ -162,16 +163,18 @@ function KrFormBody({
           ? editing.editLockedBy
           : personaForViewProfile(viewProfile) ?? undefined
         : undefined,
+      // "Bloquear check-in" · controle admin-only · só o Admin faz check-in do KR.
+      checkInLocked,
     };
     if (editing) {
       if (typeChanged) {
-        // Perfil incompatível · apaga os filhos e o pai volta a ser KR independente
+        // Perfil incompatível · apaga os sub-KRs e o KR de origem volta a ser KR independente
         // (sem histórico de check-in próprio · valor atual reseta pro inicial).
         children.forEach(c => deleteKR(c.id));
         updateKR(editing.id, { ...data, currentValue: initial, lastCheckinDate: undefined });
       } else {
         updateKR(editing.id, data);
-        // Unidade do pai propaga pros filhos (eles ficam travados na unidade do pai).
+        // Unidade do KR de origem propaga pros sub-KRs (eles ficam travados na unidade do KR de origem).
         if (isDecomposedParent && unit !== (editing.unit ?? '')) {
           children.forEach(c => updateKR(c.id, { unit: data.unit }));
         }
@@ -194,7 +197,7 @@ function KrFormBody({
       return;
     }
     setError(null);
-    // Troca de tipo com filhos · confirma o apagamento antes de persistir.
+    // Troca de tipo com sub-KRs · confirma o apagamento antes de persistir.
     if (typeChanged) {
       setConfirmingTypeChange(true);
       return;
@@ -238,15 +241,15 @@ function KrFormBody({
                 gap: 'var(--sl-spacing-xs)',
               }}
             >
-              Este KR foi desdobrado em KRs filhos ·
+              Este KR foi desdobrado em sub-KRs ·
               <Tooltip
-                text="A soma dos filhos deve ser igual à meta desse KR e o check-in ocorre nos filhos."
-                supportingText="Alterar o tipo remove os filhos (perfil incompatível) e a meta não pode ficar abaixo da soma das metas dos filhos."
+                text="A soma dos sub-KRs deve ser igual à meta desse KR e o check-in ocorre nos sub-KRs."
+                supportingText="Alterar o tipo remove os sub-KRs (perfil incompatível) e a meta não pode ficar abaixo da soma das metas dos sub-KRs."
                 side="top"
               >
                 <HelpCircle
                   size={14}
-                  aria-label="Mais informações sobre a decomposição em KRs filhos"
+                  aria-label="Mais informações sobre a decomposição em sub-KRs"
                   style={{ cursor: 'help', flexShrink: 0 }}
                 />
               </Tooltip>
@@ -320,23 +323,44 @@ function KrFormBody({
         {novaPresentation && !isKrEditBlockedForViewer(viewProfile, krEditRoles) && (
           <>
             <hr className={krStyles.detailDivider} />
-            <label className={formStyles.checkboxRow}>
-              <input
-                type="checkbox"
-                checked={editLocked}
-                onChange={e => setEditLocked(e.target.checked)}
-              />
-              <span className={formStyles.checkboxText}>
-                <span className={formStyles.checkboxTitle}>Bloquear edição</span>
-                <span className={formStyles.checkboxHint}>
-                  Ao marcar, apenas você e administradores poderão editar este KR
+            {/* Bloquear edição à esquerda · Bloquear check-in (admin-only) à
+                direita · inline no grid de 2 colunas. */}
+            <div className={formStyles.formGrid2}>
+              <label className={formStyles.checkboxRow}>
+                <input
+                  type="checkbox"
+                  checked={editLocked}
+                  onChange={e => setEditLocked(e.target.checked)}
+                />
+                <span className={formStyles.checkboxText}>
+                  <span className={formStyles.checkboxTitle}>Bloquear edição</span>
+                  <span className={formStyles.checkboxHint}>
+                    {isAllAccessView(viewProfile)
+                      ? 'Apenas quem marcou e administradores poderão editar este KR'
+                      : 'Apenas você e administradores poderão editar este KR'}
+                  </span>
                 </span>
-              </span>
-            </label>
+              </label>
+              {isAllAccessView(viewProfile) && (
+                <label className={formStyles.checkboxRow}>
+                  <input
+                    type="checkbox"
+                    checked={checkInLocked}
+                    onChange={e => setCheckInLocked(e.target.checked)}
+                  />
+                  <span className={formStyles.checkboxText}>
+                    <span className={formStyles.checkboxTitle}>Bloquear check-in</span>
+                    <span className={formStyles.checkboxHint}>
+                      Apenas administradores poderão fazer check-in deste KR
+                    </span>
+                  </span>
+                </label>
+              )}
+            </div>
           </>
         )}
 
-        <div className={isV5 ? formStyles.formActionsSpread : formStyles.formActions}>
+        <div className={isV5 ? formStyles.formActionsRight : formStyles.formActions}>
           <Button variant="secondary" size="md" onClick={onCancel}>
             Cancelar
           </Button>
@@ -370,15 +394,15 @@ function KrFormBody({
                 commitSave();
               }}
             >
-              Alterar e apagar filhos
+              Alterar e apagar sub-KRs
             </Button>
           </>
         }
       >
         <p style={{ color: 'var(--sl-text-secondary)', fontSize: 'var(--sl-text-sm)', margin: 0 }}>
           {children.length === 1
-            ? 'O KR filho será apagado porque tem perfil diferente do novo tipo.'
-            : `Os ${children.length} KRs filhos serão apagados porque têm perfil diferente do novo tipo.`}{' '}
+            ? 'O sub-KR será apagado porque tem perfil diferente do novo tipo.'
+            : `Os ${children.length} sub-KRs serão apagados porque têm perfil diferente do novo tipo.`}{' '}
           Essa ação não pode ser desfeita.
         </p>
       </Modal>

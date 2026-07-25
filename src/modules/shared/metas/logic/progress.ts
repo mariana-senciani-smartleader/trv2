@@ -6,7 +6,7 @@ const LATE_THRESHOLD_DAYS = 14;
 
 /**
  * Fração de progresso (0..∞, piso 0) SEM arredondar · base do % exibido e da
- * consolidação ponderada do pai. Resolve aumento (growth) e redução na mesma
+ * consolidação ponderada do KR de origem. Resolve aumento (growth) e redução na mesma
  * direção "distância percorrida ÷ distância planejada".
  */
 export function krProgressFraction(kr: KeyResult): number {
@@ -69,9 +69,9 @@ export function isKrSurplus(kr: KeyResult): boolean {
 }
 
 /**
- * KR que é superávit OU contém um descendente (KR filho) em superávit · o marcador
- * "nasce" na folha e PROPAGA subindo a árvore de KR. Um KR pai cujo número próprio não
- * passou de 100 ainda acende se um filho dele estourou a meta.
+ * KR que é superávit OU contém um descendente (sub-KR) em superávit · o marcador
+ * "nasce" na folha e PROPAGA subindo a árvore de KR. Um KR de origem cujo número próprio não
+ * passou de 100 ainda acende se um sub-KR dele estourou a meta.
  */
 export function krTreeHasSurplus(krId: string, krs: KeyResult[]): boolean {
   const self = krs.find(k => k.id === krId);

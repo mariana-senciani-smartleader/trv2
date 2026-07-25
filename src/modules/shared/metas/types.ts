@@ -83,6 +83,11 @@ export interface KeyResult {
    *  ativado. undefined = marcado por Admin (sem persona · fica só-Admin) ou não
    *  bloqueado. Base da permissão de edição do KR travado. */
   editLockedBy?: string;
+  /** "Bloquear check-in" · quando ativo, SÓ o Admin pode fazer check-in deste KR.
+   *  O botão de check-in some para Colaborador e Líder/Gestor. Só o Admin marca o
+   *  checkbox (controle admin-only na apresentação Nova). Enforcement em
+   *  `canCheckInKr`. */
+  checkInLocked?: boolean;
   /** Persona de quem CRIOU o KR, capturada na criação. Distinto de `responsible`
    *  (que pode ser reatribuído a outra pessoa). undefined = criado por Admin (sem
    *  persona) ou KR legado. */

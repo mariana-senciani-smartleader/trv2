@@ -58,7 +58,7 @@ export default function ChildKrRow({
   const isV7 = version === 'v7';
   const manager = getManagerForKr(kr, okrs, krs);
   const progress = calculateKRProgress(kr);
-  // KR filho encerrado · read-only e esmaecido (só "Reabrir KR"). O resultado segue
+  // sub-KR encerrado · read-only e esmaecido (só "Reabrir KR"). O resultado segue
   // contando no consolidado da origem. Excluído (soft-delete) não chega aqui em A (hard-delete).
   const isClosed = !kr.active && !kr.deleted;
 

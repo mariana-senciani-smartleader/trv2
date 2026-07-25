@@ -14,6 +14,9 @@ interface ResponsibleDetailModalProps {
   pendingKrs: KeyResult[];
   okrs: OKR[];
   onCheckInKr: (kr: KeyResult) => void;
+  /** Predicado por KR · quando retorna false, esconde o botão de check-in do KR
+   *  (ex.: "Bloquear check-in" · só o Admin registra). Default: sempre true. */
+  canCheckIn?: (kr: KeyResult) => boolean;
   /** Classe extra no modal (ex.: grayscale quando o ciclo está encerrado). */
   className?: string;
 }
@@ -26,6 +29,7 @@ export default function ResponsibleDetailModal({
   pendingKrs,
   okrs,
   onCheckInKr,
+  canCheckIn,
   className,
 }: ResponsibleDetailModalProps) {
   return (
@@ -67,11 +71,13 @@ export default function ResponsibleDetailModal({
                   {formatKrValue(kr.currentValue, kr.targetValue, kr.unit)}
                 </span>
               </div>
-              <div className={overviewStyles.modalKrActions}>
-                <Button variant="secondary" size="sm" onClick={() => onCheckInKr(kr)}>
-                  Check-in
-                </Button>
-              </div>
+              {(canCheckIn?.(kr) ?? true) && (
+                <div className={overviewStyles.modalKrActions}>
+                  <Button variant="secondary" size="sm" onClick={() => onCheckInKr(kr)}>
+                    Check-in
+                  </Button>
+                </div>
+              )}
             </div>
           );
         })}

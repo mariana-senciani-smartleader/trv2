@@ -250,9 +250,9 @@ export const mockKRs: KeyResult[] = [
     initialValue: 0,
     type: 'growth',
     unit: 'UN',
-    // Exemplo de KR filho com Visibilidade restrita · visível só ao responsável
+    // Exemplo de sub-KR com Visibilidade restrita · visível só ao responsável
     // (Bruno), gestor (Mariana · dona do okr-3) e admin. A colaboradora sibling
-    // Fernanda (dona do kr-7, mesmo pai kr-5) NÃO enxerga este KR.
+    // Fernanda (dona do kr-7, mesmo KR de origem kr-5) NÃO enxerga este KR.
     restricted: true,
     active: true,
     lastCheckinDate: daysAgo(7),
@@ -403,9 +403,9 @@ export const mockKRs: KeyResult[] = [
     lastCheckinDate: daysAgo(11),
     createdAt: cycleStart,
   },
-  // Decomposição SEM check-in ainda · progresso ZERO nos filhos (nenhum tem
-  // lastCheckinDate). Demonstra o KR pai com a unidade de medida ainda EDITÁVEL · a
-  // trava de unidade só passa a valer após o primeiro check-in num filho (card 86ahbgzaa).
+  // Decomposição SEM check-in ainda · progresso ZERO nos sub-KRs (nenhum tem
+  // lastCheckinDate). Demonstra o KR de origem com a unidade de medida ainda EDITÁVEL · a
+  // trava de unidade só passa a valer após o primeiro check-in num sub-KR (card 86ahbgzaa).
   {
     id: 'kr-18',
     okrId: 'okr-3',
@@ -493,8 +493,8 @@ export const mockCheckIns: CheckIn[] = [
     responsible: 'Carlos Silva',
     createdAt: daysAgo(7),
   },
-  // Check-ins da decomposição de kr-5 · vivem nos FILHOS (o KR de origem não recebe
-  // check-in direto). O detalhe do pai mostra estes de forma consolidada (read-only).
+  // Check-ins da decomposição de kr-5 · vivem nos sub-KRs (o KR de origem não recebe
+  // check-in direto). O detalhe do KR de origem mostra estes de forma consolidada (read-only).
   {
     id: 'ci-3',
     krId: 'kr-7',

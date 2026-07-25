@@ -29,7 +29,7 @@ export default function InlineChildKrForm({ parentKr, onClose }: InlineChildKrFo
   const [responsible, setResponsible] = useState(currentUserName(viewProfile));
   const [initialValue, setInitialValue] = useState('');
   const [targetValue, setTargetValue] = useState('');
-  // KR filho herda perfil (crescimento/redução) e unidade de medida do KR pai.
+  // sub-KR herda perfil (crescimento/redução) e unidade de medida do KR de origem.
   const [unit, setUnit] = useState(parentKr.unit ?? '');
   const [type, setType] = useState<KRType>(parentKr.type);
   const [restricted, setRestricted] = useState(false);

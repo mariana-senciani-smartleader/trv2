@@ -167,15 +167,26 @@
 /* V5 · footer · divider topo fullwidth (margem lateral negativa cancela o
    padding-3xl do Modal do sml-ui, padding lateral recoloca os botões alinhados).
    Padding-bottom default do modal mantém o footer simétrico ao header. */
-.formActionsSpread {
+.formActionsSpread,
+.formActionsRight {
   display: flex;
-  justify-content: space-between;
   gap: var(--sl-spacing-md);
   margin-top: var(--sl-spacing-xl);
   margin-left: calc(-1 * var(--sl-spacing-3xl));
   margin-right: calc(-1 * var(--sl-spacing-3xl));
   padding: var(--sl-spacing-xl) var(--sl-spacing-3xl) 0;
   border-top: 1px solid var(--sl-border-secondary);
+}
+
+/* Spread · Voltar/Cancelar numa ponta, CTA na outra. Baseline "Atual" (V5). */
+.formActionsSpread {
+  justify-content: space-between;
+}
+
+/* Right · Voltar/Cancelar + CTA juntos à direita. Padrão do DS
+   (ModalActions type="horizontalRight"). Apresentação "Nova" (V7). */
+.formActionsRight {
+  justify-content: flex-end;
 }
 
 /* V5 quick-add · input horizontal estilo ClickUp · só nome + Save/Cancel */

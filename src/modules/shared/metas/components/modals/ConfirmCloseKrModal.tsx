@@ -34,7 +34,7 @@ export default function ConfirmCloseKrModal({ open, onClose, kr, onConfirmed, on
       open={open}
       onClose={onClose}
       dismissible={false}
-      title={isChild ? 'Encerrar KR filho?' : 'Encerrar KR?'}
+      title={isChild ? 'Encerrar sub-KR?' : 'Encerrar KR?'}
       size="md"
       actions={
         <>
@@ -42,7 +42,7 @@ export default function ConfirmCloseKrModal({ open, onClose, kr, onConfirmed, on
             Cancelar
           </Button>
           <Button variant="destructive-primary" size="md" onClick={handleConfirm}>
-            {isChild ? 'Encerrar KR filho' : 'Encerrar KR'}
+            {isChild ? 'Encerrar sub-KR' : 'Encerrar KR'}
           </Button>
         </>
       }

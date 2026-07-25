@@ -124,22 +124,22 @@ function buildSteps(profile: OnboardingProfile): OnboardingStep[] {
     },
     {
       id: 'kr-children',
-      title: 'KR e KR filho',
+      title: 'KR e sub-KR',
       icon: ListTree,
       body: (
         <>
           <p className={styles.lead}>
-            Um KR pode ser decomposto em KRs filhos quando faz sentido dividir a meta.
+            Um KR pode ser decomposto em sub-KRs quando faz sentido dividir a meta.
           </p>
           <div className={styles.tree}>
             <div className={styles.treeRoot}>KR: Gerar 500 leads</div>
-            <div className={styles.treeChild}>KR filho 1: Gerar 300 leads</div>
-            <div className={styles.treeChild}>KR filho 2: Gerar 200 leads</div>
+            <div className={styles.treeChild}>sub-KR 1: Gerar 300 leads</div>
+            <div className={styles.treeChild}>sub-KR 2: Gerar 200 leads</div>
           </div>
           <ul className={styles.bullets}>
-            <li>O KR de origem não recebe check-in · o check-in acontece nos filhos.</li>
-            <li>O resultado do KR de origem é a <strong>soma dos filhos</strong>.</li>
-            <li>O KR de origem assume o <strong>pior status</strong> entre os filhos.</li>
+            <li>O KR de origem não recebe check-in · o check-in acontece nos sub-KRs.</li>
+            <li>O resultado do KR de origem é a <strong>soma dos sub-KRs</strong>.</li>
+            <li>O KR de origem assume o <strong>pior status</strong> entre os sub-KRs.</li>
           </ul>
         </>
       ),

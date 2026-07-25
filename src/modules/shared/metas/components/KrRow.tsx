@@ -34,7 +34,7 @@ interface KrRowProps {
   /* Roteia "Encerrar KR" para um modal de confirmação. */
   onCloseKr?: (kr: KeyResult) => void;
   onCloseChildKr?: (kr: KeyResult) => void;
-  /* V7 · quick-add inline de KR filho · abre modal pré-preenchido sem persistir. */
+  /* V7 · quick-add inline de sub-KR · abre modal pré-preenchido sem persistir. */
   onCreateChildKrFromInline?: (parentKrId: string, okrId: string, title: string) => void;
   /* V5 · clique no row abre modal de detalhe · undefined em outras versões */
   onOpenKrDetail?: (kr: KeyResult) => void;
@@ -65,7 +65,7 @@ export default function KrRow({
   const { updateKR, addKR, reopenKR } = useMetas();
   const { version } = useMetasOkrVersion();
   const viewProfile = useMetasViewProfile();
-  // Encerrar/Excluir KR · Admin, criador (responsável), ou Líder via subtree/cadeia de pai.
+  // Encerrar/Excluir KR · Admin, criador (responsável), ou Líder via subtree/cadeia de KR de origem.
   const canManageKr = canCloseKr(viewProfile, kr, okrs, krs);
   // Editar segue o gate de gestão. O controle "quem pode editar" (krEditRoles) é
   // exclusivo da apresentação Nova (B) · a Atual/V7 não restringe edição.
@@ -100,7 +100,7 @@ export default function KrRow({
 
   const manager = getManagerForKr(kr, okrs, krs);
   const progress = calculateKRProgress(kr);
-  // Superávit deste KR ou de algum filho · marcador propaga subindo a árvore.
+  // Superávit deste KR ou de algum sub-KR · marcador propaga subindo a árvore.
   const hasSurplus = krTreeHasSurplus(kr.id, krs);
   // V5 · cascata uniforme · KRs de org e team usam o mesmo indent (48px) relativo
   // ao card pai · alinha key icons na mesma posição visual em ambos contextos.
@@ -116,8 +116,8 @@ export default function KrRow({
   // "Mostrar encerrados" ligado (card OKR V2 · CRUD de OKR).
   const isClosed = !kr.active;
   // `krs` aqui já é o `cycleKrs` pré-filtrado (active OU toggle ligado) · não refiltra
-  // por active, senão os filhos encerrados sumiriam mesmo com o toggle.
-  // `allChildren` = TODOS os filhos (inclui os de Visibilidade restrita que este perfil
+  // por active, senão os sub-KRs encerrados sumiriam mesmo com o toggle.
+  // `allChildren` = TODOS os sub-KRs (inclui os de Visibilidade restrita que este perfil
   // não enxerga) · usado na CONTAGEM e na semântica de "KR desdobrado" (badge, progresso
   // consolidado), pra a quantidade bater com o cálculo. `children` = só os visíveis ·
   // usado pra RENDERIZAR as linhas (não vaza o KR restrito de quem não pode ver).
@@ -148,7 +148,7 @@ export default function KrRow({
             hasVisibleChildren ? (
               <button
                 type="button"
-                aria-label={isSelected ? 'Colapsar KRs filhos' : 'Expandir KRs filhos'}
+                aria-label={isSelected ? 'Colapsar sub-KRs' : 'Expandir sub-KRs'}
                 aria-expanded={isSelected}
                 className={krStyles.chevronButton}
                 onClick={event => {
@@ -163,7 +163,7 @@ export default function KrRow({
               </button>
             ) : (
               /* Spacer invisível · reserva o espaço do chevron · key icon mantém posição
-                 alinhada entre KRs raiz com e sem filhos (mesma cascata em org/team) */
+                 alinhada entre KRs raiz com e sem sub-KRs (mesma cascata em org/team) */
               <span className={krStyles.chevronSpacer} aria-hidden="true" />
             )
           ) : (
@@ -188,12 +188,12 @@ export default function KrRow({
                     {allChildren.length} {allChildren.length === 1 ? 'KR Filho' : 'KRs Filhos'}
                   </span>
                 )}
-                {/* Há filhos com Visibilidade restrita que este perfil não enxerga · avisa
+                {/* Há sub-KRs com Visibilidade restrita que este perfil não enxerga · avisa
                     que a contagem/consolidado inclui KRs ocultos (card 86ahbgzaa · evita
                     a leitura de "conta N, mostra menos" como bug). */}
                 {allChildren.length > children.length && (
                   <Tooltip
-                    text="Este KR tem KRs filhos com visibilidade restrita que você não pode ver."
+                    text="Este KR tem sub-KRs com visibilidade restrita que você não pode ver."
                     supportingText="A contagem e o progresso consolidado incluem esses KRs ocultos."
                     side="top"
                   >
@@ -201,7 +201,7 @@ export default function KrRow({
                       className={krStyles.krMeta}
                       style={{ display: 'inline-flex', alignItems: 'center', cursor: 'help' }}
                     >
-                      <EyeOff size={12} aria-label="Contém KRs filhos restritos" />
+                      <EyeOff size={12} aria-label="Contém sub-KRs restritos" />
                     </span>
                   </Tooltip>
                 )}
@@ -227,12 +227,12 @@ export default function KrRow({
                     ...(canEditThisKr
                       ? [{ id: 'edit', label: 'Editar', onSelect: guardWrite(() => onEditKr(kr)) }]
                       : []),
-                    // Decompor (criar KR filho) = mesma permissão de gerir o KR ·
-                    // responsável do KR pai, Admin e Gestor (canCloseKr). Card 86ahbgzaa.
+                    // Decompor (criar sub-KR) = mesma permissão de gerir o KR ·
+                    // responsável do KR de origem, Admin e Gestor (canCloseKr). Card 86ahbgzaa.
                     ...(canManageKr
                       ? [{
                           id: 'create-child',
-                          label: 'Criar KR filho',
+                          label: 'Criar sub-KR',
                           onSelect: guardWrite(() => setCreatingChild(true)),
                         }]
                       : []),
@@ -284,7 +284,7 @@ export default function KrRow({
           )}
           {creatingChild && !disabled && (
             <QuickAddInline
-              placeholder="Nome do Key Result Filho..."
+              placeholder="Nome do sub-KR..."
               onSave={title => {
                 if (isV7 && onCreateChildKrFromInline) {
                   // V7 · não persiste nada · só abre modal pré-preenchido.
@@ -342,7 +342,7 @@ export default function KrRow({
                     onClick={guardWrite(() => setCreatingChild(true))}
                   >
                     <Plus size={16} strokeWidth={2} aria-hidden="true" />
-                    Criar Key Result Filho
+                    Criar sub-KR
                   </button>
                 </div>
               )}

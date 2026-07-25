@@ -79,8 +79,8 @@ interface Crumb {
 
 /**
  * Árvore de ancestralidade do KR aberto, do topo (raiz) pra base (KR atual):
- * sobe por `parentKrId` (KR filho → KR pai) e depois por `parentOkrId`
- * (OKR de Time → OKR de Org). Ex.: KR filho → KR pai → OKR Time → OKR Org.
+ * sobe por `parentKrId` (sub-KR → KR de origem) e depois por `parentOkrId`
+ * (OKR de Time → OKR de Org). Ex.: sub-KR → KR de origem → OKR Time → OKR Org.
  */
 function buildAncestryCrumbs(
   kr: KeyResult,
@@ -156,15 +156,15 @@ function CheckInHistoryItem({
   sourceLabel,
 }: {
   checkIn: CheckIn;
-  /** KR dono deste check-in. No consolidado do KR de origem é o KR FILHO · assim as
-   *  ações (editar valor/observação, análise) operam no filho, replicando o que é
-   *  possível na tela do próprio filho. */
+  /** KR dono deste check-in. No consolidado do KR de origem é o sub-KR · assim as
+   *  ações (editar valor/observação, análise) operam no sub-KR, replicando o que é
+   *  possível na tela do próprio sub-KR. */
   kr: KeyResult;
   okrs: OKR[];
   krs: KeyResult[];
-  /** É o check-in mais recente do KR (filho)? Só ele recalcula o valor atual ao editar. */
+  /** É o check-in mais recente do KR (sub-KR)? Só ele recalcula o valor atual ao editar. */
   isLatest: boolean;
-  /** Rótulo da origem do check-in (nome do KR filho) · exibido no consolidado. */
+  /** Rótulo da origem do check-in (nome do sub-KR) · exibido no consolidado. */
   sourceLabel?: string;
 }) {
   const {
@@ -182,13 +182,18 @@ function CheckInHistoryItem({
   } = useMetas();
   const viewProfile = useMetasViewProfile();
   const viewer = currentUserName(viewProfile);
-  const canEditObs = canEditCheckInComment(viewProfile, checkIn);
+  // Editar os campos do histórico (valor, observação, evidência) exige poder fazer
+  // check-in neste KR · com "Bloquear check-in" ativo, quem não é Admin não edita o
+  // histórico, do mesmo modo que não registra check-in novo. Análise do gestor
+  // (canReview) é ortogonal · segue seu próprio gate.
+  const canEditObs =
+    canEditCheckInComment(viewProfile, checkIn) && canCheckInKr(viewProfile, kr);
   const canReview = canReviewCheckIn(viewProfile, kr, okrs, krs);
   const reviews = checkIn.managerComments ?? [];
   const rejected = Boolean(checkIn.resultRejected);
   const attachments = checkIn.attachments ?? [];
   // Superávit deste check-in · valor acima da meta do KR (folha). Sinaliza ao gestor/Admin
-  // que o excedente é real · explica por que o consolidado do pai trava em 100% (não é bug).
+  // que o excedente é real · explica por que o consolidado do KR de origem trava em 100% (não é bug).
   const isSurplus = calculateKRProgress({ ...kr, currentValue: checkIn.value }) > 100;
   // Comentário não lido = de outra pessoa e ainda não visto por quem olha agora.
   const hasUnread = reviews.some(c => c.author !== viewer && !isCommentRead(viewer, c.id));
@@ -740,7 +745,7 @@ function KrDetailModalV7Body({
   const { checkIns, notificationSettings } = useMetas();
   const viewProfile = useMetasViewProfile();
   // Check-in só pra quem é responsável (colaborador não faz check-in de KR de colega).
-  // KR pai (com desdobramentos) NÃO faz check-in · o resultado vem dos filhos.
+  // KR de origem (com desdobramentos) NÃO faz check-in · o resultado vem dos sub-KRs.
   const canCheckIn = canCheckInKr(viewProfile, kr) && !krHasChildren(kr.id, krs);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [treeOpen, setTreeOpen] = useState(false);
@@ -756,7 +761,7 @@ function KrDetailModalV7Body({
   // Gestor (card 86ahbgzaa). O responsável pelo KR não entra aqui · já aparece no
   // campo Responsável e o tooltip é sobre a cadência de quem acompanha/cobra:
   //   1. responsável pelo KR de origem acompanha · cadência + 1 dia (só quando o KR
-  //      é filho e o pai tem responsável distinto)
+  //      é sub-KR e o KR de origem tem responsável distinto)
   //   2. gestor/dono do OKR cobra os pendentes · cadência de gestor
   // Descreve por papel (não por nome) · os nomes já aparecem no modal e a regra
   // adapta pro KR comum (só o gestor do OKR).
@@ -777,9 +782,13 @@ function KrDetailModalV7Body({
       notifyLevels.push(`Gestor do OKR: ${gestorCadence(leaderFreq)}`);
     }
   }
-  const notifyTooltip = notifEnabled
-    ? notifyLevels.join(' · ')
-    : 'Notificações do módulo desativadas.';
+  // "Bloquear check-in" · check-in restrito ao Admin · o KR sai das pendências (não
+  // notifica responsável nem gestor). O tooltip informa isso em vez da cadência.
+  const notifyTooltip = !notifEnabled
+    ? 'Notificações do módulo desativadas.'
+    : kr.checkInLocked
+      ? 'Check-in restrito a administradores · este KR não gera notificação ao responsável nem ao gestor.'
+      : notifyLevels.join(' · ');
 
   // Árvore completa vs. colapsada (só o OKR ligado + o KR atual).
   const fullCrumbs = buildAncestryCrumbs(kr, okrs, krs, childKrPillLabel);
@@ -790,9 +799,9 @@ function KrDetailModalV7Body({
   const hasHiddenAncestors = fullCrumbs.length > collapsedCrumbs.length;
   const crumbs = treeOpen || !hasHiddenAncestors ? fullCrumbs : collapsedCrumbs;
   // Histórico · KR comum mostra os próprios check-ins. KR de origem desdobrado não
-  // recebe check-in direto: mostra o CONSOLIDADO dos filhos VISÍVEIS (respeita
-  // Visualização restrita), cada linha rotulada com o filho. Ação centralizada · cada
-  // item opera no KR filho de origem (as mesmas ações possíveis na tela do filho).
+  // recebe check-in direto: mostra o CONSOLIDADO dos sub-KRs VISÍVEIS (respeita
+  // Visualização restrita), cada linha rotulada com o sub-KR. Ação centralizada · cada
+  // item opera no sub-KR de origem (as mesmas ações possíveis na tela do sub-KR).
   const isDecomposedParent = krHasChildren(kr.id, krs);
   const profileVis = computeMetasVisibility(viewProfile, okrs, krs);
   const visibleChildren = krs.filter(
@@ -949,7 +958,7 @@ function KrDetailModalV7Body({
             {historyOpen && (
               <div className={krStyles.historyList}>
                 {preview.map(ci => {
-                  // No consolidado, o item opera no KR FILHO dono do check-in.
+                  // No consolidado, o item opera no sub-KR dono do check-in.
                   const itemKr = childKrById.get(ci.krId) ?? kr;
                   return (
                     <CheckInHistoryItem
@@ -969,7 +978,7 @@ function KrDetailModalV7Body({
         )}
       </div>
 
-      <div className={formStyles.formActionsSpread}>
+      <div className={formStyles.formActionsRight}>
         <Button variant="secondary" size="md" onClick={onClose}>
           Voltar
         </Button>
