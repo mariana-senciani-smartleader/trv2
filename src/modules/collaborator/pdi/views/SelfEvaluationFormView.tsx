@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Badge, Button, Icon, ProgressBar } from '@smartleader/ui';
 import { EvaluationLayout } from '../components/EvaluationLayout/EvaluationLayout';
+import { ReportDrawer } from '../components/ReportDrawer/ReportDrawer';
 import { competencyItems, COMPETENCIES, EVALUATIONS, INDICATOR_OPTIONS, JULIA, TEAM_MEMBER } from '../data/mock';
 import type { SelfAssessmentAnswers } from '../data/types';
 import { buildSteps } from '../steps';
@@ -84,11 +85,21 @@ function firstIncompleteId(answers: SelfAssessmentAnswers): string | null {
 }
 
 export function SelfEvaluationFormView() {
-  const { relation, goToList, goToFeedback, goToReport, answers, setAnswer, justifications, setJustification } =
-    useFlow();
+  const {
+    relation,
+    goToList,
+    goToFeedback,
+    goToReport,
+    anonymized,
+    answers,
+    setAnswer,
+    justifications,
+    setJustification,
+  } = useFlow();
   const { show } = useToast();
   const person = relation === 'leader' ? TEAM_MEMBER : JULIA;
   const [autoSaved, setAutoSaved] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
   const [showScrollHint, setShowScrollHint] = useState(false);
   const [expandedId, setExpandedId] = useState<string | null>(
     () => firstIncompleteId(answers) ?? COMPETENCIES[0].id,
@@ -230,6 +241,7 @@ export function SelfEvaluationFormView() {
   }
 
   return (
+    <>
     <EvaluationLayout
       person={person}
       steps={buildSteps(relation, 'form')}
@@ -260,6 +272,13 @@ export function SelfEvaluationFormView() {
           </div>
           <Button variant="secondary" onClick={() => show({ message: 'Rascunho salvo', variant: 'success' })}>
             Salvar Rascunho
+          </Button>
+          <Button
+            variant="secondary"
+            iconLeading={<Icon name="file-05" size={16} />}
+            onClick={() => setReportOpen(true)}
+          >
+            Visualizar relatório
           </Button>
           <Button variant="primary" onClick={handleAdvance}>
             Próxima Etapa
@@ -390,5 +409,8 @@ export function SelfEvaluationFormView() {
         </div>
       </div>
     </EvaluationLayout>
+
+    <ReportDrawer open={reportOpen} onClose={() => setReportOpen(false)} relation={relation} anonymized={anonymized} />
+    </>
   );
 }

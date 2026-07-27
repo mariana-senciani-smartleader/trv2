@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import type { ProfilePanelStep } from '../ProfilePanel/ProfilePanel';
+import { ProfileSidePanel } from '../ProfileSidePanel/ProfileSidePanel';
 import { StepperBar } from '../StepperBar/StepperBar';
 import type { Person } from '../../data/types';
 import styles from './EvaluationLayout.module.css';
@@ -87,14 +88,14 @@ export function EvaluationLayout({ person, steps, onClose, children, footer, rig
 
   return (
     <div className={styles.layout} ref={layoutRef}>
-      <div className={styles.main}>
-        {/* Stepper horizontal fixo · perfil (popover) + etapas + progresso. */}
-        <StepperBar person={person} steps={steps} onClose={onClose} />
+      <StepperBar steps={steps} onClose={onClose} />
+      <div className={styles.workspace}>
+        <ProfileSidePanel person={person} />
         <div className={styles.content} data-eval-scroll>
-          {children}
+          <div className={styles.contentMain}>{children}</div>
         </div>
-        {footer && <div className={styles.footer}>{footer}</div>}
       </div>
+      {footer && <div className={styles.footer}>{footer}</div>}
       {rightPanel}
     </div>
   );

@@ -7,10 +7,11 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { Avatar, Badge, Button, Icon, SegmentedControl, Sheet } from '@smartleader/ui';
+import { Avatar, Badge, Button, Icon, Sheet } from '@smartleader/ui';
 import { CreatedPdiCard } from '../components/CreatedPdiCard/CreatedPdiCard';
 import { EvaluationLayout } from '../components/EvaluationLayout/EvaluationLayout';
 import { PdiComboCard } from '../components/PdiComboCard/PdiComboCard';
+import { ReportDrawer } from '../components/ReportDrawer/ReportDrawer';
 import { RegeneratePdiModal } from '../components/modals/RegeneratePdiModal';
 import {
   PdiActionForm,
@@ -93,6 +94,7 @@ export function PdiView({ onConfirmFinish }: PdiViewProps) {
     goToForm,
     goToFeedback,
     goToConsenso,
+    anonymized,
     pdiActions,
     addPdiAction,
     updatePdiAction,
@@ -107,11 +109,11 @@ export function PdiView({ onConfirmFinish }: PdiViewProps) {
 
   const [loading, setLoading] = useState(true);
   const [editOpen, setEditOpen] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
   const [appliedValues, setAppliedValues] = useState<Partial<PdiFormValues>>({});
   const [editingActionId, setEditingActionId] = useState<string | null>(null);
   const [dismissedComboIds, setDismissedComboIds] = useState<string[]>([]);
   const [acceptedComboIds, setAcceptedComboIds] = useState<string[]>([]);
-  const [planView, setPlanView] = useState<'list' | 'grid'>('list');
   const [formKey, setFormKey] = useState(0);
   const formRef = useRef<PdiActionFormHandle>(null);
 
@@ -242,6 +244,13 @@ export function PdiView({ onConfirmFinish }: PdiViewProps) {
                 </>
               )}
             </span>
+            <Button
+              variant="secondary"
+              iconLeading={<Icon name="file-05" size={16} />}
+              onClick={() => setReportOpen(true)}
+            >
+              Visualizar relatório
+            </Button>
             <Button variant="secondary" onClick={() => (isLeader ? goToFeedback() : goToForm())}>
               Voltar
             </Button>
@@ -316,25 +325,12 @@ export function PdiView({ onConfirmFinish }: PdiViewProps) {
 
               {siaEnabled && (suggestionsLoading || hasPending) && (
                 <section className={styles.section}>
-                  <div className={styles.planHead}>
-                    <p className={styles.sectionTitle}>
-                      <Icon name="lightbulb-02" size={18} /> Sugestões
-                      {hasPending && !suggestionsLoading && (
-                        <span className={styles.sectionCount}>{pendingCombos.length}</span>
-                      )}
-                    </p>
+                  <p className={styles.sectionTitle}>
+                    <Icon name="lightbulb-02" size={18} /> Sugestões
                     {hasPending && !suggestionsLoading && (
-                      <SegmentedControl
-                        ariaLabel="Visualização das sugestões"
-                        value={planView}
-                        onChange={setPlanView}
-                        options={[
-                          { value: 'list', label: <Icon name="rows-01" size={16} /> },
-                          { value: 'grid', label: <Icon name="grid-01" size={16} /> },
-                        ]}
-                      />
+                      <span className={styles.sectionCount}>{pendingCombos.length}</span>
                     )}
-                  </div>
+                  </p>
 
                   {suggestionsLoading ? (
                     <>
@@ -360,7 +356,7 @@ export function PdiView({ onConfirmFinish }: PdiViewProps) {
                       </ul>
                     </>
                   ) : (
-                    <ul className={styles.comboList} data-view={planView}>
+                    <ul className={styles.comboList}>
                       {pendingCombos.map((combo) => (
                         <PdiComboCard
                           key={combo.id}
@@ -478,6 +474,8 @@ export function PdiView({ onConfirmFinish }: PdiViewProps) {
           onSave={handleSave}
         />
       </Sheet>
+
+      <ReportDrawer open={reportOpen} onClose={() => setReportOpen(false)} relation={relation} anonymized={anonymized} />
     </>
   );
 }
