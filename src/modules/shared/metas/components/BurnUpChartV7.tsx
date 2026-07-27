@@ -1,4 +1,5 @@
 import { useState, type CSSProperties, type MouseEvent } from 'react';
+import { useMetas } from '../../../../hooks/useMetas';
 import type { Cycle } from '../types';
 import { computeBurnUpData } from '../logic/overview';
 import styles from '../styles/overview.module.css';
@@ -24,7 +25,13 @@ const Y_TICKS = [100, 80, 60, 40, 20, 0];
  * Respeita prefers-reduced-motion.
  */
 export default function BurnUpChartV7({ cycle, currentProgress }: BurnUpChartV7Props) {
-  const { xLabels, reference, realized } = computeBurnUpData(cycle, true, currentProgress);
+  const { simulatedToday } = useMetas();
+  const { xLabels, reference, realized } = computeBurnUpData(
+    cycle,
+    true,
+    currentProgress,
+    new Date(simulatedToday).getTime(),
+  );
   const [hover, setHover] = useState<number | null>(null);
   const n = xLabels.length;
 

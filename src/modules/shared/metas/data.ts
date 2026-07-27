@@ -3,63 +3,130 @@ import type { CheckIn, Cycle, KeyResult, OKR } from './types';
 const now = new Date();
 const DAY_MS = 1000 * 60 * 60 * 24;
 
-// Q1 · primeiro trimestre representado como 12 semanas exatas (gráfico S0..S12).
-const cycleStartDate = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-const cycleStart = cycleStartDate.toISOString();
-const cycleEndMs = cycleStartDate.getTime() + 12 * 7 * DAY_MS;
-const cycleEnd = new Date(cycleEndMs).toISOString();
+/* Ciclos são períodos de MESES REDONDOS: começam no dia 1 e terminam no último dia do
+   mês. A DURAÇÃO é configuração do cliente · mensal, bimestral, trimestral, quadrimestral,
+   semestral ou anual · e nada na lógica de ciclo depende dela: validação, janela de ajuste,
+   burn-up e status efetivo derivam das datas. Trocar `CYCLE_LENGTH_MONTHS` aqui exercita
+   qualquer cadência no protótipo sem tocar em mais nada.
+   Contíguos de propósito: o sucessor começa no dia seguinte ao fim do anterior. A
+   sobreposição de 1 mês da regra de negócio NÃO é de datas · é a janela de ajuste, que
+   roda automática no primeiro mês do sucessor (ver `resolveAutoClosedCycleIds` em
+   `logic/cycles.ts`).
+   O nome sai das datas, nunca hardcoded: o seed é relativo a hoje pra não envelhecer,
+   então rótulo na mão dessincroniza · era o caso antes, com um "Q1 2026" de junho a agosto. */
 
-// Próximo ciclo · agendado (standby). Começa no dia seguinte ao fim do Q1, que
-// ainda está no futuro relativo a hoje · exercita o estado derivado `standby`
-// no seletor e na Overview sem precisar simular data. Vira `active` sozinho
-// quando a data simulada passar do startDate.
-const nextCycleStart = new Date(cycleEndMs + DAY_MS).toISOString();
-const nextCycleEnd = new Date(cycleEndMs + DAY_MS + 12 * 7 * DAY_MS).toISOString();
+/** Cadências suportadas · divisores de 12, pra o ciclo alinhar com o ano. */
+type CycleLengthMonths = 1 | 2 | 3 | 4 | 6 | 12;
+
+/** Duração do ciclo em meses · trocar aqui exercita a cadência inteira no protótipo. */
+const CYCLE_LENGTH_MONTHS: CycleLengthMonths = 3;
+
+const MONTHS_SHORT = [
+  'Jan',
+  'Fev',
+  'Mar',
+  'Abr',
+  'Mai',
+  'Jun',
+  'Jul',
+  'Ago',
+  'Set',
+  'Out',
+  'Nov',
+  'Dez',
+];
+
+interface CyclePeriod {
+  label: string;
+  start: Date;
+  end: Date;
+}
+
+/* Rótulo default por cadência · `year` e `index` (posição do ciclo dentro do ano). No
+   produto o nome é digitado pelo usuário no modal, isso é só o texto do seed. O
+   quadrimestral usa o formato por mês ("Mai a Ago 2026") em vez de inventar sigla ambígua
+   (T1 se confunde com trimestre). Mapa em vez de `switch` porque o TS estreita
+   `CYCLE_LENGTH_MONTHS` pro literal do default e daria case inalcançável. */
+const CYCLE_LABEL: Record<CycleLengthMonths, (year: number, index: number) => string> = {
+  1: (year, index) => `${MONTHS_SHORT[index]} ${year}`,
+  2: (year, index) => `B${index + 1} ${year}`,
+  3: (year, index) => `Q${index + 1} ${year}`,
+  4: (year, index) => `${MONTHS_SHORT[index * 4]} a ${MONTHS_SHORT[index * 4 + 3]} ${year}`,
+  6: (year, index) => `S${index + 1} ${year}`,
+  12: year => `${year}`,
+};
+
+/** Período de ciclo deslocado em `offset` ciclos a partir do que contém hoje. */
+const cycleFromNow = (offset: number): CyclePeriod => {
+  const perYear = 12 / CYCLE_LENGTH_MONTHS;
+  const index = Math.floor(now.getMonth() / CYCLE_LENGTH_MONTHS) + offset;
+  const year = now.getFullYear() + Math.floor(index / perYear);
+  const normalized = ((index % perYear) + perYear) % perYear; // offset negativo vira o ano
+  const firstMonth = normalized * CYCLE_LENGTH_MONTHS;
+  return {
+    label: CYCLE_LABEL[CYCLE_LENGTH_MONTHS](year, normalized),
+    start: new Date(year, firstMonth, 1),
+    // Dia 0 do mês seguinte ao último do período = último dia do período.
+    end: new Date(year, firstMonth + CYCLE_LENGTH_MONTHS, 0),
+  };
+};
+
+// Ciclo corrente · ativo. O burn-up deriva o total de semanas das datas (~13 num
+// trimestre, ~4 num mensal, ~52 num anual), então não há semana fixa pra manter aqui.
+const currentCycle = cycleFromNow(0);
+// Próximo ciclo · agendado (standby), porque o início ainda é futuro. Exercita o estado
+// derivado `standby` no seletor e na Overview sem precisar simular data, e vira `active`
+// sozinho quando a data simulada passar do startDate.
+const nextCycle = cycleFromNow(1);
+// Ciclos passados · encerrados. Existem pra exercitar o seletor: dá pra removê-los do
+// dropdown (X · só em encerrado) e reabilitá-los em Configurações.
+const prevCycle = cycleFromNow(-1);
+const prev2Cycle = cycleFromNow(-2);
+
+const cycleStartDate = currentCycle.start;
+const cycleStart = cycleStartDate.toISOString();
+const cycleEnd = currentCycle.end.toISOString();
+const nextCycleStart = nextCycle.start.toISOString();
+const nextCycleEnd = nextCycle.end.toISOString();
+const prevCycleStart = prevCycle.start.toISOString();
+const prevCycleEnd = prevCycle.end.toISOString();
+const prev2CycleStart = prev2Cycle.start.toISOString();
+const prev2CycleEnd = prev2Cycle.end.toISOString();
 
 const daysAgo = (n: number) => new Date(now.getTime() - n * DAY_MS).toISOString();
-
-// Ciclos encerrados anteriores · trimestres passados (12 semanas cada), sem
-// sobreposição com o ativo. Existem pra exercitar o seletor de ciclos: dá pra
-// removê-los do dropdown (X · só em encerrado) e reabilitá-los em Configurações.
-const prevCycleEnd = new Date(cycleStartDate.getTime() - DAY_MS).toISOString();
-const prevCycleStart = new Date(cycleStartDate.getTime() - 12 * 7 * DAY_MS).toISOString();
-const prev2CycleEnd = new Date(new Date(prevCycleStart).getTime() - DAY_MS).toISOString();
-const prev2CycleStart = new Date(
-  new Date(prevCycleStart).getTime() - 12 * 7 * DAY_MS,
-).toISOString();
 
 export const mockCycles: Cycle[] = [
   {
     id: 'cycle-1',
-    name: 'Q1 2026',
-    description: 'Primeiro trimestre · foco em crescimento e retenção',
+    name: currentCycle.label,
+    description: 'Ciclo corrente · foco em crescimento e retenção',
     startDate: cycleStart,
     endDate: cycleEnd,
     status: 'active',
     createdAt: cycleStart,
   },
   {
-    id: 'cycle-q2-2026',
-    name: 'Q2 2026',
-    description: 'Segundo trimestre · agendado, inicia ao fim do Q1',
+    id: 'cycle-next',
+    name: nextCycle.label,
+    description: 'Próximo ciclo · agendado, inicia no dia seguinte ao fim do atual',
     startDate: nextCycleStart,
     endDate: nextCycleEnd,
     status: 'active',
     createdAt: cycleStart,
   },
   {
-    id: 'cycle-q4-2025',
-    name: 'Q4 2025',
-    description: 'Quarto trimestre de 2025 · encerrado',
+    id: 'cycle-prev',
+    name: prevCycle.label,
+    description: 'Ciclo anterior · encerrado',
     startDate: prevCycleStart,
     endDate: prevCycleEnd,
     status: 'closed',
     createdAt: prevCycleStart,
   },
   {
-    id: 'cycle-q3-2025',
-    name: 'Q3 2025',
-    description: 'Terceiro trimestre de 2025 · encerrado',
+    id: 'cycle-prev2',
+    name: prev2Cycle.label,
+    description: 'Dois ciclos atrás · encerrado',
     startDate: prev2CycleStart,
     endDate: prev2CycleEnd,
     status: 'closed',

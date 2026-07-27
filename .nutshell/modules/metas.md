@@ -24,7 +24,7 @@ A top-tab `OKRs` é o conteúdo migrado. As top-tabs `Metas` e `Plano de metas` 
 src/modules/shared/metas/
 ├── index.tsx                              · dispatcher · lê useProfile, renderiza a view do role ativo
 ├── types.ts                               · domain model (Cycle, OKR, KeyResult, CheckIn)
-├── data.ts                                · seed (1 ciclo · 5 OKRs · 13 KRs · 3 check-ins)
+├── data.ts                                · seed (4 ciclos = trimestres de calendário · 5 OKRs · 13 KRs · 3 check-ins)
 ├── views/
 │   ├── AdminMetas.tsx                     · cada view só repassa para MetasModuleContent
 │   ├── LeaderMetas.tsx
@@ -332,13 +332,36 @@ O filtro do dropdown exclui **ambos**: `!deletedCycleIds.has(c.id) && (c.id === 
 |---|---|---|
 | `5.1` fim > início | `end <= start` bloqueia (cobre o "mesmo dia" que o picker deixa passar) | "A data de encerramento deve ser posterior à data de início." |
 | `5.2` máx 2 ativos | **concorrência temporal** (`maxConcurrent`), não contagem · bloqueia se o novo intervalo gerar 3+ ciclos `status==='active'` sobrepostos no mesmo instante. A sobreposição planejada (1 mês entre ciclos consecutivos) é permitida (2 ativos) | "Limite de 2 ciclos ativos simultâneos atingido..." |
-| `5.3` janela 30 dias | ref = ciclo de maior `endDate` (não-excluído). `start > ref.end` (buraco) ou `start < ref.end − 30d` (sobreposição > 30d) | duas mensagens distintas (Cenários 4 e 3) |
+| `5.3` janela de início | ref = ciclo de maior `endDate` (não-excluído). Válido: `ref.end − 30d ≤ start ≤ ref.end + 1d`. O teto **+1 dia** é o ciclo CONTÍGUO (trimestre de calendário: o sucessor do Q3 que termina 30/09 começa 01/10) · antes o teto era `ref.end`, o que tornava impossível criar o trimestre seguinte | mensagem única, com as datas concretas da janela e o fim do ciclo anterior |
 
 Sucesso dispara um `Notification` (toast `toastWrap`, auto-dismiss 3s) na `OkrsHierarchyTab` via `onSaved`. **Modelo de "ativo" · status efetivo derivado:** o status ARMAZENADO é só `active`/`closed` (encerramento manual); `withEffectiveStatus` (`logic/cycles.ts`) deriva o status EFETIVO a partir de uma **data simulada** (`simulatedToday` no `MetasProvider`, controlada em Configurações > Ciclo via `SettingsSimulatedDateSection`):
 
 - ciclo com início futuro vira `standby` (badge "Agendado" no seletor + `CycleStandbyBanner`) e **não conta como ativo** (Cen. 17);
 - ao a data simulada passar o início, ativa sozinho, sem botão "Iniciar" (Cen. 18);
-- a sobreposição entre ciclos é auto-encerrada 30 dias após o início do ciclo mais novo (`resolveAutoClosedCycleIds`, Cen. 19).
+- o ciclo anterior é auto-encerrado no fim da **janela de ajuste** (`resolveAutoClosedCycleIds`, Cen. 19) · ver abaixo.
+
+#### Ciclo em meses redondos + janela de ajuste automática
+
+Regra de negócio (definida pelo PO em 26/07/2026), em duas partes:
+
+1. **Meses redondos, qualquer duração.** O ciclo cobre meses inteiros · começa no dia 1 e termina no último dia do mês · e a duração é configuração do cliente: mensal, bimestral, trimestral, quadrimestral, semestral ou anual. Ciclo terminando no meio do mês não existe.
+2. **O primeiro mês do ciclo sucessor é o período de ajuste do anterior.** Ex. trimestral: com Q2 = 01/04 a 30/06, o intervalo 01/04 a 30/04 é a janela de ajuste do Q1.
+
+Nada na lógica depende da duração · validação, janela de ajuste, burn-up e status efetivo derivam das datas. Verificado nas 6 cadências: criar o sucessor passa em todas, e a janela de ajuste acompanha o mês (mensal jan→fev fecha 28/02, bissexto 29/02/2028; anual 2026→2027 fecha 31/01/2027).
+
+Antes isso era **configuração manual**: o usuário esticava o ciclo (o "trimestre" de 4 meses) pra ganhar a sobreposição, porque a regra 5.3 só aceitava início com sobreposição de datas. Agora é **derivado e transparente** · cadastra-se o período fechado e a sobreposição acontece sozinha:
+
+| Peça | Onde | Comportamento |
+|---|---|---|
+| Meses redondos | `validateCycleDates` (logo após a 5.1) | início tem que ser dia 1 e fim o último dia do mês, em create/copy/**edit** (é a forma do ciclo, não metadado). A mensagem já sugere o período corrigido |
+| Janela de ajuste | `getAdjustmentDeadline` (`logic/cycles.ts`) | último dia ajustável = último dia do **mês** do início do sucessor. Mês de calendário, não 30 dias fixos · num Q4 → Q1 o ajuste vai até 31/01 inteiro, que "+30d" cortaria. Num ciclo **mensal** o ajuste ocupa o sucessor inteiro · consequência direta da regra, não bug |
+| Auto-encerramento | `resolveAutoClosedCycleIds` | sucessor = começa depois do início de `prev` e até **1 dia após** o fim dele (contíguo conta). Virando o mês, `prev` entra em `closed` efetivo |
+| Efeito no produto | status efetivo `closed` | durante o ajuste o anterior segue `active`: sem `CycleClosedBanner`, sem `requestBlocked()`, check-in e edição de KR liberados. Quando fecha, os bloqueios acendem sem ação de ninguém |
+| Limite de criação | `CYCLE_TRANSITION_DAYS = 30` | segue sendo o piso da 5.3 (antecipar o início até 30 dias antes do fim do anterior continua permitido, pra quem quiser sobreposição de datas de verdade) |
+
+O seed (`data.ts`) gera os ciclos **relativos a hoje** via `cycleFromNow(offset)`, alinhados ao ano e com o nome derivado das datas · nunca hardcoded, senão dessincroniza conforme o tempo passa (era o caso: um "Q1 2026" que ia de junho a agosto). A duração sai de `CYCLE_LENGTH_MONTHS` (default `3`) · trocar essa constante exercita qualquer cadência no protótipo sem tocar em mais nada, e o rótulo acompanha (`Q3 2026`, `S2 2026`, `B4 2026`, `Jul 2026`, `2026`, ou `Mai a Ago 2026` no quadrimestral, que evita a sigla ambígua T1/Q1). Os 4 ciclos do mock são o corrente (ativo), o próximo (standby), o anterior e o penúltimo (encerrados), ids `cycle-1` / `cycle-next` / `cycle-prev` / `cycle-prev2`.
+
+O burn-up (`computeBurnUpData`) recebe `simulatedTodayMs` e corta a linha Realizado nas semanas decorridas: o mock de progresso semanal para na semana 7, mas o trimestre tem ~13 semanas, então sem o corte a linha (e o marcador "Hoje" do V7) apareceria em semanas que ainda não aconteceram.
 
 As regras 5.2/5.3 recebem os ciclos já com status efetivo, então standby não conta como ativo · alinhado ao Cenário 17. No backend essas transições são automáticas pela data real (cron/job); a data simulada é só o atalho de demo do protótipo. ⚠️ O **Cenário 5** do card foi escrito assumindo "ativo = criado", o que conflita com "criar N ciclos / ativo = rodando por data" · a leitura adotada conta o status efetivo (`active`).
 
@@ -523,7 +546,7 @@ Documentadas em [`handoffs/2026-05-18-okr-migration-map.md §13`](../handoffs/20
 Modal multi-step de boas-vindas que contextualiza a metodologia OKR aplicada no módulo e aponta o caminho mais rápido pra valor. Entregue em `components/modals/OkrOnboardingModal.tsx` + `styles/okr-onboarding.module.css` + `logic/onboarding.ts`, plugado no `OkrsModuleContent`.
 
 - **Base**: `Modal` do `@smartleader/ui` (`dismissible`, `title` por passo, `size="md"`, `actions` no footer) · conteúdo custom multi-step.
-- **Passos (6)**: Bem-vindo/metodologia · Ciclo (sobreposição 30d) · OKR de Organização e de Time (Squad como exceção pública) · KR e KR filho (pai não recebe check-in, soma dos filhos, pior status) · Encerrar x Excluir · CTA final.
+- **Passos (6)**: Bem-vindo/metodologia · Ciclo (trimestre de calendário + janela de ajuste no 1º mês do sucessor) · OKR de Organização e de Time (Squad como exceção pública) · KR e KR filho (pai não recebe check-in, soma dos filhos, pior status) · Encerrar x Excluir · CTA final.
 - **CTA final por perfil** (`FINAL_CTA`): admin → "Criar primeiro ciclo"; leader → "Criar meu OKR"; collaborator → "Criar / atualizar meu KR". O conteúdo conceitual é idêntico entre perfis · só o CTA muda. `onComplete` fecha e leva pra aba `hierarchy`.
 - **Trigger**: abre no 1º acesso ao módulo via `useState(() => !hasSeenOkrOnboarding())` (sem `setState` em effect). Reabrível pelo botão "Como funciona" (`HelpCircle`) no `headerActions`.
 - **Persistência**: `logic/onboarding.ts` · localStorage `sl-okr-onboarding-seen`. Qualquer fechamento (X/Esc/clicar fora/Pular/concluir) marca como visto. Reset do passo é feito no handler de close (não em effect). Pra re-testar o auto-show: `localStorage.removeItem('sl-okr-onboarding-seen')`.

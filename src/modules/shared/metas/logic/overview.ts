@@ -57,6 +57,7 @@ export function computeBurnUpData(
   cycle: Cycle,
   isV7 = false,
   currentProgress?: number,
+  simulatedTodayMs?: number,
 ): BurnUpData {
   const start = new Date(cycle.startDate);
   const end = new Date(cycle.endDate);
@@ -66,7 +67,16 @@ export function computeBurnUpData(
     .map(k => Number(k))
     .filter(n => Number.isFinite(n) && n >= 1 && n <= totalWeeks);
   const lastDefinedWeek = mockWeeks.length > 0 ? Math.max(...mockWeeks) : 0;
-  const currentWeek = Math.max(lastDefinedWeek, 1);
+  /* Semana atual · o mock de progresso para na semana 7, mas o ciclo é um trimestre de
+     calendário (~13 semanas), então no início do trimestre a semana 7 ainda está no
+     futuro. Cortar pelas semanas decorridas mantém a linha Realizado (e o marcador
+     "Hoje" do V7, que sai de onde ela termina) em cima do presente. Sem
+     `simulatedTodayMs` o comportamento antigo é preservado. */
+  const elapsedWeeks =
+    simulatedTodayMs != null
+      ? Math.ceil((simulatedTodayMs - start.getTime()) / WEEK_MS)
+      : lastDefinedWeek;
+  const currentWeek = Math.max(1, Math.min(lastDefinedWeek, elapsedWeeks));
 
   // Realizado · vai só até a semana atual (último dado mock). Idêntico nas duas
   // variantes · é a linha verde que comunica "estamos na semana N".

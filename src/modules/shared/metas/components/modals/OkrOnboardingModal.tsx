@@ -83,18 +83,23 @@ function buildSteps(profile: OnboardingProfile): OnboardingStep[] {
       body: (
         <>
           <p className={styles.lead}>
-            O ciclo é o período de acompanhamento das metas · por exemplo, Q1 2026.
+            O ciclo é o período de acompanhamento das metas · sua empresa escolhe a duração: mensal,
+            bimestral, trimestral, quadrimestral, semestral ou anual.
           </p>
           <ul className={styles.bullets}>
-            <li>Você pode manter até 2 ciclos ativos ao mesmo tempo.</li>
             <li>
-              Sobreposição de até <strong>30 dias</strong>: dá pra abrir o próximo ciclo antes do
-              atual terminar.
+              Sempre em <strong>meses redondos</strong>: começa no dia 1 e termina no último dia do
+              mês. Ex.: um ciclo trimestral vai de 01/04 a 30/06.
             </li>
+            <li>
+              O <strong>primeiro mês do ciclo novo</strong> é a janela de ajuste do anterior · nele os
+              dois convivem, e o anterior encerra sozinho quando o mês vira.
+            </li>
+            <li>Você pode manter até 2 ciclos ativos ao mesmo tempo.</li>
           </ul>
           <div className={styles.callout}>
-            Use essa janela de 30 dias pra ajustar o fechamento do ciclo anterior sem travar o
-            início do próximo.
+            Não precisa esticar o ciclo pra ganhar essa sobreposição: cadastre o período fechado e a
+            janela de ajuste acontece automática no primeiro mês do ciclo seguinte.
           </div>
         </>
       ),

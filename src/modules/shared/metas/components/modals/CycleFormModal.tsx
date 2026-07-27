@@ -6,7 +6,11 @@ import { useMetasOkrVersion } from '../../../../../hooks/useMetasOkrVersion';
 import MetasPeriodPicker, { type DateRange } from '../MetasPeriodPicker';
 import SiaTextarea from '../SiaTextarea';
 import type { Cycle } from '../../types';
-import { validateCycleDates, type CycleValidationMode } from '../../logic/cycles';
+import {
+  getAdjustmentDeadline,
+  validateCycleDates,
+  type CycleValidationMode,
+} from '../../logic/cycles';
 import { formatDateBR } from '../../logic/format';
 import formStyles from '../../styles/forms.module.css';
 import krStyles from '../../styles/kr.module.css';
@@ -59,10 +63,25 @@ function CycleFormBody({
       new Date(c.endDate).getTime() > new Date(latest.endDate).getTime() ? c : latest,
     );
   }, [cycles, deletedCycleIds, editing]);
-  const periodHint =
-    mode !== 'edit' && referenceCycle
-      ? `Selecione data de início e fim. Ciclo anterior (${referenceCycle.name}) termina em ${formatDateBR(referenceCycle.endDate)}.`
-      : 'Selecione data de início e fim.';
+  /* Hint do período · além de onde o anterior termina, diz a data em que o novo pode
+     começar e o que acontece no primeiro mês dele. A janela de ajuste é automática
+     (regra de negócio), então o usuário cadastra o trimestre em meses redondos e não
+     precisa mais esticar o ciclo pra 4 meses na mão pra ganhar a sobreposição. */
+  const periodHint = useMemo(() => {
+    if (mode === 'edit' || !referenceCycle) return 'Selecione data de início e fim.';
+    const refEnd = new Date(referenceCycle.endDate);
+    const nextDay = new Date(refEnd.getFullYear(), refEnd.getMonth(), refEnd.getDate() + 1);
+    const adjustmentEnd = period.start
+      ? getAdjustmentDeadline(period.start.toISOString())
+      : getAdjustmentDeadline(nextDay.toISOString());
+    return (
+      `Selecione o período em meses redondos (dia 1 ao último dia do mês), na duração que sua ` +
+      `empresa usa. O ciclo anterior (${referenceCycle.name}) termina em ` +
+      `${formatDateBR(referenceCycle.endDate)}, então o novo pode iniciar em ` +
+      `${formatDateBR(nextDay.toISOString())} · o primeiro mês dele é a janela de ajuste do ` +
+      `${referenceCycle.name}, que segue ajustável até ${formatDateBR(adjustmentEnd.toISOString())}.`
+    );
+  }, [mode, referenceCycle, period.start]);
   /* Histórico de versões · cada edição salva empilha o estado prévio. A versão atual
      (estado vivo) é a quantidade de versões anteriores + 1. */
   const priorVersions = editing?.versions ?? [];
