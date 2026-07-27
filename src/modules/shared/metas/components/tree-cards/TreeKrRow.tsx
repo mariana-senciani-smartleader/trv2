@@ -5,13 +5,15 @@ import type { KeyResult, OKR } from '../../types';
 import { calculateKRProgress, krTreeHasSurplus } from '../../logic/progress';
 import { isKrComplete } from '../../logic/completeness';
 import { getManagerForKr } from '../../logic/managers';
+import { isConfidenceVisible, latestConfidence } from '../../logic/confidence';
 import { formatKrValue, truncate, KR_TITLE_MAX_DISPLAY } from '../../logic/format';
-import { canCloseKr, canDeleteKr, canEditKr, isKrEditBlockedForViewer } from '../../logic/visibility';
+import { canCloseKr, canDeleteKr, canEditKrFields } from '../../logic/visibility';
 import { useMetas } from '../../../../../hooks/useMetas';
 import { useMetasViewProfile } from '../../../../../hooks/useMetasViewProfile';
 import KrAvatarsWithTooltips from '../KrAvatarsWithTooltips';
 import MiniProgress from '../MiniProgress';
 import SurplusBadge from '../SurplusBadge';
+import ConfidencePill from '../ConfidencePill';
 import QuickAddInline from '../forms/QuickAddInline';
 import styles from './tree-cards.module.css';
 
@@ -66,23 +68,16 @@ export default function TreeKrRow({
   disabled,
   onBlockedWrite,
 }: TreeKrRowProps) {
-  const { updateKR, reopenKR, krEditRoles, checkIns } = useMetas();
+  const { updateKR, reopenKR, krEditRoles, checkIns, confidenceSettings } = useMetas();
   const viewProfile = useMetasViewProfile();
   const canManageKr = canCloseKr(viewProfile, kr, okrs, krs);
   // Excluir tem regra extra: Colaborador não exclui KR (ou subárvore) com check-in
   // registrado · Encerrar segue no canManageKr (preserva o resultado).
   const canDeleteThisKr = canDeleteKr(viewProfile, kr, okrs, krs, checkIns);
-  // Config global · papéis que podem editar. Se o papel do viewer não está na lista,
-  // ele nunca edita (nem KR nem sub-KR), independente de trava/gestão. Gate ortogonal.
-  const editBlockedForViewer = isKrEditBlockedForViewer(viewProfile, krEditRoles);
-  // "Bloquear edição" (editLocked) · com trava, só quem criou + Admin editam
-  // (canEditKr), independente de gestão. Sem trava, o gate de gestão decide.
+  // Papéis autorizados + trava individual + gate de gestão, na ordem · a composição
+  // vive em `canEditKrFields` (mesma usada no painel de distribuição de metas).
   // Encerrar/Excluir/Criar sub-KR seguem sempre no canManageKr.
-  const canEditThisKr = editBlockedForViewer
-    ? false
-    : kr.editLocked
-      ? canEditKr(viewProfile, kr)
-      : canManageKr;
+  const canEditThisKr = canEditKrFields(viewProfile, kr, okrs, krs, krEditRoles);
   const [creatingChild, setCreatingChild] = useState(false);
 
   const guardWrite = (action: () => void) => () => {
@@ -105,6 +100,12 @@ export default function TreeKrRow({
   // Janela de saída (2s pós-exclusão) · toca o fade antes de sumir.
   const isFading = isKrFading?.(kr.id) ?? false;
   const isExpanded = selectedKrIds.has(kr.id);
+  /* Pill de confiança no card é STATUS · sem borda e sem clique (a edição mora no
+     modal de detalhe, onde a pill vira botão com borda). Com a feature desligada em
+     Configurações ela some, a menos que o Admin tenha ligado a persistência · aí o
+     último nível declarado continua à vista, congelado. */
+  const confidenceVisible = isConfidenceVisible(confidenceSettings);
+  const krConfidence = confidenceVisible ? latestConfidence(kr) : undefined;
 
   // `krs` completo alimenta o cálculo (progresso/superávit); o excluído é escondido
   // do RENDER via isKrHidden e sai do consolidado (recomputeParents ignora deletado).
@@ -191,8 +192,9 @@ export default function TreeKrRow({
           <p className={styles.krTitle} title={kr.title}>
             {truncate(kr.title, KR_TITLE_MAX_DISPLAY)}
           </p>
-          {(hasSurplus || isClosedOnly || isExcludedOnly || kr.restricted) && (
+          {(krConfidence || hasSurplus || isClosedOnly || isExcludedOnly || kr.restricted) && (
             <div className={styles.krMetaRow}>
+              {krConfidence && <ConfidencePill confidence={krConfidence} />}
               {hasSurplus && <SurplusBadge variant={progress > 100 ? 'source' : 'contains'} />}
               {isClosedOnly && (
                 <span className={styles.closedBadge}>
@@ -272,16 +274,13 @@ export default function TreeKrRow({
           const childExcludedOnly = !!child.deleted;
           const childClosedOnly = childClosed && !child.deleted;
           const childFading = isKrFading?.(child.id) ?? false;
+          const childConfidence = confidenceVisible ? latestConfidence(child) : undefined;
           // Permissão POR sub-KR · colaborador só gerencia o sub-KR de que é
           // responsável (canCloseKr pula a lógica de líder pra colaborador).
           // Sem isso, Editar/Encerrar/Excluir apareciam pra qualquer sub-KR visível.
           const canManageChild = canCloseKr(viewProfile, child, okrs, krs);
           const canDeleteThisChild = canDeleteKr(viewProfile, child, okrs, krs, checkIns);
-          const canEditThisChild = editBlockedForViewer
-            ? false
-            : child.editLocked
-              ? canEditKr(viewProfile, child)
-              : canManageChild;
+          const canEditThisChild = canEditKrFields(viewProfile, child, okrs, krs, krEditRoles);
           const childMenu = !canManageChild
             ? []
             : childClosed
@@ -330,8 +329,13 @@ export default function TreeKrRow({
                 <p className={styles.krChildTitle} title={child.title}>
                   {truncate(child.title, KR_TITLE_MAX_DISPLAY)}
                 </p>
-                {(childProgress > 100 || childClosedOnly || childExcludedOnly || child.restricted) && (
+                {(childConfidence ||
+                  childProgress > 100 ||
+                  childClosedOnly ||
+                  childExcludedOnly ||
+                  child.restricted) && (
                   <div className={styles.krMetaRow}>
+                    {childConfidence && <ConfidencePill confidence={childConfidence} />}
                     {childProgress > 100 && <SurplusBadge variant="source" />}
                     {childClosedOnly && (
                       <span className={styles.closedBadge}>

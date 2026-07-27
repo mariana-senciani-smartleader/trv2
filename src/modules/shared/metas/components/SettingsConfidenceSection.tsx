@@ -1,0 +1,106 @@
+import { HelpIcon, Toggle } from '@smartleader/ui';
+import { useMetas } from '../../../../hooks/useMetas';
+import styles from '../styles/settings.module.css';
+
+interface SettingsConfidenceSectionProps {
+  isV5: boolean;
+}
+
+/** As duas legendas da persistência · o hint mostra a do estado atual e o tooltip
+ *  junta as duas. Texto num lugar só pra não divergirem. Cada frase termina em
+ *  ponto porque o tooltip as concatena. */
+const PERSIST_HINT = {
+  on: 'ao desativar o nível de confiança, mantém visível no card e no detalhe do KR o último nível já declarado, sem permitir declarar novos nem alterar os existentes.',
+  off: 'ao desativar o nível de confiança, esconde os níveis por completo.',
+} as const;
+
+/** Mesma frase começando a sentença · o hint abre o parágrafo com maiúscula. */
+function sentence(text: string): string {
+  return `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
+}
+
+/**
+ * Config global do "Nível de confiança" (Admin · Configurações). Dois controles:
+ * ligar a feature (desligada, o botão some do detalhe do KR e as pills somem dos
+ * cards · os níveis já declarados ficam guardados) e tornar a justificativa
+ * obrigatória (sem texto, o Salvar do modal fica travado). Efeito imediato, como o
+ * seletor de papéis de edição · a aba já é exclusiva do Admin.
+ */
+export default function SettingsConfidenceSection({ isV5 }: SettingsConfidenceSectionProps) {
+  const { confidenceSettings, updateConfidenceSettings } = useMetas();
+  const { enabled, justificationRequired, persistWhenDisabled } = confidenceSettings;
+
+  return (
+    <>
+      <section className={isV5 ? styles.sectionRowV5 : styles.sectionCard}>
+        <div className={styles.masterTextBlock}>
+          <div className={styles.masterText}>
+            <h3 className={styles.masterTitle}>Usar nível de confiança</h3>
+            <p className={styles.masterHint}>
+              Permite que o responsável declare, no detalhe do KR, a confiança em bater a
+              meta até o fim do ciclo. Quando desativado, o botão não aparece no detalhe e
+              as pills somem dos cards.
+            </p>
+          </div>
+        </div>
+        <Toggle
+          checked={enabled}
+          onChange={checked => updateConfidenceSettings({ enabled: checked })}
+          aria-label="Usar nível de confiança"
+        />
+      </section>
+
+      {/* Sem a feature ligada a obrigatoriedade não tem efeito · esmaece e trava
+          (mesmo tratamento das frequências quando as notificações estão off). */}
+      <section
+        className={`${isV5 ? styles.sectionRowV5 : styles.sectionCard} ${enabled ? '' : styles.frequencyDisabled}`.trim()}
+        aria-disabled={!enabled}
+      >
+        <div className={styles.masterTextBlock}>
+          <div className={styles.masterText}>
+            <h3 className={styles.masterTitle}>Justificativa obrigatória</h3>
+            <p className={styles.masterHint}>
+              Exige o preenchimento da justificativa (até 500 caracteres) para salvar o
+              nível de confiança.
+            </p>
+          </div>
+        </div>
+        <Toggle
+          checked={justificationRequired}
+          disabled={!enabled}
+          onChange={checked => updateConfidenceSettings({ justificationRequired: checked })}
+          aria-label="Justificativa obrigatória"
+        />
+      </section>
+
+      {/* NÃO esmaece com a feature desligada · é justamente aí que ele age. Esmaecer
+          junto esconderia o controle no único estado em que ele importa. */}
+      <section className={isV5 ? styles.sectionRowV5 : styles.sectionCard}>
+        <div className={styles.masterTextBlock}>
+          <div className={styles.masterText}>
+            <h3 className={`${styles.masterTitle} ${styles.masterTitleWithHelp}`}>
+              Preservar o último nível declarado
+              {/* O hint mostra só o estado ATUAL · o tooltip descreve os dois, pra
+                  decidir sem precisar alternar o toggle e ver o que muda. */}
+              <HelpIcon
+                text="Preservar o último nível declarado"
+                supportingText={`Ativado: ${PERSIST_HINT.on} Desativado: ${PERSIST_HINT.off}`}
+                side="top"
+                size={14}
+                ariaLabel="O que muda ao preservar o último nível declarado"
+              />
+            </h3>
+            <p className={styles.masterHint}>
+              {sentence(persistWhenDisabled ? PERSIST_HINT.on : PERSIST_HINT.off)}
+            </p>
+          </div>
+        </div>
+        <Toggle
+          checked={persistWhenDisabled}
+          onChange={checked => updateConfidenceSettings({ persistWhenDisabled: checked })}
+          aria-label="Preservar o último nível declarado"
+        />
+      </section>
+    </>
+  );
+}

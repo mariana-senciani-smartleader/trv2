@@ -4,6 +4,7 @@ import {
   AlertTriangle,
   ChevronDown,
   ChevronRight,
+  Gauge,
   HelpCircle,
   MessageSquare,
   MessageSquarePlus,
@@ -37,12 +38,15 @@ import { getAvatarUrl } from '../../logic/avatars';
 import { getTeamLabel } from '../../logic/teams';
 import { unitInputAddons } from '../../logic/unitInputAddons';
 import { frequencyAdverb, gestorCadence } from '../../logic/settings';
+import { isConfidenceVisible } from '../../logic/confidence';
 import { EVIDENCE_MAX_MB, rejectEvidenceReason } from '../../logic/evidence';
 import { formatDateBR, getInitials, truncate, KR_TITLE_MAX_DISPLAY } from '../../logic/format';
 import { KR_HISTORY_PREVIEW_LIMIT } from '../../logic/constants';
 import MiniProgress from '../MiniProgress';
 import SurplusBadge from '../SurplusBadge';
+import KrConfidenceHistory from '../KrConfidenceHistory';
 import ConfirmDeleteEvidenceModal from './ConfirmDeleteEvidenceModal';
+import KrConfidenceModal from './KrConfidenceModal';
 import krStyles from '../../styles/kr.module.css';
 
 /** Tamanho de arquivo legível (B / KB / MB) pra rótulo de evidência. */
@@ -742,11 +746,29 @@ function KrDetailModalV7Body({
   disabled?: boolean;
   childKrPillLabel: string;
 }) {
-  const { checkIns, notificationSettings } = useMetas();
+  const { checkIns, notificationSettings, confidenceSettings } = useMetas();
   const viewProfile = useMetasViewProfile();
   // Check-in só pra quem é responsável (colaborador não faz check-in de KR de colega).
   // KR de origem (com desdobramentos) NÃO faz check-in · o resultado vem dos sub-KRs.
   const canCheckIn = canCheckInKr(viewProfile, kr) && !krHasChildren(kr.id, krs);
+  // Nível de confiança · mesmo gate do check-in, SEM o corte de KR desdobrado: quem
+  // responde pelo KR de origem também declara a confiança no consolidado, ainda que
+  // o valor venha dos sub-KRs. Com "Bloquear check-in", só o Admin declara.
+  const confidenceEnabled = confidenceSettings.enabled;
+  const canSetConfidence = confidenceEnabled && canCheckInKr(viewProfile, kr);
+  const fullConfidenceLog = kr.confidenceLog ?? [];
+  /* Feature desligada + persistência ligada: sobra o último nível, congelado. Cortar
+     o log em 1 já resolve a UI inteira · a pill de contagem só nasce com 2+ entradas
+     e `onEdit` fica fora porque `canSetConfidence` exige a feature ligada. */
+  const confidenceLog = confidenceEnabled ? fullConfidenceLog : fullConfidenceLog.slice(0, 1);
+  const confidenceVisible = isConfidenceVisible(confidenceSettings);
+  /* Dois caminhos pro mesmo modal: o botão do footer declara um nível NOVO
+     (`confidenceOpen`) e a pill de uma entrada corrige AQUELA entrada
+     (`editingConfidenceId`, relido do log pra nunca editar snapshot velho). */
+  const [confidenceOpen, setConfidenceOpen] = useState(false);
+  const [editingConfidenceId, setEditingConfidenceId] = useState<string | null>(null);
+  const editingConfidence =
+    confidenceLog.find(entry => entry.id === editingConfidenceId) ?? null;
   const [historyOpen, setHistoryOpen] = useState(false);
   const [treeOpen, setTreeOpen] = useState(false);
 
@@ -943,6 +965,21 @@ function KrDetailModalV7Body({
 
         <MiniProgress value={progress} tone={progressTone} />
 
+        {/* Confiança declarada · leitura qualitativa ao lado do progresso, no formato
+            de histórico (a evolução do status é o que interessa ao gestor). A pill de
+            cada entrada abre AQUELA entrada pra correção; o botão do footer declara
+            um nível NOVO. Só aparece com a feature ligada e algo já registrado. */}
+        {confidenceVisible && confidenceLog.length > 0 && (
+          <KrConfidenceHistory
+            entries={confidenceLog}
+            onEdit={
+              canSetConfidence && !disabled
+                ? entry => setEditingConfidenceId(entry.id)
+                : undefined
+            }
+          />
+        )}
+
         {historyCheckIns.length > 0 && (
           <div className={historyOpen ? krStyles.historyOpen : ''}>
             <button
@@ -952,8 +989,13 @@ function KrDetailModalV7Body({
               aria-expanded={historyOpen}
             >
               <ChevronDown size={12} className={krStyles.historyChevron} aria-hidden="true" />
-              {isDecomposedParent ? 'Ver histórico consolidado' : 'Ver histórico'} (
-              {historyCheckIns.length})
+              {/* Nomear o histórico ficou obrigatório quando a confiança virou um
+                  segundo bloco de histórico no mesmo modal · "Ver histórico" sozinho
+                  passou a ser ambíguo. */}
+              {isDecomposedParent
+                ? 'Ver histórico consolidado de check-in'
+                : 'Ver histórico de check-in'}{' '}
+              ({historyCheckIns.length})
             </button>
             {historyOpen && (
               <div className={krStyles.historyList}>
@@ -978,10 +1020,24 @@ function KrDetailModalV7Body({
         )}
       </div>
 
+      {/* Ordem do footer: Voltar primeiro · é SAÍDA da tela, não uma ação do KR.
+          Colado nas ações (Nível de confiança, Check-in) ele lia como mais uma
+          etapa do fluxo. Saída na esquerda, ações à direita, CTA por último. */}
       <div className={formStyles.formActionsRight}>
         <Button variant="secondary" size="md" onClick={onClose}>
           Voltar
         </Button>
+        {canSetConfidence && (
+          <Button
+            variant="secondary"
+            size="md"
+            iconLeading={<Gauge size={16} strokeWidth={2} aria-hidden="true" />}
+            onClick={() => setConfidenceOpen(true)}
+            disabled={disabled}
+          >
+            Nível de confiança
+          </Button>
+        )}
         {canCheckIn && (
           <Button
             variant="primary"
@@ -993,6 +1049,16 @@ function KrDetailModalV7Body({
           </Button>
         )}
       </div>
+
+      <KrConfidenceModal
+        open={confidenceOpen || editingConfidence !== null}
+        onClose={() => {
+          setConfidenceOpen(false);
+          setEditingConfidenceId(null);
+        }}
+        kr={kr}
+        entry={editingConfidence}
+      />
     </>
   );
 }

@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { Button, Input, Select } from '@smartleader/ui';
+import { Button, Checkbox, Input, Select } from '@smartleader/ui';
 import { KeyRound, Type } from 'lucide-react';
 import type { KeyResult, KRType } from '../../types';
 import { useMetas } from '../../../../../hooks/useMetas';
@@ -112,19 +112,14 @@ export default function InlineChildKrForm({ parentKr, onClose }: InlineChildKrFo
         </div>
       </div>
 
-      <label className={formStyles.checkboxRow}>
-        <input
-          type="checkbox"
-          checked={restricted}
-          onChange={e => setRestricted(e.target.checked)}
-        />
-        <span className={formStyles.checkboxText}>
-          <span className={formStyles.checkboxTitle}>Visibilidade restrita</span>
-          <span className={formStyles.checkboxHint}>
-            Apenas o responsável e gestores podem visualizar
-          </span>
+      <div className={formStyles.checkboxField}>
+        <Checkbox size="md" checked={restricted} onChange={setRestricted}>
+          <span className={formStyles.checkboxLabel}>Visibilidade restrita</span>
+        </Checkbox>
+        <span className={formStyles.checkboxHint}>
+          Apenas o responsável e gestores podem visualizar
         </span>
-      </label>
+      </div>
 
       <div className={formStyles.formActions}>
         <Button variant="secondary" size="md" onClick={onClose}>

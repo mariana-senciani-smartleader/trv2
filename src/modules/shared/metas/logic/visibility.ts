@@ -487,6 +487,28 @@ export function canCloseKr(
   return false;
 }
 
+/**
+ * Pode editar os CAMPOS deste KR (título, meta, responsável…)? Composição dos três
+ * gates que sempre andam juntos, na ordem em que se aplicam:
+ *   1. config global de papéis (`krEditRoles`) · fora da lista, nunca edita;
+ *   2. trava individual `editLocked` · só Admin e quem marcou;
+ *   3. sem trava, decide o gate de gestão do KR (`canCloseKr`).
+ *
+ * Existia repetida na linha do KR da árvore e no painel de distribuição de metas ·
+ * as três cópias tinham que concordar, então virou uma função.
+ */
+export function canEditKrFields(
+  view: MetasViewProfile,
+  kr: KeyResult,
+  okrs: OKR[],
+  krs: KeyResult[],
+  editRoles: readonly KrEditRole[],
+): boolean {
+  if (isKrEditBlockedForViewer(view, editRoles)) return false;
+  if (kr.editLocked) return canEditKr(view, kr);
+  return canCloseKr(view, kr, okrs, krs);
+}
+
 /** O KR ou algum descendente (sub-KR, qualquer profundidade via parentKrId) tem
  *  check-in registrado? A exclusão é em cascata, então um sub-KR com resultado conta. */
 export function krSubtreeHasCheckIns(

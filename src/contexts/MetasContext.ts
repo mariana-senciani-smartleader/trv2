@@ -2,12 +2,14 @@ import { createContext } from 'react';
 import type {
   CheckIn,
   CheckInAttachment,
+  ConfidenceLevel,
   Cycle,
   CycleAuditEntry,
   KeyResult,
   OKR,
 } from '../modules/shared/metas/types';
 import type { NotificationSettings } from '../modules/shared/metas/logic/settings';
+import type { ConfidenceSettings } from '../modules/shared/metas/logic/confidence';
 import type { KrEditRole } from '../modules/shared/metas/logic/visibility';
 
 export interface MetasContextValue {
@@ -82,6 +84,27 @@ export interface MetasContextValue {
    *  "Bloquear edição" nos modais (passa a só visualizar). Default: os três papéis. */
   krEditRoles: KrEditRole[];
   setKrEditRoles: (roles: KrEditRole[]) => void;
+  /** Config global (Admin · Configurações) · liga/desliga o "Nível de confiança" e
+   *  define se a justificativa é obrigatória. Desligada, o botão some do detalhe do
+   *  KR e as pills somem dos cards (os níveis já registrados ficam guardados). */
+  confidenceSettings: ConfidenceSettings;
+  updateConfidenceSettings: (patch: Partial<ConfidenceSettings>) => void;
+  /** Empilha uma NOVA declaração de confiança no KR (topo do log) · carimba autor e
+   *  a data simulada. É o que o botão "Nível de confiança" do detalhe faz · cada
+   *  clique registra uma mudança de status, preservando as anteriores. */
+  addKrConfidence: (
+    krId: string,
+    input: { level: ConfidenceLevel; justification?: string; by: string },
+  ) => void;
+  /** Corrige uma entrada JÁ registrada (nível e/ou justificativa) e marca `editedAt`
+   *  · não cria entrada nova. É o que a pill do histórico abre. */
+  updateKrConfidence: (
+    krId: string,
+    entryId: string,
+    patch: { level?: ConfidenceLevel; justification?: string },
+  ) => void;
+  /** Remove uma entrada do histórico de confiança do KR. */
+  deleteKrConfidence: (krId: string, entryId: string) => void;
   addCheckIn: (checkIn: Omit<CheckIn, 'id' | 'createdAt'>) => string;
   /** Edita a observação (`comment`) de um check-in já registrado e marca `commentEditedAt`.
    *  Permissão (autor/Admin) é aplicada na UI (`canEditCheckInComment`). */

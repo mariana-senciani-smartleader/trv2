@@ -212,7 +212,7 @@ Registrado em `src/main.tsx` dentro do `SiaBridge` (próximo a `<App />`) · per
 |---|---|
 | Cycles | `addCycle`, `copyCycle`, `updateCycle` (in-place), `closeCycle`, `reopenCycle`, `deleteCycle` (soft via `deletedCycleIds`), `setActiveCycleId`, `hideCycleFromDropdown` |
 | OKRs | `addOKR`, `updateOKR`, `deleteOKR` (cascade KRs), `deactivateOKR` (soft) |
-| KRs | `addKR`, `updateKR`, `deleteKR` (cascade sub-KRs + check-ins) |
+| KRs | `addKR`, `updateKR`, `deleteKR` (cascade sub-KRs + check-ins), `setKrConfidence`, `clearKrConfidence` |
 | CheckIns | `addCheckIn` (auto-atualiza `currentValue` + `lastCheckinDate` do KR alvo) |
 
 **Validação inline:** `addOKR` e `updateOKR` lançam `Error` se `ownerType === 'team' && !parentOkrId` · regra de negócio do produto (D4 do Migration Map).
@@ -233,6 +233,7 @@ Todas as funções puras vivem em `logic/` · sem JSX, sem hooks, fácil de test
 | `overview.ts` | `computeBurnUpData` (mock estático · ver §pendências), `computeTeamStats` (com tone ok/warn/late), `computePendingKrs`, `computeResponsibleMap` |
 | `reports.ts` | `REPORT_TYPES` (7), `MOCK_REPORTS` (10 rows · 3 custom + 7 pré-definidos), `REPORTS_TOTAL_PAGES = 10` |
 | `settings.ts` | `FREQUENCY_OPTIONS` (4) com hint diferenciado por perfil, `DEFAULT_FREQUENCY = 'semanal'`, `frequencyLabel` |
+| `confidence.ts` | `CONFIDENCE_OPTIONS` (3 níveis · ícone + rótulo + hint), `CONFIDENCE_JUSTIFICATION_MAX = 500`, `rejectJustificationReason`, `ConfidenceSettings` + default · ver §Nível de confiança do KR |
 | `cycles.ts` | `validateCycleDates(input, existingCycles, mode)` · regras de coexistência do card OKR V2 (fim>início, máx 2 ativos, janela 30 dias) · `CYCLE_TRANSITION_DAYS = 30`, `MAX_ACTIVE_CYCLES = 2` |
 
 ## Padrões adotados
@@ -519,6 +520,43 @@ Documentadas em [`handoffs/2026-05-18-okr-migration-map.md §13`](../handoffs/20
 8. **`#7a5af8` violet** · documentar token violet no Nutshell ou substituir por `color-mix` em todos os lugares (`OkrCard.okrIconTeam` já usa)
 9. **Dropdown e Select no DS** · trocar `MetasSelect` e `MetasDropdownMenu` por componentes do `@smartleader/ui` quando portados
 
+## Nível de confiança do KR (feature opcional)
+
+Leitura QUALITATIVA ao lado do progresso quantitativo: o responsável declara a confiança em bater a meta até o fim do ciclo. Um KR pode estar em 80% e com confiança baixa (o resto depende de algo travado) · é esse descolamento que o gestor precisa enxergar.
+
+- **Onde vive**: `logic/confidence.ts` (níveis, teto, `latestConfidence`, tipo da config) · `components/modals/KrConfidenceModal.tsx` (declarar/corrigir/remover) · `components/KrConfidenceHistory.tsx` (trilha no detalhe) · `components/ConfidencePill.tsx` (selo) · `components/SettingsConfidenceSection.tsx` (config do Admin) · `styles/confidence.module.css`.
+- **É HISTÓRICO, não campo**: `KeyResult.confidenceLog?: KrConfidence[]`, **mais recente primeiro** · `[0]` é a confiança vigente (`latestConfidence`), a que vira pill no card. Declarar de novo EMPILHA · a evolução ao longo do ciclo é o sinal que importa (KR que cai de alta pra baixa pede ação antes do número piorar). Log vazio volta a ser ausência de chave: "declarou e apagou tudo" tem que ser indistinguível de "nunca declarou".
+- **Dois caminhos, dois comportamentos**: o **botão** "Nível de confiança" (footer do detalhe) abre em modo declaração e empilha uma entrada nova no Salvar · a **pill de uma entrada do histórico** abre AQUELA entrada em modo correção, marca `editedAt` e não empilha (corrigir erro de digitação não é mudança de status). Só o modo correção aplica a troca de nível **no ato**; em declaração nova isso empilharia uma entrada por clique no dropdown.
+- **Três níveis** (`ConfidenceLevel`): `high` / `medium` / `low` → "Confiança alta / média / baixa", com escala verde → âmbar → vermelho e ícones `CircleCheck` / `CircleAlert` / `TriangleAlert`. `CONFIDENCE_OPTIONS` é a fonte única · muda lá e reflete em dropdown, pill e histórico.
+- **Justificativa · 500 caracteres com `CharCounter` do DS**: o contador é o `CharCounter` do `@smartleader/ui` (mesmo componente do aceite de metas) · neutro até 424, **âmbar a partir de 425** (`warnRatio` default 0.85 × 500) e **vermelho ao atingir 500**. O textarea usa `maxLength`, então o campo **trava** no teto · a borda fica vermelha e o campo avisa "Limite de 500 caracteres atingido.". Não reimplementar contador local: `CharCounter` + `charCounterState` já resolvem cor e estado. `rejectJustificationReason` cuida só da obrigatoriedade (o ramo de estouro é rede de segurança pra valor herdado acima do teto, impossível de digitar). A mensagem de "obrigatória" só aparece depois que o campo é tocado · o Salvar, esse sim, nasce travado.
+- **Config do Admin** (`confidenceSettings` no `MetasContext`, efeito imediato, sem Salvar) · três toggles:
+  - `enabled` · desligado, o botão some do detalhe e as pills somem dos cards. O log fica guardado e volta se religar.
+  - `justificationRequired` · esmaece com `enabled` off (`frequencyDisabled`, mesmo tratamento das frequências), porque sem a feature ele não tem efeito.
+  - `persistWhenDisabled` ("Preservar o último nível declarado") · com `enabled` off, o ÚLTIMO nível continua visível no card e no detalhe, **congelado**: sem botão de declarar, sem pill clicável, sem histórico anterior. **Não esmaece com `enabled` off** · é justamente aí que ele age; esmaecer junto esconderia o controle no único estado em que importa.
+  - Regra de exibição num lugar só: `isConfidenceVisible(settings)` = `enabled || persistWhenDisabled`, consumida por card e detalhe. A edição continua presa a `canSetConfidence`, que exige `enabled`. No detalhe, o congelamento é obtido cortando o log em 1 (`slice(0, 1)`) · a pill de contagem já só nasce com 2+ entradas, então some sozinha.
+- **Permissão**: `canCheckInKr(view, kr)` · quem faz check-in do KR declara a confiança dele. Diferente do botão de check-in, **não** exclui KR de origem desdobrado: quem responde pelo consolidado também declara. Com "Bloquear check-in", só o Admin.
+- **Pill · status no card, botão no histórico**: no card (`TreeKrRow`, KR e sub-KR) mostra a confiança vigente como leitura pura, sem borda e sem clique · clicar na linha abre o detalhe. No histórico do detalhe ela ganha **borda** e vira botão que abre aquela entrada. A borda é o único sinal de que a pill é acionável · não introduzir pill clicável sem borda.
+- **Anatomia do histórico**: `KrConfidenceHistory` mostra só a confiança VIGENTE · as anteriores abrem pela **pill de contagem** ("N níveis" + chevron) ao lado do rótulo, no mesmo padrão do "N sub-KRs" da árvore. A pill só aparece com 2+ declarações. O detalhe do KR já é denso e a pergunta do dia a dia é "como está agora"; a trilha é consulta pontual. As LINHAS reusam as classes do histórico de check-in (`historyItemRich`, `historyItemToggle`, `historyItemBody`… de `kr.module.css`) pra os dois blocos lerem como uma coisa só. Linha colapsada: chevron · pill do nível · quem · quando. Expandida: a justificativa. A linha é `div role="button"`, não `<button>` · a pill é botão e botão dentro de botão é HTML inválido.
+- **Pill de contagem duplicada de propósito**: `.countToggle` em `confidence.module.css` espelha `.subToggle` de `components/tree-cards/tree-cards.module.css`. O detalhe do KR não pertence à pasta tree-cards e o repo não usa `composes` entre arquivos · as regras são token-only, então não divergem de cor. **Mexeu numa, mexa na outra.** (O `CountPill` do DS não serve: é glass pill pra flutuar sobre hero.)
+- **Rótulo do histórico de check-in**: "Ver histórico **de check-in**" (e "Ver histórico consolidado de check-in" no KR de origem desdobrado). Nomear virou obrigatório quando a confiança passou a ser um segundo histórico no mesmo modal.
+- **CRUD**: `addKrConfidence` (empilha, carimba autor + data simulada), `updateKrConfidence` (corrige entrada, marca `editedAt`) e `deleteKrConfidence` (remove entrada). Nenhuma mexe em valor/meta, então todas dispensam `recomputeParents`.
+
+## Distribuição das metas dos sub-KRs
+
+Painel dentro do form de sub-KR (criação e edição · `ChildKrFormModal`) pra gerenciar a decomposição enquanto se digita: quem já existe, quanto cada um leva, quanto o KR de origem prevê e quanto a soma já cobre. Substituiu os dois banners em texto ("faltam X" / "excede em X") · o problema real é de alocação ("de quem tiro os 50 mil que faltam?") e isso pede a lista à vista, não uma frase com dois números.
+
+- **Onde vive**: `logic/subKrAllocation.ts` (`computeSubKrAllocation`) · `components/SubKrAllocationPanel.tsx` · `styles/subKrAllocation.module.css`.
+- **Uma conta só**: a validação que BLOQUEIA o Salvar e o painel leem a mesma `computeSubKrAllocation`. Duplicar a conta faria o painel contradizer o bloqueio · foi por isso que a lógica saiu de dentro do modal.
+- **Regra herdada, não inventada** (card OKR V2 · Decomposição de KR): soma dos `targetValue` dos filhos **ativos** × `targetValue` do pai. `active` é o mesmo filtro de antes · sub-KR encerrado ou excluído sai da conta. Soma menor = aviso não bloqueante; soma maior = Salvar travado.
+- **Linha de rascunho**: o sub-KR em edição entra na lista como uma linha própria, alimentada pelos campos do form em tempo real, e é removida dos irmãos por `id` · sem isso o valor digitado somaria em dobro com o já salvo. Sem meta preenchida a linha aparece como "meta a definir" e soma zero.
+- **Edita a meta dos IRMÃOS na própria lista** · o objetivo é rebalancear sem sair procurando e reabrindo sub-KR por sub-KR. Os ajustes ficam em `siblingDrafts` (texto cru do input, estado local do form) e são gravados SÓ no Salvar, via `pendingSiblingUpdates` → `updateKR`. **Cancelar descarta tudo**, inclusive as metas dos irmãos · por isso o painel avisa "N metas de outros sub-KRs serão alteradas ao salvar". Todas as escritas saem no mesmo handler (React agrupa) · não há render intermediário.
+- **Ultrapassar é permitido enquanto edita, bloqueado no salvar**: rebalancear exige passar por estados inconsistentes (subir um irmão antes de baixar o outro) e nada está gravado ainda, então os inputs são livres. O gate é o `exceedsParent` no Salvar · e ele **não** depende do campo de meta deste sub-KR estar preenchido, porque o estouro pode vir só dos ajustes dos irmãos. Consolidado ABAIXO da meta do pai continua salvável (decomposição parcial é estado legítimo · dá pra criar o 1º sub-KR sem cobrir o total).
+- **Campo de irmão vazio não vira 0**: `parseSiblingTargetDrafts` separa inválidos e trava o Salvar com o campo em `destructive`. Zerar uma meta sem querer seria pior que travar.
+- **Permissão por linha**: só vira input o irmão que este perfil poderia editar abrindo o sub-KR · mesmo gate da árvore (papéis globais → `editLocked` → `canCloseKr`). Os demais ficam em leitura com cadeado e tooltip do motivo.
+- **Números por extenso**: `formatNumberBR` (pt-BR, sem abreviar), não `formatCompact`. Onde o ponto é conferir se as parcelas fecham com o total, "120,5K" esconde justamente a diferença que se quer enxergar.
+- **Barra de cobertura**: `MiniProgress` com `consolidated / parentTarget`. Acima de 100% o preenchimento trava (comportamento do componente) e o excesso real aparece na linha de situação.
+- `.formWarningBanner` (forms.module.css) ficou **sem consumidor** · mantido como par do `.formErrorBanner` pro próximo aviso não bloqueante do módulo.
+
 ## Gotchas
 
 - **`SubHeader` reseta para Overview** ao trocar de top-tab (state local na inner-tab) · não persiste última posição.
@@ -527,6 +565,7 @@ Documentadas em [`handoffs/2026-05-18-okr-migration-map.md §13`](../handoffs/20
 - **`MetasProvider` deve consumir Profile no futuro** · está posicionado dentro de `ProfileProvider` em `main.tsx` · ordem correta já garantida.
 - **Inline forms expandem cards** · ao clicar em "Criar KR" via dropdown 3-dots, o OKR pai é forçado a expandir (`toggleOkrSelection(okr.id)`) antes do form aparecer. Isso evita o form ficar invisível.
 - **Modal `key` é por entidade** · `<FooBody key={editing?.id ?? 'new'} />` · se mudar de "editar OKR-A" para "editar OKR-B" sem fechar o modal, o body remonta corretamente.
+- **`Select` do DS com label ReactNode não mostra o selecionado no trigger** · o trigger é um `<input type="text">` cujo value é `triggerText ?? (typeof selectedOption.label === 'string' ? label : '')`. Option com `label` ReactNode (ícone, duas linhas, badge) deixa o trigger **vazio** mesmo com `value` correto · o Select é controlado, o bug é só de exibição. Solução: passar `triggerText` com o rótulo em string e `iconLeading` com o ícone. Ver `KrConfidenceModal`.
 
 ## Stack do módulo
 

@@ -4,6 +4,7 @@ import type {
   CheckIn,
   CheckInAttachment,
   CheckInManagerComment,
+  ConfidenceLevel,
   Cycle,
   CycleAuditAction,
   CycleAuditEntry,
@@ -24,6 +25,10 @@ import {
   DEFAULT_NOTIFICATION_SETTINGS,
   type NotificationSettings,
 } from '../modules/shared/metas/logic/settings';
+import {
+  DEFAULT_CONFIDENCE_SETTINGS,
+  type ConfidenceSettings,
+} from '../modules/shared/metas/logic/confidence';
 
 const DAY_MS = 86_400_000;
 
@@ -115,6 +120,15 @@ export function MetasProvider({ children }: { children: ReactNode }) {
   );
   const updateNotificationSettings = useCallback((patch: Partial<NotificationSettings>) => {
     setNotificationSettings(prev => ({ ...prev, ...patch }));
+  }, []);
+  // Config global do "Nível de confiança" (Admin · Configurações) · liga a feature e
+  // define se a justificativa é obrigatória. Efeito imediato (sem Salvar), como o
+  // seletor de papéis de edição.
+  const [confidenceSettings, setConfidenceSettings] = useState<ConfidenceSettings>(
+    DEFAULT_CONFIDENCE_SETTINGS,
+  );
+  const updateConfidenceSettings = useCallback((patch: Partial<ConfidenceSettings>) => {
+    setConfidenceSettings(prev => ({ ...prev, ...patch }));
   }, []);
   /* Comentários de análise já lidos · chave `${persona}::${commentId}` (leitura é
      por pessoa). Marcado ao expandir o check-in · in-memory no protótipo. */
@@ -458,6 +472,88 @@ export function MetasProvider({ children }: { children: ReactNode }) {
     },
     [],
   );
+
+  /* Nível de confiança do KR · nenhuma das três operações mexe em valor/meta, então
+     todas dispensam o recomputeParents (a consolidação do pai olha só progresso).
+     O log é mantido com o MAIS RECENTE PRIMEIRO. */
+
+  /** Declaração nova · empilha no topo. Cada uma é uma mudança de status registrada. */
+  const addKrConfidence = useCallback(
+    (krId: string, input: { level: ConfidenceLevel; justification?: string; by: string }) => {
+      const justification = input.justification?.trim();
+      setKrs(prev =>
+        prev.map(kr =>
+          kr.id === krId
+            ? {
+                ...kr,
+                confidenceLog: [
+                  {
+                    id: genId('conf'),
+                    level: input.level,
+                    justification: justification === '' ? undefined : justification,
+                    declaredAt: simNowRef.current,
+                    declaredBy: input.by,
+                  },
+                  ...(kr.confidenceLog ?? []),
+                ],
+              }
+            : kr,
+        ),
+      );
+    },
+    [],
+  );
+
+  /** Correção de uma entrada existente · marca `editedAt`, não empilha. */
+  const updateKrConfidence = useCallback(
+    (
+      krId: string,
+      entryId: string,
+      patch: { level?: ConfidenceLevel; justification?: string },
+    ) => {
+      const justification = patch.justification?.trim();
+      setKrs(prev =>
+        prev.map(kr =>
+          kr.id === krId
+            ? {
+                ...kr,
+                confidenceLog: (kr.confidenceLog ?? []).map(entry =>
+                  entry.id === entryId
+                    ? {
+                        ...entry,
+                        level: patch.level ?? entry.level,
+                        justification:
+                          patch.justification === undefined
+                            ? entry.justification
+                            : justification === ''
+                              ? undefined
+                              : justification,
+                        editedAt: simNowRef.current,
+                      }
+                    : entry,
+                ),
+              }
+            : kr,
+        ),
+      );
+    },
+    [],
+  );
+
+  const deleteKrConfidence = useCallback((krId: string, entryId: string) => {
+    setKrs(prev =>
+      prev.map(kr => {
+        if (kr.id !== krId) return kr;
+        const remaining = (kr.confidenceLog ?? []).filter(entry => entry.id !== entryId);
+        if (remaining.length > 0) return { ...kr, confidenceLog: remaining };
+        // Log vazio vira ausência de chave · "declarou e apagou tudo" tem que ser
+        // indistinguível de "nunca declarou" pros consumidores.
+        const next = { ...kr };
+        delete next.confidenceLog;
+        return next;
+      }),
+    );
+  }, []);
 
   const deleteKR = useCallback((id: string) => {
     setKrs(prev => recomputeParents(prev.filter(kr => kr.id !== id && kr.parentKrId !== id)));
@@ -840,6 +936,11 @@ export function MetasProvider({ children }: { children: ReactNode }) {
       updateNotificationSettings,
       krEditRoles,
       setKrEditRoles,
+      confidenceSettings,
+      updateConfidenceSettings,
+      addKrConfidence,
+      updateKrConfidence,
+      deleteKrConfidence,
       addCheckIn,
       updateCheckInComment,
       updateCheckInValue,
@@ -889,6 +990,11 @@ export function MetasProvider({ children }: { children: ReactNode }) {
       notificationSettings,
       updateNotificationSettings,
       krEditRoles,
+      confidenceSettings,
+      updateConfidenceSettings,
+      addKrConfidence,
+      updateKrConfidence,
+      deleteKrConfidence,
       addCheckIn,
       updateCheckInComment,
       updateCheckInValue,

@@ -1,6 +1,6 @@
 import { useId, useState } from 'react';
 import { HelpCircle, Type } from 'lucide-react';
-import { Button, Input, Modal, Select, Tooltip } from '@smartleader/ui';
+import { Button, Checkbox, Input, Modal, Select, Tooltip } from '@smartleader/ui';
 import type { KeyResult, KRType } from '../../types';
 import { useMetas } from '../../../../../hooks/useMetas';
 import { useMetasOkrVersion } from '../../../../../hooks/useMetasOkrVersion';
@@ -326,35 +326,25 @@ function KrFormBody({
             {/* Bloquear edição à esquerda · Bloquear check-in (admin-only) à
                 direita · inline no grid de 2 colunas. */}
             <div className={formStyles.formGrid2}>
-              <label className={formStyles.checkboxRow}>
-                <input
-                  type="checkbox"
-                  checked={editLocked}
-                  onChange={e => setEditLocked(e.target.checked)}
-                />
-                <span className={formStyles.checkboxText}>
-                  <span className={formStyles.checkboxTitle}>Bloquear edição</span>
-                  <span className={formStyles.checkboxHint}>
-                    {isAllAccessView(viewProfile)
+              <div className={formStyles.checkboxField}>
+                <Checkbox size="md" checked={editLocked} onChange={setEditLocked}>
+                  <span className={formStyles.checkboxLabel}>Bloquear edição</span>
+                </Checkbox>
+                <span className={formStyles.checkboxHint}>
+                  {isAllAccessView(viewProfile)
                       ? 'Apenas quem marcou e administradores poderão editar este KR'
                       : 'Apenas você e administradores poderão editar este KR'}
-                  </span>
                 </span>
-              </label>
+              </div>
               {isAllAccessView(viewProfile) && (
-                <label className={formStyles.checkboxRow}>
-                  <input
-                    type="checkbox"
-                    checked={checkInLocked}
-                    onChange={e => setCheckInLocked(e.target.checked)}
-                  />
-                  <span className={formStyles.checkboxText}>
-                    <span className={formStyles.checkboxTitle}>Bloquear check-in</span>
-                    <span className={formStyles.checkboxHint}>
-                      Apenas administradores poderão fazer check-in deste KR
-                    </span>
+                <div className={formStyles.checkboxField}>
+                  <Checkbox size="md" checked={checkInLocked} onChange={setCheckInLocked}>
+                    <span className={formStyles.checkboxLabel}>Bloquear check-in</span>
+                  </Checkbox>
+                  <span className={formStyles.checkboxHint}>
+                    Apenas administradores poderão fazer check-in deste KR
                   </span>
-                </label>
+                </div>
               )}
             </div>
           </>

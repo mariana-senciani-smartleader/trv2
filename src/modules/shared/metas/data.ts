@@ -232,6 +232,25 @@ export const mockKRs: KeyResult[] = [
     type: 'growth',
     unit: 'R$',
     active: true,
+    // Seed do "Nível de confiança" (feature opcional) · log com o MAIS RECENTE
+    // PRIMEIRO. Dois KRs semeados pra pill aparecer na árvore sem declarar na mão.
+    confidenceLog: [
+      {
+        id: 'conf-kr1-2',
+        level: 'high',
+        justification:
+          'Pipeline coberto para o restante do ciclo e dois contratos grandes em assinatura.',
+        declaredAt: daysAgo(11),
+        declaredBy: 'Carlos Silva',
+      },
+      {
+        id: 'conf-kr1-1',
+        level: 'medium',
+        justification: 'Começo de ciclo com pipeline ainda em formação.',
+        declaredAt: daysAgo(45),
+        declaredBy: 'Carlos Silva',
+      },
+    ],
     lastCheckinDate: daysAgo(11),
     createdAt: cycleStart,
   },
@@ -260,6 +279,32 @@ export const mockKRs: KeyResult[] = [
     type: 'reduction',
     unit: '%',
     active: true,
+    // Três entradas · o KR que PIORA ao longo do ciclo é o caso que o histórico
+    // de confiança existe pra tornar visível (alta → média → baixa).
+    confidenceLog: [
+      {
+        id: 'conf-kr3-3',
+        level: 'low',
+        justification:
+          'A queda estacionou depois da última release · depende da correção dos tickets de suporte.',
+        declaredAt: daysAgo(7),
+        declaredBy: 'Marina Costa',
+      },
+      {
+        id: 'conf-kr3-2',
+        level: 'medium',
+        justification: 'Ritmo de queda desacelerou · acompanhando semana a semana.',
+        declaredAt: daysAgo(28),
+        declaredBy: 'Marina Costa',
+      },
+      {
+        id: 'conf-kr3-1',
+        level: 'high',
+        justification: 'Plano de ação aprovado e time alocado desde o início do ciclo.',
+        declaredAt: daysAgo(52),
+        declaredBy: 'Marina Costa',
+      },
+    ],
     lastCheckinDate: daysAgo(7),
     createdAt: cycleStart,
   },

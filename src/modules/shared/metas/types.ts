@@ -5,6 +5,10 @@
  *  `logic/cycles.ts` (`withEffectiveStatus`). */
 export type CycleStatus = 'active' | 'closed' | 'standby';
 export type KRType = 'growth' | 'reduction';
+/** Nível de confiança do responsável em bater a meta do KR até o fim do ciclo.
+ *  Leitura qualitativa que anda ao lado do progresso quantitativo · um KR pode
+ *  estar em 80% e com confiança baixa (o resto depende de algo travado). */
+export type ConfidenceLevel = 'high' | 'medium' | 'low';
 export type UpdateStatus = 'updated' | 'pending' | 'late';
 export type OwnerType = 'organization' | 'team';
 
@@ -63,6 +67,26 @@ export interface OKR {
   createdAt: string;
 }
 
+/**
+ * Uma declaração de nível de confiança num KR (feature opcional · ligada/desligada
+ * pelo Admin em Configurações). Cada declaração é uma ENTRADA de histórico: declarar
+ * de novo empilha, não sobrescreve · a evolução da confiança ao longo do ciclo é o
+ * sinal interessante (KR que cai de alta para baixa pede ação antes do número piorar).
+ */
+export interface KrConfidence {
+  id: string;
+  level: ConfidenceLevel;
+  /** Justificativa livre (teto em `CONFIDENCE_JUSTIFICATION_MAX`). Obrigatória
+   *  quando o Admin liga "Justificativa obrigatória" em Configurações. */
+  justification?: string;
+  /** ISO · usa a data simulada do protótipo. */
+  declaredAt: string;
+  declaredBy: string;
+  /** Marca de correção desta entrada (nível ou justificativa) · editar NÃO cria
+   *  entrada nova, senão corrigir um erro de digitação viraria mudança de status. */
+  editedAt?: string;
+}
+
 export interface KeyResult {
   id: string;
   okrId: string;
@@ -98,6 +122,10 @@ export interface KeyResult {
    *  Para MANTER o resultado no consolidado, a ação é "Encerrar" (active:false),
    *  não excluir · quem não foi excluído (`!deleted`) segue contando. */
   deleted?: boolean;
+  /** Histórico de níveis de confiança · MAIS RECENTE PRIMEIRO (`[0]` é o vigente,
+   *  o que vira pill no card). undefined/vazio = ainda não declarado (ou feature
+   *  desligada pelo Admin · nesse caso nem o botão aparece). */
+  confidenceLog?: KrConfidence[];
   lastCheckinDate?: string;
   active: boolean;
   createdAt: string;

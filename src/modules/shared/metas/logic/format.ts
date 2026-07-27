@@ -35,6 +35,16 @@ export function formatCompact(n: number): string {
   return String(n);
 }
 
+/**
+ * Número por extenso em pt-BR (separador de milhar, sem arredondar). Diferente de
+ * `formatCompact`, que abrevia (120,5K): onde o ponto é CONFERIR se as parcelas
+ * fecham com o total (distribuição de metas entre sub-KRs), abreviar esconde
+ * justamente a diferença que se quer enxergar.
+ */
+export function formatNumberBR(n: number): string {
+  return n.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
+}
+
 export function formatKrValue(current: number, target: number, unit?: string): string {
   if (unit === '%') return `${Math.round(current)}/${Math.round(target)}%`;
   const unitSuffix = unit ? ` ${unit}` : '';
