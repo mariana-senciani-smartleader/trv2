@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { Avatar, Icon, Tooltip } from '@smartleader/ui';
+import { Avatar, Icon, SegmentedControl, Tooltip } from '@smartleader/ui';
 import type { Person } from '../../data/types';
 import { QUALITATIVE_FEEDBACKS, RESULTS_BY_YEAR, YEAR_OPTIONS } from '../../data/mock';
 import { useFlow } from '../../hooks/useFlow';
@@ -26,6 +26,13 @@ const numberBR = (v: number) =>
 
 /** Nº de competências mostradas antes do "ver mais". */
 const COMP_LIMIT = 5;
+
+const RESULTS_TABS = [
+  { id: 'resultados', label: 'Resultados' },
+  { id: 'indicadores', label: 'Indicadores' },
+] as const;
+
+type ResultsTabId = (typeof RESULTS_TABS)[number]['id'];
 
 interface AccordionStat {
   label: string;
@@ -90,6 +97,7 @@ export function ProfileResults({ person, onOpenSelf, onOpenConsolidated }: Profi
 
   const [openSection, setOpenSection] = useState<string | null>('feedbacks');
   const [showAllComps, setShowAllComps] = useState(false);
+  const [resultsTab, setResultsTab] = useState<ResultsTabId>('resultados');
   const [year, setYear] = useState('2026');
   const [yearOpen, setYearOpen] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -157,23 +165,19 @@ export function ProfileResults({ person, onOpenSelf, onOpenConsolidated }: Profi
       </div>
 
       <div className={styles.resultsInline}>
-        {/* Cabeçalho persistente · título + seletor de ano (fica visível mesmo
-            durante o loading, que troca só os dados abaixo). */}
-        <div className={styles.overallHead}>
-          <span className={styles.blockTitle}>
-            <Icon name="bar-chart-square-02" size={16} /> Resultados
-          </span>
+        <div className={styles.resultsToolbar}>
           <div className={styles.yearSelect} ref={yearRef}>
             <button
               type="button"
               className={styles.yearTrigger}
+              data-open={yearOpen || undefined}
               onClick={() => setYearOpen((v) => !v)}
               aria-haspopup="listbox"
               aria-expanded={yearOpen}
               aria-label={`Ano · ${year}`}
             >
-              {year}
-              <Icon name="chevron-down" size={14} />
+              <span className={styles.yearValue}>{year}</span>
+              <Icon name="chevron-down" size={16} className={styles.yearChevron} />
             </button>
             {yearOpen && (
               <ul className={styles.yearMenu} role="listbox" aria-label="Ano do ciclo">
@@ -198,21 +202,38 @@ export function ProfileResults({ person, onOpenSelf, onOpenConsolidated }: Profi
           </div>
         </div>
 
+        <div className={styles.resultsTabs}>
+          <SegmentedControl
+            className={styles.resultsTabsControl}
+            options={RESULTS_TABS.map((tab) => ({ value: tab.id, label: tab.label }))}
+            value={resultsTab}
+            onChange={(id) => setResultsTab(id as ResultsTabId)}
+            ariaLabel="Seções de resultados do avaliado"
+          />
+        </div>
+
         {loading ? (
-          <div className={styles.resSkeleton} aria-hidden="true">
-            <div className={styles.skelGauges}>
-              {[0, 1, 2, 3].map((i) => (
-                <span key={i} className={styles.skelGauge} />
+          resultsTab === 'resultados' ? (
+            <div className={styles.resSkeleton} aria-hidden="true">
+              <div className={styles.skelGauges}>
+                {[0, 1, 2, 3].map((i) => (
+                  <span key={i} className={styles.skelGauge} />
+                ))}
+              </div>
+              <span className={styles.skelTitle} />
+              {[0, 1, 2, 3, 4, 5].map((i) => (
+                <span key={i} className={styles.skelBar} />
               ))}
             </div>
-            <span className={styles.skelTitle} />
-            {[0, 1, 2, 3, 4, 5].map((i) => (
-              <span key={i} className={styles.skelBar} />
-            ))}
-          </div>
-        ) : (
+          ) : (
+            <div className={styles.resSkeleton} aria-hidden="true">
+              {[0, 1, 2].map((i) => (
+                <span key={i} className={styles.skelAccordion} />
+              ))}
+            </div>
+          )
+        ) : resultsTab === 'resultados' ? (
           <>
-            {/* Resultado geral · medidores por origem. */}
             <section className={styles.overall}>
               <div className={styles.gauges}>
                 {data.scores.map((s) => {
@@ -240,7 +261,6 @@ export function ProfileResults({ person, onOpenSelf, onOpenConsolidated }: Profi
               </div>
             </section>
 
-            {/* Competências avaliadas · barras + variação. */}
             <section className={styles.competencies}>
               <span className={styles.blockTitle}>
                 <Icon name="award-03" size={16} /> Competências avaliadas
@@ -300,45 +320,45 @@ export function ProfileResults({ person, onOpenSelf, onOpenConsolidated }: Profi
               )}
             </section>
           </>
-        )}
-
-        <div className={styles.accordions}>
-          {SECTIONS.map((section) => {
-            const open = openSection === section.id;
-            return (
-              <div key={section.id} className={styles.accordion}>
-                <button
-                  type="button"
-                  className={styles.accordionHeader}
-                  aria-expanded={open}
-                  onClick={() => setOpenSection((prev) => (prev === section.id ? null : section.id))}
-                >
-                  <span className={styles.accordionTitle}>
-                    <span className={styles.dot} style={{ background: section.dotColor }} />
-                    {section.title}
-                  </span>
-                  <Icon name={open ? 'chevron-up' : 'chevron-down'} size={16} />
-                </button>
-                <div className={styles.statRow}>
-                  {section.stats.map((stat) => (
-                    <div key={stat.label} className={styles.stat}>
-                      <span className={styles.statValue}>{stat.value}</span>
-                      <span className={styles.statLabel}>{stat.label}</span>
-                    </div>
-                  ))}
-                </div>
-                {open && (
-                  <div className={styles.accordionBody}>
-                    <div className={styles.emptyInline}>
-                      <Icon name="inbox-01" size={20} />
-                      <span>{section.emptyLabel}</span>
-                    </div>
+        ) : (
+          <div className={styles.accordions}>
+            {SECTIONS.map((section) => {
+              const open = openSection === section.id;
+              return (
+                <div key={section.id} className={styles.accordion}>
+                  <button
+                    type="button"
+                    className={styles.accordionHeader}
+                    aria-expanded={open}
+                    onClick={() => setOpenSection((prev) => (prev === section.id ? null : section.id))}
+                  >
+                    <span className={styles.accordionTitle}>
+                      <span className={styles.dot} style={{ background: section.dotColor }} />
+                      {section.title}
+                    </span>
+                    <Icon name={open ? 'chevron-up' : 'chevron-down'} size={16} />
+                  </button>
+                  <div className={styles.statRow}>
+                    {section.stats.map((stat) => (
+                      <div key={stat.label} className={styles.stat}>
+                        <span className={styles.statValue}>{stat.value}</span>
+                        <span className={styles.statLabel}>{stat.label}</span>
+                      </div>
+                    ))}
                   </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
+                  {open && (
+                    <div className={styles.accordionBody}>
+                      <div className={styles.emptyInline}>
+                        <Icon name="inbox-01" size={20} />
+                        <span>{section.emptyLabel}</span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {/* Feedbacks qualitativos */}

@@ -142,41 +142,72 @@
   padding: 0 var(--sl-spacing-lg) var(--sl-spacing-md);
 }
 
-/* --- Seletor de ano (pills, sem dropdown) --- */
-/* Seletor de ano · dropdown simples inline (não portalizado · evita fechar o
-   popover pai). Trigger "ANO ⌄" + menu absoluto. */
+/* Seletor de ano · campo full-width no estilo Input do DS. */
 .yearSelect {
   position: relative;
-  flex-shrink: 0;
+  width: 100%;
 }
 
 .yearTrigger {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: var(--sl-spacing-xs);
-  padding: 4px var(--sl-spacing-sm) 4px var(--sl-spacing-md);
-  border: 1px solid var(--sl-border-secondary);
+  justify-content: space-between;
+  gap: var(--sl-spacing-md);
+  width: 100%;
+  height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--sl-border-primary);
   border-radius: var(--sl-radius-md);
   background: var(--sl-bg-primary);
+  box-shadow: 0 1px 2px 0 rgba(10, 13, 18, 0.05);
   color: var(--sl-text-primary);
   font-family: inherit;
-  font-size: var(--sl-text-xs);
-  font-weight: var(--sl-font-semibold);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  line-height: 1.43;
   cursor: pointer;
-  transition: background 120ms ease, border-color 120ms ease;
+  transition:
+    background 120ms ease,
+    border-color 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.yearValue {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+}
+
+.yearChevron {
+  flex-shrink: 0;
+  color: var(--sl-text-tertiary);
+  transition: transform 120ms ease, color 120ms ease;
+}
+
+.yearTrigger[data-open] .yearChevron {
+  transform: rotate(180deg);
+  color: var(--sl-text-secondary);
 }
 
 .yearTrigger:hover {
-  background: var(--sl-bg-secondary);
-  border-color: var(--sl-border-primary);
+  border-color: var(--sl-border-secondary);
+}
+
+.yearTrigger:focus-visible {
+  outline: none;
+  border-color: var(--sl-brand-500);
+  box-shadow:
+    0 0 0 2px var(--sl-bg-primary),
+    0 0 0 4px color-mix(in srgb, var(--sl-brand-500) 24%, transparent);
 }
 
 .yearMenu {
   position: absolute;
   top: calc(100% + 4px);
+  left: 0;
   right: 0;
   z-index: 5;
-  min-width: 88px;
+  width: 100%;
   margin: 0;
   padding: var(--sl-spacing-xs);
   list-style: none;
@@ -195,7 +226,7 @@
   background: transparent;
   color: var(--sl-text-secondary);
   font-family: inherit;
-  font-size: var(--sl-text-xs);
+  font-size: var(--sl-text-sm);
   font-weight: var(--sl-font-medium);
   text-align: left;
   cursor: pointer;
@@ -227,7 +258,8 @@
 
 .skelTitle,
 .skelGauge,
-.skelBar {
+.skelBar,
+.skelAccordion {
   border-radius: var(--sl-radius-md);
   background: linear-gradient(
     90deg,
@@ -254,6 +286,12 @@
   width: 100%;
 }
 
+.skelAccordion {
+  height: 88px;
+  width: 100%;
+  border-radius: var(--sl-radius-lg);
+}
+
 @keyframes pdi-res-shimmer {
   0% {
     background-position: 100% 50%;
@@ -266,7 +304,8 @@
 @media (prefers-reduced-motion: reduce) {
   .skelTitle,
   .skelGauge,
-  .skelBar {
+  .skelBar,
+  .skelAccordion {
     animation: none;
   }
 }
@@ -291,13 +330,23 @@
   gap: var(--sl-spacing-md);
 }
 
-.overallHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sl-spacing-sm);
-  /* Afasta o subtítulo "Resultados" do divisor do cabeçalho acima. */
+.resultsToolbar {
+  width: 100%;
   margin-top: var(--sl-spacing-md);
+}
+
+.resultsTabs {
+  width: 100%;
+}
+
+.resultsTabsControl {
+  display: flex;
+  width: 100%;
+}
+
+.resultsTabsControl > button {
+  flex: 1;
+  justify-content: center;
 }
 
 .gauges {
