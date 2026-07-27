@@ -165,43 +165,6 @@ export function ProfileResults({ person, onOpenSelf, onOpenConsolidated }: Profi
       </div>
 
       <div className={styles.resultsInline}>
-        <div className={styles.resultsToolbar}>
-          <div className={styles.yearSelect} ref={yearRef}>
-            <button
-              type="button"
-              className={styles.yearTrigger}
-              data-open={yearOpen || undefined}
-              onClick={() => setYearOpen((v) => !v)}
-              aria-haspopup="listbox"
-              aria-expanded={yearOpen}
-              aria-label={`Ano · ${year}`}
-            >
-              <span className={styles.yearValue}>{year}</span>
-              <Icon name="chevron-down" size={16} className={styles.yearChevron} />
-            </button>
-            {yearOpen && (
-              <ul className={styles.yearMenu} role="listbox" aria-label="Ano do ciclo">
-                {YEAR_OPTIONS.map((y) => (
-                  <li key={y}>
-                    <button
-                      type="button"
-                      role="option"
-                      aria-selected={year === y}
-                      className={`${styles.yearOption} ${year === y ? styles.yearOptionActive : ''}`}
-                      onClick={() => {
-                        selectYear(y);
-                        setYearOpen(false);
-                      }}
-                    >
-                      {y}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        </div>
-
         <div className={styles.resultsTabs}>
           <SegmentedControl
             className={styles.resultsTabsControl}
@@ -211,6 +174,46 @@ export function ProfileResults({ person, onOpenSelf, onOpenConsolidated }: Profi
             ariaLabel="Seções de resultados do avaliado"
           />
         </div>
+
+        {/* Seletor de ano · filtro exclusivo da aba Indicadores. */}
+        {resultsTab === 'indicadores' && (
+          <div className={styles.resultsToolbar}>
+            <div className={styles.yearSelect} ref={yearRef}>
+              <button
+                type="button"
+                className={styles.yearTrigger}
+                data-open={yearOpen || undefined}
+                onClick={() => setYearOpen((v) => !v)}
+                aria-haspopup="listbox"
+                aria-expanded={yearOpen}
+                aria-label={`Ano · ${year}`}
+              >
+                <span className={styles.yearValue}>{year}</span>
+                <Icon name="chevron-down" size={16} className={styles.yearChevron} />
+              </button>
+              {yearOpen && (
+                <ul className={styles.yearMenu} role="listbox" aria-label="Ano do ciclo">
+                  {YEAR_OPTIONS.map((y) => (
+                    <li key={y}>
+                      <button
+                        type="button"
+                        role="option"
+                        aria-selected={year === y}
+                        className={`${styles.yearOption} ${year === y ? styles.yearOptionActive : ''}`}
+                        onClick={() => {
+                          selectYear(y);
+                          setYearOpen(false);
+                        }}
+                      >
+                        {y}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
+        )}
 
         {loading ? (
           resultsTab === 'resultados' ? (
@@ -361,22 +364,24 @@ export function ProfileResults({ person, onOpenSelf, onOpenConsolidated }: Profi
         )}
       </div>
 
-      {/* Feedbacks qualitativos */}
-      <section className={styles.qualitative}>
-        <p className={styles.qualitativeHead}>
-          <Icon name="message-circle-01" size={16} /> Feedbacks qualitativos
-        </p>
-        <ul className={styles.quoteList}>
-          {QUALITATIVE_FEEDBACKS.map((f, i) => (
-            <li key={i} className={styles.quoteItem}>
-              <p className={styles.quoteText}>“{f.quote.replace('{name}', firstName)}”</p>
-              <span className={styles.quoteAuthor}>
-                — {f.author}, {f.role}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </section>
+      {/* Feedbacks qualitativos · exclusivos da aba Resultados. */}
+      {resultsTab === 'resultados' && (
+        <section className={styles.qualitative}>
+          <p className={styles.qualitativeHead}>
+            <Icon name="message-circle-01" size={16} /> Feedbacks qualitativos
+          </p>
+          <ul className={styles.quoteList}>
+            {QUALITATIVE_FEEDBACKS.map((f, i) => (
+              <li key={i} className={styles.quoteItem}>
+                <p className={styles.quoteText}>“{f.quote.replace('{name}', firstName)}”</p>
+                <span className={styles.quoteAuthor}>
+                  — {f.author}, {f.role}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {isLeader && (
         <div className={styles.leaderActions}>
