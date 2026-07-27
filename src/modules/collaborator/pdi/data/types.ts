@@ -62,6 +62,8 @@ export interface SuggestedTask {
   title: string;
   methodology: TaskMethodology;
   offsetDays: number;
+  /** Trechos-chave da ação a destacar em negrito (ex.: "Agendar 1:1"). */
+  highlight?: string[];
 }
 
 /** Conteúdo (treinamento) recomendado do catálogo. */

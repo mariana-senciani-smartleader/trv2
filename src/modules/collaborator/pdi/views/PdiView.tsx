@@ -1,5 +1,14 @@
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  Fragment,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { Avatar, Badge, Button, Icon, SegmentedControl, Sheet } from '@smartleader/ui';
+import { CreatedPdiCard } from '../components/CreatedPdiCard/CreatedPdiCard';
 import { EvaluationLayout } from '../components/EvaluationLayout/EvaluationLayout';
 import { PdiComboCard } from '../components/PdiComboCard/PdiComboCard';
 import { RegeneratePdiModal } from '../components/modals/RegeneratePdiModal';
@@ -10,12 +19,9 @@ import {
 } from '../components/PdiActionForm/PdiActionForm';
 import {
   AI_SUGGESTIONS,
-  COMPETENCIES,
-  DEADLINE_PRESETS,
   DEFAULT_RESPONSIBLE,
   DEFAULT_RESPONSIBLE_LEADER,
   JULIA,
-  RESPONSIBLE_OPTIONS,
   SIA_ANALYSIS,
   TEAM_MEMBER,
 } from '../data/mock';
@@ -31,18 +37,6 @@ const SIA_LOADING_MS = 1300;
 
 export interface PdiViewProps {
   onConfirmFinish: () => void;
-}
-
-function competencyName(id: string): string {
-  return COMPETENCIES.find((c) => c.id === id)?.name ?? id;
-}
-
-function responsibleLabel(value: string): string {
-  return RESPONSIBLE_OPTIONS.find((r) => r.value === value)?.label ?? value;
-}
-
-function deadlineText(action: PdiAction): string {
-  return DEADLINE_PRESETS.find((p) => p.value === action.deadline)?.label ?? action.deadline;
 }
 
 /** Renderiza texto com trechos **...** em negrito de destaque. */
@@ -393,44 +387,14 @@ export function PdiView({ onConfirmFinish }: PdiViewProps) {
                 {hasPdi ? (
                   <>
                     <ul className={styles.createdList}>
-                      {pdiActions.map((action) => (
-                        <li key={action.id} className={styles.createdItem}>
-                          <div className={styles.createdBody}>
-                            <p className={styles.createdTitle}>{action.action}</p>
-                            {action.develop && <p className={styles.createdDevelop}>{action.develop}</p>}
-                            <div className={styles.createdMeta}>
-                              <span className={styles.metaChip}>
-                                <Icon name="calendar-check-01" size={12} /> {deadlineText(action)}
-                              </span>
-                              <span className={styles.metaChip}>
-                                <Icon name="user-01" size={12} /> {responsibleLabel(action.responsible)}
-                              </span>
-                              {action.competencies.map((id) => (
-                                <span key={id} className={styles.metaTag}>
-                                  {competencyName(id)}
-                                </span>
-                              ))}
-                            </div>
-                          </div>
-                          <div className={styles.createdActions}>
-                            <button
-                              type="button"
-                              className={styles.createdAction}
-                              aria-label="Editar PDI"
-                              onClick={() => openEditAction(action)}
-                            >
-                              <Icon name="edit-02" size={16} />
-                            </button>
-                            <button
-                              type="button"
-                              className={`${styles.createdAction} ${styles.createdActionDanger}`}
-                              aria-label="Remover PDI"
-                              onClick={() => handleRemove(action)}
-                            >
-                              <Icon name="trash-01" size={16} />
-                            </button>
-                          </div>
-                        </li>
+                      {pdiActions.map((action, actionIndex) => (
+                        <CreatedPdiCard
+                          key={action.id}
+                          action={action}
+                          index={actionIndex + 1}
+                          onEdit={openEditAction}
+                          onRemove={handleRemove}
+                        />
                       ))}
                     </ul>
                     <button type="button" className={styles.addScratch} onClick={openNewPlan}>

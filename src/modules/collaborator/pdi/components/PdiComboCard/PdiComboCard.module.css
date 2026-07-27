@@ -1,83 +1,158 @@
+@property --pdi-combo-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
 .card {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--sl-spacing-lg);
-  padding: var(--sl-spacing-lg);
+  padding: var(--sl-spacing-xl);
   border: 1px solid var(--sl-border-secondary);
-  border-radius: var(--sl-radius-lg);
+  border-radius: var(--sl-radius-xl);
   background: var(--sl-bg-primary);
-  transition: box-shadow 140ms ease, transform 140ms ease, border-color 140ms ease;
+  transition: box-shadow 140ms ease, border-color 140ms ease;
 }
 
 .card:hover {
-  box-shadow: 0 6px 16px rgba(10, 13, 18, 0.1);
-  transform: translateY(-2px);
-  border-color: var(--sl-border-primary);
+  box-shadow: 0 4px 16px rgba(10, 13, 18, 0.06);
+  border-color: transparent;
+}
+
+/* Luz azul em gradiente que dá a volta na borda ao passar o mouse. */
+.card::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: conic-gradient(
+    from var(--pdi-combo-angle),
+    transparent 0deg,
+    transparent 55deg,
+    color-mix(in srgb, var(--sl-brand-500) 40%, transparent) 80deg,
+    var(--sl-brand-500) 100deg,
+    color-mix(in srgb, var(--sl-brand-300) 60%, transparent) 125deg,
+    transparent 155deg,
+    transparent 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 200ms ease;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.card:hover::before {
+  opacity: 1;
+  animation: pdi-combo-spin 2.4s linear infinite;
+}
+
+@keyframes pdi-combo-spin {
+  to {
+    --pdi-combo-angle: 360deg;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .card {
-    transition: box-shadow 140ms ease, border-color 140ms ease;
-  }
-  .card:hover {
-    transform: none;
+  .card:hover::before {
+    animation: none;
   }
 }
 
+/* --- Cabeçalho: ícone + eyebrow/título · prazo à direita --- */
 .head {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--sl-spacing-md);
 }
 
-.sia {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sl-spacing-xs);
-  font-size: var(--sl-text-xs);
-  font-weight: var(--sl-font-medium);
-  color: var(--sl-text-tertiary);
+.headText {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
-.sia svg {
+.eyebrow {
+  font-size: 10px;
+  font-weight: var(--sl-font-bold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   color: var(--sl-brand-600);
 }
 
 .title {
   margin: 0;
-  font-size: var(--sl-text-md);
-  font-weight: var(--sl-font-semibold);
+  font-size: var(--sl-text-lg);
+  font-weight: var(--sl-font-bold);
   color: var(--sl-text-primary);
-  line-height: 1.35;
+  line-height: 1.3;
 }
 
+/* Meta à direita do cabeçalho · competências + prazo. */
+.headMeta {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--sl-spacing-sm);
+}
+
+.deadline {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+  padding: 3px var(--sl-spacing-md);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-full);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-secondary);
+  white-space: nowrap;
+}
+
+.deadline svg {
+  color: var(--sl-text-tertiary);
+}
+
+/* --- Competências avaliadas (chips com nota) --- */
 .comps {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--sl-spacing-xs);
+  gap: var(--sl-spacing-sm);
 }
 
 .comp {
   display: inline-flex;
   align-items: center;
   gap: var(--sl-spacing-xs);
-  padding: 2px 2px 2px var(--sl-spacing-sm);
+  padding: 3px 3px 3px var(--sl-spacing-md);
+  border: 1px solid var(--sl-border-secondary);
   border-radius: var(--sl-radius-full);
-  background: var(--sl-bg-secondary);
-  font-size: 11px;
+  background: var(--sl-bg-primary);
+  font-size: var(--sl-text-xs);
   font-weight: var(--sl-font-semibold);
   color: var(--sl-text-secondary);
 }
 
-/* Nota da avaliação · dá peso à sugestão. Tom mais forte = gap maior. */
 .compScore {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 24px;
-  padding: 0 var(--sl-spacing-xs);
+  min-width: 26px;
+  padding: 1px var(--sl-spacing-xs);
   border-radius: var(--sl-radius-full);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: var(--sl-font-bold);
   font-variant-numeric: tabular-nums;
 }
@@ -104,19 +179,16 @@
   color: var(--sl-text-tertiary);
 }
 
-/* --- Atividades foco --- */
+/* --- Atividades foco · cada item é um "pill" cinza separado --- */
 .activities {
   display: flex;
   flex-direction: column;
-  gap: var(--sl-spacing-md);
-  padding: var(--sl-spacing-lg);
-  border-radius: var(--sl-radius-md);
-  background: var(--sl-bg-secondary);
+  gap: var(--sl-spacing-sm);
 }
 
-.activitiesLabel {
-  margin: 0;
-  font-size: var(--sl-text-xs);
+.panelLabel {
+  margin: 0 0 2px;
+  font-size: 10px;
   font-weight: var(--sl-font-bold);
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -129,13 +201,16 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--sl-spacing-md);
+  gap: 8px;
 }
 
 .activity {
   display: flex;
   align-items: center;
-  gap: var(--sl-spacing-sm);
+  gap: var(--sl-spacing-md);
+  padding: var(--sl-spacing-sm) var(--sl-spacing-md);
+  border-radius: var(--sl-radius-full);
+  background: color-mix(in srgb, var(--sl-bg-secondary) 80%, var(--sl-border-secondary));
 }
 
 /* Badge do tipo de tarefa (70:20:10) · à esquerda da atividade. */
@@ -149,6 +224,8 @@
   border-radius: var(--sl-radius-full);
   font-size: 10px;
   font-weight: var(--sl-font-bold);
+  color: #fff;
+  background: var(--badge-color);
 }
 
 .activityText {
@@ -159,38 +236,28 @@
   color: var(--sl-text-secondary);
 }
 
+/* Ação-chave em destaque dentro do texto da atividade. */
+.activityStrong {
+  font-weight: var(--sl-font-bold);
+  color: var(--sl-text-primary);
+}
+
 /* --- Rodapé --- */
 .foot {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--sl-spacing-md);
-  flex-wrap: wrap;
-}
-
-.deadline {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  font-size: var(--sl-text-xs);
-  color: var(--sl-text-tertiary);
-}
-
-.actions {
-  display: flex;
-  align-items: center;
+  justify-content: flex-end;
   gap: var(--sl-spacing-sm);
-  margin-left: auto;
+  padding-top: var(--sl-spacing-lg);
+  border-top: 1px solid var(--sl-border-secondary);
 }
 
 @media (max-width: 640px) {
   .foot {
+    flex-direction: column-reverse;
     align-items: stretch;
   }
-  .actions {
+  .foot > * {
     width: 100%;
-  }
-  .actions > * {
-    flex: 1 1 auto;
   }
 }
