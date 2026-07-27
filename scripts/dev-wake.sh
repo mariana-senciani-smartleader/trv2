@@ -179,6 +179,14 @@ else
   fi
 fi
 
+# === 1a-pre. Seletor de branch · a sessão começa com escolha explícita ===
+# Sem isso, "subir o projeto" sempre reabria a última branch por inércia do git.
+# Roda ANTES do bloco de atualizações remotas · o auto-merge de origin/main tem que
+# acontecer na branch escolhida, não na anterior.
+# shellcheck source=scripts/dev-branch-pick.sh
+. "$ROOT/scripts/dev-branch-pick.sh"
+pick_branch "$ROOT"
+
 # === 1a. Atualizações remotas · checa se a branch atual está atrás de origin/main ===
 # git fetch nos dois repos (sml-ui + Nutshell).
 #  - sml-ui (base do yalc): auto fast-forward pra origin/main · o DS tem que estar
