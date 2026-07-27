@@ -1,4 +1,5 @@
 .content {
+  width: 100%;
   max-width: var(--sl-container-max-width);
   margin: 0 auto;
   padding: var(--sl-spacing-4xl) var(--sl-spacing-4xl) var(--sl-spacing-6xl);
