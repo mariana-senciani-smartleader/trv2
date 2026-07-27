@@ -553,26 +553,53 @@ export const QUALITATIVE_FEEDBACKS: QualitativeFeedback[] = [
 
 /** Chips de tema pra "compor" o prompt da SIA · cada um insere uma frase de
    contexto no textarea, dando senso do conteúdo que será gerado. */
-export const SIA_PROMPT_CHIPS: { label: string; icon: import('@smartleader/ui').IconName; prompt: string }[] = [
+export const SIA_PROMPT_CHIPS: {
+  label: string;
+  icon: import('@smartleader/ui').IconName;
+  prompt: string;
+  improve: string;
+  expand: string;
+  tone: 'warning' | 'error' | 'brand' | 'success';
+}[] = [
   {
     label: 'Gap técnico',
     icon: 'alert-triangle',
+    tone: 'warning',
     prompt: 'Tem apresentado lacunas técnicas que reduzem a autonomia nas entregas e geram dependência do time.',
+    improve:
+      'Lacunas técnicas limitam autonomia nas entregas e aumentam dependência do time — foco em fortalecer fundamentos e documentação.',
+    expand:
+      'Tem apresentado lacunas técnicas recorrentes que reduzem autonomia nas entregas, aumentam retrabalho e geram dependência do time. Priorizar desenvolvimento de competências técnicas centrais, pair programming e documentação para ganhar previsibilidade nas entregas.',
   },
   {
     label: 'Atrasos',
     icon: 'clock',
+    tone: 'error',
     prompt: 'Tem atrasado entregas com frequência e isso está impactando o planejamento e a confiança do time.',
+    improve:
+      'Atrasos frequentes nas entregas impactam planejamento e confiança do time — reforçar estimativas, priorização e comunicação de riscos.',
+    expand:
+      'Tem atrasado entregas com frequência, o que desorganiza o planejamento do time e reduz a confiança dos stakeholders. Trabalhar estimativas mais realistas, quebra de tarefas, priorização explícita e aviso antecipado quando surgirem impedimentos.',
   },
   {
     label: 'Comunicação',
     icon: 'message-smile-circle',
+    tone: 'brand',
     prompt: 'Precisa comunicar decisões técnicas de forma mais clara para áreas e stakeholders não-técnicos.',
+    improve:
+      'Comunicar decisões técnicas com mais clareza para stakeholders não-técnicos, usando linguagem acessível e exemplos concretos.',
+    expand:
+      'Precisa comunicar decisões técnicas de forma mais clara para áreas e stakeholders não-técnicos. Desenvolver escuta ativa, sínteses objetivas, exemplos do impacto no negócio e alinhamento prévio antes de mudanças que afetem outras equipes.',
   },
   {
     label: 'Liderança',
     icon: 'user-01',
+    tone: 'success',
     prompt: 'Está assumindo mais responsabilidades de liderança e precisa desenvolver repertório para conduzir o time.',
+    improve:
+      'Assumindo mais responsabilidades de liderança — desenvolver repertório para conduzir o time, delegar e dar feedback.',
+    expand:
+      'Está assumindo mais responsabilidades de liderança e precisa desenvolver repertório para conduzir o time. Focar em delegação efetiva, feedback construtivo, alinhamento de expectativas e criação de ambiente seguro para o time evoluir.',
   },
 ];
 

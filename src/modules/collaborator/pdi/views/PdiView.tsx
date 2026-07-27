@@ -157,12 +157,19 @@ export function PdiView({ onConfirmFinish }: PdiViewProps) {
       setCombos(buildCombos(variant, promptText));
       setRegenerating(false);
       setRegenOpen(false);
+      setPrompt('');
       show({ message: 'Novas sugestões geradas pela SIA', variant: 'success' });
     }, 1200);
   }, [prompt, regenerating, show]);
 
-  const addPromptChip = useCallback((text: string) => {
-    setPrompt((p) => (p.trim() ? `${p.trim()} ${text}` : text));
+  const openRegenModal = useCallback(() => {
+    setPrompt('');
+    setRegenOpen(true);
+  }, []);
+
+  const closeRegenModal = useCallback(() => {
+    setRegenOpen(false);
+    setPrompt('');
   }, []);
 
   const openNewPlan = useCallback(() => {
@@ -291,7 +298,7 @@ export function PdiView({ onConfirmFinish }: PdiViewProps) {
                       variant="secondary"
                       size="sm"
                       iconLeading={<Icon name="refresh-cw-01" size={16} />}
-                      onClick={() => setRegenOpen(true)}
+                      onClick={openRegenModal}
                       disabled={loading}
                     >
                       Regerar sugestões
@@ -430,9 +437,8 @@ export function PdiView({ onConfirmFinish }: PdiViewProps) {
         prompt={prompt}
         regenerating={regenerating}
         onPromptChange={setPrompt}
-        onAddChip={addPromptChip}
         onRegenerate={regenerate}
-        onClose={() => setRegenOpen(false)}
+        onClose={closeRegenModal}
       />
 
       <Sheet
