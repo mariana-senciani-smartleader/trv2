@@ -35,12 +35,9 @@ export interface StudioSetupPanelProps {
 }
 
 /**
- * Painel de configuração em modo iniciante · substitui o studio avançado tanto
- * na página inicial da Universidade quanto na página de cada academia. Na tela
- * unificada da academia reúne, num só accordion: Personalizar, Conteúdos e
- * Segmentação (config) + Template, Paleta e Ordenação de seções (aparência).
- * Na Universidade oferece só os 3 últimos. Só DS + tokens, sob
- * `data-theme="dark"` pra casar com o shell dark do Studio.
+ * Painel de curadoria (pós-wizard).
+ * Universidade: Seções → Identidade → Recomeçar de template (secundário, com confirm).
+ * Academia: Personalizar/Conteúdos/Segmentação + mesma hierarquia de aparência.
  */
 export function StudioSetupPanel({ scope, config, onUpdate, academy, onPatchDraft }: StudioSetupPanelProps) {
   const isUniversity = scope === "university"
@@ -48,7 +45,6 @@ export function StudioSetupPanel({ scope, config, onUpdate, academy, onPatchDraf
 
   const templates = useMemo<StudioTemplate[]>(() => {
     if (isUniversity) return getUniversityTemplates()
-    // Só templates de academia que definem a composição por seções (academyContent).
     return getAcademyTemplates().filter((t) => t.config.academyContent)
   }, [isUniversity])
 
@@ -80,11 +76,20 @@ export function StudioSetupPanel({ scope, config, onUpdate, academy, onPatchDraf
 
   const handleTemplateChange = useCallback(
     (id: string) => {
-      setSelectedTemplateId(id)
       const tpl = templates.find((t) => t.id === id)
-      if (tpl) applyTemplate(tpl)
+      if (!tpl) return
+
+      const ok = window.confirm(
+        isUniversity
+          ? `Recomeçar com “${tpl.name}”?\n\nIsso substitui a ordem das seções, textos e composição atuais da one-page. Logo e tema podem mudar. Esta ação não pode ser desfeita pelo atalho Desfazer se você salvar em seguida.`
+          : `Aplicar o template “${tpl.name}”?\n\nIsso substitui a composição de seções desta academia.`,
+      )
+      if (!ok) return
+
+      setSelectedTemplateId(id)
+      applyTemplate(tpl)
     },
-    [templates, applyTemplate],
+    [templates, applyTemplate, isUniversity],
   )
 
   const setLanding = (patch: Partial<NonNullable<PageConfig["landing"]>>) =>
@@ -92,6 +97,61 @@ export function StudioSetupPanel({ scope, config, onUpdate, academy, onPatchDraf
 
   const setAcademy = (patch: Partial<NonNullable<PageConfig["academyContent"]>>) =>
     onUpdate({ ...config, academyContent: { ...(config.academyContent ?? {}), ...patch } })
+
+  const appearanceSections = (
+    <>
+      <CollapsibleSection title="Seções da página" defaultOpen>
+        <p className={styles.sectionHint}>
+          Mostre, esconda ou reordene. O canvas à direita é a página ao vivo.
+        </p>
+        {isUniversity ? (
+          <LandingSectionsPanel
+            sectionVisibility={config.landing?.sectionVisibility}
+            sectionOrder={config.landing?.sectionOrder}
+            onVisibilityChange={(next) => setLanding({ sectionVisibility: next })}
+            onSectionOrderChange={(next) => setLanding({ sectionOrder: next })}
+            reorderOnly
+          />
+        ) : (
+          <AcademySectionsPanel
+            sectionVisibility={config.academyContent?.sectionVisibility}
+            sectionOrder={config.academyContent?.sectionOrder}
+            onVisibilityChange={(next) => setAcademy({ sectionVisibility: next })}
+            onSectionOrderChange={(next) => setAcademy({ sectionOrder: next })}
+          />
+        )}
+      </CollapsibleSection>
+
+      <CollapsibleSection title="Identidade" defaultOpen={isUniversity}>
+        <p className={styles.sectionHint}>
+          Tema da página. Fonte e cantos ficam na barra flutuante do canvas.
+        </p>
+        <StudioThemePanel
+          themeId={config.themeId ?? null}
+          onThemeChange={(themeId) => onUpdate({ ...config, themeId })}
+          lightPresets={light}
+          darkPresets={dark}
+        />
+      </CollapsibleSection>
+
+      <CollapsibleSection title="Recomeçar de um template">
+        <p className={styles.sectionHint}>
+          Substitui a composição atual. Use só se quiser um ponto de partida novo —
+          não é o fluxo normal de edição.
+        </p>
+        <RadioGroup
+          type="card"
+          value={selectedTemplateId}
+          onChange={handleTemplateChange}
+          options={templates.map((t) => ({
+            value: t.id,
+            label: t.name,
+            description: t.description,
+          }))}
+        />
+      </CollapsibleSection>
+    </>
+  )
 
   return (
     <aside className={styles.panel} data-theme="dark" aria-label="Configuração">
@@ -111,49 +171,7 @@ export function StudioSetupPanel({ scope, config, onUpdate, academy, onPatchDraf
         </>
       )}
 
-      <CollapsibleSection title="Template" defaultOpen>
-        <p className={styles.sectionHint}>Escolha um ponto de partida pronto.</p>
-        <RadioGroup
-          type="card"
-          value={selectedTemplateId}
-          onChange={handleTemplateChange}
-          options={templates.map((t) => ({
-            value: t.id,
-            label: t.name,
-            description: t.description,
-          }))}
-        />
-      </CollapsibleSection>
-
-      <CollapsibleSection title="Paleta de cores">
-        <p className={styles.sectionHint}>Aplica em toda a página.</p>
-        <StudioThemePanel
-          themeId={config.themeId ?? null}
-          onThemeChange={(themeId) => onUpdate({ ...config, themeId })}
-          lightPresets={light}
-          darkPresets={dark}
-        />
-      </CollapsibleSection>
-
-      <CollapsibleSection title="Ordenar seções" defaultOpen>
-        <p className={styles.sectionHint}>Mostre, esconda ou reordene os blocos da página.</p>
-        {isUniversity ? (
-          <LandingSectionsPanel
-            sectionVisibility={config.landing?.sectionVisibility}
-            sectionOrder={config.landing?.sectionOrder}
-            onVisibilityChange={(next) => setLanding({ sectionVisibility: next })}
-            onSectionOrderChange={(next) => setLanding({ sectionOrder: next })}
-            reorderOnly
-          />
-        ) : (
-          <AcademySectionsPanel
-            sectionVisibility={config.academyContent?.sectionVisibility}
-            sectionOrder={config.academyContent?.sectionOrder}
-            onVisibilityChange={(next) => setAcademy({ sectionVisibility: next })}
-            onSectionOrderChange={(next) => setAcademy({ sectionOrder: next })}
-          />
-        )}
-      </CollapsibleSection>
+      {appearanceSections}
     </aside>
   )
 }

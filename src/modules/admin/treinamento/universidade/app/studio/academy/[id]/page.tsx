@@ -437,12 +437,9 @@ export default function AcademyCanvasPage() {
 
   return (
     <div
-      className={`flex flex-col overflow-hidden ${themeStyle ? "bg-background text-foreground" : "bg-[#0a0a0f] text-gray-100"}`}
-      /* `h-screen` (100vh) estourava a janela: esta tela é montada dentro do
-         StudioLayout, que começa abaixo do TopMenu do Nutshell (via margin
-         negativo). Casa a altura com o slot visível pra o fundo do preview e os
-         controles de zoom ficarem sempre dentro da viewport. */
-      style={{ ...themeStyle, height: "calc(100dvh - var(--sl-topmenu-height))" }}
+      className={`flex flex-col flex-1 min-h-0 overflow-hidden ${themeStyle ? "bg-background text-foreground" : "bg-[#0a0a0f] text-gray-100"}`}
+      /* Preenche o StudioLayout (altura já travada no slot do AppShell). */
+      style={themeStyle}
     >
       <StudioHeader compact embedded>
         <span aria-hidden />
@@ -483,8 +480,7 @@ export default function AcademyCanvasPage() {
       <div className="flex flex-1 min-h-0 overflow-hidden">
         {isUniversity ? (
           <>
-            {/* Config à esquerda, preview à direita · Universidade só tem
-                Template + Paleta + Ordenar (sem Conteúdos/Segmentação). */}
+            {/* Curadoria · Seções + Identidade; template é reset secundário. */}
             <StudioSetupPanel scope="university" config={config} onUpdate={updateConfig} />
 
             <UniversityCanvasEditor
@@ -575,8 +571,37 @@ export default function AcademyCanvasPage() {
       )}
 
       <OnboardingChecklist
-        hasTheme={Boolean(config.themeId)}
-        hasBlocks={config.components.length > 0}
+        hasPageReady={
+          isUniversity
+            ? Boolean(
+                config.themeId ||
+                  (config.landing?.sectionOrder && config.landing.sectionOrder.length > 0) ||
+                  (config.landing && Object.keys(config.landing).length > 0),
+              )
+            : Boolean(
+                config.themeId ||
+                  config.academyContent ||
+                  config.components.length > 0,
+              )
+        }
+        hasIdentity={Boolean(
+          config.themeId ||
+            config.landing?.customLogoUrl ||
+            config.landing?.customizer?.customFont ||
+            config.landing?.customizer?.customRadius != null ||
+            config.landing?.customizer?.baseColor,
+        )}
+        hasCurated={Boolean(
+          (config.landing?.sectionOrder && config.landing.sectionOrder.length > 0) ||
+            (config.landing?.sectionVisibility &&
+              Object.keys(config.landing.sectionVisibility).length > 0) ||
+            (config.landing?.categoryNames &&
+              Object.keys(config.landing.categoryNames).length > 0) ||
+            (config.academyContent?.sectionOrder &&
+              config.academyContent.sectionOrder.length > 0) ||
+            (config.academyContent?.sectionVisibility &&
+              Object.keys(config.academyContent.sectionVisibility).length > 0),
+        )}
         hasPublished={versions.length > 0}
       />
 

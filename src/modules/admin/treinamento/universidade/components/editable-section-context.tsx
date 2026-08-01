@@ -131,9 +131,12 @@ interface EditableSectionProps {
 export function EditableSection({ sectionId, label, pinned = false, children }: EditableSectionProps) {
   const ctx = useContext(EditableSectionContext)
   const [hovered, setHovered] = useState(false)
+  const locateAttrs = { "data-section-id": sectionId } as const
 
-  // Sem provider: renderiza normalmente
-  if (!ctx) return <>{children}</>
+  // Sem provider: ainda ancora o id (preview / locate no wizard).
+  if (!ctx) {
+    return <div {...locateAttrs}>{children}</div>
+  }
 
   // Pinned: força visibilidade. Caso contrário, consulta o contexto.
   const visible = pinned ? true : ctx.isVisible(sectionId)
@@ -147,7 +150,10 @@ export function EditableSection({ sectionId, label, pinned = false, children }: 
   // (impossível para pinned, mas guardamos a checagem por segurança)
   if (fullSectionEdit && !visible) {
     return (
-      <div className="my-4 mx-4 md:mx-0 px-5 py-4 rounded-xl border border-dashed border-foreground/20 bg-foreground/5 flex items-center justify-between gap-3">
+      <div
+        {...locateAttrs}
+        className="my-4 mx-4 md:mx-0 px-5 py-4 rounded-xl border border-dashed border-foreground/20 bg-foreground/5 flex items-center justify-between gap-3"
+      >
         <div className="flex items-center gap-3 min-w-0">
           <div className="h-8 w-8 rounded-lg bg-foreground/10 flex items-center justify-center shrink-0">
             <EyeOff className="h-4 w-4 text-muted-foreground" />
@@ -181,11 +187,12 @@ export function EditableSection({ sectionId, label, pinned = false, children }: 
     const showPinnedBadge = fullSectionEdit && pinned
 
     if (!showReorderControls && !showVisibilityControls && !showPinnedBadge) {
-      return <>{children}</>
+      return <div {...locateAttrs}>{children}</div>
     }
 
     return (
       <div
+        {...locateAttrs}
         className="relative group/section"
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
@@ -258,6 +265,6 @@ export function EditableSection({ sectionId, label, pinned = false, children }: 
     )
   }
 
-  // Modo readonly + visível: renderiza normal
-  return <>{children}</>
+  // Modo readonly + visível
+  return <div {...locateAttrs}>{children}</div>
 }

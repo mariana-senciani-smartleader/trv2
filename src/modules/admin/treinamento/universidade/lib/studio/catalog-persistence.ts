@@ -18,7 +18,8 @@ import {
   type Trail,
 } from "./catalog"
 
-const CONTENTS_KEY = "studio-catalog-contents"
+/** v2 · títulos sem prefixo "Academia de…" + contentKind diversificado no seed. */
+const CONTENTS_KEY = "studio-catalog-contents-v2"
 const TRAILS_KEY = "studio-catalog-trails"
 
 function clone<T>(value: T): T {

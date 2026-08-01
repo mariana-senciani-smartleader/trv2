@@ -198,6 +198,12 @@ export interface AcademyContentLink {
   visible: boolean
 }
 
+/** Vínculo de uma trilha do catálogo a uma academia (atrelar + visibilidade). */
+export interface AcademyTrailLink {
+  trailId: string
+  visible: boolean
+}
+
 export interface PageConfig {
   components: PageBlock[]
   /** ID do tema (theme preset) aplicado à página. */
@@ -209,6 +215,9 @@ export interface PageConfig {
   /** Conteúdos atrelados à academia + sua visibilidade. undefined = ainda não
    *  editado (deriva do mock `getConteudos(academyId)` na primeira abertura). */
   academyContents?: AcademyContentLink[]
+  /** Trilhas atreladas à academia + sua visibilidade. undefined = ainda não
+   *  curado (HeroSection mantém o catálogo global de trilhas). */
+  academyTrails?: AcademyTrailLink[]
 }
 
 export type AcademyStatus = "draft" | "approval" | "approved" | "published" | "archived"

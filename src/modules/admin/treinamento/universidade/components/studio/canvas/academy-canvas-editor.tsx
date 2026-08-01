@@ -78,6 +78,12 @@ export function AcademyCanvasEditor({
     return links.filter((l) => l.visible).map((l) => l.contentId)
   }, [config.academyContents])
 
+  const academyTrailIds = useMemo(() => {
+    const links = config.academyTrails
+    if (!links) return undefined
+    return links.filter((l) => l.visible).map((l) => l.trailId)
+  }, [config.academyTrails])
+
   const handleHeroChange = useCallback(
     (next: AcademyContentState["hero"]) => {
       onUpdate({ ...config, academyContent: { ...ac, hero: next } })
@@ -175,6 +181,7 @@ export function AcademyCanvasEditor({
                 controlledRowOrders={ac.rowOrders}
                 onRowOrdersChange={handleRowOrdersChange}
                 academyContentIds={academyContentIds}
+                academyTrailIds={academyTrailIds}
               />
             </div>
           </FavoritesProvider>

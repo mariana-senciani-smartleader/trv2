@@ -1651,9 +1651,12 @@ interface UniversityLandingProps {
   hideEditBanner?: boolean
   /**
    * Modo studio reduzido: apenas reordenar seções (sem edição inline de
-   * textos, imagens ou cards). O customizer flutuante permanece visível.
+   * textos, imagens ou cards). O customizer flutuante permanece visível
+   * salvo se `hideCustomizer` for true.
    */
   reorderOnlyMode?: boolean
+  /** Esconde a toolbar flutuante de tema/cor/fonte/bordas (ex.: wizard de criação). */
+  hideCustomizer?: boolean
   /** Modo controlado: override do título principal do hero. */
   controlledHeroTitle?: string
   onHeroTitleChange?: (next: string) => void
@@ -1719,6 +1722,7 @@ export function UniversityLanding({
   controlledOrderedMap, onOrderedMapChange,
   hideEditBanner = false,
   reorderOnlyMode = false,
+  hideCustomizer = false,
   controlledHeroTitle, onHeroTitleChange,
   controlledHeroSubtitle, onHeroSubtitleChange,
   controlledHeroStats, onHeroStatsChange,
@@ -1786,7 +1790,7 @@ export function UniversityLanding({
   )
   const recommendationsEnabled = effectiveFeatureFlags.recommendations !== false
   const inlineEditEnabled = isEditMode && !reorderOnlyMode
-  const customizerEnabled = inlineEditEnabled || reorderOnlyMode
+  const customizerEnabled = !hideCustomizer && (inlineEditEnabled || reorderOnlyMode)
   const sectionReorderEnabled = isEditMode || reorderOnlyMode
 
   // ── Customizer ────────────────────────────────────────────────────────────

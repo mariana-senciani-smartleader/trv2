@@ -3,6 +3,7 @@ import { usePathname, useRouter, NUTSHELL_NAVIGATE_HOME_EVENT } from './lib/next
 import StudioLayout from './app/studio/layout';
 import StudioHubPage from './app/studio/page';
 import StudioCreatePage from './app/studio/create/page';
+import StudioCreateAcademyPage from './app/studio/create-academy/page';
 import StudioAccessPage from './app/studio/access/page';
 import StudioContentsPage from './app/studio/conteudos/page';
 import StudioTrailsPage from './app/studio/trilhas/page';
@@ -14,6 +15,7 @@ import { useNavigation } from '../../../../hooks/useNavigation';
 function matchStudioRoute(pathname: string): string {
   if (pathname === '/studio' || pathname === '/studio/') return 'hub';
   if (pathname === '/studio/create' || pathname === '/studio/create/') return 'create';
+  if (pathname === '/studio/create-academy' || pathname === '/studio/create-academy/') return 'create-academy';
   if (pathname === '/studio/access' || pathname === '/studio/access/') return 'access';
   if (pathname === '/studio/conteudos' || pathname === '/studio/conteudos/') return 'conteudos';
   if (pathname === '/studio/trilhas' || pathname === '/studio/trilhas/') return 'trilhas';
@@ -50,6 +52,9 @@ export default function StudioRouter() {
       break;
     case 'create':
       page = <StudioCreatePage />;
+      break;
+    case 'create-academy':
+      page = <StudioCreateAcademyPage />;
       break;
     case 'access':
       page = <StudioAccessPage />;

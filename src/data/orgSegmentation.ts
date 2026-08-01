@@ -142,6 +142,28 @@ function initialsFor(name: string): string {
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
 
+/** Perfil visual de um líder (filtro "Líderes" · foto + iniciais). */
+export interface LeaderOption {
+  name: string
+  avatarUrl: string
+  initials: string
+  color: string
+}
+
+/** Metadados dos líderes do mock · fotos locais do kit de avatares. */
+export function getLeaderOptions(): LeaderOption[] {
+  return LIDERES.map((name, i) => ({
+    name,
+    avatarUrl: `/assets/images/smartapps/jornada/avatars/avatar-${String(i % 20).padStart(2, "0")}.png`,
+    initials: initialsFor(name),
+    color: AVATAR_COLORS[i % AVATAR_COLORS.length],
+  }))
+}
+
+export function getLeaderOption(name: string): LeaderOption | undefined {
+  return getLeaderOptions().find((l) => l.name === name)
+}
+
 /* Gera 150 colaboradores determinísticos via interpolação cíclica de listas. */
 function generateColaboradores(): Colaborador[] {
   const result: Colaborador[] = [];

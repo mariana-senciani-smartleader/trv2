@@ -8,6 +8,10 @@ import { ContentShelf, ContentCard as UIContentCard } from "@smartleader/ui"
 
 interface ContentRowProps {
   title: string
+  /** Subtítulo opcional da prateleira (`row.{rowKey}.subtitle` quando há rowKey). */
+  subtitle?: string
+  /** Quando `false`, omite o cabeçalho da prateleira (útil se o título vive fora). */
+  showTitle?: boolean
   items: VideoContent[]
   onSelect: (content: VideoContent) => void
   onPlay?: (content: VideoContent) => void
@@ -70,6 +74,8 @@ function applyOrder<T extends { id: string }>(
 
 export function ContentRow({
   title,
+  subtitle,
+  showTitle = true,
   items: initialItems,
   onSelect,
   onPlay,
@@ -135,11 +141,25 @@ export function ContentRow({
 
   return (
     <ContentShelf
-      title={title}
+      title={showTitle ? title : ""}
       renderTitle={
-        rowKey
-          ? () => <EditableText textKey={`row.${rowKey}.title`} defaultValue={title} />
-          : undefined
+        !showTitle
+          ? () => null
+          : rowKey
+            ? () => (
+                <span className="flex flex-col gap-0.5">
+                  <EditableText textKey={`row.${rowKey}.title`} defaultValue={title} />
+                  {typeof subtitle === "string" ? (
+                    <EditableText
+                      textKey={`row.${rowKey}.subtitle`}
+                      defaultValue={subtitle}
+                      as="span"
+                      className="text-muted-foreground text-sm font-normal"
+                    />
+                  ) : null}
+                </span>
+              )
+            : undefined
       }
     >
       {items.map((item, index) => (

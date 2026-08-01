@@ -42,15 +42,25 @@ function formatDate(iso: string): string {
 export interface AcademiesManagerProps {
   /** Abre o detalhe de gerenciamento da academia (personalizar/conteúdos/segmentação). */
   onOpenAcademy: (id: string) => void
+  /** Abre o wizard de criação da academia. */
+  onCreateAcademy?: () => void
 }
 
-export function AcademiesManager({ onOpenAcademy }: AcademiesManagerProps) {
+export function AcademiesManager({ onOpenAcademy, onCreateAcademy }: AcademiesManagerProps) {
   const [academies, setAcademies] = useState<AcademyDraft[]>(() => getAcademies())
   const [createOpen, setCreateOpen] = useState(false)
   const [newName, setNewName] = useState("")
   const [pendingDelete, setPendingDelete] = useState<AcademyDraft | null>(null)
 
   const refresh = useCallback(() => setAcademies(getAcademies()), [])
+
+  const startCreate = useCallback(() => {
+    if (onCreateAcademy) {
+      onCreateAcademy()
+      return
+    }
+    setCreateOpen(true)
+  }, [onCreateAcademy])
 
   const handleCreate = useCallback(() => {
     const name = newName.trim()
@@ -166,7 +176,7 @@ export function AcademiesManager({ onOpenAcademy }: AcademiesManagerProps) {
               <Button
                 variant="primary"
                 iconLeading={<Icon name="plus" size={16} />}
-                onClick={() => setCreateOpen(true)}
+                onClick={startCreate}
               >
                 Nova academia
               </Button>
@@ -181,7 +191,7 @@ export function AcademiesManager({ onOpenAcademy }: AcademiesManagerProps) {
             action={{
               label: "Nova academia",
               icon: <Icon name="plus" size={16} />,
-              onClick: () => setCreateOpen(true),
+              onClick: startCreate,
             }}
           />
         }

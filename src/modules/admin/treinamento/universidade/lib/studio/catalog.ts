@@ -111,15 +111,49 @@ function aggregateDuration(content: VideoContent): string {
   return `${hours}h`
 }
 
+/**
+ * Tipo de asset demo por id · o catálogo seed mistura vídeo / PDF / SCORM /
+ * artigo pra o wizard e a gestão de conteúdos não parecerem só "cursos-academia".
+ */
+const CONTENT_KIND_BY_ID: Record<string, ConteudoKind> = {
+  "1": "video",
+  "2": "scorm",
+  "3": "pdf",
+  "4": "video",
+  "5": "article",
+  "6": "video",
+  t1: "scorm",
+  t2: "article",
+  t3: "pdf",
+  t4: "video",
+  t5: "video",
+  t6: "scorm",
+  c1: "video",
+  c2: "pdf",
+  c3: "video",
+  c4: "article",
+  c5: "video",
+  c6: "scorm",
+  c7: "video",
+  c8: "pdf",
+  c9: "video",
+  c10: "scorm",
+  c11: "article",
+  c12: "video",
+}
+
+function adminTypeForKind(kind: ConteudoKind): ConteudoTipo {
+  return kind === "video" ? "video" : "curso"
+}
+
 /** Enriquece um `VideoContent` (render) com categorização + campos admin. */
 function enrich(content: VideoContent): Content {
+  const contentKind = CONTENT_KIND_BY_ID[content.id] ?? "video"
   return {
     ...content,
     categoryIds: CONTENT_CATEGORY_IDS[content.id] ?? [],
-    // Sem `type` real no VideoContent · curso é o default sensato (trilhas são
-    // entidade separada). O admin pode ajustar na tela de Conteúdos.
-    type: "curso",
-    contentKind: "video",
+    type: adminTypeForKind(contentKind),
+    contentKind,
     contentUrl: "",
     duration: aggregateDuration(content),
     // Proxy de inscritos usado no preview (hero-section usa match * 24).

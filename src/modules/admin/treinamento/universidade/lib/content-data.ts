@@ -71,7 +71,7 @@ export const learningTrails: LearningTrail[] = [
 export const videoContents: VideoContent[] = [
   {
     id: "1",
-    title: "Academia de Lideranca",
+    title: "Liderança que Inspira",
     subtitle: "Inspire equipes e transforme resultados",
     thumbnail: "/images/thumb-1.jpg",
     jewelryThumbnail: "/images/life-vivara-hero.jpg",
@@ -168,7 +168,7 @@ export const videoContents: VideoContent[] = [
   },
   {
     id: "2",
-    title: "Academia de Inovacao",
+    title: "Inovação e Transformação Digital",
     subtitle: "Lidere a transformacao digital",
     thumbnail: "/images/thumb-2.jpg",
     jewelryThumbnail: "/images/jewelry-earrings.jpg",
@@ -226,7 +226,7 @@ export const videoContents: VideoContent[] = [
   },
   {
     id: "3",
-    title: "Academia de Competencias",
+    title: "Gestão por Competências",
     subtitle: "Mapeie e evolua suas habilidades",
     thumbnail: "/images/thumb-3.jpg",
     jewelryThumbnail: "/images/jewelry-bracelets.jpg",
@@ -275,7 +275,7 @@ export const videoContents: VideoContent[] = [
   },
   {
     id: "4",
-    title: "Academia de Gestao de Projetos",
+    title: "Gestão de Projetos na Prática",
     subtitle: "Entregue resultados com excelencia",
     thumbnail: "/images/thumb-4.jpg",
     jewelryThumbnail: "/images/jewelry-pendants.jpg",
@@ -324,7 +324,7 @@ export const videoContents: VideoContent[] = [
   },
   {
     id: "5",
-    title: "Academia de Cultura Organizacional",
+    title: "Cultura e Propósito Organizacional",
     subtitle: "Construa uma cultura que engaja",
     thumbnail: "/images/thumb-5.jpg",
     jewelryThumbnail: "/images/jewelry-necklaces.jpg",
@@ -373,7 +373,7 @@ export const videoContents: VideoContent[] = [
   },
   {
     id: "6",
-    title: "Academia de Inteligencia Emocional",
+    title: "Inteligência Emocional no Trabalho",
     subtitle: "Lidere com empatia e consciencia",
     thumbnail: "/images/thumb-6.jpg",
     jewelryThumbnail: "/images/jewelry-watches.jpg",
@@ -434,7 +434,7 @@ export const videoContents: VideoContent[] = [
 export const trendingContents: VideoContent[] = [
   {
     id: "t1",
-    title: "Academia de Metodologias Ageis",
+    title: "Metodologias Ágeis na Prática",
     subtitle: "Agilidade para times de alta performance",
     thumbnail: "/images/trend-1.jpg",
     jewelryThumbnail: "/images/jewelry-bracelets.jpg",
@@ -483,7 +483,7 @@ export const trendingContents: VideoContent[] = [
   },
   {
     id: "t2",
-    title: "Academia de Bem-estar Corporativo",
+    title: "Bem-estar e Saúde no Trabalho",
     subtitle: "Saude mental e produtividade",
     thumbnail: "/images/trend-2.jpg",
     jewelryThumbnail: "/images/jewelry-pendants.jpg",
@@ -523,7 +523,7 @@ export const trendingContents: VideoContent[] = [
   },
   {
     id: "t3",
-    title: "Academia de Diversidade e Inclusao",
+    title: "Diversidade e Inclusão",
     subtitle: "Diversidade como vantagem competitiva",
     thumbnail: "/images/trend-3.jpg",
     jewelryThumbnail: "/images/jewelry-necklaces.jpg",
@@ -572,7 +572,7 @@ export const trendingContents: VideoContent[] = [
   },
   {
     id: "t4",
-    title: "Academia de Gestao Baseada em Dados",
+    title: "Gestão Baseada em Dados",
     subtitle: "Decisoes inteligentes com people analytics",
     thumbnail: "/images/trend-4.jpg",
     jewelryThumbnail: "/images/jewelry-watches.jpg",
@@ -612,7 +612,7 @@ export const trendingContents: VideoContent[] = [
   },
   {
     id: "t5",
-    title: "Academia de Comunicacao e Influencia",
+    title: "Comunicação e Influência",
     subtitle: "Domine a arte de persuadir e inspirar",
     thumbnail: "/images/trend-5.jpg",
     jewelryThumbnail: "/images/jewelry-earrings.jpg",
@@ -661,7 +661,7 @@ export const trendingContents: VideoContent[] = [
   },
   {
     id: "t6",
-    title: "Academia de Sucessao e Talentos",
+    title: "Sucessão e Gestão de Talentos",
     subtitle: "Garanta a continuidade da sua empresa",
     thumbnail: "/images/trend-6.jpg",
     jewelryThumbnail: "/images/jewelry-rings.jpg",

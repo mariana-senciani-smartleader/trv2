@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react"
 import {
   OnboardingChecklist as DSOnboardingChecklist,
@@ -13,8 +12,12 @@ import {
 } from "./onboarding-state"
 
 interface OnboardingChecklistProps {
-  hasTheme: boolean
-  hasBlocks: boolean
+  /** Composição base pronta (wizard / seções). */
+  hasPageReady: boolean
+  /** Identidade tocada (tema, logo, fonte, cantos). */
+  hasIdentity: boolean
+  /** Curadoria de seções (ordem, visibilidade, copy). */
+  hasCurated: boolean
   hasPublished: boolean
 }
 
@@ -23,15 +26,37 @@ const STEP_DEFS: {
   label: string
   description: string
 }[] = [
-  { key: "themeChosen", label: "Escolha um tema", description: "Defina cores e tipografia da sua universidade" },
-  { key: "blockAdded", label: "Adicione um bloco", description: "Arraste do painel esquerdo ou clique" },
-  { key: "previewOpened", label: "Veja o preview", description: "Confira como vai aparecer para os usuários" },
-  { key: "published", label: "Publique", description: "Deixe sua universidade visível para convidar pessoas" },
+  {
+    key: "pageReady",
+    label: "Revise a one-page",
+    description: "Confira no canvas se a composição faz sentido",
+  },
+  {
+    key: "identityReady",
+    label: "Ajuste a identidade",
+    description: "Logo, tema, fonte ou cantos da universidade",
+  },
+  {
+    key: "curated",
+    label: "Personalize as seções",
+    description: "Reordene, oculte ou ajuste o que aparece na página",
+  },
+  {
+    key: "previewOpened",
+    label: "Veja o preview",
+    description: "Confira como vai aparecer para os usuários",
+  },
+  {
+    key: "published",
+    label: "Publique",
+    description: "Deixe a universidade visível para convidar pessoas",
+  },
 ]
 
 export function OnboardingChecklist({
-  hasTheme,
-  hasBlocks,
+  hasPageReady,
+  hasIdentity,
+  hasCurated,
   hasPublished,
 }: OnboardingChecklistProps) {
   const [state, setState] = useState<OnboardingState>(DEFAULT_STATE)
@@ -47,15 +72,16 @@ export function OnboardingChecklist({
   useEffect(() => {
     if (!mounted) return
     let next: OnboardingState | null = null
-    if (hasTheme && !state.themeChosen) next = { ...(next ?? state), themeChosen: true }
-    if (hasBlocks && !state.blockAdded) next = { ...(next ?? state), blockAdded: true }
+    if (hasPageReady && !state.pageReady) next = { ...(next ?? state), pageReady: true }
+    if (hasIdentity && !state.identityReady) next = { ...(next ?? state), identityReady: true }
+    if (hasCurated && !state.curated) next = { ...(next ?? state), curated: true }
     if (hasPublished && !state.published) next = { ...(next ?? state), published: true }
     if (next) {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- avança os passos do checklist e persiste (saveState) quando as props de progresso mudam; efeito colateral intencional, não derivável em render
       setState(next)
       saveState(next)
     }
-  }, [hasTheme, hasBlocks, hasPublished, state, mounted])
+  }, [hasPageReady, hasIdentity, hasCurated, hasPublished, state, mounted])
 
   if (!mounted || state.dismissed) return null
 

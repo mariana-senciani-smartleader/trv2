@@ -1,17 +1,14 @@
 
 import { useEffect, useState, useMemo } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
-import { Sparkles } from "lucide-react"
 import { Tabs } from "@smartleader/ui"
 import { StudioHeader } from "@/components/studio/studio-header"
-import { UniversityTemplatesModal } from "@/components/studio/templates/university-templates-modal"
 import { HubKpis } from "@/components/studio/hub/hub-kpis"
 import { UniversityCard } from "@/components/studio/hub/university-card"
 import { AcademiesManager } from "@/components/studio/academies/AcademiesManager"
-import { ensureUniversityExists, getAcademies, saveAcademy, UNIVERSITY_ID } from "@/lib/studio/studio-persistence"
+import { ensureUniversityExists, getAcademies, UNIVERSITY_ID } from "@/lib/studio/studio-persistence"
 import { loadMembers } from "@/lib/studio/studio-access"
 import type { AcademyDraft } from "@/lib/studio/studio-types"
-import type { StudioTemplate } from "@/lib/studio/studio-templates"
 
 /* Abas do hub · "Visão geral" (overview) + "Academias" (gerenciamento).
    As antigas "Conteúdos" e "Pessoas" foram defasadas do hub · esses conceitos
@@ -27,6 +24,20 @@ function isHubTab(value: string | null): value is HubTab {
   return value === "academia" || value === "academias"
 }
 
+function universityHasContent(university: AcademyDraft | null): boolean {
+  const cfg = university?.config
+  if (!cfg) return false
+  if ((cfg.components?.length ?? 0) > 0) return true
+  const landing = cfg.landing
+  if (!landing) return false
+  if (landing.customLogoUrl) return true
+  if (landing.categoryNames && Object.keys(landing.categoryNames).length > 0) return true
+  if (landing.categoryDescs && Object.keys(landing.categoryDescs).length > 0) return true
+  if (landing.orderedMap && Object.keys(landing.orderedMap).length > 0) return true
+  if (landing.sectionOrder && landing.sectionOrder.length > 0) return true
+  return false
+}
+
 export default function StudioHubPage() {
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -35,8 +46,6 @@ export default function StudioHubPage() {
   const tabParam = searchParams.get("tab")
   const initialTab: HubTab = isHubTab(tabParam) ? tabParam : "academia"
   const [activeTab, setActiveTab] = useState<HubTab>(initialTab)
-  const [templatesOpen, setTemplatesOpen] = useState(false)
-  const [templateApplyToast, setTemplateApplyToast] = useState<string | null>(null)
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado a partir de persistência externa (ensureUniversityExists/getAcademies) no mount; não é derivável em render
@@ -60,34 +69,8 @@ export default function StudioHubPage() {
     router.replace(qs ? `/studio?${qs}` : "/studio", { scroll: false })
   }
 
-  function handleApplyUniversityTemplate(template: StudioTemplate) {
-    if (!university) return
-    const updated: AcademyDraft = {
-      ...university,
-      name: university.name,
-      config: JSON.parse(JSON.stringify(template.config)),
-      updatedAt: new Date().toISOString(),
-      status: "draft",
-    }
-    saveAcademy(updated)
-    setUniversity(updated)
-    setTemplateApplyToast(`Template "${template.name}" aplicado. Revise e publique.`)
-    setTimeout(() => setTemplateApplyToast(null), 4000)
-    setTimeout(() => router.push(`/studio/academy/${UNIVERSITY_ID}`), 600)
-  }
-
-  const universityHasContent = (() => {
-    const cfg = university?.config
-    if (!cfg) return false
-    if ((cfg.components?.length ?? 0) > 0) return true
-    const landing = cfg.landing
-    if (!landing) return false
-    if (landing.customLogoUrl) return true
-    if (landing.categoryNames && Object.keys(landing.categoryNames).length > 0) return true
-    if (landing.categoryDescs && Object.keys(landing.categoryDescs).length > 0) return true
-    if (landing.orderedMap && Object.keys(landing.orderedMap).length > 0) return true
-    return false
-  })()
+  const hasContent = universityHasContent(university)
+  const openCreateWizard = () => router.push("/studio/create")
 
   const peopleCount = useMemo(() => {
     if (typeof window === "undefined") return 0
@@ -95,7 +78,7 @@ export default function StudioHubPage() {
   }, [])
 
   return (
-    <>
+    <div className="flex flex-col flex-1 min-h-0 overflow-y-auto">
       <StudioHeader />
 
       <main className="pt-12 md:pt-14">
@@ -123,14 +106,86 @@ export default function StudioHubPage() {
                 onOpenPreview={() => window.open(`/studio/preview/${UNIVERSITY_ID}`, "_blank")}
               />
 
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "flex-end",
+                  gap: 8,
+                  marginBottom: "var(--sl-spacing-md)",
+                }}
+              >
+                {hasContent ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={openCreateWizard}
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        height: 40,
+                        padding: "0 14px",
+                        border: "1px solid rgba(255,255,255,0.14)",
+                        borderRadius: 10,
+                        background: "transparent",
+                        color: "rgba(255,255,255,0.78)",
+                        fontSize: 14,
+                        fontWeight: 500,
+                        cursor: "pointer",
+                      }}
+                    >
+                      Reconfigurar
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => router.push(`/studio/academy/${UNIVERSITY_ID}`)}
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        height: 40,
+                        padding: "0 16px",
+                        border: "none",
+                        borderRadius: 10,
+                        background: "linear-gradient(90deg, #7c3aed, #4f46e5)",
+                        color: "#fff",
+                        fontSize: 14,
+                        fontWeight: 600,
+                        cursor: "pointer",
+                      }}
+                    >
+                      Editar universidade
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={openCreateWizard}
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      height: 40,
+                      padding: "0 16px",
+                      border: "none",
+                      borderRadius: 10,
+                      background: "linear-gradient(90deg, #7c3aed, #4f46e5)",
+                      color: "#fff",
+                      fontSize: 14,
+                      fontWeight: 600,
+                      cursor: "pointer",
+                    }}
+                  >
+                    Criar universidade
+                  </button>
+                )}
+              </div>
+
               {university && (
                 <UniversityCard
                   university={university}
-                  hasContent={universityHasContent}
+                  hasContent={hasContent}
                   metrics={{ academiesCount: academies.length, peopleCount }}
                   onEdit={() => router.push(`/studio/academy/${UNIVERSITY_ID}`)}
                   onPreview={() => window.open(`/studio/preview/${UNIVERSITY_ID}`, "_blank")}
-                  onChangeTemplate={() => setTemplatesOpen(true)}
+                  onChangeTemplate={openCreateWizard}
                 />
               )}
             </div>
@@ -138,29 +193,14 @@ export default function StudioHubPage() {
 
           {activeTab === "academias" && (
             <div>
-              <AcademiesManager onOpenAcademy={(id) => router.push(`/studio/academy/${id}`)} />
+              <AcademiesManager
+                onOpenAcademy={(id) => router.push(`/studio/academy/${id}`)}
+                onCreateAcademy={() => router.push("/studio/create-academy")}
+              />
             </div>
           )}
         </div>
       </main>
-
-      <UniversityTemplatesModal
-        open={templatesOpen}
-        onClose={() => setTemplatesOpen(false)}
-        onApply={handleApplyUniversityTemplate}
-        hasExistingContent={universityHasContent}
-      />
-
-      {templateApplyToast && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="fixed bottom-6 right-6 z-50 inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-emerald-600 text-white text-sm font-medium shadow-2xl shadow-emerald-600/30 animate-in slide-in-from-bottom-4"
-        >
-          <Sparkles className="h-4 w-4" />
-          {templateApplyToast}
-        </div>
-      )}
-    </>
+    </div>
   )
 }

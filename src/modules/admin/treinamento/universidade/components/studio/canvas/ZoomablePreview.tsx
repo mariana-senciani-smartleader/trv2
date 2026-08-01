@@ -71,14 +71,16 @@ export function ZoomablePreview({ viewport, children }: ZoomablePreviewProps) {
   const scale = pct / 100
   const { contentH } = measure
 
-  /* Zoom out (manual < 100%) deixaria o conteúdo curto como uma caixinha no topo
+  /* Zoom out manual (< 100%) deixaria o conteúdo curto como uma caixinha no topo
      de uma área cinza. Damos ao conteúdo um `min-height` = área visível / scale,
-     pra que ao escalar ele preencha a vertical do frame (o fundo da página se
-     estende). Só no modo manual · no fit o cálculo já parte da altura natural
-     (aplicar aqui realimentaria o fitPct). */
+     pra que ao escalar ele preencha a vertical do frame. Só quando realmente
+     há zoom out · em 100% (ou zoom in) o min-height da viewport criava um
+     bloco vazio embaixo da página. No fit o cálculo já parte da altura natural. */
   const availHInner = Math.max(0, measure.availH - PAD * 2)
   const fillMinH =
-    mode === "manual" && scale > 0 && availHInner > 0 ? availHInner / scale : undefined
+    mode === "manual" && scale > 0 && scale < 1 && availHInner > 0
+      ? availHInner / scale
+      : undefined
 
   const enterManual = useCallback((next: number) => {
     setManualPct(Math.min(MAX_PCT, Math.max(MIN_PCT, next)))

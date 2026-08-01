@@ -77,6 +77,11 @@ interface HeroSectionProps {
    * academia ainda não curada) mantém o catálogo global.
    */
   academyContentIds?: string[]
+  /**
+   * Trilhas atreladas à academia (ids **visíveis**). Quando definido, a aba
+   * Trilhas restringe a esse conjunto. `undefined` mantém o catálogo global.
+   */
+  academyTrailIds?: string[]
 }
 
 const ACADEMY_SECTION_IDS = ACADEMY_SECTIONS.map((s) => s.id)
@@ -115,6 +120,7 @@ export function HeroSection({
   controlledRowOrders,
   onRowOrdersChange,
   academyContentIds,
+  academyTrailIds,
 }: HeroSectionProps) {
   // Helper: handler de reordenação por rowKey
   const handleRowOrderChange = useCallback(
@@ -575,6 +581,7 @@ export function HeroSection({
       <div className="uc-animate uc-fade-up uc-delay-6">
         <ContentRow
           title="Continue sua Jornada"
+          subtitle="Retome de onde parou"
           items={continueWatchingFiltered}
           onSelect={handleSelect}
           showProgress
@@ -597,6 +604,20 @@ export function HeroSection({
   const categoryRowsSection = (
     <EditableSection sectionId="category-rows" label="Linhas por categoria">
       <>
+        <div className="mb-4 uc-animate uc-fade-up uc-delay-5">
+          <EditableText
+            textKey="category-rows.title"
+            defaultValue="Explore por categoria"
+            as="h2"
+            className="text-foreground text-xl font-bold mb-1"
+          />
+          <EditableText
+            textKey="category-rows.subtitle"
+            defaultValue="Linhas horizontais agrupando conteúdos por categoria"
+            as="p"
+            className="text-muted-foreground text-sm"
+          />
+        </div>
         {courseCategories.map((cat, catIdx) => {
           const itemsRaw = getContentsByIds(restrictToAttached(cat.contentIds))
           const items = filterByProgress(itemsRaw)
@@ -642,11 +663,32 @@ export function HeroSection({
     ),
   ]
 
+  // Aba "Trilhas" · quando `academyTrailIds` está definido, restringe ao curado.
+  const academyTrailsFiltered = useMemo(() => {
+    if (!academyTrailIds) return learningTrails
+    const set = new Set(academyTrailIds)
+    return learningTrails.filter((t) => set.has(t.id))
+  }, [academyTrailIds])
+
   // Aba "Trilhas"
   const trilhasFeaturedSection = (
     <EditableSection sectionId="trilhas-featured" label="Trilha em destaque">
-      {learningTrails.length > 0 && (() => {
-        const featured = learningTrails[0]
+      <div className="mb-4">
+        <EditableText
+          textKey="trilhas-featured.title"
+          defaultValue="Trilha em destaque"
+          as="h2"
+          className="text-foreground text-xl font-bold mb-1"
+        />
+        <EditableText
+          textKey="trilhas-featured.subtitle"
+          defaultValue="A principal jornada de aprendizado da academia"
+          as="p"
+          className="text-muted-foreground text-sm mb-4"
+        />
+      </div>
+      {academyTrailsFiltered.length > 0 && (() => {
+        const featured = academyTrailsFiltered[0]
         const primaryThumbSrc = getCompanyThumbnail(companyTheme, 0) || featured.thumbnail
         const trailHighlightSrcDefault = primaryThumbSrc === heroImage
           ? (getCompanyThumbnail(companyTheme, 1) ?? featured.thumbnail)
@@ -664,8 +706,22 @@ export function HeroSection({
 
   const trilhasGridSection = (
     <EditableSection sectionId="trilhas-grid" label="Grid de trilhas">
+      <div className="mb-4">
+        <EditableText
+          textKey="trilhas-grid.title"
+          defaultValue="Outras trilhas"
+          as="h2"
+          className="text-foreground text-xl font-bold mb-1"
+        />
+        <EditableText
+          textKey="trilhas-grid.subtitle"
+          defaultValue="Explore as demais trilhas disponíveis"
+          as="p"
+          className="text-muted-foreground text-sm mb-4"
+        />
+      </div>
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 uc-animate uc-fade-up uc-delay-6">
-        {learningTrails.slice(1).map((trail, idx) => (
+        {academyTrailsFiltered.slice(1).map((trail, idx) => (
           <TrailGridCard
             key={trail.id}
             trail={trail}
@@ -693,6 +749,20 @@ export function HeroSection({
   const favoritosSection = (
     <EditableSection sectionId="favoritos" label="Meus favoritos">
       <div className="pb-12">
+        <div className="mb-4">
+          <EditableText
+            textKey="favoritos.title"
+            defaultValue="Meus Favoritos"
+            as="h2"
+            className="text-foreground text-xl font-bold mb-1"
+          />
+          <EditableText
+            textKey="favoritos.subtitle"
+            defaultValue="Conteúdos que você marcou com o coração aparecem aqui."
+            as="p"
+            className="text-muted-foreground text-sm"
+          />
+        </div>
         {favoritedContents.length === 0 ? (
           <div className="rounded-xl border border-border bg-card p-10 text-center">
             <Heart className="h-12 w-12 text-muted-foreground/50 mx-auto mb-4" />
@@ -716,6 +786,7 @@ export function HeroSection({
         ) : (
           <ContentRow
             title="Meus Favoritos"
+            showTitle={false}
             items={favoritedContents}
             onSelect={handleSelect}
             showProgress

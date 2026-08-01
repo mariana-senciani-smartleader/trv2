@@ -3,7 +3,13 @@
    o alias `@` sem paths relativos profundos. */
 export {
   getFilterDomains,
+  getLeaderOption,
+  getLeaderOptions,
   MOCK_COLABORADORES,
   SEGMENT_DIMENSIONS,
 } from "../../../../../../data/orgSegmentation"
-export type { SegmentDimension, Colaborador } from "../../../../../../data/orgSegmentation"
+export type {
+  SegmentDimension,
+  Colaborador,
+  LeaderOption,
+} from "../../../../../../data/orgSegmentation"
