@@ -193,6 +193,24 @@ export function deriveCourseCategories(
   }))
 }
 
+/**
+ * Categorias presentes nos conteúdos atrelados (ids). Usado no wizard depois do
+ * passo Catálogo · só entram categorias que realmente aparecem no vínculo.
+ * `contentIds` em cada linha fica restrito ao conjunto atrelado.
+ */
+export function deriveCourseCategoriesForContentIds(
+  contentIds: string[],
+  cats: Category[] = categories,
+  items: Content[] = catalog,
+): { id: string; label: string; contentIds: string[] }[] {
+  const attached = new Set(contentIds)
+  const attachedItems = items.filter((c) => attached.has(c.id))
+  if (attachedItems.length === 0) return []
+  return deriveCourseCategories(cats, attachedItems).filter(
+    (row) => row.contentIds.length > 0,
+  )
+}
+
 /** Categorias no formato consumido pelo `hero-section` (derivado do catálogo). */
 export const courseCategories = deriveCourseCategories()
 

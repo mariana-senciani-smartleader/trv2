@@ -7,6 +7,7 @@ import {
   Play,
   BookOpen,
   Route,
+  LayoutGrid,
   Heart,
   Eye,
   ArrowUp,
@@ -28,6 +29,7 @@ const ICON_MAP: Record<AcademySectionIconName, React.ElementType> = {
   Play,
   BookOpen,
   Route,
+  LayoutGrid,
   Heart,
 }
 

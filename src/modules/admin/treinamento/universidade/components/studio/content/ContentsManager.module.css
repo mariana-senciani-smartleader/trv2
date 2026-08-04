@@ -5,6 +5,11 @@
   margin: 0 auto;
 }
 
+.wrapEmbedded {
+  max-width: none;
+  margin: 0;
+}
+
 .name {
   font-weight: 600;
   color: var(--sl-text-primary);

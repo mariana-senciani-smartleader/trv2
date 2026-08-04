@@ -19,7 +19,7 @@ export interface Colaborador {
   unidade: string; // "São Paulo · Morumbi"
   /* Campos pra filter sidebar · matches Figma "Hierarquia, Líderes, Cargos,
      Nível de cargo, Áreas, Unidades, Regionais, Diretorias, Células, Turnos,
-     Tempo de casa". */
+     Tempo de casa, Tempo de cargo". */
   hierarquia: string;
   lider: string;
   cargo: string;
@@ -30,6 +30,7 @@ export interface Colaborador {
   celula: string;
   turno: string;
   tempoCasa: string; // bucket: '< 1 ano' | '1-3 anos' | '3-5 anos' | '> 5 anos'
+  tempoCargo: string; // tempo no cargo atual · mesmos buckets
   avatarInitials: string;
   avatarColor?: string;
 }
@@ -46,7 +47,8 @@ export type SegmentDimension =
   | 'diretoria'
   | 'celula'
   | 'turno'
-  | 'tempoCasa';
+  | 'tempoCasa'
+  | 'tempoCargo';
 
 /** Metadados de cada dimensão (label PT-BR + singular) · fonte única pra montar
  *  os controles de filtro em qualquer módulo, na ordem canônica do Figma. */
@@ -61,7 +63,8 @@ export const SEGMENT_DIMENSIONS: { id: SegmentDimension; label: string; singular
   { id: 'diretoria', label: 'Diretorias', singular: 'diretoria' },
   { id: 'celula', label: 'Células', singular: 'célula' },
   { id: 'turno', label: 'Turnos', singular: 'turno' },
-  { id: 'tempoCasa', label: 'Tempo de casa', singular: 'tempo' },
+  { id: 'tempoCasa', label: 'Tempo de casa', singular: 'tempo de casa' },
+  { id: 'tempoCargo', label: 'Tempo de cargo', singular: 'tempo de cargo' },
 ];
 
 const NOMES_BR = [
@@ -128,6 +131,7 @@ const CELULAS = ['Core', 'Growth', 'Plataforma', 'Insights', 'Suporte', 'Infraes
 const TURNOS = ['Comercial', 'Estendido', 'Noturno'];
 
 const TEMPO_CASA = ['< 1 ano', '1-3 anos', '3-5 anos', '> 5 anos'];
+const TEMPO_CARGO = TEMPO_CASA;
 
 const AVATAR_COLORS = [
   '#7F56D9', '#1570EF', '#EF6820', '#039855', '#F79009', '#D92D20',
@@ -185,6 +189,8 @@ function generateColaboradores(): Colaborador[] {
       celula: CELULAS[i % CELULAS.length],
       turno: TURNOS[i % TURNOS.length],
       tempoCasa: TEMPO_CASA[i % TEMPO_CASA.length],
+      // Offset pra não espelhar sempre o mesmo bucket de tempo de casa.
+      tempoCargo: TEMPO_CARGO[(i + 2) % TEMPO_CARGO.length],
       avatarInitials: initialsFor(name),
       avatarColor: AVATAR_COLORS[i % AVATAR_COLORS.length],
     });
@@ -216,5 +222,6 @@ export function getFilterDomains(): Record<SegmentDimension, string[]> {
     celula: unique('celula'),
     turno: unique('turno'),
     tempoCasa: TEMPO_CASA, // ordem semântica (não alfabética)
+    tempoCargo: TEMPO_CARGO,
   };
 }

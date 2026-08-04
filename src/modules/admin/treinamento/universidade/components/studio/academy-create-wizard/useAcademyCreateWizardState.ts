@@ -7,19 +7,45 @@ import { ACADEMY_CREATE_STEPS, type AcademyCreateStepId } from "./academy-create
 import { getAcademyBuildPlan } from "./academy-build-plan"
 import type { BuildStatus } from "../create-wizard/steps/BuildingStep"
 
+function academyTemplates() {
+  return getAcademyTemplates().filter((t) => t.config.academyContent)
+}
+
+/** Aplica um template academy ao estado inicial do wizard (tema dark incluso). */
+function configFromTemplate(tpl: NonNullable<ReturnType<typeof academyTemplates>[number]>): PageConfig {
+  return {
+    components: [],
+    themeId: tpl.config.themeId ?? tpl.suggestedThemeId,
+    academyContent: JSON.parse(
+      JSON.stringify(tpl.config.academyContent ?? {}),
+    ) as PageConfig["academyContent"],
+    academyContents: tpl.config.academyContents
+      ? JSON.parse(JSON.stringify(tpl.config.academyContents))
+      : undefined,
+    academyTrails: tpl.config.academyTrails
+      ? JSON.parse(JSON.stringify(tpl.config.academyTrails))
+      : undefined,
+  }
+}
+
 function emptyConfig(): PageConfig {
   return { components: [], academyContent: {} }
 }
 
 export function useAcademyCreateWizardState() {
+  const templates = useMemo(() => academyTemplates(), [])
+  const defaultTpl = templates[0]
+
   const [draftId] = useState(() => `academy_${Date.now()}`)
-  const [name, setName] = useState("Nova academia")
+  const [name, setName] = useState(() => defaultTpl?.name ?? "Nova academia")
   const [description, setDescription] = useState("")
   const [status, setStatus] = useState<AcademyDraft["status"]>("draft")
-  const [thumbnail, setThumbnail] = useState("")
+  const [thumbnail, setThumbnail] = useState(() => defaultTpl?.thumbnail ?? "")
   const [audience, setAudience] = useState<AcademyAudience>(DEFAULT_AUDIENCE)
-  const [config, setConfig] = useState<PageConfig>(emptyConfig)
-  const [templateId, setTemplateId] = useState("")
+  const [config, setConfig] = useState<PageConfig>(() =>
+    defaultTpl ? configFromTemplate(defaultTpl) : emptyConfig(),
+  )
+  const [templateId, setTemplateId] = useState(() => defaultTpl?.id ?? "")
   const [stepId, setStepId] = useState<AcademyCreateStepId>("template")
 
   const [buildStatus, setBuildStatus] = useState<BuildStatus>("idle")
@@ -31,11 +57,6 @@ export function useAcademyCreateWizardState() {
   const isLast = stepIndex === ACADEMY_CREATE_STEPS.length - 1
   const isFirst = stepIndex === 0
   const isBuilding = stepId === "building"
-
-  const templates = useMemo(
-    () => getAcademyTemplates().filter((t) => t.config.academyContent),
-    [],
-  )
 
   const buildPlan = useMemo(() => getAcademyBuildPlan(config), [config])
 
@@ -51,25 +72,11 @@ export function useAcademyCreateWizardState() {
       const tpl = templates.find((t) => t.id === id)
       if (!tpl) return
       setTemplateId(tpl.id)
-      setConfig({
-        components: [],
-        themeId: tpl.config.themeId ?? tpl.suggestedThemeId,
-        academyContent: JSON.parse(
-          JSON.stringify(tpl.config.academyContent ?? {}),
-        ) as PageConfig["academyContent"],
-        academyContents: tpl.config.academyContents
-          ? JSON.parse(JSON.stringify(tpl.config.academyContents))
-          : undefined,
-        academyTrails: tpl.config.academyTrails
-          ? JSON.parse(JSON.stringify(tpl.config.academyTrails))
-          : undefined,
-      })
-      if (!name || name === "Nova academia") {
-        setName(tpl.name)
-      }
-      if (tpl.thumbnail && !thumbnail) setThumbnail(tpl.thumbnail)
+      setConfig(configFromTemplate(tpl))
+      setName(tpl.name)
+      if (tpl.thumbnail) setThumbnail(tpl.thumbnail)
     },
-    [templates, name, thumbnail],
+    [templates],
   )
 
   const setThemeId = useCallback((themeId: string | null) => {
@@ -112,21 +119,13 @@ export function useAcademyCreateWizardState() {
 
   const goNext = useCallback(() => {
     if (isLast) return
-    setStepId(ACADEMY_CREATE_STEPS[stepIndex + 1].id)
+    setStepId(ACADEMY_CREATE_STEPS[stepIndex + 1]!.id)
   }, [isLast, stepIndex])
 
   const goBack = useCallback(() => {
     if (isFirst) return
-    if (stepId === "building" && buildStatus === "running") return
-    setStepId(ACADEMY_CREATE_STEPS[stepIndex - 1].id)
-  }, [isFirst, stepIndex, stepId, buildStatus])
-
-  const resetBuild = useCallback(() => {
-    setBuildStatus("idle")
-    setBuiltIds([])
-    setBuildLogs([])
-    setBuildDurationMs(null)
-  }, [])
+    setStepId(ACADEMY_CREATE_STEPS[stepIndex - 1]!.id)
+  }, [isFirst, stepIndex])
 
   const beginBuild = useCallback(() => {
     setBuildStatus("running")
@@ -146,6 +145,13 @@ export function useAcademyCreateWizardState() {
   const completeBuild = useCallback((durationMs: number) => {
     setBuildStatus("done")
     setBuildDurationMs(durationMs)
+  }, [])
+
+  const resetBuild = useCallback(() => {
+    setBuildStatus("idle")
+    setBuiltIds([])
+    setBuildLogs([])
+    setBuildDurationMs(null)
   }, [])
 
   const finish = useCallback((): AcademyDraft => {

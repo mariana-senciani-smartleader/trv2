@@ -572,6 +572,12 @@ export default function PreviewPage() {
                   }
                   controlledSectionOrder={academy.config.academyContent?.sectionOrder}
                   controlledRowOrders={academy.config.academyContent?.rowOrders}
+                  controlledCategoryRowOrder={
+                    academy.config.academyContent?.categoryRowOrder
+                  }
+                  controlledCategoryRowVisibility={
+                    academy.config.academyContent?.categoryRowVisibility
+                  }
                 />
               </div>
             </FavoritesProvider>

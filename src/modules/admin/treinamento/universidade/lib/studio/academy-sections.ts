@@ -18,6 +18,7 @@ export type AcademySectionIconName =
   | "Play"
   | "BookOpen"
   | "Route"
+  | "LayoutGrid"
   | "Heart"
 
 export interface AcademySectionInfo {
@@ -47,8 +48,13 @@ export const ACADEMY_SECTIONS: AcademySectionInfo[] = [
   {
     id: "tabs",
     label: "Abas",
-    description: "Navegação entre Conteúdo, Trilhas e Meus Favoritos",
+    description: "Navegação entre Todos os conteúdos, Trilhas e Meus Favoritos",
     iconName: "LayoutPanelLeft",
+    /**
+     * Ancorada sob o banner · a página da academia é tabbed; as abas não
+     * entram na reordenação vertical das seções de conteúdo.
+     */
+    pinned: true,
   },
   {
     id: "destaques",
@@ -78,7 +84,7 @@ export const ACADEMY_SECTIONS: AcademySectionInfo[] = [
     id: "trilhas-grid",
     label: "Grid de trilhas",
     description: "Grade de cards com as demais trilhas disponíveis",
-    iconName: "Route",
+    iconName: "LayoutGrid",
   },
   {
     id: "favoritos",
@@ -107,12 +113,7 @@ export interface AcademySectionCopyFields {
 export const ACADEMY_SECTION_COPY: Partial<
   Record<string, AcademySectionCopyFields>
 > = {
-  hero: {
-    titleKey: "hero.title",
-    subtitleKey: "hero.description",
-    defaultTitle: "Academia",
-    defaultSubtitle: "Explore conteúdos e trilhas selecionados para o seu time.",
-  },
+  // Banner (hero) · editado no passo Personalizar, não neste painel.
   destaques: {
     titleKey: "destaques.title",
     subtitleKey: "destaques.subtitle",

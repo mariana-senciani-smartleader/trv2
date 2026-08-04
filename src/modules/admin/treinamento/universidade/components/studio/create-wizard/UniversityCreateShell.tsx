@@ -90,11 +90,14 @@ export function UniversityCreateShell({
 
         <main className={styles.main}>
           <div key={stepId} className={styles.content}>
-            <p className={styles.eyebrow}>{step.eyebrow}</p>
-            <h1 className={styles.title}>{step.title}</h1>
-            <p className={styles.description}>{step.description}</p>
-
-            <div className={styles.body}>{children}</div>
+            <div className={styles.scroll}>
+              <div className={styles.scrollInner}>
+                <p className={styles.eyebrow}>{step.eyebrow}</p>
+                <h1 className={styles.title}>{step.title}</h1>
+                <p className={styles.description}>{step.description}</p>
+                <div className={styles.body}>{children}</div>
+              </div>
+            </div>
 
             <div className={styles.footer}>
               <div className={styles.actions}>

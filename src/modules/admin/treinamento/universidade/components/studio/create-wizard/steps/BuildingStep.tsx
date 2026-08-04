@@ -9,6 +9,8 @@ export interface BuildingStepProps {
   logs: string[]
   status: BuildStatus
   durationMs: number | null
+  /** Tip pós-build (ex.: organizar categorias no editor). */
+  tip?: string | null
 }
 
 export function BuildingStep({
@@ -17,6 +19,7 @@ export function BuildingStep({
   logs,
   status,
   durationMs,
+  tip = null,
 }: BuildingStepProps) {
   const builtSet = new Set(builtIds)
   const done = status === "done"
@@ -75,6 +78,13 @@ export function BuildingStep({
           {latestLog}
           {done && seconds ? ` · ${seconds}s` : ""}
         </p>
+      ) : null}
+
+      {done && tip ? (
+        <aside className={styles.buildTip} role="note">
+          <p className={styles.buildTipTitle}>Próximo passo</p>
+          <p className={styles.buildTipBody}>{tip}</p>
+        </aside>
       ) : null}
     </div>
   )

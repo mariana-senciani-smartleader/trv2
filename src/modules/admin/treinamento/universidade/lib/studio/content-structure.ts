@@ -23,7 +23,7 @@ export interface EpisodeLike {
 /** Agrupa episódios em módulos (~3 por módulo), igual à UI do aluno. */
 export function outlineModulesFromEpisodes(
   episodes: EpisodeLike[],
-  kindLabel = "Aula",
+  kindLabel = "Atividade",
 ): StructureModule[] {
   if (episodes.length === 0) {
     return [{ title: "Módulo 1", lessons: [] }]
@@ -46,9 +46,10 @@ export function outlineModulesFromEpisodes(
 
 export function summarizeStructure(modules: StructureModule[]): string {
   const lessons = modules.reduce((acc, m) => acc + m.lessons.length, 0)
-  if (lessons === 0) return "Sem aulas cadastradas"
+  if (lessons === 0) return "Sem atividades cadastradas"
   const modLabel =
     modules.length === 1 ? "1 módulo" : `${modules.length} módulos`
-  const lessonLabel = lessons === 1 ? "1 aula" : `${lessons} aulas`
+  const lessonLabel =
+    lessons === 1 ? "1 atividade" : `${lessons} atividades`
   return `${modLabel} · ${lessonLabel}`
 }

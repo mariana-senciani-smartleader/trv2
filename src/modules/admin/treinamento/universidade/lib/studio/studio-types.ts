@@ -174,7 +174,7 @@ export interface AcademyContentState {
   sectionOrder?: string[]
   /**
    * Overrides de textos arbitrários por chave estável (ex.:
-   * "destaques.title", "category.lideranca.title"). Usado pelo
+   * "destaques.title", "row.category.lideranca.title"). Usado pelo
    * `<EditableText>` para substituir textos hardcoded.
    */
   textOverrides?: Record<string, string>
@@ -190,6 +190,16 @@ export interface AcademyContentState {
    * Cards novos (não presentes na ordem salva) aparecem no fim.
    */
   rowOrders?: Record<string, string[]>
+  /**
+   * Ordem das linhas de categoria dentro de `category-rows` (ids do catálogo).
+   * Quando undefined, usa a ordem default de `courseCategories`.
+   */
+  categoryRowOrder?: string[]
+  /**
+   * Visibilidade por linha de categoria (`categoryId -> bool`).
+   * Ausente/`undefined` = visível. `false` oculta a linha na prévia.
+   */
+  categoryRowVisibility?: Record<string, boolean>
 }
 
 /** Vínculo de um conteúdo do catálogo a uma academia (atrelar + visibilidade). */

@@ -72,12 +72,29 @@ const BLANK_FORM: ContentForm = {
   visible: true,
 }
 
-export function ContentsManager() {
+export interface ContentsManagerProps {
+  /** Abre o form de novo conteúdo ao montar (atalho do wizard). */
+  startWithCreate?: boolean
+  /** Disparado após criar/editar/excluir · pai pode refrescar o catálogo. */
+  onCatalogChange?: () => void
+  className?: string
+}
+
+export function ContentsManager({
+  startWithCreate = false,
+  onCatalogChange,
+  className,
+}: ContentsManagerProps = {}) {
   const [contents, setContents] = useState<Content[]>(() => getContents())
-  const [form, setForm] = useState<ContentForm | null>(null)
+  const [form, setForm] = useState<ContentForm | null>(() =>
+    startWithCreate ? { ...BLANK_FORM } : null,
+  )
   const [pendingDelete, setPendingDelete] = useState<Content | null>(null)
 
-  const refresh = useCallback(() => setContents(getContents()), [])
+  const refresh = useCallback(() => {
+    setContents(getContents())
+    onCatalogChange?.()
+  }, [onCatalogChange])
 
   const openNew = () => setForm({ ...BLANK_FORM })
   const openEdit = (c: Content) =>
@@ -209,7 +226,7 @@ export function ContentsManager() {
   )
 
   return (
-    <div className={styles.wrap}>
+    <div className={[styles.wrap, className].filter(Boolean).join(" ")}>
       <Table<Content>
         columns={columns}
         data={contents}

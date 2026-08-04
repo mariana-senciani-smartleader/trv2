@@ -7,6 +7,7 @@ import { themePresets } from "@/lib/theme-presets"
 import { mergeCustomizerOntoThemeStyle } from "@/lib/landing-customizer"
 import type { PageConfig } from "@/lib/studio/studio-types"
 import { LANDING_SECTIONS } from "@/lib/studio/landing-sections"
+import { scrollIntoContainer } from "@/lib/studio/scroll-into-container"
 import styles from "./CreateWizardPreview.module.css"
 
 /** Pedido de scroll + piscar numa seção da preview (re-clicar dispara de novo). */
@@ -108,7 +109,8 @@ export function CreateWizardPreview({
     )
     if (!el) return
 
-    el.scrollIntoView({ behavior: "smooth", block: "center" })
+    // Scroll só no painel da prévia · `scrollIntoView` deslocava o canvas do wizard.
+    scrollIntoContainer(root, el, "smooth")
 
     const pulseClass = styles.sectionLocatePulse
     const start = window.setTimeout(() => {
@@ -116,7 +118,7 @@ export function CreateWizardPreview({
       // força reflow para reiniciar a animação em cliques seguidos
       void el.offsetWidth
       el.classList.add(pulseClass)
-    }, 220)
+    }, 180)
     const end = window.setTimeout(() => {
       el.classList.remove(pulseClass)
     }, 1400)

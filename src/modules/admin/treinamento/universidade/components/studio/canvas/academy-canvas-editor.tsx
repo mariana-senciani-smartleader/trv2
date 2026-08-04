@@ -180,6 +180,8 @@ export function AcademyCanvasEditor({
                 onSectionOrderChange={handleSectionOrderChange}
                 controlledRowOrders={ac.rowOrders}
                 onRowOrdersChange={handleRowOrdersChange}
+                controlledCategoryRowOrder={ac.categoryRowOrder}
+                controlledCategoryRowVisibility={ac.categoryRowVisibility}
                 academyContentIds={academyContentIds}
                 academyTrailIds={academyTrailIds}
               />

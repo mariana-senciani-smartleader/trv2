@@ -3,8 +3,8 @@ import type { WizardShellStep } from "../create-wizard/UniversityCreateShell"
 export type AcademyCreateStepId =
   | "template"
   | "identity"
-  | "sections"
   | "contents"
+  | "sections"
   | "segmentation"
   | "building"
 
@@ -32,19 +32,20 @@ export const ACADEMY_CREATE_STEPS: AcademyCreateStepDefinition[] = [
     countsTowardProgress: true,
   },
   {
-    id: "sections",
+    id: "contents",
     eyebrow: "Passo 03",
-    title: "Ordenar seções",
-    description: "Mostre, esconda ou reordene os blocos da página da academia.",
+    title: "Catálogo da academia",
+    description:
+      "Atrele conteúdos e trilhas já existentes. As categorias da página saem desse vínculo.",
     continueLabel: "Continuar",
     countsTowardProgress: true,
   },
   {
-    id: "contents",
+    id: "sections",
     eyebrow: "Passo 04",
-    title: "Catálogo da academia",
+    title: "Ordenar seções",
     description:
-      "Escolha conteúdos e trilhas do catálogo e confira a estrutura (módulos e aulas) do que entra na página.",
+      "Mostre, esconda ou reordene os blocos da página e organize as categorias dos conteúdos atrelados.",
     continueLabel: "Continuar",
     countsTowardProgress: true,
   },
@@ -52,7 +53,7 @@ export const ACADEMY_CREATE_STEPS: AcademyCreateStepDefinition[] = [
     id: "segmentation",
     eyebrow: "Passo 05",
     title: "Segmentação",
-    description: "Defina quem pode ver esta academia — todos ou um público filtrado.",
+    description: "Defina quem pode ver esta academia · todos ou um público filtrado.",
     continueLabel: "Criar academia",
     countsTowardProgress: true,
   },
@@ -60,7 +61,7 @@ export const ACADEMY_CREATE_STEPS: AcademyCreateStepDefinition[] = [
     id: "building",
     eyebrow: "Passo 06",
     title: "Construindo sua academia",
-    description: "Montando a página com template, seções, conteúdos e público.",
+    description: "Montando a página com template, conteúdos, seções e público.",
     continueLabel: "Abrir academia",
     countsTowardProgress: true,
   },

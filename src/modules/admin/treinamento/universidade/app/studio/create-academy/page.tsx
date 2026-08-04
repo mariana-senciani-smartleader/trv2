@@ -23,13 +23,40 @@ export default function StudioCreateAcademyPage() {
   const wizard = useAcademyCreateWizardState()
   const [toast, setToast] = useState<string | null>(null)
   const [locateRequest, setLocateRequest] = useState<LocateSectionRequest | null>(null)
+  const [templateHighlight, setTemplateHighlight] = useState<{
+    ids: string[]
+    token: number
+  } | null>(null)
   const locateTokenRef = useRef(0)
+  const highlightTokenRef = useRef(0)
   const buildAbortRef = useRef<AbortController | null>(null)
 
   const handleLocateSection = useCallback((sectionId: string) => {
     locateTokenRef.current += 1
     setLocateRequest({ sectionId, token: locateTokenRef.current })
   }, [])
+
+  const handleSelectTemplate = useCallback(
+    (id: string) => {
+      wizard.selectTemplate(id)
+      if (id === "tpl-acad-completa") {
+        highlightTokenRef.current += 1
+        const token = highlightTokenRef.current
+        // Extras vs essencial · highlight na prévia pra deixar o impacto óbvio.
+        setTemplateHighlight({
+          ids: ["trilhas-featured", "trilhas-grid", "continue-watching"],
+          token,
+        })
+        window.setTimeout(() => {
+          if (highlightTokenRef.current === token) setTemplateHighlight(null)
+        }, 3200)
+      } else {
+        highlightTokenRef.current += 1
+        setTemplateHighlight(null)
+      }
+    },
+    [wizard],
+  )
 
   const handleCancel = useCallback(() => {
     buildAbortRef.current?.abort()
@@ -68,7 +95,9 @@ export default function StudioCreateAcademyPage() {
     if (wizard.stepId === "building") {
       if (wizard.buildStatus !== "done") return
       const draft = wizard.finish()
-      setToast("Academia criada. Continue personalizando no editor.")
+      setToast(
+        "Academia criada. No editor, organize as categorias dos conteúdos atrelados.",
+      )
       setTimeout(() => {
         router.push(`/studio/academy/${draft.id}`)
       }, 450)
@@ -94,7 +123,7 @@ export default function StudioCreateAcademyPage() {
         <TemplateStep
           templates={wizard.templates}
           selectedId={wizard.templateId}
-          onSelect={wizard.selectTemplate}
+          onSelect={handleSelectTemplate}
         />
       )
       break
@@ -107,6 +136,7 @@ export default function StudioCreateAcademyPage() {
           thumbnail={wizard.draftView.thumbnail ?? ""}
           themeId={wizard.config.themeId}
           showTopBadge={wizard.config.academyContent?.hero?.showTopBadge !== false}
+          topBadgeText={wizard.config.academyContent?.hero?.topBadgeText ?? "TOP 10"}
           onNameChange={(name) => wizard.patchDraftMeta({ name })}
           onDescriptionChange={(description) => wizard.patchDraftMeta({ description })}
           onStatusChange={(status) => wizard.patchDraftMeta({ status })}
@@ -120,18 +150,14 @@ export default function StudioCreateAcademyPage() {
               },
             })
           }
-        />
-      )
-      break
-    case "sections":
-      stepBody = (
-        <AcademySectionsStep
-          academyContent={wizard.config.academyContent}
-          academyName={wizard.draftView.name}
-          onVisibilityChange={(next) => wizard.setAcademyContent({ sectionVisibility: next })}
-          onSectionOrderChange={(next) => wizard.setAcademyContent({ sectionOrder: next })}
-          onTextOverridesChange={(next) => wizard.setAcademyContent({ textOverrides: next })}
-          onLocateSection={handleLocateSection}
+          onTopBadgeTextChange={(topBadgeText) =>
+            wizard.setAcademyContent({
+              hero: {
+                ...wizard.config.academyContent?.hero,
+                topBadgeText,
+              },
+            })
+          }
         />
       )
       break
@@ -140,6 +166,26 @@ export default function StudioCreateAcademyPage() {
         <AcademyContentsStep
           academy={wizard.draftView}
           onPatch={wizard.patchDraftMeta}
+        />
+      )
+      break
+    case "sections":
+      stepBody = (
+        <AcademySectionsStep
+          academyContent={wizard.config.academyContent}
+          attachedContentIds={(wizard.config.academyContents ?? []).map(
+            (link) => link.contentId,
+          )}
+          onVisibilityChange={(next) => wizard.setAcademyContent({ sectionVisibility: next })}
+          onSectionOrderChange={(next) => wizard.setAcademyContent({ sectionOrder: next })}
+          onTextOverridesChange={(next) => wizard.setAcademyContent({ textOverrides: next })}
+          onCategoryRowOrderChange={(next) =>
+            wizard.setAcademyContent({ categoryRowOrder: next })
+          }
+          onCategoryRowVisibilityChange={(next) =>
+            wizard.setAcademyContent({ categoryRowVisibility: next })
+          }
+          onLocateSection={handleLocateSection}
         />
       )
       break
@@ -159,6 +205,7 @@ export default function StudioCreateAcademyPage() {
           logs={wizard.buildLogs}
           status={wizard.buildStatus}
           durationMs={wizard.buildDurationMs}
+          tip="Construímos a academia com os conteúdos atrelados. No editor, organize as categorias (Explore por categoria) e refine títulos, ordem e visibilidade."
         />
       )
       break
@@ -195,6 +242,8 @@ export default function StudioCreateAcademyPage() {
             onUpdate={wizard.setConfig}
             revealSectionIds={revealSectionIds}
             locateRequest={locateRequest}
+            highlightSectionIds={templateHighlight?.ids ?? null}
+            highlightToken={templateHighlight?.token ?? 0}
           />
         }
       >

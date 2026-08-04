@@ -29,6 +29,7 @@ import { EditableText, EditableTextProvider } from "@/components/editable-text-c
 import { EditableImageProvider, useEditableImage } from "@/components/editable-image-context"
 import { EditableSection, EditableSectionProvider } from "@/components/editable-section-context"
 import { ACADEMY_SECTIONS } from "@/lib/studio/academy-sections"
+import { tabForAcademySection } from "@/lib/studio/scroll-into-container"
 import type { AcademyContentState } from "@/lib/studio/studio-types"
 import { UniversityHero, LibraryToolbar, FeaturedCarousel, FeaturedContentCard, FeaturedTrailCard as UIFeaturedTrailCard, TrailCard as UITrailCard, type TrailLevel } from "@smartleader/ui"
 
@@ -69,6 +70,10 @@ interface HeroSectionProps {
    */
   controlledRowOrders?: Record<string, string[]>
   onRowOrdersChange?: (next: Record<string, string[]>) => void
+  /** Ordem das linhas de categoria dentro de `category-rows`. */
+  controlledCategoryRowOrder?: string[]
+  /** Visibilidade por linha de categoria (`categoryId -> bool`). */
+  controlledCategoryRowVisibility?: Record<string, boolean>
   /**
    * Conteúdos atrelados à academia (ids **visíveis**, na ordem desejada).
    * Quando definido, as linhas de conteúdo (destaques + linhas por categoria)
@@ -82,6 +87,11 @@ interface HeroSectionProps {
    * Trilhas restringe a esse conjunto. `undefined` mantém o catálogo global.
    */
   academyTrailIds?: string[]
+  /**
+   * Sinal do wizard para trocar a aba correta antes de localizar a seção
+   * (favoritos / trilhas só existem no DOM quando a aba está ativa).
+   */
+  locateSignal?: { sectionId: string; token: number } | null
 }
 
 const ACADEMY_SECTION_IDS = ACADEMY_SECTIONS.map((s) => s.id)
@@ -119,8 +129,11 @@ export function HeroSection({
   onSectionOrderChange,
   controlledRowOrders,
   onRowOrdersChange,
+  controlledCategoryRowOrder,
+  controlledCategoryRowVisibility,
   academyContentIds,
   academyTrailIds,
+  locateSignal = null,
 }: HeroSectionProps) {
   // Helper: handler de reordenação por rowKey
   const handleRowOrderChange = useCallback(
@@ -153,6 +166,25 @@ export function HeroSection({
   // Tabs and edit mode
   const [activeTab, setActiveTab] = useState<"conteudo" | "trilhas" | "favoritos">("conteudo")
   const [isEditMode, setIsEditMode] = useState(false)
+  /**
+   * Escopo opcional na aba principal (só academia): Todos | só conteúdos | só trilhas.
+   * Substitui o filtro exclusivo Conteúdo vs Trilhas da universidade.
+   */
+  const [catalogScope, setCatalogScope] = useState<"all" | "conteudo" | "trilhas">("all")
+  const unifiedCatalog = Boolean(academy)
+
+  // Wizard · localizar seção: sincroniza aba + escopo com o sinal externo (token).
+  useEffect(() => {
+    if (!locateSignal) return
+    const tab = tabForAcademySection(locateSignal.sectionId)
+    if (!tab) return
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- evento one-shot do painel esquerdo; aba só existe como estado local do Hero
+    setActiveTab(tab)
+    if (unifiedCatalog && tab === "conteudo") {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- mesmo one-shot · garante seções de trilhas montadas no locate
+      setCatalogScope("all")
+    }
+  }, [locateSignal, unifiedCatalog])
   /* Edição inline (inputs de texto/imagem, upload, reordenar linhas) só no modo
      avançado · no modo iniciante (reorderOnlyMode) fica desligada. */
   const inlineEditEnabled = studioEditMode && !reorderOnlyMode
@@ -160,8 +192,14 @@ export function HeroSection({
   // Defaults para estado controlado pelo studio
   const showSeriesBadge = controlledHero?.showSeriesBadge !== false
   const showTopBadge = controlledHero?.showTopBadge !== false
-  const showPrimaryButton = controlledHero?.showPrimaryButton !== false
-  const showSecondaryButton = controlledHero?.showSecondaryButton !== false
+  // Academia: sem CTAs de player no banner (Play / More info). Só se opt-in explícito.
+  // Universidade / landing sem `academy`: mantém o default ligado.
+  const showPrimaryButton = academy
+    ? controlledHero?.showPrimaryButton === true
+    : controlledHero?.showPrimaryButton !== false
+  const showSecondaryButton = academy
+    ? controlledHero?.showSecondaryButton === true
+    : controlledHero?.showSecondaryButton !== false
 
   const updateHero = useCallback(
     (patch: Partial<NonNullable<AcademyContentState["hero"]>>) => {
@@ -496,18 +534,33 @@ export function HeroSection({
 
   // Sub-componentes de cada seção (renderizados ordenados via effectiveSectionOrder)
   const tabsRow = (
-    <EditableSection sectionId="tabs" label="Abas (Conteúdo / Trilhas / Favoritos)">
+    <EditableSection
+      sectionId="tabs"
+      label="Abas (Todos os conteúdos / Trilhas / Favoritos)"
+      pinned
+    >
       <LibraryToolbar
         className="mb-6 uc-animate uc-fade-up uc-delay-4"
         activeTab={activeTab}
-        onTabChange={setActiveTab}
-        conteudoLabel={controlledTabs?.conteudoLabel ?? "Conteúdo"}
+        onTabChange={(tab) => {
+          setActiveTab(tab)
+          if (!unifiedCatalog) return
+          if (tab === "conteudo") setCatalogScope("all")
+          if (tab === "trilhas") setCatalogScope("trilhas")
+        }}
+        conteudoLabel={
+          controlledTabs?.conteudoLabel ??
+          (unifiedCatalog ? "Todos" : "Todos os conteúdos")
+        }
         trilhasLabel={controlledTabs?.trilhasLabel ?? "Trilhas"}
         favoritosLabel={controlledTabs?.favoritosLabel ?? "Meus Favoritos"}
         renderConteudoLabel={() => (
           <EditableText
             textKey="tabs.conteudo"
-            defaultValue={controlledTabs?.conteudoLabel ?? "Conteúdo"}
+            defaultValue={
+              controlledTabs?.conteudoLabel ??
+              (unifiedCatalog ? "Todos" : "Todos os conteúdos")
+            }
           />
         )}
         renderTrilhasLabel={() => (
@@ -522,8 +575,28 @@ export function HeroSection({
             defaultValue={controlledTabs?.favoritosLabel ?? "Meus Favoritos"}
           />
         )}
-        filterValue={progressFilter}
-        onFilterChange={(v) => setProgressFilter(v as ProgressFilter)}
+        showFilter={unifiedCatalog ? activeTab === "conteudo" : undefined}
+        filterValue={unifiedCatalog ? catalogScope : progressFilter}
+        onFilterChange={(v) => {
+          if (unifiedCatalog) {
+            if (v === "all" || v === "conteudo" || v === "trilhas") {
+              setCatalogScope(v)
+            }
+            return
+          }
+          setProgressFilter(v as ProgressFilter)
+        }}
+        filterOptions={
+          unifiedCatalog
+            ? [
+                { value: "all", label: "Todos" },
+                { value: "conteudo", label: "Só conteúdos" },
+                { value: "trilhas", label: "Só trilhas" },
+              ]
+            : undefined
+        }
+        showEditButton={!reorderOnlyMode}
+        showAddButton={!reorderOnlyMode}
         isEditMode={reorderOnlyMode ? false : isEditMode}
         onToggleEdit={reorderOnlyMode ? undefined : () => setIsEditMode(!isEditMode)}
         editLabel="Editar ordem"
@@ -601,6 +674,27 @@ export function HeroSection({
     </EditableSection>
   )
 
+  const orderedVisibleCategories = useMemo(() => {
+    const byId = new Map(courseCategories.map((c) => [c.id, c]))
+    const saved = controlledCategoryRowOrder
+    const base =
+      saved && saved.length > 0 ? saved : courseCategories.map((c) => c.id)
+    const seen = new Set<string>()
+    const ordered: string[] = []
+    for (const id of base) {
+      if (byId.has(id) && !seen.has(id)) {
+        ordered.push(id)
+        seen.add(id)
+      }
+    }
+    for (const cat of courseCategories) {
+      if (!seen.has(cat.id)) ordered.push(cat.id)
+    }
+    return ordered
+      .filter((id) => controlledCategoryRowVisibility?.[id] !== false)
+      .map((id) => byId.get(id)!)
+  }, [controlledCategoryRowOrder, controlledCategoryRowVisibility])
+
   const categoryRowsSection = (
     <EditableSection sectionId="category-rows" label="Linhas por categoria">
       <>
@@ -618,14 +712,20 @@ export function HeroSection({
             className="text-muted-foreground text-sm"
           />
         </div>
-        {courseCategories.map((cat, catIdx) => {
+        {orderedVisibleCategories.map((cat, catIdx) => {
           const itemsRaw = getContentsByIds(restrictToAttached(cat.contentIds))
           const items = filterByProgress(itemsRaw)
           if (items.length === 0) return null
+          const titleOverride =
+            controlledTextOverrides?.[`row.category.${cat.id}.title`]
           return (
-            <div key={cat.id} className={`uc-animate uc-fade-up uc-delay-${Math.min(catIdx + 6, 7)}`}>
+            <div
+              key={cat.id}
+              data-category-row={cat.id}
+              className={`uc-animate uc-fade-up uc-delay-${Math.min(catIdx + 6, 7)}`}
+            >
               <ContentRow
-                title={cat.label}
+                title={titleOverride ?? cat.label}
                 items={items}
                 onSelect={handleSelect}
                 isVivaraLight={isVivaraLight}
@@ -806,6 +906,32 @@ export function HeroSection({
   )
 
   // Render do shell (sem providers ainda)
+  // Universidade: abas exclusivas. Academia: aba Todos com filtro opcional
+  // (conteúdos / trilhas) · Favoritos permanece separado.
+  // A `sectionOrder` define a ordem DENTRO do que está visível.
+  const showContentBlocks =
+    activeTab === "conteudo" &&
+    (!unifiedCatalog || catalogScope === "all" || catalogScope === "conteudo")
+  const showTrailBlocks =
+    (activeTab === "conteudo" &&
+      unifiedCatalog &&
+      (catalogScope === "all" || catalogScope === "trilhas")) ||
+    activeTab === "trilhas"
+
+  const libraryIds = [...conteudoTabIds, ...trilhasTabIds]
+  const librarySectionOrder =
+    unifiedCatalog && showContentBlocks && showTrailBlocks
+      ? [
+          ...effectiveSectionOrder.filter((id) => libraryIds.includes(id)),
+          ...libraryIds.filter((id) => !effectiveSectionOrder.includes(id)),
+        ]
+      : null
+
+  const librarySectionsMap: Record<string, React.ReactNode> = {
+    ...conteudoTabSectionsMap,
+    ...trilhasTabSectionsMap,
+  }
+
   const shell = (
     <>
       <div className="relative w-full h-[calc(100vh-3rem)] overflow-y-auto hide-scrollbar">
@@ -813,34 +939,37 @@ export function HeroSection({
         {isSectionVisible("hero") && heroSection}
 
         {/* Content rows */}
-        <div className="relative z-10 px-4 md:px-8 mx-auto w-full max-w-[1440px]">
+        <div className="relative z-10 px-4 md:px-8 mx-auto w-full max-w-[1440px] pb-12">
           {/* Tabs row */}
           {isSectionVisible("tabs") && tabsRow}
 
-          {/* Tab: Conteúdo */}
-          {activeTab === "conteudo" && (
-            <>
-              {conteudoTabOrder.map((id) =>
+          {librarySectionOrder
+            ? librarySectionOrder.map((id) =>
+                isSectionVisible(id) ? (
+                  <React.Fragment key={id}>{librarySectionsMap[id]}</React.Fragment>
+                ) : null,
+              )
+            : null}
+
+          {!librarySectionOrder && showContentBlocks
+            ? conteudoTabOrder.map((id) =>
                 isSectionVisible(id) ? (
                   <React.Fragment key={id}>{conteudoTabSectionsMap[id]}</React.Fragment>
                 ) : null,
-              )}
-            </>
-          )}
+              )
+            : null}
 
-          {/* Tab: Trilhas */}
-          {activeTab === "trilhas" && (
-            <div className="pb-12">
-              {trilhasTabOrder.map((id) =>
+          {!librarySectionOrder && showTrailBlocks
+            ? trilhasTabOrder.map((id) =>
                 isSectionVisible(id) ? (
                   <React.Fragment key={id}>{trilhasTabSectionsMap[id]}</React.Fragment>
                 ) : null,
-              )}
-            </div>
-          )}
+              )
+            : null}
 
-          {/* Tab: Meus Favoritos */}
-          {activeTab === "favoritos" && isSectionVisible("favoritos") && favoritosSection}
+          {activeTab === "favoritos" &&
+            isSectionVisible("favoritos") &&
+            favoritosSection}
         </div>
       </div>
 

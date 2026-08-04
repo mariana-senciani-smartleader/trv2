@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react"
 import { lightPresets, darkPresets, type ThemePreset } from "@/lib/theme-presets"
 import type { AcademyDraft } from "@/lib/studio/studio-types"
+import { ThumbnailPicker } from "./ThumbnailPicker"
 import styles from "../../create-wizard/steps/steps.module.css"
 
 export interface AcademyIdentityStepProps {
@@ -9,14 +10,17 @@ export interface AcademyIdentityStepProps {
   status: AcademyDraft["status"]
   thumbnail: string
   themeId: string | null | undefined
-  /** Badge TOP 10 no banner da academia (default: ligado). */
+  /** Badge de ranking no banner da academia (default: ligado). */
   showTopBadge: boolean
+  /** Texto do badge (ex.: TOP 10). */
+  topBadgeText: string
   onNameChange: (name: string) => void
   onDescriptionChange: (description: string) => void
   onStatusChange: (status: AcademyDraft["status"]) => void
   onThumbnailChange: (thumbnail: string) => void
   onThemeChange: (themeId: string | null) => void
   onShowTopBadgeChange: (show: boolean) => void
+  onTopBadgeTextChange: (text: string) => void
 }
 
 type Mode = "light" | "dark"
@@ -29,6 +33,45 @@ const STATUS_OPTIONS: { value: AcademyDraft["status"]; label: string }[] = [
   { value: "archived", label: "Arquivada" },
 ]
 
+/** Modelos prontos pra preencher a descrição · `{name}` vira o nome da academia. */
+const DESCRIPTION_TEMPLATES: { id: string; label: string; text: string }[] = [
+  {
+    id: "lideranca",
+    label: "Liderança",
+    text: "Desenvolva líderes preparados para inspirar equipes, tomar decisões e gerar resultados sustentáveis.",
+  },
+  {
+    id: "onboarding",
+    label: "Onboarding",
+    text: "Acelere a integração de novos colaboradores com cultura, processos e conteúdos essenciais dos primeiros dias.",
+  },
+  {
+    id: "vendas",
+    label: "Vendas",
+    text: "Capacite o time comercial com técnicas práticas de negociação, relacionamento e alta performance em vendas.",
+  },
+  {
+    id: "compliance",
+    label: "Compliance",
+    text: "Garanta conformidade e ética com treinamentos claros sobre políticas, riscos e boas práticas da organização.",
+  },
+  {
+    id: "tech",
+    label: "Tech & inovação",
+    text: "Domine ferramentas digitais, inovação e transformação para acelerar a evolução do seu time.",
+  },
+  {
+    id: "cultura",
+    label: "Cultura",
+    text: "Fortaleça cultura, engajamento e pertencimento com jornadas de aprendizagem alinhadas aos valores da empresa.",
+  },
+  {
+    id: "custom",
+    label: "Com nome",
+    text: "{name}: conteúdos e trilhas selecionados para desenvolver competências e gerar impacto no dia a dia.",
+  },
+]
+
 export function AcademyIdentityStep({
   name,
   description,
@@ -36,12 +79,14 @@ export function AcademyIdentityStep({
   thumbnail,
   themeId,
   showTopBadge,
+  topBadgeText,
   onNameChange,
   onDescriptionChange,
   onStatusChange,
   onThumbnailChange,
   onThemeChange,
   onShowTopBadgeChange,
+  onTopBadgeTextChange,
 }: AcademyIdentityStepProps) {
   const [mode, setMode] = useState<Mode>(() =>
     themeId && darkPresets.some((t) => t.id === themeId) ? "dark" : "light",
@@ -76,12 +121,37 @@ export function AcademyIdentityStep({
         <label className={styles.fieldLabel} htmlFor="acad-desc" style={{ marginTop: 10 }}>
           Descrição
         </label>
-        <input
+        <p className={styles.descTemplateHint}>Escolha um modelo e ajuste o texto depois.</p>
+        <div className={styles.descTemplateList} role="list" aria-label="Modelos de descrição">
+          {DESCRIPTION_TEMPLATES.map((tpl) => {
+            const resolved = tpl.text.replace(
+              /\{name\}/g,
+              name.trim() || "Esta academia",
+            )
+            const active = description.trim() === resolved.trim()
+            return (
+              <button
+                key={tpl.id}
+                type="button"
+                role="listitem"
+                className={
+                  active ? styles.descTemplateChipActive : styles.descTemplateChip
+                }
+                onClick={() => onDescriptionChange(resolved)}
+                title={resolved}
+              >
+                {tpl.label}
+              </button>
+            )
+          })}
+        </div>
+        <textarea
           id="acad-desc"
-          className={styles.fontSelect}
+          className={styles.descTextarea}
           value={description}
           onChange={(e) => onDescriptionChange(e.target.value)}
-          placeholder="Uma linha sobre o foco desta academia"
+          placeholder="Uma ou duas frases sobre o foco desta academia"
+          rows={3}
         />
         <label className={styles.fieldLabel} htmlFor="acad-status" style={{ marginTop: 10 }}>
           Status
@@ -98,35 +168,44 @@ export function AcademyIdentityStep({
             </option>
           ))}
         </select>
-        <label className={styles.fieldLabel} htmlFor="acad-thumb" style={{ marginTop: 10 }}>
-          Thumbnail (URL)
-        </label>
-        <input
-          id="acad-thumb"
-          className={styles.fontSelect}
-          value={thumbnail}
-          onChange={(e) => onThumbnailChange(e.target.value)}
-          placeholder="https://..."
-        />
+        <p className={styles.fieldLabel} style={{ marginTop: 10 }}>
+          Thumbnail
+        </p>
+        <ThumbnailPicker value={thumbnail} onChange={onThumbnailChange} />
 
         <div className={styles.toggleRow}>
           <div className={styles.toggleCopy}>
-            <span className={styles.toggleTitle}>Badge TOP 10</span>
+            <span className={styles.toggleTitle}>Badge de ranking</span>
             <span className={styles.toggleDesc}>
-              Destaca a academia como TOP 10 no banner da prévia.
+              Destaque no banner da prévia. Edite o texto (ex.: TOP 10).
             </span>
           </div>
           <button
             type="button"
             role="switch"
             aria-checked={showTopBadge}
-            aria-label="Ativar badge TOP 10 na academia"
+            aria-label="Ativar badge de ranking na academia"
             className={showTopBadge ? styles.switchOn : styles.switchOff}
             onClick={() => onShowTopBadgeChange(!showTopBadge)}
           >
             <span className={styles.switchThumb} />
           </button>
         </div>
+        {showTopBadge ? (
+          <>
+            <label className={styles.fieldLabel} htmlFor="acad-badge-text" style={{ marginTop: 10 }}>
+              Texto do badge
+            </label>
+            <input
+              id="acad-badge-text"
+              className={styles.fontSelect}
+              value={topBadgeText}
+              onChange={(e) => onTopBadgeTextChange(e.target.value)}
+              placeholder="TOP 10"
+              maxLength={24}
+            />
+          </>
+        ) : null}
       </div>
 
       <p className={styles.logoHeading} style={{ marginTop: 16 }}>
