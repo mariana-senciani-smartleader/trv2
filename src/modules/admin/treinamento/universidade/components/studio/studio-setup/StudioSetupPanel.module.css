@@ -53,13 +53,13 @@
 }
 
 /*
- * Divisor entre sessões · 10px (era 2 · +8), ponta a ponta do rail.
+ * Divisor entre sessões · 4px, ponta a ponta do rail.
  * Cor = fundo do side menu (--sl-bg-primary) misturado com 20% preto
  * (≥ 20% mais escuro que o painel).
  */
 .section {
   padding: 12px 0;
-  border-bottom: 10px solid color-mix(in srgb, black 20%, var(--sl-bg-primary));
+  border-bottom: 4px solid color-mix(in srgb, black 20%, var(--sl-bg-primary));
 }
 
 .section:last-child {
@@ -69,7 +69,7 @@
 /* LandingSectionsPanel já traz padding próprio · só a borda full-bleed. */
 .sectionFlush {
   padding: 0;
-  border-bottom: 10px solid color-mix(in srgb, black 20%, var(--sl-bg-primary));
+  border-bottom: 4px solid color-mix(in srgb, black 20%, var(--sl-bg-primary));
 }
 
 .sectionFlush:last-child {

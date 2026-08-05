@@ -18,9 +18,9 @@
   line-height: 1.4;
 }
 
-/* Barra entre Logo / Fundo / Textos / Paleta / Tipografia / Cantos · 10px (era 2 · +8). */
+/* Barra entre Logo / Fundo / Textos / Paleta / Tipografia / Cantos · 4px. */
 .root > * + * {
-  border-top: 10px solid color-mix(in srgb, black 20%, var(--sl-bg-primary));
+  border-top: 4px solid color-mix(in srgb, black 20%, var(--sl-bg-primary));
   padding: 12px;
 }
 
