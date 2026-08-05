@@ -1,0 +1,268 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+  padding: var(--sl-spacing-md);
+}
+
+.sectionLabel {
+  margin: 0 0 var(--sl-spacing-xs);
+  padding: 0 var(--sl-spacing-xs);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-semibold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--sl-text-tertiary);
+}
+
+.pageCard {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  width: 100%;
+  padding: var(--sl-spacing-sm) var(--sl-spacing-md);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-md);
+  background: transparent;
+  color: var(--sl-text-primary);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.pageCard:hover {
+  background: var(--sl-bg-secondary);
+  border-color: var(--sl-border-primary);
+}
+
+.pageCardActive {
+  border-color: var(--sl-brand-500);
+  background: color-mix(in srgb, var(--sl-brand-500) 12%, transparent);
+}
+
+.pageIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
+  border-radius: var(--sl-radius-sm);
+  background: var(--sl-bg-secondary);
+  color: var(--sl-text-secondary);
+}
+
+.pageCardActive .pageIcon {
+  background: color-mix(in srgb, var(--sl-brand-500) 20%, transparent);
+  color: var(--sl-brand-300);
+}
+
+.pageText {
+  flex: 1;
+  min-width: 0;
+}
+
+.pageTitle {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pageSubtitle {
+  margin: 0;
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.academiesHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  width: 100%;
+  padding: var(--sl-spacing-sm) var(--sl-spacing-md);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-md);
+  background: transparent;
+  color: var(--sl-text-primary);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.academiesHeader:hover {
+  background: var(--sl-bg-secondary);
+}
+
+.academiesHeaderActive {
+  border-color: color-mix(in srgb, var(--sl-brand-500) 60%, transparent);
+  background: color-mix(in srgb, var(--sl-brand-500) 10%, transparent);
+}
+
+.academiesBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-sm);
+  margin-top: var(--sl-spacing-sm);
+}
+
+.searchWrap {
+  position: relative;
+}
+
+.searchIcon {
+  position: absolute;
+  left: var(--sl-spacing-sm);
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--sl-text-tertiary);
+  pointer-events: none;
+}
+
+.searchInput {
+  width: 100%;
+  box-sizing: border-box;
+  padding: var(--sl-spacing-sm) var(--sl-spacing-sm) var(--sl-spacing-sm) 2rem;
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-sm);
+  background: var(--sl-bg-primary);
+  color: var(--sl-text-primary);
+  font-size: var(--sl-text-xs);
+}
+
+.searchInput::placeholder {
+  color: var(--sl-text-tertiary);
+}
+
+.searchInput:focus {
+  outline: none;
+  border-color: var(--sl-brand-500);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--sl-brand-500) 30%, transparent);
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xs);
+  max-height: 55vh;
+  overflow-y: auto;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+}
+
+.rowButton {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  flex: 1;
+  min-width: 0;
+  padding: var(--sl-spacing-xs) var(--sl-spacing-sm);
+  border: 1px solid transparent;
+  border-radius: var(--sl-radius-sm);
+  background: transparent;
+  color: var(--sl-text-primary);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.rowButton:hover {
+  background: var(--sl-bg-secondary);
+  border-color: color-mix(in srgb, var(--sl-brand-400) 40%, transparent);
+}
+
+.rowButtonActive {
+  border-color: color-mix(in srgb, var(--sl-brand-500) 60%, transparent);
+  background: color-mix(in srgb, var(--sl-brand-500) 10%, transparent);
+}
+
+.thumb {
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
+  border-radius: var(--sl-radius-sm);
+  border: 1px solid var(--sl-border-secondary);
+  background: var(--sl-bg-secondary);
+  object-fit: cover;
+}
+
+.thumbFallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
+  border-radius: var(--sl-radius-sm);
+  border: 1px solid var(--sl-border-secondary);
+  background: var(--sl-bg-secondary);
+  color: var(--sl-text-tertiary);
+}
+
+.kebab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  flex-shrink: 0;
+  border: none;
+  border-radius: var(--sl-radius-sm);
+  background: transparent;
+  color: var(--sl-text-tertiary);
+  cursor: pointer;
+}
+
+.kebab:hover {
+  background: var(--sl-bg-secondary);
+  color: var(--sl-text-primary);
+}
+
+.empty {
+  margin: 0;
+  padding: var(--sl-spacing-lg) var(--sl-spacing-md);
+  text-align: center;
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+}
+
+.addButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sl-spacing-xs);
+  width: 100%;
+  padding: var(--sl-spacing-sm);
+  border: 1px dashed var(--sl-border-secondary);
+  border-radius: var(--sl-radius-md);
+  background: transparent;
+  color: var(--sl-text-secondary);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-medium);
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.addButton:hover {
+  color: var(--sl-text-primary);
+  border-color: var(--sl-brand-500);
+  background: color-mix(in srgb, var(--sl-brand-500) 8%, transparent);
+}
+
+.check {
+  flex-shrink: 0;
+  color: var(--sl-brand-400);
+}

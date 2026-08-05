@@ -1,11 +1,50 @@
 
 import Image from "next/image"
-import { useRef } from "react"
+import { useEffect, useRef } from "react"
 import { CountPill, Popover } from "@smartleader/ui"
 import { Users, ImagePlus } from "lucide-react"
 import { IconPicker, renderLucideIcon } from "@/components/studio/icon-picker"
 import type { Company } from "@/lib/academy-data"
 
+/** Vars HSL do tema local · copiadas pro portal do Popover (escapa do wrapper). */
+const THEME_VAR_KEYS = [
+  "--background",
+  "--foreground",
+  "--card",
+  "--card-foreground",
+  "--popover",
+  "--popover-foreground",
+  "--primary",
+  "--primary-foreground",
+  "--secondary",
+  "--secondary-foreground",
+  "--muted",
+  "--muted-foreground",
+  "--accent",
+  "--accent-foreground",
+  "--border",
+  "--input",
+  "--ring",
+] as const
+
+function stampRecommendationsPopoverTheme() {
+  const inner = document.querySelector("[data-uc-recommendations-popover]")
+  const panel = inner?.closest('[role="dialog"]') as HTMLElement | null
+  if (!panel) return
+
+  panel.classList.add("universidade-root")
+  panel.style.maxWidth = "min(960px, 95vw)"
+
+  const source = (document.querySelector(".uc-page-wrapper") ??
+    document.querySelector(".universidade-root:not([role='dialog'])")) as HTMLElement | null
+  if (!source) return
+
+  const computed = getComputedStyle(source)
+  for (const key of THEME_VAR_KEYS) {
+    const value = computed.getPropertyValue(key).trim()
+    if (value) panel.style.setProperty(key, value)
+  }
+}
 export interface UniversityHeroSectionProps {
   /** Título principal. Suporta quebra de linha (Universidade\nCorporativa). */
   title?: string
@@ -79,6 +118,14 @@ export function UniversityHeroSection({
 }: UniversityHeroSectionProps) {
   const logoInputRef = useRef<HTMLInputElement>(null)
   const bgInputRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    if (!recommendationsOpen) return
+    stampRecommendationsPopoverTheme()
+    const observer = new MutationObserver(() => stampRecommendationsPopoverTheme())
+    observer.observe(document.body, { childList: true, subtree: true })
+    return () => observer.disconnect()
+  }, [recommendationsOpen])
   const isSmartleaderDefault = company == null || company.theme === "default"
   const resolvedTitle = title ?? "Universidade\nCorporativa"
   const resolvedSubtitle =
@@ -258,7 +305,7 @@ export function UniversityHeroSection({
             open={recommendationsOpen}
             onOpenChange={onRecommendationsOpenChange}
             placement="bottom-end"
-            className="p-0 overflow-hidden"
+            className="universidade-root p-0 overflow-hidden max-w-[min(960px,95vw)]"
             trigger={
               <CountPill
                 icon={<Users />}
@@ -274,7 +321,10 @@ export function UniversityHeroSection({
               </CountPill>
             }
           >
-            <div className="w-[min(960px,95vw)] max-h-[min(75vh,520px)] overflow-hidden flex flex-col">
+            <div
+              data-uc-recommendations-popover
+              className="w-[min(960px,95vw)] max-h-[min(75vh,520px)] overflow-hidden flex flex-col bg-[hsl(var(--popover))] text-[hsl(var(--popover-foreground))]"
+            >
               <div className="overflow-y-auto flex-1 p-4">{recommendationsContent}</div>
             </div>
           </Popover>

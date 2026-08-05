@@ -1,0 +1,122 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.heading {
+  margin: 0;
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-semibold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--sl-text-tertiary);
+}
+
+.hint {
+  margin: 0;
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+  line-height: 1.4;
+}
+
+.preview {
+  position: relative;
+  width: 100%;
+  height: 120px;
+  border-radius: var(--sl-radius-md);
+  border: 1px solid var(--sl-border-secondary);
+  overflow: hidden;
+  background: var(--sl-bg-secondary);
+}
+
+.previewImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 60% center;
+  display: block;
+}
+
+.badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 1;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-color-white);
+  background: color-mix(in srgb, black 55%, transparent);
+  backdrop-filter: blur(4px);
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, black 45%, transparent);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  pointer-events: none;
+}
+
+.preview:hover .overlay,
+.preview:focus-within .overlay {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.btnPill {
+  height: 32px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 999px;
+  background: var(--sl-color-white);
+  color: color-mix(in srgb, black 88%, transparent);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-semibold);
+  cursor: pointer;
+  box-shadow: 0 2px 8px color-mix(in srgb, black 28%, transparent);
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.btnPill:hover {
+  filter: brightness(0.97);
+  transform: scale(1.02);
+}
+
+.btnPill:focus-visible {
+  outline: 2px solid var(--sl-brand-400);
+  outline-offset: 2px;
+}
+
+.btnGhost {
+  align-self: flex-start;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--sl-border-secondary);
+  background: transparent;
+  color: var(--sl-text-secondary);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-medium);
+  cursor: pointer;
+}
+
+.btnGhost:hover {
+  color: var(--sl-text-primary);
+  border-color: var(--sl-border-primary);
+}
+
+.hiddenInput {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}

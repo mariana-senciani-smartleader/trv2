@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
-import { useRouter } from "next/navigation"
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
+import { useRouter, useSearchParams } from "next/navigation"
 import { Sparkles } from "lucide-react"
 import { UniversityCreateShell } from "@/components/studio/create-wizard/UniversityCreateShell"
 import {
@@ -12,15 +12,52 @@ import { TemplateStep } from "@/components/studio/create-wizard/steps/TemplateSt
 import { PaletteStep } from "@/components/studio/create-wizard/steps/PaletteStep"
 import { SectionsStep } from "@/components/studio/create-wizard/steps/SectionsStep"
 import { BuildingStep } from "@/components/studio/create-wizard/steps/BuildingStep"
-import { CREATE_STEPS } from "@/components/studio/create-wizard/create-steps"
-import { UNIVERSITY_ID } from "@/lib/studio/studio-persistence"
+import { CREATE_STEPS, type CreateStepDefinition } from "@/components/studio/create-wizard/create-steps"
+import { saveVersion, UNIVERSITY_ID } from "@/lib/studio/studio-persistence"
+
+const RECONFIGURE_NOTICE =
+  "Você está reconfigurando uma universidade existente. As alterações substituem a composição atual."
+
+function stepsForMode(isReconfigure: boolean): CreateStepDefinition[] {
+  if (!isReconfigure) return CREATE_STEPS
+  return CREATE_STEPS.map((step) => {
+    if (step.id === "template") {
+      return {
+        ...step,
+        title: "Escolha um template",
+        description:
+          "Novo ponto de partida pra página que já existe. Você pode ajustar seções e identidade nos próximos passos.",
+      }
+    }
+    if (step.id === "sections") {
+      return {
+        ...step,
+        continueLabel: "Aplicar alterações",
+      }
+    }
+    if (step.id === "building") {
+      return {
+        ...step,
+        title: "Aplicando alterações",
+        description:
+          "Estamos atualizando a one-page. No fim você salva e publica.",
+        continueLabel: "Salvar e publicar",
+      }
+    }
+    return step
+  })
+}
 
 /**
- * Wizard Criar Universidade · split-pane (rail de steps + preview da one-page).
- * O botão final abre o passo de construção (estilo generating do onboarding).
+ * Wizard Criar / Reconfigurar Universidade · split-pane.
+ * `?mode=reconfigure` · veio do hub editando univ existente.
  */
 export default function StudioCreatePage() {
   const router = useRouter()
+  const searchParams = useSearchParams()
+  const isReconfigure = searchParams.get("mode") === "reconfigure"
+  const steps = useMemo(() => stepsForMode(isReconfigure), [isReconfigure])
+
   const wizard = useCreateWizardState()
   const [toast, setToast] = useState<string | null>(null)
   const [locateRequest, setLocateRequest] = useState<LocateSectionRequest | null>(null)
@@ -70,6 +107,17 @@ export default function StudioCreatePage() {
     }
     if (wizard.stepId === "building") {
       if (wizard.buildStatus !== "done") return
+      if (isReconfigure) {
+        const published = wizard.finish({ publish: true })
+        saveVersion(UNIVERSITY_ID, published.config, {
+          changelog: "Reconfiguração via onboarding",
+        })
+        setToast("Alterações salvas e publicadas.")
+        setTimeout(() => {
+          router.push(`/studio/academy/${UNIVERSITY_ID}`)
+        }, 450)
+        return
+      }
       wizard.finish()
       setToast("Universidade pronta. Vamos criar a primeira academia.")
       setTimeout(() => {
@@ -78,14 +126,21 @@ export default function StudioCreatePage() {
       return
     }
     wizard.goNext()
-  }, [wizard, router])
+  }, [wizard, router, isReconfigure])
 
   const handleOpenUniversity = useCallback(() => {
     if (wizard.stepId === "building" && wizard.buildStatus === "done") {
-      wizard.finish()
+      if (isReconfigure) {
+        const published = wizard.finish({ publish: true })
+        saveVersion(UNIVERSITY_ID, published.config, {
+          changelog: "Reconfiguração via onboarding",
+        })
+      } else {
+        wizard.finish()
+      }
     }
     router.push(`/studio/academy/${UNIVERSITY_ID}`)
-  }, [wizard, router])
+  }, [wizard, router, isReconfigure])
 
   const handleBack = useCallback(() => {
     if (wizard.isFirst) {
@@ -140,6 +195,11 @@ export default function StudioCreatePage() {
           logs={wizard.buildLogs}
           status={wizard.buildStatus}
           durationMs={wizard.buildDurationMs}
+          tip={
+            isReconfigure
+              ? "Salve e publique pra aplicar na página ao vivo, ou abra o editor pra revisar."
+              : null
+          }
         />
       )
       break
@@ -150,28 +210,38 @@ export default function StudioCreatePage() {
       ? wizard.builtIds
       : null
 
+  const continueLabel =
+    wizard.stepId === "building" && wizard.buildStatus === "done"
+      ? isReconfigure
+        ? "Salvar e publicar"
+        : "Criar primeira academia"
+      : wizard.stepId === "sections" && isReconfigure
+        ? "Aplicar alterações"
+        : undefined
+
   return (
     <>
       <UniversityCreateShell
         stepId={wizard.stepId}
-        steps={CREATE_STEPS}
+        steps={steps}
         progress={wizard.progress}
         canContinue={wizard.canContinue}
         isFirst={wizard.isFirst}
         isLast={wizard.isLast}
-        continueLabel={
-          wizard.stepId === "building" && wizard.buildStatus === "done"
-            ? "Criar primeira academia"
-            : undefined
-        }
+        continueLabel={continueLabel}
+        notice={isReconfigure ? RECONFIGURE_NOTICE : null}
         hideBack={wizard.stepId === "building" && wizard.buildStatus === "running"}
         loading={wizard.stepId === "building" && wizard.buildStatus === "running"}
+        loadingLabel={isReconfigure ? "Aplicando…" : "Construindo…"}
         onContinue={handleContinue}
         onBack={handleBack}
         onCancel={handleCancel}
         secondaryAction={
           wizard.stepId === "building" && wizard.buildStatus === "done"
-            ? { label: "Abrir universidade", onClick: handleOpenUniversity }
+            ? {
+                label: isReconfigure ? "Abrir editor" : "Abrir universidade",
+                onClick: handleOpenUniversity,
+              }
             : undefined
         }
         railAriaLabel="Configuração da universidade"

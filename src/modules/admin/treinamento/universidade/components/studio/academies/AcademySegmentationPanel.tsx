@@ -1,5 +1,5 @@
 import { useMemo } from "react"
-import { ContentContainer, SegmentedControl, MultiSelect, Icon } from "@smartleader/ui"
+import { SegmentedControl, MultiSelect, Icon } from "@smartleader/ui"
 import {
   SEGMENT_DIMENSIONS,
   getFilterDomains,
@@ -29,7 +29,7 @@ export function AcademySegmentationPanel({ academy, onPatch }: AcademySegmentati
     onPatch({ audience: { ...audience, filters: { ...audience.filters, [dim]: values } } })
 
   return (
-    <ContentContainer>
+    <div className={styles.field}>
       <div className={styles.segHeader}>
         <SegmentedControl<AudienceMode>
           options={[
@@ -63,6 +63,6 @@ export function AcademySegmentationPanel({ academy, onPatch }: AcademySegmentati
           ))}
         </div>
       )}
-    </ContentContainer>
+    </div>
   )
 }

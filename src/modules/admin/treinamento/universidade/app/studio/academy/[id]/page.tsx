@@ -26,19 +26,17 @@ import type {
   PageConfig,
   UndoState,
 } from "@/lib/studio/studio-types"
-import { StudioHeader } from "@/components/studio/studio-header"
 import { BlockPanel } from "@/components/studio/canvas/block-panel"
 import { CanvasArea } from "@/components/studio/canvas/canvas-area"
 import { StudioRightPanel } from "@/components/studio/canvas/studio-right-panel"
 import { UniversityCanvasEditor } from "@/components/studio/canvas/university-canvas-editor"
 import { AcademyCanvasEditor } from "@/components/studio/canvas/academy-canvas-editor"
 import { StudioSetupPanel } from "@/components/studio/studio-setup/StudioSetupPanel"
+import type { LocateSectionRequest } from "@/components/studio/create-wizard/CreateWizardPreview"
 import { PublishModal } from "@/components/studio/publish/publish-modal"
 import { VersionHistory } from "@/components/studio/publish/version-history"
 import { CourseEditorDrawer } from "@/components/studio/drawers/course-editor-drawer"
 import { TrailEditorDrawer } from "@/components/studio/drawers/trail-editor-drawer"
-import { OnboardingChecklist } from "@/components/studio/canvas/onboarding-checklist"
-import { markOnboardingStep } from "@/components/studio/canvas/onboarding-state"
 import { themePresets } from "@/lib/theme-presets"
 
 const STATUS_CONFIG: Record<AcademyStatus, { label: string; className: string }> = {
@@ -78,6 +76,13 @@ export default function AcademyCanvasPage() {
   const nameInputRef = useRef<HTMLInputElement>(null)
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const publishToastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const locateTokenRef = useRef(0)
+  const [locateRequest, setLocateRequest] = useState<LocateSectionRequest | null>(null)
+
+  const handleLocateSection = useCallback((sectionId: string) => {
+    locateTokenRef.current += 1
+    setLocateRequest({ sectionId, token: locateTokenRef.current })
+  }, [])
 
   useEffect(() => {
     let loaded = loadAcademy(id)
@@ -441,9 +446,6 @@ export default function AcademyCanvasPage() {
       /* Preenche o StudioLayout (altura já travada no slot do AppShell). */
       style={themeStyle}
     >
-      <StudioHeader compact embedded>
-        <span aria-hidden />
-      </StudioHeader>
       <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
       <StudioEditorToolbar
         name={academy.name}
@@ -467,7 +469,6 @@ export default function AcademyCanvasPage() {
         onHistory={() => setShowVersionHistory(true)}
         saveStatus={saveStatus}
         onPreview={() => {
-          markOnboardingStep("previewOpened")
           window.open(`/studio/preview/${id}`, "_blank", "noopener,noreferrer")
         }}
         onSave={handleSave}
@@ -481,12 +482,19 @@ export default function AcademyCanvasPage() {
         {isUniversity ? (
           <>
             {/* Curadoria · Seções + Identidade; template é reset secundário. */}
-            <StudioSetupPanel scope="university" config={config} onUpdate={updateConfig} />
+            <StudioSetupPanel
+              scope="university"
+              config={config}
+              onUpdate={updateConfig}
+              currentPageId={id}
+              onLocateSection={handleLocateSection}
+            />
 
             <UniversityCanvasEditor
               config={config}
               onUpdate={updateConfig}
               viewport={viewport}
+              locateRequest={locateRequest}
             />
           </>
         ) : isAcademyPage ? (
@@ -500,6 +508,8 @@ export default function AcademyCanvasPage() {
               onUpdate={updateConfig}
               academy={academy}
               onPatchDraft={handlePatchDraft}
+              currentPageId={id}
+              onLocateSection={handleLocateSection}
             />
 
             <AcademyCanvasEditor
@@ -509,6 +519,8 @@ export default function AcademyCanvasPage() {
               viewport={viewport}
               fallbackName={academy.name}
               fallbackThumbnail={academy.thumbnail}
+              fallbackDescription={academy.description}
+              locateRequest={locateRequest}
             />
           </>
         ) : (
@@ -569,41 +581,6 @@ export default function AcademyCanvasPage() {
           )}
         </div>
       )}
-
-      <OnboardingChecklist
-        hasPageReady={
-          isUniversity
-            ? Boolean(
-                config.themeId ||
-                  (config.landing?.sectionOrder && config.landing.sectionOrder.length > 0) ||
-                  (config.landing && Object.keys(config.landing).length > 0),
-              )
-            : Boolean(
-                config.themeId ||
-                  config.academyContent ||
-                  config.components.length > 0,
-              )
-        }
-        hasIdentity={Boolean(
-          config.themeId ||
-            config.landing?.customLogoUrl ||
-            config.landing?.customizer?.customFont ||
-            config.landing?.customizer?.customRadius != null ||
-            config.landing?.customizer?.baseColor,
-        )}
-        hasCurated={Boolean(
-          (config.landing?.sectionOrder && config.landing.sectionOrder.length > 0) ||
-            (config.landing?.sectionVisibility &&
-              Object.keys(config.landing.sectionVisibility).length > 0) ||
-            (config.landing?.categoryNames &&
-              Object.keys(config.landing.categoryNames).length > 0) ||
-            (config.academyContent?.sectionOrder &&
-              config.academyContent.sectionOrder.length > 0) ||
-            (config.academyContent?.sectionVisibility &&
-              Object.keys(config.academyContent.sectionVisibility).length > 0),
-        )}
-        hasPublished={versions.length > 0}
-      />
 
       <CourseEditorDrawer
         open={

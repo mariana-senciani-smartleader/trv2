@@ -1,12 +1,8 @@
 import { useCallback, useMemo, useState } from "react"
 import {
-  Table,
-  type TableColumn,
-  TableCardHeader,
   Tag,
   type TagProps,
   Checkbox,
-  DropdownMenu,
   EmptyState,
   Modal,
   MultiSelect,
@@ -16,7 +12,6 @@ import {
 import {
   MOCK_CONTEUDOS,
   getConteudos,
-  formatEnrolled,
   type ConteudoItem,
   type ConteudoTipo,
 } from "@/lib/studio/studio-conteudos-data"
@@ -41,11 +36,14 @@ export interface AcademyContentsPanelProps {
   onPatch: (patch: Partial<AcademyDraft>) => void
 }
 
+/**
+ * Lista compacta de conteúdos atrelados · cabe no rail de 320px do Studio.
+ * (A Table larga do detalhe full-page não entra aqui.)
+ */
 export function AcademyContentsPanel({ academy, onPatch }: AcademyContentsPanelProps) {
   const [addOpen, setAddOpen] = useState(false)
   const [toAdd, setToAdd] = useState<string[]>([])
 
-  /* Links atuais · quando o config ainda não foi editado, deriva do mock. */
   const links = useMemo<AcademyContentLink[]>(
     () =>
       academy.config.academyContents ??
@@ -76,6 +74,8 @@ export function AcademyContentsPanel({ academy, onPatch }: AcademyContentsPanelP
     [links],
   )
 
+  const visibleCount = rows.filter((r) => r.link.visible).length
+
   const toggleVisible = (contentId: string, visible: boolean) =>
     saveLinks(links.map((l) => (l.contentId === contentId ? { ...l, visible } : l)))
 
@@ -89,105 +89,77 @@ export function AcademyContentsPanel({ academy, onPatch }: AcademyContentsPanelP
     setAddOpen(false)
   }
 
-  const columns = useMemo<TableColumn<ContentRow>[]>(
-    () => [
-      { key: "name", header: "Conteúdo", render: (r) => <strong>{r.item.name}</strong> },
-      {
-        key: "type",
-        header: "Tipo",
-        render: (r) => {
-          const t = TIPO_TAG[r.item.type]
-          return <Tag color={t.color}>{t.label}</Tag>
-        },
-      },
-      { key: "duration", header: "Duração", render: (r) => r.item.duration },
-      {
-        key: "enrolled",
-        header: "Inscritos",
-        align: "right",
-        render: (r) => formatEnrolled(r.item.enrolled),
-      },
-      {
-        key: "visible",
-        header: "Visível",
-        render: (r) => (
-          <Checkbox
-            checked={r.link.visible}
-            onChange={(v) => toggleVisible(r.item.id, v)}
-            aria-label={`Visibilidade de ${r.item.name}`}
-          />
-        ),
-      },
-      {
-        key: "actions",
-        header: "",
-        width: 56,
-        align: "right",
-        render: (r) => (
-          <DropdownMenu
-            placement="bottom-end"
-            trigger={
-              <button type="button" className={styles.kebab} aria-label={`Ações de ${r.item.name}`}>
-                <Icon name="dots-vertical" size={18} />
-              </button>
-            }
-            items={[
-              {
-                id: "detach",
-                label: "Desatrelar",
-                icon: <Icon name="trash-03" size={16} />,
-                destructive: true,
-                onSelect: () => detach(r.item.id),
-              },
-            ]}
-          />
-        ),
-      },
-    ],
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- toggleVisible/detach são estáveis o suficiente (dependem de links via saveLinks); recriar as colunas a cada mudança de links é intencional
-    [links],
-  )
-
   return (
-    <>
-      <Table<ContentRow>
-        columns={columns}
-        data={rows}
-        rowKey={(r) => r.item.id}
-        header={
-          <TableCardHeader
-            title="Conteúdos"
-            badge={String(rows.length)}
-            subtitle="Conteúdos atrelados a esta academia e sua visibilidade."
-            actions={
-              <Button
-                variant="secondary"
-                iconLeading={<Icon name="plus" size={16} />}
-                onClick={() => setAddOpen(true)}
-                disabled={available.length === 0}
-              >
-                Adicionar conteúdo
-              </Button>
-            }
-          />
-        }
-        empty={
-          <EmptyState
-            icon={<Icon name="book-open-01" size={24} />}
-            title="Nenhum conteúdo atrelado"
-            subtitle="Atrele cursos, vídeos e trilhas pra montar o catálogo desta academia."
-            action={
-              available.length > 0
-                ? {
-                    label: "Adicionar conteúdo",
-                    icon: <Icon name="plus" size={16} />,
-                    onClick: () => setAddOpen(true),
-                  }
-                : undefined
-            }
-          />
-        }
-      />
+    <div className={styles.contentsRail}>
+      <p className={styles.panelHint}>
+        Conteúdos atrelados a esta academia e a visibilidade na prévia.
+      </p>
+
+      <div className={styles.contentsRailBar}>
+        <span className={styles.contentsRailMeta}>
+          {rows.length} atrelado{rows.length === 1 ? "" : "s"}
+          {rows.length > 0 ? (
+            <span className={styles.contentsRailMetaMuted}> · {visibleCount} na prévia</span>
+          ) : null}
+        </span>
+        <button
+          type="button"
+          className={styles.contentsRailAdd}
+          onClick={() => setAddOpen(true)}
+          disabled={available.length === 0}
+        >
+          + Adicionar
+        </button>
+      </div>
+
+      {rows.length === 0 ? (
+        <EmptyState
+          icon={<Icon name="book-open-01" size={24} />}
+          title="Nenhum conteúdo"
+          subtitle="Atrele cursos, vídeos e trilhas ao catálogo desta academia."
+          action={
+            available.length > 0
+              ? {
+                  label: "Adicionar conteúdo",
+                  icon: <Icon name="plus" size={16} />,
+                  onClick: () => setAddOpen(true),
+                }
+              : undefined
+          }
+        />
+      ) : (
+        <ul className={styles.contentsRailList}>
+          {rows.map(({ link, item }) => {
+            const tipo = TIPO_TAG[item.type]
+            return (
+              <li key={item.id} className={styles.contentsRailItem}>
+                <div className={styles.contentsRailItemMain}>
+                  <p className={styles.contentsRailName}>{item.name}</p>
+                  <div className={styles.contentsRailTags}>
+                    <Tag color={tipo.color}>{tipo.label}</Tag>
+                    <span className={styles.contentsRailDuration}>{item.duration}</span>
+                  </div>
+                </div>
+                <div className={styles.contentsRailItemActions}>
+                  <Checkbox
+                    checked={link.visible}
+                    onChange={(v) => toggleVisible(item.id, v)}
+                    aria-label={`Visível na prévia: ${item.name}`}
+                  />
+                  <button
+                    type="button"
+                    className={styles.contentsRailDetach}
+                    onClick={() => detach(item.id)}
+                    aria-label={`Desatrelar ${item.name}`}
+                  >
+                    <Icon name="trash-03" size={16} />
+                  </button>
+                </div>
+              </li>
+            )
+          })}
+        </ul>
+      )}
 
       <Modal
         open={addOpen}
@@ -224,6 +196,6 @@ export function AcademyContentsPanel({ academy, onPatch }: AcademyContentsPanelP
           onChange={setToAdd}
         />
       </Modal>
-    </>
+    </div>
   )
 }

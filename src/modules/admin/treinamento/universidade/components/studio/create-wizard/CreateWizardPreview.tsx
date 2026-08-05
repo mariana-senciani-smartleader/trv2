@@ -22,30 +22,18 @@ function buildOrderedMap(savedIds?: Record<string, string[]>): Record<string, Ac
   const academyById = new Map(academies.map((a) => [a.id, a]))
 
   for (const cat of academyCategories) {
-    const allForCat = academies.filter((a) => a.category === cat.id)
-    if (cat.id === "recomendada") {
-      const ids = savedIds?.["recomendada"]
-      if (ids && ids.length > 0) {
-        map["recomendada"] = ids
-          .map((id) => academyById.get(id))
-          .filter((a): a is Academy => Boolean(a))
-      } else {
-        map["recomendada"] = academies.slice(0, 6)
-      }
-      continue
-    }
     const ids = savedIds?.[cat.id]
-    if (ids && ids.length > 0) {
-      const ordered = ids
+    if (ids !== undefined) {
+      map[cat.id] = ids
         .map((id) => academyById.get(id))
         .filter((a): a is Academy => Boolean(a))
-      for (const a of allForCat) {
-        if (!ordered.find((x) => x.id === a.id)) ordered.push(a)
-      }
-      map[cat.id] = ordered
-    } else {
-      map[cat.id] = allForCat
+      continue
     }
+    if (cat.id === "recomendada") {
+      map["recomendada"] = academies.slice(0, 6)
+      continue
+    }
+    map[cat.id] = academies.filter((a) => a.category === cat.id)
   }
   return map
 }
@@ -95,6 +83,17 @@ export function CreateWizardPreview({
   const handleSectionOrderChange = useCallback(
     (next: string[]) => {
       onUpdate({ ...config, landing: { ...landing, sectionOrder: next } })
+    },
+    [config, landing, onUpdate],
+  )
+
+  const handleOrderedMapChange = useCallback(
+    (next: Record<string, Academy[]>) => {
+      const ids: Record<string, string[]> = {}
+      for (const [catId, list] of Object.entries(next)) {
+        ids[catId] = list.map((a) => a.id)
+      }
+      onUpdate({ ...config, landing: { ...landing, orderedMap: ids } })
     },
     [config, landing, onUpdate],
   )
@@ -163,6 +162,7 @@ export function CreateWizardPreview({
                 controlledCategoryNames={landing.categoryNames}
                 controlledCategoryDescs={landing.categoryDescs}
                 controlledOrderedMap={orderedMap}
+                onOrderedMapChange={handleOrderedMapChange}
                 controlledHeroTitle={landing.heroTitle}
                 controlledHeroSubtitle={landing.heroSubtitle}
                 controlledHeroStats={landing.heroStats}

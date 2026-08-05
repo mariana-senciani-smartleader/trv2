@@ -388,6 +388,9 @@ function TallAcademyCard({
   academy, index, isEditMode, isDragging,
   onDragStart, onDragOver, onDragEnd, onClick, priorityImage, progress = 0,
   isMandatory: isMandatoryProp, onRemove,
+  curateMode = false,
+  replacePool = [],
+  onReplace,
 }: {
   academy: Academy; index: number; isEditMode: boolean; isDragging: boolean
   onDragStart: (i: number) => void
@@ -397,9 +400,43 @@ function TallAcademyCard({
   priorityImage?: boolean; progress?: number
   /** Quando definido, sobrescreve `academy.isMandatory`. */
   isMandatory?: boolean
-  /** Em edit mode, callback para remover o card da linha. */
+  /** Em edit/curate mode, callback para remover o card da linha. */
   onRemove?: (a: Academy) => void
+  /**
+   * Curadoria no Studio (reorderOnly): trocar/remover academia sem edição
+   * inline de textos/foto/tags.
+   */
+  curateMode?: boolean
+  /** Academias disponíveis pra substituir esta no slot. */
+  replacePool?: Academy[]
+  onReplace?: (next: Academy) => void
 }) {
+  const canCurate = curateMode || isEditMode
+  const [replaceOpen, setReplaceOpen] = useState(false)
+  const [replaceSearch, setReplaceSearch] = useState("")
+  const replaceRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!replaceOpen) return
+    function onDocClick(e: MouseEvent) {
+      if (replaceRef.current && !replaceRef.current.contains(e.target as Node)) {
+        setReplaceOpen(false)
+      }
+    }
+    document.addEventListener("mousedown", onDocClick)
+    return () => document.removeEventListener("mousedown", onDocClick)
+  }, [replaceOpen])
+
+  const replaceFiltered = useMemo(() => {
+    const q = replaceSearch.trim().toLowerCase()
+    if (!q) return replacePool
+    return replacePool.filter(
+      (a) =>
+        a.name.toLowerCase().includes(q) ||
+        a.shortDescription.toLowerCase().includes(q),
+    )
+  }, [replacePool, replaceSearch])
+
   const isCompleted = progress >= 100
   const showMandatory = isMandatoryProp ?? academy.isMandatory ?? false
 
@@ -453,22 +490,23 @@ function TallAcademyCard({
   }
 
   const handleCardClick = () => {
-    if (!isEditMode) onClick(academy)
+    if (!canCurate) onClick(academy)
   }
 
   return (
     <div
-      draggable={isEditMode}
+      ref={replaceRef}
+      draggable={canCurate}
       onDragStart={() => onDragStart(index)}
       onDragOver={(e) => onDragOver(e, index)}
       onDragEnd={onDragEnd}
       className={`group relative flex flex-col flex-shrink-0 rounded-2xl overflow-hidden cursor-pointer snap-start transition-all duration-300 hover:scale-[1.03] hover:z-10
         ${isDragging ? "opacity-40 scale-95" : ""}
-        ${isEditMode ? "ring-2 ring-dashed ring-primary/40 hover:ring-primary" : ""}`}
+        ${canCurate ? "ring-2 ring-dashed ring-primary/40 hover:ring-primary" : ""}`}
       style={{ aspectRatio: "2/3.9" }}
     >
-      {/* Botão de remover (apenas em edit mode) */}
-      {isEditMode && onRemove && (
+      {/* Remover da linha (edit ou curadoria Studio) */}
+      {canCurate && onRemove && (
         <button
           type="button"
           onClick={(e) => {
@@ -483,17 +521,17 @@ function TallAcademyCard({
         </button>
       )}
       <div
-        role={isEditMode ? undefined : "button"}
-        tabIndex={isEditMode ? -1 : 0}
+        role={canCurate ? undefined : "button"}
+        tabIndex={canCurate ? -1 : 0}
         onClick={handleCardClick}
         onKeyDown={(e) => {
-          if (isEditMode) return
+          if (canCurate) return
           if (e.key === "Enter" || e.key === " ") {
             e.preventDefault()
             onClick(academy)
           }
         }}
-        className={`flex flex-col flex-1 min-h-0 w-full h-full text-left ${isEditMode ? "cursor-default" : "cursor-pointer"}`}
+        className={`flex flex-col flex-1 min-h-0 w-full h-full text-left ${canCurate ? "cursor-default" : "cursor-pointer"}`}
       >
         {/* Hero — imagem + título/subtítulo */}
         <div className="relative flex-1 min-h-[52%] w-full overflow-hidden">
@@ -533,7 +571,7 @@ function TallAcademyCard({
             </div>
           </div>
 
-          {isEditMode && (
+          {canCurate && (
             <div
               className="absolute top-2 left-2 z-20 flex items-center justify-center h-8 w-8 rounded-xl bg-black/60 backdrop-blur-sm border border-white/20 cursor-grab active:cursor-grabbing"
               title="Arraste para reordenar"
@@ -543,9 +581,7 @@ function TallAcademyCard({
             </div>
           )}
 
-          {/* Overlay clicável "Trocar foto" — só em modo edit. Cobre só a
-              metade superior pra não conflitar com os inputs de
-              título/descrição/tags abaixo. */}
+          {/* Overlay clicável "Trocar foto" — só em modo edit completo. */}
           {isEditMode && (
             <button
               type="button"
@@ -655,10 +691,28 @@ function TallAcademyCard({
               </div>
             )}
             <div className="flex items-center gap-2 overflow-hidden h-8">
-              <div className="flex items-center gap-2 translate-y-8 group-hover:translate-y-0 opacity-0 group-hover:opacity-100 transition-all duration-300 ease-out">
-                <span className="text-white text-[12px] font-semibold whitespace-nowrap">Entrar nessa academia</span>
-                <ArrowRight className="h-3.5 w-3.5 text-primary flex-shrink-0" />
-              </div>
+              {curateMode && onReplace ? (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    setReplaceOpen((v) => !v)
+                  }}
+                  className="flex items-center gap-2 translate-y-8 group-hover:translate-y-0 opacity-0 group-hover:opacity-100 focus:translate-y-0 focus:opacity-100 transition-all duration-300 ease-out rounded-full bg-white px-3 py-1.5 text-[12px] font-semibold text-zinc-900 shadow-lg"
+                  aria-haspopup="menu"
+                  aria-expanded={replaceOpen}
+                >
+                  Trocar academia
+                  <ArrowRight className="h-3.5 w-3.5 flex-shrink-0" />
+                </button>
+              ) : (
+                <div className="flex items-center gap-2 translate-y-8 group-hover:translate-y-0 opacity-0 group-hover:opacity-100 transition-all duration-300 ease-out">
+                  <span className="text-white text-[12px] font-semibold whitespace-nowrap">
+                    Entrar nessa academia
+                  </span>
+                  <ArrowRight className="h-3.5 w-3.5 text-primary flex-shrink-0" />
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -682,6 +736,65 @@ function TallAcademyCard({
         </div>
       </div>
 
+      {replaceOpen && curateMode && onReplace ? (
+        <div
+          className="absolute top-12 left-2 right-2 z-40 rounded-xl border border-border bg-card shadow-2xl overflow-hidden"
+          role="menu"
+        >
+          <div className="p-2 border-b border-border">
+            <input
+              type="text"
+              autoFocus
+              value={replaceSearch}
+              onChange={(e) => setReplaceSearch(e.target.value)}
+              placeholder="Buscar academia..."
+              className="w-full px-3 py-2 text-xs rounded-md border border-border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-violet-400/60"
+            />
+          </div>
+          <div className="max-h-[40vh] overflow-y-auto">
+            {replaceFiltered.length === 0 ? (
+              <p className="px-3 py-6 text-center text-xs text-muted-foreground">
+                Nenhuma academia disponível.
+              </p>
+            ) : (
+              <ul className="py-1">
+                {replaceFiltered.map((a) => (
+                  <li key={a.id}>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        onReplace(a)
+                        setReplaceOpen(false)
+                        setReplaceSearch("")
+                      }}
+                      className="w-full flex items-center gap-2.5 px-3 py-2 text-left hover:bg-muted/50 transition-colors"
+                    >
+                      <div className="relative h-8 w-8 rounded-md overflow-hidden border border-border shrink-0 bg-muted">
+                        <Image
+                          src={a.thumbnail || "/placeholder.svg"}
+                          alt=""
+                          fill
+                          sizes="32px"
+                          className="object-cover"
+                        />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-xs font-medium text-foreground truncate">
+                          {a.name}
+                        </p>
+                        <p className="text-[10px] text-muted-foreground truncate">
+                          {a.shortDescription}
+                        </p>
+                      </div>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+      ) : null}
     </div>
   )
 }
@@ -720,6 +833,7 @@ export function CategoryRow({
   onDragStart, onDragOver, onDragEnd, orderedMap, setOrderedMap,
   onTitleChange, onDescriptionChange, isFirstRow = false, progressMap,
   availablePool,
+  curateMode = false,
 }: {
   categoryId: string; title: string; description: string
   onSelect: (a: Academy) => void; isEditMode: boolean
@@ -738,9 +852,15 @@ export function CategoryRow({
    * ainda não estão na linha.
    */
   availablePool?: Academy[]
+  /**
+   * Studio reorderOnly · permite add/remove/trocar academias sem edição
+   * inline de textos/foto.
+   */
+  curateMode?: boolean
 }) {
   const { ref: scrollRef, canLeft, canRight, scroll } = useScrollRow()
   const items = useMemo(() => orderedMap[categoryId] ?? [], [orderedMap, categoryId])
+  const canCurate = curateMode || isEditMode
 
   // Pool de academias adicionáveis: todas que ainda não estão na linha
   const available = useMemo(() => {
@@ -763,9 +883,16 @@ export function CategoryRow({
     }))
   }
 
-  // Em runtime (sem edit mode), linha vazia some. Em edit mode, mostramos
+  function replaceAcademy(from: Academy, to: Academy) {
+    setOrderedMap((prev) => ({
+      ...prev,
+      [categoryId]: (prev[categoryId] ?? []).map((a) => (a.id === from.id ? to : a)),
+    }))
+  }
+
+  // Em runtime (sem edit/curate), linha vazia some. Em curadoria, mostramos
   // pelo menos a opção de adicionar para o admin reativar a linha.
-  if (items.length === 0 && !isEditMode) return null
+  if (items.length === 0 && !canCurate) return null
 
   return (
     <section className="mb-8">
@@ -808,16 +935,20 @@ export function CategoryRow({
             <div key={academy.id} className="flex-shrink-0 w-[68vw] sm:w-[290px] md:w-[314px] snap-start">
               <TallAcademyCard
                 academy={academy} index={index} isEditMode={isEditMode}
+                curateMode={curateMode}
                 isDragging={dragState?.catId === categoryId && dragState?.index === index}
                 onDragStart={(i) => onDragStart(i, categoryId)}
                 onDragOver={(e, i) => onDragOver(e, i, categoryId)}
                 onDragEnd={onDragEnd} onClick={onSelect}
                 priorityImage={isFirstRow && index < 4}
                 progress={progressMap?.[academy.id] ?? 0}
-                onRemove={isEditMode ? removeAcademy : undefined} />
+                onRemove={canCurate ? removeAcademy : undefined}
+                replacePool={available}
+                onReplace={curateMode ? (next) => replaceAcademy(academy, next) : undefined}
+              />
             </div>
           ))}
-          {isEditMode && available.length > 0 && (
+          {canCurate && available.length > 0 && (
             <div className="flex-shrink-0 w-[68vw] sm:w-[290px] md:w-[314px] snap-start">
               <AddAcademyTile available={available} onAdd={addAcademy} />
             </div>
@@ -888,7 +1019,7 @@ function AddAcademyTile({
         <div className="flex items-center justify-center h-12 w-12 rounded-full bg-violet-500/15 border border-violet-400/40">
           <Plus className="h-6 w-6" />
         </div>
-        <span className="text-sm font-semibold">Adicionar academia</span>
+        <span className="text-sm font-semibold">Adicionar uma academia</span>
         <span className="text-[11px] text-violet-300/70">
           {available.length} disponíve{available.length === 1 ? "l" : "is"}
         </span>
@@ -1792,6 +1923,8 @@ export function UniversityLanding({
   const inlineEditEnabled = isEditMode && !reorderOnlyMode
   const customizerEnabled = !hideCustomizer && (inlineEditEnabled || reorderOnlyMode)
   const sectionReorderEnabled = isEditMode || reorderOnlyMode
+  /** Curadoria de academias nas linhas · ligada no Studio (reorderOnly). */
+  const academyCurateEnabled = reorderOnlyMode || inlineEditEnabled
 
   // ── Customizer ────────────────────────────────────────────────────────────
   const [internalCustomizer, setInternalCustomizer] = useState<LandingCustomizerState>({})
@@ -1820,8 +1953,8 @@ export function UniversityLanding({
   }, [orderedMap])
   const progressMap = useMemo(() => getAllProgress(allAcademyIds), [allAcademyIds])
 
-  // eslint-disable-next-line react-hooks/set-state-in-effect -- limpa o dragState quando sai do modo de edição inline
-  useEffect(() => { if (!inlineEditEnabled) setDragState(null) }, [inlineEditEnabled])
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- limpa o dragState quando sai da curadoria
+  useEffect(() => { if (!academyCurateEnabled) setDragState(null) }, [academyCurateEnabled])
 
   useEffect(() => () => {
     if (recommendationsCloseRef.current) clearTimeout(recommendationsCloseRef.current)
@@ -2041,19 +2174,17 @@ export function UniversityLanding({
       cat.id !== "operacoes" &&
       cat.id !== "continue",
   )
+  /* Ordem canônica = LANDING_SECTIONS (mesmo catálogo do painel Design).
+     Categorias extras do tema (fora do catálogo) entram no fim. */
   const defaultSectionOrder = useMemo(() => {
-    const order: string[] = ["hero"]
-    visibleCategoriesForOrder.forEach((cat, idx) => {
-      order.push(`category.${cat.id}`)
-      if (idx === 0) {
-        order.push("uc-promo")
-        order.push("academy-showcase")
-      }
-      if (cat.id === "comercial") order.push("featured-trail")
-    })
-    order.push("academy-destaques")
-    order.push("learning-trails")
-    return order
+    const catalogIds = LANDING_SECTIONS.map((s) => s.id)
+    const catalogCatIds = new Set(
+      catalogIds.filter((id) => id.startsWith("category.")).map((id) => id.slice("category.".length)),
+    )
+    const extraCats = visibleCategoriesForOrder
+      .map((cat) => `category.${cat.id}`)
+      .filter((id) => !catalogCatIds.has(id.slice("category.".length)))
+    return [...catalogIds, ...extraCats]
   }, [visibleCategoriesForOrder])
   const allSectionIds = useMemo(() => {
     const ids = new Set<string>(defaultSectionOrder)
@@ -2211,8 +2342,9 @@ export function UniversityLanding({
           // Seções dinâmicas de categoria
           visibleCategories.forEach((cat, catIndex) => {
             const id = `category.${cat.id}`
+            const displayName = categoryNames[cat.id] ?? cat.name
             renderers[id] = {
-              label: `Linha "${cat.name}"`,
+              label: displayName,
               node: (
                 <div
                   className={`uc-animate uc-fade-up uc-delay-${Math.min(catIndex + 3, 7)}`}
@@ -2220,10 +2352,11 @@ export function UniversityLanding({
                   <CategoryRow
                     isFirstRow={catIndex === 0}
                     categoryId={cat.id}
-                    title={categoryNames[cat.id] ?? cat.name}
+                    title={displayName}
                     description={categoryDescs[cat.id] ?? cat.description}
                     onSelect={onSelectAcademy}
                     isEditMode={inlineEditEnabled}
+                    curateMode={academyCurateEnabled}
                     dragState={dragState}
                     onDragStart={handleDragStart}
                     onDragOver={handleDragOver}
@@ -2265,25 +2398,59 @@ export function UniversityLanding({
             }
           }
           renderers["academy-destaques"] = {
-            label: "Destaques",
+            label: "Conteúdos em destaque",
             node: <AcademyDestaquesRow onSelectContent={setSelectedContent} />,
           }
 
-          // Ordem default = sequência atual da landing
-          const defaultOrder: string[] = []
-          visibleCategories.forEach((cat, catIndex) => {
-            defaultOrder.push(`category.${cat.id}`)
-            if (catIndex === 0) {
-              defaultOrder.push("uc-promo")
-              defaultOrder.push("academy-showcase")
-            }
-            if (cat.id === "comercial" && renderers["featured-trail"]) {
-              defaultOrder.push("featured-trail")
-            }
-          })
-          defaultOrder.push("academy-destaques")
+          renderers["learning-trails"] = {
+            label: "Trilhas de Aprendizado",
+            node: (
+              <section className="mb-10 mt-4 uc-animate uc-fade-up uc-delay-4">
+                <div className="flex items-center gap-2 mb-1">
+                  <MapIcon className="h-5 w-5 text-primary" />
+                  <EditableText
+                    textKey="learningTrails.title"
+                    defaultValue="Trilhas de Aprendizado"
+                    as="h2"
+                    className="text-foreground text-lg font-bold"
+                  />
+                </div>
+                <EditableText
+                  textKey="learningTrails.subtitle"
+                  defaultValue="Percursos estruturados para sua evolução"
+                  as="p"
+                  className="text-muted-foreground text-sm mb-5"
+                />
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
+                  {learningTrails.slice(1).map((trail, idx) => (
+                    <TrailCard
+                      key={trail.id}
+                      thumbnail={trail.thumbnail}
+                      title={trail.title}
+                      description={trail.description}
+                      tags={trail.tags}
+                      level={trail.level}
+                      courses={trail.courses}
+                      duration={trail.duration}
+                      enrolled={trail.enrolled}
+                      progress={trail.progress}
+                      index={idx}
+                      onClick={() => setSelectedTrail(trail)}
+                    />
+                  ))}
+                </div>
+              </section>
+            ),
+          }
 
-          // Aplica override do usuário (filtra IDs inválidos e anexa novos)
+          /* Default = LANDING_SECTIONS (painel Design) ∩ renderers disponíveis.
+             Categorias extras do tema entram no fim. */
+          const catalogRest = LANDING_SECTIONS.map((s) => s.id).filter(
+            (id) => id !== "hero" && Boolean(renderers[id]),
+          )
+          const extraIds = Object.keys(renderers).filter((id) => !catalogRest.includes(id))
+          const defaultOrder = [...catalogRest, ...extraIds]
+
           const allIds = Object.keys(renderers)
           const userOrder = controlledSectionOrder?.filter((id) => allIds.includes(id))
           const finalOrder = userOrder
@@ -2300,49 +2467,6 @@ export function UniversityLanding({
             )
           })
         })()}
-
-        {/* ─────────────────────────────────────────────────────────────────────
-            TRILHAS DE APRENDIZADO — mesmo componente da aba Trilhas na academia
-        ──────────────────────────────────────────────────────────────────── */}
-        <EditableSection sectionId="learning-trails" label="Trilhas de Aprendizado">
-        <section className="mb-10 mt-4 uc-animate uc-fade-up uc-delay-4">
-          <div className="flex items-center gap-2 mb-1">
-            <MapIcon className="h-5 w-5 text-primary" />
-            <EditableText
-              textKey="learningTrails.title"
-              defaultValue="Trilhas de Aprendizado"
-              as="h2"
-              className="text-foreground text-lg font-bold"
-            />
-          </div>
-          <EditableText
-            textKey="learningTrails.subtitle"
-            defaultValue="Percursos estruturados para sua evolução"
-            as="p"
-            className="text-muted-foreground text-sm mb-5"
-          />
-
-          {/* Trail grid · delega cada card pro TrailCard do @smartleader/ui. */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
-            {learningTrails.slice(1).map((trail, idx) => (
-              <TrailCard
-                key={trail.id}
-                thumbnail={trail.thumbnail}
-                title={trail.title}
-                description={trail.description}
-                tags={trail.tags}
-                level={trail.level}
-                courses={trail.courses}
-                duration={trail.duration}
-                enrolled={trail.enrolled}
-                progress={trail.progress}
-                index={idx}
-                onClick={() => setSelectedTrail(trail)}
-              />
-            ))}
-          </div>
-        </section>
-        </EditableSection>
 
       </div>
     </div>

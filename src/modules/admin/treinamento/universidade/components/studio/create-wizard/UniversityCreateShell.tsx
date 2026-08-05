@@ -22,6 +22,8 @@ export interface UniversityCreateShellProps {
   /** Estado de loading no botão primário. */
   loading?: boolean
   loadingLabel?: string
+  /** Aviso no topo do rail (ex.: reconfigurando universidade existente). */
+  notice?: string | null
   onContinue: () => void
   onBack: () => void
   onCancel: () => void
@@ -44,6 +46,7 @@ export function UniversityCreateShell({
   hideBack = false,
   loading = false,
   loadingLabel = "Construindo…",
+  notice = null,
   onContinue,
   onBack,
   onCancel,
@@ -92,6 +95,11 @@ export function UniversityCreateShell({
           <div key={stepId} className={styles.content}>
             <div className={styles.scroll}>
               <div className={styles.scrollInner}>
+                {notice ? (
+                  <p className={styles.notice} role="status">
+                    {notice}
+                  </p>
+                ) : null}
                 <p className={styles.eyebrow}>{step.eyebrow}</p>
                 <h1 className={styles.title}>{step.title}</h1>
                 <p className={styles.description}>{step.description}</p>

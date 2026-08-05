@@ -70,7 +70,8 @@ export default function StudioHubPage() {
   }
 
   const hasContent = universityHasContent(university)
-  const openCreateWizard = () => router.push("/studio/create")
+  const openCreateWizard = () =>
+    router.push(hasContent ? "/studio/create?mode=reconfigure" : "/studio/create")
 
   const peopleCount = useMemo(() => {
     if (typeof window === "undefined") return 0
@@ -106,56 +107,14 @@ export default function StudioHubPage() {
                 onOpenPreview={() => window.open(`/studio/preview/${UNIVERSITY_ID}`, "_blank")}
               />
 
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "flex-end",
-                  gap: 8,
-                  marginBottom: "var(--sl-spacing-md)",
-                }}
-              >
-                {hasContent ? (
-                  <>
-                    <button
-                      type="button"
-                      onClick={openCreateWizard}
-                      style={{
-                        display: "inline-flex",
-                        alignItems: "center",
-                        height: 40,
-                        padding: "0 14px",
-                        border: "1px solid rgba(255,255,255,0.14)",
-                        borderRadius: 10,
-                        background: "transparent",
-                        color: "rgba(255,255,255,0.78)",
-                        fontSize: 14,
-                        fontWeight: 500,
-                        cursor: "pointer",
-                      }}
-                    >
-                      Reconfigurar
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => router.push(`/studio/academy/${UNIVERSITY_ID}`)}
-                      style={{
-                        display: "inline-flex",
-                        alignItems: "center",
-                        height: 40,
-                        padding: "0 16px",
-                        border: "none",
-                        borderRadius: 10,
-                        background: "linear-gradient(90deg, #7c3aed, #4f46e5)",
-                        color: "#fff",
-                        fontSize: 14,
-                        fontWeight: 600,
-                        cursor: "pointer",
-                      }}
-                    >
-                      Editar universidade
-                    </button>
-                  </>
-                ) : (
+              {!hasContent ? (
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "flex-end",
+                    marginBottom: "var(--sl-spacing-md)",
+                  }}
+                >
                   <button
                     type="button"
                     onClick={openCreateWizard}
@@ -175,8 +134,8 @@ export default function StudioHubPage() {
                   >
                     Criar universidade
                   </button>
-                )}
-              </div>
+                </div>
+              ) : null}
 
               {university && (
                 <UniversityCard

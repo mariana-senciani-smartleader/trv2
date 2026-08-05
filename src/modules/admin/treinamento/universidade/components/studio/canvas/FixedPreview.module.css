@@ -1,0 +1,35 @@
+/* Preview fixo · scroll nativo na largura do viewport (sem zoom / Ajustar). */
+
+.viewport {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  /* ~10% mais escuro que o painel lateral (StudioSetupPanel · --sl-bg-primary) */
+  background: color-mix(in srgb, black 10%, var(--sl-bg-primary));
+}
+
+.frame {
+  margin: 0 auto;
+  min-height: 100%;
+  transition: max-width 0.3s ease-in-out;
+}
+
+@keyframes sectionLocatePulse {
+  0% {
+    outline-color: transparent;
+  }
+  25% {
+    outline-color: color-mix(in srgb, var(--sl-brand-500) 85%, transparent);
+  }
+  100% {
+    outline-color: transparent;
+  }
+}
+
+.sectionLocatePulse {
+  animation: sectionLocatePulse 1s ease-out;
+  outline: 2px solid transparent;
+  outline-offset: 4px;
+  border-radius: 12px;
+}

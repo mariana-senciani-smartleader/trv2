@@ -1,0 +1,159 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.headingRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.heading {
+  margin: 0;
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-semibold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--sl-text-tertiary);
+}
+
+.status {
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-brand-400);
+  text-align: right;
+}
+
+.modeToggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 4px;
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-bg-secondary);
+}
+
+.modeBtn {
+  height: 32px;
+  border: none;
+  border-radius: var(--sl-radius-sm);
+  background: transparent;
+  color: var(--sl-text-tertiary);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-semibold);
+  cursor: pointer;
+}
+
+.modeBtnActive {
+  background: var(--sl-bg-primary);
+  color: var(--sl-text-primary);
+  box-shadow: 0 1px 2px color-mix(in srgb, black 25%, transparent);
+}
+
+.search {
+  width: 100%;
+  box-sizing: border-box;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-bg-secondary);
+  color: var(--sl-text-primary);
+  font: inherit;
+  font-size: var(--sl-text-sm);
+}
+
+.search::placeholder {
+  color: var(--sl-text-tertiary);
+}
+
+.search:focus {
+  outline: none;
+  border-color: var(--sl-brand-500);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--sl-brand-500) 28%, transparent);
+}
+
+.themeList {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 220px;
+  overflow-y: auto;
+  padding: 4px;
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-bg-secondary);
+}
+
+.themeRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: var(--sl-radius-sm);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  color: var(--sl-text-secondary);
+}
+
+.themeRow:hover {
+  background: color-mix(in srgb, white 4%, var(--sl-bg-secondary));
+  color: var(--sl-text-primary);
+}
+
+.themeRowSelected {
+  border-color: var(--sl-brand-500);
+  background: color-mix(in srgb, var(--sl-brand-500) 16%, transparent);
+  color: var(--sl-text-primary);
+}
+
+.dots {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, white 12%, transparent);
+}
+
+.themeName {
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.empty {
+  margin: 0;
+  padding: 12px;
+  text-align: center;
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+}
+
+.clearTheme {
+  display: block;
+  width: 100%;
+  padding: 8px;
+  border: none;
+  background: transparent;
+  color: var(--sl-text-tertiary);
+  font-size: var(--sl-text-xs);
+  text-align: center;
+  cursor: pointer;
+}
+
+.clearTheme:hover {
+  color: var(--sl-text-primary);
+}

@@ -6,8 +6,8 @@ import { academies } from "@/lib/academy-data"
 import type { Academy } from "@/lib/academy-data"
 import { themePresets } from "@/lib/theme-presets"
 import type { AcademyContentState, PageConfig } from "@/lib/studio/studio-types"
-import { viewportMaxW } from "@/lib/studio/viewport"
-import { ZoomablePreview } from "./ZoomablePreview"
+import type { LocateSectionRequest } from "@/components/studio/create-wizard/CreateWizardPreview"
+import { FixedPreview } from "./FixedPreview"
 
 interface AcademyCanvasEditorProps {
   /** ID da academia (slug do catálogo, ex: "lideranca", "joias"). */
@@ -21,6 +21,10 @@ interface AcademyCanvasEditorProps {
   fallbackName?: string
   /** Thumbnail do rascunho · idem. */
   fallbackThumbnail?: string
+  /** Descrição do rascunho · alimenta o texto do hero na prévia. */
+  fallbackDescription?: string
+  /** Clique no painel Design · troca aba se preciso, rola e pulsa. */
+  locateRequest?: LocateSectionRequest | null
 }
 
 /**
@@ -39,16 +43,18 @@ export function AcademyCanvasEditor({
   viewport,
   fallbackName,
   fallbackThumbnail,
+  fallbackDescription,
+  locateRequest = null,
 }: AcademyCanvasEditorProps) {
   const catalogAcademy: Academy | undefined = academies.find(
     (a) => a.slug === academyId || a.id === academyId,
   )
 
   /* Academia criada pelo admin (fora do catálogo): sintetiza um Academy mínimo
-     a partir do rascunho pra renderizar o shell da página (seções ficam com
-     empty states, já que não há conteúdo de catálogo associado ainda). */
-  const academy: Academy = useMemo(
-    () =>
+     a partir do rascunho. Quando há rascunho (nome/descrição/thumb), sobrescreve
+     também academias do catálogo pra prévia honrar o painel Dados. */
+  const academy: Academy = useMemo(() => {
+    const base: Academy =
       catalogAcademy ?? {
         id: academyId,
         slug: academyId,
@@ -63,9 +69,20 @@ export function AcademyCanvasEditor({
         icon: "graduation-hat-01",
         tags: [],
         category: "recomendada",
-      },
-    [catalogAcademy, academyId, fallbackName, fallbackThumbnail],
-  )
+      }
+    return {
+      ...base,
+      name: fallbackName ?? base.name,
+      description: fallbackDescription ?? base.description,
+      thumbnail: fallbackThumbnail ?? base.thumbnail,
+    }
+  }, [
+    catalogAcademy,
+    academyId,
+    fallbackName,
+    fallbackThumbnail,
+    fallbackDescription,
+  ])
 
   const ac = useMemo(() => config.academyContent ?? {}, [config.academyContent])
 
@@ -145,16 +162,12 @@ export function AcademyCanvasEditor({
 
   const theme = config.themeId ? themePresets.find((t) => t.id === config.themeId) : null
   const themeStyle = theme?.vars as React.CSSProperties | undefined
-  const widthClass = viewportMaxW(viewport)
 
   return (
-    <ZoomablePreview viewport={viewport}>
-      <div
-        className="mx-auto transition-all duration-300 ease-in-out min-h-full"
-        style={themeStyle}
-      >
+    <FixedPreview viewport={viewport} locateRequest={locateRequest}>
+      <div className="mx-auto min-h-full" style={themeStyle}>
         <div
-          className={`mx-auto min-h-full ${widthClass} ${
+          className={`mx-auto min-h-full ${
             themeStyle ? "bg-background text-foreground" : ""
           }`}
         >
@@ -184,11 +197,12 @@ export function AcademyCanvasEditor({
                 controlledCategoryRowVisibility={ac.categoryRowVisibility}
                 academyContentIds={academyContentIds}
                 academyTrailIds={academyTrailIds}
+                locateSignal={locateRequest}
               />
             </div>
           </FavoritesProvider>
         </div>
       </div>
-    </ZoomablePreview>
+    </FixedPreview>
   )
 }

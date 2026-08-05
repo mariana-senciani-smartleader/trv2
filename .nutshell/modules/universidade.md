@@ -1,6 +1,6 @@
 ---
 title: Módulo Universidade Corporativa · Studio Admin
-updated: 2026-07-04
+updated: 2026-08-04
 author: claude
 tags: [modules, universidade, treinamento, admin, studio, segmentacao]
 related: [recrutamento.md, smartboarding.md, ../conventions/sml-ui-consumer.md]
@@ -10,6 +10,9 @@ related: [recrutamento.md, smartboarding.md, ../conventions/sml-ui-consumer.md]
 
 Gerenciamento admin da Universidade. Mora no **hub do Studio** (`/studio`), montado pelo módulo
 `universidade-corporativa` via `StudioRouter`.
+
+O módulo roda **sem SideMenu global** (`AppShellConnector` · composição TopMenu + main full-bleed
+quando `activeModuleId === 'universidade-corporativa'`). Volta ao shell com sidebar nos demais módulos.
 
 ## Dois pontos de montagem
 
@@ -30,7 +33,14 @@ tokens `--sl-*` do DS são scopados por `[data-theme="dark"]`, então cascateiam
 
 `app/studio/page.tsx` · DS `Tabs` com duas abas:
 
-- **Visão geral** (`academia`) · overview (`HubKpis` + `UniversityCard` + templates). Não lista mais academias.
+- **Visão geral** (`academia`) · overview (`HubKpis` + `UniversityCard`). Sem botões soltos
+  de Reconfigurar/Editar acima do card. O CTA **Editar página inicial** abre popover
+  (**Pelo editor** → `/studio/academy/studio-university` · **Pelo onboarding** →
+  `/studio/create?mode=reconfigure`). No wizard de reconfiguração: aviso no rail + final
+  **Salvar e publicar** (status published + version). Create novo (sem conteúdo) continua
+  `/studio/create` → criar academia. Menu nativo no DS já está no fonte do sml-ui · Nutshell
+  usa popover até sync (ver `.sml-ui-pending/2026-08-04-university-card-edit-chooser.md`).
+  Sem conteúdo · botão **Criar universidade** permanece.
 - **Academias** (`academias`) · gerenciamento (lista + CRUD + entrar na academia).
 
 As antigas abas de hub **"Conteúdos" e "Pessoas" foram defasadas** · esses conceitos pertencem à
@@ -148,35 +158,31 @@ Rota `/studio/academy/[id]/page.tsx` · a coluna de config fica **à esquerda**,
 desconexão entre template e estrutura interna: `PageConfig.academyContents` (conteúdos atrelados) e
 `PageConfig.academyContent` (seções/hero/ordem) passam a ser editados na mesma tela, com preview.
 
-No escopo **academy**, o `StudioSetupPanel` recebe `academy: AcademyDraft` + `onPatchDraft` e
-**prepende 3 collapses** (Personalizar/Conteúdos/Segmentação) antes de Template/Paleta/Ordenar ·
-tudo num accordion `CollapsibleSection`. O `onPatchDraft` (definido na rota como `handlePatchDraft`)
-casa com a assinatura `onPatch(Partial<AcademyDraft>)` dos painéis **sem alterá-los**: patch com
-`config` → `updateConfig` (undoable, reflete no preview); metadados (nome/status/audience/thumbnail)
-→ `persistAcademy(config, meta)` (debounced, não-undoable). Painel em `width: 480px`, `border-right`.
+O `StudioSetupPanel` (esquerda, **320px**, `data-theme="dark"`) tem abas **Design | Páginas**
+(IA alinhada ao smluc · painel à esquerda no Nutshell):
 
-No escopo **university** o painel segue só com Template/Paleta/Ordenar (a Universidade não tem
-Conteúdos/Segmentação; o nome é editado na `StudioEditorToolbar`). Colunas também invertidas.
+- **Design · universidade** · seções **flat** (sem `CollapsibleSection`):
+  Identidade (`UniversityIdentityPanel` · logo, **fundo do hero**, título/subtítulo
+  com defaults preenchidos, `StudioThemePicker` flat, fonte, cantos) +
+  `LandingSectionsPanel` + Funcionalidades (toggle local). Templates ficam só no
+  create wizard (`/studio/create`).
+- **Design · academia** · seções flat (sem collapse): **Dados** (nome, **fundo do banner**,
+  descrição + templates, status, thumbnail picker, badge TOP 10) · Conteúdos · Seções ·
+  Segmentação · Identidade (`StudioThemePicker`). Recebe `academy` + `onPatchDraft` (`handlePatchDraft`):
+  patch com `config` → `updateConfig` (undoable); metadados → `persistAcademy` (debounced).
+- **Páginas** · `PagesPanel` com `getAcademies()` (drafts reais): card Universidade + lista de
+  academias (buscar, editar/navegar, duplicar, excluir, Nova academia → `/studio/create-academy`).
+  Prop `currentPageId` marca a página ativa.
+
+Preview ao vivo (`UniversityCanvasEditor` / `AcademyCanvasEditor`) usa **`FixedPreview`**: scroll
+nativo na largura do device (`viewportPx` · Desktop/Tablet/Mobile na toolbar), **sem** zoom /
+"Ajustar". Canvas permanece em `reorderOnlyMode` (ordem/visibilidade; sem edição inline tipo smluc),
+com **curadoria de academias nas CategoryRow**: hover **Trocar academia**, remover, drag reorder e
+tile **Adicionar uma academia** no fim da linha · persiste em `landing.orderedMap`.
 
 > **Resolvido**: o preview (`HeroSection`) agora popula as linhas de conteúdo dos `academyContents`
 > atrelados (via prop `academyContentIds`), não só do catálogo global · atrelar/ocultar reflete no preview.
 > Detalhes na seção "Preview honra os conteúdos atrelados" abaixo.
-
-`components/studio/studio-setup/StudioSetupPanel.tsx` (DS, `data-theme="dark"`) · painel genérico
-com prop `scope: "university" | "academy"`, ao lado do preview ao vivo (`UniversityCanvasEditor` /
-`AcademyCanvasEditor`, `reorderOnlyMode`). Aparência · 3 coisas:
-
-- **Template** · DS `RadioGroup` (card) · **conjuntos separados por escopo**. University →
-  `getUniversityTemplates()` (scope "university"); academy → `getAcademyTemplates()` filtrado aos que
-  têm `academyContent` (scope "academy": `tpl-acad-iniciante` "Academia essencial", `tpl-acad-completa`
-  "Academia completa" · distintos dos templates da Universidade). Aplicar mescla `template.config`
-  (`landing`/`academyContent` + `themeId`) via `onUpdate` (in-editor, sem navegar).
-- Preview da academia usa `HeroSection` em **`reorderOnlyMode`** (espelha o `reorderOnlyMode` do
-  `UniversityLanding`): aplica ordem/visibilidade das seções + tema, mas **sem edição inline** (nada
-  de inputs de texto/imagem, upload de fundo ou "editar ordem" das linhas · isso é o modo avançado).
-- **Paleta** · DS `StudioThemePanel` (presets de `lib/theme-presets.ts`) → `config.themeId`.
-- **Ordenar seções** · university → DS `LandingSectionsPanel` (reorderOnly) sobre
-  `config.landing`; academy → `AcademySectionsPanel` (Tailwind local) sobre `config.academyContent`.
 
 Ligado nos branches `isUniversity` **e** academia de `app/studio/academy/[id]/page.tsx`. O branch
 do meio agora é `isAcademyPage = !isUniversity` · **toda** academia (catálogo **ou criada pelo
@@ -185,32 +191,13 @@ admin**, id `academy_<ts>`) usa o editor iniciante. O branch genérico de blocos
 dados de catálogo · `AcademyCanvasEditor` **sintetiza um `Academy` mínimo** do rascunho
 (`fallbackName`/`fallbackThumbnail`) pra renderizar o shell da página (seções com empty states).
 
-### Painel em collapses + zoom no preview
+### Preview fixo + altura do editor
 
-- **Collapses** · `StudioSetupPanel` usa DS `CollapsibleSection` nos 3 blocos (Template aberto,
-  Paleta fechada, Ordenar aberto).
-- **Zoom (Ajustar + stepper de 10%)** · `components/studio/canvas/ZoomablePreview.tsx` envolve o
-  preview dos dois editores. **Base única = largura do device** (`viewportPx`): o preview sempre
-  renderiza no tamanho do viewport e o zoom aplica `transform: scale()` (modelo tipo Figma). Dois
-  modos: **Ajustar** (fit · mede container + conteúdo via ref + `ResizeObserver` e escala pra caber o
-  template inteiro, nunca >100%) e **manual** (`-`/`+` de 10% em 10%, limites 20–200%, com o `%`
-  clicável como atalho pra 100%). `scale`/`pct` são derivados em render; só as medições do DOM são
-  stateful (respeita a invariante de não-`setState`-em-effect). Larguras em `lib/studio/viewport.ts`.
-  - **Controles sempre visíveis** · a área de scroll (`.scrollArea`, `position:absolute; inset:0`)
-    fica separada do container (`.viewport`), e o controle é ancorado no container (fora do scroll) ·
-    não some ao rolar o conteúdo nem quando ampliado. `justify-content: safe center` evita cortar o
-    começo do conteúdo quando o zoom excede a área. Botões são raw `<button>` estilizados com tokens
-    (componente próprio, não override de DS) + DS `Icon` (`minus`/`plus`). Sob `data-theme="dark"`.
-  - **Fix de altura** · o root de `academy/[id]/page.tsx` usava `h-screen` (100vh), mas a tela é
-    montada dentro do `StudioLayout` (que começa abaixo do TopMenu do Nutshell via margin negativo),
-    então 100vh estourava a janela e jogava o fundo do preview + o controle pra baixo da dobra.
-    Trocado por `height: calc(100dvh - var(--sl-topmenu-height))` (casa com o `StudioLayout`).
-  - **Preenchimento vertical no zoom out** · sem isso, conteúdo curto escalado virava uma caixinha
-    no topo. No modo manual, o conteúdo recebe `min-height = áreaVisível / scale` (footprint escalado
-    preenche a vertical) e o `flex-grow` é propagado pela cadeia (`.content` → wrapper de tema → div
-    `bg-background`), porque o `min-h-full` das páginas não resolve contra altura de flex-grow sozinho.
-    Assim o fundo da página (quando há tema · `bg-background` = `hsl(var(--background))`) preenche o
-    frame. Aplicado só no manual (no fit o cálculo parte da altura natural · evita realimentar o fitPct).
+- **`FixedPreview`** · `components/studio/canvas/FixedPreview.tsx` envolve os dois editores.
+  Largura = device da toolbar; scroll nativo. O antigo `ZoomablePreview` (Ajustar + stepper) foi
+  removido.
+- **Altura** · root de `academy/[id]/page.tsx` usa
+  `height: calc(100dvh - var(--sl-topmenu-height))` (casa com o `StudioLayout` abaixo do TopMenu).
 
 **Templates iniciais** (`lib/studio/studio-templates.ts`):
 - `tpl-univ-iniciante` (university) · seções: `hero` (busca embutida) → `academy-destaques` (flash

@@ -1,42 +1,70 @@
-
-import { useEffect, useMemo, useState } from "react"
-import Image from "next/image"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import { useRouter } from "next/navigation"
 import {
-  Globe,
-  BookOpen,
-  ChevronDown,
-  ChevronRight,
-  Search,
-  Check,
-} from "lucide-react"
-import { academies, academyCategories } from "@/lib/academy-data"
-import { UNIVERSITY_ID } from "@/lib/studio/studio-persistence"
+  Button,
+  DropdownMenu,
+  Icon,
+  Modal,
+} from "@smartleader/ui"
+import {
+  deleteAcademy,
+  duplicateAcademy,
+  getAcademies,
+  UNIVERSITY_ID,
+} from "@/lib/studio/studio-persistence"
+import type { AcademyDraft, AcademyStatus } from "@/lib/studio/studio-types"
+import styles from "./pages-panel.module.css"
 
 interface PagesPanelProps {
   /** ID da página atualmente em edição (vem do `useParams().id` do editor). */
   currentPageId?: string
 }
 
-const categoryNameById: Record<string, string> = academyCategories.reduce(
-  (acc, c) => {
-    acc[c.id] = c.name
-    return acc
-  },
-  {} as Record<string, string>,
-)
+const STATUS_LABEL: Record<AcademyStatus, string> = {
+  draft: "Rascunho",
+  approval: "Em aprovação",
+  approved: "Aprovada",
+  published: "Publicada",
+  archived: "Arquivada",
+}
+
+/**
+ * DropdownMenu/Modal portalam pro `body` e escapam do `data-theme="dark"` do rail.
+ * Carimba dark nos hosts flutuantes enquanto o overlay estiver aberto.
+ */
+function stampDarkThemeOnPortals() {
+  document.querySelectorAll<HTMLElement>('[role="menu"]').forEach((el) => {
+    el.setAttribute("data-theme", "dark")
+    el.parentElement?.setAttribute("data-theme", "dark")
+  })
+  document.querySelectorAll<HTMLElement>('[role="dialog"][aria-modal="true"]').forEach((el) => {
+    el.setAttribute("data-theme", "dark")
+    el.parentElement?.setAttribute("data-theme", "dark")
+  })
+}
 
 export function PagesPanel({ currentPageId }: PagesPanelProps) {
   const router = useRouter()
   const isUniversityActive = currentPageId === UNIVERSITY_ID
-  const isAcademyActive = !!currentPageId && !isUniversityActive
-  const [expanded, setExpanded] = useState<boolean>(isAcademyActive)
+  const isAcademyActive = Boolean(currentPageId) && !isUniversityActive
+
+  const [academies, setAcademies] = useState<AcademyDraft[]>(() => getAcademies())
+  const [expanded, setExpanded] = useState(true)
   const [search, setSearch] = useState("")
+  const [pendingDelete, setPendingDelete] = useState<AcademyDraft | null>(null)
+  const [openMenuId, setOpenMenuId] = useState<string | null>(null)
+
+  const portalOpen = openMenuId !== null || pendingDelete !== null
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- expande a secao quando uma academy fica ativa (sincroniza com prop derivada de rota); mover pra render mudaria o comportamento
-    if (isAcademyActive) setExpanded(true)
-  }, [isAcademyActive])
+    if (!portalOpen) return
+    stampDarkThemeOnPortals()
+    const observer = new MutationObserver(() => stampDarkThemeOnPortals())
+    observer.observe(document.body, { childList: true, subtree: true })
+    return () => observer.disconnect()
+  }, [portalOpen])
+
+  const refresh = useCallback(() => setAcademies(getAcademies()), [])
 
   const filteredAcademies = useMemo(() => {
     const q = search.trim().toLowerCase()
@@ -44,160 +72,228 @@ export function PagesPanel({ currentPageId }: PagesPanelProps) {
     return academies.filter(
       (a) =>
         a.name.toLowerCase().includes(q) ||
-        a.slug.toLowerCase().includes(q) ||
-        (categoryNameById[a.category] ?? "").toLowerCase().includes(q),
+        a.id.toLowerCase().includes(q) ||
+        STATUS_LABEL[a.status].toLowerCase().includes(q),
     )
-  }, [search])
+  }, [academies, search])
 
-  function goTo(pageId: string) {
-    if (pageId === currentPageId) return
-    router.push(`/studio/academy/${pageId}`)
-  }
+  const goTo = useCallback(
+    (pageId: string) => {
+      if (pageId === currentPageId) return
+      router.push(`/studio/academy/${pageId}`)
+    },
+    [currentPageId, router],
+  )
+
+  const handleDuplicate = useCallback(
+    (id: string) => {
+      const copy = duplicateAcademy(id)
+      refresh()
+      if (copy) goTo(copy.id)
+    },
+    [refresh, goTo],
+  )
+
+  const handleConfirmDelete = useCallback(() => {
+    if (!pendingDelete) return
+    const deletedId = pendingDelete.id
+    deleteAcademy(deletedId)
+    setPendingDelete(null)
+    refresh()
+    if (currentPageId === deletedId) {
+      router.push(`/studio/academy/${UNIVERSITY_ID}`)
+    }
+  }, [pendingDelete, refresh, currentPageId, router])
 
   return (
-    <div className="p-3 space-y-3" aria-label="Páginas da universidade">
+    <div className={styles.root} aria-label="Páginas da universidade" data-theme="dark">
       <div>
-        <p className="px-1 pb-2 text-[10px] uppercase tracking-wider text-muted-foreground">
-          Página principal
-        </p>
-        <PageCard
-          icon={<Globe className="h-4 w-4" />}
-          title="Universidade"
-          subtitle="Página inicial da universidade"
-          active={isUniversityActive}
+        <p className={styles.sectionLabel}>Página principal</p>
+        <button
+          type="button"
+          className={[
+            styles.pageCard,
+            isUniversityActive ? styles.pageCardActive : "",
+          ]
+            .filter(Boolean)
+            .join(" ")}
           onClick={() => goTo(UNIVERSITY_ID)}
-        />
+          aria-current={isUniversityActive ? "page" : undefined}
+        >
+          <span className={styles.pageIcon} aria-hidden>
+            <Icon name="globe-02" size={16} />
+          </span>
+          <span className={styles.pageText}>
+            <p className={styles.pageTitle}>Universidade Corporativa</p>
+            <p className={styles.pageSubtitle}>Página inicial</p>
+          </span>
+          {isUniversityActive ? (
+            <Icon name="check" size={14} className={styles.check} />
+          ) : null}
+        </button>
       </div>
 
       <div>
         <button
           type="button"
+          className={[
+            styles.academiesHeader,
+            isAcademyActive ? styles.academiesHeaderActive : "",
+          ]
+            .filter(Boolean)
+            .join(" ")}
           onClick={() => setExpanded((v) => !v)}
-          className={`w-full flex items-center gap-2 px-3 py-2.5 rounded-lg border text-left transition-colors ${
-            isAcademyActive
-              ? "border-violet-500/60 bg-violet-500/10 hover:bg-violet-500/15"
-              : "border-border hover:bg-muted/40"
-          }`}
           aria-expanded={expanded}
-          aria-controls="pages-panel-academies-list"
         >
-          <BookOpen className="h-4 w-4 text-violet-300 shrink-0" />
-          <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium text-foreground truncate">
-              Conteúdo da universidade
-            </p>
-            <p className="text-[11px] text-muted-foreground truncate">
-              {academies.length} academias editáveis
-            </p>
-          </div>
-          {expanded ? (
-            <ChevronDown className="h-4 w-4 text-muted-foreground shrink-0" />
-          ) : (
-            <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" />
-          )}
+          <span className={styles.pageIcon} aria-hidden>
+            <Icon name="book-open-01" size={16} />
+          </span>
+          <span className={styles.pageText}>
+            <p className={styles.pageTitle}>Academias ({academies.length})</p>
+            <p className={styles.pageSubtitle}>Páginas editáveis</p>
+          </span>
+          <Icon name={expanded ? "chevron-up" : "chevron-down"} size={14} />
         </button>
 
-        {expanded && (
-          <div id="pages-panel-academies-list" className="mt-2 space-y-2">
-            <label className="relative block">
-              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+        {expanded ? (
+          <div className={styles.academiesBody}>
+            <label className={styles.searchWrap}>
+              <Icon name="search-md" size={14} className={styles.searchIcon} />
               <input
-                type="text"
+                type="search"
+                className={styles.searchInput}
+                placeholder="Buscar academia..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Buscar academia..."
-                className="w-full pl-8 pr-3 py-2 text-xs rounded-md border border-border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-violet-400/60"
                 aria-label="Buscar academia"
               />
             </label>
 
             {filteredAcademies.length === 0 ? (
-              <p className="px-3 py-6 text-center text-xs text-muted-foreground">
-                Nenhuma academia encontrada para "{search}".
+              <p className={styles.empty}>
+                {search.trim()
+                  ? "Nenhuma academia encontrada."
+                  : "Nenhuma academia criada ainda."}
               </p>
             ) : (
-              <ul className="space-y-1.5 max-h-[55vh] overflow-y-auto pr-1">
+              <ul className={styles.list}>
                 {filteredAcademies.map((academy) => {
-                  const active = currentPageId === academy.slug
+                  const active = isAcademyActive && currentPageId === academy.id
                   return (
-                    <li key={academy.id}>
+                    <li key={academy.id} className={styles.row}>
                       <button
                         type="button"
-                        onClick={() => goTo(academy.slug)}
-                        className={`w-full flex items-center gap-2.5 px-2 py-2 rounded-md border text-left transition-colors ${
-                          active
-                            ? "border-violet-500/60 bg-violet-500/10"
-                            : "border-transparent hover:border-violet-400/40 hover:bg-muted/40"
-                        }`}
+                        className={[
+                          styles.rowButton,
+                          active ? styles.rowButtonActive : "",
+                        ]
+                          .filter(Boolean)
+                          .join(" ")}
+                        onClick={() => goTo(academy.id)}
                         aria-current={active ? "page" : undefined}
                       >
-                        <div className="relative h-8 w-8 rounded-md overflow-hidden border border-border shrink-0 bg-muted">
-                          <Image
-                            src={academy.thumbnail || "/placeholder.svg"}
+                        {academy.thumbnail ? (
+                          <img
+                            src={academy.thumbnail}
                             alt=""
-                            fill
-                            sizes="32px"
-                            className="object-cover"
+                            className={styles.thumb}
                           />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <p className="text-xs font-medium text-foreground truncate">
-                            {academy.name}
-                          </p>
-                          <p className="text-[10px] text-muted-foreground truncate">
-                            {categoryNameById[academy.category] ?? academy.category}
-                          </p>
-                        </div>
-                        {active && (
-                          <Check className="h-3.5 w-3.5 text-violet-400 shrink-0" />
+                        ) : (
+                          <span className={styles.thumbFallback}>
+                            <Icon name="graduation-hat-01" size={14} />
+                          </span>
                         )}
+                        <span className={styles.pageText}>
+                          <p className={styles.pageTitle}>{academy.name}</p>
+                          <p className={styles.pageSubtitle}>
+                            {STATUS_LABEL[academy.status]}
+                          </p>
+                        </span>
+                        {active ? (
+                          <Icon name="check" size={14} className={styles.check} />
+                        ) : null}
                       </button>
+
+                      <DropdownMenu
+                        placement="bottom-end"
+                        open={openMenuId === academy.id}
+                        onOpenChange={(open) =>
+                          setOpenMenuId(open ? academy.id : null)
+                        }
+                        trigger={
+                          <button
+                            type="button"
+                            className={styles.kebab}
+                            aria-label={`Ações de ${academy.name}`}
+                          >
+                            <Icon name="dots-vertical" size={16} />
+                          </button>
+                        }
+                        items={[
+                          {
+                            id: "edit",
+                            label: "Editar",
+                            icon: <Icon name="edit-01" size={16} />,
+                            onSelect: () => goTo(academy.id),
+                          },
+                          {
+                            id: "duplicate",
+                            label: "Duplicar",
+                            icon: <Icon name="copy-01" size={16} />,
+                            onSelect: () => handleDuplicate(academy.id),
+                          },
+                          { type: "separator" },
+                          {
+                            id: "delete",
+                            label: "Excluir",
+                            icon: <Icon name="trash-03" size={16} />,
+                            destructive: true,
+                            onSelect: () => setPendingDelete(academy),
+                          },
+                        ]}
+                      />
                     </li>
                   )
                 })}
               </ul>
             )}
+
+            <button
+              type="button"
+              className={styles.addButton}
+              onClick={() => router.push("/studio/create-academy")}
+            >
+              <Icon name="plus" size={14} />
+              Nova academia
+            </button>
           </div>
-        )}
+        ) : null}
       </div>
+
+      <Modal
+        open={pendingDelete !== null}
+        onClose={() => setPendingDelete(null)}
+        title="Excluir academia"
+        subtitle={
+          pendingDelete
+            ? `"${pendingDelete.name}" será removida permanentemente. Essa ação não pode ser desfeita.`
+            : ""
+        }
+        size="sm"
+        featuredIcon={<Icon name="trash-03" size={24} />}
+        featuredIconVariant="error"
+        featuredIconShape="circle"
+        actions={
+          <>
+            <Button variant="secondary" onClick={() => setPendingDelete(null)}>
+              Cancelar
+            </Button>
+            <Button variant="destructive-primary" onClick={handleConfirmDelete}>
+              Excluir
+            </Button>
+          </>
+        }
+      />
     </div>
-  )
-}
-
-interface PageCardProps {
-  icon: React.ReactNode
-  title: string
-  subtitle: string
-  active: boolean
-  onClick: () => void
-}
-
-function PageCard({ icon, title, subtitle, active, onClick }: PageCardProps) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg border text-left transition-colors ${
-        active
-          ? "border-violet-500/60 bg-violet-500/10"
-          : "border-border hover:border-violet-400/40 hover:bg-muted/40"
-      }`}
-      aria-current={active ? "page" : undefined}
-    >
-      <div
-        className={`flex items-center justify-center h-8 w-8 rounded-md shrink-0 ${
-          active
-            ? "bg-violet-500/20 text-violet-300"
-            : "bg-muted text-muted-foreground"
-        }`}
-      >
-        {icon}
-      </div>
-      <div className="flex-1 min-w-0">
-        <p className="text-sm font-medium text-foreground truncate">{title}</p>
-        <p className="text-[11px] text-muted-foreground truncate">{subtitle}</p>
-      </div>
-      {active && <Check className="h-3.5 w-3.5 text-violet-400 shrink-0" />}
-    </button>
   )
 }

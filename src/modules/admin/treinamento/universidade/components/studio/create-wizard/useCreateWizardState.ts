@@ -4,7 +4,6 @@ import {
   saveAcademy,
   UNIVERSITY_ID,
 } from "@/lib/studio/studio-persistence"
-import { markWizardCompleted } from "@/components/studio/canvas/onboarding-state"
 import { getUniversityTemplates } from "@/lib/studio/studio-templates"
 import type { LandingCustomizerState } from "@/lib/landing-customizer"
 import type { AcademyDraft, PageConfig } from "@/lib/studio/studio-types"
@@ -123,30 +122,22 @@ export function useCreateWizardState() {
     setBuildDurationMs(durationMs)
   }, [])
 
-  const finish = useCallback((): AcademyDraft => {
-    const updated: AcademyDraft = {
-      ...university,
-      id: UNIVERSITY_ID,
-      config: cloneConfig(config),
-      updatedAt: new Date().toISOString(),
-      status: "draft",
-    }
-    saveAcademy(updated)
-    markWizardCompleted({
-      hasTheme: Boolean(config.themeId),
-      hasLogo: Boolean(config.landing?.customLogoUrl),
-      hasCustomizer: Boolean(
-        config.landing?.customizer &&
-          Object.keys(config.landing.customizer).length > 0,
-      ),
-      hasSections: Boolean(
-        (config.landing?.sectionOrder && config.landing.sectionOrder.length > 0) ||
-          (config.landing?.sectionVisibility &&
-            Object.keys(config.landing.sectionVisibility).length > 0),
-      ),
-    })
-    return updated
-  }, [university, config])
+  const finish = useCallback(
+    (options?: { publish?: boolean }): AcademyDraft => {
+      const now = new Date().toISOString()
+      const updated: AcademyDraft = {
+        ...university,
+        id: UNIVERSITY_ID,
+        config: cloneConfig(config),
+        updatedAt: now,
+        status: options?.publish ? "published" : "draft",
+        publishedAt: options?.publish ? now : university.publishedAt,
+      }
+      saveAcademy(updated)
+      return updated
+    },
+    [university, config],
+  )
 
   const canContinue =
     stepId === "building" ? buildStatus === "done" : true
