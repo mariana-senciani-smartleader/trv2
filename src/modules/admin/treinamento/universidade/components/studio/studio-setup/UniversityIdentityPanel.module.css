@@ -1,16 +1,27 @@
-/* Identidade flat · espaçamento uniforme de 12px entre blocos e campos. */
+/*
+ * Identidade flat · divisores 2px ponta a ponta do rail (escapam o padding
+ * do SetupSection via margin negativo). Cor = bg do side menu 20% mais escuro.
+ */
 
 .root {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 0;
+  margin-inline: -12px;
 }
 
 .hint {
   margin: 0;
+  padding: 0 12px 12px;
   font-size: var(--sl-text-xs);
   color: var(--sl-text-tertiary);
   line-height: 1.4;
+}
+
+/* Barra entre Logo / Fundo / Textos / Paleta / Tipografia / Cantos · 10px (era 2 · +8). */
+.root > * + * {
+  border-top: 10px solid color-mix(in srgb, black 20%, var(--sl-bg-primary));
+  padding: 12px;
 }
 
 .block {
@@ -30,10 +41,36 @@
 
 .fieldLabel {
   display: block;
-  margin: 0;
+  margin: 0 0 6px;
   font-size: var(--sl-text-xs);
   font-weight: var(--sl-font-semibold);
   color: var(--sl-text-secondary);
+}
+
+/* Mesmo padrão da descrição em AcademyPersonalizePanel. */
+.textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: var(--sl-spacing-sm) var(--sl-spacing-md);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-bg-primary);
+  color: var(--sl-text-primary);
+  font: inherit;
+  font-size: var(--sl-text-sm);
+  line-height: 1.4;
+  resize: vertical;
+  min-height: 4.5rem;
+}
+
+.textarea::placeholder {
+  color: var(--sl-text-tertiary);
+}
+
+.textarea:focus {
+  outline: none;
+  border-color: var(--sl-brand-500);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--sl-brand-500) 28%, transparent);
 }
 
 .logoRow {

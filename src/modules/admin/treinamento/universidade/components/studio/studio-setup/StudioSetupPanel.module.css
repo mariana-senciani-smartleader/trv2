@@ -52,18 +52,33 @@
   gap: 0;
 }
 
+/*
+ * Divisor entre sessões · 10px (era 2 · +8), ponta a ponta do rail.
+ * Cor = fundo do side menu (--sl-bg-primary) misturado com 20% preto
+ * (≥ 20% mais escuro que o painel).
+ */
 .section {
-  padding: 12px;
-  border-bottom: 1px solid var(--sl-border-secondary);
+  padding: 12px 0;
+  border-bottom: 10px solid color-mix(in srgb, black 20%, var(--sl-bg-primary));
 }
 
-/* LandingSectionsPanel já traz padding próprio · só a borda. */
+.section:last-child {
+  border-bottom: none;
+}
+
+/* LandingSectionsPanel já traz padding próprio · só a borda full-bleed. */
 .sectionFlush {
-  border-bottom: 1px solid var(--sl-border-secondary);
+  padding: 0;
+  border-bottom: 10px solid color-mix(in srgb, black 20%, var(--sl-bg-primary));
+}
+
+.sectionFlush:last-child {
+  border-bottom: none;
 }
 
 .sectionTitle {
   margin: 0 0 12px;
+  padding-inline: 12px;
   font-size: var(--sl-text-xs);
   font-weight: var(--sl-font-semibold);
   letter-spacing: 0.05em;
@@ -75,6 +90,7 @@
   font-size: var(--sl-text-xs);
   color: var(--sl-text-tertiary);
   margin: 0 0 12px;
+  padding-inline: 12px;
   line-height: 1.4;
 }
 
@@ -82,6 +98,7 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+  padding-inline: 12px;
 }
 
 .toggleRow {

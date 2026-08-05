@@ -1,0 +1,434 @@
+/* Modal de publicar · tokens do Studio UC (--card / --primary laranja).
+ * Não usa --sl-brand-* (azul Smartleader) · Publish é accent laranja do studio. */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  background-color: rgb(0 0 0 / 0.6);
+  backdrop-filter: blur(4px);
+}
+
+.dialog {
+  position: relative;
+  width: 100%;
+  max-width: 28rem;
+  margin: 0 1rem;
+  background-color: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+  border-radius: 1rem;
+  box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.5);
+  color: hsl(var(--foreground));
+}
+
+.closeButton {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  padding: 0.375rem;
+  border: none;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: hsl(var(--muted-foreground));
+  cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.closeButton:hover {
+  color: hsl(var(--foreground));
+  background-color: hsl(var(--muted));
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2rem 2rem 1.75rem;
+}
+
+.successIcon {
+  width: 4rem;
+  height: 4rem;
+  border-radius: 9999px;
+  background: linear-gradient(
+    to bottom right,
+    hsl(152 76% 40%),
+    hsl(152 76% 35%)
+  );
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1.25rem;
+}
+
+.heroIcon {
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 1rem;
+  background: linear-gradient(
+    to bottom right,
+    hsl(263 70% 50%),
+    hsl(231 70% 45%)
+  );
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1rem;
+  box-shadow: 0 10px 15px -3px hsl(263 70% 50% / 0.3);
+  overflow: hidden;
+}
+
+/* Logo Smartleader · só o ícone, sem caixa/fundo · +40% vs 40px → 56px. */
+.heroIconCustom {
+  width: auto;
+  height: auto;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  border: none;
+  padding: 0;
+  overflow: visible;
+}
+
+.heroIconCustom img {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+  display: block;
+}
+
+.title {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: hsl(var(--foreground));
+  margin: 0 0 0.5rem;
+  text-align: center;
+}
+
+.subtitle {
+  font-size: 0.75rem;
+  color: hsl(var(--muted-foreground));
+  margin: 0 0 1.25rem;
+  text-align: center;
+}
+
+.stats {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.statCard {
+  border-radius: 0.75rem;
+  background-color: hsl(var(--muted) / 0.5);
+  border: 1px solid hsl(var(--border));
+  padding: 0.625rem 0.75rem;
+}
+
+.statLabel {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.625rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: hsl(var(--muted-foreground));
+  margin-bottom: 0.125rem;
+}
+
+.statValue {
+  font-size: 1rem;
+  font-weight: 700;
+  color: hsl(var(--foreground));
+}
+
+.changesBanner {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  background-color: hsl(263 70% 50% / 0.1);
+  border: 1px solid hsl(263 70% 50% / 0.2);
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.changesText {
+  font-size: 0.75rem;
+  color: hsl(263 70% 80%);
+  margin: 0;
+}
+
+.changelogBlock {
+  width: 100%;
+  margin-bottom: 1rem;
+}
+
+.changelogLabel {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: hsl(var(--muted-foreground));
+  margin-bottom: 0.375rem;
+}
+
+.changelogOptional {
+  color: hsl(var(--muted-foreground) / 0.6);
+}
+
+.chipRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin-bottom: 0.5rem;
+}
+
+.chip {
+  padding: 0.25rem 0.625rem;
+  border-radius: 999px;
+  border: 1px solid hsl(var(--border));
+  background: transparent;
+  color: hsl(var(--muted-foreground));
+  font-size: 0.6875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.chip:hover:not(:disabled) {
+  color: hsl(var(--foreground));
+  border-color: hsl(var(--muted-foreground) / 0.45);
+}
+
+.chipSelected {
+  border-color: hsl(var(--primary) / 0.55);
+  background: hsl(var(--primary) / 0.18);
+  color: hsl(var(--primary));
+}
+
+.chip:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.textarea {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  border: 1px solid hsl(var(--border));
+  background-color: hsl(var(--muted));
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: hsl(var(--foreground));
+  resize: vertical;
+  min-height: 9.5rem;
+  box-sizing: border-box;
+}
+
+.textarea::placeholder {
+  color: hsl(var(--muted-foreground) / 0.6);
+}
+
+.textarea:focus {
+  outline: none;
+  border-color: hsl(var(--primary));
+  box-shadow: 0 0 0 2px hsl(var(--primary) / 0.2);
+}
+
+.charCount {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 0.25rem;
+  font-size: 0.625rem;
+  color: hsl(var(--muted-foreground));
+}
+
+.warningBanner {
+  width: 100%;
+  padding: 0.625rem 0.75rem;
+  border-radius: 0.5rem;
+  background-color: hsl(38 92% 50% / 0.1);
+  border: 1px solid hsl(38 92% 50% / 0.2);
+  margin-bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.warningText {
+  font-size: 0.75rem;
+  color: hsl(38 92% 70% / 0.9);
+  line-height: 1.5;
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+}
+
+.audienceAvatars {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  padding-right: 0.25rem;
+}
+
+.audienceAvatar {
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 999px;
+  border: 2px solid hsl(var(--card));
+  background: linear-gradient(
+    to bottom right,
+    hsl(var(--primary)),
+    hsl(263 70% 45%)
+  );
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  margin-left: -0.4rem;
+  position: relative;
+}
+
+.audienceAvatars .audienceAvatar:first-child {
+  margin-left: 0;
+}
+
+.audienceAvatarImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.audienceAvatarInitials {
+  font-size: 0.5625rem;
+  font-weight: 700;
+  color: #fff;
+  line-height: 1;
+}
+
+.audienceAvatarMore {
+  background: hsl(var(--muted));
+  color: hsl(var(--foreground));
+  font-size: 0.5625rem;
+  font-weight: 700;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.5rem;
+  width: 100%;
+  margin-top: 1.75rem;
+}
+
+.cancelButton {
+  width: 100%;
+  padding: 0.625rem 1rem;
+  border: none;
+  border-radius: 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: hsl(var(--muted-foreground));
+  background: transparent;
+  cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.cancelButton:hover:not(:disabled) {
+  color: hsl(var(--foreground));
+  background-color: hsl(var(--muted));
+}
+
+.cancelButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.publishButton {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  padding: 0.75rem 1rem;
+  border: none;
+  border-radius: 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: hsl(var(--primary-foreground));
+  /* Laranja do Studio UC · --primary (24 90% 55%), não o azul --sl-brand. */
+  background: hsl(var(--primary));
+  cursor: pointer;
+  box-shadow: 0 4px 6px -1px hsl(var(--primary) / 0.35);
+  transition: filter 0.15s ease, opacity 0.15s ease;
+}
+
+.publishButton:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.publishButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.spinner {
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 9999px;
+  border: 2px solid rgb(255 255 255 / 0.3);
+  border-top-color: #fff;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+.iconLg {
+  width: 2rem;
+  height: 2rem;
+  color: #fff;
+}
+
+.iconMd {
+  width: 1.75rem;
+  height: 1.75rem;
+  color: #fff;
+}
+
+.iconViolet {
+  color: hsl(263 70% 70%);
+  flex-shrink: 0;
+}
+
+.iconAmber {
+  color: hsl(38 92% 60%);
+  flex-shrink: 0;
+  margin-top: 0.125rem;
+}

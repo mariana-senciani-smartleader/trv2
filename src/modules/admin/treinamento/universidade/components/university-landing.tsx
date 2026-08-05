@@ -223,7 +223,7 @@ export function FeaturedTrailCard({
           />
         </div>
 
-        <div className="absolute bottom-0 left-0 right-0 p-5 md:p-8">
+        <div className="absolute bottom-0 left-0 right-0 p-3 @[480px]:p-5 @[768px]:p-8">
           <div className="flex flex-wrap items-center gap-2 mb-3">
             {current.tags.map((tag, i) => (
               <EditableText
@@ -238,24 +238,24 @@ export function FeaturedTrailCard({
             textKey={`featured-trail.${current.id}.title`}
             defaultValue={current.title}
             as="h2"
-            className={`block w-full max-w-2xl text-white font-extrabold text-2xl md:text-3xl mb-2 text-balance transition-opacity duration-200 ${fading ? "opacity-0" : "opacity-100"}`}
+            className={`block w-full max-w-2xl text-white font-extrabold text-xl @[480px]:text-2xl @[768px]:text-3xl mb-2 text-balance break-words transition-opacity duration-200 ${fading ? "opacity-0" : "opacity-100"}`}
           />
           <EditableText
             textKey={`featured-trail.${current.id}.description`}
             defaultValue={current.description}
             as="p"
             multiline
-            className="block w-full max-w-xl text-white/70 text-sm md:text-base mb-4 leading-relaxed"
+            className="block w-full max-w-xl text-white/70 text-xs @[480px]:text-sm @[768px]:text-base mb-4 leading-relaxed"
           />
-          <div className="flex flex-wrap items-center gap-4">
-            <div className="flex items-center gap-4 text-xs text-white/60">
-              <span className="flex items-center gap-1.5"><BookOpen className="h-3.5 w-3.5" />{current.courses} conteúdos</span>
-              <span className="flex items-center gap-1.5"><Clock className="h-3.5 w-3.5" />{current.duration}</span>
-              <span className="flex items-center gap-1.5"><Users className="h-3.5 w-3.5" />{current.enrolled.toLocaleString("pt-BR")} inscritos</span>
+          <div className="flex flex-col gap-3 @[480px]:flex-row @[480px]:flex-wrap @[480px]:items-center @[480px]:gap-4">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-white/60">
+              <span className="flex items-center gap-1.5"><BookOpen className="h-3.5 w-3.5 shrink-0" />{current.courses} conteúdos</span>
+              <span className="flex items-center gap-1.5"><Clock className="h-3.5 w-3.5 shrink-0" />{current.duration}</span>
+              <span className="flex items-center gap-1.5"><Users className="h-3.5 w-3.5 shrink-0" />{current.enrolled.toLocaleString("pt-BR")} inscritos</span>
             </div>
             <button type="button"
               onClick={(e) => { e.stopPropagation(); if (!studioEditMode) onSelect(current) }}
-              className="flex items-center gap-2 text-sm font-semibold bg-primary text-primary-foreground rounded-full px-5 py-2 hover:bg-primary/90 transition-colors">
+              className="flex items-center justify-center gap-2 text-sm font-semibold bg-primary text-primary-foreground rounded-full px-5 py-2 hover:bg-primary/90 transition-colors w-full @[480px]:w-auto">
               <Play className="h-4 w-4 fill-current" />
               <EditableText
                 textKey={`featured-trail.${current.id}.cta`}
@@ -2288,12 +2288,9 @@ export function UniversityLanding({
       ════════════════════════════════════════════════════════════════════════ */}
       <div
         id="uc-content-area"
-        className="relative z-10 px-4 md:px-8 pb-12 mx-auto w-full max-w-[1440px]"
-        // Em modo edit (studio), desativa a sobreposição negativa de -95px
-        // que faz a primeira linha de academias aparecer sobre o hero. Essa
-        // sobreposição é puramente decorativa na página real e atrapalha a
-        // edição de KPIs e título do hero no canvas.
-        style={{ marginTop: inlineEditEnabled ? 24 : "-95px" }}
+        className={`relative z-10 px-4 md:px-8 pb-12 mx-auto w-full max-w-[1440px] ${
+          inlineEditEnabled ? "mt-6" : "mt-0 @[768px]:-mt-[95px]"
+        }`}
       >
 
         {/* Edit mode banner */}
@@ -2421,7 +2418,7 @@ export function UniversityLanding({
                   as="p"
                   className="text-muted-foreground text-sm mb-5"
                 />
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
+                <div className="grid grid-cols-1 @[480px]:grid-cols-2 @[900px]:grid-cols-4 gap-3 md:gap-4">
                   {learningTrails.slice(1).map((trail, idx) => (
                     <TrailCard
                       key={trail.id}

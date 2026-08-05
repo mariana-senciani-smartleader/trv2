@@ -37,7 +37,7 @@ import { PublishModal } from "@/components/studio/publish/publish-modal"
 import { VersionHistory } from "@/components/studio/publish/version-history"
 import { CourseEditorDrawer } from "@/components/studio/drawers/course-editor-drawer"
 import { TrailEditorDrawer } from "@/components/studio/drawers/trail-editor-drawer"
-import { themePresets } from "@/lib/theme-presets"
+import { countPublishChanges } from "@/lib/studio/publish-changelog"
 
 const STATUS_CONFIG: Record<AcademyStatus, { label: string; className: string }> = {
   draft: { label: "Rascunho", className: "bg-gray-500/20 text-gray-300" },
@@ -395,20 +395,7 @@ export default function AcademyCanvasPage() {
   }, [saveStatus])
 
   function countConfigDifferences(current: PageConfig, baseline: PageConfig | null): number {
-    if (!baseline) return current.components.length
-    const baselineMap = new Map(baseline.components.map((b) => [b.id, JSON.stringify(b.props)]))
-    const currentMap = new Map(current.components.map((b) => [b.id, JSON.stringify(b.props)]))
-    let count = 0
-    for (const [id, props] of currentMap) {
-      const prev = baselineMap.get(id)
-      if (prev === undefined) count++
-      else if (prev !== props) count++
-    }
-    for (const id of baselineMap.keys()) {
-      if (!currentMap.has(id)) count++
-    }
-    if ((baseline.themeId ?? null) !== (current.themeId ?? null)) count++
-    return count
+    return countPublishChanges(current, baseline)
   }
 
   if (loading) {
@@ -437,14 +424,12 @@ export default function AcademyCanvasPage() {
     ? config.components.find((b) => b.id === selectedBlockId) ?? null
     : null
   const status = STATUS_CONFIG[academy.status]
-  const theme = config.themeId ? themePresets.find((t) => t.id === config.themeId) : null
-  const themeStyle = theme?.vars as React.CSSProperties | undefined
 
   return (
     <div
-      className={`flex flex-col flex-1 min-h-0 overflow-hidden ${themeStyle ? "bg-background text-foreground" : "bg-[#0a0a0f] text-gray-100"}`}
-      /* Preenche o StudioLayout (altura já travada no slot do AppShell). */
-      style={themeStyle}
+      className="flex flex-col flex-1 min-h-0 overflow-hidden bg-[#0a0a0f] text-gray-100"
+      /* Chrome do studio (toolbar + rails) fica no dark fixo.
+         Tema da página só entra no canvas (University/AcademyCanvasEditor). */
     >
       <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
       <StudioEditorToolbar
@@ -614,6 +599,8 @@ export default function AcademyCanvasPage() {
         componentCount={config.components.length}
         nextVersionNumber={versions.length + 1}
         isFirstPublish={versions.length === 0}
+        currentConfig={config}
+        lastPublishedConfig={lastPublishedConfig}
         changedSinceLastPublish={countConfigDifferences(config, lastPublishedConfig)}
       />
 

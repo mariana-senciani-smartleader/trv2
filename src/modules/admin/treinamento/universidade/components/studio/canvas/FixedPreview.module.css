@@ -13,6 +13,11 @@
   margin: 0 auto;
   min-height: 100%;
   transition: max-width 0.3s ease-in-out;
+  /* Container queries · o preview mobile é max-width, nao iframe.
+     Sem isso, sm:/md: do Tailwind leem a janela do browser e o
+     "viewport Mobile" continua com tipografia/grids de desktop. */
+  container-type: inline-size;
+  container-name: studio-preview;
 }
 
 @keyframes sectionLocatePulse {

@@ -136,13 +136,19 @@ export function UniversityIdentityPanel({
           onChange={(e) => setLanding({ heroTitle: e.target.value })}
           placeholder={DEFAULT_UNIVERSITY_HERO_TITLE}
         />
-        <Input
-          id="univ-hero-subtitle"
-          label="Subtítulo"
-          value={heroSubtitle}
-          onChange={(e) => setLanding({ heroSubtitle: e.target.value })}
-          placeholder={DEFAULT_UNIVERSITY_HERO_SUBTITLE}
-        />
+        <div>
+          <label className={styles.fieldLabel} htmlFor="univ-hero-subtitle">
+            Subtítulo
+          </label>
+          <textarea
+            id="univ-hero-subtitle"
+            className={styles.textarea}
+            value={heroSubtitle}
+            onChange={(e) => setLanding({ heroSubtitle: e.target.value })}
+            placeholder={DEFAULT_UNIVERSITY_HERO_SUBTITLE}
+            rows={3}
+          />
+        </div>
       </div>
 
       <StudioThemePicker

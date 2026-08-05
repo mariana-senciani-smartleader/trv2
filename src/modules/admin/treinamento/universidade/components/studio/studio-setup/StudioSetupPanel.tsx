@@ -81,7 +81,7 @@ export function StudioSetupPanel({
         <UniversityIdentityPanel config={config} onUpdate={onUpdate} />
       </SetupSection>
 
-      <div className={styles.section}>
+      <div className={styles.sectionFlush}>
         <LandingSectionsPanel
           sectionVisibility={config.landing?.sectionVisibility}
           sectionOrder={config.landing?.sectionOrder}

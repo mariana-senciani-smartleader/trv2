@@ -820,7 +820,7 @@ export function HeroSection({
           className="text-muted-foreground text-sm mb-4"
         />
       </div>
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 uc-animate uc-fade-up uc-delay-6">
+      <div className="grid grid-cols-1 @[480px]:grid-cols-2 @[900px]:grid-cols-4 gap-3 md:gap-4 uc-animate uc-fade-up uc-delay-6">
         {academyTrailsFiltered.slice(1).map((trail, idx) => (
           <TrailGridCard
             key={trail.id}

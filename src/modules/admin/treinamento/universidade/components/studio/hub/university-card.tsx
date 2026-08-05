@@ -1,6 +1,8 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { UniversityCard as DSUniversityCard, Icon } from "@smartleader/ui"
 import type { AcademyDraft } from "@/lib/studio/studio-types"
+import { loadVersions } from "@/lib/studio/studio-persistence"
+import { describePublishChanges } from "@/lib/studio/publish-changelog"
 import { DEFAULT_UNIVERSITY_HERO_BACKGROUND } from "@/components/studio/studio-setup/UniversityIdentityPanel"
 import styles from "./university-card.module.css"
 
@@ -54,6 +56,25 @@ export function UniversityCard({
   const [chooserOpen, setChooserOpen] = useState(false)
   const wrapRef = useRef<HTMLDivElement>(null)
 
+  const unpublishedChanges = useMemo(() => {
+    if (typeof window === "undefined") return undefined
+    const versions = loadVersions(university.id)
+    const baseline =
+      versions.length > 0 ? versions[versions.length - 1].config : null
+    const summary = describePublishChanges(university.config, baseline, {
+      versionNumber: versions.length + 1,
+      isFirstPublish: !baseline,
+    })
+    if (summary.changeCount <= 0) return undefined
+    return {
+      count: summary.changeCount,
+      kindsLabel:
+        summary.chips.length > 0
+          ? summary.chips.map((chip) => chip.label).join(", ")
+          : undefined,
+    }
+  }, [university])
+
   useEffect(() => {
     if (!chooserOpen) return
     function onDocClick(e: MouseEvent) {
@@ -91,6 +112,7 @@ export function UniversityCard({
         coverUrl={coverUrl}
         hasContent={hasContent}
         metrics={metrics}
+        unpublishedChanges={unpublishedChanges}
         onEdit={() => setChooserOpen((v) => !v)}
         onPreview={onPreview}
         onChangeTemplate={onChangeTemplate}
