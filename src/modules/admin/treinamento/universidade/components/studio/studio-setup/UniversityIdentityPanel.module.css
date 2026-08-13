@@ -1,6 +1,6 @@
 /*
- * Identidade flat · divisores 2px ponta a ponta do rail (escapam o padding
- * do SetupSection via margin negativo). Cor = bg do side menu 20% mais escuro.
+ * Identidade flat · divisores hairline claros full-bleed (escapam o padding
+ * do SetupSection via margin negativo). Escuro-sobre-escuro sumia no rail.
  */
 
 .root {
@@ -12,16 +12,16 @@
 
 .hint {
   margin: 0;
-  padding: 0 12px 12px;
+  padding: 0 12px 16px;
   font-size: var(--sl-text-xs);
   color: var(--sl-text-tertiary);
   line-height: 1.4;
 }
 
-/* Barra entre Logo / Fundo / Textos / Paleta / Tipografia / Cantos · 4px. */
+/* Barra entre Logo / Fundo / Textos / Paleta / Tipografia / Cantos · hairline. */
 .root > * + * {
-  border-top: 4px solid color-mix(in srgb, black 20%, var(--sl-bg-primary));
-  padding: 12px;
+  border-top: 1px solid color-mix(in srgb, var(--sl-text-primary) 12%, transparent);
+  padding: 16px;
 }
 
 .block {
