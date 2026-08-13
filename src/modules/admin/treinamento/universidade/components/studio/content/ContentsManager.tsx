@@ -77,14 +77,23 @@ export interface ContentsManagerProps {
   startWithCreate?: boolean
   /** Disparado após criar/editar/excluir · pai pode refrescar o catálogo. */
   onCatalogChange?: () => void
+  /**
+   * Modo atrelar · checkbox por linha. `selectedIds` = conteúdos já
+   * vinculados à academia; `onSelectionChange` recebe o conjunto completo.
+   */
+  selectedIds?: string[]
+  onSelectionChange?: (ids: string[]) => void
   className?: string
 }
 
 export function ContentsManager({
   startWithCreate = false,
   onCatalogChange,
+  selectedIds,
+  onSelectionChange,
   className,
 }: ContentsManagerProps = {}) {
+  const selectable = Boolean(onSelectionChange)
   const [contents, setContents] = useState<Content[]>(() => getContents())
   const [form, setForm] = useState<ContentForm | null>(() =>
     startWithCreate ? { ...BLANK_FORM } : null,
@@ -231,12 +240,19 @@ export function ContentsManager({
         columns={columns}
         data={contents}
         rowKey="id"
-        onRowClick={(c) => openEdit(c)}
+        selectable={selectable}
+        selectedRowIds={selectable ? (selectedIds ?? []) : undefined}
+        onSelectionChange={selectable ? onSelectionChange : undefined}
+        onRowClick={selectable ? undefined : (c) => openEdit(c)}
         header={
           <TableCardHeader
             title="Conteúdos"
             badge={String(contents.length)}
-            subtitle="Catálogo global de conteúdos. Um conteúdo pode estar em várias categorias e academias."
+            subtitle={
+              selectable
+                ? "Marque os conteúdos pra atrelar à academia. Um conteúdo pode estar em várias categorias e academias."
+                : "Catálogo global de conteúdos. Um conteúdo pode estar em várias categorias e academias."
+            }
             actions={
               <Button variant="primary" iconLeading={<Icon name="plus" size={16} />} onClick={openNew}>
                 Novo conteúdo

@@ -11,6 +11,10 @@ export interface ContentsCatalogModalProps {
   startWithCreate?: boolean
   /** Catálogo mudou (criar/editar/excluir). */
   onCatalogChange?: () => void
+  /** IDs já atrelados à academia · linhas começam marcadas. */
+  selectedIds?: string[]
+  /** Troca de seleção (atrelar / desatrelar) · conjunto completo. */
+  onSelectionChange?: (ids: string[]) => void
 }
 
 const LIGHT_MODAL_CLASS = "contents-catalog-light-modal"
@@ -35,7 +39,12 @@ export function ContentsCatalogModal({
   onClose,
   startWithCreate = false,
   onCatalogChange,
+  selectedIds,
+  onSelectionChange,
 }: ContentsCatalogModalProps) {
+  const attachMode = Boolean(onSelectionChange)
+  const selectedCount = selectedIds?.length ?? 0
+
   useEffect(() => {
     if (!open) return
     stampLightThemeOnDialogs()
@@ -49,7 +58,11 @@ export function ContentsCatalogModal({
       open={open}
       onClose={onClose}
       title="Conteúdos"
-      subtitle="Catálogo global da universidade. Crie ou edite aqui e volte a atrelar na academia."
+      subtitle={
+        attachMode
+          ? "Marque na lista pra atrelar à academia. Também dá pra criar ou editar aqui."
+          : "Catálogo global da universidade. Crie ou edite aqui e volte a atrelar na academia."
+      }
       size="xl"
       maxWidth={1080}
       maxHeight="viewport"
@@ -59,7 +72,9 @@ export function ContentsCatalogModal({
       featuredIcon={<Icon name="book-open-01" size={24} />}
       actions={
         <Button variant="secondary" onClick={onClose}>
-          Fechar e voltar
+          {attachMode && selectedCount > 0
+            ? `Fechar · ${selectedCount} atrelado${selectedCount === 1 ? "" : "s"}`
+            : "Fechar e voltar"}
         </Button>
       }
     >
@@ -69,6 +84,8 @@ export function ContentsCatalogModal({
             key={startWithCreate ? "create" : "browse"}
             startWithCreate={startWithCreate}
             onCatalogChange={onCatalogChange}
+            selectedIds={selectedIds}
+            onSelectionChange={onSelectionChange}
             className={managerStyles.wrapEmbedded}
           />
         ) : null}

@@ -48,7 +48,7 @@ export const ACADEMY_SECTIONS: AcademySectionInfo[] = [
   {
     id: "tabs",
     label: "Abas",
-    description: "Navegação entre Todos os conteúdos, Trilhas e Meus Favoritos",
+    description: "Navegação entre Todos, Conteúdos, Trilhas e Meus Favoritos",
     iconName: "LayoutPanelLeft",
     /**
      * Ancorada sob o banner · a página da academia é tabbed; as abas não

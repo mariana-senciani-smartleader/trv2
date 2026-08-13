@@ -127,6 +127,21 @@ export function AcademyContentsStep({ academy, onPatch }: AcademyContentsStepPro
     [academy.config, onPatch],
   )
 
+  const catalogSelectedIds = useMemo(
+    () => contentLinks.map((l) => l.contentId),
+    [contentLinks],
+  )
+
+  const handleCatalogSelection = useCallback(
+    (ids: string[]) => {
+      const prevById = new Map(contentLinks.map((l) => [l.contentId, l]))
+      saveContentLinks(
+        ids.map((id) => prevById.get(id) ?? { contentId: id, visible: true }),
+      )
+    },
+    [contentLinks, saveContentLinks],
+  )
+
   const attachedContents = useMemo(
     () =>
       contentLinks
@@ -259,8 +274,8 @@ export function AcademyContentsStep({ academy, onPatch }: AcademyContentsStepPro
   return (
     <div>
       <p className={styles.hint}>
-        Atrele conteúdos ou trilhas já existentes. Expandir mostra módulos e
-        atividades. Criar abre em modal, sem sair do fluxo.
+        Marque conteúdos no catálogo ou crie novos. Expandir mostra módulos e
+        atividades. Tudo em modal, sem sair do fluxo.
       </p>
 
       <ContentsCatalogModal
@@ -268,6 +283,8 @@ export function AcademyContentsStep({ academy, onPatch }: AcademyContentsStepPro
         startWithCreate={catalogModal.startWithCreate}
         onClose={closeCatalogModal}
         onCatalogChange={refreshCatalog}
+        selectedIds={catalogSelectedIds}
+        onSelectionChange={handleCatalogSelection}
       />
 
       <div className={styles.contentsTabs} role="tablist" aria-label="Tipo de catálogo">
@@ -341,10 +358,12 @@ export function AcademyContentsStep({ academy, onPatch }: AcademyContentsStepPro
             <button
               type="button"
               className={styles.contentsPrimaryBtn}
-              onClick={openPicker}
-              disabled={pickerDisabled}
+              onClick={() =>
+                tab === "contents" ? openCatalogModal(false) : openPicker()
+              }
+              disabled={tab === "trails" ? pickerDisabled : false}
             >
-              + Atrelar
+              Catálogo
             </button>
           </div>
         </div>
@@ -431,7 +450,7 @@ export function AcademyContentsStep({ academy, onPatch }: AcademyContentsStepPro
               onClick={confirmAdd}
               disabled={toAdd.length === 0}
             >
-              Atrelar{toAdd.length > 0 ? ` (${toAdd.length})` : ""}
+              Adicionar{toAdd.length > 0 ? ` (${toAdd.length})` : ""}
             </button>
           </div>
         </div>
@@ -469,17 +488,16 @@ export function AcademyContentsStep({ academy, onPatch }: AcademyContentsStepPro
               </span>
               <p className={styles.contentsEmptyTitle}>Nenhum conteúdo ainda</p>
               <p className={styles.contentsEmptyDesc}>
-                Atrele do catálogo ou crie um novo. As categorias do próximo
-                passo nascem daqui.
+                Abra o catálogo e marque os conteúdos, ou crie um novo. As
+                categorias do próximo passo nascem daqui.
               </p>
               <div className={styles.contentsEmptyActions}>
                 <button
                   type="button"
                   className={styles.contentsPrimaryBtn}
-                  onClick={openPicker}
-                  disabled={pickerDisabled}
+                  onClick={() => openCatalogModal(false)}
                 >
-                  Atrelar do catálogo
+                  Abrir catálogo
                 </button>
                 <button
                   type="button"
@@ -609,7 +627,8 @@ export function AcademyContentsStep({ academy, onPatch }: AcademyContentsStepPro
             </span>
             <p className={styles.contentsEmptyTitle}>Nenhuma trilha ainda</p>
             <p className={styles.contentsEmptyDesc}>
-              Atrele jornadas do catálogo. Trilhas novas se criam na gestão.
+              Abra o catálogo e marque as trilhas, ou crie novas na gestão. As
+              jornadas entram na página da academia.
             </p>
             <div className={styles.contentsEmptyActions}>
               <button
@@ -618,7 +637,7 @@ export function AcademyContentsStep({ academy, onPatch }: AcademyContentsStepPro
                 onClick={openPicker}
                 disabled={pickerDisabled}
               >
-                Atrelar trilha
+                Abrir catálogo
               </button>
               <button
                 type="button"

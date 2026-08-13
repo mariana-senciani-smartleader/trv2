@@ -157,9 +157,11 @@ export interface AcademyContentState {
     /** Texto do botão secundário. */
     secondaryButtonText?: string
   }
-  /** Labels customizados das abas Conteúdo / Trilhas / Favoritos. */
+  /** Labels customizados das abas Todos/Conteúdo / Conteúdos / Trilhas / Favoritos. */
   tabs?: {
     conteudoLabel?: string
+    /** Aba Conteúdos (academia · ao lado de Trilhas). */
+    conteudosLabel?: string
     trilhasLabel?: string
     favoritosLabel?: string
   }

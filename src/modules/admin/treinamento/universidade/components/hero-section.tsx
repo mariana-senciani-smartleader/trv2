@@ -164,11 +164,13 @@ export function HeroSection({
   const [playerContent, setPlayerContent] = useState<VideoContent | null>(null)
 
   // Tabs and edit mode
-  const [activeTab, setActiveTab] = useState<"conteudo" | "trilhas" | "favoritos">("conteudo")
+  const [activeTab, setActiveTab] = useState<
+    "conteudo" | "conteudos" | "trilhas" | "favoritos"
+  >("conteudo")
   const [isEditMode, setIsEditMode] = useState(false)
   /**
-   * Escopo opcional na aba principal (só academia): Todos | só conteúdos | só trilhas.
-   * Substitui o filtro exclusivo Conteúdo vs Trilhas da universidade.
+   * Escopo opcional na aba Todos (só academia): Todos | só conteúdos | só trilhas.
+   * Com a aba Conteúdos dedicada, o escopo "conteudo" também é ativado por ela.
    */
   const [catalogScope, setCatalogScope] = useState<"all" | "conteudo" | "trilhas">("all")
   const unifiedCatalog = Boolean(academy)
@@ -536,7 +538,7 @@ export function HeroSection({
   const tabsRow = (
     <EditableSection
       sectionId="tabs"
-      label="Abas (Todos os conteúdos / Trilhas / Favoritos)"
+      label="Abas (Todos / Conteúdos / Trilhas / Favoritos)"
       pinned
     >
       <LibraryToolbar
@@ -546,12 +548,15 @@ export function HeroSection({
           setActiveTab(tab)
           if (!unifiedCatalog) return
           if (tab === "conteudo") setCatalogScope("all")
+          if (tab === "conteudos") setCatalogScope("conteudo")
           if (tab === "trilhas") setCatalogScope("trilhas")
         }}
+        showConteudosTab={unifiedCatalog}
         conteudoLabel={
           controlledTabs?.conteudoLabel ??
           (unifiedCatalog ? "Todos" : "Todos os conteúdos")
         }
+        conteudosLabel={controlledTabs?.conteudosLabel ?? "Conteúdos"}
         trilhasLabel={controlledTabs?.trilhasLabel ?? "Trilhas"}
         favoritosLabel={controlledTabs?.favoritosLabel ?? "Meus Favoritos"}
         renderConteudoLabel={() => (
@@ -561,6 +566,12 @@ export function HeroSection({
               controlledTabs?.conteudoLabel ??
               (unifiedCatalog ? "Todos" : "Todos os conteúdos")
             }
+          />
+        )}
+        renderConteudosLabel={() => (
+          <EditableText
+            textKey="tabs.conteudos"
+            defaultValue={controlledTabs?.conteudosLabel ?? "Conteúdos"}
           />
         )}
         renderTrilhasLabel={() => (
@@ -906,17 +917,18 @@ export function HeroSection({
   )
 
   // Render do shell (sem providers ainda)
-  // Universidade: abas exclusivas. Academia: aba Todos com filtro opcional
-  // (conteúdos / trilhas) · Favoritos permanece separado.
+  // Universidade: abas exclusivas. Academia: Todos + Conteúdos + Trilhas
+  // (+ filtro de escopo na aba Todos) · Favoritos permanece separado.
   // A `sectionOrder` define a ordem DENTRO do que está visível.
   const showContentBlocks =
-    activeTab === "conteudo" &&
-    (!unifiedCatalog || catalogScope === "all" || catalogScope === "conteudo")
+    activeTab === "conteudos" ||
+    (activeTab === "conteudo" &&
+      (!unifiedCatalog || catalogScope === "all" || catalogScope === "conteudo"))
   const showTrailBlocks =
+    activeTab === "trilhas" ||
     (activeTab === "conteudo" &&
       unifiedCatalog &&
-      (catalogScope === "all" || catalogScope === "trilhas")) ||
-    activeTab === "trilhas"
+      (catalogScope === "all" || catalogScope === "trilhas"))
 
   const libraryIds = [...conteudoTabIds, ...trilhasTabIds]
   const librarySectionOrder =
