@@ -1,12 +1,15 @@
 import { useMemo, type SyntheticEvent } from "react"
 import { ArrowUp, ArrowDown, X } from "lucide-react"
 import {
+  buildCategoryRowOrder,
+  categoryTitleKey,
+  getEditableAcademyCategories,
+} from "@/lib/studio/academy-category-rows"
+import {
   ACADEMY_SECTIONS,
   getAcademySectionCopy,
   type AcademySectionInfo,
 } from "@/lib/studio/academy-sections"
-import { deriveCourseCategories, deriveCourseCategoriesForContentIds } from "@/lib/studio/catalog"
-import { getContents } from "@/lib/studio/catalog-persistence"
 import type { PageConfig } from "@/lib/studio/studio-types"
 import { SectionGlyph } from "./SectionGlyph"
 import styles from "../../create-wizard/steps/steps.module.css"
@@ -59,20 +62,6 @@ function buildEffectiveOrder(saved: string[] | undefined): string[] {
   return [...pinnedIds, ...validUser, ...remaining]
 }
 
-function buildCategoryOrder(
-  availableIds: string[],
-  saved: string[] | undefined,
-): string[] {
-  const userOrder = saved && saved.length > 0 ? saved : availableIds
-  const validUser = userOrder.filter((id) => availableIds.includes(id))
-  const remaining = availableIds.filter((id) => !validUser.includes(id))
-  return [...validUser, ...remaining]
-}
-
-function categoryTitleKey(categoryId: string): string {
-  return `row.category.${categoryId}.title`
-}
-
 export function AcademySectionsStep({
   academyContent,
   attachedContentIds,
@@ -96,21 +85,10 @@ export function AcademySectionsStep({
     [],
   )
 
-  const editableCategories = useMemo(() => {
-    const items = getContents()
-    // Sem vínculos ainda · a prévia usa o catálogo demo inteiro · o nest
-    // precisa espelhar isso pra o admin editar os títulos das linhas.
-    if (attachedContentIds.length === 0) {
-      return deriveCourseCategories(undefined, items).filter(
-        (row) => row.contentIds.length > 0,
-      )
-    }
-    return deriveCourseCategoriesForContentIds(
-      attachedContentIds,
-      undefined,
-      items,
-    )
-  }, [attachedContentIds])
+  const editableCategories = useMemo(
+    () => getEditableAcademyCategories(attachedContentIds),
+    [attachedContentIds],
+  )
 
   const categoryById = useMemo(
     () => new Map(editableCategories.map((c) => [c.id, c])),
@@ -137,7 +115,7 @@ export function AcademySectionsStep({
 
   const effectiveCategoryOrder = useMemo(
     () =>
-      buildCategoryOrder(
+      buildCategoryRowOrder(
         editableCategories.map((c) => c.id),
         categoryRowOrder,
       ),

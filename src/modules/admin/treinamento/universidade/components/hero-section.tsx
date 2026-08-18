@@ -57,6 +57,7 @@ interface HeroSectionProps {
   onFavoritesEmptyChange?: (next: AcademyContentState["favoritesEmpty"]) => void
   controlledTextOverrides?: Record<string, string>
   onTextOverridesChange?: (next: Record<string, string>) => void
+  controlledHiddenTextKeys?: string[]
   controlledContentImageOverrides?: Record<string, string>
   onContentImageOverridesChange?: (next: Record<string, string>) => void
   controlledSectionVisibility?: Record<string, boolean>
@@ -92,6 +93,8 @@ interface HeroSectionProps {
    * (favoritos / trilhas só existem no DOM quando a aba está ativa).
    */
   locateSignal?: { sectionId: string; token: number } | null
+  onEditSection?: (sectionId: string) => void
+  onLocateSection?: (sectionId: string) => void
 }
 
 const ACADEMY_SECTION_IDS = ACADEMY_SECTIONS.map((s) => s.id)
@@ -121,6 +124,7 @@ export function HeroSection({
   controlledFavoritesEmpty,
   controlledTextOverrides,
   onTextOverridesChange,
+  controlledHiddenTextKeys,
   controlledContentImageOverrides,
   onContentImageOverridesChange,
   controlledSectionVisibility,
@@ -134,6 +138,8 @@ export function HeroSection({
   academyContentIds,
   academyTrailIds,
   locateSignal = null,
+  onEditSection,
+  onLocateSection,
 }: HeroSectionProps) {
   // Helper: handler de reordenação por rowKey
   const handleRowOrderChange = useCallback(
@@ -1023,6 +1029,7 @@ export function HeroSection({
       isEditing={inlineEditEnabled}
       overrides={controlledTextOverrides}
       onOverridesChange={onTextOverridesChange}
+      hiddenKeys={controlledHiddenTextKeys}
     >
       <EditableImageProvider
         isEditing={inlineEditEnabled}
@@ -1036,6 +1043,8 @@ export function HeroSection({
           onVisibilityChange={onSectionVisibilityChange}
           orderedSectionIds={effectiveSectionOrder}
           onSectionOrderChange={onSectionOrderChange}
+          onEditSection={onEditSection}
+          onLocateSection={onLocateSection}
         >
           {shell}
         </EditableSectionProvider>

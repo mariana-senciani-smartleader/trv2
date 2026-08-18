@@ -1,8 +1,8 @@
 
-import { useMemo, useCallback } from "react"
+import { useMemo, useCallback, memo } from "react"
+import { useRouter } from "next/navigation"
 import { UniversityLanding } from "@/components/university-landing"
 import { FavoritesProvider } from "@/components/favorites-context"
-import { academies, academyCategories } from "@/lib/academy-data"
 import type { Academy } from "@/lib/academy-data"
 import { themePresets } from "@/lib/theme-presets"
 import {
@@ -11,6 +11,10 @@ import {
 } from "@/lib/landing-customizer"
 import type { PageConfig } from "@/lib/studio/studio-types"
 import type { LocateSectionRequest } from "@/components/studio/create-wizard/CreateWizardPreview"
+import {
+  academyMapToIds,
+  buildLandingOrderedMap,
+} from "@/lib/studio/landing-ordered-map"
 import { FixedPreview } from "./FixedPreview"
 
 interface UniversityCanvasEditorProps {
@@ -20,45 +24,40 @@ interface UniversityCanvasEditorProps {
   viewport: string
   /** Clique no painel Design · rola até a seção e pulsa. */
   locateRequest?: LocateSectionRequest | null
+  onEditSection?: (sectionId: string) => void
+  onLocateSection?: (sectionId: string) => void
 }
 
-/**
- * Reconstroi o `orderedMap` (cat -> Academy[]) a partir de IDs persistidos.
- * Com chave presente em `savedIds`, a lista é exata (curadoria). Sem chave,
- * cai no default da categoria.
- */
-function buildOrderedMap(savedIds?: Record<string, string[]>): Record<string, Academy[]> {
-  const map: Record<string, Academy[]> = {}
-  const academyById = new Map(academies.map((a) => [a.id, a]))
-
-  for (const cat of academyCategories) {
-    const ids = savedIds?.[cat.id]
-    if (ids !== undefined) {
-      map[cat.id] = ids
-        .map((id) => academyById.get(id))
-        .filter((a): a is Academy => Boolean(a))
-      continue
-    }
-    if (cat.id === "recomendada") {
-      map["recomendada"] = academies.slice(0, 6)
-      continue
-    }
-    map[cat.id] = academies.filter((a) => a.category === cat.id)
-  }
-  return map
-}
-
-export function UniversityCanvasEditor({
+export const UniversityCanvasEditor = memo(function UniversityCanvasEditor({
   config,
   onUpdate,
   viewport,
   locateRequest = null,
+  onEditSection,
+  onLocateSection,
 }: UniversityCanvasEditorProps) {
+  const router = useRouter()
   const landing = useMemo(() => config.landing ?? {}, [config.landing])
 
+  const handleSelectAcademy = useCallback(
+    (academy: Academy) => {
+      const routeId = academy.slug || academy.id
+      if (!routeId) return
+      router.push(`/studio/academy/${routeId}`)
+    },
+    [router],
+  )
+
   const orderedMap = useMemo(
-    () => buildOrderedMap(landing.orderedMap),
+    () => buildLandingOrderedMap(landing.orderedMap),
     [landing.orderedMap],
+  )
+
+  const handleSectionVisibilityChange = useCallback(
+    (next: Record<string, boolean>) => {
+      onUpdate({ ...config, landing: { ...landing, sectionVisibility: next } })
+    },
+    [config, landing, onUpdate],
   )
 
   const handleSectionOrderChange = useCallback(
@@ -70,11 +69,10 @@ export function UniversityCanvasEditor({
 
   const handleOrderedMapChange = useCallback(
     (next: Record<string, Academy[]>) => {
-      const ids: Record<string, string[]> = {}
-      for (const [catId, list] of Object.entries(next)) {
-        ids[catId] = list.map((a) => a.id)
-      }
-      onUpdate({ ...config, landing: { ...landing, orderedMap: ids } })
+      onUpdate({
+        ...config,
+        landing: { ...landing, orderedMap: academyMapToIds(next) },
+      })
     },
     [config, landing, onUpdate],
   )
@@ -108,9 +106,9 @@ export function UniversityCanvasEditor({
               reorderOnlyMode
               hideEditBanner
               hideCustomizer
-              onSelectAcademy={() => {
-                /* selecionar academia no editor não navega */
-              }}
+              onSelectAcademy={handleSelectAcademy}
+              onEditSection={onEditSection}
+              onLocateSection={onLocateSection}
               customLogoUrl={landing.customLogoUrl ?? null}
               controlledCategoryNames={landing.categoryNames}
               controlledCategoryDescs={landing.categoryDescs}
@@ -130,12 +128,34 @@ export function UniversityCanvasEditor({
                 })
               }}
               controlledTextOverrides={landing.textOverrides}
+              controlledHiddenTextKeys={landing.hiddenTextKeys}
               controlledContentImageOverrides={landing.contentImageOverrides}
               controlledSectionVisibility={landing.sectionVisibility}
+              onSectionVisibilityChange={handleSectionVisibilityChange}
               controlledSectionOrder={landing.sectionOrder}
               onSectionOrderChange={handleSectionOrderChange}
               controlledFeatureFlags={landing.featureFlags}
               controlledFeaturedTrailIds={landing.featuredTrailIds}
+              onFeaturedTrailIdsChange={(next) => {
+                onUpdate({ ...config, landing: { ...landing, featuredTrailIds: next } })
+              }}
+              controlledShowcaseAcademyIds={landing.showcaseAcademyIds}
+              onShowcaseAcademyIdsChange={(next) => {
+                onUpdate({ ...config, landing: { ...landing, showcaseAcademyIds: next } })
+              }}
+              controlledFeaturedContentIds={landing.featuredContentIds}
+              onFeaturedContentIdsChange={(next) => {
+                onUpdate({ ...config, landing: { ...landing, featuredContentIds: next } })
+              }}
+              onCategoryNamesChange={(next) => {
+                onUpdate({ ...config, landing: { ...landing, categoryNames: next } })
+              }}
+              onCategoryDescsChange={(next) => {
+                onUpdate({ ...config, landing: { ...landing, categoryDescs: next } })
+              }}
+              onTextOverridesChange={(next) => {
+                onUpdate({ ...config, landing: { ...landing, textOverrides: next } })
+              }}
               controlledCustomizer={landing.customizer}
               onCustomizerChange={handleCustomizerChange}
             />
@@ -144,4 +164,4 @@ export function UniversityCanvasEditor({
       </div>
     </FixedPreview>
   )
-}
+})

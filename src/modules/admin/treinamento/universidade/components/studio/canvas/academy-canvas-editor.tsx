@@ -1,5 +1,5 @@
 
-import { useCallback, useMemo } from "react"
+import { useCallback, useMemo, memo } from "react"
 import { HeroSection } from "@/components/hero-section"
 import { FavoritesProvider } from "@/components/favorites-context"
 import { academies } from "@/lib/academy-data"
@@ -25,6 +25,8 @@ interface AcademyCanvasEditorProps {
   fallbackDescription?: string
   /** Clique no painel Design · troca aba se preciso, rola e pulsa. */
   locateRequest?: LocateSectionRequest | null
+  onEditSection?: (sectionId: string) => void
+  onLocateSection?: (sectionId: string) => void
 }
 
 /**
@@ -36,7 +38,7 @@ interface AcademyCanvasEditorProps {
  * elemento (textos, imagens, visibilidade/ordem das seções) seja editável
  * inline com persistência em `config.academyContent`.
  */
-export function AcademyCanvasEditor({
+export const AcademyCanvasEditor = memo(function AcademyCanvasEditor({
   academyId,
   config,
   onUpdate,
@@ -45,6 +47,8 @@ export function AcademyCanvasEditor({
   fallbackThumbnail,
   fallbackDescription,
   locateRequest = null,
+  onEditSection,
+  onLocateSection,
 }: AcademyCanvasEditorProps) {
   const catalogAcademy: Academy | undefined = academies.find(
     (a) => a.slug === academyId || a.id === academyId,
@@ -185,6 +189,7 @@ export function AcademyCanvasEditor({
                 onFavoritesEmptyChange={handleFavoritesEmptyChange}
                 controlledTextOverrides={ac.textOverrides}
                 onTextOverridesChange={handleTextOverridesChange}
+                controlledHiddenTextKeys={ac.hiddenTextKeys}
                 controlledContentImageOverrides={ac.contentImageOverrides}
                 onContentImageOverridesChange={handleContentImageOverridesChange}
                 controlledSectionVisibility={ac.sectionVisibility}
@@ -198,6 +203,8 @@ export function AcademyCanvasEditor({
                 academyContentIds={academyContentIds}
                 academyTrailIds={academyTrailIds}
                 locateSignal={locateRequest}
+                onEditSection={onEditSection}
+                onLocateSection={onLocateSection}
               />
             </div>
           </FavoritesProvider>
@@ -205,4 +212,4 @@ export function AcademyCanvasEditor({
       </div>
     </FixedPreview>
   )
-}
+})

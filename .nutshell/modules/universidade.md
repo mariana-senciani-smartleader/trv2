@@ -1,6 +1,6 @@
 ---
 title: Módulo Universidade Corporativa · Studio Admin
-updated: 2026-08-04
+updated: 2026-08-13
 author: claude
 tags: [modules, universidade, treinamento, admin, studio, segmentacao]
 related: [recrutamento.md, smartboarding.md, ../conventions/sml-ui-consumer.md]
@@ -165,11 +165,18 @@ O `StudioSetupPanel` (esquerda, **320px**, `data-theme="dark"`) tem abas **Desig
   Identidade (`UniversityIdentityPanel` · logo, **fundo do hero**, título/subtítulo
   com defaults preenchidos, `StudioThemePicker` flat, fonte, cantos) +
   `LandingSectionsPanel` + Funcionalidades (toggle local). Templates ficam só no
-  create wizard (`/studio/create`).
+  create wizard (`/studio/create`). Clique no **nome** do item localiza o bloco e
+  abre o editor exclusivo. Clique no bloco da prévia faz o mesmo (botões e chips
+  de curadoria não entram). Hover no bloco mostra chip **Editar** (`Popover`:
+  Editar textos, Ocultar seção, Ir para o bloco).
+  Voltar em "Componentes da página" restaura o Design completo.
 - **Design · academia** · seções flat (sem collapse): **Dados** (nome, **fundo do banner**,
   descrição + templates, status, thumbnail picker, badge TOP 10) · Conteúdos · Seções ·
-  Segmentação · Identidade (`StudioThemePicker`). Recebe `academy` + `onPatchDraft` (`handlePatchDraft`):
-  patch com `config` → `updateConfig` (undoable); metadados → `persistAcademy` (debounced).
+  Identidade (`StudioThemePicker`). Segmentação na aba Páginas. Recebe `academy` + `onPatchDraft`.
+  Mesmo modo exclusivo ao selecionar um bloco (tabs, linhas por categoria, etc.).
+  Em **Linhas por categoria**, o rail gera um nest automático (`CategoryRowsRailNest`) a partir
+  das categorias mocadas (`getEditableAcademyCategories`) · subir/descer persiste
+  `academyContent.categoryRowOrder` (mesma chave do wizard e do `HeroSection`).
 - **Páginas** · `PagesPanel` com `getAcademies()` (drafts reais): card Universidade + lista de
   academias (buscar, editar/navegar, duplicar, excluir, Nova academia → `/studio/create-academy`).
   Prop `currentPageId` marca a página ativa.
@@ -179,6 +186,25 @@ nativo na largura do device (`viewportPx` · Desktop/Tablet/Mobile na toolbar), 
 "Ajustar". Canvas permanece em `reorderOnlyMode` (ordem/visibilidade; sem edição inline tipo smluc),
 com **curadoria de academias nas CategoryRow**: hover **Trocar academia**, remover, drag reorder e
 tile **Adicionar uma academia** no fim da linha · persiste em `landing.orderedMap`.
+
+Cada bloco no rail abre um editor alinhado ao que existe na prévia (`LandingSectionsPanel` /
+`AcademySectionsPanel` + `SectionCopyEditor`):
+
+- **Hero (universidade)** · `landing.heroTitle` / `heroSubtitle`. Ocultar honra
+  `hiddenTextKeys` (`hero.title` / `hero.subtitle`) na prévia.
+- **Promo** · `promo.h2` / `promo.description` + extras (`eyebrow`, `h3`, dois benefícios).
+- **Showcase** · duas linhas do título + academias em `landing.showcaseAcademyIds`.
+  Na fileira, `+` adiciona academia.
+- **Trilha em destaque / Trilhas** · título/subtítulo + lista em `landing.featuredTrailIds`
+  (`LinkedItemsEditor`). Canvas persiste via `onFeaturedTrailIdsChange`.
+- **Conteúdos em destaque** · copy + `landing.featuredContentIds` (rail e `+` no fim da fileira).
+- **Linhas `category.*`** · `landing.categoryNames` / `categoryDescs` (fallback `academyCategories`)
+  + **Academias vinculadas** em `orderedMap[catId]` (`LinkedAcademiesEditor`: Editar →
+  `/studio/academy/{slug}`).
+- **Banner (academia)** · `academyContent.hero.title` / `description` (fallback nome/descrição do
+  rascunho) + textos dos botões.
+- **Abas** · labels Todos / Conteúdos / Trilhas / Favoritos.
+- **Linhas por categoria** · copy + nest `CategoryRowsRailNest`.
 
 > **Resolvido**: o preview (`HeroSection`) agora popula as linhas de conteúdo dos `academyContents`
 > atrelados (via prop `academyContentIds`), não só do catálogo global · atrelar/ocultar reflete no preview.

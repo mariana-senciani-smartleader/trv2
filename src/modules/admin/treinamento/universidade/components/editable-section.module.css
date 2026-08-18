@@ -1,0 +1,86 @@
+/* Chrome de edição no canvas do Studio · tokens --sl-* (sem Tailwind). */
+
+.wrap {
+  position: relative;
+}
+
+.editChip {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 80;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--sl-brand-400);
+  border-radius: var(--sl-radius-full, 999px);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-primary);
+  background: var(--sl-bg-primary);
+  cursor: pointer;
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--sl-bg-primary) 40%, transparent);
+  pointer-events: auto;
+}
+
+.editChipHidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.editChipVisible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.editChip:hover,
+.editChip:focus-visible {
+  color: var(--sl-brand-300);
+  border-color: var(--sl-brand-400);
+}
+
+.chipIcon {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+}
+
+.menu {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 176px;
+  padding: 6px;
+}
+
+.menuItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  width: 100%;
+  padding: 8px 10px;
+  border: none;
+  border-radius: var(--sl-radius-sm);
+  background: transparent;
+  color: var(--sl-text-primary);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-medium);
+  text-align: left;
+  cursor: pointer;
+}
+
+.menuItem:hover {
+  background: var(--sl-bg-secondary);
+  color: var(--sl-brand-300);
+}
+
+.menuIcon {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  color: var(--sl-text-tertiary);
+}

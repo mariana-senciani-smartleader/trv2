@@ -1,8 +1,10 @@
-import { useMemo, type ElementType } from "react"
+import { startTransition, useMemo, type ElementType, type ReactNode } from "react"
 import {
   ArrowDown,
+  ArrowLeft,
   ArrowUp,
   Eye,
+  Pencil,
   Pin,
   Plus,
   Trash2,
@@ -28,6 +30,12 @@ export interface SectionsRailPanelProps {
   introDesc?: string
   /** Clique no item · rola a prévia até a seção. */
   onLocateSection?: (sectionId: string) => void
+  /** Extra abaixo de um item visível (ex.: nest de linhas por categoria). */
+  renderItemExtra?: (section: SectionsRailItem) => ReactNode
+  selectedId?: string | null
+  onSelect?: (sectionId: string) => void
+  onClearSelection?: () => void
+  selectionPanel?: ReactNode
 }
 
 /**
@@ -44,6 +52,11 @@ export function SectionsRailPanel({
   introTitle = "Componentes da página",
   introDesc,
   onLocateSection,
+  renderItemExtra,
+  selectedId = null,
+  onSelect,
+  onClearSelection,
+  selectionPanel,
 }: SectionsRailPanelProps) {
   const allIds = useMemo(() => sections.map((s) => s.id), [sections])
   const pinnedIds = useMemo(
@@ -93,8 +106,28 @@ export function SectionsRailPanel({
   }
 
   const defaultIntro = reorderOnly
-    ? "Use as setas para reordenar as seções da página."
-    : "Reordene, oculte ou remova. As ocultas ficam na galeria abaixo."
+    ? "Clique no nome ou no bloco da prévia para editar. Editar também abre este painel."
+    : "Clique no nome para ir até o bloco. Editar abre o editor deste componente."
+
+  const selectedSection = selectedId
+    ? sections.find((s) => s.id === selectedId)
+    : undefined
+
+  if (selectedId && selectionPanel) {
+    return (
+      <div className={[styles.root, styles.editorRoot].join(" ")}>
+        <button
+          type="button"
+          className={styles.backBtn}
+          onClick={onClearSelection}
+        >
+          <ArrowLeft className={styles.icon} aria-hidden />
+          Componentes da página
+        </button>
+        {selectionPanel}
+      </div>
+    )
+  }
 
   return (
     <div className={styles.root}>
@@ -120,89 +153,120 @@ export function SectionsRailPanel({
               const canMoveDown = !pinned && idx < visibleSections.length - 1
 
               return (
-                <li key={section.id} className={styles.listItem}>
-                  <button
-                    type="button"
-                    className={styles.listItemMain}
-                    onClick={() => onLocateSection?.(section.id)}
-                    title={`Ir para ${section.label}`}
-                  >
-                    <span className={styles.iconWrap}>
-                      <Icon className={styles.icon} aria-hidden />
-                    </span>
-                    <div className={styles.itemText}>
-                      <p className={styles.itemLabel}>{section.label}</p>
-                      <p className={styles.itemDesc}>{section.description}</p>
-                    </div>
-                  </button>
-                  {pinned ? (
-                    <span
-                      className={styles.pinnedBadge}
-                      title="Seção fixa: não pode ser movida nem ocultada"
+                <li
+                  key={section.id}
+                  className={[
+                    styles.listItem,
+                    selectedId === section.id ? styles.listItemSelected : "",
+                  ]
+                    .filter(Boolean)
+                    .join(" ")}
+                >
+                  <div className={styles.listItemRow}>
+                    <button
+                      type="button"
+                      className={styles.listItemMain}
+                      onClick={() => {
+                        onSelect?.(section.id)
+                        startTransition(() => {
+                          onLocateSection?.(section.id)
+                        })
+                      }}
+                      title={`Editar seção: ${section.label}`}
                     >
-                      <Pin className={styles.icon} aria-hidden />
-                      Fixo
-                    </span>
-                  ) : (
-                    <div className={styles.actions}>
+                      <span className={styles.iconWrap}>
+                        <Icon className={styles.icon} aria-hidden />
+                      </span>
+                      <div className={styles.itemText}>
+                        <p className={styles.itemLabel}>{section.label}</p>
+                        <p className={styles.itemDesc}>{section.description}</p>
+                      </div>
+                    </button>
+                    {onSelect ? (
                       <button
                         type="button"
+                        className={styles.editButton}
                         onClick={(e) => {
                           e.stopPropagation()
-                          moveSection(section.id, "up")
+                          onSelect(section.id)
                         }}
-                        disabled={!canMoveUp}
-                        className={styles.actionButton}
-                        title="Mover para cima"
-                        aria-label={`Mover ${section.label} para cima`}
+                        title={`Editar ${section.label}`}
+                        aria-label={`Editar ${section.label}`}
                       >
-                        <ArrowUp className={styles.icon} aria-hidden />
+                        <Pencil className={styles.icon} aria-hidden />
+                        Editar
                       </button>
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          moveSection(section.id, "down")
-                        }}
-                        disabled={!canMoveDown}
-                        className={styles.actionButton}
-                        title="Mover para baixo"
-                        aria-label={`Mover ${section.label} para baixo`}
+                    ) : null}
+                    {pinned ? (
+                      <span
+                        className={styles.pinnedBadge}
+                        title="Seção fixa: não pode ser movida nem ocultada"
                       >
-                        <ArrowDown className={styles.icon} aria-hidden />
-                      </button>
-                      {!reorderOnly ? (
-                        <>
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation()
-                              toggleVisibility(section.id)
-                            }}
-                            className={styles.actionButton}
-                            title="Ocultar"
-                            aria-label={`Ocultar ${section.label}`}
-                          >
-                            <Eye className={styles.icon} aria-hidden />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation()
-                              toggleVisibility(section.id)
-                            }}
-                            className={[styles.actionButton, styles.actionButtonDanger].join(
-                              " ",
-                            )}
-                            title="Remover da página"
-                            aria-label={`Remover ${section.label}`}
-                          >
-                            <Trash2 className={styles.icon} aria-hidden />
-                          </button>
-                        </>
-                      ) : null}
-                    </div>
-                  )}
+                        <Pin className={styles.icon} aria-hidden />
+                        Fixo
+                      </span>
+                    ) : (
+                      <div className={styles.actions}>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            moveSection(section.id, "up")
+                          }}
+                          disabled={!canMoveUp}
+                          className={styles.actionButton}
+                          title="Mover para cima"
+                          aria-label={`Mover ${section.label} para cima`}
+                        >
+                          <ArrowUp className={styles.icon} aria-hidden />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            moveSection(section.id, "down")
+                          }}
+                          disabled={!canMoveDown}
+                          className={styles.actionButton}
+                          title="Mover para baixo"
+                          aria-label={`Mover ${section.label} para baixo`}
+                        >
+                          <ArrowDown className={styles.icon} aria-hidden />
+                        </button>
+                        {!reorderOnly ? (
+                          <>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation()
+                                toggleVisibility(section.id)
+                              }}
+                              className={styles.actionButton}
+                              title="Ocultar"
+                              aria-label={`Ocultar ${section.label}`}
+                            >
+                              <Eye className={styles.icon} aria-hidden />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation()
+                                toggleVisibility(section.id)
+                              }}
+                              className={[styles.actionButton, styles.actionButtonDanger].join(
+                                " ",
+                              )}
+                              title="Remover da página"
+                              aria-label={`Remover ${section.label}`}
+                            >
+                              <Trash2 className={styles.icon} aria-hidden />
+                            </button>
+                          </>
+                        ) : null}
+                      </div>
+                    )}
+                  </div>
+                  {renderItemExtra?.(section)}
                 </li>
               )
             })}
@@ -226,24 +290,26 @@ export function SectionsRailPanel({
                   key={section.id}
                   className={[styles.listItem, styles.listItemGallery].join(" ")}
                 >
-                  <span className={[styles.iconWrap, styles.iconWrapMuted].join(" ")}>
-                    <Icon className={styles.icon} aria-hidden />
-                  </span>
-                  <div className={styles.itemText}>
-                    <p className={[styles.itemLabel, styles.itemLabelMuted].join(" ")}>
-                      {section.label}
-                    </p>
-                    <p className={styles.itemDesc}>{section.description}</p>
+                  <div className={styles.listItemRow}>
+                    <span className={[styles.iconWrap, styles.iconWrapMuted].join(" ")}>
+                      <Icon className={styles.icon} aria-hidden />
+                    </span>
+                    <div className={styles.itemText}>
+                      <p className={[styles.itemLabel, styles.itemLabelMuted].join(" ")}>
+                        {section.label}
+                      </p>
+                      <p className={styles.itemDesc}>{section.description}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => toggleVisibility(section.id)}
+                      className={styles.addButton}
+                      title={`Adicionar ${section.label}`}
+                    >
+                      <Plus className={styles.icon} aria-hidden />
+                      Adicionar
+                    </button>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => toggleVisibility(section.id)}
-                    className={styles.addButton}
-                    title={`Adicionar ${section.label}`}
-                  >
-                    <Plus className={styles.icon} aria-hidden />
-                    Adicionar
-                  </button>
                 </li>
               )
             })}

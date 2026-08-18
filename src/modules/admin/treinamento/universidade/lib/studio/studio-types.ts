@@ -117,6 +117,22 @@ export interface UniversityLandingState {
    * que ordem aparecem no slide.
    */
   featuredTrailIds?: string[]
+  /**
+   * IDs (em ordem) das academias no showcase. Quando undefined, usa o
+   * conjunto default de `SHOWCASE_ITEMS`. Permite adicionar/remover no
+   * mesmo esquema das linhas de categoria.
+   */
+  showcaseAcademyIds?: string[]
+  /**
+   * IDs (em ordem) dos conteúdos em destaque. Quando undefined, usa os 10
+   * primeiros do catálogo (`videoContents`).
+   */
+  featuredContentIds?: string[]
+  /**
+   * Chaves de texto ocultas (título/subtítulo do bloco). Ausente = visível.
+   * Ex.: "academyDestaques.title", "row.category.recomendada.subtitle".
+   */
+  hiddenTextKeys?: string[]
   /** Paleta / fonte / cantos do customizer flutuante da landing. */
   customizer?: LandingCustomizerState
 }
@@ -202,6 +218,11 @@ export interface AcademyContentState {
    * Ausente/`undefined` = visível. `false` oculta a linha na prévia.
    */
   categoryRowVisibility?: Record<string, boolean>
+  /**
+   * Chaves de texto ocultas (título/subtítulo do bloco, labels de aba).
+   * Ausente = visível.
+   */
+  hiddenTextKeys?: string[]
 }
 
 /** Vínculo de um conteúdo do catálogo a uma academia (atrelar + visibilidade). */

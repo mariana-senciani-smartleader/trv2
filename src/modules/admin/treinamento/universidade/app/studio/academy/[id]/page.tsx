@@ -1,5 +1,5 @@
 
-import { useEffect, useState, useCallback, useRef } from "react"
+import { useEffect, useState, useCallback, useRef, startTransition } from "react"
 import { useParams, useRouter } from "next/navigation"
 import Link from "next/link"
 import { StudioEditorToolbar } from "@smartleader/ui"
@@ -78,11 +78,20 @@ export default function AcademyCanvasPage() {
   const publishToastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const locateTokenRef = useRef(0)
   const [locateRequest, setLocateRequest] = useState<LocateSectionRequest | null>(null)
+  const [selectedSectionId, setSelectedSectionId] = useState<string | null>(null)
 
   const handleLocateSection = useCallback((sectionId: string) => {
     locateTokenRef.current += 1
-    setLocateRequest({ sectionId, token: locateTokenRef.current })
+    const next = { sectionId, token: locateTokenRef.current }
+    startTransition(() => {
+      setLocateRequest(next)
+    })
   }, [])
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- troca de página (universidade/academia) zera o bloco em edição exclusiva
+    setSelectedSectionId(null)
+  }, [id])
 
   useEffect(() => {
     let loaded = loadAcademy(id)
@@ -145,12 +154,10 @@ export default function AcademyCanvasPage() {
     [academy]
   )
 
-  function updateConfig(newConfig: PageConfig) {
-    if (!undoState) return
-    const next = pushState(undoState, newConfig)
-    setUndoState(next)
+  const updateConfig = useCallback((newConfig: PageConfig) => {
+    setUndoState((prev) => (prev ? pushState(prev, newConfig) : prev))
     persistAcademy(newConfig)
-  }
+  }, [persistAcademy])
 
   /* Adaptador pros painéis de config da academia (Personalizar/Conteúdos/
      Segmentação) embutidos no StudioSetupPanel. Casa com a assinatura
@@ -473,6 +480,8 @@ export default function AcademyCanvasPage() {
               onUpdate={updateConfig}
               currentPageId={id}
               onLocateSection={handleLocateSection}
+              selectedSectionId={selectedSectionId}
+              onSelectedSectionIdChange={setSelectedSectionId}
             />
 
             <UniversityCanvasEditor
@@ -480,6 +489,8 @@ export default function AcademyCanvasPage() {
               onUpdate={updateConfig}
               viewport={viewport}
               locateRequest={locateRequest}
+              onEditSection={setSelectedSectionId}
+              onLocateSection={handleLocateSection}
             />
           </>
         ) : isAcademyPage ? (
@@ -495,6 +506,8 @@ export default function AcademyCanvasPage() {
               onPatchDraft={handlePatchDraft}
               currentPageId={id}
               onLocateSection={handleLocateSection}
+              selectedSectionId={selectedSectionId}
+              onSelectedSectionIdChange={setSelectedSectionId}
             />
 
             <AcademyCanvasEditor
@@ -506,6 +519,8 @@ export default function AcademyCanvasPage() {
               fallbackThumbnail={academy.thumbnail}
               fallbackDescription={academy.description}
               locateRequest={locateRequest}
+              onEditSection={setSelectedSectionId}
+              onLocateSection={handleLocateSection}
             />
           </>
         ) : (

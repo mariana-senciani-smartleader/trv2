@@ -260,6 +260,7 @@ export function AcademyCreatePreview({
                     onFavoritesEmptyChange={(favoritesEmpty) => patchAc({ favoritesEmpty })}
                     controlledTextOverrides={ac.textOverrides}
                     onTextOverridesChange={(textOverrides) => patchAc({ textOverrides })}
+                    controlledHiddenTextKeys={ac.hiddenTextKeys}
                     controlledContentImageOverrides={ac.contentImageOverrides}
                     onContentImageOverridesChange={(contentImageOverrides) =>
                       patchAc({ contentImageOverrides })

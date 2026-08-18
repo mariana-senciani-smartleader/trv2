@@ -121,6 +121,9 @@ function landingDiff(
   if (stableStringify(cur.featuredTrailIds) !== stableStringify(base.featuredTrailIds)) {
     push("content", "Trilhas em destaque atualizadas")
   }
+  if (stableStringify(cur.featuredContentIds) !== stableStringify(base.featuredContentIds)) {
+    push("content", "Conteúdos em destaque atualizados")
+  }
 
   const curRec = cur.featureFlags?.recommendations !== false
   const baseRec = base.featureFlags?.recommendations !== false

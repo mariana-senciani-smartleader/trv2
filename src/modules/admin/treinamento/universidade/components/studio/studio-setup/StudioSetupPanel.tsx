@@ -1,5 +1,6 @@
 import type { ReactNode } from "react"
 import { useState } from "react"
+import { useRouter } from "next/navigation"
 import { LandingSectionsPanel } from "../canvas/landing-sections-panel"
 import { AcademySectionsPanel } from "../canvas/academy-sections-panel"
 import { PagesPanel } from "../canvas/pages-panel"
@@ -48,6 +49,9 @@ export interface StudioSetupPanelProps {
   currentPageId?: string
   /** Clique numa seção da lista · rola a prévia até o componente. */
   onLocateSection?: (sectionId: string) => void
+  /** Bloco em edição exclusiva (controlado pelo canvas ou pelo rail). */
+  selectedSectionId?: string | null
+  onSelectedSectionIdChange?: (sectionId: string | null) => void
 }
 
 /**
@@ -62,10 +66,21 @@ export function StudioSetupPanel({
   onPatchDraft,
   currentPageId,
   onLocateSection,
+  selectedSectionId: selectedSectionIdProp,
+  onSelectedSectionIdChange,
 }: StudioSetupPanelProps) {
+  const router = useRouter()
   const isUniversity = scope === "university"
   const showAcademyConfig = !isUniversity && Boolean(academy) && Boolean(onPatchDraft)
   const [activeTab, setActiveTab] = useState<SetupTab>("design")
+  const [internalSelectedId, setInternalSelectedId] = useState<string | null>(null)
+  const selectedSectionId =
+    selectedSectionIdProp !== undefined ? selectedSectionIdProp : internalSelectedId
+
+  function setSelectedSectionId(id: string | null) {
+    onSelectedSectionIdChange?.(id)
+    if (selectedSectionIdProp === undefined) setInternalSelectedId(id)
+  }
 
   const setLanding = (patch: Partial<NonNullable<PageConfig["landing"]>>) =>
     onUpdate({ ...config, landing: { ...(config.landing ?? {}), ...patch } })
@@ -74,6 +89,87 @@ export function StudioSetupPanel({
     onUpdate({ ...config, academyContent: { ...(config.academyContent ?? {}), ...patch } })
 
   const recommendationsEnabled = config.landing?.featureFlags?.recommendations !== false
+  const blockEditMode = selectedSectionId !== null
+
+  const landingSectionsPanel = (
+    <LandingSectionsPanel
+      sectionVisibility={config.landing?.sectionVisibility}
+      sectionOrder={config.landing?.sectionOrder}
+      categoryNames={config.landing?.categoryNames}
+      categoryDescs={config.landing?.categoryDescs}
+      onCategoryNamesChange={(next) => setLanding({ categoryNames: next })}
+      onCategoryDescsChange={(next) => setLanding({ categoryDescs: next })}
+      textOverrides={config.landing?.textOverrides}
+      onTextOverridesChange={(next) => setLanding({ textOverrides: next })}
+      hiddenTextKeys={config.landing?.hiddenTextKeys}
+      onHiddenTextKeysChange={(next) => setLanding({ hiddenTextKeys: next })}
+      orderedMap={config.landing?.orderedMap}
+      onOrderedMapChange={(next) => setLanding({ orderedMap: next })}
+      heroTitle={config.landing?.heroTitle}
+      heroSubtitle={config.landing?.heroSubtitle}
+      onHeroTitleChange={(next) => setLanding({ heroTitle: next })}
+      onHeroSubtitleChange={(next) => setLanding({ heroSubtitle: next })}
+      showcaseAcademyIds={config.landing?.showcaseAcademyIds}
+      onShowcaseAcademyIdsChange={(next) =>
+        setLanding({ showcaseAcademyIds: next })
+      }
+      featuredTrailIds={config.landing?.featuredTrailIds}
+      onFeaturedTrailIdsChange={(next) =>
+        setLanding({ featuredTrailIds: next })
+      }
+      featuredContentIds={config.landing?.featuredContentIds}
+      onFeaturedContentIdsChange={(next) =>
+        setLanding({ featuredContentIds: next })
+      }
+      onEditAcademy={(academy) => {
+        const routeId = academy.slug || academy.id
+        if (!routeId) return
+        router.push(`/studio/academy/${routeId}`)
+      }}
+      onVisibilityChange={(next) => setLanding({ sectionVisibility: next })}
+      onSectionOrderChange={(next) => setLanding({ sectionOrder: next })}
+      onLocateSection={onLocateSection}
+      selectedId={selectedSectionId}
+      onSelect={(id) => setSelectedSectionId(id)}
+      onClearSelection={() => setSelectedSectionId(null)}
+    />
+  )
+
+  const academySectionsPanel = (
+    <AcademySectionsPanel
+      sectionVisibility={config.academyContent?.sectionVisibility}
+      sectionOrder={config.academyContent?.sectionOrder}
+      onVisibilityChange={(next) => setAcademy({ sectionVisibility: next })}
+      onSectionOrderChange={(next) => setAcademy({ sectionOrder: next })}
+      onLocateSection={onLocateSection}
+      attachedContentIds={(config.academyContents ?? []).map(
+        (link) => link.contentId,
+      )}
+      categoryRowOrder={config.academyContent?.categoryRowOrder}
+      categoryRowVisibility={config.academyContent?.categoryRowVisibility}
+      textOverrides={config.academyContent?.textOverrides}
+      onCategoryRowOrderChange={(next) =>
+        setAcademy({ categoryRowOrder: next })
+      }
+      onCategoryRowVisibilityChange={(next) =>
+        setAcademy({ categoryRowVisibility: next })
+      }
+      onTextOverridesChange={(next) => setAcademy({ textOverrides: next })}
+      hiddenTextKeys={config.academyContent?.hiddenTextKeys}
+      onHiddenTextKeysChange={(next) =>
+        setAcademy({ hiddenTextKeys: next })
+      }
+      tabs={config.academyContent?.tabs}
+      onTabsChange={(next) => setAcademy({ tabs: next })}
+      hero={config.academyContent?.hero}
+      onHeroChange={(next) => setAcademy({ hero: next })}
+      academyName={academy?.name}
+      academyDescription={academy?.description}
+      selectedId={selectedSectionId}
+      onSelect={(id) => setSelectedSectionId(id)}
+      onClearSelection={() => setSelectedSectionId(null)}
+    />
+  )
 
   const universityDesign = (
     <div className={styles.stack}>
@@ -81,16 +177,7 @@ export function StudioSetupPanel({
         <UniversityIdentityPanel config={config} onUpdate={onUpdate} />
       </SetupSection>
 
-      <div className={styles.sectionFlush}>
-        <LandingSectionsPanel
-          sectionVisibility={config.landing?.sectionVisibility}
-          sectionOrder={config.landing?.sectionOrder}
-          categoryNames={config.landing?.categoryNames}
-          onVisibilityChange={(next) => setLanding({ sectionVisibility: next })}
-          onSectionOrderChange={(next) => setLanding({ sectionOrder: next })}
-          onLocateSection={onLocateSection}
-        />
-      </div>
+      <div className={styles.sectionFlush}>{landingSectionsPanel}</div>
 
       <SetupSection
         title="Funcionalidades"
@@ -155,20 +242,8 @@ export function StudioSetupPanel({
         title="Seções da página"
         hint="Mostre, esconda ou reordene. O canvas à direita é a página ao vivo."
       >
-        <AcademySectionsPanel
-          sectionVisibility={config.academyContent?.sectionVisibility}
-          sectionOrder={config.academyContent?.sectionOrder}
-          onVisibilityChange={(next) => setAcademy({ sectionVisibility: next })}
-          onSectionOrderChange={(next) => setAcademy({ sectionOrder: next })}
-          onLocateSection={onLocateSection}
-        />
+        {academySectionsPanel}
       </SetupSection>
-
-      {showAcademyConfig && academy && onPatchDraft ? (
-        <SetupSection title="Segmentação">
-          <AcademySegmentationPanel academy={academy} onPatch={onPatchDraft} />
-        </SetupSection>
-      ) : null}
 
       <SetupSection title="Identidade" hint="Tema da página desta academia.">
         <StudioThemePicker
@@ -179,39 +254,62 @@ export function StudioSetupPanel({
     </div>
   )
 
+  const academyPages = showAcademyConfig && academy && onPatchDraft ? (
+    <div className={styles.stack}>
+      <SetupSection
+        title="Segmentação"
+        hint="Quem vê esta academia na universidade."
+      >
+        <AcademySegmentationPanel academy={academy} onPatch={onPatchDraft} />
+      </SetupSection>
+    </div>
+  ) : null
+
+  const blockEditor = isUniversity ? landingSectionsPanel : academySectionsPanel
+
   return (
     <aside className={styles.panel} data-theme="dark" aria-label="Painel de design">
-      <div className={styles.tablist} role="tablist" aria-label="Painel">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === "design"}
-          className={[styles.tab, activeTab === "design" ? styles.tabActive : ""]
-            .filter(Boolean)
-            .join(" ")}
-          onClick={() => setActiveTab("design")}
-        >
-          Design
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === "paginas"}
-          className={[styles.tab, activeTab === "paginas" ? styles.tabActive : ""]
-            .filter(Boolean)
-            .join(" ")}
-          onClick={() => setActiveTab("paginas")}
-        >
-          Páginas
-        </button>
-      </div>
+      {blockEditMode ? null : (
+        <div className={styles.tablist} role="tablist" aria-label="Painel">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "design"}
+            className={[styles.tab, activeTab === "design" ? styles.tabActive : ""]
+              .filter(Boolean)
+              .join(" ")}
+            onClick={() => setActiveTab("design")}
+          >
+            Design
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "paginas"}
+            className={[styles.tab, activeTab === "paginas" ? styles.tabActive : ""]
+              .filter(Boolean)
+              .join(" ")}
+            onClick={() => setActiveTab("paginas")}
+          >
+            Páginas
+          </button>
+        </div>
+      )}
 
-      <div className={styles.content} role="tabpanel">
-        {activeTab === "design"
-          ? isUniversity
-            ? universityDesign
-            : academyDesign
-          : <PagesPanel currentPageId={currentPageId} />}
+      <div
+        className={styles.content}
+        role={blockEditMode ? "region" : "tabpanel"}
+        aria-label={blockEditMode ? "Editor do bloco" : undefined}
+      >
+        {blockEditMode
+          ? blockEditor
+          : activeTab === "design"
+            ? isUniversity
+              ? universityDesign
+              : academyDesign
+            : isUniversity
+              ? <PagesPanel currentPageId={currentPageId} />
+              : academyPages}
       </div>
     </aside>
   )

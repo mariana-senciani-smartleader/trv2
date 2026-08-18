@@ -113,12 +113,23 @@ export interface AcademySectionCopyFields {
 export const ACADEMY_SECTION_COPY: Partial<
   Record<string, AcademySectionCopyFields>
 > = {
-  // Banner (hero) · editado no passo Personalizar, não neste painel.
+  tabs: {
+    titleKey: "tabs.conteudo",
+    subtitleKey: "tabs.trilhas",
+    defaultTitle: "Todos",
+    defaultSubtitle: "Trilhas",
+  },
+  hero: {
+    titleKey: "hero.title",
+    subtitleKey: "hero.description",
+    defaultTitle: "",
+    defaultSubtitle: "",
+  },
   destaques: {
     titleKey: "destaques.title",
     subtitleKey: "destaques.subtitle",
     defaultTitle: "Destaques",
-    defaultSubtitle: "Conteudos em destaque selecionados para voce",
+    defaultSubtitle: "Conteúdos em destaque selecionados para você",
   },
   "continue-watching": {
     titleKey: "row.continue-watching.title",

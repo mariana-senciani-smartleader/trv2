@@ -2,7 +2,8 @@
 
 import { createContext, useCallback, useContext, useMemo, useState } from "react"
 import type { ReactNode } from "react"
-import { ArrowDown, ArrowUp, Eye, EyeOff, Pin } from "lucide-react"
+import { ArrowDown, ArrowUp, Eye, EyeOff, Pencil, Pin } from "lucide-react"
+import styles from "./editable-section.module.css"
 
 interface EditableSectionContextValue {
   isEditing: boolean
@@ -14,6 +15,8 @@ interface EditableSectionContextValue {
   /** Posição da seção (0-indexed) na ordem atual; -1 se não conhecida. */
   getSectionIndex: (sectionId: string) => number
   totalSections: number
+  onEditSection?: (sectionId: string) => void
+  onLocateSection?: (sectionId: string) => void
 }
 
 const EditableSectionContext = createContext<EditableSectionContextValue | null>(null)
@@ -28,6 +31,8 @@ interface EditableSectionProviderProps {
   /** Lista atual (ordenada) de sectionIds reordenáveis. */
   orderedSectionIds: string[]
   onSectionOrderChange?: (next: string[]) => void
+  onEditSection?: (sectionId: string) => void
+  onLocateSection?: (sectionId: string) => void
   children: ReactNode
 }
 
@@ -38,6 +43,8 @@ export function EditableSectionProvider({
   onVisibilityChange,
   orderedSectionIds,
   onSectionOrderChange,
+  onEditSection,
+  onLocateSection,
   children,
 }: EditableSectionProviderProps) {
   const isVisible = useCallback(
@@ -91,8 +98,20 @@ export function EditableSectionProvider({
       moveSection,
       getSectionIndex,
       totalSections: orderedSectionIds.length,
+      onEditSection,
+      onLocateSection,
     }),
-    [isEditing, reorderOnly, isVisible, toggleVisibility, moveSection, getSectionIndex, orderedSectionIds.length],
+    [
+      isEditing,
+      reorderOnly,
+      isVisible,
+      toggleVisibility,
+      moveSection,
+      getSectionIndex,
+      orderedSectionIds.length,
+      onEditSection,
+      onLocateSection,
+    ],
   )
 
   return (
@@ -174,6 +193,23 @@ export function EditableSection({ sectionId, label, pinned = false, children }: 
           Mostrar
         </button>
       </div>
+    )
+  }
+
+  // Studio (reorderOnly): chip Editar + popover · não intercepta clique nos cards.
+  if (editing && visible && ctx.reorderOnly) {
+    return (
+      <SectionStudioMenu
+        sectionId={sectionId}
+        label={label}
+        pinned={pinned}
+        locateAttrs={locateAttrs}
+        onEditSection={ctx.onEditSection}
+        onLocateSection={ctx.onLocateSection}
+        onHide={!pinned ? () => ctx.toggleVisibility(sectionId) : undefined}
+      >
+        {children}
+      </SectionStudioMenu>
     )
   }
 
@@ -267,4 +303,57 @@ export function EditableSection({ sectionId, label, pinned = false, children }: 
 
   // Modo readonly + visível
   return <div {...locateAttrs}>{children}</div>
+}
+
+const SECTION_EDIT_IGNORE =
+  "a, button, input, textarea, select, [role='button'], [data-ignore-section-edit]"
+
+function shouldIgnoreSectionEdit(target: EventTarget | null): boolean {
+  return target instanceof Element && Boolean(target.closest(SECTION_EDIT_IGNORE))
+}
+
+function SectionStudioMenu({
+  sectionId,
+  label,
+  locateAttrs,
+  onEditSection,
+  children,
+}: {
+  sectionId: string
+  label: string
+  pinned: boolean
+  locateAttrs: { "data-section-id": string }
+  onEditSection?: (sectionId: string) => void
+  onLocateSection?: (sectionId: string) => void
+  onHide?: () => void
+  children: ReactNode
+}) {
+  return (
+    <div
+      {...locateAttrs}
+      className={styles.wrap}
+      onClick={(e) => {
+        if (!onEditSection) return
+        if (shouldIgnoreSectionEdit(e.target)) return
+        onEditSection(sectionId)
+      }}
+    >
+      {onEditSection ? (
+        <button
+          type="button"
+          className={[styles.editChip, styles.editChipVisible].join(" ")}
+          aria-label={`Editar ${label}`}
+          onClick={(e) => {
+            e.preventDefault()
+            e.stopPropagation()
+            onEditSection(sectionId)
+          }}
+        >
+          <Pencil className={styles.chipIcon} aria-hidden />
+          Editar
+        </button>
+      ) : null}
+      {children}
+    </div>
+  )
 }

@@ -83,6 +83,10 @@ export interface UniversityHeroSectionProps {
   onStatsChange?: (next: { label: string; value: string; icon?: string }[]) => void
   /** Callback quando o usuário troca a imagem de fundo. */
   onBackgroundImageChange?: (dataUrl: string) => void
+  /** Oculta o título (chave `hero.title` no rail). */
+  hideTitle?: boolean
+  /** Oculta o subtítulo (chave `hero.subtitle` no rail). */
+  hideSubtitle?: boolean
 }
 
 const DEFAULT_STATS: { label: string; value: string; icon?: string }[] = [
@@ -115,6 +119,8 @@ export function UniversityHeroSection({
   onSubtitleChange,
   onStatsChange,
   onBackgroundImageChange,
+  hideTitle = false,
+  hideSubtitle = false,
 }: UniversityHeroSectionProps) {
   const logoInputRef = useRef<HTMLInputElement>(null)
   const bgInputRef = useRef<HTMLInputElement>(null)
@@ -431,7 +437,7 @@ export function UniversityHeroSection({
             )
           })()}
 
-          {isEditing && onTitleChange ? (
+          {!hideTitle && isEditing && onTitleChange ? (
             <textarea
               value={resolvedTitle}
               onChange={(e) => onTitleChange(e.target.value)}
@@ -439,7 +445,7 @@ export function UniversityHeroSection({
               rows={2}
               className="relative mb-4 w-full min-w-0 resize-none bg-transparent border border-dashed border-foreground/20 hover:border-foreground/40 focus:border-primary/50 rounded-lg px-3 py-2 focus:outline-none text-foreground font-extrabold leading-[1.08] text-[1.75rem] @[480px]:text-5xl @[640px]:text-6xl @[900px]:text-[4rem] break-words"
             />
-          ) : (
+          ) : !hideTitle ? (
             <div className="relative mb-4 min-w-0">
               <h1 className="text-foreground font-extrabold leading-[1.08] text-[1.75rem] @[480px]:text-5xl @[640px]:text-6xl @[900px]:text-[4rem] break-words">
                 {titleLines.map((line, i) => (
@@ -450,9 +456,9 @@ export function UniversityHeroSection({
                 ))}
               </h1>
             </div>
-          )}
+          ) : null}
 
-          {isEditing && onSubtitleChange ? (
+          {!hideSubtitle && isEditing && onSubtitleChange ? (
             <textarea
               value={resolvedSubtitle}
               onChange={(e) => onSubtitleChange(e.target.value)}
@@ -460,11 +466,11 @@ export function UniversityHeroSection({
               rows={3}
               className="w-full max-w-xl min-w-0 resize-y bg-transparent border border-dashed border-foreground/20 hover:border-foreground/40 focus:border-primary/50 rounded-lg px-3 py-2 mb-6 focus:outline-none text-foreground text-sm @[480px]:text-base leading-relaxed"
             />
-          ) : (
+          ) : !hideSubtitle ? (
             <p className="text-foreground text-sm @[480px]:text-base leading-relaxed max-w-xl mb-6">
               {resolvedSubtitle}
             </p>
-          )}
+          ) : null}
 
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2.5 @[480px]:gap-4">
             {stats.slice(0, 3).map((stat, i) => {

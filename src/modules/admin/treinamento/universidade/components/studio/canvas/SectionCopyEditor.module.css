@@ -1,0 +1,120 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.kicker {
+  margin: 0;
+  font-size: 10px;
+  font-weight: var(--sl-font-semibold);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--sl-text-tertiary);
+}
+
+.heading {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.hint {
+  margin: 0;
+  font-size: var(--sl-text-xs);
+  line-height: 1.4;
+  color: var(--sl-text-tertiary);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.fieldHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.fieldLabel {
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-secondary);
+}
+
+.hideBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  padding: 2px 6px;
+  border: none;
+  border-radius: var(--sl-radius-sm);
+  background: transparent;
+  color: var(--sl-text-tertiary);
+  font-size: 10px;
+  font-weight: var(--sl-font-medium);
+  cursor: pointer;
+}
+
+.hideBtn:hover {
+  color: var(--sl-text-primary);
+  background: var(--sl-bg-secondary);
+}
+
+.hideBtn[aria-pressed="true"] {
+  color: var(--sl-text-secondary);
+}
+
+.control,
+.textarea {
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-bg-secondary);
+  color: var(--sl-text-primary);
+  caret-color: var(--sl-text-primary);
+  color-scheme: dark;
+  font: inherit;
+  font-size: var(--sl-text-sm);
+  line-height: 1.4;
+}
+
+.control {
+  height: 40px;
+  padding: 0 var(--sl-spacing-md);
+}
+
+.textarea {
+  padding: var(--sl-spacing-sm) var(--sl-spacing-md);
+  resize: vertical;
+  min-height: 4.5rem;
+}
+
+.control::placeholder,
+.textarea::placeholder {
+  color: var(--sl-text-tertiary);
+}
+
+.control:focus,
+.textarea:focus {
+  outline: none;
+  border-color: var(--sl-brand-500);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--sl-brand-500) 28%, transparent);
+}
+
+.control:disabled,
+.textarea:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  background: var(--sl-bg-primary);
+  color: var(--sl-text-tertiary);
+}

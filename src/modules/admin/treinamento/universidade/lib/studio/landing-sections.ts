@@ -1,3 +1,5 @@
+import { academyCategories } from "@/lib/academy-data"
+
 /**
  * Lista canônica das seções da `UniversityLanding`.
  *
@@ -102,4 +104,99 @@ export const LANDING_SECTIONS: LandingSectionInfo[] = [
 
 export function getSectionInfo(id: string): LandingSectionInfo | undefined {
   return LANDING_SECTIONS.find((s) => s.id === id)
+}
+
+function academyCategoryCopy(categoryId: string): {
+  name: string
+  description: string
+} {
+  const cat = academyCategories.find((c) => c.id === categoryId)
+  return {
+    name: cat?.name ?? categoryId,
+    description: cat?.description ?? "",
+  }
+}
+
+/** Campos de título/subtítulo editáveis no rail (espelhados na prévia). */
+export interface LandingSectionCopyFields {
+  titleKey: string
+  subtitleKey: string
+  defaultTitle: string
+  defaultSubtitle: string
+  /** Quando true, título/subtítulo persistem em categoryNames/categoryDescs. */
+  categoryId?: string
+}
+
+const recomendadaCopy = academyCategoryCopy("recomendada")
+const comercialCopy = academyCategoryCopy("comercial")
+const techCopy = academyCategoryCopy("tech-inovacao")
+
+export const LANDING_SECTION_COPY: Partial<
+  Record<string, LandingSectionCopyFields>
+> = {
+  hero: {
+    titleKey: "hero.title",
+    subtitleKey: "hero.subtitle",
+    defaultTitle: "Universidade Corporativa",
+    defaultSubtitle:
+      "Acesse todas as academias de desenvolvimento e capacitação da organização. Escolha a sua trilha e comece a transformar sua carreira.",
+  },
+  "category.recomendada": {
+    titleKey: "row.category.recomendada.title",
+    subtitleKey: "row.category.recomendada.subtitle",
+    defaultTitle: recomendadaCopy.name,
+    defaultSubtitle: recomendadaCopy.description,
+    categoryId: "recomendada",
+  },
+  "uc-promo": {
+    titleKey: "promo.h2",
+    subtitleKey: "promo.description",
+    defaultTitle: "A plataforma de aprendizado corporativo",
+    defaultSubtitle:
+      "Conteúdos premium disponíveis em qualquer hora e dispositivo para toda a sua equipe.",
+  },
+  "academy-showcase": {
+    titleKey: "showcase.title.line1",
+    subtitleKey: "showcase.title.line2",
+    defaultTitle: "A academia certa",
+    defaultSubtitle: "para cada habilidade da sua carreira",
+  },
+  "category.comercial": {
+    titleKey: "row.category.comercial.title",
+    subtitleKey: "row.category.comercial.subtitle",
+    defaultTitle: comercialCopy.name,
+    defaultSubtitle: comercialCopy.description,
+    categoryId: "comercial",
+  },
+  "featured-trail": {
+    titleKey: "featured-trail.sectionTitle",
+    subtitleKey: "featured-trail.sectionSubtitle",
+    defaultTitle: "Trilha em destaque",
+    defaultSubtitle: "A jornada principal para começar agora",
+  },
+  "category.tech-inovacao": {
+    titleKey: "row.category.tech-inovacao.title",
+    subtitleKey: "row.category.tech-inovacao.subtitle",
+    defaultTitle: techCopy.name,
+    defaultSubtitle: techCopy.description,
+    categoryId: "tech-inovacao",
+  },
+  "academy-destaques": {
+    titleKey: "academyDestaques.title",
+    subtitleKey: "academyDestaques.subtitle",
+    defaultTitle: "Conteúdos em Destaque",
+    defaultSubtitle: "Conteúdos em destaque selecionados para você",
+  },
+  "learning-trails": {
+    titleKey: "learningTrails.title",
+    subtitleKey: "learningTrails.subtitle",
+    defaultTitle: "Trilhas de Aprendizado",
+    defaultSubtitle: "Percursos estruturados para sua evolução",
+  },
+}
+
+export function getLandingSectionCopy(
+  id: string,
+): LandingSectionCopyFields | undefined {
+  return LANDING_SECTION_COPY[id]
 }

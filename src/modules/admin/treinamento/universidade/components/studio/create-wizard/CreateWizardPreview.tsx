@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef } from "react"
 import { UniversityLanding } from "@/components/university-landing"
 import { FavoritesProvider } from "@/components/favorites-context"
-import { academies, academyCategories } from "@/lib/academy-data"
 import type { Academy } from "@/lib/academy-data"
 import { themePresets } from "@/lib/theme-presets"
 import { mergeCustomizerOntoThemeStyle } from "@/lib/landing-customizer"
 import type { PageConfig } from "@/lib/studio/studio-types"
 import { LANDING_SECTIONS } from "@/lib/studio/landing-sections"
+import {
+  academyMapToIds,
+  buildLandingOrderedMap,
+} from "@/lib/studio/landing-ordered-map"
 import { scrollIntoContainer } from "@/lib/studio/scroll-into-container"
 import styles from "./CreateWizardPreview.module.css"
 
@@ -15,27 +18,6 @@ export interface LocateSectionRequest {
   sectionId: string
   /** Incrementa a cada clique para repetir o efeito na mesma seção. */
   token: number
-}
-
-function buildOrderedMap(savedIds?: Record<string, string[]>): Record<string, Academy[]> {
-  const map: Record<string, Academy[]> = {}
-  const academyById = new Map(academies.map((a) => [a.id, a]))
-
-  for (const cat of academyCategories) {
-    const ids = savedIds?.[cat.id]
-    if (ids !== undefined) {
-      map[cat.id] = ids
-        .map((id) => academyById.get(id))
-        .filter((a): a is Academy => Boolean(a))
-      continue
-    }
-    if (cat.id === "recomendada") {
-      map["recomendada"] = academies.slice(0, 6)
-      continue
-    }
-    map[cat.id] = academies.filter((a) => a.category === cat.id)
-  }
-  return map
 }
 
 export interface CreateWizardPreviewProps {
@@ -62,7 +44,10 @@ export function CreateWizardPreview({
 }: CreateWizardPreviewProps) {
   const scrollRef = useRef<HTMLDivElement>(null)
   const landing = useMemo(() => config.landing ?? {}, [config.landing])
-  const orderedMap = useMemo(() => buildOrderedMap(landing.orderedMap), [landing.orderedMap])
+  const orderedMap = useMemo(
+    () => buildLandingOrderedMap(landing.orderedMap),
+    [landing.orderedMap],
+  )
 
   const sectionVisibility = useMemo(() => {
     if (!revealSectionIds) return landing.sectionVisibility
@@ -89,11 +74,10 @@ export function CreateWizardPreview({
 
   const handleOrderedMapChange = useCallback(
     (next: Record<string, Academy[]>) => {
-      const ids: Record<string, string[]> = {}
-      for (const [catId, list] of Object.entries(next)) {
-        ids[catId] = list.map((a) => a.id)
-      }
-      onUpdate({ ...config, landing: { ...landing, orderedMap: ids } })
+      onUpdate({
+        ...config,
+        landing: { ...landing, orderedMap: academyMapToIds(next) },
+      })
     },
     [config, landing, onUpdate],
   )
