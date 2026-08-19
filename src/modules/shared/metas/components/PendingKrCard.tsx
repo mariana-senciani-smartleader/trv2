@@ -1,9 +1,10 @@
-import { Button, Tag } from '@smartleader/ui';
-import { AlertTriangle, MoreVertical } from 'lucide-react';
+import { useState, type KeyboardEvent } from 'react';
+import { Avatar, Button, Tag } from '@smartleader/ui';
+import { AlertTriangle } from 'lucide-react';
 import type { KeyResult, OKR } from '../types';
 import { calculateKRProgress } from '../logic/progress';
-import { daysSince, formatKrValue } from '../logic/format';
-import KrAvatarsWithTooltips from './KrAvatarsWithTooltips';
+import { daysSince, formatKrValue, getInitials } from '../logic/format';
+import { getAvatarUrl } from '../logic/avatars';
 import MiniProgress from './MiniProgress';
 import styles from '../styles/overview.module.css';
 
@@ -12,8 +13,6 @@ interface PendingKrCardProps {
   okr?: OKR;
   /** Rótulo do time (setor · "Squad N" pra squad). Calculado pelo parent. */
   teamLabel?: string;
-  /** Gestor do KR (avatar secundário com tooltip). */
-  manager?: string;
   onCheckIn: () => void;
   onDetail: () => void;
   /** KR com "Bloquear check-in" · quando false, esconde o botão de check-in
@@ -25,7 +24,6 @@ export default function PendingKrCard({
   kr,
   okr,
   teamLabel,
-  manager,
   onCheckIn,
   onDetail,
   canCheckIn = true,
@@ -38,17 +36,53 @@ export default function PendingKrCard({
   const isTeam = okr?.ownerType === 'team';
   const chipLabel = isTeam ? (teamLabel ?? 'Time') : 'Organização';
 
+  /* O card inteiro abre o detalhe (o kebab saiu · era um clique escondido atrás
+     de um menu de um item só). `div role="button"` e não `<button>`: o Check-in
+     vive dentro do card e botão dentro de botão é HTML inválido · por isso ele
+     também precisa parar a propagação, senão check-in abriria o detalhe junto. */
+  const openDetail = () => onDetail();
+  /* Mesma ênfase por hover dos outros cards da Overview · o Check-in vira CTA só
+     na linha sob o cursor. */
+  const [active, setActive] = useState(false);
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    event.preventDefault();
+    openDetail();
+  };
+
   return (
-    <div className={styles.pendingCard}>
+    <div
+      className={styles.pendingCard}
+      role="button"
+      tabIndex={0}
+      onClick={openDetail}
+      onKeyDown={handleKeyDown}
+      onMouseEnter={() => setActive(true)}
+      onMouseLeave={() => setActive(false)}
+      onFocus={() => setActive(true)}
+      onBlur={() => setActive(false)}
+      aria-label={`Ver detalhes de ${kr.title}`}
+    >
       <div className={styles.pendingCardLeft}>
         <p className={styles.pendingTitle} title={kr.title}>{kr.title}</p>
-        {okr && (
-          <span className={styles.pendingChip}>
-            <Tag size="sm" color={isTeam ? 'purple' : 'brand'}>
+        {/* Responsável nomeado na própria linha · antes só existiam os avatares
+            ao lado da barra, que exigiam hover pra dizer de quem era o KR. */}
+        <div className={styles.pendingResponsible}>
+          <Avatar
+            size="xs"
+            src={getAvatarUrl(kr.responsible)}
+            initials={getInitials(kr.responsible)}
+            alt={kr.responsible}
+          />
+          <span className={styles.pendingResponsibleName}>{kr.responsible}</span>
+          {okr && (
+            /* Brand pra todo setor · purple do DS depende de tokens violet
+               inexistentes no Nutshell (chip ficava sem fundo). */
+            <Tag size="sm" color="brand">
               {chipLabel}
             </Tag>
-          </span>
-        )}
+          )}
+        </div>
       </div>
       <span
         className={`${styles.daysBadge} ${isLate ? styles.daysBadgeLate : ''} ${styles.pendingDays}`}
@@ -58,7 +92,6 @@ export default function PendingKrCard({
       </span>
       <div className={styles.pendingRight}>
         <div className={styles.pendingProgressGroup}>
-          <KrAvatarsWithTooltips responsible={kr.responsible} manager={manager} />
           <div className={styles.pendingProgressWrap}>
             <MiniProgress value={progress} hideLabel />
           </div>
@@ -67,21 +100,20 @@ export default function PendingKrCard({
         <span className={styles.pendingValue}>
           {formatKrValue(kr.currentValue, kr.targetValue, kr.unit)}
         </span>
-        <div className={styles.pendingActions}>
-          {canCheckIn && (
-            <Button variant="primary" size="sm" onClick={onCheckIn}>
+        {canCheckIn && (
+          <div className={styles.pendingActions}>
+            <Button
+              variant={active ? 'primary' : 'secondary'}
+              size="sm"
+              onClick={event => {
+                event.stopPropagation();
+                onCheckIn();
+              }}
+            >
               Check-in
             </Button>
-          )}
-          <button
-            type="button"
-            className={styles.pendingIconButton}
-            onClick={onDetail}
-            aria-label={`Ver detalhes de ${kr.title}`}
-          >
-            <MoreVertical size={16} strokeWidth={2} />
-          </button>
-        </div>
+          </div>
+        )}
       </div>
     </div>
   );

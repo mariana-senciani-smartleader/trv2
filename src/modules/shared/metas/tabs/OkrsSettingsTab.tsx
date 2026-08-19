@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
-import { Bell, BellOff, Calendar, Crown, Gauge, Lock, User } from 'lucide-react';
-import { Button, Notification, Toggle } from '@smartleader/ui';
-import { frequencyLabel, type Frequency } from '../logic/settings';
+import { Bell, BellOff, Calendar, Crown, Lock, User } from 'lucide-react';
+import { Notification, Toggle } from '@smartleader/ui';
 import { useMetas } from '../../../../hooks/useMetas';
 import { useMetasOkrVersion } from '../../../../hooks/useMetasOkrVersion';
 import SettingsFrequencySection from '../components/SettingsFrequencySection';
 import SettingsHiddenCyclesSection from '../components/SettingsHiddenCyclesSection';
 import SettingsKrEditRolesSection from '../components/SettingsKrEditRolesSection';
 import SettingsConfidenceSection from '../components/SettingsConfidenceSection';
+import SettingsOrgStatusSection from '../components/SettingsOrgStatusSection';
+import SettingsWeekSection from '../components/SettingsWeekSection';
 import styles from '../styles/settings.module.css';
 
 const TOAST_DURATION_MS = 3000;
@@ -18,6 +19,40 @@ interface ToastState {
   message?: React.ReactNode;
 }
 
+/**
+ * Cabeçalho de bloco.
+ *
+ * O mesmo ternário `isV5` estava copiado seis vezes · virou função quando os seis grupos
+ * de um item cada foram reagrupados em três blocos de verdade. `first` existe porque o
+ * primeiro cabeçalho não leva a margem de topo que separa um bloco do anterior.
+ */
+function SettingsGroupHeader({
+  title,
+  icon,
+  isV5,
+  first = false,
+}: {
+  title: string;
+  icon: React.ReactNode;
+  isV5: boolean;
+  first?: boolean;
+}) {
+  return (
+    <div
+      className={`${isV5 ? styles.introV5 : styles.intro} ${first ? '' : styles.sectionGroupHeader}`.trim()}
+    >
+      {isV5 ? (
+        <h2 className={styles.introTitle}>{title}</h2>
+      ) : (
+        <div className={styles.introTitleRow}>
+          {icon}
+          <h2 className={styles.introTitle}>{title}</h2>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function OkrsSettingsTab() {
   const { version } = useMetasOkrVersion();
   const {
@@ -25,11 +60,21 @@ export default function OkrsSettingsTab() {
     updateNotificationSettings,
   } = useMetas();
   const isV5 = version === 'v5' || version === 'v6' || version === 'v7';
-  const [notificationsEnabled, setNotificationsEnabled] = useState(notificationSettings.enabled);
-  const [collaboratorFreq, setCollaboratorFreq] = useState<Frequency>(
-    notificationSettings.collaborator,
-  );
-  const [leaderFreq, setLeaderFreq] = useState<Frequency>(notificationSettings.leader);
+  /**
+   * Notificações **aplicam na hora**, como todas as outras configurações da aba.
+   *
+   * Antes havia cópia local (`useState`) mais um botão "Salvar": era o único item da tela
+   * com gravação diferida, e a inconsistência custava duas coisas · a pessoa mexia num
+   * radio e não sabia se valia, e o botão no fim da página parecia salvar os outros blocos,
+   * que nunca precisaram dele.
+   *
+   * Ler direto do contexto também corrige um bug latente: a cópia local inicializava UMA
+   * vez e nunca ressincronizava, então mudança vinda de fora deixava o formulário mostrando
+   * valor velho. `updateNotificationSettings` aceita patch parcial e mescla, então cada
+   * controle grava só o próprio campo.
+   */
+  const { enabled: notificationsEnabled, collaborator: collaboratorFreq, leader: leaderFreq } =
+    notificationSettings;
   const [toast, setToast] = useState<ToastState | null>(null);
   const toastTimer = useRef<number | null>(null);
 
@@ -42,45 +87,47 @@ export default function OkrsSettingsTab() {
     };
   }, [toast]);
 
-  const handleSave = () => {
-    updateNotificationSettings({
-      enabled: notificationsEnabled,
-      collaborator: collaboratorFreq,
-      leader: leaderFreq,
-    });
-    if (!notificationsEnabled) {
-      setToast({
-        id: Date.now(),
-        title: 'Configurações salvas',
-        message: 'Todas as notificações do módulo de OKR estão desativadas.',
-      });
-      return;
-    }
-    setToast({
-      id: Date.now(),
-      title: 'Configurações salvas',
-      message: (
-        <>
-          Colaborador: {frequencyLabel(collaboratorFreq)}
-          <br />
-          Gestor: {frequencyLabel(leaderFreq)}
-        </>
-      ),
-    });
-  };
-
   return (
     <div className={isV5 ? styles.shellV5 : styles.shell}>
-      <div className={isV5 ? styles.introV5 : styles.intro}>
-        {isV5 ? (
-          <h2 className={styles.introTitle}>Notificações de check-in</h2>
-        ) : (
-          <div className={styles.introTitleRow}>
-            <Bell size={20} strokeWidth={2} aria-hidden="true" />
-            <h2 className={styles.introTitle}>Notificações de check-in</h2>
-          </div>
-        )}
-      </div>
+      {/* Três blocos, não seis cabeçalhos de um item cada.
+          Antes cada configuração tinha o seu próprio <h2>, o que é lista com divisória e
+          não agrupamento: a pessoa lia seis títulos pra encontrar um controle, e nada dizia
+          o que andava junto. Os blocos respondem três perguntas diferentes ·
+          QUANDO (o ciclo e suas semanas), COMO SE ATUALIZA (o ritual de check-in) e
+          QUEM PODE / QUEM VÊ (governança, que se mexe raramente).
+          A ordem segue essa dependência: sem ciclo definido, o resto não tem sobre o que
+          incidir. */}
+
+      <SettingsGroupHeader
+        first
+        title="Ciclo"
+        icon={<Calendar size={20} strokeWidth={2} aria-hidden="true" />}
+        isV5={isV5}
+      />
+
+      {/* Semana antes de "ciclos ocultos" · uma define o que o ciclo É, a outra só escolhe
+          quais aparecem no seletor. */}
+      <SettingsWeekSection isV5={isV5} />
+
+      <SettingsHiddenCyclesSection
+        isV5={isV5}
+        onRestored={count =>
+          setToast({
+            id: Date.now(),
+            title: count > 1 ? 'Ciclos reabilitados' : 'Ciclo reabilitado',
+            message:
+              count > 1
+                ? `${count} ciclos voltaram a aparecer no seletor da tela de OKR.`
+                : 'O ciclo voltou a aparecer no seletor da tela de OKR.',
+          })
+        }
+      />
+
+      <SettingsGroupHeader
+        title="Check-in"
+        icon={<Bell size={20} strokeWidth={2} aria-hidden="true" />}
+        isV5={isV5}
+      />
 
       <section className={isV5 ? styles.sectionRowV5 : `${styles.sectionCard} ${styles.masterCard}`}>
         <div className={styles.masterTextBlock}>
@@ -102,7 +149,7 @@ export default function OkrsSettingsTab() {
         </div>
         <Toggle
           checked={notificationsEnabled}
-          onChange={setNotificationsEnabled}
+          onChange={enabled => updateNotificationSettings({ enabled })}
           aria-label="Ativar notificações do módulo de OKR"
         />
       </section>
@@ -113,7 +160,7 @@ export default function OkrsSettingsTab() {
         title="Colaborador"
         description="Frequência com que o colaborador será notificado para realizar o check-in."
         value={collaboratorFreq}
-        onChange={setCollaboratorFreq}
+        onChange={collaborator => updateNotificationSettings({ collaborator })}
         disabled={!notificationsEnabled}
         isV5={isV5}
       />
@@ -124,67 +171,25 @@ export default function OkrsSettingsTab() {
         title="Gestor"
         description="Frequência com que o gestor será notificado sobre os liderados que não realizaram o check-in."
         value={leaderFreq}
-        onChange={setLeaderFreq}
+        onChange={leader => updateNotificationSettings({ leader })}
         disabled={!notificationsEnabled}
         isV5={isV5}
       />
 
-      <div className={`${isV5 ? styles.introV5 : styles.intro} ${styles.sectionGroupHeader}`}>
-        {isV5 ? (
-          <h2 className={styles.introTitle}>Ciclo</h2>
-        ) : (
-          <div className={styles.introTitleRow}>
-            <Calendar size={20} strokeWidth={2} aria-hidden="true" />
-            <h2 className={styles.introTitle}>Ciclo</h2>
-          </div>
-        )}
-      </div>
-
-      <SettingsHiddenCyclesSection
-        isV5={isV5}
-        onRestored={count =>
-          setToast({
-            id: Date.now(),
-            title: count > 1 ? 'Ciclos reabilitados' : 'Ciclo reabilitado',
-            message:
-              count > 1
-                ? `${count} ciclos voltaram a aparecer no seletor da tela de OKR.`
-                : 'O ciclo voltou a aparecer no seletor da tela de OKR.',
-          })
-        }
-      />
-
-      <div className={`${isV5 ? styles.introV5 : styles.intro} ${styles.sectionGroupHeader}`}>
-        {isV5 ? (
-          <h2 className={styles.introTitle}>Edição de KR</h2>
-        ) : (
-          <div className={styles.introTitleRow}>
-            <Lock size={20} strokeWidth={2} aria-hidden="true" />
-            <h2 className={styles.introTitle}>Edição de KR</h2>
-          </div>
-        )}
-      </div>
-
-      <SettingsKrEditRolesSection isV5={isV5} />
-
-      <div className={`${isV5 ? styles.introV5 : styles.intro} ${styles.sectionGroupHeader}`}>
-        {isV5 ? (
-          <h2 className={styles.introTitle}>Nível de confiança</h2>
-        ) : (
-          <div className={styles.introTitleRow}>
-            <Gauge size={20} strokeWidth={2} aria-hidden="true" />
-            <h2 className={styles.introTitle}>Nível de confiança</h2>
-          </div>
-        )}
-      </div>
-
+      {/* Confiança fecha o bloco do check-in · é o que a pessoa declara junto de atualizar
+          o KR, não uma configuração de tela. */}
       <SettingsConfidenceSection isV5={isV5} />
 
-      <div className={isV5 ? styles.saveAreaV5 : styles.saveArea}>
-        <Button variant="primary" size="md" onClick={handleSave}>
-          Salvar configurações
-        </Button>
-      </div>
+      <SettingsGroupHeader
+        title="Permissões e visibilidade"
+        icon={<Lock size={20} strokeWidth={2} aria-hidden="true" />}
+        isV5={isV5}
+      />
+
+      {/* Quem PODE mexer, e depois quem VÊ · as duas únicas configs de governança. */}
+      <SettingsKrEditRolesSection isV5={isV5} />
+
+      <SettingsOrgStatusSection isV5={isV5} />
 
       {toast && (
         <div className={styles.toastWrap}>

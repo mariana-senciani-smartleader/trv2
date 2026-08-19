@@ -8,10 +8,39 @@
   gap: var(--sl-spacing-2xl);
 }
 
+/* Toolbar do container · busca (elástica, com teto) à esquerda e Filtro Smart
+   ancorado à direita. Vale pra Overview inteira, por isso fica fora dos cards. */
+.overviewToolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-spacing-md);
+}
+
+.overviewSearch {
+  flex: 1;
+  min-width: 0;
+  max-width: 420px;
+}
+
 .topGrid {
   display: grid;
   grid-template-columns: 2fr 1fr;
   gap: var(--sl-spacing-xl);
+}
+
+/* Ciclo sem OKR de time · sem a coluna de status, a Saúde do Ciclo ocupa a linha. */
+.topGridFull {
+  grid-template-columns: 1fr;
+}
+
+/* Coluna direita do topo · dois cards empilhados (KRs organizacionais e status
+   por time) ocupando o mesmo espaço que o card único ocupava antes. */
+.statusColumn {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xl);
+  min-width: 0;
 }
 
 /* Linha "Meta consolidada" + "Responsáveis por KRs sem atualização".
@@ -250,6 +279,11 @@
   flex-direction: column;
   gap: calc(var(--sl-spacing-2xl) + 15px);
   width: 100%;
+  /* Ocupa a altura que sobra no card · o card do burn-up estica junto com a
+     coluna da direita (grid `stretch`), e com altura fixa o plot deixava um
+     vazio embaixo. `min-height: 0` libera o encolhimento do item flex. */
+  flex: 1;
+  min-height: 0;
 }
 .chartV7Legend {
   display: flex;
@@ -277,15 +311,42 @@
   font-weight: var(--sl-font-medium);
   color: var(--sl-text-secondary);
 }
+/* Barra do zoom · aparece só na visão diária, entre a legenda e o plot. */
+.chartV7ZoomBar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sl-spacing-sm) var(--sl-spacing-md);
+}
+
+.chartV7ZoomTitle {
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  font-weight: 600;
+  color: var(--sl-text-primary);
+}
+
+.chartV7ZoomNote {
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-quaternary);
+}
+
 .chartV7PlotColumn {
   display: flex;
   flex-direction: column;
   min-width: 0;
+  flex: 1;
+  min-height: 0;
 }
 .chartV7PlotArea {
   position: relative;
   width: 100%;
-  height: 280px;
+  /* Cresce com o card · 280px vira PISO, não teto (o SVG usa
+     `preserveAspectRatio="none"` e os eixos são posicionados em %, então a
+     altura é livre). */
+  flex: 1;
+  min-height: 280px;
 }
 .chartV7YAxis {
   position: absolute;
@@ -331,6 +392,10 @@
   position: absolute;
   inset: 0 0 0 56px;
 }
+/* Só no nível do ciclo · no zoom não há pra onde descer. */
+.chartV7PlotInnerZoomable {
+  cursor: pointer;
+}
 .chartV7Plot {
   display: block;
   width: 100%;
@@ -343,6 +408,27 @@
   height: 18px;
   margin: var(--sl-spacing-sm) 0 0 56px;
 }
+/* Rótulo do eixo X como botão · caminho de teclado pro drill-down da semana.
+   Herda tudo de .chartV7XAxisTick e zera só a casca de <button>. */
+.chartV7XAxisTickButton {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  border-radius: var(--sl-radius-xs);
+  transition: color 0.15s ease;
+}
+
+.chartV7XAxisTickButton:hover {
+  color: var(--sl-text-primary);
+  text-decoration: underline;
+}
+
+.chartV7XAxisTickButton:focus-visible {
+  outline: 2px solid var(--sl-brand-500);
+  outline-offset: 2px;
+}
+
 .chartV7XAxisTick {
   position: absolute;
   top: 0;
@@ -455,6 +541,13 @@
   color: var(--sl-text-tertiary);
   font-weight: var(--sl-font-medium);
 }
+/* Dica de drill-down no rodapé do tooltip · só no nível do ciclo. */
+.chartV7TooltipHint {
+  display: block;
+  margin-top: var(--sl-spacing-xxs);
+  color: var(--sl-text-quaternary);
+  font-size: var(--sl-text-xs);
+}
 .chartV7TooltipValue {
   flex-shrink: 0;
   color: var(--sl-text-primary);
@@ -518,7 +611,10 @@
      fixa garantem que "X dias sem atualização" caia no MESMO x em todas as
      linhas. O cluster (métricas + ações) vai pra coluna flexível à direita. */
   display: grid;
-  grid-template-columns: 420px 220px 1fr;
+  /* O card inteiro é o gatilho do detalhe (role="button"). */
+  cursor: pointer;
+  /* Mesma regra do card de Responsáveis · meio elástico, direita no conteúdo. */
+  grid-template-columns: 420px 1fr auto;
   align-items: center;
   gap: var(--sl-spacing-xl);
   padding: var(--sl-spacing-md) var(--sl-spacing-xl);
@@ -543,6 +639,11 @@
 
 .pendingCard:hover {
   box-shadow: 0 4px 12px rgba(16, 24, 40, 0.06);
+}
+
+.pendingCard:focus-visible {
+  outline: 2px solid var(--sl-brand-500);
+  outline-offset: 2px;
 }
 
 .pendingCardLeft {
@@ -583,6 +684,14 @@
   margin: 0;
 }
 
+/* Nome do responsável na linha abaixo do título · secundário (o título do KR
+   continua sendo o primeiro nível de leitura). */
+.pendingResponsibleName {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-secondary);
+  white-space: nowrap;
+}
+
 /* Avatares · barra · porcentagem com o MESMO gap (lg) entre os três · simetria
    real (o % vem solto aqui, sem o min-width do label do MiniProgress que inflava
    o espaço visível barra↔%). */
@@ -602,6 +711,9 @@
   color: var(--sl-text-secondary);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+  /* Mesmo motivo do .responsibleCount · "0%" e "100%" não podem mover o Check-in. */
+  min-width: 40px;
+  text-align: right;
 }
 
 .pendingValue {
@@ -617,30 +729,6 @@
   display: flex;
   align-items: center;
   gap: var(--sl-spacing-md);
-}
-
-.pendingIconButton {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: var(--sl-radius-md);
-  background: transparent;
-  border: 0;
-  color: var(--sl-text-quaternary);
-  cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
-}
-
-.pendingIconButton:hover {
-  background-color: var(--sl-bg-secondary);
-  color: var(--sl-text-secondary);
-}
-
-.pendingIconButton:focus-visible {
-  outline: 2px solid var(--sl-brand-500);
-  outline-offset: 1px;
 }
 
 .daysBadge {
@@ -669,7 +757,11 @@
      no MESMO x em todas as linhas (centralização lateral consistente). O resto
      vira um cluster à direita (avatares + contagem + CTA). */
   display: grid;
-  grid-template-columns: 180px 200px 1fr;
+  /* Meio ELÁSTICO e cluster da direita no tamanho do conteúdo · assim "X dias sem
+     atualização" fica centralizado no espaço livre, com a mesma folga dos dois
+     lados. Com a coluna do meio fixa ele encostava à esquerda e a sobra toda caía
+     antes da contagem de KRs. */
+  grid-template-columns: 260px 1fr auto;
   align-items: center;
   gap: var(--sl-spacing-lg);
   padding: var(--sl-spacing-md) var(--sl-spacing-xl);
@@ -696,19 +788,35 @@
   gap: var(--sl-spacing-lg);
 }
 
-.responsibleAvatars {
-  display: inline-flex;
-  flex-shrink: 0;
-  /* mais respiro entre os avatares e a contagem de KRs. */
-  margin-right: var(--sl-spacing-xl);
+.responsibleInfo {
+  /* Avatar ao lado do nome · identidade lida numa varredura só, sem depender de
+     tooltip (o stack de avatares à direita foi removido). */
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  min-width: 0;
 }
 
-.responsibleInfo {
+.responsibleIdentity {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+}
+
+.responsibleSubline {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
   gap: var(--sl-spacing-xs);
   min-width: 0;
+}
+
+.responsibleManager {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-quaternary);
+  white-space: nowrap;
 }
 
 .responsibleName {
@@ -730,6 +838,19 @@
   color: var(--sl-text-primary);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+  /* Com a coluna direita em `auto`, "1 KR" e "3 KRs" moveriam o botão Detalhe de
+     linha pra linha · o min-width trava o cluster numa largura só. */
+  min-width: 52px;
+  text-align: right;
+}
+
+/* Bloco Responsável/Gestor no topo do modal de responsável · separa do header e
+   da lista de KRs sem herdar o gap da lista. */
+.modalOwnership {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-lg);
+  margin-bottom: var(--sl-spacing-lg);
 }
 
 /* Modal detail · KR list inside responsible detail */
@@ -789,8 +910,14 @@
 }
 
 .modalKrActions {
-  display: flex;
-  justify-content: flex-end;
+  /* Grid (e não flex à direita) pra os botões ocuparem a largura do card do KR ·
+     o item de grid é esticado por default, então a largura vem do container e
+     não de CSS mexendo na classe do Button do DS. Colunas AUTOMÁTICAS: dois botões
+     dividem a linha ao meio, um só (check-in bloqueado) ocupa tudo. */
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: var(--sl-spacing-sm);
 }
 
 /* KR detail modal · 2 columns big values */
@@ -910,4 +1037,214 @@
   font-size: var(--sl-text-xs);
   color: var(--sl-text-tertiary);
   font-variant-numeric: tabular-nums;
+}
+
+/* ── KRs atualizados na semana ─────────────────────────────────────────────
+   Reusa a anatomia do card de pendência (`.pendingCard` e filhos) · o que muda é
+   o miolo, porque as duas listas ocupam o MESMO card e trocar a estrutura faria a
+   troca parecer navegação em vez de troca de pergunta. */
+
+/* Gêmeo positivo do `.daysBadge` · mesma métrica, cor de sucesso. */
+.updatedBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+  font-size: var(--sl-text-xs);
+  font-weight: 600;
+  color: var(--sl-success-700, var(--sl-success-600));
+}
+
+.updatedCount {
+  color: var(--sl-text-quaternary);
+  font-weight: 500;
+}
+
+/* Quanto o KR andou no check-in · discreto ao lado do valor, porque o número que
+   manda é o valor atual e o delta é o contexto dele. */
+.updatedDelta {
+  margin-left: var(--sl-spacing-xs);
+  color: var(--sl-success-700, var(--sl-success-600));
+  font-weight: 600;
+}
+
+/* ── Saída "escorregando pra cima" ────────────────────────────────────────
+   Os dois cards de pessoas saem quando o burn-up entra no zoom da semana. O
+   elemento CONTINUA montado e colapsa por `grid-template-rows`, em vez de
+   desmontar: desmontar não dá pra animar sem timer, e timer pra desmontar é
+   estado duplicado do zoom. `inert` no wrapper tira do foco e da árvore de
+   acessibilidade, senão o conteúdo colapsado continuaria tabulável. */
+.weekCollapsible {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition:
+    grid-template-rows 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.18s ease,
+    transform 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+    margin-bottom 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.weekCollapsible > * {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.weekCollapsed {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transform: translateY(-16px);
+  /* `.body` é flex com `gap` · um item de altura zero ainda consome um gap, e sem
+     este negativo sobraria um vão entre o burn-up e a lista de KRs. */
+  margin-bottom: calc(-1 * var(--sl-spacing-2xl));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .weekCollapsible {
+    transition: none;
+  }
+}
+
+/* Linha da legenda do burn-up · "Voltar ao ciclo" mora aqui, não numa faixa própria.
+   `1fr auto 1fr` mantém a legenda centrada com ou sem o botão · a célula do meio
+   não se move quando a da esquerda ganha conteúdo, então entrar e sair do zoom não
+   desloca a legenda nem muda a altura do gráfico. */
+.chartV7Header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+}
+
+.chartV7HeaderStart {
+  display: flex;
+  justify-self: start;
+  align-items: center;
+  min-width: 0;
+}
+
+/* No estreito o botão sai de linha e a legenda volta a ocupar a largura toda ·
+   três colunas num container curto deixariam a legenda com espaço pra uma coluna. */
+@media (max-width: 700px) {
+  .chartV7Header {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: var(--sl-spacing-sm);
+  }
+
+  .chartV7HeaderStart {
+    justify-self: center;
+  }
+}
+
+/* Cluster da direita da linha de "KRs atualizados" · GRID de colunas fixas, não o
+   `.pendingRight` (flex) do card de pendência.
+
+   O card de pendência pode viver em flex porque o que ancora a direita dele é o botão
+   de Check-in, de largura estável. Aqui a direita termina em texto: valor + delta, cujo
+   comprimento muda com a unidade ("320K / 500K R$ +20000" contra "3K / 2K UN +1800").
+   Em flex com `justify-content: flex-end`, só a borda DIREITA coincidia · a barra e o %
+   saíam de um x diferente em cada linha.
+
+   E travar esta coluna conserta o selo de data de graça: a coluna do meio da linha é
+   `1fr`, então ela só tem largura constante se a da direita tiver. */
+.updatedRight {
+  display: grid;
+  grid-template-columns: 120px 44px 190px;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+}
+
+/* Largura FIXA, não `min-width` · min-width deixaria a célula crescer com o texto e
+   devolveria o desalinhamento que esta coluna existe pra tirar. */
+.updatedValue {
+  width: 190px;
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-quaternary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-align: right;
+}
+
+/* ── Setor como FILTRO ────────────────────────────────────────────────────
+   A linha do "Status de KRs atualizados por time" virou alvo: clicar recorta a
+   Overview pelo setor. Zera a casca de <button> e devolve o layout da `.teamRow`
+   (que continua valendo pro card organizacional, onde a linha não filtra). */
+.teamRowClickable {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  padding: var(--sl-spacing-xs) var(--sl-spacing-sm);
+  /* Compensa o padding pra a barra não encurtar em relação à versão não clicável. */
+  margin: calc(-1 * var(--sl-spacing-xs)) calc(-1 * var(--sl-spacing-sm));
+  border-radius: var(--sl-radius-md);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.teamRowClickable:hover {
+  background-color: var(--sl-bg-secondary);
+}
+
+.teamRowClickable:focus-visible {
+  outline: 2px solid var(--sl-brand-500);
+  outline-offset: 1px;
+}
+
+/* Selecionado · fundo de marca. A barra e o % continuam iguais: quem mudou foi o
+   RECORTE da tela, não a medida do setor. */
+.teamRowSelected,
+.teamRowSelected:hover {
+  background-color: var(--sl-brand-50);
+}
+
+.teamRowSelected .teamName {
+  color: var(--sl-brand-700, var(--sl-brand-600));
+  font-weight: 600;
+}
+
+/* Chip "Setor: X" na toolbar · o recorte tem que se anunciar fora do gráfico que o
+   ligou, senão rolar a página esconde o motivo de a lista estar curta. */
+.scopeChip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+  padding: var(--sl-spacing-xs) var(--sl-spacing-sm);
+  border-radius: var(--sl-radius-full, 999px);
+  border: 1px solid var(--sl-brand-200, var(--sl-border-secondary));
+  background-color: var(--sl-brand-50);
+  color: var(--sl-brand-700, var(--sl-brand-600));
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.scopeChipClear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: inherit;
+  cursor: pointer;
+  border-radius: var(--sl-radius-xs);
+}
+
+.scopeChipClear:focus-visible {
+  outline: 2px solid var(--sl-brand-500);
+  outline-offset: 1px;
+}
+
+/* Cluster da direita da toolbar da Overview · chip do recorte + Filtro Smart.
+   Existe porque a toolbar é `space-between`: como irmãos soltos, o chip e o botão
+   se separavam e o chip terminava no meio da barra, longe do controle com que se
+   parece. */
+.overviewToolbarEnd {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  min-width: 0;
 }

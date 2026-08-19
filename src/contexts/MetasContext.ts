@@ -11,6 +11,7 @@ import type {
 import type { NotificationSettings } from '../modules/shared/metas/logic/settings';
 import type { ConfidenceSettings } from '../modules/shared/metas/logic/confidence';
 import type { KrEditRole } from '../modules/shared/metas/logic/visibility';
+import type { WeekConfig } from '../modules/shared/metas/logic/overview';
 
 export interface MetasContextValue {
   cycles: Cycle[];
@@ -89,6 +90,20 @@ export interface MetasContextValue {
    *  KR e as pills somem dos cards (os níveis já registrados ficam guardados). */
   confidenceSettings: ConfidenceSettings;
   updateConfidenceSettings: (patch: Partial<ConfidenceSettings>) => void;
+  /** Config global (Admin · Configurações) · o card "Status de KRs Organizacionais
+   *  atualizados" da Overview é resultado de ação de C-level/diretoria, então a
+   *  empresa escolhe se ele é transparente para o Colaborador. Admin e Líder veem
+   *  sempre. Desligado, a Overview do Colaborador esconde o card · o de times ganha
+   *  mais um item por página e a Saúde do Ciclo se ajusta à altura que sobra. */
+  orgStatusVisibleToCollaborator: boolean;
+  setOrgStatusVisibleToCollaborator: (visible: boolean) => void;
+  /** Config global (Admin · Configurações) · de quando a quando vai uma semana no
+   *  burn-up da Overview. `startsOn` é o dia que ABRE (0 = domingo) e os dois
+   *  booleanos dizem se sábado e domingo entram na contagem. Governa o eixo do gráfico
+   *  do ciclo, os dias do zoom semanal e o denominador da linha Referência ao mesmo
+   *  tempo · são a mesma reta vista em duas escalas. */
+  weekConfig: WeekConfig;
+  setWeekConfig: (config: WeekConfig) => void;
   /** Empilha uma NOVA declaração de confiança no KR (topo do log) · carimba autor e
    *  a data simulada. É o que o botão "Nível de confiança" do detalhe faz · cada
    *  clique registra uma mudança de status, preservando as anteriores. */

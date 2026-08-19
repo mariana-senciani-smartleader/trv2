@@ -197,11 +197,6 @@
 }
 
 /* Save area */
-.saveArea {
-  display: flex;
-  justify-content: flex-end;
-}
-
 /* Toast container (mirrors reports tab) */
 .toastWrap {
   position: fixed;
@@ -283,8 +278,58 @@
   font-weight: 600;
 }
 
-.saveAreaV5 {
+/* Semana do ciclo · seletor do dia de abertura + os dois desligáveis do fim de semana.
+   Quebra em coluna no estreito porque o Select precisa de largura pra caber o nome do
+   dia sem elipse ("quarta-feira" é o pior caso). */
+.weekControls {
   display: flex;
-  justify-content: flex-end;
-  padding: var(--sl-spacing-xl) 0 0;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--sl-spacing-xl);
+  margin-top: var(--sl-spacing-md);
+}
+
+.weekField {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xs);
+  min-width: 200px;
+}
+
+.weekFieldLabel {
+  font-size: var(--sl-text-xs);
+  font-weight: 500;
+  color: var(--sl-text-secondary);
+}
+
+/* Os dois desligáveis ficam LADO A LADO · são a mesma pergunta ("o fim de semana
+   conta?") feita duas vezes, e empilhados liam como dois ajustes independentes. */
+.weekToggles {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-end;
+  gap: var(--sl-spacing-xl);
+}
+
+/* Rótulo em cima do toggle, não ao lado · em linha os dois pares precisam do mesmo
+   alinhamento vertical do Select à esquerda, e o rótulo acima é o que dá isso sem
+   depender da altura do controle do DS. */
+.weekToggleRow {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sl-spacing-xs);
+}
+
+/* Prévia da faixa resultante · a combinação de dia de abertura com fim de semana
+   desligado não se lê de cabeça, então a tela responde de volta. */
+.weekPreview {
+  margin: var(--sl-spacing-md) 0 0;
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+}
+
+.weekPreview strong {
+  color: var(--sl-text-primary);
+  font-weight: 600;
 }

@@ -20,6 +20,10 @@ import {
 } from '../modules/shared/metas/data';
 import { withEffectiveStatus } from '../modules/shared/metas/logic/cycles';
 import { krProgressFraction } from '../modules/shared/metas/logic/progress';
+import {
+  DEFAULT_WEEK_CONFIG,
+  type WeekConfig,
+} from '../modules/shared/metas/logic/overview';
 import { KR_EDIT_ROLES, type KrEditRole } from '../modules/shared/metas/logic/visibility';
 import {
   DEFAULT_NOTIFICATION_SETTINGS,
@@ -130,6 +134,17 @@ export function MetasProvider({ children }: { children: ReactNode }) {
   const updateConfidenceSettings = useCallback((patch: Partial<ConfidenceSettings>) => {
     setConfidenceSettings(prev => ({ ...prev, ...patch }));
   }, []);
+  /* Visibilidade do card de KRs organizacionais para o Colaborador · nasce LIGADO
+     porque hoje o card já é visível pra todo mundo: virar default o oposto tiraria
+     silenciosamente uma informação que o time já enxerga. Efeito imediato (sem
+     Salvar), como as outras configs de exibição. */
+  const [orgStatusVisibleToCollaborator, setOrgStatusVisibleToCollaborator] = useState(true);
+  /* De quando a quando vai a semana no burn-up · nasce domingo a sábado com o fim de
+     semana contando, que é o calendário que a empresa lê. Antes a semana era um bloco
+     fixo de 7 dias a partir do início do ciclo, então um ciclo que abria numa quarta
+     produzia "semanas" de quarta a terça. Efeito imediato (sem Salvar), como as outras
+     configs de exibição. */
+  const [weekConfig, setWeekConfig] = useState<WeekConfig>(DEFAULT_WEEK_CONFIG);
   /* Comentários de análise já lidos · chave `${persona}::${commentId}` (leitura é
      por pessoa). Marcado ao expandir o check-in · in-memory no protótipo. */
   const [readCommentEntries, setReadCommentEntries] = useState<Set<string>>(() => new Set());
@@ -938,6 +953,10 @@ export function MetasProvider({ children }: { children: ReactNode }) {
       setKrEditRoles,
       confidenceSettings,
       updateConfidenceSettings,
+      orgStatusVisibleToCollaborator,
+      setOrgStatusVisibleToCollaborator,
+      weekConfig,
+      setWeekConfig,
       addKrConfidence,
       updateKrConfidence,
       deleteKrConfidence,
@@ -992,6 +1011,10 @@ export function MetasProvider({ children }: { children: ReactNode }) {
       krEditRoles,
       confidenceSettings,
       updateConfidenceSettings,
+      orgStatusVisibleToCollaborator,
+      setOrgStatusVisibleToCollaborator,
+      weekConfig,
+      setWeekConfig,
       addKrConfidence,
       updateKrConfidence,
       deleteKrConfidence,
