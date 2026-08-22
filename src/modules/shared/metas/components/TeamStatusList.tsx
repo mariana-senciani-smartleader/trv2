@@ -8,10 +8,12 @@ interface TeamStatusListProps {
   /** Copy do vazio · o card de KRs organizacionais não fala em "time". */
   emptyLabel?: string;
   /**
-   * Setor selecionado como FILTRO da Overview · `null` é sem filtro.
+   * Grupo selecionado como FILTRO da Overview (setor, "Squad N" ou "Organização") ·
+   * `null` é sem filtro.
    *
-   * Sem `onSelect` a lista continua sendo só letreiro (é o caso do card de KRs
-   * organizacionais, que tem uma linha só e não filtra nada).
+   * Sem `onSelect` a lista vira só letreiro · nenhum card do V7 usa esse modo hoje (o de
+   * KRs organizacionais passou a filtrar em 22/08/2026), mas ele é o que mantém o
+   * componente reusável em card de leitura pura.
    */
   selected?: string | null;
   onSelect?: (team: string) => void;
@@ -39,7 +41,7 @@ export default function TeamStatusList({
       {teams.map(({ team, percent, tone, updated, total }, index) => {
         const isSelected = selected === team;
         /* `<button>` só quando filtra · linha clicável que não faz nada seria promessa
-           falsa, e o card organizacional (uma linha, nada a recortar) não filtra. */
+           falsa. Com `onSelect` a linha é alvo, sem ele é letreiro. */
         const RowTag = onSelect ? 'button' : 'div';
         return (
         <RowTag

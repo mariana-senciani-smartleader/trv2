@@ -1,6 +1,6 @@
 import { useEffect, useState, type CSSProperties, type MouseEvent } from 'react';
 import { Button } from '@smartleader/ui';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, X } from 'lucide-react';
 import { useMetas } from '../../../../hooks/useMetas';
 import type { Cycle } from '../types';
 import { computeBurnUpData, computeWeekDailyBurnUp } from '../logic/overview';
@@ -20,6 +20,13 @@ interface BurnUpChartV7Props {
    */
   zoomWeek: number | null;
   onZoomWeek: (week: number | null) => void;
+  /**
+   * Dia recortado DENTRO da semana aberta · terceiro nível do drill-down (ciclo → semana →
+   * dia). `null` é a semana inteira. Também controlado pelo parent, pelo mesmo motivo do
+   * `zoomWeek`: quem reage ao recorte é a lista de baixo, que vive lá.
+   */
+  zoomDay: number | null;
+  onZoomDay: (day: number | null) => void;
 }
 
 /* Plot em coordenadas próprias (igual ao LineChart do DS · 1000×400, esticado
@@ -66,6 +73,8 @@ export default function BurnUpChartV7({
   currentProgress,
   zoomWeek,
   onZoomWeek,
+  zoomDay,
+  onZoomDay,
 }: BurnUpChartV7Props) {
   const { simulatedToday, checkIns, weekConfig } = useMetas();
   const [hover, setHover] = useState<number | null>(null);
@@ -109,19 +118,30 @@ export default function BurnUpChartV7({
     onZoomWeek(null);
     setHover(null);
   };
+  /* Clicar no dia já aberto LIMPA · mesma regra do filtro de setor: o próprio gráfico é o
+     liga/desliga do recorte, senão a única saída seria o ✕ do chip, longe de onde a pessoa
+     clicou. Vale pro rótulo do eixo e pro clique no plot, que precisam responder igual. */
+  const toggleDay = (index: number) => {
+    onZoomDay(zoomDay === index ? null : index);
+  };
 
-  /* Esc fecha o zoom · o mesmo reflexo de qualquer overlay. Sem isso, sair da
-     visão diária dependeria de acertar o botão com o mouse. */
+  /* Esc volta UM nível · com um dia recortado ele limpa o dia e mantém a semana; na semana
+     inteira ele fecha o zoom. É o reflexo de qualquer overlay, e desfazer os dois níveis de
+     uma vez obrigaria a reabrir a semana pra corrigir um clique de dia. */
   useEffect(() => {
     if (zoomWeek == null) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
-      onZoomWeek(null);
+      if (zoomDay != null) {
+        onZoomDay(null);
+      } else {
+        onZoomWeek(null);
+      }
       setHover(null);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [zoomWeek, onZoomWeek]);
+  }, [zoomWeek, onZoomWeek, zoomDay, onZoomDay]);
 
   /* "Hoje" · no ciclo é onde a linha Realizado termina (última semana com dado) e
    * só marca quando há futuro à frente. No zoom é o dia de hoje, quando ele cai
@@ -243,6 +263,22 @@ export default function BurnUpChartV7({
           <span className={styles.chartV7ZoomTitle}>
             {daily.weekLabel} · {daily.rangeLabel}
           </span>
+          {/* Chip do dia recortado · o MESMO `.scopeChip` do filtro de setor, porque é a
+              mesma natureza de estado (um recorte ativo da Overview, com saída explícita).
+              Um visual novo faria o usuário aprender duas gramáticas pra mesma ideia. */}
+          {zoomDay != null && daily.longLabels[zoomDay] && (
+            <span className={styles.scopeChip}>
+              Dia: {daily.longLabels[zoomDay]}
+              <button
+                type="button"
+                className={styles.scopeChipClear}
+                onClick={() => onZoomDay(null)}
+                aria-label={`Remover o filtro do dia ${daily.longLabels[zoomDay]}`}
+              >
+                <X size={14} strokeWidth={2.5} aria-hidden="true" />
+              </button>
+            </span>
+          )}
           {!daily.hasCheckIns && (
             <span className={styles.chartV7ZoomNote}>
               Nenhum check-in nesta semana · o avanço aparece distribuído entre os dias
@@ -263,16 +299,23 @@ export default function BurnUpChartV7({
           </div>
 
           <div
-            className={`${styles.chartV7PlotInner} ${daily ? '' : styles.chartV7PlotInnerZoomable}`.trim()}
+            className={`${styles.chartV7PlotInner} ${styles.chartV7PlotInnerZoomable}`}
             onMouseMove={handleMove}
             onMouseLeave={() => setHover(null)}
-            /* Clicar em qualquer ponto do plot abre a semana sob o cursor · o
-               caminho por teclado são os rótulos do eixo X, que viram botões. */
+            /* Clicar em qualquer ponto do plot age no ponto sob o cursor · no ciclo abre a
+               semana, no zoom recorta o dia. O plot é clicável nos DOIS níveis agora: antes
+               ele parava de responder ao entrar no zoom, e a mão de clique desaparecia junto
+               (`chartV7PlotInnerZoomable` era condicional). O caminho por teclado são os
+               rótulos do eixo X, que viram botões nos dois níveis. */
             onClick={e => {
-              if (daily) return;
               const index = indexFromEvent(e);
+              if (index == null) return;
+              if (daily) {
+                toggleDay(index);
+                return;
+              }
               // S0 é o início do ciclo, não uma semana · nada pra abrir.
-              if (index == null || index < 1) return;
+              if (index < 1) return;
               openWeek(index);
             }}
           >
@@ -307,6 +350,19 @@ export default function BurnUpChartV7({
                   x1={xAt(todayIndex).toFixed(2)}
                   y1={0}
                   x2={xAt(todayIndex).toFixed(2)}
+                  y2={VB_H}
+                  vectorEffect="non-scaling-stroke"
+                />
+              )}
+              {/* Marcador do dia RECORTADO · persistente, brand, pra ler como "filtro ativo"
+                  (o "Hoje" é cinza e é informação, não recorte). Fica antes do crosshair no
+                  DOM porque o crosshair é hover e deve desenhar por cima. */}
+              {daily && zoomDay != null && (
+                <line
+                  className={styles.chartV7SelectedDayLine}
+                  x1={xAt(zoomDay).toFixed(2)}
+                  y1={0}
+                  x2={xAt(zoomDay).toFixed(2)}
                   y2={VB_H}
                   vectorEffect="non-scaling-stroke"
                 />
@@ -390,6 +446,13 @@ export default function BurnUpChartV7({
                   {!daily && hover >= 1 && (
                     <span className={styles.chartV7TooltipHint}>Clique para ver os dias</span>
                   )}
+                  {daily && (
+                    <span className={styles.chartV7TooltipHint}>
+                      {zoomDay === hover
+                        ? 'Clique para ver a semana toda'
+                        : 'Clique para filtrar a lista por este dia'}
+                    </span>
+                  )}
                 </div>
               </>
             )}
@@ -402,14 +465,35 @@ export default function BurnUpChartV7({
               left: `${n > 1 ? posAt(i) * 100 : 0}%`,
               transform: anchorFor(i),
             };
-            /* S0 é o início do ciclo, não uma semana · e no zoom o eixo já são os
-               dias. Nos demais casos o rótulo é o caminho de TECLADO pro drill-down
-               (o clique no plot é só o atalho de mouse). */
-            if (daily || i === 0) {
+            /* O rótulo é o caminho de TECLADO do drill-down nos dois níveis (o clique no
+               plot é só o atalho de mouse) · no ciclo ele abre a semana, no zoom recorta o
+               dia. Só S0 fica inerte: é o início do ciclo, não uma semana. */
+            if (i === 0 && !daily) {
               return (
                 <span key={label} className={styles.chartV7XAxisTick} style={position}>
                   {label}
                 </span>
+              );
+            }
+            if (daily) {
+              const selected = zoomDay === i;
+              return (
+                <button
+                  key={label}
+                  type="button"
+                  className={`${styles.chartV7XAxisTick} ${styles.chartV7XAxisTickButton} ${
+                    selected ? styles.chartV7XAxisTickSelected : ''
+                  }`.trim()}
+                  style={position}
+                  onClick={() => toggleDay(i)}
+                  /* `aria-pressed` e não um `aria-label` que muda de texto · o botão é um
+                     toggle de recorte, e o leitor de tela anuncia o estado sem que o nome
+                     do dia mude no meio da navegação. */
+                  aria-pressed={selected}
+                  aria-label={`Filtrar os KRs atualizados em ${daily.longLabels[i] ?? label}`}
+                >
+                  {label}
+                </button>
               );
             }
             return (

@@ -1,9 +1,8 @@
 import { useState } from 'react';
-import { Avatar, Button, Tag } from '@smartleader/ui';
+import { Button } from '@smartleader/ui';
 import { AlertTriangle } from 'lucide-react';
 import type { ResponsibleEntry } from '../logic/overview';
-import { getAvatarUrl } from '../logic/avatars';
-import { getInitials } from '../logic/format';
+import PersonIdentity from './PersonIdentity';
 import styles from '../styles/overview.module.css';
 
 interface ResponsiblePendingCardProps {
@@ -11,19 +10,17 @@ interface ResponsiblePendingCardProps {
   onDetail: () => void;
 }
 
-export default function ResponsiblePendingCard({ entry, onDetail }: ResponsiblePendingCardProps) {
-  const { name, teamLabel, manager, days, count } = entry;
+export default function ResponsiblePendingCard({
+  entry,
+  onDetail,
+}: ResponsiblePendingCardProps) {
+  const { name, days, count } = entry;
   const isLate = days > 14;
-  /* Identidade fica toda à ESQUERDA · avatar colado no nome do responsável e, na
-     linha de baixo, o gestor + a badge do setor. O stack de avatares que ficava
-     à direita saiu: repetia o responsável (já nomeado na linha) e escondia o
-     gestor atrás de tooltip. */
-  const showManager = !!manager && manager !== name;
-  /* Ênfase por card · o CTA nasce secundário e só vira primary no card sob o
-     cursor (mesma regra do Check-in no modal de responsável). Numa lista de 4
-     cards, quatro botões azuis competiriam e nenhum leria como "a ação daqui".
-     `onFocus`/`onBlur` borbulham (focusin/focusout) · o teclado ganha o mesmo
-     realce que o mouse. */
+  /* Ênfase por hover · botão ÚNICO na linha, então um degrau resolve: nasce `secondary` e
+     vira `primary` no card sob o cursor. O degrau intermediário (`secondary-color`) fica
+     pra lista de KRs sem atualização, que tem dois botões lado a lado e precisa desambiguar
+     qual deles o ponteiro vai preencher. `onFocus`/`onBlur` borbulham (focusin/focusout) ·
+     o teclado ganha o mesmo realce que o mouse. */
   const [active, setActive] = useState(false);
 
   return (
@@ -34,30 +31,16 @@ export default function ResponsiblePendingCard({ entry, onDetail }: ResponsibleP
       onFocus={() => setActive(true)}
       onBlur={() => setActive(false)}
     >
+      {/* Identidade à esquerda · nome com CARGO e SETOR embaixo (era `Gestor · <nome>`).
+          A pergunta da linha é "quem está devendo check-in", e o cargo é o que situa a
+          pessoa · gestor aqui nem é único (a linha é consolidada e os KRs podem vir de OKRs
+          diferentes). Quem responde "a quem ela reporta" é o tooltip do líder direto, dentro
+          do `PersonIdentity`. */}
       <div className={styles.responsibleInfo}>
-        <Avatar
-          size="sm"
-          src={getAvatarUrl(name)}
-          initials={getInitials(name)}
-          alt={name}
-        />
-        <div className={styles.responsibleIdentity}>
-          <p className={styles.responsibleName}>{name}</p>
-          <div className={styles.responsibleSubline}>
-            {showManager && (
-              <span className={styles.responsibleManager}>Gestor · {manager}</span>
-            )}
-            {/* Badge brand pra QUALQUER setor (inclusive "Organização") · a variante
-                purple do Tag do DS depende de `--sl-violet-50/700`, tokens que não
-                existem no Nutshell: o chip saía sem fundo, virando texto solto ao
-                lado do gestor. */}
-            {teamLabel && (
-              <Tag size="sm" color="brand">
-                {teamLabel}
-              </Tag>
-            )}
-          </div>
-        </div>
+        {/* `sm` (avatar 32px) · a linha é o item mais denso da Overview e o `xs` de 24px
+            ficava miúdo ao lado do nome em duas linhas. Sobe o nome pra `text-sm` junto (é o
+            que a variante do `PersonIdentity` faz), que era o tamanho original deste card. */}
+        <PersonIdentity name={name} size="sm" />
       </div>
       <span
         className={`${styles.daysBadge} ${isLate ? styles.daysBadgeLate : ''} ${styles.responsibleDays}`}
@@ -69,8 +52,11 @@ export default function ResponsiblePendingCard({ entry, onDetail }: ResponsibleP
         <span className={styles.responsibleCount}>
           {count} {count === 1 ? 'KR' : 'KRs'}
         </span>
+        {/* "Visualizar" e não "Detalhes" · aqui a ação abre a LISTA de KRs pendentes
+            do responsável, não o detalhe de um KR. O "Detalhes" fica pro card de KR,
+            que é onde existe um objeto único pra detalhar. */}
         <Button variant={active ? 'primary' : 'secondary'} size="sm" onClick={onDetail}>
-          Detalhe
+          Visualizar
         </Button>
       </div>
     </div>

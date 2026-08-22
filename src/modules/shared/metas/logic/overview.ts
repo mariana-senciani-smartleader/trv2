@@ -1,7 +1,7 @@
 import type { CheckIn, Cycle, KeyResult, OKR } from '../types';
 import { calculateOKRProgress, getKRUpdateStatus } from './progress';
 import { daysSince } from './format';
-import { getTeamLabel } from './teams';
+import { getTeamLabel, ORG_GROUP_LABEL } from './teams';
 import { getManagerForKr } from './managers';
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
@@ -474,6 +474,12 @@ export interface WeekUpdate {
 export interface WeekUpdatesData {
   /** "12 a 18 de julho" · o mesmo rótulo do cabeçalho do zoom. */
   rangeLabel: string;
+  /**
+   * Dia recortado ("quarta-feira, 15 de julho") · `null` quando a lista é da semana
+   * inteira. Vem daqui, e não do parent, porque quem sabe QUAIS dias a semana tem é a
+   * grade (o fim de semana é desligável) · o parent só guarda o índice.
+   */
+  dayLabel: string | null;
   /** Um item por KR, mais recente primeiro. */
   updates: WeekUpdate[];
 }
@@ -495,14 +501,26 @@ export function computeWeekUpdates(
   weekIndex: number,
   checkIns: CheckIn[],
   weekConfig?: WeekConfig,
+  /**
+   * Terceiro nível do drill-down · índice do dia DENTRO da semana (o mesmo índice do eixo
+   * X do zoom). `null`/`undefined` mantém a lista na semana inteira.
+   */
+  dayIndex?: number | null,
 ): WeekUpdatesData {
   const grid = buildCycleWeekGrid(cycle, weekConfig ?? DEFAULT_WEEK_CONFIG);
   const week = grid.weeks[Math.min(Math.max(1, weekIndex), grid.weeks.length) - 1];
   const days = week.days;
+  /* Fora da grade o recorte de dia é IGNORADO (volta pra semana inteira) e não clampado
+     como o índice da semana: desligar o fim de semana encurta a semana de 7 pra 5 dias, e
+     clampar mostraria o dado de uma sexta sob o rótulo de um sábado que já não conta ·
+     mentir sobre QUAL dia é pior que perder um nível do drill-down. */
+  const scopedDay = dayIndex != null ? days[dayIndex] : undefined;
   /* Conjunto de dias CONTADOS · check-in que caiu em dia desligado (sábado, com o fim de
      semana fora) não entra, pela mesma razão que ele não entra no denominador da
-     Referência: a semana configurada é o recorte, e a lista tem que concordar com o eixo. */
-  const dayKeys = new Set(days.map(day => day.getTime()));
+     Referência: a semana configurada é o recorte, e a lista tem que concordar com o eixo.
+     Com um dia aberto o conjunto tem UM elemento · o resto da função não muda, então
+     `count` passa a contar os check-ins daquele dia sem nenhum `if` a mais. */
+  const dayKeys = new Set((scopedDay ? [scopedDay] : days).map(day => day.getTime()));
 
   const latest = new Map<string, WeekUpdate>();
   for (const checkIn of checkIns) {
@@ -526,7 +544,11 @@ export function computeWeekUpdates(
       new Date(b.checkIn.createdAt).getTime() - new Date(a.checkIn.createdAt).getTime(),
   );
 
-  return { rangeLabel: rangeLabelFor(days[0], days[days.length - 1]), updates };
+  return {
+    rangeLabel: rangeLabelFor(days[0], days[days.length - 1]),
+    dayLabel: scopedDay ? longDayLabel(scopedDay) : null,
+    updates,
+  };
 }
 
 export function computeTeamStats(cycleOkrs: OKR[], parentKrs: KeyResult[]): TeamStat[] {
@@ -563,10 +585,49 @@ export function computeTeamStats(cycleOkrs: OKR[], parentKrs: KeyResult[]): Team
 export function teamGroupKey(okr: OKR, cycleOkrs: OKR[]): string {
   return okr.ownerType === 'team'
     ? (getTeamLabel(okr, cycleOkrs) ?? okr.owner)
-    : 'Organização';
+    : ORG_GROUP_LABEL;
 }
 
-export function computeTeamStatsV7(cycleOkrs: OKR[], parentKrs: KeyResult[]): TeamStat[] {
+/**
+ * Sobe cada id de KR até o KR RAIZ dele.
+ *
+ * O status por time conta KRs raiz (`filterParentKrs`), mas o check-in acontece na FOLHA:
+ * sem subir, um sub-KR atualizado não marcaria time nenhum. É a mesma consolidação que o
+ * Provider faz no `lastCheckinDate` do KR de origem · aqui ela é refeita por id porque o
+ * recorte é de período, e o campo do KR só guarda o último check-in.
+ */
+export function rootKrIdsOf(krIds: Iterable<string>, cycleKrs: KeyResult[]): Set<string> {
+  const byId = new Map(cycleKrs.map(kr => [kr.id, kr]));
+  const roots = new Set<string>();
+  for (const id of krIds) {
+    let current = byId.get(id);
+    /* Teto de profundidade · a árvore de KR é rasa (KR de origem + sub-KR), e um
+       `parentKrId` circular (dado inconsistente) travaria a Overview inteira num loop. */
+    let guard = 0;
+    while (current?.parentKrId && guard < 10) {
+      const parent = byId.get(current.parentKrId);
+      if (!parent) break;
+      current = parent;
+      guard += 1;
+    }
+    if (current) roots.add(current.id);
+  }
+  return roots;
+}
+
+export function computeTeamStatsV7(
+  cycleOkrs: OKR[],
+  parentKrs: KeyResult[],
+  /**
+   * Recorte de PERÍODO (drill-down do burn-up) · ids de KR raiz com check-in no período.
+   *
+   * Presente: `updated` conta só esses, e grupo SEM nenhum sai da lista · dentro do zoom a
+   * pergunta virou "quem se moveu nesta semana", e time parado não é linha com 0%, é linha
+   * que não existe naquele recorte. Ausente: métrica do ciclo ("atualizado" pelo
+   * `getKRUpdateStatus`, relativo a hoje) e todos os grupos aparecem.
+   */
+  periodUpdatedRootKrIds?: Set<string>,
+): TeamStat[] {
   const groups = new Map<string, { okrIds: Set<string>; isTeam: boolean }>();
   cycleOkrs.forEach(okr => {
     const isTeam = okr.ownerType === 'team';
@@ -577,9 +638,12 @@ export function computeTeamStatsV7(cycleOkrs: OKR[], parentKrs: KeyResult[]): Te
     groups.set(key, group);
   });
 
-  return [...groups.entries()].map(([team, { okrIds, isTeam }]) => {
+  return [...groups.entries()]
+    .map(([team, { okrIds, isTeam }]) => {
     const teamKrs = parentKrs.filter(kr => okrIds.has(kr.okrId));
-    const updated = teamKrs.filter(kr => getKRUpdateStatus(kr) === 'updated').length;
+    const updated = periodUpdatedRootKrIds
+      ? teamKrs.filter(kr => periodUpdatedRootKrIds.has(kr.id)).length
+      : teamKrs.filter(kr => getKRUpdateStatus(kr) === 'updated').length;
     const total = teamKrs.length;
     const percent = total > 0 ? Math.round((updated / total) * 100) : 0;
     const tone: TeamStatusTone =
@@ -589,7 +653,8 @@ export function computeTeamStatsV7(cycleOkrs: OKR[], parentKrs: KeyResult[]): Te
           ? 'warn'
           : 'late';
     return { team, percent, tone, updated, total, isTeam };
-  });
+    })
+    .filter(stat => !periodUpdatedRootKrIds || stat.updated > 0);
 }
 
 /** Dias desde o último check-in (ou criação, se nunca atualizou). */
@@ -612,61 +677,115 @@ export function computePendingKrs(parentKrs: KeyResult[], now: Date = new Date()
 }
 
 export interface ResponsibleEntry {
+  /** = `name` · a entrada é CONSOLIDADA por colaborador (ver `computeResponsibleMap`). */
   key: string;
   name: string;
-  /** Owner do OKR · mantido pra compat (chave de agrupamento e filtro do modal). */
-  team: string;
-  /** Rótulo do chip de time · setor (Marketing/Suporte/Squad N) ou "Organização". */
-  teamLabel: string;
-  /** true = OKR de time (chip roxo) · false = Organização (chip brand). */
-  isTeam: boolean;
-  /** Gestor do responsável (avatar secundário com tooltip). */
-  manager?: string;
+  /**
+   * Times DISTINTOS dos KRs pendentes da pessoa, **mais atrasado primeiro** · a mesma
+   * pessoa pode ter KR em mais de um time (emprestada a um squad, por exemplo). A ordem é
+   * por atraso porque o card existe pra cobrar: o time onde ela está mais parada é o que
+   * tem que aparecer entre os 3 primeiros badges.
+   */
+  teams: string[];
+  /**
+   * Gestores DISTINTOS · KRs de OKRs diferentes têm gestores diferentes. Com mais de um o
+   * card SUPRIME o nome (não existe "o gestor" dessa pessoa nesse recorte) e mostra só os
+   * times · ver `ResponsiblePendingCard`.
+   */
+  managers: string[];
   days: number;
   count: number;
+  /**
+   * KRs que ESTA entrada contou · o modal de detalhe filtra por eles.
+   *
+   * Existe pra não haver duas versões da regra de agrupamento: `count` do card e a lista
+   * do modal saem da mesma contagem, não de duas condições parecidas escritas em lugares
+   * diferentes.
+   */
+  krIds: string[];
 }
 
+/**
+ * Uma linha por COLABORADOR · consolidado, não por colaborador + time.
+ *
+ * Era por `responsável + time`, e a mesma pessoa com KR pendente em dois times rendia duas
+ * linhas: a Overview cobrava a mesma pessoa em dois lugares, com contagens parciais ("1 KR"
+ * e "1 KR" em vez de "2 KRs"), e nenhuma das duas respondia "quanto o Diego está devendo".
+ * O recorte de time continua legível pelos badges da linha.
+ *
+ * `days` é o MAIOR atraso da pessoa (o pior caso é o que cobra), `count` é o total de KRs
+ * pendentes dela, e `teams`/`managers` são os conjuntos distintos.
+ */
 export function computeResponsibleMap(
   pendingKrs: KeyResult[],
   cycleOkrs: OKR[],
   cycleKrs: KeyResult[],
   now: Date = new Date(),
 ): ResponsibleEntry[] {
-  const map = new Map<string, ResponsibleEntry>();
+  /* Acumulador com o atraso POR TIME · a ordem dos badges é por atraso, e isso não sai de
+     um `string[]` simples. O `Map` também garante distinção sem perder a ordem de chegada
+     (usada como último critério de desempate). */
+  interface Acc {
+    name: string;
+    days: number;
+    count: number;
+    krIds: string[];
+    teams: Map<string, { days: number; count: number }>;
+    managers: Set<string>;
+  }
+  const map = new Map<string, Acc>();
 
   pendingKrs.forEach(kr => {
     const okr = cycleOkrs.find(o => o.id === kr.okrId);
-    const team = okr?.owner ?? '';
-    const key = `${kr.responsible}__${team}`;
+    const isTeam = okr?.ownerType === 'team';
+    const teamLabel = okr
+      ? isTeam
+        ? (getTeamLabel(okr, cycleOkrs) ?? 'Time')
+        : ORG_GROUP_LABEL
+      : '';
     const sinceCheckin = daysSince(kr.lastCheckinDate, now);
     const sinceCreated = daysSince(kr.createdAt, now);
     const days = Number.isFinite(sinceCheckin) ? sinceCheckin : sinceCreated;
-    const existing = map.get(key);
-    if (existing) {
-      existing.count += 1;
-      existing.days = Math.max(existing.days, days);
-    } else {
-      const isTeam = okr?.ownerType === 'team';
-      const teamLabel = okr
-        ? isTeam
-          ? getTeamLabel(okr, cycleOkrs) ?? 'Time'
-          : 'Organização'
-        : '';
-      const manager = getManagerForKr(kr, cycleOkrs, cycleKrs);
-      map.set(key, {
-        key,
+    const manager = getManagerForKr(kr, cycleOkrs, cycleKrs);
+
+    const acc =
+      map.get(kr.responsible) ??
+      {
         name: kr.responsible,
-        team,
-        teamLabel,
-        isTeam: Boolean(isTeam),
-        manager,
-        days,
-        count: 1,
-      });
+        days: 0,
+        count: 0,
+        krIds: [],
+        teams: new Map<string, { days: number; count: number }>(),
+        managers: new Set<string>(),
+      };
+    acc.days = Math.max(acc.days, days);
+    acc.count += 1;
+    acc.krIds.push(kr.id);
+    if (teamLabel) {
+      const team = acc.teams.get(teamLabel) ?? { days: 0, count: 0 };
+      team.days = Math.max(team.days, days);
+      team.count += 1;
+      acc.teams.set(teamLabel, team);
     }
+    /* Gestor igual à própria pessoa não entra · ela não se cobra, e contá-lo faria um
+       "mais de um gestor" falso (suprimindo o nome do gestor de verdade). */
+    if (manager && manager !== kr.responsible) acc.managers.add(manager);
+    map.set(kr.responsible, acc);
   });
 
-  return [...map.values()].sort((a, b) => b.count - a.count || b.days - a.days);
+  return [...map.values()]
+    .map(acc => ({
+      key: acc.name,
+      name: acc.name,
+      teams: [...acc.teams.entries()]
+        .sort(([, a], [, b]) => b.days - a.days || b.count - a.count)
+        .map(([label]) => label),
+      managers: [...acc.managers],
+      days: acc.days,
+      count: acc.count,
+      krIds: acc.krIds,
+    }))
+    .sort((a, b) => b.count - a.count || b.days - a.days);
 }
 
 /**

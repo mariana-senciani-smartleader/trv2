@@ -1,0 +1,107 @@
+/* Identidade de pessoa · avatar + (nome / cargo · setor). Usado na Overview e nos modais
+   do módulo, por isso vive em arquivo próprio e não em overview.module.css: quem importa
+   não é só a Overview. Ver `components/PersonIdentity.tsx`. */
+.person {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  min-width: 0;
+}
+
+.text {
+  display: inline-flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.nameRow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+  min-width: 0;
+}
+
+.name {
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-xs);
+  font-weight: 500;
+  color: var(--sl-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Cargo · setor · peso de metadado, um degrau abaixo do nome. */
+.meta {
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-quaternary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Variante de campo de modal · o nome sobe pro corpo (`text-sm`), o cargo/setor fica em
+   `xs`. Só o nome muda: o cargo é sempre metadado, em qualquer tamanho. */
+.personSm .name {
+  font-size: var(--sl-text-sm);
+}
+
+/* Gatilho do painel de gestor direto · `contents` não serve (precisa de caixa pros eventos
+   de mouse), então é um inline-flex que não muda o layout do pai.
+
+   ⚠️ `width: fit-content` é o que mantém a área de hover do TAMANHO DA PESSOA. Como flex
+   item de container em coluna (`.pendingCardLeft`, `.modalKrOwnershipItem`), o `stretch`
+   default esticava o gatilho pela largura toda da coluna · 420px no card de KR contra 226px
+   de conteúdo, então o painel abria com o cursor a 200px de distância do nome. `fit-content`
+   em vez de `align-self: flex-start` porque em container de LINHA (`.responsibleInfo`)
+   `align-self` mexeria no alinhamento vertical, que ali é `center`. */
+.trigger {
+  display: inline-flex;
+  width: fit-content;
+  max-width: 100%;
+  min-width: 0;
+}
+
+/* Painel do gestor direto · largura pelo conteúdo (o default do Popover é 320px, largo
+   demais pra um nome e um cargo). */
+.leaderPanel {
+  max-width: 260px;
+}
+
+.leaderTitle {
+  margin: 0 0 var(--sl-spacing-sm);
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-xs);
+  font-weight: 600;
+  color: var(--sl-text-quaternary);
+}
+
+/* Avatar + nome INLINE · o subtítulo do painel. */
+.leaderPerson {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+  min-width: 0;
+}
+
+.leaderName {
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  font-weight: 500;
+  color: var(--sl-text-primary);
+}
+
+/* Cargo e setor inline, embaixo · alinhados com o NOME (não com o avatar) pra a linha de
+   baixo ler como continuação do subtítulo: 24px de avatar + o gap.
+
+   `margin-top` NEGATIVO de propósito: o vão real entre as duas linhas não era a margem, era
+   a soma de três folgas invisíveis · o avatar (24px) é mais alto que o texto do nome (21px)
+   e centraliza sobrando ~1,5px, mais o leading do `line-height` do cargo. Com 2px de margem
+   dava 8px de vão e as duas linhas não leiam como um bloco só. */
+.leaderMeta {
+  margin: -2px 0 0 calc(24px + var(--sl-spacing-xs));
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-quaternary);
+}

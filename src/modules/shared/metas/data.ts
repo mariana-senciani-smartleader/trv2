@@ -251,7 +251,10 @@ export const mockKRs: KeyResult[] = [
         declaredBy: 'Carlos Silva',
       },
     ],
-    lastCheckinDate: daysAgo(11),
+    /* Alinhado ao check-in mais recente do seed (`ci-1`, daysAgo(2)) · estava em
+       daysAgo(11) e a mesma tela dizia "11 dias sem atualização" pra um KR cujo último
+       check-in no histórico era de 2 dias atrás. */
+    lastCheckinDate: daysAgo(2),
     createdAt: cycleStart,
   },
   {
@@ -305,7 +308,11 @@ export const mockKRs: KeyResult[] = [
         declaredBy: 'Marina Costa',
       },
     ],
-    lastCheckinDate: daysAgo(7),
+    /* Único KR da subárvore do Líder de Org (`okr-2`) com check-in na semana CORRENTE ·
+       sem ele o zoom da semana atual abre vazio nessa perspectiva, e o líder é o perfil
+       que mais usa a Overview. Já era 'atualizado' em daysAgo(7), então o status e a lista
+       de pendências não mudam. */
+    lastCheckinDate: daysAgo(2),
     createdAt: cycleStart,
   },
   {
@@ -500,6 +507,30 @@ export const mockKRs: KeyResult[] = [
     lastCheckinDate: daysAgo(5),
     createdAt: cycleStart,
   },
+  /* Segundo KR pendente do Diego Martins, agora num SQUAD (`okr-6`) e não na área dele.
+     `computeResponsibleMap` agrupa por responsável + TIME, então ele passa a aparecer em
+     duas linhas de "Responsáveis por KRs sem atualização" (Produto, 14 dias · Squad 1, 10
+     dias). Era o caso que faltava no seed: pessoa emprestada a um squad continua
+     respondendo pela área de origem, e a cobrança de check-in tem que mostrar os dois
+     contextos em vez de somar tudo num card só. Folha (sem `parentKrId`) · é o que dá a
+     ele histórico semanal gerado, ver `buildWeeklyCheckInHistory`. */
+  {
+    id: 'kr-21',
+    okrId: 'okr-6',
+    title: 'Cobrir 80% do Copilot com testes automatizados',
+    responsible: 'Diego Martins',
+    targetValue: 80,
+    currentValue: 45,
+    initialValue: 20,
+    type: 'growth',
+    unit: '%',
+    /* `sector` do KR é a área de ORIGEM de quem responde (mesmo padrão do `kr-16`, que é
+       'Tecnologia' num OKR de squad) · não é o time do OKR. */
+    sector: 'Produto',
+    active: true,
+    lastCheckinDate: daysAgo(10),
+    createdAt: cycleStart,
+  },
   {
     id: 'kr-17',
     okrId: 'okr-7',
@@ -561,7 +592,13 @@ export const mockKRs: KeyResult[] = [
   },
 ];
 
-export const mockCheckIns: CheckIn[] = [
+/**
+ * Check-ins escritos à mão · existem pelos DETALHES que a geração não produz: evidência
+ * anexada, thread de análise do gestor, consolidação de sub-KR. São poucos de propósito.
+ * O histórico de cadência semanal vem depois, derivado dos KRs (ver
+ * `buildWeeklyCheckInHistory`).
+ */
+const seededCheckIns: CheckIn[] = [
   {
     id: 'ci-1',
     krId: 'kr-1',
@@ -611,7 +648,13 @@ export const mockCheckIns: CheckIn[] = [
     id: 'ci-3',
     krId: 'kr-7',
     value: 800,
-    previousValue: 0,
+    /* Não zero de propósito · `previousValue: 0` (igual ao `initialValue` do KR) travava a
+       geração de histórico deste KR: sem folga entre a linha de base e o primeiro
+       check-in à mão, não há valor pra interpolar. Como `kr-7` é o ÚNICO KR da persona
+       Colaborador (Fernanda Alves) com check-in, o efeito era a Overview dela abrir vazia
+       nas 4 primeiras semanas do ciclo · o mesmo sintoma que o Líder tinha. Com folga, as
+       semanas iniciais ganham a rampa de 0 a 250. */
+    previousValue: 250,
     responsible: 'Fernanda Alves',
     createdAt: daysAgo(20),
   },
@@ -634,3 +677,165 @@ export const mockCheckIns: CheckIn[] = [
     createdAt: daysAgo(7),
   },
 ];
+
+/** Cadência de check-in do seed · um por semana, a mesma que o burn-up divide no eixo. */
+const CHECK_IN_CADENCE_DAYS = 7;
+
+/**
+ * Observações do histórico gerado · pool curto, sorteado por KR. Existe porque um
+ * histórico inteiro sem nenhuma observação não é o que o usuário vê no produto: o campo é
+ * opcional, então o realista é a maioria preenchida e algumas em branco.
+ */
+const CHECK_IN_NOTES = [
+  'Avanço da semana dentro do previsto.',
+  'Ritmo mantido, sem bloqueio novo.',
+  'Semana mais lenta · dependência externa ainda em aberto.',
+  'Recuperamos parte do atraso da semana anterior.',
+  'Número conferido com o time na revisão semanal.',
+  'Ajuste de rota já refletido neste resultado.',
+  'Sem movimento relevante, mantendo o acompanhamento.',
+];
+
+/**
+ * PRNG determinístico (mulberry32 com hash do id) · o seed do protótipo tem que ser o
+ * MESMO a cada reload. Com `Math.random` o histórico mudava a cada F5 e dois prints da
+ * mesma tela não batiam, o que inviabiliza teste de usabilidade e comparação A/B.
+ */
+const seededRandom = (seed: string): (() => number) => {
+  let h = 1779033703 ^ seed.length;
+  for (let i = 0; i < seed.length; i++) {
+    h = Math.imul(h ^ seed.charCodeAt(i), 3432918353);
+    h = (h << 13) | (h >>> 19);
+  }
+  let a = h >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+};
+
+/** Arredonda como o KR · inteiro se a base do KR é inteira, senão uma decimal. */
+const roundLikeKr = (kr: KeyResult, value: number): number =>
+  [kr.initialValue, kr.currentValue, kr.targetValue].every(n => Number.isInteger(n))
+    ? Math.round(value)
+    : Math.round(value * 10) / 10;
+
+/**
+ * Histórico semanal de check-in · DERIVADO dos próprios KRs.
+ *
+ * O seed escrito à mão cobria 3 KRs, todos em `okr-1`/`okr-3`. O efeito colateral era o
+ * ciclo quase vazio: das ~8 semanas decorridas só 3 tinham movimento, e nenhuma delas na
+ * subárvore de `okr-2` · exatamente o domínio do Líder de Org. Resultado: o zoom da
+ * semana respondia "Nenhum KR foi atualizado nesta semana" em TODA semana na perspectiva
+ * de Líder, enquanto Admin e Colaborador mostravam movimento. A mesma tela contava
+ * histórias diferentes por perfil, e a diferença era falta de dado, não regra de
+ * visibilidade.
+ *
+ * Derivar do KR (em vez de escrever mais 70 objetos na mão) tem duas propriedades que
+ * importam mais que o volume:
+ *
+ * - **Não contradiz nada que a tela já dizia.** O último check-in gerado cai EXATAMENTE
+ *   no `lastCheckinDate` do KR e fecha no `currentValue`, então "9 dias sem atualização" e
+ *   a lista de pendências continuam valendo. Onde já existe check-in à mão, a geração
+ *   para na véspera do mais antigo e fecha no `previousValue` dele · a cadeia de valores
+ *   do histórico não dá salto.
+ * - **Segue o KR.** Mudar `currentValue`, `initialValue` ou `lastCheckinDate` de um KR
+ *   reescreve o histórico dele junto. Um seed na mão dessincronizaria no primeiro ajuste.
+ *
+ * Só folha: KR de origem (com sub-KR) não recebe check-in direto · resultado e data dele
+ * são consolidados dos filhos pelo Provider.
+ */
+function buildWeeklyCheckInHistory(krs: KeyResult[], seeded: CheckIn[]): CheckIn[] {
+  const parentIds = new Set(krs.filter(kr => kr.parentKrId).map(kr => kr.parentKrId));
+  const cadenceMs = CHECK_IN_CADENCE_DAYS * DAY_MS;
+  const generated: CheckIn[] = [];
+
+  krs.forEach(kr => {
+    // Nunca atualizado (`kr-18`/`kr-19`/`kr-20`) é caso de teste da lista de pendências ·
+    // gerar histórico pra ele apagaria o estado que ele existe pra exercitar.
+    if (!kr.active || parentIds.has(kr.id) || !kr.lastCheckinDate) return;
+
+    const own = [...seeded]
+      .filter(checkIn => checkIn.krId === kr.id)
+      .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+    const oldestSeeded = own[0];
+    /* Com check-in à mão, o gerado para na VÉSPERA dele e fecha no `previousValue` ·
+       mesmo dia daria dois registros na mesma data pro mesmo KR. */
+    const lastMs = oldestSeeded
+      ? new Date(oldestSeeded.createdAt).getTime() - DAY_MS
+      : new Date(kr.lastCheckinDate).getTime();
+    const endValue = oldestSeeded ? oldestSeeded.previousValue : kr.currentValue;
+    // Nada a interpolar (o check-in à mão já começa na linha de base) · caso do `kr-7`.
+    if (endValue === kr.initialValue) return;
+
+    const spanMs = lastMs - cycleStartDate.getTime();
+    if (spanMs < cadenceMs) return;
+    /* Passo de ATÉ uma semana, dividindo o span · com passo fixo de
+       7 dias contado de trás pra frente, a sobra do começo do ciclo virava buraco: um KR
+       com 40 dias de span rendia 5 semanas cheias e as duas PRIMEIRAS semanas do ciclo
+       ficavam sem check-in em nenhum KR. Aqui a série cobre do início do ciclo até o
+       `lastCheckinDate` sem pular semana, o último ponto cai exatamente na data que o KR
+       declara, e o dia da semana varia entre KRs (o passo não é múltiplo de 7) · o que dá
+       ao zoom diário do burn-up algo pra distribuir. */
+    const points = Math.ceil(spanMs / cadenceMs) + 1;
+    const stepMs = spanMs / (points - 1);
+    const random = seededRandom(kr.id);
+    /* Fase própria por KR · desloca a série INTEIRA dentro da semana. Sem ela o passo saía
+       do mesmo cálculo pra todo mundo e os KRs caíam no mesmo dia: a S1 do ciclo abria com
+       os 7 KRs do líder empilhados no sábado 4/07, e o zoom diário virava um degrau único
+       em vez de uma subida. A fase preserva o espaçamento (logo nenhuma semana fica sem
+       check-in) e só escolhe em QUE dia dela o KR aparece · de passagem, é ela que faz uns
+       KRs abrirem já na primeira semana e outros só na segunda. O último ponto é imune:
+       ele tem que cair no `lastCheckinDate` que o KR declara. */
+    const phase = 0.15 + random() * 0.7;
+    const stampAt = (index: number) =>
+      index === points - 1
+        ? lastMs
+        : cycleStartDate.getTime() + Math.round((index + phase) * stepMs);
+    /* Pesos acumulados · é o que mantém a curva MONOTÔNICA com jitter. Sortear o valor de
+       cada semana à parte deixaria a série andar pra trás em algum ponto, e check-in que
+       regride sem ser KR de redução lê como bug na tela. */
+    const weights = Array.from({ length: points }, () => 0.6 + random() * 0.8);
+    const totalWeight = weights.reduce((acc, weight) => acc + weight, 0);
+    let accumulated = 0;
+    const progress = weights.map(weight => {
+      accumulated += weight;
+      return accumulated / totalWeight;
+    });
+
+    let previousValue = kr.initialValue;
+    for (let i = 0; i < points; i++) {
+      /* Semana sem check-in · sem isso TODO KR aparece em TODA semana, e a lista "KRs
+         atualizados na semana" repete o mesmo elenco de ponta a ponta do ciclo. Falha
+         quieta, mas cara em teste de usabilidade: o participante lê cadência perfeita e
+         para de acreditar na tela. A última entrada nunca é pulada · é ela que ancora o
+         `lastCheckinDate`. */
+      if (i < points - 1 && random() < 0.22) continue;
+      const value = roundLikeKr(
+        kr,
+        kr.initialValue + (endValue - kr.initialValue) * progress[i],
+      );
+      const note = random() < 0.6 ? CHECK_IN_NOTES[Math.floor(random() * CHECK_IN_NOTES.length)] : undefined;
+      generated.push({
+        id: `ci-${kr.id}-w${i + 1}`,
+        krId: kr.id,
+        value,
+        previousValue,
+        responsible: kr.responsible,
+        ...(note ? { comment: note } : {}),
+        createdAt: new Date(stampAt(i)).toISOString(),
+      });
+      previousValue = value;
+    }
+  });
+
+  return generated;
+}
+
+/** Seed à mão + histórico semanal derivado · mais recente primeiro. */
+export const mockCheckIns: CheckIn[] = [
+  ...seededCheckIns,
+  ...buildWeeklyCheckInHistory(mockKRs, seededCheckIns),
+].sort((a, b) => b.createdAt.localeCompare(a.createdAt));

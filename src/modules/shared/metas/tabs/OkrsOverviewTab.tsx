@@ -13,6 +13,7 @@ import {
   computeTeamStatsV7,
   computeCycleProgress,
   computeWeekUpdates,
+  rootKrIdsOf,
   teamGroupKey,
   filterLeafKrs,
   filterParentKrs,
@@ -20,7 +21,7 @@ import {
 } from '../logic/overview';
 import { computeConsolidatedGoals } from '../logic/consolidated';
 import { canCheckInKr, overviewVisibleKrIds } from '../logic/visibility';
-import { getTeamLabel } from '../logic/teams';
+import { getTeamLabel, ORG_GROUP_LABEL } from '../logic/teams';
 import { getManagerForKr } from '../logic/managers';
 import BurnUpChart from '../components/BurnUpChart';
 import BurnUpChartV7 from '../components/BurnUpChartV7';
@@ -91,7 +92,12 @@ export default function OkrsOverviewTab({ onCycleCreated }: OkrsOverviewTabProps
    * `conventions/react-hooks.md`). A S14 de um trimestre não é a S14 do outro, e herdar o
    * número abriria uma semana que talvez não exista na grade nova.
    */
-  const [zoom, setZoom] = useState<{ cycleId: string; week: number } | null>(null);
+  const [zoom, setZoom] = useState<{
+    cycleId: string;
+    week: number;
+    /** Dia recortado dentro da semana · terceiro nível. `null` é a semana inteira. */
+    day: number | null;
+  } | null>(null);
   /**
    * Setor selecionado no "Status de KRs atualizados por time" · recorta a Overview.
    *
@@ -105,10 +111,22 @@ export default function OkrsOverviewTab({ onCycleCreated }: OkrsOverviewTabProps
      re-assinaria o listener de teclado sem motivo. */
   const handleZoomWeek = useCallback(
     (week: number | null) => {
-      setZoom(week == null || activeCycleId == null ? null : { cycleId: activeCycleId, week });
+      /* Trocar de semana zera o dia · o índice é relativo à semana ("dia 2 da S7"), então
+         herdá-lo apontaria pra outra data e a lista abriria filtrada por um dia que o
+         usuário não escolheu. */
+      setZoom(
+        week == null || activeCycleId == null
+          ? null
+          : { cycleId: activeCycleId, week, day: null },
+      );
     },
     [activeCycleId],
   );
+  /* Estável pelo mesmo motivo do `handleZoomWeek` · o handler de Esc do gráfico tem os dois
+     nas deps, e recriá-los a cada render re-assinaria o listener de teclado. */
+  const handleZoomDay = useCallback((day: number | null) => {
+    setZoom(current => (current ? { ...current, day } : current));
+  }, []);
   /* Toast de sucesso do check-in · auto-dismiss em 3s (mesmo padrão da aba OKRs). */
   const [successToast, setSuccessToast] = useState<{ id: number; message: string } | null>(null);
   const successToastTimer = useRef<number | null>(null);
@@ -130,6 +148,8 @@ export default function OkrsOverviewTab({ onCycleCreated }: OkrsOverviewTabProps
   /* Zoom EFETIVO · derivado, não guardado. Se o ciclo mudou desde o clique, o zoom não
      vale mais (ver a nota em `zoom`). */
   const zoomWeek = zoom && zoom.cycleId === activeCycle.id ? zoom.week : null;
+  /* Dia EFETIVO · só existe dentro de uma semana aberta, então segue a mesma derivação. */
+  const zoomDay = zoomWeek != null && zoom ? zoom.day : null;
   /* Setor EFETIVO · mesma derivação do zoom. */
   const teamFilter = teamScope && teamScope.cycleId === activeCycle.id ? teamScope.team : null;
   /* Clicar no setor já ativo limpa · o gráfico é o liga/desliga do próprio recorte, e sem
@@ -179,8 +199,28 @@ export default function OkrsOverviewTab({ onCycleCreated }: OkrsOverviewTabProps
 
   // Gráficos seguem GLOBAIS (parentKrs de todo o ciclo). As listas de KR abaixo
   // filtram pelo usuário logado (Líder: dele + subordinados · Colaborador: só os seus).
+  /* Recorte de PERÍODO do drill-down · KRs (raiz) que receberam check-in na semana ou no
+     dia aberto no burn-up. Calculado ANTES dos stats porque ele é insumo deles: dentro do
+     zoom os cards de status passam a responder "quem se moveu neste período" em vez de
+     "quem está atualizado hoje". `computeWeekUpdates` é a MESMA função que alimenta a lista
+     de baixo · duas contagens de "quem andou" divergiriam na primeira mudança de regra. */
+  const periodUpdates =
+    zoomWeek != null
+      ? computeWeekUpdates(activeCycle, zoomWeek, checkIns, weekConfig, zoomDay)
+      : null;
+  /* O recorte de dia só vale se a grade ainda tem aquele dia · quem decide é
+     `computeWeekUpdates` (ver a nota lá sobre fim de semana desligado), e a tela lê a
+     resposta dela em vez de repetir a conta: assim nenhum título anuncia um dia que a
+     lista não filtrou. */
+  const zoomDayLabel = periodUpdates?.dayLabel ?? null;
+  const periodUpdatedRootKrIds = periodUpdates
+    ? rootKrIdsOf(
+        periodUpdates.updates.map(update => update.krId),
+        cycleKrs,
+      )
+    : undefined;
   const teamStats = isV7
-    ? computeTeamStatsV7(cycleOkrs, parentKrs)
+    ? computeTeamStatsV7(cycleOkrs, parentKrs, periodUpdatedRootKrIds)
     : computeTeamStats(cycleOkrs, parentKrs);
 
   /* V7 · "Organização" sai da lista de times e ganha card próprio acima. São duas
@@ -202,16 +242,34 @@ export default function OkrsOverviewTab({ onCycleCreated }: OkrsOverviewTabProps
      coluna de status inteira sai e a Saúde do Ciclo ocupa o container. Os dois cards
      existem pra comparar times entre si e contra a organização; sem times, um deles
      ficaria vazio e o outro repetiria em barra o que o burn-up já conta melhor. */
-  const hasTeamStats = teamOnlyStats.length > 0;
-  const showStatusColumn = isV7 && hasTeamStats;
+  /* A coluna existe se o CICLO tem OKR de time · e não "se sobrou grupo com stat". Dentro
+     do zoom os grupos sem check-in no período saem da lista, e amarrar a coluna à contagem
+     faria os dois cards desaparecerem numa semana parada · o layout pulava (a Saúde do Ciclo
+     ocupando tudo) por falta de dado, não por falta de time. */
+  const hasTeamOkrs = cycleOkrs.some(okr => okr.ownerType === 'team');
+  const showStatusColumn = isV7 && hasTeamOkrs;
+  const orgStat = teamStats.find(stat => !stat.isTeam);
+  /* No período, sem check-in em KR organizacional o card é SUPRIMIDO (não vira barra de 0%
+     nem estado vazio) · a pergunta do card é "quanto a organização se moveu", e sem
+     movimento nenhum ele não tem o que responder. Fora do zoom ele fica, com `emptyLabel`
+     pro ciclo sem KR organizacional. */
   const showOrgStatus =
-    showStatusColumn && (orgStatusVisibleToCollaborator || viewProfile === 'admin');
-  const orgStat = showOrgStatus ? teamStats.find(stat => !stat.isTeam) : undefined;
+    showStatusColumn &&
+    (orgStatusVisibleToCollaborator || viewProfile === 'admin') &&
+    (periodUpdatedRootKrIds ? Boolean(orgStat) : true);
   const sortedTeams = teamSortAsc
     ? [...teamOnlyStats].sort(
         (a, b) => a.percent - b.percent || a.team.localeCompare(b.team, 'pt-BR'),
       )
     : teamOnlyStats;
+
+  /* Subtítulo dos dois cards de status · dentro do zoom a métrica MUDOU (é check-in no
+     período, não "atualizado hoje"), então o texto tem que mudar junto · manter "na última
+     semana" com a S3 aberta seria uma legenda mentindo sobre o próprio número. */
+  const statusSubtitle =
+    periodUpdatedRootKrIds == null
+      ? '% de KRs atualizados na última semana'
+      : `% de KRs com check-in ${zoomDayLabel ? `em ${zoomDayLabel}` : `na S${zoomWeek}`}`;
 
   /* Status por time · 4 por página no V7 (o card divide a coluna com o de KRs
      organizacionais, então a lista curta é o que mantém a altura pareada com a
@@ -261,10 +319,7 @@ export default function OkrsOverviewTab({ onCycleCreated }: OkrsOverviewTabProps
    * conjunto no ciclo e outro dentro da semana. KR do check-in que não está na base sai ·
    * é KR que este perfil não deveria ver.
    */
-  const weekUpdatesData =
-    zoomWeek != null
-      ? computeWeekUpdates(activeCycle, zoomWeek, checkIns, weekConfig)
-      : null;
+  const weekUpdatesData = periodUpdates;
   const weekUpdates = (weekUpdatesData?.updates ?? []).flatMap(update => {
     const kr = pendingBaseKrs.find(candidate => candidate.id === update.krId);
     if (!kr) return [];
@@ -285,8 +340,13 @@ export default function OkrsOverviewTab({ onCycleCreated }: OkrsOverviewTabProps
     return [{ update, kr, okr }];
   });
 
-  // Responsáveis por KRs sem atualização · paginação de 4 boxes por página.
-  const RESPONSIBLES_PER_PAGE = 4;
+  /* Responsáveis por KRs sem atualização · 5 por página, o MESMO número do card de Meta
+     consolidada ao lado. Os dois cards vivem num grid `stretch` (mesma altura) e o
+     `.cardPager` fica colado no rodapé (`margin-top: auto`), então a lista mais curta abria
+     um vão do tamanho da diferença · com 4 aqui e 5 lá eram 56px de buraco acima do
+     paginador. Com 5 as duas listas fecham em ~300px. Ou seja: mexer neste número mexe no
+     vão, não só em quantos nomes aparecem. */
+  const RESPONSIBLES_PER_PAGE = 5;
   const totalResponsiblePages = Math.max(1, Math.ceil(responsibles.length / RESPONSIBLES_PER_PAGE));
   const responsiblePageSafe = Math.min(responsiblesPage, totalResponsiblePages - 1);
   const pagedResponsibles = responsibles.slice(
@@ -395,12 +455,18 @@ export default function OkrsOverviewTab({ onCycleCreated }: OkrsOverviewTabProps
           <div className={styles.overviewToolbarEnd}>
             {teamFilter && (
               <span className={styles.scopeChip}>
-                Setor: {teamFilter}
+                {/* "Organização" não é setor · com o card organizacional filtrando também, o
+                    prefixo fixo produzia "Setor: Organização". */}
+                {teamFilter === ORG_GROUP_LABEL ? teamFilter : `Setor: ${teamFilter}`}
                 <button
                   type="button"
                   className={styles.scopeChipClear}
                   onClick={() => setTeamScope(null)}
-                  aria-label={`Remover o filtro do setor ${teamFilter}`}
+                  aria-label={
+                    teamFilter === ORG_GROUP_LABEL
+                      ? 'Remover o filtro de OKRs de Organização'
+                      : `Remover o filtro do setor ${teamFilter}`
+                  }
                 >
                   <X size={14} strokeWidth={2.5} aria-hidden="true" />
                 </button>
@@ -437,6 +503,8 @@ export default function OkrsOverviewTab({ onCycleCreated }: OkrsOverviewTabProps
               currentProgress={cycleProgress}
               zoomWeek={zoomWeek}
               onZoomWeek={handleZoomWeek}
+              zoomDay={zoomDay}
+              onZoomDay={handleZoomDay}
             />
           ) : (
             <BurnUpChart cycle={activeCycle} currentProgress={cycleProgress} />
@@ -450,13 +518,19 @@ export default function OkrsOverviewTab({ onCycleCreated }: OkrsOverviewTabProps
                 <div className={styles.card}>
                   <OverviewSection
                     title="Status de KRs Organizacionais atualizados"
-                    subtitle="% de KRs atualizados na última semana"
+                    subtitle={statusSubtitle}
                     tone="warn"
                   />
+                  {/* Filtra igual ao card de times · "Organização" é um grupo como qualquer
+                      outro pro `teamGroupKey`, então o mesmo `toggleTeamFilter` recorta a
+                      Overview nos OKRs de Organização. Antes a linha era só letreiro: o
+                      usuário clicava (a barra parece alvo, as de time são) e nada acontecia. */}
                   <TeamStatusList
                     teams={orgStat ? [orgStat] : []}
                     animate
                     emptyLabel="Nenhum KR organizacional neste ciclo."
+                    selected={teamFilter}
+                    onSelect={toggleTeamFilter}
                   />
                 </div>
               )}
@@ -464,7 +538,7 @@ export default function OkrsOverviewTab({ onCycleCreated }: OkrsOverviewTabProps
               <div className={styles.card}>
                 <OverviewSection
                   title="Status de KRs atualizados por time"
-                  subtitle="% de KRs atualizados na última semana"
+                  subtitle={statusSubtitle}
                   tone="warn"
                   trailing={
                     sortedTeams.length > 1 ? (
@@ -479,6 +553,11 @@ export default function OkrsOverviewTab({ onCycleCreated }: OkrsOverviewTabProps
                   animate
                   selected={teamFilter}
                   onSelect={toggleTeamFilter}
+                  emptyLabel={
+                    periodUpdatedRootKrIds
+                      ? 'Nenhum time com check-in neste período.'
+                      : undefined
+                  }
                 />
                 {/* Paginação SEMPRE presente, mesmo com uma página só · os cards da
                     Overview ficam lado a lado, e o pager aparecendo em um e faltando no
@@ -606,10 +685,19 @@ export default function OkrsOverviewTab({ onCycleCreated }: OkrsOverviewTabProps
             dentro dele mostra o que andou naquela semana. Trocar de card faria a resposta
             aparecer em outro lugar da página, e o olho teria que procurar. */}
         <OverviewSection
-          title={zoomWeek != null ? 'KRs atualizados na semana' : 'KRs sem atualização'}
+          title={
+            zoomWeek == null
+              ? 'KRs sem atualização'
+              : zoomDayLabel
+                ? 'KRs atualizados no dia'
+                : 'KRs atualizados na semana'
+          }
+          /* Com dia aberto o subtítulo mostra a DATA e mantém a semana à frente · o recorte
+             é um degrau dentro dela, e perder o "S7" tiraria a referência de onde se está
+             no ciclo. */
           subtitle={
             zoomWeek != null
-              ? `S${zoomWeek} · ${weekUpdatesData?.rangeLabel ?? ''}`
+              ? `S${zoomWeek} · ${zoomDayLabel ?? weekUpdatesData?.rangeLabel ?? ''}`
               : undefined
           }
           /* Brand, e não um tom novo · é o acento positivo que a tela já usa na Saúde
@@ -634,8 +722,8 @@ export default function OkrsOverviewTab({ onCycleCreated }: OkrsOverviewTabProps
           weekUpdates.length === 0 ? (
             <p className={styles.pendingEmpty}>
               {isFiltered
-                ? 'Nenhum KR atualizado nesta semana para esta busca.'
-                : 'Nenhum KR foi atualizado nesta semana.'}
+                ? `Nenhum KR atualizado ${zoomDayLabel ? 'neste dia' : 'nesta semana'} para esta busca.`
+                : `Nenhum KR foi atualizado ${zoomDayLabel ? 'neste dia' : 'nesta semana'}.`}
             </p>
           ) : (
             <div className={styles.pendingList}>
@@ -732,10 +820,14 @@ export default function OkrsOverviewTab({ onCycleCreated }: OkrsOverviewTabProps
           open={responsibleDetail !== null}
           onClose={() => setResponsibleDetail(null)}
           name={responsibleDetail.name}
-          team={responsibleDetail.teamLabel}
-          manager={responsibleDetail.manager}
-          pendingKrs={pendingKrs.filter(kr => kr.responsible === responsibleDetail.name)}
+          teams={responsibleDetail.teams}
+          /* Filtra pelos KRs que a PRÓPRIA entrada contou (`krIds`), não por nome · a
+             entrada é por responsável + time, então filtrar só por nome fazia o modal de
+             "Diego Martins · Squad 1" listar também o KR dele em Produto, contradizendo o
+             "1 KR" do card. Ordem preservada porque quem filtra é `pendingKrs`. */
+          pendingKrs={pendingKrs.filter(kr => responsibleDetail.krIds.includes(kr.id))}
           okrs={cycleOkrs}
+          managerForKr={kr => getManagerForKr(kr, cycleOkrs, cycleKrs)}
           onCheckInKr={handleResponsibleCheckIn}
           onDetailKr={setDetailKr}
           canCheckIn={kr => canCheckInKr(viewProfile, kr)}

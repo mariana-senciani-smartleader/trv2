@@ -222,6 +222,16 @@
   line-height: 16px;
 }
 
+/* Cargo · setor ao lado do nome no placar · peso de metadado e `nowrap` porque a linha
+   também carrega o "· Você"; quebrar empurraria a barra de progresso pra baixo. */
+.goalMeta {
+  margin-left: var(--sl-spacing-sm);
+  font-size: var(--sl-text-xs);
+  font-weight: 400;
+  color: var(--sl-text-quaternary);
+  white-space: nowrap;
+}
+
 .teamProgress {
   position: relative;
   display: flex;
@@ -429,6 +439,15 @@
   outline-offset: 2px;
 }
 
+/* Dia RECORTADO no zoom · o rótulo é o próprio controle do filtro, então ele carrega o
+   estado (não só a linha no plot). Brand + peso, sem pill: o eixo é denso e um fundo
+   arredondado em cima de um tick de 3 caracteres briga com os vizinhos. */
+.chartV7XAxisTickSelected {
+  color: var(--sl-brand-600);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
 .chartV7XAxisTick {
   position: absolute;
   top: 0;
@@ -481,6 +500,16 @@
   stroke-dasharray: 4 4;
   pointer-events: none;
 }
+/* Marcador do dia recortado · brand e mais cheio que o "Hoje" (cinza, tracejado) porque
+   um é FILTRO ativo e o outro é informação. Sem rótulo próprio: quem nomeia o dia é o chip
+   na barra do zoom e o rótulo destacado no eixo. */
+.chartV7SelectedDayLine {
+  stroke: var(--sl-brand-500);
+  stroke-width: 1;
+  stroke-dasharray: 6 3;
+  pointer-events: none;
+}
+
 .chartV7TodayLabel {
   position: absolute;
   top: 0;
@@ -611,10 +640,14 @@
      fixa garantem que "X dias sem atualização" caia no MESMO x em todas as
      linhas. O cluster (métricas + ações) vai pra coluna flexível à direita. */
   display: grid;
-  /* O card inteiro é o gatilho do detalhe (role="button"). */
-  cursor: pointer;
-  /* Mesma regra do card de Responsáveis · meio elástico, direita no conteúdo. */
-  grid-template-columns: 420px 1fr auto;
+  /* Sem `cursor: pointer` · o card não é gatilho de nada nas DUAS listas que usam esta
+     classe (pendência e atualizados na semana), quem abre o detalhe é o botão "Detalhes".
+     Mão de clique num card inerte promete uma ação que não existe. */
+  /* 4 colunas: título + pessoa · TIME · dias (elástico) · métricas e ações. A coluna do
+     time é fixa (120px) porque é ela que mantém o selo de dias no mesmo x em todas as
+     linhas · o chip saiu de dentro da linha do responsável, onde encostava no nome e
+     parecia qualificar a PESSOA em vez do KR. */
+  grid-template-columns: 420px 120px 1fr auto;
   align-items: center;
   gap: var(--sl-spacing-xl);
   padding: var(--sl-spacing-md) var(--sl-spacing-xl);
@@ -641,11 +674,6 @@
   box-shadow: 0 4px 12px rgba(16, 24, 40, 0.06);
 }
 
-.pendingCard:focus-visible {
-  outline: 2px solid var(--sl-brand-500);
-  outline-offset: 2px;
-}
-
 .pendingCardLeft {
   display: flex;
   flex-direction: column;
@@ -654,15 +682,14 @@
 }
 
 /* Chip de time abaixo do título · não estica (largura natural). */
-.pendingChip {
-  align-self: flex-start;
-}
-
-.pendingTitleRow {
+/* Coluna do time do KR · chip alinhado à esquerda da coluna, não centrado: com nomes de
+   larguras diferentes ("CS" × "Organização") o centro fazia cada linha começar num x
+   diferente e a fileira perdia o alinhamento vertical. */
+.pendingTeam {
   display: flex;
   align-items: center;
-  gap: var(--sl-spacing-lg);
-  flex-wrap: wrap;
+  justify-content: flex-start;
+  min-width: 0;
 }
 
 .pendingTitle {
@@ -683,6 +710,7 @@
   color: var(--sl-text-quaternary);
   margin: 0;
 }
+
 
 /* Nome do responsável na linha abaixo do título · secundário (o título do KR
    continua sendo o primeiro nível de leitura). */
@@ -726,7 +754,15 @@
 }
 
 .pendingActions {
-  display: flex;
+  /* Grid de DUAS colunas fixas (e não flex) · com check-in bloqueado o Check-in não
+     renderiza e a coluna dele fica vazia, então "Detalhes" continua no MESMO x das
+     outras linhas. Em flex o botão solto escorregava pra direita, onde nas demais
+     linhas está o Check-in · duas ações diferentes na mesma posição. Largura fixa
+     porque "Detalhes" e "Check-in" têm larguras naturais distintas: o item de grid
+     é esticado por default, então quem define é o container, sem CSS tocando na
+     classe do Button do DS. */
+  display: grid;
+  grid-template-columns: repeat(2, 104px);
   align-items: center;
   gap: var(--sl-spacing-md);
 }
@@ -761,6 +797,9 @@
      atualização" fica centralizado no espaço livre, com a mesma folga dos dois
      lados. Com a coluna do meio fixa ele encostava à esquerda e a sobra toda caía
      antes da contagem de KRs. */
+  /* 3 colunas: identidade · dias (elástico) · cluster da direita. Uma coluna de times
+     existiu por um dia e saiu (22/08/2026): o time de cada KR já aparece no modal, e o chip
+     repetido em toda linha competia com o cargo, que é o que situa a pessoa. */
   grid-template-columns: 260px 1fr auto;
   align-items: center;
   gap: var(--sl-spacing-lg);
@@ -771,6 +810,7 @@
   transition: box-shadow 0.15s ease;
 }
 
+
 /* Hover · mesma sombra dos boxes de KRs sem atualização. */
 .responsibleCard:hover {
   box-shadow: 0 4px 12px rgba(16, 24, 40, 0.06);
@@ -779,6 +819,10 @@
 /* Dias centralizado dentro da própria coluna fixa · mesmo x entre linhas. */
 .responsibleDays {
   justify-self: center;
+  /* Nunca quebra em duas linhas · com a coluna de times ao lado a sobra ficou justa, e
+     "52 dias sem atualização" quebrando fazia a linha do card crescer só nela. A coluna é
+     `1fr` e as vizinhas são fixas, então há folga garantida pro texto mais longo. */
+  white-space: nowrap;
 }
 
 .responsibleRight {
@@ -797,34 +841,9 @@
   min-width: 0;
 }
 
-.responsibleIdentity {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  min-width: 0;
-}
 
-.responsibleSubline {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--sl-spacing-xs);
-  min-width: 0;
-}
 
-.responsibleManager {
-  font-size: var(--sl-text-xs);
-  color: var(--sl-text-quaternary);
-  white-space: nowrap;
-}
 
-.responsibleName {
-  font-size: var(--sl-text-sm);
-  font-weight: 500;
-  color: var(--sl-text-primary);
-  margin: 0;
-}
 
 .responsibleTeam {
   font-size: var(--sl-text-xs);
@@ -844,13 +863,45 @@
   text-align: right;
 }
 
-/* Bloco Responsável/Gestor no topo do modal de responsável · separa do header e
-   da lista de KRs sem herdar o gap da lista. */
-.modalOwnership {
-  display: flex;
+/* Responsável/Gestor inline no card do KR (modal de responsável) · pares lado a lado,
+   entre o progresso e as ações. Peso de metadado: label em `text-quaternary` e nome em
+   `text-secondary`, pra não competir com o título do KR nem com os botões. */
+.modalKrOwnership {
+  /* Duas colunas de `1fr` · o par cai sempre no mesmo lugar, independente do tamanho do
+     nome. Em flex com gap fixo a coluna do gestor caía onde o nome do responsável
+     terminava, e cada KR alinhava num x diferente.
+
+     ⚠️ Esse grid nasceu espelhando o `.modalKrActions`, que também era `1fr 1fr` · desde que
+     as ações viraram rodapé com botões à direita (22/08/2026) as duas linhas não se
+     alinham mais, e não devem: o par é conteúdo do card e os botões são o rodapé dele. */
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--sl-spacing-sm);
+  align-items: start;
+}
+
+/* Rótulo em cima, avatar + nome embaixo · mesma anatomia do campo do detalhe do KR.
+   Sem `gap`: o espaçamento é o `margin-bottom` do `detailFieldLabel` (kr.module.css), que
+   é a classe reusada pro rótulo. */
+.modalKrOwnershipItem {
+  display: inline-flex;
   flex-direction: column;
-  gap: var(--sl-spacing-lg);
-  margin-bottom: var(--sl-spacing-lg);
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.modalKrOwnershipValue {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+  min-width: 0;
+}
+
+.modalKrOwnershipName {
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-secondary);
+  white-space: nowrap;
 }
 
 /* Modal detail · KR list inside responsible detail */
@@ -864,11 +915,24 @@
 .modalKrCard {
   border-radius: var(--sl-radius-lg);
   border: 1px solid var(--sl-border-secondary);
-  background-color: var(--sl-bg-secondary);
+  /* Superfície de card do módulo · mesma do `.pendingKrCard` e do `.responsibleCard`, que
+     são a MESMA informação de KR pendente na página. Com `bg-secondary` o card lia cinza
+     sobre o branco do Modal, invertendo a relação: no módulo o cinza é o fundo e o card é
+     o que se destaca dele. */
+  background-color: var(--sl-bg-primary);
   padding: var(--sl-spacing-lg);
   display: flex;
   flex-direction: column;
   gap: var(--sl-spacing-md);
+  transition: box-shadow 0.15s ease;
+}
+
+/* Mesma sombra de hover dos cards da Overview (`.pendingCard`/`.responsibleCard`) · é a
+   MESMA informação de KR pendente, só dentro do modal, então a linha sob o cursor tem que
+   responder igual. Terceira repetição do valor no arquivo · candidato a virar custom
+   property local se aparecer uma quarta. */
+.modalKrCard:hover {
+  box-shadow: 0 4px 12px rgba(16, 24, 40, 0.06);
 }
 
 .modalKrHeader {
@@ -877,6 +941,14 @@
   justify-content: space-between;
   gap: var(--sl-spacing-md);
   flex-wrap: wrap;
+}
+
+/* Cluster da direita do header do card · chip de time + selo de dias. */
+.modalKrHeaderMeta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  flex-shrink: 0;
 }
 
 .modalKrTitle {
@@ -909,14 +981,22 @@
   white-space: nowrap;
 }
 
+/* Rodapé do card do KR · padrão de footer do DS: divisória separando as ações do corpo e
+   botões à DIREITA, na largura natural deles (o `actionsType: horizontalRight` do Modal).
+   Era um grid de colunas `1fr` que esticava os dois botões pela largura do card · a 512px
+   já era largo, e com o modal em 720px um "Check-in" de 350px lia como banner, não como
+   ação. Botão de largura natural também devolve a hierarquia: o que pesa é a variante
+   (primary × secondary), não o tamanho.
+
+   O respiro é simétrico em volta da linha: 12px acima (o `gap: md` do card + `xs`) e 12px
+   abaixo (`padding-top: lg`). */
 .modalKrActions {
-  /* Grid (e não flex à direita) pra os botões ocuparem a largura do card do KR ·
-     o item de grid é esticado por default, então a largura vem do container e
-     não de CSS mexendo na classe do Button do DS. Colunas AUTOMÁTICAS: dois botões
-     dividem a linha ao meio, um só (check-in bloqueado) ocupa tudo. */
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 1fr;
+  margin-top: var(--sl-spacing-xs);
+  padding-top: var(--sl-spacing-lg);
+  border-top: 1px solid var(--sl-border-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
   gap: var(--sl-spacing-sm);
 }
 
@@ -986,6 +1066,12 @@
 
   .pendingCard {
     grid-template-columns: 1fr auto;
+  }
+
+  /* Time ocupa a linha inteira em tela estreita · a coluna de 120px roubaria largura do
+     título, que é o que se lê primeiro. */
+  .pendingTeam {
+    grid-column: 1 / -1;
     row-gap: var(--sl-spacing-md);
   }
 
@@ -1148,7 +1234,10 @@
    `1fr`, então ela só tem largura constante se a da direita tiver. */
 .updatedRight {
   display: grid;
-  grid-template-columns: 120px 44px 190px;
+  /* Quarta coluna = "Detalhes" · 104px, a MESMA largura de botão do card de pendência
+     (`.pendingActions`), pra que a troca de lista dentro do mesmo card não mude o tamanho
+     do botão sob o cursor. */
+  grid-template-columns: 120px 44px 190px 104px;
   align-items: center;
   gap: var(--sl-spacing-lg);
 }

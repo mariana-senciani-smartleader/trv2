@@ -1077,6 +1077,12 @@
   gap: var(--sl-spacing-sm);
 }
 
+/* Divisória usada DENTRO do `.detailGrid2` · atravessa as duas colunas. */
+.detailDividerRow {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
 .detailDivider {
   border: 0;
   border-top: 1px solid var(--sl-border-secondary);

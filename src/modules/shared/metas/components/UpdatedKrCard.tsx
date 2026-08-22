@@ -1,11 +1,11 @@
-import { type KeyboardEvent } from 'react';
-import { Avatar, Tag } from '@smartleader/ui';
+import { useState } from 'react';
+import { Button, Tag } from '@smartleader/ui';
 import { CheckCircle2 } from 'lucide-react';
 import type { CheckIn, KeyResult, OKR } from '../types';
 import { calculateKRProgress } from '../logic/progress';
-import { formatKrValue, getInitials } from '../logic/format';
-import { getAvatarUrl } from '../logic/avatars';
+import { formatKrValue } from '../logic/format';
 import MiniProgress from './MiniProgress';
+import PersonIdentity from './PersonIdentity';
 import styles from '../styles/overview.module.css';
 
 interface UpdatedKrCardProps {
@@ -50,42 +50,50 @@ export default function UpdatedKrCard({
     .toLocaleDateString('pt-BR', { weekday: 'short' })
     .replace('.', '');
   const dayLabel = `${weekday} ${at.getDate()}/${String(at.getMonth() + 1).padStart(2, '0')}`;
-  const delta = checkIn.value - checkIn.previousValue;
+  /* Arredonda pra UMA decimal · subtrair dois valores decimais devolve resíduo binário
+     (2,2 - 2,0 = 0.19999999999999996) e o card mostrava o número inteiro assim, ao lado de
+     um valor formatado. Uma decimal é a precisão que o próprio KR usa. */
+  const delta = Math.round((checkIn.value - checkIn.previousValue) * 10) / 10;
 
-  /* Mesmo padrão do `PendingKrCard`: o card inteiro abre o detalhe via `role="button"`. */
-  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key !== 'Enter' && event.key !== ' ') return;
-    event.preventDefault();
-    onDetail();
-  };
+  /* Detalhe por BOTÃO, igual ao `PendingKrCard` · as duas listas trocam de lugar no MESMO
+     card da tela, então elas não podem divergir na forma de abrir o detalhe: entrar no zoom
+     mudaria a regra de interação no meio da leitura. O card em si é inerte.
+     Aqui o "Detalhes" é o ÚNICO botão da linha, então ele segue a regra dos cards de lista
+     (nasce `secondary`, vira `primary` na linha sob o cursor) · no card de pendência ele
+     fica `secondary` fixo porque lá quem é CTA é o Check-in. */
+  /* Ênfase por hover · botão ÚNICO na linha, então um degrau resolve: nasce `secondary` e
+     vira `primary` no card sob o cursor. O degrau intermediário (`secondary-color`) fica
+     pra lista de KRs sem atualização, que tem dois botões lado a lado e precisa desambiguar
+     qual deles o ponteiro vai preencher. `onFocus`/`onBlur` borbulham (focusin/focusout) ·
+     o teclado ganha o mesmo realce que o mouse. */
+  const [active, setActive] = useState(false);
 
   return (
     <div
       className={styles.pendingCard}
-      role="button"
-      tabIndex={0}
-      onClick={onDetail}
-      onKeyDown={handleKeyDown}
-      aria-label={`Ver detalhes de ${kr.title}`}
+      onMouseEnter={() => setActive(true)}
+      onMouseLeave={() => setActive(false)}
+      onFocus={() => setActive(true)}
+      onBlur={() => setActive(false)}
     >
       <div className={styles.pendingCardLeft}>
         <p className={styles.pendingTitle} title={kr.title}>
           {kr.title}
         </p>
-        <div className={styles.pendingResponsible}>
-          <Avatar
-            size="xs"
-            src={getAvatarUrl(checkIn.responsible)}
-            initials={getInitials(checkIn.responsible)}
-            alt={checkIn.responsible}
-          />
-          <span className={styles.pendingResponsibleName}>{checkIn.responsible}</span>
-          {okr && (
-            <Tag size="sm" color="brand">
-              {chipLabel}
-            </Tag>
-          )}
-        </div>
+        {/* Mesma pessoa desenhada pelo `PersonIdentity` do card de pendência · as duas
+            listas ocupam o MESMO card na tela (o zoom troca uma pela outra), então divergir
+            no bloco de identidade faria a troca parecer navegação pra outro lugar. */}
+        <PersonIdentity name={checkIn.responsible} />
+      </div>
+      {/* Time do KR · a coluna existe no `.pendingCard`, que as duas listas compartilham ·
+          sem a célula aqui, o selo de data cairia na coluna do chip e o cluster da direita
+          na coluna do selo. */}
+      <div className={styles.pendingTeam}>
+        {okr && (
+          <Tag size="sm" color="brand">
+            {chipLabel}
+          </Tag>
+        )}
       </div>
       <span className={`${styles.updatedBadge} ${styles.pendingDays}`}>
         <CheckCircle2 size={14} strokeWidth={2.2} aria-hidden="true" />
@@ -111,6 +119,18 @@ export default function UpdatedKrCard({
               mesmo número) não deveria se anunciar como avanço. */}
           {delta > 0 && <span className={styles.updatedDelta}>+{delta}</span>}
         </span>
+        {/* Botão direto como item do grid (sem wrapper) · item de grid estica por default,
+            então a largura vem da coluna de `.updatedRight` e nenhum CSS local toca a
+            classe do Button do DS. `aria-label` porque "Detalhes" repetido na lista não
+            diz de qual KR se trata. */}
+        <Button
+          variant={active ? 'primary' : 'secondary'}
+          size="sm"
+          onClick={onDetail}
+          aria-label={`Ver detalhes de ${kr.title}`}
+        >
+          Detalhes
+        </Button>
       </div>
     </div>
   );

@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Avatar, Button, Checkbox, Input, Modal, Tag, Tooltip } from '@smartleader/ui';
+import { Button, Checkbox, Input, Modal, Tag, Tooltip } from '@smartleader/ui';
 import {
   AlertTriangle,
   ChevronDown,
@@ -34,17 +34,17 @@ import SiaTextarea from '../SiaTextarea';
 import { calculateKRProgress, krTreeHasSurplus } from '../../logic/progress';
 import { krHasChildren } from '../../logic/overview';
 import { getManagerForKr } from '../../logic/managers';
-import { getAvatarUrl } from '../../logic/avatars';
 import { getTeamLabel } from '../../logic/teams';
 import { unitInputAddons } from '../../logic/unitInputAddons';
 import { frequencyAdverb, gestorCadence } from '../../logic/settings';
 import { isConfidenceVisible } from '../../logic/confidence';
 import { EVIDENCE_MAX_MB, rejectEvidenceReason } from '../../logic/evidence';
-import { formatDateBR, getInitials, truncate, KR_TITLE_MAX_DISPLAY } from '../../logic/format';
+import { formatDateBR, truncate, KR_TITLE_MAX_DISPLAY } from '../../logic/format';
 import { KR_HISTORY_PREVIEW_LIMIT } from '../../logic/constants';
 import MiniProgress from '../MiniProgress';
 import SurplusBadge from '../SurplusBadge';
 import KrConfidenceHistory from '../KrConfidenceHistory';
+import PersonIdentity from '../PersonIdentity';
 import ConfirmDeleteEvidenceModal from './ConfirmDeleteEvidenceModal';
 import KrConfidenceModal from './KrConfidenceModal';
 import krStyles from '../../styles/kr.module.css';
@@ -907,22 +907,26 @@ function KrDetailModalV7Body({
         <div className={krStyles.detailGrid2}>
           <div>
             <p className={krStyles.detailFieldLabel}>Responsável</p>
-            <div className={krStyles.detailFieldValueRow}>
-              <Avatar
-                size="sm"
-                src={getAvatarUrl(kr.responsible)}
-                initials={getInitials(kr.responsible)}
-                alt={kr.responsible}
-              />
-              <p className={krStyles.detailFieldValue}>{kr.responsible}</p>
-            </div>
+            {/* Nome + cargo + setor, com o líder direto no tooltip · o mesmo
+                `PersonIdentity` da Overview e do modal de pendências, pra pessoa ler igual
+                onde quer que apareça. */}
+            <PersonIdentity name={kr.responsible} size="sm" />
           </div>
           <div>
+            {/* `flex` e não `inline-flex` · o rótulo precisa do ícone de tooltip alinhado
+                (daí o flex), mas INLINE-flex o deixava na mesma linha do valor: o
+                `PersonIdentity` é um `span` inline, então ele grudava à direita do rótulo
+                enquanto o campo Responsável (rótulo `<p>` bloco) empilhava certo. Bloco
+                aqui = pessoa embaixo do título, igual ao vizinho. */}
             <p
               className={krStyles.detailFieldLabel}
-              style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sl-spacing-xxs)' }}
+              style={{ display: 'flex', alignItems: 'center', gap: 'var(--sl-spacing-xxs)' }}
             >
-              Gestor
+              {/* "Gestor do KR" e não "Gestor" · é quem cobra ESTE KR (árvore de OKR), e
+                  não o líder direto da pessoa, que aparece no tooltip do `PersonIdentity`
+                  logo abaixo. Com os dois em tela, o rótulo genérico fazia parecer que era
+                  o mesmo dado. */}
+              Gestor do KR
               {notifyTooltip && (
                 <Tooltip text="Notificações de check-in" supportingText={notifyTooltip} side="top">
                   <HelpCircle
@@ -934,19 +938,16 @@ function KrDetailModalV7Body({
               )}
             </p>
             {manager ? (
-              <div className={krStyles.detailFieldValueRow}>
-                <Avatar
-                  size="sm"
-                  src={getAvatarUrl(manager)}
-                  initials={getInitials(manager)}
-                  alt={manager}
-                />
-                <p className={krStyles.detailFieldValue}>{manager}</p>
-              </div>
+              <PersonIdentity name={manager} size="sm" />
             ) : (
               <p className={krStyles.detailFieldValue}>·</p>
             )}
           </div>
+          {/* Divisória entre PESSOAS e NÚMEROS · as duas metades respondem perguntas
+              diferentes (quem responde × onde está), e sem a linha o grid de 2×2 lia como
+              quatro campos soltos do mesmo tipo. `grid-column: 1 / -1` porque ela vive
+              DENTRO do grid: como célula normal ela ocuparia só metade da largura. */}
+          <hr className={`${krStyles.detailDivider} ${krStyles.detailDividerRow}`} />
           <div>
             <p className={krStyles.detailFieldLabel}>Atual</p>
             <p className={krStyles.detailFieldValue}>

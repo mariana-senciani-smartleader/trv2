@@ -1,11 +1,11 @@
-import { useState, type KeyboardEvent } from 'react';
-import { Avatar, Button, Tag } from '@smartleader/ui';
+import { useState } from 'react';
+import { Button, Tag } from '@smartleader/ui';
 import { AlertTriangle } from 'lucide-react';
 import type { KeyResult, OKR } from '../types';
 import { calculateKRProgress } from '../logic/progress';
-import { daysSince, formatKrValue, getInitials } from '../logic/format';
-import { getAvatarUrl } from '../logic/avatars';
+import { daysSince, formatKrValue } from '../logic/format';
 import MiniProgress from './MiniProgress';
+import PersonIdentity from './PersonIdentity';
 import styles from '../styles/overview.module.css';
 
 interface PendingKrCardProps {
@@ -36,53 +36,59 @@ export default function PendingKrCard({
   const isTeam = okr?.ownerType === 'team';
   const chipLabel = isTeam ? (teamLabel ?? 'Time') : 'Organização';
 
-  /* O card inteiro abre o detalhe (o kebab saiu · era um clique escondido atrás
-     de um menu de um item só). `div role="button"` e não `<button>`: o Check-in
-     vive dentro do card e botão dentro de botão é HTML inválido · por isso ele
-     também precisa parar a propagação, senão check-in abriria o detalhe junto. */
-  const openDetail = () => onDetail();
-  /* Mesma ênfase por hover dos outros cards da Overview · o Check-in vira CTA só
-     na linha sob o cursor. */
-  const [active, setActive] = useState(false);
-  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key !== 'Enter' && event.key !== ' ') return;
-    event.preventDefault();
-    openDetail();
-  };
+  /* O detalhe sai por BOTÃO, não pelo card. O card inteiro clicável (`div
+     role="button"`) obrigava o Check-in a parar a propagação pra não abrir o
+     detalhe junto, e a área de clique cobria o texto todo · o usuário não tinha
+     como saber onde clicar levava a quê. Com dois botões explícitos a hierarquia
+     fica na tela: Detalhes secundário, Check-in como CTA. */
+  /* QUATRO estados nesta linha, e só o Check-in participa da escalada:
+     1. Detalhes · `secondary` do DS (copy e borda cinza) · SEMPRE.
+     2. Detalhes · hover nele mesmo · preenchimento cinza sutil, que é o hover nativo do
+        `secondary` · nada de código aqui, é o DS.
+     3. Check-in · hover na LINHA · `primary-outline` (copy e borda brand, sem
+        preenchimento) · a linha se anuncia sem entregar a ação. É variante do PRIMÁRIO, não
+        um segundo estado do secundário: o papel é o mesmo (esta é A ação), só o peso muda.
+     4. Check-in · hover NELE · `primary` azul preenchido.
+
+     O Detalhes fica fora da escalada de propósito: o azul (mesmo só na borda) é o sinal de
+     "a ação da linha é aqui", e a ação é o check-in · detalhar é consulta. Foi por isso que
+     ele voltou a `secondary` fixo depois de um teste em que os dois acendiam juntos: com os
+     dois em azul, a linha oferecia duas ações no mesmo peso e o olho tinha que ler o texto
+     dos botões pra decidir. `onFocus`/`onBlur` borbulham (focusin/focusout), então o teclado
+     ganha os mesmos degraus que o mouse. */
+  const [rowActive, setRowActive] = useState(false);
+  const [checkInHover, setCheckInHover] = useState(false);
+  const checkInVariant = checkInHover
+    ? 'primary'
+    : rowActive
+      ? 'primary-outline'
+      : 'secondary';
 
   return (
     <div
       className={styles.pendingCard}
-      role="button"
-      tabIndex={0}
-      onClick={openDetail}
-      onKeyDown={handleKeyDown}
-      onMouseEnter={() => setActive(true)}
-      onMouseLeave={() => setActive(false)}
-      onFocus={() => setActive(true)}
-      onBlur={() => setActive(false)}
-      aria-label={`Ver detalhes de ${kr.title}`}
+      onMouseEnter={() => setRowActive(true)}
+      onMouseLeave={() => setRowActive(false)}
+      onFocus={() => setRowActive(true)}
+      onBlur={() => setRowActive(false)}
     >
       <div className={styles.pendingCardLeft}>
         <p className={styles.pendingTitle} title={kr.title}>{kr.title}</p>
-        {/* Responsável nomeado na própria linha · antes só existiam os avatares
-            ao lado da barra, que exigiam hover pra dizer de quem era o KR. */}
-        <div className={styles.pendingResponsible}>
-          <Avatar
-            size="xs"
-            src={getAvatarUrl(kr.responsible)}
-            initials={getInitials(kr.responsible)}
-            alt={kr.responsible}
-          />
-          <span className={styles.pendingResponsibleName}>{kr.responsible}</span>
-          {okr && (
-            /* Brand pra todo setor · purple do DS depende de tokens violet
-               inexistentes no Nutshell (chip ficava sem fundo). */
-            <Tag size="sm" color="brand">
-              {chipLabel}
-            </Tag>
-          )}
-        </div>
+        {/* Responsável pelo `PersonIdentity` · avatar, nome e CARGO · SETOR, o mesmo
+            desenho de pessoa da linha de responsáveis e dos modais. Antes era avatar +
+            nome cru: dizia de quem é o KR e não situava a pessoa. */}
+        <PersonIdentity name={kr.responsible} />
+      </div>
+      {/* Time do KR em COLUNA própria, entre o título e o atraso · colado no nome ele
+          parecia qualificar a pessoa (que já tem setor no cargo), quando é o KR que pertence
+          ao time. Brand pra todo setor · purple do DS depende de tokens violet inexistentes
+          no Nutshell (chip ficava sem fundo). */}
+      <div className={styles.pendingTeam}>
+        {okr && (
+          <Tag size="sm" color="brand">
+            {chipLabel}
+          </Tag>
+        )}
       </div>
       <span
         className={`${styles.daysBadge} ${isLate ? styles.daysBadgeLate : ''} ${styles.pendingDays}`}
@@ -100,20 +106,35 @@ export default function PendingKrCard({
         <span className={styles.pendingValue}>
           {formatKrValue(kr.currentValue, kr.targetValue, kr.unit)}
         </span>
-        {canCheckIn && (
-          <div className={styles.pendingActions}>
+        {/* Detalhes existe sempre · com check-in bloqueado ele fica sozinho, e a
+            coluna vazia do grid mantém os botões no MESMO x entre as linhas (o
+            mesmo motivo do min-width em `.pendingPercent`/`.pendingValue`).
+            `aria-label` porque "Detalhes" repetido numa lista de KRs não diz de
+            qual KR se trata quando lido fora de contexto. */}
+        <div className={styles.pendingActions}>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={onDetail}
+            aria-label={`Ver detalhes de ${kr.title}`}
+          >
+            Detalhes
+          </Button>
+          {canCheckIn && (
             <Button
-              variant={active ? 'primary' : 'secondary'}
+              variant={checkInVariant}
               size="sm"
-              onClick={event => {
-                event.stopPropagation();
-                onCheckIn();
-              }}
+              onClick={onCheckIn}
+              onMouseEnter={() => setCheckInHover(true)}
+              onMouseLeave={() => setCheckInHover(false)}
+              onFocus={() => setCheckInHover(true)}
+              onBlur={() => setCheckInHover(false)}
+              aria-label={`Fazer check-in de ${kr.title}`}
             >
               Check-in
             </Button>
-          </div>
-        )}
+          )}
+        </div>
       </div>
     </div>
   );
