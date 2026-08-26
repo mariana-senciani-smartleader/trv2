@@ -388,7 +388,11 @@ export const mockKRs: KeyResult[] = [
     type: 'growth',
     unit: '%',
     active: true,
-    lastCheckinDate: daysAgo(9),
+    /* daysAgo(4) · é o único KR raiz de Marketing dentro da janela de 7 dias, e é ele que
+       tira o card de "Status por time" de um zero seco: com todo mundo em 0% o gráfico não
+       exercita os três tons (verde/âmbar/vermelho) que a régua tem. Marketing fica em 33%
+       (1 de 3 · vermelho COM número), Squad 1 em 67% (âmbar) e Produto em 100% (verde). */
+    lastCheckinDate: daysAgo(4),
     createdAt: cycleStart,
   },
   {
@@ -543,7 +547,12 @@ export const mockKRs: KeyResult[] = [
     unit: '%',
     sector: 'Suporte',
     active: true,
-    lastCheckinDate: daysAgo(11),
+    /* daysAgo(3) · Suporte tem UM KR raiz, então ele é 0% ou 100%: é o time que consegue
+       pintar o verde no card de status sem inventar KR novo. Ver a nota do `kr-14` sobre os
+       três tons.
+       ⚠️ Não usar daysAgo(7) pra "atualizado" · 7 é exatamente o limite (`<= 7`), então o
+       KR vira atrasado sozinho na virada do dia e o seed muda de cor sem ninguém mexer. */
+    lastCheckinDate: daysAgo(3),
     createdAt: cycleStart,
   },
   // Decomposição SEM check-in ainda · progresso ZERO nos sub-KRs (nenhum tem

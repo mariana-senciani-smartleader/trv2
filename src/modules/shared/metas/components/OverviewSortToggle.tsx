@@ -2,7 +2,7 @@ import { Button, Tooltip } from '@smartleader/ui';
 import { ArrowDownUp, ArrowUpNarrowWide } from 'lucide-react';
 
 interface OverviewSortToggleProps {
-  /** true = ordenado do menor para o maior · false = ordem padrão do card. */
+  /** true = crescente (menor → maior) · false = o default do card, decrescente. */
   asc: boolean;
   onToggle: () => void;
 }
@@ -17,7 +17,10 @@ interface OverviewSortToggleProps {
  * (o `aria-pressed` diz se o crescente está ativo).
  */
 export default function OverviewSortToggle({ asc, onToggle }: OverviewSortToggleProps) {
-  const label = asc ? 'Voltar à ordem padrão' : 'Ordenar do menor para o maior';
+  /* O rótulo diz o que o CLIQUE faz, não o estado atual · "Voltar à ordem padrão" só
+     fazia sentido quando o default era a ordem de criação dos OKRs; hoje os dois cards
+     nascem decrescentes. */
+  const label = asc ? 'Ordenar do maior para o menor' : 'Ordenar do menor para o maior';
 
   return (
     <Tooltip text={label} side="top">

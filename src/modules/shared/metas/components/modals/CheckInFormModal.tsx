@@ -14,6 +14,8 @@ import { unitInputAddons } from '../../logic/unitInputAddons';
 import { useMetas } from '../../../../../hooks/useMetas';
 import { useMetasOkrVersion } from '../../../../../hooks/useMetasOkrVersion';
 import SiaTextarea from '../SiaTextarea';
+import PersonIdentity from '../PersonIdentity';
+import { getManagerForKr } from '../../logic/managers';
 import formStyles from '../../styles/forms.module.css';
 import overviewStyles from '../../styles/overview.module.css';
 import krStyles from '../../styles/kr.module.css';
@@ -51,8 +53,12 @@ function CheckInFormBody({
   justSaved: boolean;
   onMarkSaved: () => void;
 }) {
-  const { addCheckIn } = useMetas();
+  const { addCheckIn, okrs, krs } = useMetas();
   const { version } = useMetasOkrVersion();
+  /* Gestor do KR · sai da árvore de OKR (KR de origem ou dono do OKR), não do organograma ·
+     ver a nota em `CollaboratorMeta.leader`. Mesma função que o detalhe do KR usa, pra não
+     haver duas respostas pra "quem cobra este KR". */
+  const manager = getManagerForKr(kr, okrs, krs);
   const isV5 = version === 'v5' || version === 'v6' || version === 'v7';
   const isV7 = version === 'v7';
   // Barra de progresso dentro do modal é sempre azul (brand), mesmo em OKR de time.
@@ -163,9 +169,27 @@ function CheckInFormBody({
         <p className={overviewStyles.detailValueText}>{kr.title}</p>
       </div>
 
-      <div className={overviewStyles.detailMetaRow}>
-        <p className={overviewStyles.detailEyebrow}>Responsável</p>
-        <p className={overviewStyles.detailValueText}>{kr.responsible}</p>
+      {/* Par Responsável / Gestor do KR · o mesmo grid de duas colunas do detalhe do KR
+          (`detailGrid2`), pra os dois modais lerem como a mesma coisa. O gestor entra aqui
+          porque é quem vai LER este check-in e cobrar o próximo · saber pra quem o número
+          vai muda o que se escreve na descrição. */}
+      <div className={krStyles.detailGrid2}>
+        <div className={overviewStyles.detailMetaRow}>
+          <p className={overviewStyles.detailEyebrow}>Responsável</p>
+          {/* Mesmo `PersonIdentity` da Overview e dos outros modais · avatar, nome, cargo ·
+              setor e o Gestor direto no hover. Era só o nome em texto: o campo dizia QUEM
+              responde e não situava a pessoa, e quem faz check-in por outro (gestor, admin)
+              não tinha como confirmar que é a pessoa certa antes de gravar. */}
+          <PersonIdentity name={kr.responsible} size="sm" />
+        </div>
+        {/* Sem gestor, ou gestor = a própria pessoa (KR de topo), a coluna não renderiza ·
+            nada de "Gestor do KR ·" vazio. Mesma regra do modal de pendências. */}
+        {manager && manager !== kr.responsible && (
+          <div className={overviewStyles.detailMetaRow}>
+            <p className={overviewStyles.detailEyebrow}>Gestor do KR</p>
+            <PersonIdentity name={manager} size="sm" />
+          </div>
+        )}
       </div>
 
       <div className={krStyles.checkinPreview}>

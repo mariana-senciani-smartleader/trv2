@@ -257,11 +257,15 @@ export default function OkrsOverviewTab({ onCycleCreated }: OkrsOverviewTabProps
     showStatusColumn &&
     (orgStatusVisibleToCollaborator || viewProfile === 'admin') &&
     (periodUpdatedRootKrIds ? Boolean(orgStat) : true);
-  const sortedTeams = teamSortAsc
-    ? [...teamOnlyStats].sort(
-        (a, b) => a.percent - b.percent || a.team.localeCompare(b.team, 'pt-BR'),
-      )
-    : teamOnlyStats;
+  /* Default MAIOR → menor (era a ordem de criação dos OKRs, que não diz nada a quem lê) ·
+     o card é um ranking de disciplina de check-in, e ranking começa por quem está bem.
+     Empate desempata por nome, senão a ordem entre dois times de mesmo % dependeria da
+     ordem de criação do OKR e mudaria sozinha quando alguém criasse outro. */
+  const sortedTeams = [...teamOnlyStats].sort((a, b) =>
+    teamSortAsc
+      ? a.percent - b.percent || a.team.localeCompare(b.team, 'pt-BR')
+      : b.percent - a.percent || a.team.localeCompare(b.team, 'pt-BR'),
+  );
 
   /* Subtítulo dos dois cards de status · dentro do zoom a métrica MUDOU (é check-in no
      período, não "atualizado hoje"), então o texto tem que mudar junto · manter "na última
