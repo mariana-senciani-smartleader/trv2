@@ -406,6 +406,47 @@
 .chartV7PlotInnerZoomable {
   cursor: pointer;
 }
+
+/* Animação do drill-down · a transição entre ciclo e semana era um corte seco, e como as
+   duas telas são o MESMO gráfico com outra escala, o corte fazia parecer troca de tela.
+   Entrando, o plot nasce estreito na semana clicada e se abre até a largura toda (aquele
+   trecho do eixo virou o gráfico inteiro). Saindo, nasce largo e recolhe. A origem é a
+   posição x da semana (`--zoom-origin`, inline), então o movimento sai de onde a pessoa
+   clicou · sem ela, o zoom viria sempre do meio.
+   Só o eixo X é escalado: o Y é a régua, e esticá-lo faria os rótulos mentirem no caminho. */
+@keyframes chartZoomIn {
+  from {
+    transform: scaleX(0.14);
+    opacity: 0;
+  }
+}
+
+@keyframes chartZoomOut {
+  from {
+    transform: scaleX(1.9);
+    opacity: 0;
+  }
+}
+
+.chartV7ZoomIn {
+  transform-origin: var(--zoom-origin, 50%) center;
+  animation: chartZoomIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.chartV7ZoomOut {
+  transform-origin: var(--zoom-origin, 50%) center;
+  animation: chartZoomOut 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+@keyframes chartAxisFade {
+  from {
+    opacity: 0;
+  }
+}
+
+.chartV7AxisFade {
+  animation: chartAxisFade 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
 .chartV7Plot {
   display: block;
   width: 100%;
@@ -608,6 +649,11 @@
 
 @media (prefers-reduced-motion: reduce) {
   .teamProgressFillV7 {
+    animation: none;
+  }
+  .chartV7ZoomIn,
+  .chartV7ZoomOut,
+  .chartV7AxisFade {
     animation: none;
   }
   .chartV7RealizedLine {

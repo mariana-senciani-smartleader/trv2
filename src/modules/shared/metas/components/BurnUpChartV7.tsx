@@ -110,7 +110,13 @@ export default function BurnUpChartV7({
   const n = xLabels.length;
   const posAt = (i: number) => positions[i] ?? 0;
 
+  /* Origem do ZOOM · posição x (0-100) da semana clicada no eixo do CICLO. Guardada porque
+     a animação de entrada precisa expandir a partir dali, e a de saída precisa encolher de
+     volta pro mesmo ponto · sem isso o zoom sairia sempre do meio do gráfico, e a semana
+     clicada na ponta pareceria vir de outro lugar. */
+  const [zoomOrigin, setZoomOrigin] = useState(50);
   const openWeek = (index: number) => {
+    setZoomOrigin(posAt(index) * 100);
     onZoomWeek(index);
     setHover(null);
   };
@@ -298,8 +304,16 @@ export default function BurnUpChartV7({
             ))}
           </div>
 
+          {/* `key` por NÍVEL · remontar é o que faz a animação tocar de novo a cada
+              entrada/saída do zoom (CSS animation só roda na montagem). A classe muda com a
+              direção: entrando, o plot nasce estreito na semana clicada e se abre; saindo,
+              nasce largo e recolhe · é a mesma ideia de um mapa que aproxima e afasta. */}
           <div
-            className={`${styles.chartV7PlotInner} ${styles.chartV7PlotInnerZoomable}`}
+            key={daily ? `zoom-${zoomWeek}` : 'zoom-cycle'}
+            style={{ '--zoom-origin': `${zoomOrigin}%` } as CSSProperties}
+            className={`${styles.chartV7PlotInner} ${styles.chartV7PlotInnerZoomable} ${
+              daily ? styles.chartV7ZoomIn : styles.chartV7ZoomOut
+            }`}
             onMouseMove={handleMove}
             onMouseLeave={() => setHover(null)}
             /* Clicar em qualquer ponto do plot age no ponto sob o cursor · no ciclo abre a
@@ -459,7 +473,9 @@ export default function BurnUpChartV7({
           </div>
         </div>
 
-        <div className={styles.chartV7XAxis}>
+        {/* O eixo troca de conteúdo junto (semanas ↔ dias) · sem o fade ele pisca com os
+            rótulos novos enquanto o plot ainda está se abrindo. */}
+        <div key={daily ? `axis-${zoomWeek}` : 'axis-cycle'} className={`${styles.chartV7XAxis} ${styles.chartV7AxisFade}`}>
           {xLabels.map((label, i) => {
             const position: CSSProperties = {
               left: `${n > 1 ? posAt(i) * 100 : 0}%`,
