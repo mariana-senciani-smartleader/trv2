@@ -223,6 +223,9 @@
 
 .checkinPreviewTrack {
   flex: 1;
+  /* `relative` pro bloco de PERDA, que é posicionado sobre a base (ver
+     `.checkinPreviewDeltaLoss`). O de ganho segue no fluxo do flex. */
+  position: relative;
   display: flex;
   height: 6px;
   border-radius: var(--sl-radius-full);
@@ -230,25 +233,66 @@
   overflow: hidden;
 }
 
+/* Preenchimento com a MESMA animação das barras da Overview (`teamFillV7`) · mesma
+   duração e mesma curva. São a mesma leitura ("quanto do KR está feito") em telas
+   diferentes, e com `0.3s ease` a barra do check-in chegava pronta enquanto a da Overview
+   enchia · duas gramáticas para o mesmo dado.
+
+   São dois mecanismos, de propósito:
+   - `animation` cobre a MONTAGEM · abrir o modal enche a barra a partir do zero, e o bloco
+     do delta (que só existe quando há avanço) entra enchendo em vez de aparecer inteiro.
+   - `transition` cobre a DIGITAÇÃO · aí o elemento já está montado e só muda de largura,
+     então a animação não se repete a cada tecla. */
+@keyframes checkinFill {
+  from {
+    width: 0;
+  }
+}
+
 .checkinPreviewBase {
   height: 100%;
   flex-shrink: 0;
   background-color: var(--sl-brand-500);
-  transition: width 0.3s ease;
+  animation: checkinFill 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .checkinPreviewDelta {
   height: 100%;
   flex-shrink: 0;
-  transition: width 0.3s ease;
+  animation: checkinFill 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .checkinPreviewDeltaGain {
   background-color: var(--sl-success-600);
 }
 
+/* Perda · o bloco vermelho é o pedaço que o check-in DEVOLVE, e ele nasce encostado no
+   valor antigo (à direita) terminando no valor novo. Por isso ele preenche da DIREITA para
+   a ESQUERDA, ao contrário do ganho: a borda direita fica parada no que já estava, e a
+   esquerda avança para trás · o movimento conta a redução em vez de só pintá-la de vermelho.
+
+   `transform: scaleX` com origem à direita, e não `width`, porque a largura é o que posiciona
+   o bloco dentro do track flex · animar largura aqui empurraria a barra azul junto. Vem
+   depois de `.checkinPreviewDelta` no arquivo de propósito: mesma especificidade, então esta
+   `animation` substitui a de crescimento. */
+@keyframes checkinShrink {
+  from {
+    transform: scaleX(0);
+  }
+}
+
 .checkinPreviewDeltaLoss {
   background-color: var(--sl-error-600);
+  /* SOBREPOSTO à base · o `left` vem inline (valor projetado) e a direita termina no valor
+     atual. Assim o azul não recua: ele fica inteiro embaixo e o vermelho o cobre. */
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  height: 100%;
+  transform-origin: right center;
+  animation: checkinShrink 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 /* Ponta que lidera o preenchimento · arredonda só a extremidade direita (a
@@ -1087,4 +1131,14 @@
   border: 0;
   border-top: 1px solid var(--sl-border-secondary);
   margin: 0;
+}
+
+/* Mesma cortesia da Overview · quem pediu menos movimento recebe a barra já preenchida. */
+@media (prefers-reduced-motion: reduce) {
+  .checkinPreviewBase,
+  .checkinPreviewDelta,
+  .checkinPreviewDeltaLoss {
+    animation: none;
+    transition: none;
+  }
 }

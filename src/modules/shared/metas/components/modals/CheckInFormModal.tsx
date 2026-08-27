@@ -88,7 +88,10 @@ function CheckInFormBody({
   // se reduz. Visual trava em 100% (superávit aparece só no label).
   const currentFill = Math.min(100, Math.max(0, currentProgress));
   const projectedFill = Math.min(100, Math.max(0, projectedProgress));
-  const previewBase = Math.min(currentFill, projectedFill);
+  /* A base é SEMPRE o progresso atual · era `min(atual, projetado)`, e no caso de perda isso
+     encolhia a barra azul até o valor novo antes de o vermelho entrar, deixando o fundo do
+     track à mostra no meio do caminho. Agora o azul fica parado onde está e o vermelho passa
+     POR CIMA dele, cobrindo o pedaço devolvido (ver `.checkinPreviewDeltaLoss`). */
   const previewDelta = Math.abs(projectedFill - currentFill);
   const isGain = projectedProgress >= currentProgress;
 
@@ -196,16 +199,27 @@ function CheckInFormBody({
         <div className={krStyles.checkinPreviewTrack} aria-hidden="true">
           <div
             className={`${krStyles.checkinPreviewBase} ${
-              previewDelta > 0 ? '' : krStyles.checkinPreviewLead
+              previewDelta > 0 && isGain ? '' : krStyles.checkinPreviewLead
             }`}
-            style={{ width: `${previewBase}%` }}
+            style={{ width: `${currentFill}%` }}
           />
           {previewDelta > 0 && (
             <div
               className={`${krStyles.checkinPreviewDelta} ${
                 isGain ? krStyles.checkinPreviewDeltaGain : krStyles.checkinPreviewDeltaLoss
               } ${krStyles.checkinPreviewLead}`}
-              style={{ width: `${previewDelta}%` }}
+              /* No ganho o bloco é irmão da base e ocupa a sobra à direita.
+                 Na perda ele é SOBREPOSTO e ancorado pela DIREITA (`right`), na ponta da
+                 barra azul · não pelo `left` no valor projetado. A diferença aparece quando
+                 se digita: `right` é o valor ATUAL, que não muda enquanto se digita, então a
+                 borda direita fica cravada na ponta do azul e só a esquerda anda. Ancorado
+                 pela esquerda era o contrário · o `left` pulava (não transiciona) e a borda
+                 direita é que deslizava, contra a leitura de "devolver a partir da ponta". */
+              style={
+                isGain
+                  ? { width: `${previewDelta}%` }
+                  : { width: `${previewDelta}%`, right: `${100 - currentFill}%` }
+              }
             />
           )}
         </div>
