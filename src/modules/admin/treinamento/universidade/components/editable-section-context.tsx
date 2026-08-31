@@ -15,6 +15,8 @@ interface EditableSectionContextValue {
   /** Posição da seção (0-indexed) na ordem atual; -1 se não conhecida. */
   getSectionIndex: (sectionId: string) => number
   totalSections: number
+  /** Bloco aberto no editor do rail · desenha o anel de seleção no canvas. */
+  selectedSectionId?: string | null
   onEditSection?: (sectionId: string) => void
   onLocateSection?: (sectionId: string) => void
 }
@@ -31,6 +33,7 @@ interface EditableSectionProviderProps {
   /** Lista atual (ordenada) de sectionIds reordenáveis. */
   orderedSectionIds: string[]
   onSectionOrderChange?: (next: string[]) => void
+  selectedSectionId?: string | null
   onEditSection?: (sectionId: string) => void
   onLocateSection?: (sectionId: string) => void
   children: ReactNode
@@ -43,6 +46,7 @@ export function EditableSectionProvider({
   onVisibilityChange,
   orderedSectionIds,
   onSectionOrderChange,
+  selectedSectionId = null,
   onEditSection,
   onLocateSection,
   children,
@@ -98,6 +102,7 @@ export function EditableSectionProvider({
       moveSection,
       getSectionIndex,
       totalSections: orderedSectionIds.length,
+      selectedSectionId,
       onEditSection,
       onLocateSection,
     }),
@@ -109,6 +114,7 @@ export function EditableSectionProvider({
       moveSection,
       getSectionIndex,
       orderedSectionIds.length,
+      selectedSectionId,
       onEditSection,
       onLocateSection,
     ],
@@ -196,16 +202,16 @@ export function EditableSection({ sectionId, label, pinned = false, children }: 
     )
   }
 
-  // Studio (reorderOnly): chip Editar + popover · não intercepta clique nos cards.
+  // Studio (reorderOnly): clique no bloco abre o editor · chips no hover.
   if (editing && visible && ctx.reorderOnly) {
     return (
       <SectionStudioMenu
         sectionId={sectionId}
         label={label}
         pinned={pinned}
+        selected={ctx.selectedSectionId === sectionId}
         locateAttrs={locateAttrs}
         onEditSection={ctx.onEditSection}
-        onLocateSection={ctx.onLocateSection}
         onHide={!pinned ? () => ctx.toggleVisibility(sectionId) : undefined}
       >
         {children}
@@ -312,47 +318,80 @@ function shouldIgnoreSectionEdit(target: EventTarget | null): boolean {
   return target instanceof Element && Boolean(target.closest(SECTION_EDIT_IGNORE))
 }
 
+/**
+ * Bloco no canvas do Studio. O clique em qualquer área livre abre o editor
+ * daquele bloco no rail; no hover aparecem os atalhos Editar e Ocultar.
+ * Sem popover · o menu flutuante ficava atrás da prévia e o clique parecia
+ * não fazer nada.
+ */
 function SectionStudioMenu({
   sectionId,
   label,
+  pinned,
+  selected,
   locateAttrs,
   onEditSection,
+  onHide,
   children,
 }: {
   sectionId: string
   label: string
   pinned: boolean
+  selected: boolean
   locateAttrs: { "data-section-id": string }
   onEditSection?: (sectionId: string) => void
-  onLocateSection?: (sectionId: string) => void
   onHide?: () => void
   children: ReactNode
 }) {
   return (
     <div
       {...locateAttrs}
-      className={styles.wrap}
+      data-section-selected={selected ? "true" : undefined}
+      className={[styles.wrap, selected ? styles.wrapSelected : ""]
+        .filter(Boolean)
+        .join(" ")}
       onClick={(e) => {
         if (!onEditSection) return
         if (shouldIgnoreSectionEdit(e.target)) return
         onEditSection(sectionId)
       }}
     >
-      {onEditSection ? (
-        <button
-          type="button"
-          className={[styles.editChip, styles.editChipVisible].join(" ")}
-          aria-label={`Editar ${label}`}
-          onClick={(e) => {
-            e.preventDefault()
-            e.stopPropagation()
-            onEditSection(sectionId)
-          }}
-        >
-          <Pencil className={styles.chipIcon} aria-hidden />
-          Editar
-        </button>
-      ) : null}
+      <div className={styles.chipBar}>
+        {onEditSection ? (
+          <button
+            type="button"
+            className={styles.chip}
+            aria-label={`Editar ${label}`}
+            onClick={(e) => {
+              e.stopPropagation()
+              onEditSection(sectionId)
+            }}
+          >
+            <Pencil className={styles.chipIcon} aria-hidden />
+            Editar
+          </button>
+        ) : null}
+        {onHide && !pinned ? (
+          <button
+            type="button"
+            className={styles.chip}
+            aria-label={`Ocultar ${label}`}
+            onClick={(e) => {
+              e.stopPropagation()
+              onHide()
+            }}
+          >
+            <EyeOff className={styles.chipIcon} aria-hidden />
+            Ocultar
+          </button>
+        ) : null}
+        {pinned ? (
+          <span className={styles.chipStatic} title={`${label} é uma seção fixa`}>
+            <Pin className={styles.chipIcon} aria-hidden />
+            Fixo
+          </span>
+        ) : null}
+      </div>
       {children}
     </div>
   )

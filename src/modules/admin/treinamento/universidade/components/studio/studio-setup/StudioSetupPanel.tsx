@@ -117,6 +117,8 @@ export function StudioSetupPanel({
       onFeaturedTrailIdsChange={(next) =>
         setLanding({ featuredTrailIds: next })
       }
+      gridTrailIds={config.landing?.gridTrailIds}
+      onGridTrailIdsChange={(next) => setLanding({ gridTrailIds: next })}
       featuredContentIds={config.landing?.featuredContentIds}
       onFeaturedContentIdsChange={(next) =>
         setLanding({ featuredContentIds: next })
@@ -124,7 +126,9 @@ export function StudioSetupPanel({
       onEditAcademy={(academy) => {
         const routeId = academy.slug || academy.id
         if (!routeId) return
-        router.push(`/studio/academy/${routeId}`)
+        // `?from=` preserva a volta pra página que abriu a academia.
+        const from = currentPageId ? `?from=${currentPageId}` : ""
+        router.push(`/studio/academy/${routeId}${from}`)
       }}
       onVisibilityChange={(next) => setLanding({ sectionVisibility: next })}
       onSectionOrderChange={(next) => setLanding({ sectionOrder: next })}

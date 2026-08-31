@@ -123,6 +123,13 @@ export interface LandingSectionCopyFields {
   subtitleKey: string
   defaultTitle: string
   defaultSubtitle: string
+  /**
+   * Rótulos do editor. Só definir quando "Título"/"Subtítulo" descreveriam
+   * errado o campo · ex.: no showcase os dois campos são a linha 1 e a linha 2
+   * de uma frase só, não um par título + subtítulo.
+   */
+  titleLabel?: string
+  subtitleLabel?: string
   /** Quando true, título/subtítulo persistem em categoryNames/categoryDescs. */
   categoryId?: string
 }
@@ -160,6 +167,8 @@ export const LANDING_SECTION_COPY: Partial<
     subtitleKey: "showcase.title.line2",
     defaultTitle: "A academia certa",
     defaultSubtitle: "para cada habilidade da sua carreira",
+    titleLabel: "Título · linha 1",
+    subtitleLabel: "Título · linha 2",
   },
   "category.comercial": {
     titleKey: "row.category.comercial.title",

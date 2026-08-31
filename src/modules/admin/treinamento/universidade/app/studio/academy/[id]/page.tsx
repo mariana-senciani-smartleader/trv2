@@ -1,6 +1,6 @@
 
 import { useEffect, useState, useCallback, useRef, startTransition } from "react"
-import { useParams, useRouter } from "next/navigation"
+import { useParams, useRouter, useSearchParams } from "next/navigation"
 import Link from "next/link"
 import { StudioEditorToolbar } from "@smartleader/ui"
 import { Check, Loader2 } from "lucide-react"
@@ -50,7 +50,21 @@ const STATUS_CONFIG: Record<AcademyStatus, { label: string; className: string }>
 export default function AcademyCanvasPage() {
   const params = useParams()
   const router = useRouter()
+  const searchParams = useSearchParams()
   const id = params.id as string
+
+  /**
+   * Destino do botão voltar. `?from=<pageId>` é setado por quem abriu esta
+   * academia (canvas da universidade, "Editar" das academias vinculadas,
+   * Páginas), então a volta recai na página de origem em vez do hub. Sem
+   * `from` válido, cai no hub como antes.
+   */
+  const backTarget = (() => {
+    const from = searchParams.get("from")
+    if (!from || from === id) return "/studio"
+    if (!/^[\w-]+$/.test(from)) return "/studio"
+    return `/studio/academy/${from}`
+  })()
   const isUniversity = id === UNIVERSITY_ID
   /* Toda página que não é a Universidade é editada como academia (modo iniciante),
      seja do catálogo ou criada pelo admin. O branch genérico de blocos abaixo fica
@@ -466,7 +480,7 @@ export default function AcademyCanvasPage() {
         onSave={handleSave}
         onPublish={() => setShowPublishModal(true)}
         showBack
-        onBack={() => router.push("/studio")}
+        onBack={() => router.push(backTarget)}
       />
 
       {/* Main content: left panel | canvas | right panel */}
@@ -489,6 +503,7 @@ export default function AcademyCanvasPage() {
               onUpdate={updateConfig}
               viewport={viewport}
               locateRequest={locateRequest}
+              selectedSectionId={selectedSectionId}
               onEditSection={setSelectedSectionId}
               onLocateSection={handleLocateSection}
             />
@@ -519,6 +534,7 @@ export default function AcademyCanvasPage() {
               fallbackThumbnail={academy.thumbnail}
               fallbackDescription={academy.description}
               locateRequest={locateRequest}
+              selectedSectionId={selectedSectionId}
               onEditSection={setSelectedSectionId}
               onLocateSection={handleLocateSection}
             />

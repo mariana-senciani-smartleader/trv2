@@ -22,6 +22,7 @@ import {
   showcaseIdsFromAcademies,
   contentsFromIds,
   contentsNotIn,
+  gridTrailsFromIds,
   trailsFromIds,
   trailsNotIn,
 } from "@/lib/studio/landing-ordered-map"
@@ -98,6 +99,8 @@ type LandingSectionsPanelProps = {
   onShowcaseAcademyIdsChange?: (next: string[]) => void
   featuredTrailIds?: string[]
   onFeaturedTrailIdsChange?: (next: string[]) => void
+  gridTrailIds?: string[]
+  onGridTrailIdsChange?: (next: string[]) => void
   featuredContentIds?: string[]
   onFeaturedContentIdsChange?: (next: string[]) => void
   onEditAcademy?: (academy: Academy) => void
@@ -130,6 +133,8 @@ export function LandingSectionsPanel({
   onShowcaseAcademyIdsChange,
   featuredTrailIds,
   onFeaturedTrailIdsChange,
+  gridTrailIds,
+  onGridTrailIdsChange,
   featuredContentIds,
   onFeaturedContentIdsChange,
   onEditAcademy,
@@ -184,6 +189,7 @@ export function LandingSectionsPanel({
     () => trailsFromIds(featuredTrailIds),
     [featuredTrailIds],
   )
+  const gridTrails = useMemo(() => gridTrailsFromIds(gridTrailIds), [gridTrailIds])
   const featuredContents = useMemo(
     () => contentsFromIds(featuredContentIds),
     [featuredContentIds],
@@ -260,19 +266,15 @@ export function LandingSectionsPanel({
         />
       )
     }
-    if (
-      (selectedId === "featured-trail" || selectedId === "learning-trails") &&
-      onFeaturedTrailIdsChange
-    ) {
+    /* Carrossel e grid são blocos distintos com chaves distintas
+       (`featuredTrailIds` / `gridTrailIds`). Compartilhar a chave fazia editar
+       um alterar o outro. */
+    if (selectedId === "featured-trail" && onFeaturedTrailIdsChange) {
       const currentIds = featuredTrails.map((trail) => trail.id)
       const available = trailsNotIn(currentIds)
       return (
         <LinkedItemsEditor
-          label={
-            selectedId === "featured-trail"
-              ? "Trilhas no destaque"
-              : "Trilhas no grid"
-          }
+          label="Trilhas no carrossel"
           emptyLabel="Nenhuma trilha neste bloco."
           addLabel="Adicionar trilha"
           searchPlaceholder="Buscar trilha..."
@@ -290,6 +292,33 @@ export function LandingSectionsPanel({
           onAdd={(id) => onFeaturedTrailIdsChange([...currentIds, id])}
           onRemove={(id) =>
             onFeaturedTrailIdsChange(currentIds.filter((item) => item !== id))
+          }
+        />
+      )
+    }
+    if (selectedId === "learning-trails" && onGridTrailIdsChange) {
+      const currentIds = gridTrails.map((trail) => trail.id)
+      const available = trailsNotIn(currentIds)
+      return (
+        <LinkedItemsEditor
+          label="Trilhas no grid"
+          emptyLabel="Nenhuma trilha neste bloco."
+          addLabel="Adicionar trilha"
+          searchPlaceholder="Buscar trilha..."
+          items={gridTrails.map((trail) => ({
+            id: trail.id,
+            name: trail.title,
+            thumbnail: trail.thumbnail,
+          }))}
+          available={available.map((trail) => ({
+            id: trail.id,
+            name: trail.title,
+            thumbnail: trail.thumbnail,
+          }))}
+          minItems={1}
+          onAdd={(id) => onGridTrailIdsChange([...currentIds, id])}
+          onRemove={(id) =>
+            onGridTrailIdsChange(currentIds.filter((item) => item !== id))
           }
         />
       )
@@ -367,8 +396,12 @@ export function LandingSectionsPanel({
         titleHidden={isTextHidden(hiddenTextKeys, copy.titleKey)}
         subtitleHidden={isTextHidden(hiddenTextKeys, copy.subtitleKey)}
         extras={promoExtras}
-        titleLabel={isHero ? "Título do banner" : "Título"}
-        subtitleLabel={isHero ? "Subtítulo do banner" : "Subtítulo"}
+        titleLabel={
+          copy.titleLabel ?? (isHero ? "Título do banner" : "Título")
+        }
+        subtitleLabel={
+          copy.subtitleLabel ?? (isHero ? "Subtítulo do banner" : "Subtítulo")
+        }
         onTitleChange={(value) => {
           if (isHero) {
             onHeroTitleChange?.(value)

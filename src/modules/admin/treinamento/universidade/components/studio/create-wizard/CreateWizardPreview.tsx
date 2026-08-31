@@ -158,6 +158,7 @@ export function CreateWizardPreview({
                 onSectionOrderChange={handleSectionOrderChange}
                 controlledFeatureFlags={landing.featureFlags}
                 controlledFeaturedTrailIds={landing.featuredTrailIds}
+                controlledGridTrailIds={landing.gridTrailIds}
                 controlledCustomizer={landing.customizer}
               />
             </FavoritesProvider>

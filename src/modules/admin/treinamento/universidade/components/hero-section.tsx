@@ -93,6 +93,8 @@ interface HeroSectionProps {
    * (favoritos / trilhas só existem no DOM quando a aba está ativa).
    */
   locateSignal?: { sectionId: string; token: number } | null
+  /** Canvas do Studio · bloco aberto no editor, desenha o anel de seleção. */
+  selectedSectionId?: string | null
   onEditSection?: (sectionId: string) => void
   onLocateSection?: (sectionId: string) => void
 }
@@ -138,6 +140,7 @@ export function HeroSection({
   academyContentIds,
   academyTrailIds,
   locateSignal = null,
+  selectedSectionId = null,
   onEditSection,
   onLocateSection,
 }: HeroSectionProps) {
@@ -1043,6 +1046,7 @@ export function HeroSection({
           onVisibilityChange={onSectionVisibilityChange}
           orderedSectionIds={effectiveSectionOrder}
           onSectionOrderChange={onSectionOrderChange}
+          selectedSectionId={selectedSectionId}
           onEditSection={onEditSection}
           onLocateSection={onLocateSection}
         >

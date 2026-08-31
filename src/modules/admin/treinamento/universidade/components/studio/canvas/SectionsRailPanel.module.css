@@ -259,11 +259,6 @@
   cursor: not-allowed;
 }
 
-.actionButtonDanger:hover:not(:disabled) {
-  color: var(--sl-error-400, #f87171);
-  background: color-mix(in srgb, #ef4444 12%, transparent);
-}
-
 .gallery {
   padding-top: 4px;
   border-top: 1px solid var(--sl-border-secondary);

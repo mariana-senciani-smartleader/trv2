@@ -80,7 +80,9 @@ export function PagesPanel({ currentPageId }: PagesPanelProps) {
   const goTo = useCallback(
     (pageId: string) => {
       if (pageId === currentPageId) return
-      router.push(`/studio/academy/${pageId}`)
+      // `?from=` preserva a volta pra página que estava aberta.
+      const from = currentPageId ? `?from=${currentPageId}` : ""
+      router.push(`/studio/academy/${pageId}${from}`)
     },
     [currentPageId, router],
   )

@@ -10,6 +10,7 @@ import {
   type LandingCustomizerState,
 } from "@/lib/landing-customizer"
 import type { PageConfig } from "@/lib/studio/studio-types"
+import { UNIVERSITY_ID } from "@/lib/studio/studio-persistence"
 import type { LocateSectionRequest } from "@/components/studio/create-wizard/CreateWizardPreview"
 import {
   academyMapToIds,
@@ -24,6 +25,8 @@ interface UniversityCanvasEditorProps {
   viewport: string
   /** Clique no painel Design · rola até a seção e pulsa. */
   locateRequest?: LocateSectionRequest | null
+  /** Bloco aberto no editor do rail · anel de seleção no canvas. */
+  selectedSectionId?: string | null
   onEditSection?: (sectionId: string) => void
   onLocateSection?: (sectionId: string) => void
 }
@@ -33,17 +36,21 @@ export const UniversityCanvasEditor = memo(function UniversityCanvasEditor({
   onUpdate,
   viewport,
   locateRequest = null,
+  selectedSectionId = null,
   onEditSection,
   onLocateSection,
 }: UniversityCanvasEditorProps) {
   const router = useRouter()
   const landing = useMemo(() => config.landing ?? {}, [config.landing])
 
+  /* `?from=` faz o botão voltar do editor da academia trazer de volta pra cá,
+     em vez de despejar no hub · o ciclo "monto a home, entro numa academia,
+     volto" era o pedido do ticket e não fechava. */
   const handleSelectAcademy = useCallback(
     (academy: Academy) => {
       const routeId = academy.slug || academy.id
       if (!routeId) return
-      router.push(`/studio/academy/${routeId}`)
+      router.push(`/studio/academy/${routeId}?from=${UNIVERSITY_ID}`)
     },
     [router],
   )
@@ -107,6 +114,7 @@ export const UniversityCanvasEditor = memo(function UniversityCanvasEditor({
               hideEditBanner
               hideCustomizer
               onSelectAcademy={handleSelectAcademy}
+              selectedSectionId={selectedSectionId}
               onEditSection={onEditSection}
               onLocateSection={onLocateSection}
               customLogoUrl={landing.customLogoUrl ?? null}
@@ -139,6 +147,7 @@ export const UniversityCanvasEditor = memo(function UniversityCanvasEditor({
               onFeaturedTrailIdsChange={(next) => {
                 onUpdate({ ...config, landing: { ...landing, featuredTrailIds: next } })
               }}
+              controlledGridTrailIds={landing.gridTrailIds}
               controlledShowcaseAcademyIds={landing.showcaseAcademyIds}
               onShowcaseAcademyIdsChange={(next) => {
                 onUpdate({ ...config, landing: { ...landing, showcaseAcademyIds: next } })

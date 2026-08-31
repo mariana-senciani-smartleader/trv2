@@ -118,6 +118,12 @@ export interface UniversityLandingState {
    */
   featuredTrailIds?: string[]
   /**
+   * IDs (em ordem) das trilhas do **grid** `learning-trails`. Bloco distinto
+   * do carrossel em destaque · chave separada de propósito, senão editar um
+   * altera o outro. Quando undefined, usa `learningTrails.slice(1)`.
+   */
+  gridTrailIds?: string[]
+  /**
    * IDs (em ordem) das academias no showcase. Quando undefined, usa o
    * conjunto default de `SHOWCASE_ITEMS`. Permite adicionar/remover no
    * mesmo esquema das linhas de categoria.

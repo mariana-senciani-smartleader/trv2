@@ -65,6 +65,7 @@ import { LANDING_SECTIONS } from "@/lib/studio/landing-sections"
 import {
   contentsFromIds,
   contentsNotIn,
+  gridTrailsFromIds,
 } from "@/lib/studio/landing-ordered-map"
 import {
   buildLandingPageStyle,
@@ -1100,6 +1101,99 @@ function AddAcademyTile({
   )
 }
 
+/**
+ * Botão "+ Adicionar academia" da barra de curadoria do showcase. Chip, não
+ * tile: a fileira aqui é um controle, não uma segunda galeria de cards.
+ */
+function AddAcademyChip({
+  available,
+  onAdd,
+}: {
+  available: Academy[]
+  onAdd: (academy: Academy) => void
+}) {
+  const [open, setOpen] = useState(false)
+  const [search, setSearch] = useState("")
+  const containerRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!open) return
+    function onDocClick(e: MouseEvent) {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(e.target as Node)
+      ) {
+        setOpen(false)
+      }
+    }
+    document.addEventListener("mousedown", onDocClick)
+    return () => document.removeEventListener("mousedown", onDocClick)
+  }, [open])
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase()
+    if (!q) return available
+    return available.filter((a) => a.name.toLowerCase().includes(q))
+  }, [available, search])
+
+  return (
+    <div ref={containerRef} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-violet-400/60 px-2.5 py-1 text-xs font-medium text-violet-300 hover:border-violet-400 hover:bg-violet-500/10"
+        aria-haspopup="menu"
+        aria-expanded={open}
+      >
+        <Plus className="h-3 w-3" />
+        Adicionar academia
+      </button>
+      {open ? (
+        <div
+          className="absolute top-8 left-0 z-40 w-64 rounded-xl border border-border bg-card shadow-2xl overflow-hidden"
+          role="menu"
+        >
+          <div className="p-2 border-b border-border">
+            <input
+              type="text"
+              autoFocus
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Buscar academia..."
+              className="w-full px-3 py-2 text-xs rounded-md border border-border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-violet-400/60"
+            />
+          </div>
+          <ul className="max-h-56 overflow-y-auto py-1">
+            {filtered.length === 0 ? (
+              <li className="px-3 py-2 text-xs text-muted-foreground">
+                Nenhum resultado.
+              </li>
+            ) : (
+              filtered.map((academy) => (
+                <li key={academy.id}>
+                  <button
+                    type="button"
+                    className="w-full flex items-center gap-2 px-3 py-2 text-left hover:bg-foreground/5"
+                    onClick={() => {
+                      onAdd(academy)
+                      setOpen(false)
+                      setSearch("")
+                    }}
+                  >
+                    <span className="text-xs font-medium text-foreground truncate">
+                      {academy.name}
+                    </span>
+                  </button>
+                </li>
+              ))
+            )}
+          </ul>
+        </div>
+      ) : null}
+    </div>
+  )
+}
+
 function AddContentTile({
   available,
   onAdd,
@@ -1558,40 +1652,38 @@ export function AcademyShowcaseSection({
         ctaLabel={ctaLabel}
         onSelect={handleSelect}
       />
+      {/* Curadoria como barra compacta de chips · a tira de miniaturas antiga
+          repetia o próprio showcase logo abaixo dele. O "+" inline no fim do
+          carrossel depende de um slot no AcademyShowcase do @smartleader/ui. */}
       {curateMode && onItemIdsChange ? (
-        <div className="mt-4 flex gap-3 overflow-x-auto hide-scrollbar pb-2">
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+            Academias no showcase ({sources.length})
+          </span>
           {sources.map((item) => (
-            <div
+            <span
               key={item.id}
-              className="relative flex-shrink-0 w-[160px] rounded-xl overflow-hidden border border-border"
+              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card pl-2.5 pr-1 py-1 text-xs text-foreground"
             >
-              <div className="relative h-24 w-full bg-muted">
-                <Image
-                  src={item.image}
-                  alt=""
-                  fill
-                  sizes="160px"
-                  className="object-cover"
-                />
-              </div>
-              <p className="px-2 py-1.5 text-xs font-medium text-foreground truncate">
-                {item.sidebarLabel}
-              </p>
+              {sidebarOverrides[item.id] ?? item.sidebarLabel}
               <button
                 type="button"
-                className="absolute top-1.5 right-1.5 inline-flex h-7 w-7 items-center justify-center rounded-full bg-black/70 text-white hover:bg-red-600"
-                aria-label={`Remover ${item.sidebarLabel}`}
+                className="inline-flex h-5 w-5 items-center justify-center rounded-full text-muted-foreground hover:bg-foreground/10 hover:text-foreground disabled:opacity-40 disabled:cursor-not-allowed"
+                aria-label={`Remover ${item.sidebarLabel} do showcase`}
+                title={
+                  effectiveIds.length <= 1
+                    ? "O showcase precisa de pelo menos uma academia"
+                    : `Remover ${item.sidebarLabel}`
+                }
                 onClick={() => removeShowcaseId(item.id)}
                 disabled={effectiveIds.length <= 1}
               >
-                <Trash2 className="h-3.5 w-3.5" />
+                <X className="h-3 w-3" />
               </button>
-            </div>
+            </span>
           ))}
           {availableToAdd.length > 0 ? (
-            <div className="flex-shrink-0 w-[160px]">
-              <AddAcademyTile available={availableToAdd} onAdd={addShowcaseAcademy} />
-            </div>
+            <AddAcademyChip available={availableToAdd} onAdd={addShowcaseAcademy} />
           ) : null}
         </div>
       ) : null}
@@ -2054,6 +2146,8 @@ interface UniversityLandingProps {
    * salvo se `hideCustomizer` for true.
    */
   reorderOnlyMode?: boolean
+  /** Canvas do Studio · bloco aberto no editor, desenha o anel de seleção. */
+  selectedSectionId?: string | null
   /** Canvas do Studio · abre o editor exclusivo do bloco no rail. */
   onEditSection?: (sectionId: string) => void
   /** Canvas do Studio · rola/pulsa o bloco no preview. */
@@ -2110,6 +2204,11 @@ interface UniversityLandingProps {
    */
   controlledFeaturedTrailIds?: string[]
   onFeaturedTrailIdsChange?: (next: string[]) => void
+  /**
+   * Modo controlado: IDs das trilhas do grid `learning-trails`. Chave própria,
+   * separada do carrossel em destaque. Default: `learningTrails.slice(1)`.
+   */
+  controlledGridTrailIds?: string[]
   /** Modo controlado: paleta / fonte / cantos do customizer flutuante. */
   controlledCustomizer?: LandingCustomizerState
   onCustomizerChange?: (next: LandingCustomizerState) => void
@@ -2132,6 +2231,7 @@ export function UniversityLanding({
   hideEditBanner = false,
   reorderOnlyMode = false,
   hideCustomizer = false,
+  selectedSectionId = null,
   onEditSection,
   onLocateSection,
   controlledHeroTitle, onHeroTitleChange,
@@ -2144,6 +2244,7 @@ export function UniversityLanding({
   controlledSectionOrder, onSectionOrderChange,
   controlledFeatureFlags,
   controlledFeaturedTrailIds, onFeaturedTrailIdsChange,
+  controlledGridTrailIds,
   controlledCustomizer, onCustomizerChange,
   controlledHiddenTextKeys,
   controlledShowcaseAcademyIds, onShowcaseAcademyIdsChange,
@@ -2519,6 +2620,7 @@ export function UniversityLanding({
       onVisibilityChange={onSectionVisibilityChange}
       orderedSectionIds={effectiveSectionOrder}
       onSectionOrderChange={onSectionOrderChange}
+      selectedSectionId={selectedSectionId}
       onEditSection={onEditSection}
       onLocateSection={onLocateSection}
     >
@@ -2739,7 +2841,7 @@ export function UniversityLanding({
                   className="text-muted-foreground text-sm mb-5"
                 />
                 <div className="grid grid-cols-1 @[480px]:grid-cols-2 @[900px]:grid-cols-4 gap-3 md:gap-4">
-                  {learningTrails.slice(1).map((trail, idx) => (
+                  {gridTrailsFromIds(controlledGridTrailIds).map((trail, idx) => (
                     <TrailCard
                       key={trail.id}
                       thumbnail={trail.thumbnail}

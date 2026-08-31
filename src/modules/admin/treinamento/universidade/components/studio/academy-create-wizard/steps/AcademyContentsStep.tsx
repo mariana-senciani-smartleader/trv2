@@ -67,10 +67,7 @@ export function AcademyContentsStep({ academy, onPatch }: AcademyContentsStepPro
   const [toAdd, setToAdd] = useState<string[]>([])
   const [expandedId, setExpandedId] = useState<string | null>(null)
   const [catalogTick, setCatalogTick] = useState(0)
-  const [catalogModal, setCatalogModal] = useState<{
-    open: boolean
-    startWithCreate: boolean
-  }>({ open: false, startWithCreate: false })
+  const [catalogOpen, setCatalogOpen] = useState(false)
 
   const catalogContents = useMemo(() => {
     void catalogTick
@@ -82,12 +79,12 @@ export function AcademyContentsStep({ academy, onPatch }: AcademyContentsStepPro
     setCatalogTick((n) => n + 1)
   }, [])
 
-  function openCatalogModal(startWithCreate = false) {
-    setCatalogModal({ open: true, startWithCreate })
+  function openCatalogModal() {
+    setCatalogOpen(true)
   }
 
   function closeCatalogModal() {
-    setCatalogModal({ open: false, startWithCreate: false })
+    setCatalogOpen(false)
     refreshCatalog()
   }
 
@@ -263,9 +260,7 @@ export function AcademyContentsStep({ academy, onPatch }: AcademyContentsStepPro
     closePicker()
   }
 
-  const pickerDisabled =
-    pickerOpen ||
-    (tab === "contents" ? availableContents.length === 0 : availableTrails.length === 0)
+  const pickerDisabled = pickerOpen
 
   const isContentsEmpty = attachedContents.length === 0
   const isTrailsEmpty = attachedTrails.length === 0
@@ -274,13 +269,12 @@ export function AcademyContentsStep({ academy, onPatch }: AcademyContentsStepPro
   return (
     <div>
       <p className={styles.hint}>
-        Marque conteúdos no catálogo ou crie novos. Expandir mostra módulos e
-        atividades. Tudo em modal, sem sair do fluxo.
+        Abra o catálogo pra atrelar ou criar conteúdos. Expandir na lista mostra
+        módulos e atividades · tudo no modal, sem sair do fluxo.
       </p>
 
       <ContentsCatalogModal
-        open={catalogModal.open}
-        startWithCreate={catalogModal.startWithCreate}
+        open={catalogOpen}
         onClose={closeCatalogModal}
         onCatalogChange={refreshCatalog}
         selectedIds={catalogSelectedIds}
@@ -346,24 +340,13 @@ export function AcademyContentsStep({ academy, onPatch }: AcademyContentsStepPro
           <div className={styles.contentsBarActions}>
             <button
               type="button"
-              className={styles.contentsGhostBtn}
-              onClick={() =>
-                tab === "contents"
-                  ? openCatalogModal(true)
-                  : router.push("/studio/trilhas")
-              }
-            >
-              {tab === "contents" ? "Criar" : "Nova trilha"}
-            </button>
-            <button
-              type="button"
               className={styles.contentsPrimaryBtn}
               onClick={() =>
-                tab === "contents" ? openCatalogModal(false) : openPicker()
+                tab === "contents" ? openCatalogModal() : openPicker()
               }
               disabled={tab === "trails" ? pickerDisabled : false}
             >
-              Catálogo
+              Adicionar
             </button>
           </div>
         </div>
@@ -391,15 +374,7 @@ export function AcademyContentsStep({ academy, onPatch }: AcademyContentsStepPro
             onChange={(e) => setQuery(e.target.value)}
             autoFocus
           />
-          {tab === "contents" ? (
-            <button
-              type="button"
-              className={styles.contentsUploadInPicker}
-              onClick={() => openCatalogModal(true)}
-            >
-              Criar conteúdo
-            </button>
-          ) : (
+          {tab === "trails" ? (
             <button
               type="button"
               className={styles.contentsUploadInPicker}
@@ -407,7 +382,7 @@ export function AcademyContentsStep({ academy, onPatch }: AcademyContentsStepPro
             >
               Criar trilha em Gestão de trilhas
             </button>
-          )}
+          ) : null}
           <ul className={styles.contentsPickList}>
             {filteredPicker.length === 0 ? (
               <li className={styles.contentsPickEmpty}>
@@ -488,28 +463,21 @@ export function AcademyContentsStep({ academy, onPatch }: AcademyContentsStepPro
               </span>
               <p className={styles.contentsEmptyTitle}>Nenhum conteúdo ainda</p>
               <p className={styles.contentsEmptyDesc}>
-                Abra o catálogo e marque os conteúdos, ou crie um novo. As
-                categorias do próximo passo nascem daqui.
+                Abra o catálogo pra marcar conteúdos existentes ou criar um
+                novo. As categorias do próximo passo nascem daqui.
               </p>
               <div className={styles.contentsEmptyActions}>
                 <button
                   type="button"
                   className={styles.contentsPrimaryBtn}
-                  onClick={() => openCatalogModal(false)}
+                  onClick={openCatalogModal}
                 >
-                  Abrir catálogo
-                </button>
-                <button
-                  type="button"
-                  className={styles.contentsGhostBtn}
-                  onClick={() => openCatalogModal(true)}
-                >
-                  Criar conteúdo
+                  Adicionar conteúdos
                 </button>
               </div>
               {availableContents.length === 0 ? (
                 <p className={styles.contentsEmptyNote}>
-                  Catálogo vazio · comece criando um conteúdo.
+                  Catálogo vazio · use Novo conteúdo dentro do modal.
                 </p>
               ) : null}
             </div>
@@ -627,8 +595,8 @@ export function AcademyContentsStep({ academy, onPatch }: AcademyContentsStepPro
             </span>
             <p className={styles.contentsEmptyTitle}>Nenhuma trilha ainda</p>
             <p className={styles.contentsEmptyDesc}>
-              Abra o catálogo e marque as trilhas, ou crie novas na gestão. As
-              jornadas entram na página da academia.
+              Abra o catálogo pra marcar trilhas. Dá pra criar novas na gestão
+              a partir do modal. As jornadas entram na página da academia.
             </p>
             <div className={styles.contentsEmptyActions}>
               <button
@@ -637,14 +605,7 @@ export function AcademyContentsStep({ academy, onPatch }: AcademyContentsStepPro
                 onClick={openPicker}
                 disabled={pickerDisabled}
               >
-                Abrir catálogo
-              </button>
-              <button
-                type="button"
-                className={styles.contentsGhostBtn}
-                onClick={() => router.push("/studio/trilhas")}
-              >
-                Gestão de trilhas
+                Adicionar trilhas
               </button>
             </div>
           </div>

@@ -166,10 +166,20 @@ O `StudioSetupPanel` (esquerda, **320px**, `data-theme="dark"`) tem abas **Desig
   com defaults preenchidos, `StudioThemePicker` flat, fonte, cantos) +
   `LandingSectionsPanel` + Funcionalidades (toggle local). Templates ficam só no
   create wizard (`/studio/create`). Clique no **nome** do item localiza o bloco e
-  abre o editor exclusivo. Clique no bloco da prévia faz o mesmo (botões e chips
-  de curadoria não entram). Hover no bloco mostra chip **Editar** (`Popover`:
-  Editar textos, Ocultar seção, Ir para o bloco).
-  Voltar em "Componentes da página" restaura o Design completo.
+  abre o editor exclusivo. Clique no bloco da prévia faz o mesmo (botões, links e
+  chips de curadoria não entram · ver `SECTION_EDIT_IGNORE`). Hover no bloco mostra
+  os chips **Editar** e **Ocultar** (`hero` é fixo: só Editar + badge Fixo).
+  **Sem `Popover` aqui** · o menu flutuante ficava atrás da prévia e o clique
+  parecia não fazer nada. Voltar em "Componentes da página" restaura o Design.
+  Na lista, cada bloco tem **um** botão de visibilidade (`EyeOff` · "Ocultar, vai
+  para a Galeria"). Não existe "excluir bloco": antes havia uma lixeira que
+  chamava o mesmo `toggleVisibility` do olho.
+  O bloco em edição recebe **anel de seleção** no canvas (`data-section-selected`
+  + `.wrapSelected`) e mantém os chips visíveis · sem isso, rolar a prévia fazia
+  perder a referência de qual bloco o painel estava editando.
+  Rótulos dos campos vêm de `titleLabel`/`subtitleLabel` em `LANDING_SECTION_COPY`
+  quando "Título"/"Subtítulo" descreveria errado (showcase = linha 1 / linha 2 de
+  uma frase só).
 - **Design · academia** · seções flat (sem collapse): **Dados** (nome, **fundo do banner**,
   descrição + templates, status, thumbnail picker, badge TOP 10) · Conteúdos · Seções ·
   Identidade (`StudioThemePicker`). Segmentação na aba Páginas. Recebe `academy` + `onPatchDraft`.
@@ -180,6 +190,13 @@ O `StudioSetupPanel` (esquerda, **320px**, `data-theme="dark"`) tem abas **Desig
 - **Páginas** · `PagesPanel` com `getAcademies()` (drafts reais): card Universidade + lista de
   academias (buscar, editar/navegar, duplicar, excluir, Nova academia → `/studio/create-academy`).
   Prop `currentPageId` marca a página ativa.
+
+**Volta da navegação** · quem abre uma academia (canvas da universidade, "Editar" das
+academias vinculadas, `PagesPanel`) anexa `?from=<pageId>`. O botão **Voltar** da
+`StudioEditorToolbar` usa esse valor (`backTarget` em `academy/[id]/page.tsx`, sanitizado
+com `/^[\w-]+$/`) e volta pra página de origem; sem `from` válido cai em `/studio` como
+antes. Sem isso o ciclo "monto a home → entro numa academia → volto" despejava no hub.
+A toolbar do DS não tem prop de rótulo pro botão, então o texto segue "Voltar".
 
 Preview ao vivo (`UniversityCanvasEditor` / `AcademyCanvasEditor`) usa **`FixedPreview`**: scroll
 nativo na largura do device (`viewportPx` · Desktop/Tablet/Mobile na toolbar), **sem** zoom /
@@ -194,9 +211,18 @@ Cada bloco no rail abre um editor alinhado ao que existe na prévia (`LandingSec
   `hiddenTextKeys` (`hero.title` / `hero.subtitle`) na prévia.
 - **Promo** · `promo.h2` / `promo.description` + extras (`eyebrow`, `h3`, dois benefícios).
 - **Showcase** · duas linhas do título + academias em `landing.showcaseAcademyIds`.
-  Na fileira, `+` adiciona academia.
-- **Trilha em destaque / Trilhas** · título/subtítulo + lista em `landing.featuredTrailIds`
-  (`LinkedItemsEditor`). Canvas persiste via `onFeaturedTrailIdsChange`.
+  No canvas a curadoria é uma **barra de chips** ("Academias no showcase (n)" +
+  chip por academia com `×` + `AddAcademyChip`), não uma tira de miniaturas: a tira
+  antiga repetia o próprio showcase logo abaixo dele. Um `+` inline no fim do
+  carrossel depende de um slot novo no `AcademyShowcase` do `@smartleader/ui`.
+- **Trilha em destaque** · título/subtítulo + `landing.featuredTrailIds` (carrossel
+  `FeaturedTrailCard`). Canvas persiste via `onFeaturedTrailIdsChange`.
+- **Trilhas de Aprendizado** · título/subtítulo + `landing.gridTrailIds` (grid de
+  `TrailCard`, default `learningTrails.slice(1)`). **Chave separada de propósito**:
+  os dois blocos compartilhavam `featuredTrailIds`, então editar a lista do grid
+  não mexia no grid (ele renderizava `learningTrails.slice(1)` hardcoded) e
+  silenciosamente alterava o carrossel acima. Curadoria só no rail · o canvas não
+  tem controle próprio aqui, pra não duplicar o editor.
 - **Conteúdos em destaque** · copy + `landing.featuredContentIds` (rail e `+` no fim da fileira).
 - **Linhas `category.*`** · `landing.categoryNames` / `categoryDescs` (fallback `academyCategories`)
   + **Academias vinculadas** em `orderedMap[catId]` (`LinkedAcademiesEditor`: Editar →

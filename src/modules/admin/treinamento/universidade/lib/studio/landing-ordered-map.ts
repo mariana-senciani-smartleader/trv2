@@ -93,8 +93,20 @@ export function showcaseIdsFromAcademies(list: Academy[]): string[] {
   return list.map((academy) => academy.slug || academy.id)
 }
 
-export function trailsFromIds(ids?: string[]): LearningTrail[] {
-  if (!ids || ids.length === 0) return learningTrails.slice(0, 5)
+/** Slides do carrossel `FeaturedTrailCard` (bloco `featured-trail`). */
+const DEFAULT_FEATURED_TRAILS = learningTrails.slice(0, 5)
+
+/**
+ * Cards do grid `learning-trails`. Historicamente era `learningTrails.slice(1)`
+ * hardcoded na landing · a primeira trilha ficava só no carrossel acima.
+ */
+const DEFAULT_GRID_TRAILS = learningTrails.slice(1)
+
+function resolveTrails(
+  ids: string[] | undefined,
+  fallback: LearningTrail[],
+): LearningTrail[] {
+  if (!ids || ids.length === 0) return fallback
   const byId = new Map(learningTrails.map((trail) => [trail.id, trail]))
   const result: LearningTrail[] = []
   const seen = new Set<string>()
@@ -104,7 +116,15 @@ export function trailsFromIds(ids?: string[]): LearningTrail[] {
     seen.add(trail.id)
     result.push(trail)
   }
-  return result.length > 0 ? result : learningTrails.slice(0, 5)
+  return result.length > 0 ? result : fallback
+}
+
+export function trailsFromIds(ids?: string[]): LearningTrail[] {
+  return resolveTrails(ids, DEFAULT_FEATURED_TRAILS)
+}
+
+export function gridTrailsFromIds(ids?: string[]): LearningTrail[] {
+  return resolveTrails(ids, DEFAULT_GRID_TRAILS)
 }
 
 export function trailsNotIn(ids: string[]): LearningTrail[] {

@@ -3,11 +3,10 @@ import {
   ArrowDown,
   ArrowLeft,
   ArrowUp,
-  Eye,
+  EyeOff,
   Pencil,
   Pin,
   Plus,
-  Trash2,
 } from "lucide-react"
 import styles from "./SectionsRailPanel.module.css"
 
@@ -108,10 +107,6 @@ export function SectionsRailPanel({
   const defaultIntro = reorderOnly
     ? "Clique no nome ou no bloco da prévia para editar. Editar também abre este painel."
     : "Clique no nome para ir até o bloco. Editar abre o editor deste componente."
-
-  const selectedSection = selectedId
-    ? sections.find((s) => s.id === selectedId)
-    : undefined
 
   if (selectedId && selectionPanel) {
     return (
@@ -233,35 +228,21 @@ export function SectionsRailPanel({
                         >
                           <ArrowDown className={styles.icon} aria-hidden />
                         </button>
+                        {/* Ocultar move o bloco pra Galeria · não existe
+                            "excluir", então há um botão só. */}
                         {!reorderOnly ? (
-                          <>
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation()
-                                toggleVisibility(section.id)
-                              }}
-                              className={styles.actionButton}
-                              title="Ocultar"
-                              aria-label={`Ocultar ${section.label}`}
-                            >
-                              <Eye className={styles.icon} aria-hidden />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation()
-                                toggleVisibility(section.id)
-                              }}
-                              className={[styles.actionButton, styles.actionButtonDanger].join(
-                                " ",
-                              )}
-                              title="Remover da página"
-                              aria-label={`Remover ${section.label}`}
-                            >
-                              <Trash2 className={styles.icon} aria-hidden />
-                            </button>
-                          </>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              toggleVisibility(section.id)
+                            }}
+                            className={styles.actionButton}
+                            title="Ocultar · vai para a Galeria"
+                            aria-label={`Ocultar ${section.label}`}
+                          >
+                            <EyeOff className={styles.icon} aria-hidden />
+                          </button>
                         ) : null}
                       </div>
                     )}

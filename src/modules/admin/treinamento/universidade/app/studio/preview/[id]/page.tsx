@@ -552,6 +552,7 @@ export default function PreviewPage() {
                   controlledSectionOrder={landing?.sectionOrder}
                   controlledFeatureFlags={landing?.featureFlags}
                   controlledFeaturedTrailIds={landing?.featuredTrailIds}
+                  controlledGridTrailIds={landing?.gridTrailIds}
                   controlledCustomizer={landing?.customizer}
                 />
             </FavoritesProvider>

@@ -25,6 +25,8 @@ interface AcademyCanvasEditorProps {
   fallbackDescription?: string
   /** Clique no painel Design · troca aba se preciso, rola e pulsa. */
   locateRequest?: LocateSectionRequest | null
+  /** Bloco aberto no editor do rail · anel de seleção no canvas. */
+  selectedSectionId?: string | null
   onEditSection?: (sectionId: string) => void
   onLocateSection?: (sectionId: string) => void
 }
@@ -47,6 +49,7 @@ export const AcademyCanvasEditor = memo(function AcademyCanvasEditor({
   fallbackThumbnail,
   fallbackDescription,
   locateRequest = null,
+  selectedSectionId = null,
   onEditSection,
   onLocateSection,
 }: AcademyCanvasEditorProps) {
@@ -203,6 +206,7 @@ export const AcademyCanvasEditor = memo(function AcademyCanvasEditor({
                 academyContentIds={academyContentIds}
                 academyTrailIds={academyTrailIds}
                 locateSignal={locateRequest}
+                selectedSectionId={selectedSectionId}
                 onEditSection={onEditSection}
                 onLocateSection={onLocateSection}
               />

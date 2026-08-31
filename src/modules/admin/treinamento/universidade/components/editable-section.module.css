@@ -4,7 +4,21 @@
   position: relative;
 }
 
-.editChip {
+/*
+ * Bloco aberto no editor do rail. Sem isto o usuário rolava a prévia e perdia
+ * a referência de qual bloco estava editando · o painel era a única pista.
+ */
+.wrapSelected {
+  outline: 2px solid var(--sl-brand-400);
+  outline-offset: 4px;
+  border-radius: 12px;
+}
+
+/*
+ * Barra de atalhos do bloco · só aparece no hover pra não poluir a prévia.
+ * O clique no bloco inteiro já abre o editor; estes são atalhos.
+ */
+.chipBar {
   position: absolute;
   top: 12px;
   right: 12px;
@@ -12,75 +26,55 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s ease;
+}
+
+/*
+ * Revelado por CSS, não por estado React · evita re-render do bloco a cada
+ * mouseenter e, principalmente, garante `focus-within`: sem ele o usuário de
+ * teclado tabulava para um botão invisível.
+ */
+.wrap:hover > .chipBar,
+.wrap:focus-within > .chipBar,
+.wrapSelected > .chipBar {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.chip,
+.chipStatic {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   margin: 0;
   height: 28px;
   padding: 0 10px;
-  border: 1px solid var(--sl-brand-400);
+  border: 1px solid var(--sl-border-secondary);
   border-radius: var(--sl-radius-full, 999px);
   font-size: var(--sl-text-xs);
   font-weight: var(--sl-font-medium);
   color: var(--sl-text-primary);
   background: var(--sl-bg-primary);
+}
+
+.chip {
   cursor: pointer;
-  box-shadow: 0 8px 24px color-mix(in srgb, var(--sl-bg-primary) 40%, transparent);
-  pointer-events: auto;
 }
 
-.editChipHidden {
-  opacity: 0;
-  pointer-events: none;
-}
-
-.editChipVisible {
-  opacity: 1;
-  pointer-events: auto;
-}
-
-.editChip:hover,
-.editChip:focus-visible {
+.chip:hover,
+.chip:focus-visible {
   color: var(--sl-brand-300);
   border-color: var(--sl-brand-400);
+}
+
+.chipStatic {
+  color: var(--sl-text-tertiary);
 }
 
 .chipIcon {
   width: 12px;
   height: 12px;
   flex-shrink: 0;
-}
-
-.menu {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 176px;
-  padding: 6px;
-}
-
-.menuItem {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-  width: 100%;
-  padding: 8px 10px;
-  border: none;
-  border-radius: var(--sl-radius-sm);
-  background: transparent;
-  color: var(--sl-text-primary);
-  font-size: var(--sl-text-xs);
-  font-weight: var(--sl-font-medium);
-  text-align: left;
-  cursor: pointer;
-}
-
-.menuItem:hover {
-  background: var(--sl-bg-secondary);
-  color: var(--sl-brand-300);
-}
-
-.menuIcon {
-  width: 14px;
-  height: 14px;
-  flex-shrink: 0;
-  color: var(--sl-text-tertiary);
 }
