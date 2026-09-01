@@ -6,6 +6,7 @@ import {
   Settings,
   SlidersHorizontal,
   User,
+  MousePointerSquareDashed,
   Wrench,
 } from 'lucide-react';
 import {
@@ -37,6 +38,7 @@ import { useSiaActions } from '@smartleader/ui';
 import { useSidebarVariant } from '../../hooks/useSidebarVariant';
 import { useTheme } from '../../hooks/useTheme';
 import { useTopMenuCustom } from '../../hooks/useTopMenuCustom';
+import { useComponentPicker } from '../../hooks/useComponentPicker';
 import { NOTIF_DATA, buildDefaultNotifState } from '../../config/notifications';
 
 const ROLE_LABELS = {
@@ -85,6 +87,7 @@ export default function AppShellConnector({
   const { preference: themePreference, setPreference: setThemePreference } = useTheme();
   const { fontFamily, setFontFamily } = useFontFamily();
   const { colors: headerColors, setColors: setHeaderColors } = useTopMenuCustom();
+  const { active: pickerActive, toggle: togglePicker } = useComponentPicker();
   const { variant: sidebarVariant, setVariant: setSidebarVariant, isModern, isCollapsed, toggleCollapsed } = useSidebarVariant();
   const { isOpen: newsOpen, variant: newsVariant, dismiss: dismissNews } = useNewsPop();
   const { activeAccount, otherAccounts, isAdmin, removeAccount } = useLinkedAccounts();
@@ -221,15 +224,31 @@ export default function AppShellConnector({
             onClick: () => setAccountModalOpen(true),
           },
           onSiaClick: openSia,
-          /* Dev-only · reabre a DevFloatingBar quando ela foi fechada. Some
-             assim que a barra volta. leftAction fica livre fora do dev mode. */
-          leftAction: isDevMode && !barOpen
-            ? {
+          /* Dois atalhos dev-only à esquerda do sino · o `leftAction` do DS
+             aceita lista e ignora entradas falsy, então a composição fica
+             condicional aqui mesmo.
+
+             Seletor de componente · só em dev, porque a localização vem do
+             `_debugStack` do fiber, que o React não popula em produção.
+             Reabrir a DevFloatingBar · some assim que a barra volta. */
+          leftAction: [
+            import.meta.env.DEV && {
+              id: 'component-picker',
+              icon: <MousePointerSquareDashed size={20} strokeWidth={2} />,
+              ariaLabel: pickerActive
+                ? 'Sair da seleção de componente'
+                : 'Selecionar componente da tela',
+              active: pickerActive,
+              onClick: togglePicker,
+            },
+            isDevMode &&
+              !barOpen && {
+                id: 'reopen-dev-bar',
                 icon: <Wrench size={20} strokeWidth={2} />,
                 ariaLabel: 'Reabrir barra de desenvolvedor',
                 onClick: openBar,
-              }
-            : undefined,
+              },
+          ],
           avisosOpen: newsOpen,
           avisosSlot: (
             <NewsPop

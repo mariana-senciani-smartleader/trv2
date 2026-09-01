@@ -15,6 +15,7 @@ import { TopMenuCustomProvider } from './contexts/TopMenuCustomProvider';
 import { FontFamilyProvider } from './contexts/FontFamilyProvider';
 import { ProfileProvider } from './contexts/ProfileProvider';
 import { DevModeProvider } from './contexts/DevModeProvider';
+import { ComponentPickerProvider } from './contexts/ComponentPickerProvider';
 import { LinkedAccountsProvider } from './contexts/LinkedAccountsProvider';
 import { NavigationProvider } from './contexts/NavigationProvider';
 import { NewsPopProvider } from './contexts/NewsPopProvider';
@@ -33,6 +34,7 @@ createRoot(document.getElementById('root')!).render(
             <ProfileProvider>
               <LinkedAccountsProvider>
                 <DevModeProvider>
+                <ComponentPickerProvider>
                   <NavigationProvider>
                     <SidebarVariantProvider>
                       <TopMenuCustomProvider>
@@ -51,6 +53,7 @@ createRoot(document.getElementById('root')!).render(
                       </TopMenuCustomProvider>
                     </SidebarVariantProvider>
                   </NavigationProvider>
+                </ComponentPickerProvider>
                 </DevModeProvider>
               </LinkedAccountsProvider>
             </ProfileProvider>

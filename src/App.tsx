@@ -11,6 +11,7 @@ import RecrutamentoModule from './modules/admin/recrutamento';
 import SmartboardingModule from './modules/admin/smartboarding';
 import WhiteboardWelcomeModal from './components/devmode/WhiteboardWelcomeModal';
 import DevFloatingBar from './components/devmode/DevFloatingBar';
+import { ComponentPicker } from './components/devmode/ComponentPicker';
 import { Sia, AccountTransitionOverlay } from '@smartleader/ui';
 import type { LinkedAccount } from './contexts/LinkedAccountsContext';
 import { useLinkedAccounts } from './hooks/useLinkedAccounts';
@@ -145,6 +146,8 @@ export default function App() {
       <Sia />
 
       <DevFloatingBar />
+
+      <ComponentPicker />
 
       <AccountTransitionOverlay
         departing={departing}
