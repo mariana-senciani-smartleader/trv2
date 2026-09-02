@@ -97,15 +97,21 @@
   padding-right: 0;
 }
 
-/* A sobra de largura vai toda pra ÚLTIMA coluna. Sem isso o `width: 100%`
-   espalha a sobra entre as 12 colunas e a numérica fica larga demais: o rótulo
-   (esquerda) descola do valor (direita) e as duas metades param de ler como a
-   mesma coluna. Com a sobra concentrada no fim, cada coluna volta ao tamanho do
-   próprio conteúdo · rótulo e valor fecham no mesmo pixel · e o vazio sai na
-   borda do card, onde não separa nada. O respiro horizontal do `th`/`td` acima
-   é quem come a maior parte dessa sobra. */
-.table th:last-child {
-  width: 100%;
+/* A sobra de largura vai pras QUATRO colunas de ação (plano, anexos, anotações,
+   histórico), repartida entre elas pela porcentagem. Duas coisas dependem disso:
+
+   1. a numérica precisa ficar no tamanho do próprio conteúdo, senão o rótulo
+      (esquerda) descola do valor (direita) e as duas metades param de ler como
+      a mesma coluna · era o estado anterior, com ~70px de vão;
+   2. a tabela precisa fechar na largura do container, sem faixa vazia na borda
+      · o que acontecia quando a sobra inteira ia pra última coluna.
+
+   Porcentagem em vez de `width: 100%` porque `100%` em várias colunas faz o
+   browser entregar a sobra toda pra primeira delas · vira um buraco no meio da
+   tabela. As de ação são o lugar certo pra folga: rótulo e conteúdo já são os
+   dois à esquerda, então esticar não desalinha nada. */
+.table th:nth-child(n + 9) {
+  width: 11%;
 }
 
 /* Linha congelada por encerramento · continua legível, mas sai do fluxo de
