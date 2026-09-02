@@ -3,6 +3,7 @@ import { Navigate, useNavigate, useParams } from 'react-router';
 import {
   ArrowLeft,
   Ban,
+  Plus,
   Check,
   ChevronDown,
   Clock,
@@ -15,7 +16,14 @@ import { Alert, Button, DropdownMenu, Tag } from '@smartleader/ui';
 
 import { GoalsShell } from '../components/GoalsShell';
 import { CloseGoalModal } from '../components/CloseGoalModal';
-import { PLAN_STATUS_LABEL, closeGoal, findPerson, reactivateGoal } from '../data/goal-plans';
+import { CreateGoalModal } from '../components/CreateGoalModal';
+import {
+  PLAN_STATUS_LABEL,
+  closeGoal,
+  createGoal,
+  findPerson,
+  reactivateGoal,
+} from '../data/goal-plans';
 import {
   canReactivate,
   formatDate,
@@ -229,6 +237,7 @@ export function GoalPlanDetailView() {
   const [closingGoal, setClosingGoal] = useState<PlanGoal | null>(null);
   /** Rejeição vinda do store · o equivalente à resposta do backend. */
   const [error, setError] = useState<string | null>(null);
+  const [creatingGoal, setCreatingGoal] = useState(false);
   /* Bump força o re-render depois das mutações no store de módulo · o store é
      mock e não notifica, então a view precisa de um gatilho explícito. */
   const [revision, setRevision] = useState(0);
@@ -289,7 +298,28 @@ export function GoalPlanDetailView() {
           <span>
             No fechamento, cada meta contribui com o peso próprio dividido pela soma total.
           </span>
+          {closingAllowed && (
+            <Button
+              size="sm"
+              variant="secondary"
+              iconLeading={<Plus size={14} />}
+              onClick={() => setCreatingGoal(true)}
+            >
+              Criar meta com o peso livre
+            </Button>
+          )}
         </div>
+      )}
+
+      {/* Aviso do cenário 7 · depois que existe meta nova, a reativação some.
+          Sem dizer o motivo, o item some do menu e parece bug. */}
+      {!reactivationAllowed && person.goals.some((g) => g.state === 'closed') && (
+        <Alert
+          color="gray"
+          size="full-width"
+          title="Reativação indisponível"
+          description="Já existe meta criada no plano depois do encerramento, então as metas encerradas não podem mais voltar."
+        />
       )}
 
       <div className={styles.rows}>
@@ -311,6 +341,23 @@ export function GoalPlanDetailView() {
           />
         ))}
       </div>
+
+      {creatingGoal && (
+        <CreateGoalModal
+          freeWeight={free}
+          currentTotal={totalWeight(person)}
+          onClose={() => setCreatingGoal(false)}
+          onConfirm={(input) => {
+            const result = createGoal(person.id, input, role);
+            if (!result.ok) {
+              setError(result.error);
+              return;
+            }
+            setCreatingGoal(false);
+            setRevision((r) => r + 1);
+          }}
+        />
+      )}
 
       <CloseGoalModal
         open={closingGoal !== null}

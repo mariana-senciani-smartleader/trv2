@@ -42,30 +42,50 @@ function emptyMonths(): MonthlyAppraisal[] {
   }));
 }
 
-/** Semeia só dezembro · é o retrato dos prints de referência. */
-function decemberMonths(planned: number, actual: number, attachments: number): MonthlyAppraisal[] {
+/**
+ * Monta os doze meses a partir de uma série de lançamentos.
+ *
+ * O acumulado é somado em ordem, como o servidor faz · sem isso a grade mostra
+ * acumulado igual ao mês, que é o erro mais fácil de não notar.
+ */
+function monthsFromSeries(
+  series: Array<[number, number, number]>,
+  attachments: number,
+): MonthlyAppraisal[] {
   const months = emptyMonths();
-  months[11] = {
-    monthIndex: 11,
-    planned,
-    actual,
-    statistics: {
-      percentage: previewPercent(planned, actual),
-      deviation: previewDeviation(planned, actual),
-      accumulatedPlanned: planned,
-      accumulatedActual: actual,
-    },
-    attachments: Array.from({ length: attachments }, (_, i) => ({
-      id: `att-${i}`,
-      name: `evidencia-${i + 1}.pdf`,
-      size: 245_760,
-      type: 'application/pdf',
-    })),
-    actionPlanCount: 0,
-    noteCount: 0,
-    /* Já existiam antes de qualquer ativação do switch · caso do cenário 5. */
-    savedBeforeEvidenceRule: true,
-  };
+  let accPlanned = 0;
+  let accActual = 0;
+  const lastIndex = series.length ? series[series.length - 1][0] : -1;
+
+  for (const [monthIndex, planned, actual] of series) {
+    accPlanned += planned;
+    accActual += actual;
+    const isLast = monthIndex === lastIndex;
+    months[monthIndex] = {
+      monthIndex,
+      planned,
+      actual,
+      statistics: {
+        percentage: previewPercent(planned, actual),
+        deviation: previewDeviation(planned, actual),
+        accumulatedPlanned: accPlanned,
+        accumulatedActual: accActual,
+      },
+      attachments:
+        isLast && attachments
+          ? Array.from({ length: attachments }, (_, i) => ({
+              id: `att-${monthIndex}-${i}`,
+              name: `evidencia-${i + 1}.pdf`,
+              size: 245_760,
+              type: 'application/pdf',
+            }))
+          : [],
+      actionPlanCount: 0,
+      noteCount: 0,
+      /* Já existiam antes de qualquer ativação do switch · caso do cenário 5. */
+      savedBeforeEvidenceRule: true,
+    };
+  }
   return months;
 }
 
@@ -74,8 +94,11 @@ interface GoalSeed {
   title: string;
   weightPercent: number;
   unit?: string;
-  /** Lançamento de dezembro · `[planejado, realizado]`. Omitir = sem apuração. */
-  december?: [number, number];
+  /** Faixa aceita · default 100 a 300, como nos prints. */
+  range?: [number, number];
+  /** Série de apuração · `[mêsIndex, planejado, realizado]` por lançamento. */
+  series?: Array<[number, number, number]>;
+  /** Anexos no último mês da série · exercita a regra de evidência. */
   attachments?: number;
 }
 
@@ -91,14 +114,12 @@ function goal(personId: string, seed: GoalSeed): PlanGoal {
     weightPercent: seed.weightPercent,
     state: 'active',
     unit: seed.unit ?? 'UN',
-    minPercent: 100,
-    maxPercent: 300,
+    minPercent: seed.range?.[0] ?? 100,
+    maxPercent: seed.range?.[1] ?? 300,
     dueDateLabel: '31/12/2025',
     annualResultPercent: 0,
     direction: 'up',
-    months: seed.december
-      ? decemberMonths(seed.december[0], seed.december[1], seed.attachments ?? 0)
-      : emptyMonths(),
+    months: seed.series ? monthsFromSeries(seed.series, seed.attachments ?? 0) : emptyMonths(),
   };
 }
 
@@ -112,9 +133,29 @@ let people: PlanPerson[] = [
     planStatus: 'returned',
     appraisalStatus: 'none',
     goals: [
-      goal('aninha', { code: 'Meta 01', title: 'teste', weightPercent: 5 }),
-      goal('aninha', { code: 'Meta 02', title: 'Alcançar Meta cron', weightPercent: 5 }),
-      goal('aninha', { code: 'Meta 03', title: '', weightPercent: 0 }),
+      goal('aninha', {
+        code: 'Meta 01',
+        title: 'teste',
+        weightPercent: 5,
+        unit: 'UN',
+        /* Série abaixo do mínimo o ano todo · farol vermelho em toda a linha. */
+        series: [
+          [0, 100, 70], [1, 100, 65], [2, 100, 80], [3, 100, 72],
+          [4, 100, 68], [5, 100, 75], [6, 100, 60], [7, 100, 82],
+        ],
+      }),
+      goal('aninha', {
+        code: 'Meta 02',
+        title: 'Alcançar Meta cron',
+        weightPercent: 5,
+        unit: 'UN',
+        /* Atravessa a faixa: começa abaixo, entra no verde, estoura no fim. */
+        series: [
+          [0, 200, 140], [1, 200, 180], [2, 200, 210], [3, 200, 240],
+          [4, 200, 260], [5, 200, 320], [6, 200, 640], [7, 200, 700],
+        ],
+      }),
+      goal('aninha', { code: 'Meta 03', title: 'Revisar processo de admissão', weightPercent: 0 }),
       goal('aninha', { code: 'Meta 04', title: '', weightPercent: 0 }),
     ],
   },
@@ -130,10 +171,25 @@ let people: PlanPerson[] = [
       goal('a-dell', {
         code: 'Meta 01',
         title: 'Aumentar Teste',
-        weightPercent: 100,
+        weightPercent: 60,
         unit: 'UN',
-        december: [1000, 850],
+        /* Ano inteiro lançado · é a meta que mostra a grade cheia. */
+        series: [
+          [0, 1000, 900], [1, 1000, 1050], [2, 1000, 980], [3, 1000, 1120],
+          [4, 1000, 1040], [5, 1000, 960], [6, 1000, 1180], [7, 1000, 1010],
+          [8, 1000, 890], [9, 1000, 1240], [10, 1000, 1100], [11, 1000, 850],
+        ],
         attachments: 2,
+      }),
+      goal('a-dell', {
+        code: 'Meta 02',
+        title: 'Reduzir custo de infraestrutura',
+        weightPercent: 40,
+        unit: 'R$',
+        series: [
+          [0, 5000, 5200], [1, 5000, 4800], [2, 5000, 5100],
+          [3, 5000, 5400], [4, 5000, 4950],
+        ],
       }),
     ],
   },
@@ -159,16 +215,28 @@ let people: PlanPerson[] = [
       goal('user-metas', {
         code: 'Meta 01',
         title: 'Reach Teste 2',
-        weightPercent: 60,
+        weightPercent: 40,
         unit: 'US$',
-        december: [1000, 900],
+        series: [
+          [0, 1000, 1000], [1, 1000, 1150], [2, 1000, 1080], [3, 1000, 990],
+          [4, 1000, 1210], [5, 1000, 900],
+        ],
       }),
       goal('user-metas', {
         code: 'Meta 02',
         title: 'Reach Teste',
-        weightPercent: 40,
+        weightPercent: 35,
         unit: 'R$',
-        december: [1000, 900],
+        series: [
+          [0, 1000, 820], [1, 1000, 760], [2, 1000, 940], [3, 1000, 900],
+        ],
+      }),
+      goal('user-metas', {
+        code: 'Meta 03',
+        title: 'Fechar contratos do trimestre',
+        weightPercent: 25,
+        unit: 'UN',
+        series: [[6, 12, 14], [7, 12, 11], [8, 12, 13]],
       }),
     ],
   },
@@ -184,7 +252,16 @@ let people: PlanPerson[] = [
       goal('jake-steel', {
         code: 'Meta 01',
         title: 'Alcançar cesa',
-        weightPercent: 100,
+        weightPercent: 50,
+        unit: 'UN',
+        series: [[0, 50, 48], [1, 50, 55], [2, 50, 51]],
+      }),
+      goal('jake-steel', {
+        code: 'Meta 02',
+        title: 'Digitalizar arquivo físico',
+        weightPercent: 50,
+        unit: 'UN',
+        series: [[0, 300, 280], [1, 300, 310], [2, 300, 295], [3, 300, 340]],
       }),
     ],
   },
@@ -200,7 +277,16 @@ let people: PlanPerson[] = [
       goal('george-steel', {
         code: 'Meta 01',
         title: 'Auditar licenças mágicas',
-        weightPercent: 100,
+        weightPercent: 70,
+        unit: 'UN',
+        series: [[0, 20, 22], [1, 20, 18], [2, 20, 25], [3, 20, 19], [4, 20, 21]],
+      }),
+      goal('george-steel', {
+        code: 'Meta 02',
+        title: 'Reduzir reincidência de chamados',
+        weightPercent: 30,
+        unit: '%',
+        series: [[0, 15, 12], [1, 15, 11]],
       }),
     ],
   },
@@ -216,12 +302,23 @@ let people: PlanPerson[] = [
       goal('hermione-granger', {
         code: 'Meta 01',
         title: 'Publicar estudo de viabilidade',
-        weightPercent: 50,
+        weightPercent: 40,
+        unit: 'UN',
+        series: [[0, 2, 2], [1, 2, 3], [2, 2, 1], [3, 2, 2]],
       }),
       goal('hermione-granger', {
         code: 'Meta 02',
         title: 'Treinar time de suporte',
-        weightPercent: 50,
+        weightPercent: 35,
+        unit: 'UN',
+        series: [[0, 10, 9], [1, 10, 12], [2, 10, 10]],
+      }),
+      goal('hermione-granger', {
+        code: 'Meta 03',
+        title: 'Elevar NPS interno',
+        weightPercent: 25,
+        unit: '%',
+        series: [[0, 60, 58], [1, 60, 63], [2, 60, 66], [3, 60, 61]],
       }),
     ],
   },
@@ -310,5 +407,42 @@ export function reactivateGoal(
     ),
   }));
 
+  return { ok: true };
+}
+
+/**
+ * Cria meta no plano, consumindo o peso livre · cenário 4 do card 86ak6ehbg.
+ *
+ * O efeito colateral é a regra do cenário 7: existindo meta criada DEPOIS de um
+ * encerramento, a reativação deixa de valer. A marca fica na meta nova
+ * (`createdAfterClosure`), e não num contador do plano, porque é ela a prova de
+ * que o peso já foi reaproveitado.
+ */
+export function createGoal(
+  personId: string,
+  input: { title: string; weightPercent: number; unit: string },
+  role: GoalsRole,
+): MutationResult {
+  if (!mayCloseGoals(role)) return { ok: false, error: NO_PERMISSION };
+
+  const person = findPerson(personId);
+  if (!person) return { ok: false, error: 'Plano não encontrado.' };
+
+  const hasClosedGoal = person.goals.some((g) => g.state === 'closed');
+  const code = `Meta ${String(person.goals.length + 1).padStart(2, '0')}`;
+
+  const created: PlanGoal = {
+    ...goal(personId, {
+      code,
+      title: input.title,
+      weightPercent: input.weightPercent,
+      unit: input.unit,
+    }),
+    /* Só marca quando havia encerramento antes · meta criada num plano sem meta
+       encerrada não bloqueia nada. */
+    createdAfterClosure: hasClosedGoal,
+  };
+
+  replacePerson(personId, (p) => ({ ...p, goals: [...p.goals, created] }));
   return { ok: true };
 }

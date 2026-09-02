@@ -185,7 +185,29 @@ implementei literalmente · a aba some. Existe um argumento de UX para mostrar e
 modo leitura, porque o gestor precisa saber qual regra está valendo para
 trabalhar dentro dela. É decisão de produto.
 
-## 7 · O que o protótipo NÃO resolve
+## 7 · Uma meta só, dois ângulos
+
+`PlanGoal` é a meta (`goals_advanced`). O Plano e o Acompanhamento são duas
+telas dela, não dois modelos · `TrackedGoal` é derivado, acrescentando dono e
+plano, e nunca armazenado.
+
+Isso importa porque a regra "meta encerrada não recebe apuração nos meses
+posteriores ao de referência" é **impossível de escrever** com dois modelos
+separados: a apuração não saberia do encerramento. `saveAppraisal` rejeita, e o
+Acompanhamento marca a meta, senão o botão Apurar parece quebrado.
+
+O ciclo completo do card 86ak6ehbg fica assim, e é exercitável na tela:
+
+1. Encerrar libera o peso (`freeWeight`)
+2. Criar meta consome o peso livre · a soma do plano passa de 100, e isso é o
+   esperado
+3. Criar marca a meta nova com `createdAfterClosure`
+4. Isso torna o encerramento definitivo · `canReactivate` passa a ser falso
+
+O passo 3 marca a **meta nova**, não um contador do plano, porque é ela a prova
+de que o peso já foi reaproveitado.
+
+## 8 · O que o protótipo NÃO resolve
 
 Nada disto foi tentado · não é regressão, é escopo.
 - **Log de rastreabilidade.** Autor e data são gravados no objeto, mas não há
@@ -197,7 +219,7 @@ Nada disto foi tentado · não é regressão, é escopo.
 
 ---
 
-## 8 · Armadilha de ambiente
+## 9 · Armadilha de ambiente
 
 **O protótipo depende de recursos do `@smartleader/ui` que não estão publicados.**
 Descoberto ao construir isto: o pacote da `origin/main` (0.22.1) **não tem**
