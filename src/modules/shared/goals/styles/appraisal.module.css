@@ -15,20 +15,28 @@
   }
 }
 
-/* Sem borda e sobre o fundo rebaixado · lê como anotação da tabela, não como
-   cartão de indicador. */
+/* Card de verdade · mesma caixa dos indicadores.
+ *
+ * A primeira versão era sem borda, sobre `--sl-bg-secondary`. Medido na tela:
+ * fundo do card em rgb(250,250,250) contra rgb(245,245,245) da página, sem
+ * borda · cinco pontos de diferença, invisível. Sutileza que some não é
+ * sutileza, é ausência.
+ *
+ * A distinção em relação aos três indicadores vem do conteúdo · ícone, título
+ * pequeno e texto corrido, em vez de um número grande. */
 .totalNote {
   display: flex;
   gap: var(--sl-spacing-md);
   padding: var(--sl-spacing-xl);
+  border: 1px solid var(--sl-border-secondary);
   border-radius: var(--sl-radius-xl);
-  background: var(--sl-bg-secondary);
+  background: var(--sl-bg-primary);
   color: var(--sl-text-secondary);
 }
 
 .totalNoteIcon {
   flex: 0 0 auto;
-  color: var(--sl-text-tertiary);
+  color: var(--sl-brand-600);
   margin-top: 2px;
 }
 
