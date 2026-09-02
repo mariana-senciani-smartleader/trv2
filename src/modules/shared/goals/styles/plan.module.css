@@ -1,0 +1,384 @@
+/* ---------- Visão geral ---------- */
+
+.overview {
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+  overflow: hidden;
+}
+
+.overviewHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sl-spacing-2xl);
+  padding: var(--sl-spacing-2xl);
+}
+
+.overviewTitle {
+  margin: 0;
+  font-size: var(--sl-text-xl);
+  font-weight: 600;
+  color: var(--sl-text-primary);
+}
+
+/* Aviso de escopo · vermelho porque o dado não é o do ciclo corrente e ler
+   errado aqui muda a leitura de todos os números abaixo. */
+.overviewNote {
+  margin: var(--sl-spacing-xs) 0 0;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-error-600);
+}
+
+.overviewBody {
+  border-top: 1px solid var(--sl-border-secondary);
+  padding: var(--sl-spacing-2xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xl);
+}
+
+.totalRow {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+}
+
+.totalIcon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-bg-secondary);
+  color: var(--sl-text-secondary);
+}
+
+.totalValue {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.15;
+  font-weight: 700;
+  color: var(--sl-text-primary);
+}
+
+.totalLabel {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}
+
+/* Barra empilhada · cada segmento é proporcional à contagem do estado. */
+.bar {
+  display: flex;
+  gap: 3px;
+  height: 10px;
+}
+
+.barSegment {
+  border-radius: var(--sl-radius-full);
+  min-width: 6px;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sl-spacing-xl);
+}
+
+.legendItem {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-secondary);
+}
+
+.legendDot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--sl-radius-full);
+}
+
+.legendCount {
+  font-weight: 700;
+  color: var(--sl-text-primary);
+}
+
+/* ---------- Toolbar ---------- */
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  flex-wrap: wrap;
+}
+
+.search {
+  flex: 0 1 340px;
+  min-width: 220px;
+}
+
+.toolbarSpacer {
+  flex: 1 1 auto;
+}
+
+/* ---------- Cabeçalho de colunas ---------- */
+
+.columnHeads {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--sl-spacing-xl);
+  padding-right: 56px;
+  font-size: var(--sl-text-sm);
+  font-weight: 600;
+  color: var(--sl-text-secondary);
+}
+
+.columnHead {
+  width: 160px;
+}
+
+/* ---------- Linha de pessoa ---------- */
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+  width: 100%;
+  padding: var(--sl-spacing-lg) var(--sl-spacing-xl);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+  background: var(--sl-bg-primary);
+  text-align: left;
+  cursor: pointer;
+  font-family: var(--sl-font-family-body);
+}
+
+.row:hover {
+  border-color: var(--sl-border-primary);
+}
+
+/* Plano não iniciado · a linha inteira recua, não há o que abrir nela. */
+.rowMuted {
+  background: var(--sl-bg-secondary);
+}
+
+.avatar {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--sl-radius-full);
+  object-fit: cover;
+}
+
+.avatarFallback {
+  display: grid;
+  place-items: center;
+  color: var(--sl-bg-primary);
+  font-size: var(--sl-text-md);
+  font-weight: 600;
+}
+
+.identity {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.nameLine {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+}
+
+.name {
+  font-size: var(--sl-text-md);
+  font-weight: 600;
+  color: var(--sl-text-primary);
+}
+
+.metaLine {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sl-spacing-sm);
+  margin-top: 2px;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}
+
+.metaItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.metaSep {
+  color: var(--sl-text-quaternary);
+}
+
+.cell {
+  flex: 0 0 auto;
+  width: 160px;
+  display: flex;
+  justify-content: flex-start;
+}
+
+.rowActions {
+  flex: 0 0 auto;
+}
+
+/* ---------- Detalhe do plano da pessoa ---------- */
+
+.detailBack {
+  align-self: flex-start;
+}
+
+.personCard {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+  padding: var(--sl-spacing-lg) var(--sl-spacing-xl);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+}
+
+.goalCard {
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+  background: var(--sl-bg-primary);
+}
+
+/* Meta encerrada · recuada e com faixa lateral, pra ler como "fora do jogo"
+   sem sumir do plano (o card exige que ela continue visível). */
+.goalCardClosed {
+  background: var(--sl-bg-secondary);
+  border-left: 3px solid var(--sl-gray-400);
+}
+
+.goalHead {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+  padding: var(--sl-spacing-lg) var(--sl-spacing-xl);
+}
+
+.goalIcon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-bg-secondary);
+  color: var(--sl-text-secondary);
+}
+
+.goalIdentity {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.goalTitleLine {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sl-spacing-sm);
+}
+
+.goalCode {
+  font-size: var(--sl-text-md);
+  font-weight: 600;
+  color: var(--sl-text-primary);
+}
+
+.goalCodeClosed {
+  color: var(--sl-text-tertiary);
+  text-decoration: line-through;
+}
+
+.goalSubtitle {
+  margin: 2px 0 0;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}
+
+.goalActions {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+  flex: 0 0 auto;
+}
+
+.chevron {
+  transition: transform 0.18s ease;
+}
+
+.chevronOpen {
+  transform: rotate(180deg);
+}
+
+.goalBody {
+  border-top: 1px solid var(--sl-border-secondary);
+  padding: var(--sl-spacing-xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-secondary);
+}
+
+/* Linha de rastreabilidade do encerramento · mês, autor e data. */
+.closureMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sl-spacing-md);
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}
+
+.closureReason {
+  margin: 0;
+  color: var(--sl-text-secondary);
+}
+
+/* Resumo de peso do plano · a soma pode passar de 100 quando há encerrada. */
+.weightSummary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sl-spacing-xl);
+  padding: var(--sl-spacing-lg) var(--sl-spacing-xl);
+  border: 1px dashed var(--sl-border-secondary);
+  border-radius: var(--sl-radius-lg);
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-secondary);
+}
+
+.weightValue {
+  font-weight: 700;
+  color: var(--sl-text-primary);
+}
+
+.modalFields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xl);
+}
+
+.modalWarning {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-secondary);
+}
+
+.tagContent {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}

@@ -1,0 +1,314 @@
+import { useState } from 'react';
+import { Navigate, useNavigate, useParams } from 'react-router';
+import {
+  ArrowLeft,
+  Ban,
+  Check,
+  ChevronDown,
+  Clock,
+  Circle,
+  RotateCcw,
+  Scale,
+  Target,
+} from 'lucide-react';
+import { Button, DropdownMenu, Tag } from '@smartleader/ui';
+
+import { GoalsShell } from '../components/GoalsShell';
+import { TagContent } from '../components/TagContent';
+import { PLAN_FOLDER_TABS } from '../data/plan-tabs';
+import { CloseGoalModal } from '../components/CloseGoalModal';
+import {
+  PLAN_STATUS_LABEL,
+  canReactivate,
+  closeGoal,
+  findPerson,
+  freeWeight,
+  reactivateGoal,
+  totalWeight,
+} from '../data/goal-plans';
+import { isClosingGoalsAllowed } from '../data/plan-configs';
+import type { PlanGoal, PlanPerson } from '../types';
+import styles from '../styles/plan.module.css';
+
+const CYCLE_YEAR = 2026;
+
+const MONTH_LABEL = [
+  'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+  'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro',
+];
+
+function formatReferenceMonth(value: string): string {
+  const [year, month] = value.split('-');
+  return `${MONTH_LABEL[Number(month) - 1]} de ${year}`;
+}
+
+function formatDate(iso: string): string {
+  return new Date(iso).toLocaleDateString('pt-BR');
+}
+
+interface GoalCardProps {
+  goal: PlanGoal;
+  /** Ações só existem com a flag ligada (cenário 9 do card). */
+  closingAllowed: boolean;
+  reactivationAllowed: boolean;
+  onClose: () => void;
+  onReactivate: () => void;
+}
+
+function GoalCard({
+  goal,
+  closingAllowed,
+  reactivationAllowed,
+  onClose,
+  onReactivate,
+}: GoalCardProps) {
+  const [expanded, setExpanded] = useState(false);
+  const closed = goal.state === 'closed';
+
+  const menuItems = closed
+    ? [
+        {
+          id: 'reactivate',
+          label: 'Reativar meta',
+          icon: <RotateCcw size={16} />,
+          onSelect: onReactivate,
+          disabled: !reactivationAllowed,
+        },
+      ]
+    : [
+        {
+          id: 'close',
+          label: 'Encerrar meta',
+          icon: <Ban size={16} />,
+          onSelect: onClose,
+        },
+      ];
+
+  return (
+    <div className={`${styles.goalCard} ${closed ? styles.goalCardClosed : ''}`.trim()}>
+      <div className={styles.goalHead}>
+        <div className={styles.goalIcon}>
+          <Target size={18} strokeWidth={1.8} />
+        </div>
+
+        <div className={styles.goalIdentity}>
+          <div className={styles.goalTitleLine}>
+            <span className={`${styles.goalCode} ${closed ? styles.goalCodeClosed : ''}`.trim()}>
+              {goal.code}
+            </span>
+            <Tag size="sm" color={closed ? 'gray' : 'success'}>
+              <TagContent icon={<Scale size={13} />}>Peso: {goal.weightPercent}%</TagContent>
+            </Tag>
+            {closed && (
+              <Tag size="sm" color="gray">
+                <TagContent icon={<Ban size={13} />}>Encerrada</TagContent>
+              </Tag>
+            )}
+          </div>
+          {goal.title && <p className={styles.goalSubtitle}>{goal.title}</p>}
+        </div>
+
+        <div className={styles.goalActions}>
+          {closingAllowed && (
+            <DropdownMenu
+              items={menuItems}
+              triggerLabel={`Ações da ${goal.code}`}
+              placement="bottom-end"
+            />
+          )}
+          <Button
+            size="sm"
+            variant="tertiary"
+            iconOnly
+            aria-label={expanded ? `Recolher ${goal.code}` : `Expandir ${goal.code}`}
+            aria-expanded={expanded}
+            onClick={() => setExpanded((v) => !v)}
+          >
+            <ChevronDown
+              size={18}
+              className={`${styles.chevron} ${expanded ? styles.chevronOpen : ''}`.trim()}
+            />
+          </Button>
+        </div>
+      </div>
+
+      {expanded && (
+        <div className={styles.goalBody}>
+          {closed && goal.closure ? (
+            <>
+              <p className={styles.closureReason}>
+                <strong>Justificativa:</strong> {goal.closure.reason}
+              </p>
+              <div className={styles.closureMeta}>
+                <span>Mês de referência: {formatReferenceMonth(goal.closure.referenceMonth)}</span>
+                <span>Encerrada por {goal.closure.authorName}</span>
+                <span>em {formatDate(goal.closure.closedAt)}</span>
+              </div>
+              <p className={styles.closureReason}>
+                O resultado apurado até o mês de referência está preservado. Os meses seguintes não
+                recebem lançamento nem apuração.
+              </p>
+            </>
+          ) : (
+            <p>Os lançamentos e a apuração mensal desta meta aparecem aqui.</p>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function PersonHeader({ person }: { person: PlanPerson }) {
+  const weight = totalWeight(person);
+  const status = person.planStatus;
+
+  return (
+    <div className={styles.personCard}>
+      {person.avatarUrl ? (
+        <img className={styles.avatar} src={person.avatarUrl} alt="" />
+      ) : (
+        <div
+          className={`${styles.avatar} ${styles.avatarFallback}`}
+          style={{ background: person.avatarColor ?? 'var(--sl-gray-500)' }}
+          aria-hidden
+        >
+          {person.name.charAt(0).toUpperCase()}
+        </div>
+      )}
+
+      <div className={styles.identity}>
+        <div className={styles.nameLine}>
+          <span className={styles.name}>{person.name}</span>
+          {person.isNew && (
+            <Tag size="sm" color="brand">
+              Novo
+            </Tag>
+          )}
+        </div>
+        <div className={styles.metaLine}>
+          <span>{person.role}</span>
+          <span className={styles.metaSep}>•</span>
+          <span className={styles.metaItem}>
+            <Target size={14} /> {person.goals.length} metas
+          </span>
+          <span className={styles.metaSep}>•</span>
+          <span className={styles.metaItem}>
+            <Scale size={14} /> Peso: {weight.toFixed(2)}%
+          </span>
+        </div>
+      </div>
+
+      <Tag
+        size="sm"
+        color={
+          status === 'approved'
+            ? 'success'
+            : status === 'returned'
+              ? 'error'
+              : status === 'awaiting-validation'
+                ? 'warning'
+                : status === 'started'
+                  ? 'brand'
+                  : 'gray'
+        }
+      >
+        <TagContent
+          icon={
+            status === 'approved' ? (
+              <Check size={13} />
+            ) : status === 'not-started' ? (
+              <Circle size={13} />
+            ) : (
+              <Clock size={13} />
+            )
+          }
+        >
+          {PLAN_STATUS_LABEL[status]}
+        </TagContent>
+      </Tag>
+
+      <DropdownMenu
+        items={[{ id: 'noop', label: 'Ver histórico do plano' }]}
+        triggerLabel={`Ações do plano de ${person.name}`}
+        placement="bottom-end"
+      />
+    </div>
+  );
+}
+
+export function GoalPlanDetailView() {
+  const { personId } = useParams();
+  const navigate = useNavigate();
+  const [closingGoal, setClosingGoal] = useState<PlanGoal | null>(null);
+  /* Bump força o re-render depois das mutações no store de módulo · o store é
+     mock e não notifica, então a view precisa de um gatilho explícito. */
+  const [revision, setRevision] = useState(0);
+
+  const person = findPerson(personId);
+  if (!person) return <Navigate to="/goals/plan" replace />;
+
+  const closingAllowed = isClosingGoalsAllowed();
+  const reactivationAllowed = canReactivate(person);
+  const free = freeWeight(person);
+
+  const handleConfirmClose = (input: { referenceMonth: string; reason: string }) => {
+    if (!closingGoal) return;
+    closeGoal(person.id, closingGoal.id, { ...input, authorName: 'Você' });
+    setClosingGoal(null);
+    setRevision((r) => r + 1);
+  };
+
+  return (
+    <GoalsShell folderTabs={PLAN_FOLDER_TABS}>
+      <div className={styles.detailBack}>
+        <Button
+          variant="secondary"
+          iconLeading={<ArrowLeft size={16} />}
+          onClick={() => navigate('/goals/plan')}
+        >
+          Voltar
+        </Button>
+      </div>
+
+      <PersonHeader person={person} />
+
+      {free > 0 && (
+        <div className={styles.weightSummary} key={revision}>
+          <span>
+            Soma dos pesos do plano: <span className={styles.weightValue}>{totalWeight(person)}%</span>
+          </span>
+          <span>
+            Peso livre por meta encerrada: <span className={styles.weightValue}>{free}%</span>
+          </span>
+          <span>
+            No fechamento, cada meta contribui com o peso próprio dividido pela soma total.
+          </span>
+        </div>
+      )}
+
+      <div className={styles.rows}>
+        {person.goals.map((goal) => (
+          <GoalCard
+            key={goal.id}
+            goal={goal}
+            closingAllowed={closingAllowed}
+            reactivationAllowed={reactivationAllowed}
+            onClose={() => setClosingGoal(goal)}
+            onReactivate={() => {
+              reactivateGoal(person.id, goal.id);
+              setRevision((r) => r + 1);
+            }}
+          />
+        ))}
+      </div>
+
+      <CloseGoalModal
+        open={closingGoal !== null}
+        goal={closingGoal}
+        cycleYear={CYCLE_YEAR}
+        onClose={() => setClosingGoal(null)}
+        onConfirm={handleConfirmClose}
+      />
+    </GoalsShell>
+  );
+}

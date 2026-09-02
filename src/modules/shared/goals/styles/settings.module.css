@@ -1,0 +1,148 @@
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+}
+
+.search {
+  flex: 0 1 340px;
+  min-width: 220px;
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+.rowActions {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+}
+
+/* ---------- Formulário de configuração ---------- */
+
+.formBack {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--sl-text-secondary);
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.formBack:hover {
+  color: var(--sl-text-primary);
+}
+
+.formTitle {
+  margin: var(--sl-spacing-sm) 0 0;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--sl-text-primary);
+}
+
+.card {
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+  background: var(--sl-bg-primary);
+  padding: var(--sl-spacing-2xl);
+}
+
+.cardTitle {
+  margin: 0;
+  font-size: var(--sl-text-lg);
+  font-weight: 600;
+  color: var(--sl-text-primary);
+}
+
+.cardHint {
+  margin: var(--sl-spacing-xs) 0 0;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}
+
+.cardBody {
+  margin-top: var(--sl-spacing-xl);
+}
+
+.ruleList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xl);
+}
+
+/* Toggle à esquerda, texto ao lado, campo numérico à direita · é o arranjo do
+   print, e o Toggle do DS já põe o switch antes do texto. */
+.rule {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sl-spacing-lg);
+}
+
+.ruleToggle {
+  flex: 0 0 auto;
+  padding-top: 2px;
+}
+
+.ruleText {
+  flex: 1 1 auto;
+  max-width: 420px;
+}
+
+.ruleLabel {
+  display: block;
+  font-size: var(--sl-text-sm);
+  font-weight: 600;
+  color: var(--sl-text-primary);
+}
+
+.ruleDescription {
+  margin: 2px 0 0;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}
+
+.ruleField {
+  flex: 0 0 190px;
+}
+
+/* Barra fixa do rodapé · acompanha o scroll da página, como no print. */
+.footerBar {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+  margin-top: var(--sl-spacing-xl);
+  padding: var(--sl-spacing-lg) var(--sl-spacing-2xl);
+  border-top: 1px solid var(--sl-border-secondary);
+  background: var(--sl-bg-primary);
+}
+
+.savedNote {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-secondary);
+}
+
+.savedIcon {
+  color: var(--sl-success-600);
+}
+
+.footerSpacer {
+  flex: 1 1 auto;
+}
+
+.formStack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-2xl);
+}
