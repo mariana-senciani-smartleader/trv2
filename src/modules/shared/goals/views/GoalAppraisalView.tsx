@@ -318,6 +318,7 @@ function GoalAppraisal({ goal }: { goal: TrackedGoal }) {
 
       {historyMonth !== null && (
         <GoalHistoryModal
+          goalTitle={goal.title}
           monthIndex={historyMonth}
           entries={logForMonth(goal, historyMonth)}
           onClose={() => setHistoryMonth(null)}
