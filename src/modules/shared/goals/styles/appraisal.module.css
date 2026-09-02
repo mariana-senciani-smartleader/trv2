@@ -90,10 +90,12 @@
 
 .cellInput.numeric {
   text-align: right;
-  /* Ocupa a célula inteira e encosta o dígito na borda direita da coluna · é o
-     que faz o valor editável fechar no mesmo pixel do rótulo, como nas colunas
-     de leitura ao lado. */
-  width: 100%;
+  /* Sem `width` em CSS · quem manda na largura é o atributo `size`, medido pelo
+     texto no JSX. CSS width ganha do `size`, e com largura fixa o campo parava
+     de crescer: valor longo rolava dentro do input em vez de alargar a coluna.
+     O `td` alinha à direita, então o campo encosta na borda da coluna e o
+     dígito fecha no mesmo pixel do rótulo. */
+  width: auto;
   padding-right: 0;
 }
 
