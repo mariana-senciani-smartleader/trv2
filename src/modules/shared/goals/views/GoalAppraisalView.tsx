@@ -260,6 +260,9 @@ function GoalAppraisal({ goal }: { goal: TrackedGoal }) {
                         size={1}
                         value={row.actual}
                         disabled={!editable}
+                        /* Só no mês aberto · num mês congelado por encerramento
+                           o convite a lançar seria uma promessa falsa. */
+                        placeholder={editable ? 'Insira o valor' : undefined}
                         aria-label={`Realizado em ${MONTH_SHORT[row.monthIndex]}`}
                         onChange={(e) => updateRow(row.monthIndex, { actual: e.target.value })}
                       />

@@ -151,6 +151,12 @@
   font-size: var(--sl-text-sm);
 }
 
+/* Mesma cor de placeholder do Input do DS · aqui o campo é um input cru na
+   célula, então a regra não vem de graça pelo pacote. */
+.cellInput::placeholder {
+  color: var(--sl-text-placeholder);
+}
+
 .cellInput:focus {
   outline: none;
   border-bottom-color: var(--sl-brand-600);
