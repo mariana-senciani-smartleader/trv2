@@ -7,12 +7,10 @@ import {
   ChevronLeft,
   Download,
   History,
-  Info,
   MessageSquare,
   Minus,
   Paperclip,
   Pencil,
-  Plus,
 } from 'lucide-react';
 import { Alert, Button } from '@smartleader/ui';
 
@@ -82,6 +80,8 @@ function GoalAppraisal({ goal }: { goal: TrackedGoal }) {
   const [attachingMonth, setAttachingMonth] = useState<number | null>(null);
   /** Mês cujo histórico está aberto · `null` quando fechado. */
   const [historyMonth, setHistoryMonth] = useState<number | null>(null);
+  /* Sem persistência de propósito · ver o comentário no ponto de uso. */
+  const [calcNoteOpen, setCalcNoteOpen] = useState(true);
 
   const backTo = '/goals/plan/tracking';
 
@@ -168,30 +168,33 @@ function GoalAppraisal({ goal }: { goal: TrackedGoal }) {
           </p>
         </div>
 
-        {/* A regra valia para quatro colunas e estava repetida em quatro
-            tooltips. Dita uma vez, ao lado dos números que ela afeta, é lida ·
-            escondida atrás de um ícone por coluna, não era. */}
-        <aside className={styles.totalNote}>
-          <Info size={18} className={styles.totalNoteIcon} aria-hidden />
-          <div>
-            <p className={styles.totalNoteTitle}>Como estes números são calculados</p>
-            <p className={styles.totalNoteBody}>
-              Desvio no mês e os acumulados consideram apenas apurações aprovadas.
-            </p>
-          </div>
-        </aside>
       </div>
+
+      {/* Dispensável, mas volta a cada carregamento · de propósito, e por isso
+          o estado NÃO é persistido. A regra muda como os números da tabela são
+          lidos: quem chega na tela precisa vê-la, mesmo tendo dispensado ontem.
+          Fechar serve para tirar da frente agora, não para nunca mais ver. */}
+      {calcNoteOpen && (
+        <Alert
+          color="gray"
+          size="floating"
+          title="Como estes números são calculados"
+          description="Desvio no mês e os acumulados consideram apenas apurações aprovadas."
+          onClose={() => setCalcNoteOpen(false)}
+          closeLabel="Dispensar aviso"
+        />
+      )}
 
       {evidenceRequired && (
         <Alert
           color="brand"
-          size="full-width"
+          size="floating"
           title="Evidência obrigatória"
           description="Este plano exige pelo menos um arquivo de evidência para salvar a apuração. Lançamentos salvos antes da ativação da regra seguem válidos."
         />
       )}
 
-      {error && <Alert color="error" size="full-width" role="alert" title={error} />}
+      {error && <Alert color="error" size="floating" role="alert" title={error} />}
 
       <div className={form.card}>
         <div className={styles.scroller}>
@@ -241,16 +244,20 @@ function GoalAppraisal({ goal }: { goal: TrackedGoal }) {
                       {MONTH_SHORT[row.monthIndex]}
                       {!editable && <span className={styles.frozenHint}>congelado</span>}
                     </td>
-                    <td>
+                    <td className={styles.numeric}>
                       {/* Somente leitura · o planejado vem da CRIAÇÃO da meta,
                           onde se define objetivo, período e se acumula por soma
                           ou média. A apuração não redefine a meta. */}
                       {decimal2(planned)}
                     </td>
-                    <td>
+                    <td className={styles.numeric}>
                       <input
-                        className={styles.cellInput}
+                        className={`${styles.cellInput} ${styles.numeric}`}
                         type="number"
+                        /* `size=1` mata a largura intrínseca de 20 caracteres do
+                           input · sem isso ele estica a coluna além do rótulo e
+                           o número deixa de fechar no mesmo pixel do cabeçalho. */
+                        size={1}
                         value={row.actual}
                         disabled={!editable}
                         aria-label={`Realizado em ${MONTH_SHORT[row.monthIndex]}`}
@@ -259,10 +266,12 @@ function GoalAppraisal({ goal }: { goal: TrackedGoal }) {
                     </td>
                     {/* Desvio em percentual · a unidade da meta não entra aqui,
                         porque o número é relativo ao planejado, não absoluto. */}
-                    <td>{deviationPercent === null ? '-' : `${decimal2(deviationPercent)}%`}</td>
-                    <td>{decimal2(acc.planned)}</td>
-                    <td>{decimal2(acc.actual)}</td>
-                    <td>{decimal2(acc.deviation)}</td>
+                    <td className={styles.numeric}>
+                      {deviationPercent === null ? '-' : `${decimal2(deviationPercent)}%`}
+                    </td>
+                    <td className={styles.numeric}>{decimal2(acc.planned)}</td>
+                    <td className={styles.numeric}>{decimal2(acc.actual)}</td>
+                    <td className={styles.numeric}>{decimal2(acc.deviation)}</td>
                     <td>
                       {farol && (
                         <span className={`${styles.farol} ${FAROL_CLASS[farol]}`}>
@@ -282,7 +291,7 @@ function GoalAppraisal({ goal }: { goal: TrackedGoal }) {
                         onClick={() => setAttachingMonth(row.monthIndex)}
                         aria-label={`Anexos de ${MONTH_SHORT[row.monthIndex]}`}
                       >
-                        {row.attachments.length === 0 ? <Plus size={13} /> : <Paperclip size={13} />}
+                        <Paperclip size={13} />
                         {row.attachments.length}
                       </button>
                       {missing && <p className={styles.missingHint}>Evidência obrigatória</p>}

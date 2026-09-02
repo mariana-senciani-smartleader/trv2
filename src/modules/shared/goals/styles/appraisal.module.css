@@ -1,56 +1,13 @@
-/* Três indicadores + a nota no canto direito.
- *
- * A nota ganha coluna própria e mais estreita · ela é leitura de apoio, não um
- * quarto número, e igualá-la aos outros três a faria competir com eles. */
+/* O `floating` do DS é dimensionado pelo conteúdo · aqui os alertas ocupam a
+   largura da tela, abaixo dos indicadores, como pediram. */
+.alertBlock > * {
+  width: 100%;
+}
+
 .totals {
   display: grid;
-  grid-template-columns: repeat(3, minmax(150px, 1fr)) minmax(220px, 0.9fr);
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: var(--sl-spacing-lg);
-  align-items: stretch;
-}
-
-@media (max-width: 1180px) {
-  .totals {
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  }
-}
-
-/* Card de verdade · mesma caixa dos indicadores.
- *
- * A primeira versão era sem borda, sobre `--sl-bg-secondary`. Medido na tela:
- * fundo do card em rgb(250,250,250) contra rgb(245,245,245) da página, sem
- * borda · cinco pontos de diferença, invisível. Sutileza que some não é
- * sutileza, é ausência.
- *
- * A distinção em relação aos três indicadores vem do conteúdo · ícone, título
- * pequeno e texto corrido, em vez de um número grande. */
-.totalNote {
-  display: flex;
-  gap: var(--sl-spacing-md);
-  padding: var(--sl-spacing-xl);
-  border: 1px solid var(--sl-border-secondary);
-  border-radius: var(--sl-radius-xl);
-  background: var(--sl-bg-primary);
-  color: var(--sl-text-secondary);
-}
-
-.totalNoteIcon {
-  flex: 0 0 auto;
-  color: var(--sl-brand-600);
-  margin-top: 2px;
-}
-
-.totalNoteTitle {
-  margin: 0 0 var(--sl-spacing-xs);
-  font-size: var(--sl-text-sm);
-  font-weight: 600;
-  color: var(--sl-text-primary);
-}
-
-.totalNoteBody {
-  margin: 0;
-  font-size: var(--sl-text-sm);
-  line-height: 1.45;
 }
 
 .totalCard {
@@ -104,24 +61,51 @@
 }
 
 .table th {
-  padding: var(--sl-spacing-md) var(--sl-spacing-sm);
+  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
   border-bottom: 1px solid var(--sl-border-secondary);
   font-family: var(--sl-font-family-body);
   font-weight: 600;
   color: var(--sl-text-tertiary);
+  /* Rótulo sempre à esquerda e em caixa de frase · mesmo em coluna numérica,
+     onde só o VALOR alinha à direita. É a convenção das tabelas do produto. */
   text-align: left;
-  text-transform: uppercase;
   font-size: var(--sl-text-xs);
-  letter-spacing: 0.02em;
   white-space: nowrap;
 }
 
 .table td {
-  padding: var(--sl-spacing-md) var(--sl-spacing-sm);
+  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
   border-bottom: 1px solid var(--sl-border-secondary);
   color: var(--sl-text-secondary);
   vertical-align: top;
   white-space: nowrap;
+}
+
+/* Valor numérico à direita, com dígitos de largura fixa · é o que faz a coluna
+   ler como coluna. O rótulo permanece à esquerda, na regra do `th` acima. */
+.table td.numeric {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.cellInput.numeric {
+  text-align: right;
+  /* Ocupa a célula inteira e encosta o dígito na borda direita da coluna · é o
+     que faz o valor editável fechar no mesmo pixel do rótulo, como nas colunas
+     de leitura ao lado. */
+  width: 100%;
+  padding-right: 0;
+}
+
+/* A sobra de largura vai toda pra ÚLTIMA coluna. Sem isso o `width: 100%`
+   espalha a sobra entre as 12 colunas e a numérica fica larga demais: o rótulo
+   (esquerda) descola do valor (direita) e as duas metades param de ler como a
+   mesma coluna. Com a sobra concentrada no fim, cada coluna volta ao tamanho do
+   próprio conteúdo · rótulo e valor fecham no mesmo pixel · e o vazio sai na
+   borda do card, onde não separa nada. O respiro horizontal do `th`/`td` acima
+   é quem come a maior parte dessa sobra. */
+.table th:last-child {
+  width: 100%;
 }
 
 /* Linha congelada por encerramento · continua legível, mas sai do fluxo de
