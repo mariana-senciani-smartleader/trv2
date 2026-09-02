@@ -17,34 +17,13 @@ import { GoalsShell } from '../components/GoalsShell';
 import { TagContent } from '../components/TagContent';
 import { PLAN_FOLDER_TABS } from '../data/plan-tabs';
 import { CloseGoalModal } from '../components/CloseGoalModal';
-import {
-  PLAN_STATUS_LABEL,
-  canReactivate,
-  closeGoal,
-  findPerson,
-  freeWeight,
-  reactivateGoal,
-  totalWeight,
-} from '../data/goal-plans';
+import { PLAN_STATUS_LABEL, closeGoal, findPerson, reactivateGoal } from '../data/goal-plans';
+import { canReactivate, formatDate, formatMonthRef, freeWeight, totalWeight } from '../rules';
 import { isClosingGoalsAllowed } from '../data/plan-configs';
 import type { PlanGoal, PlanPerson } from '../types';
 import styles from '../styles/plan.module.css';
 
 const CYCLE_YEAR = 2026;
-
-const MONTH_LABEL = [
-  'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
-  'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro',
-];
-
-function formatReferenceMonth(value: string): string {
-  const [year, month] = value.split('-');
-  return `${MONTH_LABEL[Number(month) - 1]} de ${year}`;
-}
-
-function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString('pt-BR');
-}
 
 interface GoalCardProps {
   goal: PlanGoal;
@@ -140,7 +119,7 @@ function GoalCard({
                 <strong>Justificativa:</strong> {goal.closure.reason}
               </p>
               <div className={styles.closureMeta}>
-                <span>Mês de referência: {formatReferenceMonth(goal.closure.referenceMonth)}</span>
+                <span>Mês de referência: {formatMonthRef(goal.closure.referenceMonth)}</span>
                 <span>Encerrada por {goal.closure.authorName}</span>
                 <span>em {formatDate(goal.closure.closedAt)}</span>
               </div>

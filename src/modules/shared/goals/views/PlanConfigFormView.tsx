@@ -9,6 +9,7 @@ import {
   setClosingGoalsAllowed,
   setEvidenceRequired,
 } from '../data/plan-configs';
+import { formatSavedAt } from '../rules';
 import type { PlanConfigDraft } from '../types';
 import styles from '../styles/settings.module.css';
 import shell from '../styles/goals.module.css';
@@ -24,13 +25,6 @@ const YEAR_OPTIONS = [
   { value: '2025', label: '2025' },
   { value: '2024', label: '2024' },
 ];
-
-/* "Set 1, 2026 - 13:01:40" · formato do rodapé no print. */
-function formatSavedAt(date: Date): string {
-  const month = date.toLocaleDateString('pt-BR', { month: 'short' });
-  const label = month.charAt(0).toUpperCase() + month.slice(1).replace('.', '');
-  return `${label} ${date.getDate()}, ${date.getFullYear()} - ${date.toLocaleTimeString('pt-BR')}`;
-}
 
 interface RuleRowProps {
   checked: boolean;

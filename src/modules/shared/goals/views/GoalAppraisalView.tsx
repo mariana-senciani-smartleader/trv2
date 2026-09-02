@@ -15,14 +15,16 @@ import { Alert, Button } from '@smartleader/ui';
 
 import { AttachEvidenceModal } from '../components/AttachEvidenceModal';
 
+import { findTrackedGoal, saveAppraisal } from '../data/goal-tracking';
 import {
   MONTH_SHORT,
   accumulated,
-  findTrackedGoal,
+  appraisableMonths,
+  decimal2,
   monthDeviation,
   monthFarol,
-  saveAppraisal,
-} from '../data/goal-tracking';
+  needsEvidence,
+} from '../rules';
 import { isEvidenceRequired } from '../data/plan-configs';
 import type { AppraisalAttachment, Farol, MonthlyAppraisal, TrackedGoal } from '../types';
 import styles from '../styles/appraisal.module.css';
@@ -34,18 +36,6 @@ const FAROL_CLASS: Record<Farol, string> = {
   within: styles.farolWithin,
   above: styles.farolAbove,
 };
-
-function decimal2(value: number | null): string {
-  if (value === null) return '-';
-  return value.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-}
-
-/* Meses que a tela abre pra apuração · os que já têm lançamento, e dezembro
-   como porta de entrada quando a meta ainda não foi apurada em mês nenhum. */
-function appraisableMonths(goal: TrackedGoal): MonthlyAppraisal[] {
-  const withData = goal.months.filter((m) => m.planned !== null || m.actual !== null);
-  return withData.length > 0 ? withData : [goal.months[11]];
-}
 
 interface DraftRow {
   monthIndex: number;
@@ -89,10 +79,9 @@ function GoalAppraisal({ goal }: { goal: TrackedGoal }) {
     setError(null);
   };
 
-  /* Linha salva antes da ativação do switch segue válida e não vira pendência
-     (cenário 5) · só o que for lançado agora precisa de evidência. */
-  const rowNeedsEvidence = (row: DraftRow) =>
-    evidenceRequired && !row.savedBeforeEvidenceRule && row.attachments.length === 0;
+  /* A regra vive em `rules/appraisal.ts` · a tela só a consulta. É a mesma
+     função que o `saveAppraisal` usa para rejeitar. */
+  const rowNeedsEvidence = (row: DraftRow) => needsEvidence(row, evidenceRequired);
 
   const blocked = rows.some(rowNeedsEvidence);
   const attaching = rows.find((r) => r.monthIndex === attachingMonth) ?? null;

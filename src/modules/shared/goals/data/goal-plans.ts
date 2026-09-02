@@ -1,8 +1,8 @@
 import type { PlanGoal, PlanPerson, PlanStatus } from '../types';
 
-/* Store de protótipo · módulo-level, igual ao resto do Nutshell. Sobrevive à
-   navegação entre abas mas não ao reload · é o suficiente pra demonstrar
-   encerramento e reativação sem inventar backend. */
+/* Store de protótipo · DESCARTÁVEL. Sobrevive à navegação entre abas mas não ao
+   reload · é o suficiente pra demonstrar encerramento e reativação sem inventar
+   backend. As regras de peso e de reativação vivem em `../rules/weight.ts`. */
 
 export const PLAN_STATUS_LABEL: Record<PlanStatus, string> = {
   approved: 'Aprovado',
@@ -167,25 +167,4 @@ export function reactivateGoal(personId: string, goalId: string) {
       g.id === goalId ? { ...g, state: 'active', closure: undefined } : g,
     ),
   }));
-}
-
-/**
- * Reativar só vale enquanto nenhuma meta foi criada no plano DEPOIS do
- * encerramento (cenário 7 do card). A regra vive aqui, e não na view, porque
- * o card exige o mesmo bloqueio no backend · a UI só reflete a decisão.
- */
-export function canReactivate(person: PlanPerson): boolean {
-  return !person.goals.some((g) => g.createdAfterClosure);
-}
-
-/** Soma dos pesos do plano · pode passar de 100 quando há meta encerrada. */
-export function totalWeight(person: PlanPerson): number {
-  return person.goals.reduce((sum, g) => sum + g.weightPercent, 0);
-}
-
-/** Peso livre pra cadastro de meta nova · o que as metas encerradas liberaram. */
-export function freeWeight(person: PlanPerson): number {
-  return person.goals
-    .filter((g) => g.state === 'closed')
-    .reduce((sum, g) => sum + g.weightPercent, 0);
 }

@@ -5,8 +5,33 @@ import { fileURLToPath, URL } from 'node:url'
 const universidadeRoot = (relative: string) =>
   fileURLToPath(new URL(`./src/modules/admin/treinamento/universidade/${relative}`, import.meta.url))
 
+/* Nome de classe de CSS Module legível e ESTÁVEL, em vez do hash default.
+ *
+ * Duas razões, nesta ordem:
+ *
+ * 1. Portabilidade. O CSS de tela é a fatia do Nutshell que outro framework
+ *    poderia COPIAR em vez de reescrever · com `_row_1yq3g_88` isso é
+ *    impossível, com `sl-plan-row` é copiar e colar. Vale ~26% das linhas do
+ *    módulo de Metas.
+ * 2. Diagnóstico. O seletor de componente do dev mode copia a classe junto com
+ *    a origem; nome estável faz o que ele copia servir de referência.
+ *
+ * Continua sendo CSS Module (invariante 2): o escopo vem do prefixo do arquivo,
+ * não de hash. Colisão exigiria duas classes de mesmo nome no mesmo arquivo. */
+function scopedName(name: string, filename: string): string {
+  const file = filename
+    .split(/[\\/]/)
+    .pop()!
+    .replace(/\.module\.css$/, '')
+    .replace(/[^a-zA-Z0-9-]/g, '-');
+  return `sl-${file}-${name}`;
+}
+
 export default defineConfig({
   plugins: [react()],
+  css: {
+    modules: { generateScopedName: scopedName },
+  },
   resolve: {
     /* dedupe pra evitar duas copias de react/react-dom quando @smartleader/ui
        e linkado via yalc · sem isso, hooks chamados de dentro do package

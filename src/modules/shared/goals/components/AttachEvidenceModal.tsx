@@ -2,12 +2,8 @@ import { useState } from 'react';
 import { Paperclip } from 'lucide-react';
 import { Alert, Button, FileUpload, Modal, type UploadedFile } from '@smartleader/ui';
 
+import { MONTH_LONG } from '../rules';
 import type { AppraisalAttachment } from '../types';
-
-const MONTH_LONG = [
-  'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
-  'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro',
-];
 
 /* O FileUpload do DS é controlado por `UploadedFile[]`, e o nosso anexo já usa
    o mesmo shape · a conversão só preenche o `status`, que o pacote usa pra

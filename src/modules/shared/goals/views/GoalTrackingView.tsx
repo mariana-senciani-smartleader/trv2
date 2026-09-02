@@ -22,13 +22,8 @@ import { Button, Input, Select } from '@smartleader/ui';
 
 import { GoalsShell } from '../components/GoalsShell';
 import { PLAN_FOLDER_TABS } from '../data/plan-tabs';
-import {
-  MONTH_SHORT,
-  TRACKING_SUMMARY,
-  listTrackedGoals,
-  monthFarol,
-  monthPercent,
-} from '../data/goal-tracking';
+import { TRACKING_SUMMARY, listTrackedGoals } from '../data/goal-tracking';
+import { MONTH_SHORT, decimal2, monthFarol, monthPercent, percent6 } from '../rules';
 import type { Farol, MonthlyAppraisal, TrackedGoal } from '../types';
 import styles from '../styles/tracking.module.css';
 
@@ -37,15 +32,6 @@ const SORT_OPTIONS = [
   { value: 'name', label: 'Descrição' },
   { value: 'owner', label: 'Responsável' },
 ];
-
-/* Seis casas decimais · é o que o produto mostra hoje nesses cards. */
-function percent6(value: number): string {
-  return `${value.toFixed(6)}%`;
-}
-
-function decimal2(value: number): string {
-  return value.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-}
 
 const FAROL_CLASS: Record<Farol, string> = {
   below: styles.farolBelow,

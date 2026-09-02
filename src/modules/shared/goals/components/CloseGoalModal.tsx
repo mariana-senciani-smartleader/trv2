@@ -2,21 +2,9 @@ import { useState } from 'react';
 import { Button, Modal, Select } from '@smartleader/ui';
 import { CircleAlert } from 'lucide-react';
 
+import { cycleMonths } from '../rules';
 import type { PlanGoal } from '../types';
 import styles from '../styles/plan.module.css';
-
-const MONTH_LABEL = [
-  'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
-  'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro',
-];
-
-/** Meses do ciclo vigente · o card limita a referência ao intervalo do ciclo. */
-function cycleMonths(year: number) {
-  return MONTH_LABEL.map((label, i) => ({
-    value: `${year}-${String(i + 1).padStart(2, '0')}`,
-    label: `${label} de ${year}`,
-  }));
-}
 
 interface CloseGoalModalProps {
   open: boolean;

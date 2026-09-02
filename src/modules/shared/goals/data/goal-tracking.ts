@@ -1,11 +1,11 @@
-import type { Farol, MonthlyAppraisal, TrackedGoal } from '../types';
+import { MONTH_SHORT, needsEvidence } from '../rules';
+import type { MonthlyAppraisal, TrackedGoal } from '../types';
 
-/* Store do acompanhamento de metas · mesma natureza mock do resto do módulo. */
-
-export const MONTH_SHORT = [
-  'Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun',
-  'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez',
-];
+/* Store do acompanhamento de metas · DESCARTÁVEL.
+ *
+ * Só guarda e devolve dados; vira chamada de API na implementação real. Os
+ * cálculos e as decisões vivem em `../rules`, que é a parte que se reaproveita.
+ * Não voltar a pôr regra aqui. */
 
 function emptyMonths(): MonthlyAppraisal[] {
   return MONTH_SHORT.map((_, monthIndex) => ({
@@ -106,40 +106,6 @@ export function findTrackedGoal(goalId: string | undefined): TrackedGoal | undef
   return goals.find((g) => g.id === goalId);
 }
 
-/* ---------- Cálculos ---------- */
-
-/** % do realizado sobre o planejado. `null` quando o mês não foi apurado. */
-export function monthPercent(month: MonthlyAppraisal): number | null {
-  if (month.planned === null || month.actual === null || month.planned === 0) return null;
-  return (month.actual / month.planned) * 100;
-}
-
-export function monthFarol(month: MonthlyAppraisal, goal: TrackedGoal): Farol | null {
-  const percent = monthPercent(month);
-  if (percent === null) return null;
-  if (percent < goal.minPercent) return 'below';
-  if (percent > goal.maxPercent) return 'above';
-  return 'within';
-}
-
-/** Desvio do mês · realizado menos planejado, na unidade da meta. */
-export function monthDeviation(month: MonthlyAppraisal): number | null {
-  if (month.planned === null || month.actual === null) return null;
-  return month.actual - month.planned;
-}
-
-/** Acumulado até o mês (inclusive) · soma dos meses apurados. */
-export function accumulated(goal: TrackedGoal, upToIndex: number) {
-  let planned = 0;
-  let actual = 0;
-  for (const m of goal.months) {
-    if (m.monthIndex > upToIndex) break;
-    planned += m.planned ?? 0;
-    actual += m.actual ?? 0;
-  }
-  return { planned, actual, deviation: actual - planned };
-}
-
 /* ---------- Resumo do topo ---------- */
 
 /* Números do print · o protótipo não recalcula consolidado e estimado, que
@@ -166,15 +132,20 @@ export type SaveAppraisalResult = { ok: true } | { ok: false; error: string };
 /**
  * Salva a apuração de um mês.
  *
- * A validação de evidência mora AQUI, e não no componente, porque o card exige
- * que a mesma regra valha no backend · a UI só reflete a decisão. `evidenceRequired`
- * chega por parâmetro pra manter o store livre do módulo de configuração.
+ * `evidenceRequired` chega por parâmetro pra manter o store livre do módulo de
+ * configuração.
  */
 export function saveAppraisal(
   input: SaveAppraisalInput,
   evidenceRequired: boolean,
 ): SaveAppraisalResult {
-  if (evidenceRequired && input.attachments.length === 0) {
+  /* Mesma função que a tela usa para desabilitar o botão · a UI antecipa o
+     bloqueio, este ponto é quem realmente rejeita (equivalente ao backend). */
+  const blocked = needsEvidence(
+    { attachments: input.attachments, savedBeforeEvidenceRule: false },
+    evidenceRequired,
+  );
+  if (blocked) {
     return { ok: false, error: 'Anexe pelo menos um arquivo de evidência para salvar a apuração.' };
   }
 
