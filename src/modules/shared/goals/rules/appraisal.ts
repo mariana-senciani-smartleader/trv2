@@ -117,21 +117,21 @@ export function previewAccumulated(goal: TrackedGoal, upToIndex: number, edits: 
  * Acumulado da LINHA · o que a tabela mostra em cada mês.
  *
  * Difere de `previewAccumulated` num ponto só: mês SEM lançamento não tem
- * realizado acumulado nem desvio acumulado. Repetir o acumulado do último mês
- * lançado nas linhas seguintes faz a tabela afirmar uma apuração que não
- * existe · em setembro sem lançamento o número de agosto reaparece como se
- * fosse resultado de setembro, e o desvio acumulado é calculado em cima dele.
+ * acumulado nenhum · nem planejado, nem realizado, nem desvio. O acumulado é
+ * leitura de apuração, e sem lançamento não houve apuração naquele mês.
+ * Preencher a coluna ali faz a tabela afirmar um resultado que não existe · em
+ * setembro sem lançamento o realizado de agosto reaparece como se fosse dele.
  *
- * O planejado acumulado continua preenchido de propósito: ele vem da CRIAÇÃO
- * da meta, vale até o último mês do período e não depende de apuração nenhuma.
+ * O planejado DO MÊS continua preenchido até o fim do período · esse vem da
+ * criação da meta e não depende de apuração. O que para na última linha
+ * lançada é a leitura acumulada.
  */
 export function rowAccumulated(goal: TrackedGoal, monthIndex: number, edits: MonthEdit[]) {
-  const acc = previewAccumulated(goal, monthIndex, edits);
   const edit = edits.find((e) => e.monthIndex === monthIndex);
   const month = goal.months.find((m) => m.monthIndex === monthIndex);
   const actual = (edit ? edit.actual : month?.actual) ?? null;
-  if (actual === null) return { planned: acc.planned, actual: null, deviation: null };
-  return acc;
+  if (actual === null) return { planned: null, actual: null, deviation: null };
+  return previewAccumulated(goal, monthIndex, edits);
 }
 
 /**
