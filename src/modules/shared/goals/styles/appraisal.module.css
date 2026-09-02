@@ -42,6 +42,27 @@
   white-space: nowrap;
 }
 
+/* Linha congelada por encerramento · continua legível, mas sai do fluxo de
+   edição. Some não é opção: o resultado apurado até ali precisa continuar
+   consultável (DoD do card 86ak6ehbg). */
+.table tr[data-frozen] td {
+  color: var(--sl-text-quaternary);
+}
+
+.frozenHint {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-quaternary);
+  text-transform: none;
+}
+
+.cellInput:disabled {
+  border-bottom-style: dotted;
+  color: var(--sl-text-quaternary);
+  cursor: not-allowed;
+}
+
 .required {
   color: var(--sl-error-600);
 }

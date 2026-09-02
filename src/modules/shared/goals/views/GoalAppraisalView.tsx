@@ -21,6 +21,7 @@ import {
   appraisableMonths,
   decimal2,
   farolFor,
+  isMonthEditable,
   needsEvidence,
   previewAccumulated,
   previewDeviation,
@@ -89,6 +90,7 @@ function GoalAppraisal({ goal }: { goal: TrackedGoal }) {
 
   const handleSave = () => {
     for (const row of rows) {
+      if (!isMonthEditable(goal, row.monthIndex)) continue;
       const result = saveAppraisal(
         {
           goalId: goal.id,
@@ -173,16 +175,23 @@ function GoalAppraisal({ goal }: { goal: TrackedGoal }) {
                 const acc = previewAccumulated(goal, row.monthIndex, edits);
                 const farol = farolFor(previewPercent(planned, actual), goal);
                 const missing = rowNeedsEvidence(row);
+                /* Mês congelado por encerramento · continua na tabela, porque o
+                   histórico não some, mas não recebe edição. */
+                const editable = isMonthEditable(goal, row.monthIndex);
                 const Icon = farol === 'below' ? ArrowDown : farol === 'above' ? ArrowUp : Minus;
 
                 return (
-                  <tr key={row.monthIndex}>
-                    <td>{MONTH_SHORT[row.monthIndex]}</td>
+                  <tr key={row.monthIndex} data-frozen={!editable || undefined}>
+                    <td>
+                      {MONTH_SHORT[row.monthIndex]}
+                      {!editable && <span className={styles.frozenHint}>congelado</span>}
+                    </td>
                     <td>
                       <input
                         className={styles.cellInput}
                         type="number"
                         value={row.planned}
+                        disabled={!editable}
                         aria-label={`Planejado em ${MONTH_SHORT[row.monthIndex]}`}
                         onChange={(e) => updateRow(row.monthIndex, { planned: e.target.value })}
                       />
@@ -192,6 +201,7 @@ function GoalAppraisal({ goal }: { goal: TrackedGoal }) {
                         className={styles.cellInput}
                         type="number"
                         value={row.actual}
+                        disabled={!editable}
                         aria-label={`Realizado em ${MONTH_SHORT[row.monthIndex]}`}
                         onChange={(e) => updateRow(row.monthIndex, { actual: e.target.value })}
                       />

@@ -81,6 +81,19 @@ contradizem o protótipo:
 Existe também `pending_months_statistics` e `under_review_situation`: um fluxo de
 validação de apuração que o protótipo não modela.
 
+### As doze linhas já existem
+
+`GET /goals/{id}/countings/{year}/show` devolve **as doze**, com
+`actual_situation: null` nas não apuradas. Não se cria lançamento: apurar é
+preencher uma linha que nasceu junto com a meta.
+
+**E os meses seguem o ano fiscal, não o calendário.** No exemplo da doc da API,
+`month_number: 1` é *Abril*; o mês inicial vem de `CustomerConfigValue` (config
+2). O protótipo assume Jan-Dez · a grade do Acompanhamento e a tabela de
+apuração precisam dessa configuração antes de valerem para todo cliente. É a
+lacuna mais provável de passar despercebida, porque com cliente de ano civil
+tudo parece certo.
+
 ### Anexo · `goals_attachment`
 
 Já aponta para `goals_counting_id`, que é o vínculo que o DoD pede. Dois detalhes

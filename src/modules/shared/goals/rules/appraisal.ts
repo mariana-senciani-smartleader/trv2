@@ -111,12 +111,30 @@ export function farolFor(
 /* ---------- Meses e evidência ---------- */
 
 /**
- * Meses que a tela abre para apuração · os que já têm lançamento, e dezembro
- * como porta de entrada quando a meta nunca foi apurada.
+ * Meses que a tela abre para apuração · TODOS os do ciclo.
+ *
+ * Não se "acrescenta" lançamento: as doze linhas de `goals_counting` nascem
+ * junto com a meta, e apurar é preencher `actual_situation` numa linha que já
+ * existe. A resposta do endpoint de countings devolve as doze, com
+ * `actual_situation: null` nas ainda não apuradas.
+ *
+ * A versão anterior derivava as linhas de onde havia dado, o que deixava a meta
+ * sem apuração com um mês só e tornava impossível lançar num mês novo.
  */
 export function appraisableMonths(goal: TrackedGoal): MonthlyAppraisal[] {
-  const withData = goal.months.filter((m) => m.planned !== null || m.actual !== null);
-  return withData.length > 0 ? withData : [goal.months[11]];
+  return goal.months;
+}
+
+/**
+ * O mês aceita lançamento?
+ *
+ * Meta encerrada congela os meses posteriores ao de referência · eles continuam
+ * na tabela, porque o histórico não some, mas não recebem edição.
+ */
+export function isMonthEditable(goal: TrackedGoal, monthIndex: number): boolean {
+  if (goal.state !== 'closed' || !goal.closure) return true;
+  const referenceIndex = Number(goal.closure.referenceMonth.split('-')[1]) - 1;
+  return monthIndex <= referenceIndex;
 }
 
 /** Estado de um mês em edição · o que a tela sabe antes de salvar. */

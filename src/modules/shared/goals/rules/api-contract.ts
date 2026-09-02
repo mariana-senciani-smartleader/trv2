@@ -56,6 +56,23 @@ export interface GoalPayload {
   measurement_unit: number;
 }
 
+/* ---------- Como a apuração nasce ----------
+ *
+ * Verificado em `storage/api-docs/goal/goals/countings/get.md`, com resposta
+ * real de exemplo. Duas coisas que o protótipo tinha errado:
+ *
+ * 1. **As doze linhas já existem.** `GET /goals/{id}/countings/{year}/show`
+ *    devolve as doze, e as ainda não apuradas vêm com `actual_situation: null`.
+ *    Não se cria lançamento · apurar é preencher uma linha que já nasceu com a
+ *    meta.
+ *
+ * 2. **Os meses seguem o ANO FISCAL, não o calendário.** No exemplo da doc,
+ *    `month_number: 1` é *Abril*. O mês inicial vem de `CustomerConfigValue`
+ *    (config 2), e o `GoalPlanResources` usa o mesmo valor para calcular o ano
+ *    fiscal corrente. O protótipo assume Jan-Dez · a grade e a tabela precisam
+ *    dessa configuração antes de valerem para todo cliente.
+ */
+
 /** `goals_counting` · a TABELA da apuração de um mês. */
 export interface GoalsCountingRow {
   id: number;
