@@ -275,28 +275,37 @@
   to   { opacity: 1; transform: translateX(-50%) translateY(0); }
 }
 
-/* Alça de reabrir · a barra fechada não some, encolhe.
+/* Alça de reabrir · a barra fechada não some, vira uma aba colada na borda.
 
-   Fica no canto, e não no centro onde a barra vive, pra não competir com o
-   conteúdo da tela nem sugerir que a barra ainda está lá. */
+   Colada mesmo: `right: 0`, sem borda do lado direito e com o raio só nos
+   cantos esquerdos. Um botão flutuante com folga na lateral lê como conteúdo
+   da página; encostado na borda lê como afordância da janela, que é o que ela
+   é. Discreta por padrão, ganha contraste no hover. */
 .reopenHandle {
   position: fixed;
-  bottom: 24px;
-  right: 24px;
+  right: 0;
+  bottom: 16px;
   z-index: 400;
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 26px;
+  /* Mesma faixa vertical da barra aberta · ela vai de 16px a 48px da base, e a
+     aba ocupa exatamente isso, pra fechar/reabrir não deslocar o olho. */
+  height: 32px;
+  padding: 0;
   border: 1px solid var(--sl-border-secondary);
-  border-radius: var(--sl-radius-full);
+  border-right: 0;
+  border-radius: var(--sl-radius-md) 0 0 var(--sl-radius-md);
   background: var(--sl-bg-primary);
-  color: var(--sl-text-secondary);
+  color: var(--sl-text-quaternary);
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(10, 13, 18, 0.12);
+  opacity: 0.7;
+  transition: opacity 0.15s ease, color 0.15s ease, width 0.15s ease;
 }
 
-.reopenHandle:hover {
-  color: var(--sl-text-primary);
-  border-color: var(--sl-border-primary);
+.reopenHandle:hover,
+.reopenHandle:focus-visible {
+  width: 32px;
+  color: var(--sl-text-secondary);
+  opacity: 1;
 }

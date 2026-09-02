@@ -71,7 +71,9 @@ Duas consequências de ficar no contrato antigo:
 O `leftAction` cabe um botão só, e já era o atalho de reabrir a `DevFloatingBar` · com a barra
 fechada o componente retornava `null`, então aquele ícone era a **única** saída.
 
-A alça passou pro próprio `DevFloatingBar`, que fechado encolhe num botão no canto em vez de sumir.
-O botão de reabrir fica junto do que ele reabre, e o slot do TopMenu deixa de ser recurso disputado
-por qualquer afordância de sessão.
+A alça passou pro próprio `DevFloatingBar`, que fechado encolhe numa **aba colada na borda direita**
+em vez de sumir · `right: 0`, sem borda do lado direito, raio só nos cantos esquerdos. Um botão
+flutuante com folga na lateral lê como conteúdo da página; encostado na borda lê como afordância da
+janela, que é o que ela é. O botão de reabrir fica junto do que ele reabre, e o slot do TopMenu deixa
+de ser recurso disputado por qualquer afordância de sessão.
 

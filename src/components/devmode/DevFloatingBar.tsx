@@ -33,7 +33,7 @@ export default function DevFloatingBar() {
 
   if (!isDevMode) return null;
 
-  /* Fechada · vira uma alça compacta no canto, em vez de sumir.
+  /* Fechada · vira uma aba discreta colada na borda, em vez de sumir.
 
      A reabertura morava no `leftAction` do TopMenu, que cabe UM botão só. Isso
      transformava o slot em recurso disputado: qualquer outra afordância de
@@ -48,7 +48,7 @@ export default function DevFloatingBar() {
         onClick={openBar}
         aria-label="Reabrir barra de desenvolvedor"
       >
-        <Wrench size={18} strokeWidth={2} />
+        <Wrench size={14} strokeWidth={2} />
       </button>
     );
   }
