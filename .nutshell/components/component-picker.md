@@ -81,9 +81,16 @@ A aba fica na **mesma faixa vertical da barra aberta** (16px a 48px da base) · 
 desloca o olho verticalmente.
 
 Ao fechar, a barra **desliza até a borda direita** antes de sumir, e a aba entra deslizando de fora
-para dentro. O movimento existe pra dizer PARA ONDE ela foi: sem ele, a barra some do centro e a aba
+para dentro. Ao reabrir, o trajeto é o mesmo ao contrário: a aba sai pela borda e a barra nasce ali,
+vindo até o centro · o olho segue o caminho de volta em vez de reencontrar a barra do zero. O movimento existe pra dizer PARA ONDE ela foi: sem ele, a barra some do centro e a aba
 aparece na lateral, sem ligação entre as duas coisas. O `closing` mantém a barra montada durante a
 saída (desmonte imediato não dá o que animar) e é dirigido pelo clique, não por effect (invariante
 10). O alvo do deslize é `calc(50vw - 100%)`, que vale pra qualquer largura da barra · o dock está
 em `left: 50%`, então deslocá-lo pela própria largura encosta a borda direita na da janela.
+
+**A classe `dockOpening` não é removida ao fim da animação.** Tirar a classe devolve o `.dock` para a
+sua animação de entrada original (`devBarIn`), que reinicia do zero e pisca · custou um flash de
+opacidade zero ~340ms depois de reabrir. Ela cai só quando a barra fecha de novo, junto com a
+aplicação de `dockClosing`, porque as duas ativas ao mesmo tempo deixariam a de entrada (mais
+específica) vencer a de saída.
 

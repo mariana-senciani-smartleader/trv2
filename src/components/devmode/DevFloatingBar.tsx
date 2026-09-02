@@ -33,24 +33,46 @@ export default function DevFloatingBar() {
   /* Mantém a barra montada durante a saída · sem isso o desmonte é imediato e
      não há o que animar. Dirigido pelo clique, não por effect (invariante 10). */
   const [closing, setClosing] = useState(false);
-  const closeTimer = useRef<number | null>(null);
+  /* Espelho do `closing` na volta · a aba sai deslizando antes de a barra
+     entrar, e a barra entra com a classe que faz o trajeto ao contrário. */
+  const [opening, setOpening] = useState(false);
+  const timers = useRef<number[]>([]);
 
   useEffect(
     () => () => {
-      if (closeTimer.current) window.clearTimeout(closeTimer.current);
+      timers.current.forEach(window.clearTimeout);
     },
     [],
   );
+
+  const later = (fn: () => void, ms: number) => {
+    timers.current.push(window.setTimeout(fn, ms));
+  };
 
   /* Casado com a duração de `devBarSlideOut` no CSS · a troca pela aba acontece
      quando a barra já encostou na borda direita. */
   const handleClose = () => {
     if (closing) return;
+    /* Some junto com `closing` no mesmo render · as duas classes ativas ao
+       mesmo tempo deixariam a de entrada (mais específica) vencer a de saída. */
+    setOpening(false);
     setClosing(true);
-    closeTimer.current = window.setTimeout(() => {
+    later(() => {
       closeBar();
       setClosing(false);
-    }, 340);
+    }, 220);
+  };
+
+  /* Casado com `devTabOut` · a aba sai (120ms) e só então a barra entra, pra as
+     duas não se sobreporem no mesmo canto.
+
+     `opening` NÃO é limpo ao fim da animação: tirar a classe devolve o `.dock`
+     pra sua animação de entrada original (`devBarIn`), que reinicia do zero e
+     pisca. Ele cai só quando a barra fecha de novo. */
+  const handleReopen = () => {
+    if (opening) return;
+    setOpening(true);
+    later(openBar, 120);
   };
 
   if (!isDevMode) return null;
@@ -66,8 +88,8 @@ export default function DevFloatingBar() {
     return (
       <button
         type="button"
-        className={styles.reopenHandle}
-        onClick={openBar}
+        className={`${styles.reopenHandle} ${opening ? styles.reopenHandleLeaving : ''}`.trim()}
+        onClick={handleReopen}
         aria-label="Reabrir barra de desenvolvedor"
       >
         <Wrench size={14} strokeWidth={2} />
@@ -81,7 +103,7 @@ export default function DevFloatingBar() {
   return (
     <>
       <div
-        className={`${styles.dock} ${barHidden ? styles.barHidden : ''} ${closing ? styles.dockClosing : ''}`.trim()}
+        className={`${styles.dock} ${barHidden ? styles.barHidden : ''} ${closing ? styles.dockClosing : ''} ${opening ? styles.dockOpening : ''}`.trim()}
       >
         <div className={styles.bar} aria-label="Controles de desenvolvedor">
         <div className={styles.content}>
