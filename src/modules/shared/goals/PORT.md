@@ -81,6 +81,28 @@ contradizem o protótipo:
 Existe também `pending_months_statistics` e `under_review_situation`: um fluxo de
 validação de apuração que o protótipo não modela.
 
+### Na apuração, só o Realizado é editável
+
+O **planejado vem da criação da meta**, onde se define o objetivo, o período e
+se os meses acumulam por soma ou média (`calc_month_type`, `'s'` ou `'m'`). A
+apuração lança o realizado; ela não redefine a meta.
+
+Duas consequências que o protótipo tinha erradas:
+
+- O planejado existe em **todo mês do período**, inclusive nos ainda não
+  lançados. Antes só existia onde havia apuração, o que deixava metade da tabela
+  vazia e o objetivo total errado.
+- O **desvio é percentual**, não absoluto: quanto o realizado ficou acima ou
+  abaixo do planejado. A unidade da meta não entra nessa coluna.
+
+Consequência para o acumulado: meta de percentual acumula por **média**, meta de
+volume por **soma**. Tratar as duas igual dá número errado, e o erro é
+silencioso.
+
+`calc_month_type` tem histórico de bug no produto · existe um comando
+`FixGoalPlanCountingsCalcMonthType` no backend para corrigir metas criadas com
+valor errado.
+
 ### As doze linhas já existem
 
 `GET /goals/{id}/countings/{year}/show` devolve **as doze**, com
@@ -169,6 +191,16 @@ depois do encerramento** (`canReactivate()`). O card exige o mesmo bloqueio no
 backend.
 
 ---
+
+### Histórico por mês
+
+A coluna Histórico abre o log de eventos daquele mês (encerramento, reativação,
+criação, apuração), com autor e data · é onde o DoD do card 86ak6ehbg fica
+consultável. Sem essa tela, autor e data eram gravados e nunca vistos. Mostra os
+eventos do mês **mais** os da meta inteira, porque encerramento e reativação
+mudam o que pode ser lançado em qualquer linha.
+
+No protótipo o log vive na meta. Na implementação real vem de endpoint próprio.
 
 ## 6 · Permissão por perfil
 

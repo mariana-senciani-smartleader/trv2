@@ -1,4 +1,4 @@
-import type { Farol, MonthStatistics, MonthlyAppraisal, TrackedGoal } from '../types';
+import type { Farol, GoalLogEntry, MonthStatistics, MonthlyAppraisal, TrackedGoal } from '../types';
 
 /* Regras da apuração mensal · cards 86ak6ehbg e 86ak6tjyf.
  *
@@ -56,6 +56,20 @@ export function previewDeviation(planned: number | null, actual: number | null):
   return actual - planned;
 }
 
+/**
+ * Desvio em PERCENTUAL · quanto o realizado ficou acima ou abaixo do planejado.
+ *
+ * É o que a tela mostra. O desvio absoluto continua existindo porque o servidor
+ * envia os dois (`diff` e `percentage`), e o acumulado precisa do valor bruto.
+ */
+export function previewDeviationPercent(
+  planned: number | null,
+  actual: number | null,
+): number | null {
+  if (planned === null || actual === null || planned === 0) return null;
+  return ((actual - planned) / planned) * 100;
+}
+
 /** Um mês em edição · o que a tela tem antes de salvar. */
 export interface MonthEdit {
   monthIndex: number;
@@ -66,20 +80,68 @@ export interface MonthEdit {
 /**
  * Acumulado até o mês considerando as edições em tela.
  *
- * Só existe porque a tabela de apuração mostra o acumulado reagindo ao que o
- * usuário digita. Depois de salvar, quem manda é `savedAccumulated`.
+ * Respeita o `calcMonthType` da meta: soma ou média dos meses lançados. É
+ * escolha da CRIAÇÃO da meta, não da apuração · uma meta de percentual acumula
+ * por média, uma de volume por soma, e tratar as duas igual dá número errado.
+ *
+ * Só existe porque a tabela mostra o acumulado reagindo ao que o usuário
+ * digita. Depois de salvar, quem manda é `savedAccumulated` · o servidor é o
+ * dono da fórmula real, e esta é uma aproximação para a pré-visualização.
  */
 export function previewAccumulated(goal: TrackedGoal, upToIndex: number, edits: MonthEdit[]) {
   const byIndex = new Map(edits.map((edit) => [edit.monthIndex, edit]));
   let planned = 0;
   let actual = 0;
+  let launched = 0;
+
   for (const month of goal.months) {
     if (month.monthIndex > upToIndex) break;
     const edit = byIndex.get(month.monthIndex);
-    planned += (edit ? edit.planned : month.planned) ?? 0;
-    actual += (edit ? edit.actual : month.actual) ?? 0;
+    const p = (edit ? edit.planned : month.planned) ?? null;
+    const a = (edit ? edit.actual : month.actual) ?? null;
+    if (p === null && a === null) continue;
+    planned += p ?? 0;
+    actual += a ?? 0;
+    launched += 1;
   }
+
+  if (goal.calcMonthType === 'average' && launched > 0) {
+    planned /= launched;
+    actual /= launched;
+  }
+
   return { planned, actual, deviation: actual - planned };
+}
+
+/**
+ * Totais da meta · o cabeçalho da tela de apuração.
+ *
+ * Sai do mesmo acumulado das linhas, com `upToIndex` no último mês, então
+ * respeita soma ou média sem duplicar a decisão. Reage às edições em tela pelo
+ * mesmo motivo das demais `preview*`: o servidor não conhece o que não foi
+ * enviado.
+ */
+export function goalTotals(goal: TrackedGoal, edits: MonthEdit[]) {
+  const acc = previewAccumulated(goal, goal.months.length - 1, edits);
+  return {
+    /** Objetivo total · o planejado do período inteiro. */
+    target: acc.planned,
+    /** % atingido da meta total · `null` quando não há objetivo definido. */
+    achievedPercent: acc.planned === 0 ? null : (acc.actual / acc.planned) * 100,
+    /** Diferença para a meta · negativo é falta. */
+    difference: acc.actual - acc.planned,
+  };
+}
+
+/**
+ * Histórico visível na linha de um mês.
+ *
+ * Traz os eventos daquele mês MAIS os eventos da meta inteira (encerramento,
+ * reativação, criação) · esses valem para qualquer linha, porque mudam o que
+ * pode ser lançado nela.
+ */
+export function logForMonth(goal: TrackedGoal, monthIndex: number): GoalLogEntry[] {
+  return goal.log.filter((e) => e.monthIndex === undefined || e.monthIndex === monthIndex);
 }
 
 /* ---------- Farol ---------- */

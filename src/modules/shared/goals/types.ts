@@ -23,6 +23,25 @@ export type AppraisalStatus = 'approved' | 'validate' | 'pending' | 'none';
  */
 export type GoalState = 'active' | 'closed';
 
+/**
+ * Um evento no histórico da meta · é o log que o DoD do card 86ak6ehbg pede
+ * ("registrados em log com autor, data e mês de referência").
+ *
+ * Fica na meta, e não numa tabela à parte, porque no protótipo não há backend ·
+ * na implementação real isto vem de um endpoint de log.
+ */
+export interface GoalLogEntry {
+  id: string;
+  /** ISO. */
+  at: string;
+  author: string;
+  action: 'closed' | 'reactivated' | 'created' | 'appraised';
+  /** Frase pronta · o que aconteceu, em linguagem de usuário. */
+  detail: string;
+  /** Quando o evento é de um mês específico · filtra o histórico da linha. */
+  monthIndex?: number;
+}
+
 /** Registro do encerramento · alimenta o selo e o log de rastreabilidade. */
 export interface GoalClosure {
   /** Mês de referência no formato `YYYY-MM` · limitado ao ciclo vigente. */
@@ -69,8 +88,16 @@ export interface PlanGoal {
   annualResultPercent: number;
   /** Se a meta melhora subindo ou descendo · define a leitura do desvio. */
   direction: 'up' | 'down';
+  /**
+   * Como os meses se acumulam · `calc_month_type` na API (`'s'` soma, `'m'`
+   * média). Definido na CRIAÇÃO da meta, junto com o objetivo e o período, e
+   * não na apuração.
+   */
+  calcMonthType: 'sum' | 'average';
   /** `goals_counting` · a apuração mês a mês. */
   months: MonthlyAppraisal[];
+  /** Histórico de eventos · mais recente primeiro. */
+  log: GoalLogEntry[];
 }
 
 export interface PlanPerson {

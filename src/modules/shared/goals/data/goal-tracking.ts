@@ -1,6 +1,6 @@
 import { needsEvidence, previewAccumulated, previewDeviation, previewPercent } from '../rules';
 import type { MonthlyAppraisal, TrackedGoal } from '../types';
-import { listPeople, replaceGoal } from './goal-plans';
+import { appendLog, listPeople, replaceGoal } from './goal-plans';
 
 /* Acompanhamento de metas · DERIVAÇÃO, não store.
  *
@@ -118,5 +118,16 @@ export function saveAppraisal(
   });
 
   replaceGoal(goal.ownerId, goal.id, (current) => ({ ...current, months: withStats }));
+
+  appendLog(goal.ownerId, goal.id, {
+    author: 'Você',
+    action: 'appraised',
+    monthIndex: input.monthIndex,
+    detail:
+      input.actual === null
+        ? 'Apuração limpa.'
+        : `Realizado lançado: ${input.actual}${input.attachments.length ? ` · ${input.attachments.length} anexo(s)` : ''}`,
+  });
+
   return { ok: true };
 }

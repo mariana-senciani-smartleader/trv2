@@ -54,6 +54,18 @@ export interface GoalPayload {
   id: number;
   /** Unidade de medida por código · `6` tem tratamento especial no cronograma. */
   measurement_unit: number;
+  /**
+   * Como os meses se acumulam · `'s'` soma, `'m'` média.
+   *
+   * Definido na CRIAÇÃO da meta, junto com objetivo e período. O `planejado` de
+   * cada mês vem daí, e por isso a tela de apuração **não** o edita · lá só se
+   * lança o realizado.
+   *
+   * Campo com histórico de bug no produto: existe um comando
+   * `FixGoalPlanCountingsCalcMonthType` no backend para corrigir metas criadas
+   * com valor errado. Tratar com cuidado.
+   */
+  calc_month_type: 's' | 'm';
 }
 
 /* ---------- Como a apuração nasce ----------

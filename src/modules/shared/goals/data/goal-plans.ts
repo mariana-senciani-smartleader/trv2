@@ -4,7 +4,7 @@ import {
   previewPercent,
   type GoalsRole,
 } from '../rules';
-import type { MonthlyAppraisal, PlanGoal, PlanPerson, PlanStatus } from '../types';
+import type { GoalLogEntry, MonthlyAppraisal, PlanGoal, PlanPerson, PlanStatus } from '../types';
 
 /* Store de protótipo · DESCARTÁVEL. Sobrevive à navegação entre abas mas não ao
    reload · é o suficiente pra demonstrar encerramento e reativação sem inventar
@@ -43,47 +43,63 @@ function emptyMonths(): MonthlyAppraisal[] {
 }
 
 /**
- * Monta os doze meses a partir de uma série de lançamentos.
+ * Monta os doze meses.
+ *
+ * O PLANEJADO é preenchido em todo mês do período, porque vem da criação da
+ * meta · só o realizado depende de lançamento. Era o erro da versão anterior,
+ * que só criava o mês onde havia apuração e deixava o planejado vazio no resto.
  *
  * O acumulado é somado em ordem, como o servidor faz · sem isso a grade mostra
  * acumulado igual ao mês, que é o erro mais fácil de não notar.
  */
-function monthsFromSeries(
-  series: Array<[number, number, number]>,
-  attachments: number,
-): MonthlyAppraisal[] {
+function buildMonths(seed: GoalSeed): MonthlyAppraisal[] {
   const months = emptyMonths();
+  const target = seed.monthlyTarget ?? null;
+  const lastMonth = seed.lastMonth ?? 11;
+  const launched = new Map(seed.launched ?? []);
+  const lastLaunched = seed.launched?.length ? seed.launched[seed.launched.length - 1][0] : -1;
+
   let accPlanned = 0;
   let accActual = 0;
-  const lastIndex = series.length ? series[series.length - 1][0] : -1;
 
-  for (const [monthIndex, planned, actual] of series) {
-    accPlanned += planned;
-    accActual += actual;
-    const isLast = monthIndex === lastIndex;
+  for (let monthIndex = 0; monthIndex <= lastMonth; monthIndex += 1) {
+    const planned = target;
+    const actual = launched.has(monthIndex) ? launched.get(monthIndex)! : null;
+    if (planned === null && actual === null) continue;
+
+    accPlanned += planned ?? 0;
+    accActual += actual ?? 0;
+
+    const attachments =
+      monthIndex === lastLaunched && seed.attachments
+        ? Array.from({ length: seed.attachments }, (_, i) => ({
+            id: `att-${monthIndex}-${i}`,
+            name: `evidencia-${i + 1}.pdf`,
+            size: 245_760,
+            type: 'application/pdf',
+          }))
+        : [];
+
     months[monthIndex] = {
       monthIndex,
       planned,
       actual,
-      statistics: {
-        percentage: previewPercent(planned, actual),
-        deviation: previewDeviation(planned, actual),
-        accumulatedPlanned: accPlanned,
-        accumulatedActual: accActual,
-      },
-      attachments:
-        isLast && attachments
-          ? Array.from({ length: attachments }, (_, i) => ({
-              id: `att-${monthIndex}-${i}`,
-              name: `evidencia-${i + 1}.pdf`,
-              size: 245_760,
-              type: 'application/pdf',
-            }))
-          : [],
+      /* Sem realizado não há apuração · a estatística fica nula e a tela mostra
+         vazio, em vez de um número inventado. */
+      statistics:
+        actual === null
+          ? null
+          : {
+              percentage: previewPercent(planned, actual),
+              deviation: previewDeviation(planned, actual),
+              accumulatedPlanned: accPlanned,
+              accumulatedActual: accActual,
+            },
+      attachments,
       actionPlanCount: 0,
       noteCount: 0,
       /* Já existiam antes de qualquer ativação do switch · caso do cenário 5. */
-      savedBeforeEvidenceRule: true,
+      savedBeforeEvidenceRule: actual !== null,
     };
   }
   return months;
@@ -96,8 +112,17 @@ interface GoalSeed {
   unit?: string;
   /** Faixa aceita · default 100 a 300, como nos prints. */
   range?: [number, number];
-  /** Série de apuração · `[mêsIndex, planejado, realizado]` por lançamento. */
-  series?: Array<[number, number, number]>;
+  /** Soma ou média dos meses · escolhido na criação da meta. */
+  calcMonthType?: 'sum' | 'average';
+  /**
+   * Planejado de CADA mês do período · vem da criação da meta, não da apuração.
+   * Por isso existe em todo mês, mesmo nos ainda não lançados.
+   */
+  monthlyTarget?: number;
+  /** Último mês do período (0-11) · default dezembro. */
+  lastMonth?: number;
+  /** Realizado lançado · `[mêsIndex, realizado]`. O resto fica em aberto. */
+  launched?: Array<[number, number]>;
   /** Anexos no último mês da série · exercita a regra de evidência. */
   attachments?: number;
 }
@@ -119,7 +144,11 @@ function goal(personId: string, seed: GoalSeed): PlanGoal {
     dueDateLabel: '31/12/2025',
     annualResultPercent: 0,
     direction: 'up',
-    months: seed.series ? monthsFromSeries(seed.series, seed.attachments ?? 0) : emptyMonths(),
+    /* Percentual acumula por média; volume e valor, por soma. É o default mais
+       provável, mas quem decide é quem cria a meta. */
+    calcMonthType: seed.calcMonthType ?? (seed.unit === '%' ? 'average' : 'sum'),
+    months: buildMonths(seed),
+    log: [],
   };
 }
 
@@ -138,25 +167,26 @@ let people: PlanPerson[] = [
         title: 'teste',
         weightPercent: 5,
         unit: 'UN',
-        /* Série abaixo do mínimo o ano todo · farol vermelho em toda a linha. */
-        series: [
-          [0, 100, 70], [1, 100, 65], [2, 100, 80], [3, 100, 72],
-          [4, 100, 68], [5, 100, 75], [6, 100, 60], [7, 100, 82],
-        ],
+        monthlyTarget: 100,
+        /* Abaixo do mínimo o ano todo · farol vermelho na linha inteira. */
+        launched: [[0, 70], [1, 65], [2, 80], [3, 72], [4, 68], [5, 75], [6, 60], [7, 82]],
       }),
       goal('aninha', {
         code: 'Meta 02',
         title: 'Alcançar Meta cron',
         weightPercent: 5,
         unit: 'UN',
+        monthlyTarget: 200,
         /* Atravessa a faixa: começa abaixo, entra no verde, estoura no fim. */
-        series: [
-          [0, 200, 140], [1, 200, 180], [2, 200, 210], [3, 200, 240],
-          [4, 200, 260], [5, 200, 320], [6, 200, 640], [7, 200, 700],
-        ],
+        launched: [[0, 140], [1, 180], [2, 210], [3, 240], [4, 260], [5, 320], [6, 640], [7, 700]],
       }),
-      goal('aninha', { code: 'Meta 03', title: 'Revisar processo de admissão', weightPercent: 0 }),
-      goal('aninha', { code: 'Meta 04', title: '', weightPercent: 0 }),
+      goal('aninha', {
+        code: 'Meta 03',
+        title: 'Revisar processo de admissão',
+        weightPercent: 0,
+        monthlyTarget: 4,
+      }),
+      goal('aninha', { code: 'Meta 04', title: '', weightPercent: 0, monthlyTarget: 1 }),
     ],
   },
   {
@@ -173,11 +203,11 @@ let people: PlanPerson[] = [
         title: 'Aumentar Teste',
         weightPercent: 60,
         unit: 'UN',
+        monthlyTarget: 1000,
         /* Ano inteiro lançado · é a meta que mostra a grade cheia. */
-        series: [
-          [0, 1000, 900], [1, 1000, 1050], [2, 1000, 980], [3, 1000, 1120],
-          [4, 1000, 1040], [5, 1000, 960], [6, 1000, 1180], [7, 1000, 1010],
-          [8, 1000, 890], [9, 1000, 1240], [10, 1000, 1100], [11, 1000, 850],
+        launched: [
+          [0, 900], [1, 1050], [2, 980], [3, 1120], [4, 1040], [5, 960],
+          [6, 1180], [7, 1010], [8, 890], [9, 1240], [10, 1100], [11, 850],
         ],
         attachments: 2,
       }),
@@ -186,10 +216,8 @@ let people: PlanPerson[] = [
         title: 'Reduzir custo de infraestrutura',
         weightPercent: 40,
         unit: 'R$',
-        series: [
-          [0, 5000, 5200], [1, 5000, 4800], [2, 5000, 5100],
-          [3, 5000, 5400], [4, 5000, 4950],
-        ],
+        monthlyTarget: 5000,
+        launched: [[0, 5200], [1, 4800], [2, 5100], [3, 5400], [4, 4950]],
       }),
     ],
   },
@@ -217,26 +245,26 @@ let people: PlanPerson[] = [
         title: 'Reach Teste 2',
         weightPercent: 40,
         unit: 'US$',
-        series: [
-          [0, 1000, 1000], [1, 1000, 1150], [2, 1000, 1080], [3, 1000, 990],
-          [4, 1000, 1210], [5, 1000, 900],
-        ],
+        monthlyTarget: 1000,
+        launched: [[0, 1000], [1, 1150], [2, 1080], [3, 990], [4, 1210], [5, 900]],
       }),
       goal('user-metas', {
         code: 'Meta 02',
         title: 'Reach Teste',
         weightPercent: 35,
         unit: 'R$',
-        series: [
-          [0, 1000, 820], [1, 1000, 760], [2, 1000, 940], [3, 1000, 900],
-        ],
+        monthlyTarget: 1000,
+        launched: [[0, 820], [1, 760], [2, 940], [3, 900]],
       }),
       goal('user-metas', {
         code: 'Meta 03',
         title: 'Fechar contratos do trimestre',
         weightPercent: 25,
         unit: 'UN',
-        series: [[6, 12, 14], [7, 12, 11], [8, 12, 13]],
+        monthlyTarget: 12,
+        /* Período curto · a meta termina em setembro. */
+        lastMonth: 8,
+        launched: [[6, 14], [7, 11], [8, 13]],
       }),
     ],
   },
@@ -254,14 +282,16 @@ let people: PlanPerson[] = [
         title: 'Alcançar cesa',
         weightPercent: 50,
         unit: 'UN',
-        series: [[0, 50, 48], [1, 50, 55], [2, 50, 51]],
+        monthlyTarget: 50,
+        launched: [[0, 48], [1, 55], [2, 51]],
       }),
       goal('jake-steel', {
         code: 'Meta 02',
         title: 'Digitalizar arquivo físico',
         weightPercent: 50,
         unit: 'UN',
-        series: [[0, 300, 280], [1, 300, 310], [2, 300, 295], [3, 300, 340]],
+        monthlyTarget: 300,
+        launched: [[0, 280], [1, 310], [2, 295], [3, 340]],
       }),
     ],
   },
@@ -279,14 +309,16 @@ let people: PlanPerson[] = [
         title: 'Auditar licenças mágicas',
         weightPercent: 70,
         unit: 'UN',
-        series: [[0, 20, 22], [1, 20, 18], [2, 20, 25], [3, 20, 19], [4, 20, 21]],
+        monthlyTarget: 20,
+        launched: [[0, 22], [1, 18], [2, 25], [3, 19], [4, 21]],
       }),
       goal('george-steel', {
         code: 'Meta 02',
         title: 'Reduzir reincidência de chamados',
         weightPercent: 30,
         unit: '%',
-        series: [[0, 15, 12], [1, 15, 11]],
+        monthlyTarget: 15,
+        launched: [[0, 12], [1, 11]],
       }),
     ],
   },
@@ -304,21 +336,24 @@ let people: PlanPerson[] = [
         title: 'Publicar estudo de viabilidade',
         weightPercent: 40,
         unit: 'UN',
-        series: [[0, 2, 2], [1, 2, 3], [2, 2, 1], [3, 2, 2]],
+        monthlyTarget: 2,
+        launched: [[0, 2], [1, 3], [2, 1], [3, 2]],
       }),
       goal('hermione-granger', {
         code: 'Meta 02',
         title: 'Treinar time de suporte',
         weightPercent: 35,
         unit: 'UN',
-        series: [[0, 10, 9], [1, 10, 12], [2, 10, 10]],
+        monthlyTarget: 10,
+        launched: [[0, 9], [1, 12], [2, 10]],
       }),
       goal('hermione-granger', {
         code: 'Meta 03',
         title: 'Elevar NPS interno',
         weightPercent: 25,
         unit: '%',
-        series: [[0, 60, 58], [1, 60, 63], [2, 60, 66], [3, 60, 61]],
+        monthlyTarget: 60,
+        launched: [[0, 58], [1, 63], [2, 66], [3, 61]],
       }),
     ],
   },
@@ -348,6 +383,21 @@ export const PLAN_STATUS_COUNTS: Record<PlanStatus, number> = {
 
 function replacePerson(personId: string, update: (p: PlanPerson) => PlanPerson) {
   people = people.map((p) => (p.id === personId ? update(p) : p));
+}
+
+/** Acrescenta evento ao histórico da meta · mais recente primeiro. */
+export function appendLog(
+  personId: string,
+  goalId: string,
+  entry: Omit<GoalLogEntry, 'id' | 'at'>,
+) {
+  replaceGoal(personId, goalId, (goal) => ({
+    ...goal,
+    log: [
+      { ...entry, id: `${goalId}-${goal.log.length}`, at: new Date().toISOString() },
+      ...goal.log,
+    ],
+  }));
 }
 
 /** Substitui UMA meta da pessoa · usado pela apuração, que edita `months`. */
@@ -390,6 +440,12 @@ export function closeGoal(
     ),
   }));
 
+  appendLog(personId, goalId, {
+    author: input.authorName,
+    action: 'closed',
+    detail: `Meta encerrada com referência em ${input.referenceMonth}. Justificativa: ${input.reason}`,
+  });
+
   return { ok: true };
 }
 
@@ -406,6 +462,12 @@ export function reactivateGoal(
       g.id === goalId ? { ...g, state: 'active', closure: undefined } : g,
     ),
   }));
+
+  appendLog(personId, goalId, {
+    author: 'Você',
+    action: 'reactivated',
+    detail: 'Meta reativada · volta a apurar a partir deste mês.',
+  });
 
   return { ok: true };
 }
@@ -444,5 +506,10 @@ export function createGoal(
   };
 
   replacePerson(personId, (p) => ({ ...p, goals: [...p.goals, created] }));
+  appendLog(personId, created.id, {
+    author: 'Você',
+    action: 'created',
+    detail: `Meta criada no plano com peso ${input.weightPercent}%.`,
+  });
   return { ok: true };
 }

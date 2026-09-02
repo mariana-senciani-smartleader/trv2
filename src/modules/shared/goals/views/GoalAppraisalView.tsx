@@ -5,6 +5,7 @@ import {
   ArrowUp,
   Check,
   ChevronLeft,
+  History,
   MessageSquare,
   Minus,
   Paperclip,
@@ -14,6 +15,7 @@ import {
 import { Alert, Button } from '@smartleader/ui';
 
 import { AttachEvidenceModal } from '../components/AttachEvidenceModal';
+import { GoalHistoryModal } from '../components/GoalHistoryModal';
 
 import { findTrackedGoal, saveAppraisal } from '../data/goal-tracking';
 import {
@@ -21,10 +23,12 @@ import {
   appraisableMonths,
   decimal2,
   farolFor,
+  goalTotals,
   isMonthEditable,
+  logForMonth,
   needsEvidence,
   previewAccumulated,
-  previewDeviation,
+  previewDeviationPercent,
   previewPercent,
 } from '../rules';
 import { isEvidenceRequired } from '../data/plan-configs';
@@ -73,6 +77,8 @@ function GoalAppraisal({ goal }: { goal: TrackedGoal }) {
   const [error, setError] = useState<string | null>(null);
   /** Mês cujo modal de anexos está aberto · `null` quando fechado. */
   const [attachingMonth, setAttachingMonth] = useState<number | null>(null);
+  /** Mês cujo histórico está aberto · `null` quando fechado. */
+  const [historyMonth, setHistoryMonth] = useState<number | null>(null);
 
   const backTo = '/goals/plan/tracking';
 
@@ -86,6 +92,16 @@ function GoalAppraisal({ goal }: { goal: TrackedGoal }) {
   const rowNeedsEvidence = (row: DraftRow) => needsEvidence(row, evidenceRequired);
 
   const blocked = rows.some(rowNeedsEvidence);
+
+  /* Reage ao que está digitado · mesma razão das demais `preview*`. */
+  const totals = goalTotals(
+    goal,
+    rows.map((r) => ({
+      monthIndex: r.monthIndex,
+      planned: r.planned === '' ? null : Number(r.planned),
+      actual: r.actual === '' ? null : Number(r.actual),
+    })),
+  );
   const attaching = rows.find((r) => r.monthIndex === attachingMonth) ?? null;
 
   const handleSave = () => {
@@ -111,22 +127,44 @@ function GoalAppraisal({ goal }: { goal: TrackedGoal }) {
   };
 
   return (
-    <div className={shell.body}>
-      <div>
-        <button type="button" className={form.formBack} onClick={() => navigate(backTo)}>
-          <ChevronLeft size={18} />
-          Voltar para o acompanhamento de metas
-        </button>
-        <h1 className={form.formTitle}>{goal.title}</h1>
-        <p className={styles.pageSubtitle}>Responsável: {goal.ownerName}</p>
+    <div>
+      {/* Mesma faixa branca das outras telas do fluxo · variante sem abas. */}
+      <div className={`${form.formHero} ${form.formHeroFlush}`}>
+        <div className={form.formHeroContent}>
+          <button type="button" className={form.formBack} onClick={() => navigate(backTo)}>
+            <ChevronLeft size={18} />
+            Voltar para o acompanhamento de metas
+          </button>
+          <h1 className={form.formTitle}>{goal.title}</h1>
+          <p className={styles.pageSubtitle}>Responsável: {goal.ownerName}</p>
+        </div>
       </div>
 
-      <Alert
-        color="warning"
-        size="full-width"
-        title="Plano de metas"
-        description="A apuração do plano de metas não está ativa para o ciclo atual."
-      />
+      <div className={`${shell.body} ${form.formPage}`}>
+
+      <div className={styles.totals}>
+        <div className={styles.totalCard}>
+          <p className={styles.totalLabel}>Objetivo total</p>
+          <p className={styles.totalValue}>
+            {decimal2(totals.target)}
+            {goal.unit === '%' ? '%' : ''}
+          </p>
+        </div>
+        <div className={styles.totalCard}>
+          <p className={styles.totalLabel}>% atingido da meta total</p>
+          <p className={styles.totalValue}>
+            {totals.achievedPercent === null ? '-' : `${decimal2(totals.achievedPercent)}%`}
+          </p>
+        </div>
+        <div className={styles.totalCard}>
+          <p className={styles.totalLabel}>Diferença para a meta</p>
+          <p
+            className={`${styles.totalValue} ${totals.difference < 0 ? styles.totalValueNegative : ''}`.trim()}
+          >
+            {decimal2(totals.difference)}
+          </p>
+        </div>
+      </div>
 
       {evidenceRequired && (
         <Alert
@@ -155,6 +193,7 @@ function GoalAppraisal({ goal }: { goal: TrackedGoal }) {
                 <th>Plano de ação</th>
                 <th>Anexos{evidenceRequired && <span className={styles.required}> *</span>}</th>
                 <th>Anotações</th>
+                <th>Histórico</th>
               </tr>
             </thead>
             <tbody>
@@ -171,7 +210,7 @@ function GoalAppraisal({ goal }: { goal: TrackedGoal }) {
                   planned: r.planned === '' ? null : Number(r.planned),
                   actual: r.actual === '' ? null : Number(r.actual),
                 }));
-                const deviation = previewDeviation(planned, actual);
+                const deviationPercent = previewDeviationPercent(planned, actual);
                 const acc = previewAccumulated(goal, row.monthIndex, edits);
                 const farol = farolFor(previewPercent(planned, actual), goal);
                 const missing = rowNeedsEvidence(row);
@@ -187,14 +226,10 @@ function GoalAppraisal({ goal }: { goal: TrackedGoal }) {
                       {!editable && <span className={styles.frozenHint}>congelado</span>}
                     </td>
                     <td>
-                      <input
-                        className={styles.cellInput}
-                        type="number"
-                        value={row.planned}
-                        disabled={!editable}
-                        aria-label={`Planejado em ${MONTH_SHORT[row.monthIndex]}`}
-                        onChange={(e) => updateRow(row.monthIndex, { planned: e.target.value })}
-                      />
+                      {/* Somente leitura · o planejado vem da CRIAÇÃO da meta,
+                          onde se define objetivo, período e se acumula por soma
+                          ou média. A apuração não redefine a meta. */}
+                      {decimal2(planned)}
                     </td>
                     <td>
                       <input
@@ -206,7 +241,9 @@ function GoalAppraisal({ goal }: { goal: TrackedGoal }) {
                         onChange={(e) => updateRow(row.monthIndex, { actual: e.target.value })}
                       />
                     </td>
-                    <td>{deviation === null ? '-' : `${goal.unit} ${decimal2(deviation)}`}</td>
+                    {/* Desvio em percentual · a unidade da meta não entra aqui,
+                        porque o número é relativo ao planejado, não absoluto. */}
+                    <td>{deviationPercent === null ? '-' : `${decimal2(deviationPercent)}%`}</td>
                     <td>{decimal2(acc.planned)}</td>
                     <td>{decimal2(acc.actual)}</td>
                     <td>{decimal2(acc.deviation)}</td>
@@ -242,6 +279,16 @@ function GoalAppraisal({ goal }: { goal: TrackedGoal }) {
                         <MessageSquare size={13} /> {source.noteCount}
                       </span>
                     </td>
+                    <td>
+                      <button
+                        type="button"
+                        className={styles.attachButton}
+                        onClick={() => setHistoryMonth(row.monthIndex)}
+                        aria-label={`Histórico de ${MONTH_SHORT[row.monthIndex]}`}
+                      >
+                        <History size={13} /> Ver
+                      </button>
+                    </td>
                   </tr>
                 );
               })}
@@ -269,6 +316,14 @@ function GoalAppraisal({ goal }: { goal: TrackedGoal }) {
         />
       )}
 
+      {historyMonth !== null && (
+        <GoalHistoryModal
+          monthIndex={historyMonth}
+          entries={logForMonth(goal, historyMonth)}
+          onClose={() => setHistoryMonth(null)}
+        />
+      )}
+
       <div className={form.footerBar}>
         {blocked && (
           <span className={styles.blockedNote}>
@@ -282,6 +337,7 @@ function GoalAppraisal({ goal }: { goal: TrackedGoal }) {
         <Button iconLeading={<Check size={16} />} onClick={handleSave} disabled={blocked}>
           Pronto!
         </Button>
+        </div>
       </div>
     </div>
   );

@@ -1,3 +1,36 @@
+.totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--sl-spacing-lg);
+}
+
+.totalCard {
+  padding: var(--sl-spacing-xl);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+  background: var(--sl-bg-primary);
+}
+
+.totalLabel {
+  margin: 0 0 var(--sl-spacing-xs);
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}
+
+.totalValue {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.15;
+  font-weight: 700;
+  color: var(--sl-text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Falta para a meta · vermelho só quando é falta mesmo. */
+.totalValueNegative {
+  color: var(--sl-error-600);
+}
+
 .pageSubtitle {
   margin: var(--sl-spacing-xs) 0 0;
   font-size: var(--sl-text-sm);
@@ -157,6 +190,46 @@
   margin: var(--sl-spacing-xs) 0 0;
   font-size: var(--sl-text-xs);
   color: var(--sl-text-quaternary);
+}
+
+/* ---------- Histórico ---------- */
+
+.logList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-lg);
+}
+
+.logItem {
+  padding-left: var(--sl-spacing-lg);
+  border-left: 2px solid var(--sl-border-secondary);
+}
+
+.logHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sl-spacing-sm) var(--sl-spacing-md);
+}
+
+.logAction {
+  font-size: var(--sl-text-sm);
+  font-weight: 600;
+  color: var(--sl-text-primary);
+}
+
+.logMeta {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+}
+
+.logDetail {
+  margin: var(--sl-spacing-xs) 0 0;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-secondary);
 }
 
 .recordCount {

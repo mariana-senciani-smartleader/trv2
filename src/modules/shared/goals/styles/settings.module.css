@@ -33,6 +33,12 @@
   background-color: var(--sl-bg-primary);
 }
 
+/* Sem card de abas embaixo · o respiro grande existe para o card cavalgar a
+   borda, e sem ele vira faixa branca vazia. */
+.formHeroFlush {
+  padding-bottom: var(--sl-spacing-3xl);
+}
+
 .formHeroContent {
   max-width: var(--sl-container-max-width);
   margin: 0 auto;
