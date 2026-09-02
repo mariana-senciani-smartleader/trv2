@@ -176,7 +176,7 @@ function GoalAppraisal({ goal }: { goal: TrackedGoal }) {
           Fechar serve para tirar da frente agora, não para nunca mais ver. */}
       {calcNoteOpen && (
         <Alert
-          color="gray"
+          color="brand"
           size="floating"
           title="Como estes números são calculados"
           description="Desvio no mês e os acumulados consideram apenas apurações aprovadas."
