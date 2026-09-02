@@ -119,7 +119,7 @@ export function PlanConfigFormView() {
   };
 
   return (
-    <div className={shell.body}>
+    <div className={`${shell.body} ${styles.formPage}`}>
       <div>
         <button
           type="button"

@@ -112,17 +112,33 @@
   flex: 0 0 190px;
 }
 
-/* Barra fixa do rodapé · acompanha o scroll da página, como no print. */
+/* Barra do rodapé · colada no fundo da JANELA, não do container.
+ *
+ * `fixed` ancorado em `--sl-sidebar-width`, que o AppShell publica e o próprio
+ * SideMenu consome · quando o menu colapsa, a barra acompanha sozinha. Foi o
+ * que resolveu dois problemas de uma vez: `sticky` parava 32px acima da base
+ * (o `padding-bottom` do `.content` do AppShell limita o encosto) e ficava
+ * presa à largura do container em vez de atravessar a tela.
+ *
+ * `z-index` abaixo do overlay de modal (300) de propósito · a barra é do
+ * conteúdo, não deve competir com diálogo. */
 .footerBar {
-  position: sticky;
+  position: fixed;
+  left: var(--sl-sidebar-width);
+  right: 0;
   bottom: 0;
+  z-index: 120;
   display: flex;
   align-items: center;
   gap: var(--sl-spacing-lg);
-  margin-top: var(--sl-spacing-xl);
-  padding: var(--sl-spacing-lg) var(--sl-spacing-2xl);
+  padding: var(--sl-spacing-lg) var(--sl-spacing-4xl);
   border-top: 1px solid var(--sl-border-secondary);
   background: var(--sl-bg-primary);
+}
+
+/* Folga para o conteúdo não terminar embaixo da barra fixa. */
+.formPage {
+  padding-bottom: 5.5rem;
 }
 
 .savedNote {
