@@ -21,6 +21,38 @@
 
 /* ---------- Formulário de configuração ---------- */
 
+/* Faixa branca do topo · mesma anatomia do `.hero` do ModuleHeader.
+ *
+ * As margens negativas de `4xl` escapam o padding do `.content` do AppShell e
+ * levam o branco de borda a borda · sem elas a faixa fica presa à largura do
+ * container e o cinza do shell aparece dos lados. O `padding-bottom` generoso
+ * existe para o card de abas ser puxado para dentro dela. */
+.formHero {
+  margin: calc(-1 * var(--sl-spacing-4xl)) calc(-1 * var(--sl-spacing-4xl)) 0;
+  padding: var(--sl-spacing-3xl) var(--sl-spacing-4xl) var(--sl-spacing-6xl);
+  background-color: var(--sl-bg-primary);
+}
+
+.formHeroContent {
+  max-width: var(--sl-container-max-width);
+  margin: 0 auto;
+}
+
+/* Puxado para dentro da faixa · é o que faz o card cavalgar a borda entre o
+   branco e o cinza, como nas telas de módulo. */
+.formTabsCard {
+  max-width: var(--sl-container-max-width);
+  margin: calc(-1 * var(--sl-spacing-3xl)) auto 0;
+}
+
+.formTabsCardInner {
+  background-color: var(--sl-bg-primary);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+  padding: var(--sl-spacing-lg);
+  box-shadow: 0 1px 2px 0 rgba(10, 13, 18, 0.05);
+}
+
 .formBack {
   display: inline-flex;
   align-items: center;

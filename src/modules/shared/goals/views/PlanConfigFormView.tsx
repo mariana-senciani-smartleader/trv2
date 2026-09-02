@@ -119,23 +119,34 @@ export function PlanConfigFormView() {
   };
 
   return (
-    <div className={`${shell.body} ${styles.formPage}`}>
-      <div>
-        <button
-          type="button"
-          className={styles.formBack}
-          onClick={() => navigate('/goals/plan/settings')}
-        >
-          <ChevronLeft size={18} />
-          Voltar para a lista de configurações de planos
-        </button>
-        <h1 className={styles.formTitle}>
-          {existing ? existing.name : 'Nova configuração de plano de metas'}
-        </h1>
+    <div>
+      {/* Mesma anatomia do `ModuleHeader` do DS · faixa branca sangrando até a
+          borda e o card de abas puxado para dentro dela. Este fluxo não usa o
+          `ModuleHeader` porque não é um módulo: é um formulário de três passos,
+          com link de volta no lugar do título de módulo. */}
+      <div className={styles.formHero}>
+        <div className={styles.formHeroContent}>
+          <button
+            type="button"
+            className={styles.formBack}
+            onClick={() => navigate('/goals/plan/settings')}
+          >
+            <ChevronLeft size={18} />
+            Voltar para a lista de configurações de planos
+          </button>
+          <h1 className={styles.formTitle}>
+            {existing ? existing.name : 'Nova configuração de plano de metas'}
+          </h1>
+        </div>
       </div>
 
-      <Tabs items={FORM_TABS} value={tab} onChange={setTab} />
+      <div className={styles.formTabsCard}>
+        <div className={styles.formTabsCardInner}>
+          <Tabs items={FORM_TABS} value={tab} onChange={setTab} />
+        </div>
+      </div>
 
+      <div className={`${shell.body} ${styles.formPage}`}>
       {tab === 'Configurações' && (
         <div className={styles.formStack}>
           <Card title="Nome do plano de metas">
@@ -280,6 +291,7 @@ export function PlanConfigFormView() {
         >
           Próximo
         </Button>
+        </div>
       </div>
     </div>
   );
