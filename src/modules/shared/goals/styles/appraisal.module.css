@@ -114,6 +114,13 @@
   width: 11%;
 }
 
+/* Farol · a coluna mais estreita da tabela, porque o rótulo tem cinco letras e
+   o conteúdo é um círculo de 22px. Sai do mesmo bolo de folga das colunas de
+   ação, então alargar aqui não tira da numérica nem devolve sobra pra borda. */
+.table th:nth-child(8) {
+  width: 6%;
+}
+
 /* Linha congelada por encerramento · continua legível, mas sai do fluxo de
    edição. Some não é opção: o resultado apurado até ali precisa continuar
    consultável (DoD do card 86ak6ehbg). */
