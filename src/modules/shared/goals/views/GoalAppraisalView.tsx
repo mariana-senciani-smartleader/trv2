@@ -7,6 +7,7 @@ import {
   ChevronLeft,
   Download,
   History,
+  Info,
   MessageSquare,
   Minus,
   Paperclip,
@@ -166,6 +167,19 @@ function GoalAppraisal({ goal }: { goal: TrackedGoal }) {
             {decimal2(totals.difference)}
           </p>
         </div>
+
+        {/* A regra valia para quatro colunas e estava repetida em quatro
+            tooltips. Dita uma vez, ao lado dos números que ela afeta, é lida ·
+            escondida atrás de um ícone por coluna, não era. */}
+        <aside className={styles.totalNote}>
+          <Info size={18} className={styles.totalNoteIcon} aria-hidden />
+          <div>
+            <p className={styles.totalNoteTitle}>Como estes números são calculados</p>
+            <p className={styles.totalNoteBody}>
+              Desvio no mês e os acumulados consideram apenas apurações aprovadas.
+            </p>
+          </div>
+        </aside>
       </div>
 
       {evidenceRequired && (

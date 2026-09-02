@@ -1,7 +1,48 @@
+/* Três indicadores + a nota no canto direito.
+ *
+ * A nota ganha coluna própria e mais estreita · ela é leitura de apoio, não um
+ * quarto número, e igualá-la aos outros três a faria competir com eles. */
 .totals {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  grid-template-columns: repeat(3, minmax(150px, 1fr)) minmax(220px, 0.9fr);
   gap: var(--sl-spacing-lg);
+  align-items: stretch;
+}
+
+@media (max-width: 1180px) {
+  .totals {
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  }
+}
+
+/* Sem borda e sobre o fundo rebaixado · lê como anotação da tabela, não como
+   cartão de indicador. */
+.totalNote {
+  display: flex;
+  gap: var(--sl-spacing-md);
+  padding: var(--sl-spacing-xl);
+  border-radius: var(--sl-radius-xl);
+  background: var(--sl-bg-secondary);
+  color: var(--sl-text-secondary);
+}
+
+.totalNoteIcon {
+  flex: 0 0 auto;
+  color: var(--sl-text-tertiary);
+  margin-top: 2px;
+}
+
+.totalNoteTitle {
+  margin: 0 0 var(--sl-spacing-xs);
+  font-size: var(--sl-text-sm);
+  font-weight: 600;
+  color: var(--sl-text-primary);
+}
+
+.totalNoteBody {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  line-height: 1.45;
 }
 
 .totalCard {
