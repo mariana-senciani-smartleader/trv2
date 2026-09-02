@@ -49,7 +49,15 @@ function PickerOverlay({ onCopy }: { onCopy: (payload: string) => void }) {
       event.preventDefault();
       event.stopPropagation();
 
-      const el = document.elementFromPoint(event.clientX, event.clientY);
+      /* `event.target` em vez de `elementFromPoint`: o clique já carrega o
+         elemento mais profundo atingido, e ativação por TECLADO (Enter/Espaço
+         no botão focado) chega com clientX/clientY = 0 · ali o
+         `elementFromPoint` devolveria o canto superior esquerdo da tela. O
+         ponto fica só como reserva pra eventos sintéticos sem target. */
+      const el =
+        event.target instanceof Element
+          ? event.target
+          : document.elementFromPoint(event.clientX, event.clientY);
       if (!el) return;
 
       /* Clique no próprio gatilho = desistir. Só desliga, não copia nada. */
