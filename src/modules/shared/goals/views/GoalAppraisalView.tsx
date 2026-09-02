@@ -28,7 +28,7 @@ import {
   isMonthEditable,
   logForMonth,
   needsEvidence,
-  previewAccumulated,
+  rowAccumulated,
   previewDeviationPercent,
   previewPercent,
 } from '../rules';
@@ -230,7 +230,7 @@ function GoalAppraisal({ goal }: { goal: TrackedGoal }) {
                   actual: r.actual === '' ? null : Number(r.actual),
                 }));
                 const deviationPercent = previewDeviationPercent(planned, actual);
-                const acc = previewAccumulated(goal, row.monthIndex, edits);
+                const acc = rowAccumulated(goal, row.monthIndex, edits);
                 const farol = farolFor(previewPercent(planned, actual), goal);
                 const missing = rowNeedsEvidence(row);
                 /* Mês congelado por encerramento · continua na tabela, porque o
@@ -382,7 +382,7 @@ function GoalAppraisal({ goal }: { goal: TrackedGoal }) {
                 rows.map((row) => {
                   const planned = row.planned === '' ? null : Number(row.planned);
                   const actual = row.actual === '' ? null : Number(row.actual);
-                  const acc = previewAccumulated(
+                  const acc = rowAccumulated(
                     goal,
                     row.monthIndex,
                     rows.map((r) => ({
