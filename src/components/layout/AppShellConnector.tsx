@@ -6,8 +6,6 @@ import {
   Settings,
   SlidersHorizontal,
   User,
-  Crosshair,
-  X,
 } from 'lucide-react';
 import {
   AppShell,
@@ -239,14 +237,13 @@ export default function AppShellConnector({
              pra própria barra. */
           leftAction: import.meta.env.DEV
             ? {
-                /* `Crosshair` e `X` são ícones antigos do lucide · o range
-                   declarado é `^1.24.0` e quem instalou há meses não
-                   necessariamente tem os nomes recentes. Ícone inexistente vira
-                   `undefined` e quebra o render. */
+                /* `Icon` do DS em vez de lucide direto · é o conjunto mapeado
+                   do Figma (invariante 5) e tira a dependência de nome de ícone
+                   existir na versão de `lucide-react` que o consumidor instalou. */
                 icon: pickerActive ? (
-                  <X size={20} strokeWidth={2.4} />
+                  <Icon name="x-close" size={20} />
                 ) : (
-                  <Crosshair size={20} strokeWidth={2} />
+                  <Icon name="cursor-click-01" size={20} />
                 ),
                 ariaLabel: pickerActive
                   ? PICKER_TOGGLE_LABEL_ON
