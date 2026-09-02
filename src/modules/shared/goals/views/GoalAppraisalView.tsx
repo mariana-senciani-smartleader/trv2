@@ -187,7 +187,12 @@ function GoalAppraisal({ goal }: { goal: TrackedGoal }) {
 
       {evidenceRequired && (
         <Alert
-          color="brand"
+          /* Âmbar, não azul · a falta de evidência é pendência, e o aviso na
+             coluna ANEXOS usa a mesma cor. A relação entre os dois é o que faz
+             o alerta explicar a marcação da coluna em vez de competir com ela.
+             Vermelho fica reservado pro erro de salvamento, que tem alerta
+             próprio logo abaixo. */
+          color="warning"
           size="floating"
           title="Evidência obrigatória"
           description="Este plano exige pelo menos um arquivo de evidência para salvar a apuração. Lançamentos salvos antes da ativação da regra seguem válidos."

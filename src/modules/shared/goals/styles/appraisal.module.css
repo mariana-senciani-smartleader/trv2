@@ -43,9 +43,11 @@
   color: var(--sl-text-tertiary);
 }
 
+/* Mesmo âmbar do alerta e da coluna · o aviso do rodapé é a mesma pendência
+   vista de outro lugar, não um erro. Vermelho fica pro erro de salvamento. */
 .blockedNote {
   font-size: var(--sl-text-sm);
-  color: var(--sl-error-600);
+  color: var(--sl-warning-600);
 }
 
 /* A tabela tem 11 colunas · rola dentro do modal, o modal não estica. */
@@ -143,8 +145,9 @@
   cursor: not-allowed;
 }
 
+/* Pendência, não erro · mesma cor do alerta de evidência obrigatória no topo. */
 .required {
-  color: var(--sl-error-600);
+  color: var(--sl-warning-600);
 }
 
 /* Campo editável direto na célula · sublinhado tracejado, como no legado. */
@@ -227,15 +230,15 @@
 /* Falta evidência e a regra está ligada · a célula é o que trava o salvamento,
    então ela carrega o estado de erro. */
 .attachMissing {
-  border-color: var(--sl-error-300);
-  background: var(--sl-error-50);
-  color: var(--sl-error-700);
+  border-color: var(--sl-warning-300);
+  background: var(--sl-warning-50);
+  color: var(--sl-warning-700);
 }
 
 .missingHint {
   margin: var(--sl-spacing-xs) 0 0;
   font-size: var(--sl-text-xs);
-  color: var(--sl-error-600);
+  color: var(--sl-warning-600);
 }
 
 /* Apuração salva antes da ativação do switch · segue válida, não é pendência. */
