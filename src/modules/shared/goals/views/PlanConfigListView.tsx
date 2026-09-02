@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router';
+import { Navigate, useNavigate } from 'react-router';
 import { Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import { Button, Input, Pagination, Table, Tag, type TableColumn } from '@smartleader/ui';
 
 import { GoalsShell } from '../components/GoalsShell';
-import { PLAN_FOLDER_TABS } from '../data/plan-tabs';
 import { deleteConfig, listConfigs } from '../data/plan-configs';
+import { goalsRoleOf, mayEditPlanRules } from '../rules';
+import { useProfile } from '../../../../hooks/useProfile';
 import type { PlanConfig } from '../types';
 import styles from '../styles/settings.module.css';
 
@@ -13,6 +14,7 @@ const PAGE_SIZE = 10;
 
 export function PlanConfigListView() {
   const navigate = useNavigate();
+  const { currentProfile } = useProfile();
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(1);
   const [revision, setRevision] = useState(0);
@@ -27,6 +29,12 @@ export function PlanConfigListView() {
     if (!q) return configs;
     return configs.filter((c) => c.name.toLowerCase().includes(q));
   }, [configs, query, revision]);
+
+  /* Guarda depois dos hooks · a aba já não aparece para quem não pode, mas a
+     rota é URL, então deep link e digitar na barra têm que bater na mesma regra. */
+  if (!mayEditPlanRules(goalsRoleOf(currentProfile))) {
+    return <Navigate to="/goals/plan" replace />;
+  }
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const visible = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
@@ -92,7 +100,7 @@ export function PlanConfigListView() {
   ];
 
   return (
-    <GoalsShell folderTabs={PLAN_FOLDER_TABS}>
+    <GoalsShell planTabs>
       <div className={styles.toolbar}>
         <div className={styles.search}>
           <Input

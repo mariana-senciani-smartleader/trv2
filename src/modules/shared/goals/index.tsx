@@ -3,7 +3,6 @@ import { CalendarClock, ClipboardList, ListChecks, Target } from 'lucide-react';
 import { EmptyState } from '@smartleader/ui';
 
 import { GoalsShell } from './components/GoalsShell';
-import { PLAN_FOLDER_TABS } from './data/plan-tabs';
 import { GoalPlansView } from './views/GoalPlansView';
 import { GoalTrackingView } from './views/GoalTrackingView';
 import { GoalAppraisalView } from './views/GoalAppraisalView';
@@ -20,7 +19,7 @@ interface PlaceholderProps {
 
 function Placeholder({ icon, title, subtitle, withFolderTabs }: PlaceholderProps) {
   return (
-    <GoalsShell folderTabs={withFolderTabs ? PLAN_FOLDER_TABS : undefined}>
+    <GoalsShell planTabs={withFolderTabs}>
       <EmptyState icon={icon} title={title} subtitle={subtitle} />
     </GoalsShell>
   );

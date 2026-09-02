@@ -1,3 +1,4 @@
+import { mayCloseGoals, type GoalsRole } from '../rules';
 import type { PlanGoal, PlanPerson, PlanStatus } from '../types';
 
 /* Store de protótipo · DESCARTÁVEL. Sobrevive à navegação entre abas mas não ao
@@ -141,11 +142,21 @@ function replacePerson(personId: string, update: (p: PlanPerson) => PlanPerson) 
   people = people.map((p) => (p.id === personId ? update(p) : p));
 }
 
+/** Resultado das mutações · espelha o que o backend responderia. */
+export type MutationResult = { ok: true } | { ok: false; error: string };
+
+const NO_PERMISSION = 'Seu perfil não tem permissão para encerrar ou reativar metas.';
+
 export function closeGoal(
   personId: string,
   goalId: string,
   input: { referenceMonth: string; reason: string; authorName: string },
-) {
+  role: GoalsRole,
+): MutationResult {
+  /* O card exige o bloqueio no backend, não só na interface · esconder o botão
+     não basta (cenários 8 e 10). Este ponto é o equivalente ao servidor. */
+  if (!mayCloseGoals(role)) return { ok: false, error: NO_PERMISSION };
+
   replacePerson(personId, (person) => ({
     ...person,
     goals: person.goals.map((g) =>
@@ -158,13 +169,23 @@ export function closeGoal(
         : g,
     ),
   }));
+
+  return { ok: true };
 }
 
-export function reactivateGoal(personId: string, goalId: string) {
+export function reactivateGoal(
+  personId: string,
+  goalId: string,
+  role: GoalsRole,
+): MutationResult {
+  if (!mayCloseGoals(role)) return { ok: false, error: NO_PERMISSION };
+
   replacePerson(personId, (person) => ({
     ...person,
     goals: person.goals.map((g) =>
       g.id === goalId ? { ...g, state: 'active', closure: undefined } : g,
     ),
   }));
+
+  return { ok: true };
 }

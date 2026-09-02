@@ -2,7 +2,10 @@ import type { ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { FolderTabs, ModuleHeader, type ModuleHeaderTab } from '@smartleader/ui';
 
+import { useProfile } from '../../../../hooks/useProfile';
+import { planFolderTabs } from '../data/plan-tabs';
 import type { FolderTab } from '../types';
+import { goalsRoleOf } from '../rules';
 import styles from '../styles/goals.module.css';
 
 /* Casca do módulo de Metas · dois níveis de aba.
@@ -30,8 +33,8 @@ const TOP_TABS: TopTab[] = [
 ];
 
 interface GoalsShellProps {
-  /** Abas de nível 2 · omitir quando a aba de nível 1 não tem subdivisão. */
-  folderTabs?: FolderTab[];
+  /** Mostra as abas de nível 2 da aba "Plano de metas" · filtradas por papel. */
+  planTabs?: boolean;
   children: ReactNode;
   /** Conteúdo já vem embrulhado no próprio painel branco (telas de formulário). */
   bare?: boolean;
@@ -46,7 +49,11 @@ function findActiveFolderTab(pathname: string, tabs: FolderTab[]): FolderTab | u
     .sort((a, b) => b.path.length - a.path.length)[0];
 }
 
-export function GoalsShell({ folderTabs, children, bare = false }: GoalsShellProps) {
+export function GoalsShell({ planTabs = false, children, bare = false }: GoalsShellProps) {
+  const { currentProfile } = useProfile();
+  /* As abas são resolvidas aqui, e não em cada view · antes cada tela importava
+     a constante e a filtragem por papel teria que ser repetida em cinco lugares. */
+  const folderTabs = planTabs ? planFolderTabs(goalsRoleOf(currentProfile)) : undefined;
   const { pathname } = useLocation();
   const navigate = useNavigate();
 

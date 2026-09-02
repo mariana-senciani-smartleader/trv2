@@ -11,13 +11,21 @@ import {
   Scale,
   Target,
 } from 'lucide-react';
-import { Button, DropdownMenu, Tag } from '@smartleader/ui';
+import { Alert, Button, DropdownMenu, Tag } from '@smartleader/ui';
 
 import { GoalsShell } from '../components/GoalsShell';
-import { PLAN_FOLDER_TABS } from '../data/plan-tabs';
 import { CloseGoalModal } from '../components/CloseGoalModal';
 import { PLAN_STATUS_LABEL, closeGoal, findPerson, reactivateGoal } from '../data/goal-plans';
-import { canReactivate, formatDate, formatMonthRef, freeWeight, totalWeight } from '../rules';
+import {
+  canReactivate,
+  formatDate,
+  formatMonthRef,
+  freeWeight,
+  goalsRoleOf,
+  mayCloseGoals,
+  totalWeight,
+} from '../rules';
+import { useProfile } from '../../../../hooks/useProfile';
 import { isClosingGoalsAllowed } from '../data/plan-configs';
 import type { PlanGoal, PlanPerson } from '../types';
 import styles from '../styles/plan.module.css';
@@ -219,26 +227,43 @@ export function GoalPlanDetailView() {
   const { personId } = useParams();
   const navigate = useNavigate();
   const [closingGoal, setClosingGoal] = useState<PlanGoal | null>(null);
+  /** Rejeição vinda do store · o equivalente à resposta do backend. */
+  const [error, setError] = useState<string | null>(null);
   /* Bump força o re-render depois das mutações no store de módulo · o store é
      mock e não notifica, então a view precisa de um gatilho explícito. */
   const [revision, setRevision] = useState(0);
 
+  const { currentProfile } = useProfile();
+  const role = goalsRoleOf(currentProfile);
+
   const person = findPerson(personId);
   if (!person) return <Navigate to="/goals/plan" replace />;
 
-  const closingAllowed = isClosingGoalsAllowed();
+  /* Duas condições independentes · a flag libera o recurso para o cliente, o
+     papel decide quem executa. Colaborador só visualiza mesmo com a flag ligada
+     (cenário 10 do card). */
+  const closingAllowed = isClosingGoalsAllowed() && mayCloseGoals(role);
   const reactivationAllowed = canReactivate(person);
   const free = freeWeight(person);
 
   const handleConfirmClose = (input: { referenceMonth: string; reason: string }) => {
     if (!closingGoal) return;
-    closeGoal(person.id, closingGoal.id, { ...input, authorName: 'Você' });
+    const result = closeGoal(
+      person.id,
+      closingGoal.id,
+      { ...input, authorName: 'Você' },
+      role,
+    );
+    if (!result.ok) {
+      setError(result.error);
+      return;
+    }
     setClosingGoal(null);
     setRevision((r) => r + 1);
   };
 
   return (
-    <GoalsShell folderTabs={PLAN_FOLDER_TABS}>
+    <GoalsShell planTabs>
       <div className={styles.detailBack}>
         <Button
           variant="secondary"
@@ -248,6 +273,8 @@ export function GoalPlanDetailView() {
           Voltar
         </Button>
       </div>
+
+      {error && <Alert color="error" size="full-width" role="alert" title={error} />}
 
       <PersonHeader person={person} />
 
@@ -274,7 +301,11 @@ export function GoalPlanDetailView() {
             reactivationAllowed={reactivationAllowed}
             onClose={() => setClosingGoal(goal)}
             onReactivate={() => {
-              reactivateGoal(person.id, goal.id);
+              const result = reactivateGoal(person.id, goal.id, role);
+              if (!result.ok) {
+                setError(result.error);
+                return;
+              }
               setRevision((r) => r + 1);
             }}
           />

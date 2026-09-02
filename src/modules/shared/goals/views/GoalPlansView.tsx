@@ -18,7 +18,6 @@ import {
 import { Button, Input, Select, Tag } from '@smartleader/ui';
 
 import { GoalsShell } from '../components/GoalsShell';
-import { PLAN_FOLDER_TABS } from '../data/plan-tabs';
 import {
   PLAN_STATUS_COUNTS,
   PLAN_STATUS_LABEL,
@@ -235,7 +234,7 @@ export function GoalPlansView() {
   }, [people, query]);
 
   return (
-    <GoalsShell folderTabs={PLAN_FOLDER_TABS}>
+    <GoalsShell planTabs>
       <PlanOverview year={year} onYearChange={setYear} />
 
       <div className={styles.toolbar}>

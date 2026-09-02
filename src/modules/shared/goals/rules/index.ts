@@ -11,4 +11,5 @@
 export * from './appraisal';
 export * from './format';
 export * from './months';
+export * from './permissions';
 export * from './weight';

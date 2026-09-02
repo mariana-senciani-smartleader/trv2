@@ -1,3 +1,4 @@
+import { mayEditPlanRules, type GoalsRole } from '../rules';
 import type { PlanConfig, PlanConfigDraft } from '../types';
 
 /* Configurações de plano de metas · lista da aba Configurações e semente do
@@ -58,8 +59,12 @@ export function isClosingGoalsAllowed(): boolean {
   return allowClosingGoals;
 }
 
-export function setClosingGoalsAllowed(value: boolean) {
+/* Só Admin altera · o card manda rejeitar também no backend, e este é o ponto
+   equivalente. Retorna se aplicou, para a tela não fingir que mudou. */
+export function setClosingGoalsAllowed(value: boolean, role: GoalsRole): boolean {
+  if (!mayEditPlanRules(role)) return false;
   allowClosingGoals = value;
+  return true;
 }
 
 let evidenceRequired = false;
@@ -73,6 +78,8 @@ export function isEvidenceRequired(): boolean {
  * como anterior à regra e segue válido (cenário 5 do card 86ak6tjyf). O carimbo
  * é feito no store de acompanhamento, que é quem conhece as apurações.
  */
-export function setEvidenceRequired(value: boolean) {
+export function setEvidenceRequired(value: boolean, role: GoalsRole): boolean {
+  if (!mayEditPlanRules(role)) return false;
   evidenceRequired = value;
+  return true;
 }

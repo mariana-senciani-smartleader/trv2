@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate, useParams } from 'react-router';
+import { Navigate, useNavigate, useParams } from 'react-router';
 import { ArrowLeft, ArrowRight, Check, ChevronLeft } from 'lucide-react';
 import { Button, Input, Select, Tabs, Toggle, type TabItem } from '@smartleader/ui';
 
@@ -9,7 +9,8 @@ import {
   setClosingGoalsAllowed,
   setEvidenceRequired,
 } from '../data/plan-configs';
-import { formatSavedAt } from '../rules';
+import { formatSavedAt, goalsRoleOf, mayEditPlanRules } from '../rules';
+import { useProfile } from '../../../../hooks/useProfile';
 import type { PlanConfigDraft } from '../types';
 import styles from '../styles/settings.module.css';
 import shell from '../styles/goals.module.css';
@@ -33,13 +34,15 @@ interface RuleRowProps {
   description: string;
   /** Campo numérico que só faz sentido com a regra ligada. */
   field?: { value: number; onChange: (value: number) => void };
+  /** Redundante com o guarda de rota · defesa em profundidade, de propósito. */
+  disabled?: boolean;
 }
 
-function RuleRow({ checked, onChange, label, description, field }: RuleRowProps) {
+function RuleRow({ checked, onChange, label, description, field, disabled }: RuleRowProps) {
   return (
     <div className={styles.rule}>
       <div className={styles.ruleToggle}>
-        <Toggle checked={checked} onChange={onChange} aria-label={label} />
+        <Toggle checked={checked} onChange={onChange} disabled={disabled} aria-label={label} />
       </div>
       <div className={styles.ruleText}>
         <span className={styles.ruleLabel}>{label}</span>
@@ -94,8 +97,17 @@ export function PlanConfigFormView() {
   const [savedAt, setSavedAt] = useState<Date | null>(null);
   const [tab, setTab] = useState('Configurações');
 
+  const { currentProfile } = useProfile();
+  /* Só Admin altera as regras do plano · gestor e colaborador leem. Os controles
+     ficam visíveis e desabilitados em vez de sumirem: some é pior, porque o
+     gestor precisa SABER qual regra está valendo para trabalhar dentro dela. */
+  const role = goalsRoleOf(currentProfile);
+  const canEdit = mayEditPlanRules(role);
+
   /* Toda edição marca o autosave · o protótipo não tem backend, mas o rodapé
      de "Salvo em" é parte do que a tela comunica. */
+  if (!canEdit) return <Navigate to="/goals/plan" replace />;
+
   const update = (patch: Partial<PlanConfigDraft>) => {
     setDraft((d) => ({ ...d, ...patch }));
     setSavedAt(new Date());
@@ -192,9 +204,10 @@ export function PlanConfigFormView() {
               <RuleRow
                 checked={draft.rules.allowClosingGoals}
                 onChange={(allowClosingGoals) => {
+                  if (!setClosingGoalsAllowed(allowClosingGoals, role)) return;
                   updateRules({ allowClosingGoals });
-                  setClosingGoalsAllowed(allowClosingGoals);
                 }}
+                disabled={!canEdit}
                 label="Permitir encerrar metas"
                 description="O gestor e o Admin poderão encerrar uma meta em andamento, preservando o resultado apurado até o mês de referência e liberando o peso dela para novas metas."
               />
@@ -205,9 +218,10 @@ export function PlanConfigFormView() {
               <RuleRow
                 checked={draft.rules.evidenceRequired}
                 onChange={(evidenceRequired) => {
+                  if (!setEvidenceRequired(evidenceRequired, role)) return;
                   updateRules({ evidenceRequired });
-                  setEvidenceRequired(evidenceRequired);
                 }}
+                disabled={!canEdit}
                 label="Evidência obrigatória na apuração"
                 description="A apuração de qualquer meta do plano só será aceita com pelo menos um arquivo de evidência anexado. Apurações salvas antes da ativação seguem válidas."
               />

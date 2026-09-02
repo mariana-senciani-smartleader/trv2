@@ -157,12 +157,37 @@ backend.
 
 ---
 
-## 6 · O que o protótipo NÃO resolve
+## 6 · Permissão por perfil
+
+Implementado em `rules/permissions.ts`. Os dois cards dizem que cada bloqueio
+vale **também no backend**, então as funções são a definição: a tela as consulta
+para esconder o controle, e o store as consulta para rejeitar a operação.
+
+| Ação | Admin | Gestor | Colaborador |
+| --- | --- | --- | --- |
+| Alterar as regras do plano (as duas flags) | ✓ | ✗ | ✗ |
+| Encerrar e reativar meta | ✓ | ✓ | ✗ |
+| Lançar apuração | ✓ | ✓ | ✓ |
+
+`superadmin` age como Admin, e a tradução dos quatro papéis do produto para os
+três dos cards acontece só em `goalsRoleOf()`.
+
+O gestor **executa** o encerramento sem poder mexer na flag · é a distinção que
+o card faz de propósito (cenário 2 contra cenário 8).
+
+Três camadas para a mesma regra, de propósito: a aba "Configurações" não aparece
+para quem não pode, a rota redireciona (deep link e digitar na barra passam pelo
+mesmo teste), e o store rejeita. Num MFE, o papel vem do `USER_INFO_RESPONSE` do
+front-bridge e substitui o `useProfile`.
+
+**Decisão de leitura:** o DoD diz "o gestor não tem acesso à configuração", e eu
+implementei literalmente · a aba some. Existe um argumento de UX para mostrar em
+modo leitura, porque o gestor precisa saber qual regra está valendo para
+trabalhar dentro dela. É decisão de produto.
+
+## 7 · O que o protótipo NÃO resolve
 
 Nada disto foi tentado · não é regressão, é escopo.
-
-- **Gate por perfil.** Só o Admin deveria alterar as flags; hoje qualquer perfil
-  vê tudo. Num MFE isso vem de graça pelo `USER_INFO_RESPONSE` do front-bridge.
 - **Log de rastreabilidade.** Autor e data são gravados no objeto, mas não há
   tela para consultá-los.
 - **Persistência.** Store em memória · recarregar zera.
@@ -172,7 +197,7 @@ Nada disto foi tentado · não é regressão, é escopo.
 
 ---
 
-## 7 · Armadilha de ambiente
+## 8 · Armadilha de ambiente
 
 **O protótipo depende de recursos do `@smartleader/ui` que não estão publicados.**
 Descoberto ao construir isto: o pacote da `origin/main` (0.22.1) **não tem**

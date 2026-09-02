@@ -21,7 +21,6 @@ import {
 import { Button, Input, Select } from '@smartleader/ui';
 
 import { GoalsShell } from '../components/GoalsShell';
-import { PLAN_FOLDER_TABS } from '../data/plan-tabs';
 import { TRACKING_SUMMARY, listTrackedGoals } from '../data/goal-tracking';
 import { MONTH_SHORT, decimal2, farolFor, percent6, savedPercent } from '../rules';
 import type { Farol, MonthlyAppraisal, TrackedGoal } from '../types';
@@ -184,7 +183,7 @@ export function GoalTrackingView() {
   }, [goals, query]);
 
   return (
-    <GoalsShell folderTabs={PLAN_FOLDER_TABS}>
+    <GoalsShell planTabs>
       <div className={styles.kpis}>
         <div className={styles.kpi}>
           <p className={styles.kpiValue}>{goals.length}</p>
