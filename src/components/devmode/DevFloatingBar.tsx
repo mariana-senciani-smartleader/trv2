@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Crown, Shield, Users, User, Sparkles, Sun, Moon, X } from 'lucide-react';
+import { Crown, Shield, Users, User, Sparkles, Sun, Moon, Wrench, X } from 'lucide-react';
 import { Icon } from '@smartleader/ui';
 import { useProfile } from '../../hooks/useProfile';
 import { useDevMode } from '../../hooks/useDevMode';
@@ -25,14 +25,33 @@ const PROFILE_LABELS: Record<ProfileRole, string> = {
 };
 
 export default function DevFloatingBar() {
-  const { isDevMode, modalOpen, barOpen, closeBar } = useDevMode();
+  const { isDevMode, modalOpen, barOpen, openBar, closeBar } = useDevMode();
   const { currentProfile } = useProfile();
   const { start: startOnboarding, active: onboardingActive } = useOnboarding();
   const { isDark, toggleTheme } = useTheme();
   const [switchOpen, setSwitchOpen] = useState(false);
 
-  /* Fechada pelo próprio bar · reabre pelo botão no TopMenu (leftAction). */
-  if (!isDevMode || !barOpen) return null;
+  if (!isDevMode) return null;
+
+  /* Fechada · vira uma alça compacta no canto, em vez de sumir.
+
+     A reabertura morava no `leftAction` do TopMenu, que cabe UM botão só. Isso
+     transformava o slot em recurso disputado: qualquer outra afordância de
+     sessão (o seletor de componente, por exemplo) teria que desalojar a barra
+     ou depender de mudança no DS. Trazendo a alça pra cá, o botão de reabrir
+     fica junto do que ele reabre e o slot do TopMenu fica livre. */
+  if (!barOpen) {
+    return (
+      <button
+        type="button"
+        className={styles.reopenHandle}
+        onClick={openBar}
+        aria-label="Reabrir barra de desenvolvedor"
+      >
+        <Wrench size={18} strokeWidth={2} />
+      </button>
+    );
+  }
 
   const ProfileIcon = PROFILE_ICONS[currentProfile];
   const barHidden = modalOpen || switchOpen;
@@ -98,7 +117,7 @@ export default function DevFloatingBar() {
           type="button"
           className={`${styles.toolBtn} ${styles.toolBtnClose} ${styles.tooltipHost}`}
           onClick={closeBar}
-          data-tooltip="Fechar barra · reabre no menu superior"
+          data-tooltip="Fechar barra · reabre pela alça no canto"
           aria-label="Fechar barra de desenvolvedor"
         >
           <X size={18} strokeWidth={2} />

@@ -52,17 +52,26 @@ do botão. Por isso o overlay ignora cliques (e hover) dentro de
 `[data-action-id="component-picker"]`, e ali só desliga. Vale pra qualquer botão que ligue um modo
 que intercepta clique: o modo precisa reconhecer o próprio gatilho.
 
-## Mudança que isso exigiu no `@smartleader/ui`
+## Não depende de versão do `@smartleader/ui`
 
-O `leftAction` do `TopMenu` renderizava **um** botão só, e já era o atalho de reabrir a
-DevFloatingBar. Passou a aceitar também um array (`TopMenuLeftAction[]`), ignorando entradas falsy
-pra permitir composição condicional inline. A forma de objeto continua válida · mudança aditiva.
-Ganhou também `active`, que marca o botão com `data-active` (o `leftAction` agora pode representar
-um modo ligado, não só um atalho que dispara e volta), e o `id` passou a sair no DOM como
-`data-action-id` · sem isso o modo não tem como reconhecer o próprio gatilho.
+O botão usa a forma de **objeto** do `leftAction` (`{ icon, ariaLabel, onClick }`), que é o contrato
+publicado do pacote · a ferramenta roda em qualquer instalação, sem clonar o `sml-ui` ao lado nem
+esperar release. Foi decisão explícita: ferramenta de desenvolvimento que exige versão nova de
+pacote não é usável por quem mais precisa dela (design).
 
-Depois de mexer no pacote: `npm run sml-ui:push`. **O push não alcança worktree que não esteja
-registrado no store do yalc** · nesse caso rodar `npx yalc update @smartleader/ui` dentro do
-worktree. E o push sozinho **não basta**: o Vite continua servindo o módulo em cache, então
-`rm -rf node_modules/.vite` + reiniciar o dev server. Sintoma de que faltou isso: a mudança anterior
-aparece na tela e a nova não (aqui o `aria-pressed` estava lá e o `data-action-id` não).
+Duas consequências de ficar no contrato antigo:
+
+- **Estado ligado vai no ícone**, não numa prop · o contrato não tem `active`.
+- **O gatilho é identificado por `aria-label`**, não por `data-*` · é o único atributo do botão que
+  o consumidor controla. Os rótulos são exportados de `componentSource.ts`
+  (`PICKER_TOGGLE_LABEL_ON/OFF` + `PICKER_TOGGLE_SELECTOR`) pra não virarem string mágica repetida.
+
+## O slot ficou livre porque a alça de reabrir voltou pra barra
+
+O `leftAction` cabe um botão só, e já era o atalho de reabrir a `DevFloatingBar` · com a barra
+fechada o componente retornava `null`, então aquele ícone era a **única** saída.
+
+A alça passou pro próprio `DevFloatingBar`, que fechado encolhe num botão no canto em vez de sumir.
+O botão de reabrir fica junto do que ele reabre, e o slot do TopMenu deixa de ser recurso disputado
+por qualquer afordância de sessão.
+

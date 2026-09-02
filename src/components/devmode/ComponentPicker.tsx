@@ -2,7 +2,12 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router';
 
 import { useComponentPicker } from '../../hooks/useComponentPicker';
-import { describeElement, formatDescription, type ElementDescription } from './componentSource';
+import {
+  PICKER_TOGGLE_SELECTOR,
+  describeElement,
+  formatDescription,
+  type ElementDescription,
+} from './componentSource';
 import styles from './ComponentPicker.module.css';
 
 interface Hovered {
@@ -10,11 +15,7 @@ interface Hovered {
   description: ElementDescription;
 }
 
-/* `id` do botão que liga o modo, no TopMenu · o DS o publica como
-   `data-action-id`. O overlay precisa reconhecê-lo porque intercepta o clique
-   na fase de captura: sem isso, clicar no botão pra DESLIGAR o modo seria lido
-   como uma seleção, e o usuário sairia com os dados do próprio botão copiados. */
-const TOGGLE_SELECTOR = '[data-action-id="component-picker"]';
+
 
 /* Camada de captura · só existe enquanto o modo está ligado.
 
@@ -36,7 +37,7 @@ function PickerOverlay({ onCopy }: { onCopy: (payload: string) => void }) {
     const el = document.elementFromPoint(event.clientX, event.clientY);
     if (!el || el === document.documentElement || el === document.body) return;
     /* Não destaca o próprio gatilho · ele não é alvo de seleção. */
-    if (el.closest(TOGGLE_SELECTOR)) {
+    if (el.closest(PICKER_TOGGLE_SELECTOR)) {
       setHovered(null);
       return;
     }
@@ -52,7 +53,7 @@ function PickerOverlay({ onCopy }: { onCopy: (payload: string) => void }) {
       if (!el) return;
 
       /* Clique no próprio gatilho = desistir. Só desliga, não copia nada. */
-      if (el.closest(TOGGLE_SELECTOR)) {
+      if (el.closest(PICKER_TOGGLE_SELECTOR)) {
         stop();
         return;
       }

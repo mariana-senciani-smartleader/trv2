@@ -274,3 +274,29 @@
   from { opacity: 0; transform: translateX(-50%) translateY(16px); }
   to   { opacity: 1; transform: translateX(-50%) translateY(0); }
 }
+
+/* Alça de reabrir · a barra fechada não some, encolhe.
+
+   Fica no canto, e não no centro onde a barra vive, pra não competir com o
+   conteúdo da tela nem sugerir que a barra ainda está lá. */
+.reopenHandle {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 400;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-full);
+  background: var(--sl-bg-primary);
+  color: var(--sl-text-secondary);
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(10, 13, 18, 0.12);
+}
+
+.reopenHandle:hover {
+  color: var(--sl-text-primary);
+  border-color: var(--sl-border-primary);
+}

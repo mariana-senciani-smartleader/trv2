@@ -7,7 +7,7 @@ import {
   SlidersHorizontal,
   User,
   MousePointerSquareDashed,
-  Wrench,
+  SquareDashedMousePointer,
 } from 'lucide-react';
 import {
   AppShell,
@@ -25,7 +25,6 @@ import US from 'country-flag-icons/react/3x2/US';
 import DE from 'country-flag-icons/react/3x2/DE';
 import type { LinkedAccount } from '../../contexts/LinkedAccountsContext';
 import { useCompanyDefaults } from '../../hooks/useCompanyDefaults';
-import { useDevMode } from '../../hooks/useDevMode';
 import { useFontFamily } from '../../hooks/useFontFamily';
 import type { FontFamily } from '../../contexts/FontFamilyContext';
 import { useLanguage } from '../../hooks/useLanguage';
@@ -39,6 +38,10 @@ import { useSidebarVariant } from '../../hooks/useSidebarVariant';
 import { useTheme } from '../../hooks/useTheme';
 import { useTopMenuCustom } from '../../hooks/useTopMenuCustom';
 import { useComponentPicker } from '../../hooks/useComponentPicker';
+import {
+  PICKER_TOGGLE_LABEL_OFF,
+  PICKER_TOGGLE_LABEL_ON,
+} from '../devmode/componentSource';
 import { NOTIF_DATA, buildDefaultNotifState } from '../../config/notifications';
 
 const ROLE_LABELS = {
@@ -102,7 +105,6 @@ export default function AppShellConnector({
     setLanguageDefault,
     setSidebarVariantDefault,
   } = useCompanyDefaults();
-  const { isDevMode, barOpen, openBar } = useDevMode();
 
   const communicationItems: CommunicationHubItem[] = [
     {
@@ -224,31 +226,30 @@ export default function AppShellConnector({
             onClick: () => setAccountModalOpen(true),
           },
           onSiaClick: openSia,
-          /* Dois atalhos dev-only à esquerda do sino · o `leftAction` do DS
-             aceita lista e ignora entradas falsy, então a composição fica
-             condicional aqui mesmo.
-
-             Seletor de componente · só em dev, porque a localização vem do
+          /* Seletor de componente · dev-only, porque a localização vem do
              `_debugStack` do fiber, que o React não popula em produção.
-             Reabrir a DevFloatingBar · some assim que a barra volta. */
-          leftAction: [
-            import.meta.env.DEV && {
-              id: 'component-picker',
-              icon: <MousePointerSquareDashed size={20} strokeWidth={2} />,
-              ariaLabel: pickerActive
-                ? 'Sair da seleção de componente'
-                : 'Selecionar componente da tela',
-              active: pickerActive,
-              onClick: togglePicker,
-            },
-            isDevMode &&
-              !barOpen && {
-                id: 'reopen-dev-bar',
-                icon: <Wrench size={20} strokeWidth={2} />,
-                ariaLabel: 'Reabrir barra de desenvolvedor',
-                onClick: openBar,
-              },
-          ],
+
+             Usa a forma de OBJETO do `leftAction` (um botão), que é o contrato
+             do `@smartleader/ui` publicado · assim a ferramenta funciona em
+             qualquer instalação, sem depender de versão nova do pacote. O
+             estado ligado aparece na troca do ícone, já que o contrato antigo
+             não tem prop de estado.
+
+             O slot ficou livre porque a alça de reabrir a DevFloatingBar voltou
+             pra própria barra. */
+          leftAction: import.meta.env.DEV
+            ? {
+                icon: pickerActive ? (
+                  <SquareDashedMousePointer size={20} strokeWidth={2.4} />
+                ) : (
+                  <MousePointerSquareDashed size={20} strokeWidth={2} />
+                ),
+                ariaLabel: pickerActive
+                  ? PICKER_TOGGLE_LABEL_ON
+                  : PICKER_TOGGLE_LABEL_OFF,
+                onClick: togglePicker,
+              }
+            : undefined,
           avisosOpen: newsOpen,
           avisosSlot: (
             <NewsPop
