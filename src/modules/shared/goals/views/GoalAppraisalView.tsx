@@ -5,6 +5,7 @@ import {
   ArrowUp,
   Check,
   ChevronLeft,
+  Download,
   History,
   MessageSquare,
   Minus,
@@ -14,6 +15,7 @@ import {
 } from 'lucide-react';
 import { Alert, Button } from '@smartleader/ui';
 
+import { csvFileName, downloadCsv, toCsv } from '../lib/csv';
 import { AttachEvidenceModal } from '../components/AttachEvidenceModal';
 import { GoalHistoryModal } from '../components/GoalHistoryModal';
 
@@ -326,14 +328,61 @@ function GoalAppraisal({ goal }: { goal: TrackedGoal }) {
       )}
 
       <div className={form.footerBar}>
+        {/* Cancelar à esquerda e terciário · sair não é uma alternativa à
+            conclusão, é o caminho de desistir. Deixá-lo ao lado do primário,
+            com peso de secundário, faz os dois disputarem a mesma decisão. */}
+        <Button variant="tertiary" onClick={() => navigate(backTo)}>
+          Cancelar
+        </Button>
         {blocked && (
           <span className={styles.blockedNote}>
             Anexe a evidência para concluir a apuração.
           </span>
         )}
         <span className={form.footerSpacer} />
-        <Button variant="secondary" onClick={() => navigate(backTo)}>
-          Cancelar
+        <Button
+          variant="secondary"
+          iconLeading={<Download size={16} />}
+          onClick={() =>
+            downloadCsv(
+              csvFileName('apuracao', goal.title),
+              toCsv(
+                [
+                  'Mês',
+                  'Planejado no mês',
+                  'Realizado no mês',
+                  'Desvio no mês (%)',
+                  'Planejado acumulado',
+                  'Realizado acumulado',
+                  'Desvio acumulado',
+                ],
+                rows.map((row) => {
+                  const planned = row.planned === '' ? null : Number(row.planned);
+                  const actual = row.actual === '' ? null : Number(row.actual);
+                  const acc = previewAccumulated(
+                    goal,
+                    row.monthIndex,
+                    rows.map((r) => ({
+                      monthIndex: r.monthIndex,
+                      planned: r.planned === '' ? null : Number(r.planned),
+                      actual: r.actual === '' ? null : Number(r.actual),
+                    })),
+                  );
+                  return [
+                    MONTH_SHORT[row.monthIndex],
+                    decimal2(planned),
+                    decimal2(actual),
+                    decimal2(previewDeviationPercent(planned, actual)),
+                    decimal2(acc.planned),
+                    decimal2(acc.actual),
+                    decimal2(acc.deviation),
+                  ];
+                }),
+              ),
+            )
+          }
+        >
+          Exportar
         </Button>
         <Button iconLeading={<Check size={16} />} onClick={handleSave} disabled={blocked}>
           Pronto!
