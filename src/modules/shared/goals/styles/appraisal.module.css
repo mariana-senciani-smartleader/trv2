@@ -90,12 +90,11 @@
 
 .cellInput.numeric {
   text-align: right;
-  /* Sem `width` em CSS · quem manda na largura é o atributo `size`, medido pelo
-     texto no JSX. CSS width ganha do `size`, e com largura fixa o campo parava
-     de crescer: valor longo rolava dentro do input em vez de alargar a coluna.
-     O `td` alinha à direita, então o campo encosta na borda da coluna e o
-     dígito fecha no mesmo pixel do rótulo. */
-  width: auto;
+  /* Piso é a célula inteira, teto é o texto digitado (a largura em `ch` vem do
+     JSX). Só `width` travava o crescimento · valor longo rolava dentro do input
+     em vez de alargar a coluna. Só `ch` deixava o campo mais estreito que a
+     coluna e cortava o placeholder em fonte mais larga que a Inter. */
+  min-width: 100%;
   padding-right: 0;
 }
 

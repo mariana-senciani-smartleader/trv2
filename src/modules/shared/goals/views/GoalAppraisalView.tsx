@@ -38,12 +38,6 @@ import styles from '../styles/appraisal.module.css';
 import shell from '../styles/goals.module.css';
 import form from '../styles/settings.module.css';
 
-/* Piso de largura do campo de realizado, em `ch` · cabe o placeholder "Insira o
-   valor" e deixa a coluna exatamente no tamanho do próprio título. Acima disso
-   quem manda é o valor digitado: o campo cresce, a coluna cresce junto e as
-   colunas de ação cedem espaço até o piso delas, que é o título. */
-const FIELD_MIN_CH = 11;
-
 const FAROL_CLASS: Record<Farol, string> = {
   below: styles.farolBelow,
   within: styles.farolWithin,
@@ -260,14 +254,14 @@ function GoalAppraisal({ goal }: { goal: TrackedGoal }) {
                       <input
                         className={`${styles.cellInput} ${styles.numeric}`}
                         type="number"
-                        /* Largura medida pelo texto, em `ch`. Não dá pra usar o
-                           atributo `size`: ele não se aplica a `type="number"`,
-                           e sem largura o Chrome joga o campo pros ~212px do
-                           padrão dele. Com largura fixa em CSS o problema era o
-                           oposto · o campo parava de crescer e um valor longo
-                           rolava dentro dele em vez de alargar a coluna. O `+1`
-                           é a folga do spinner do input numérico. */
-                        style={{ width: `${Math.max(FIELD_MIN_CH, row.actual.length + 1)}ch` }}
+                        /* Largura medida pelo texto, em `ch` · é o que faz a
+                           coluna crescer com o valor. O piso é a célula inteira,
+                           pelo `min-width: 100%` do CSS: um número fixo de `ch`
+                           cortava o placeholder quando a fonte escolhida é mais
+                           larga que a Inter. O atributo `size` não serve · não
+                           se aplica a `type="number"`. O `+1` é a folga do
+                           cursor e do spinner. */
+                        style={{ width: `${row.actual.length + 1}ch` }}
                         value={row.actual}
                         disabled={!editable}
                         /* Só no mês aberto · num mês congelado por encerramento
