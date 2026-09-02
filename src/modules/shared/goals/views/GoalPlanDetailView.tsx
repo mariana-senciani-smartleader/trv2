@@ -14,7 +14,6 @@ import {
 import { Button, DropdownMenu, Tag } from '@smartleader/ui';
 
 import { GoalsShell } from '../components/GoalsShell';
-import { TagContent } from '../components/TagContent';
 import { PLAN_FOLDER_TABS } from '../data/plan-tabs';
 import { CloseGoalModal } from '../components/CloseGoalModal';
 import { PLAN_STATUS_LABEL, closeGoal, findPerson, reactivateGoal } from '../data/goal-plans';
@@ -75,12 +74,16 @@ function GoalCard({
             <span className={`${styles.goalCode} ${closed ? styles.goalCodeClosed : ''}`.trim()}>
               {goal.code}
             </span>
-            <Tag size="sm" color={closed ? 'gray' : 'success'}>
-              <TagContent icon={<Scale size={13} />}>Peso: {goal.weightPercent}%</TagContent>
+            <Tag
+              size="sm"
+              color={closed ? 'gray' : 'success'}
+              leadingIcon={<Scale size={13} />}
+            >
+              Peso: {goal.weightPercent}%
             </Tag>
             {closed && (
-              <Tag size="sm" color="gray">
-                <TagContent icon={<Ban size={13} />}>Encerrada</TagContent>
+              <Tag size="sm" color="gray" leadingIcon={<Ban size={13} />}>
+                Encerrada
               </Tag>
             )}
           </div>
@@ -190,20 +193,17 @@ function PersonHeader({ person }: { person: PlanPerson }) {
                   ? 'brand'
                   : 'gray'
         }
+        leadingIcon={
+          status === 'approved' ? (
+            <Check size={13} />
+          ) : status === 'not-started' ? (
+            <Circle size={13} />
+          ) : (
+            <Clock size={13} />
+          )
+        }
       >
-        <TagContent
-          icon={
-            status === 'approved' ? (
-              <Check size={13} />
-            ) : status === 'not-started' ? (
-              <Circle size={13} />
-            ) : (
-              <Clock size={13} />
-            )
-          }
-        >
-          {PLAN_STATUS_LABEL[status]}
-        </TagContent>
+        {PLAN_STATUS_LABEL[status]}
       </Tag>
 
       <DropdownMenu

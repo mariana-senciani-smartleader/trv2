@@ -37,7 +37,7 @@ export function newConfigDraft(): PlanConfigDraft {
       minGoals: { enabled: true, value: 3 },
       maxGoals: { enabled: true, value: 5 },
       weightsMustTotal100: true,
-      allowOneOffGoals: true,
+      allowOneTimeGoals: true,
       /* Flag do card 86ak6ehbg · nasce desligada: o comportamento de hoje é o
          de "meta não encerra", e ligar é decisão explícita do Admin. */
       allowClosingGoals: false,

@@ -18,7 +18,6 @@ import {
 import { Button, Input, Select, Tag } from '@smartleader/ui';
 
 import { GoalsShell } from '../components/GoalsShell';
-import { TagContent } from '../components/TagContent';
 import { PLAN_FOLDER_TABS } from '../data/plan-tabs';
 import {
   PLAN_STATUS_COUNTS,
@@ -64,8 +63,8 @@ const STATUS_TAG: Record<PlanStatus, { color: 'success' | 'error' | 'warning' | 
 function PlanStatusTag({ status }: { status: PlanStatus }) {
   const { color, icon } = STATUS_TAG[status];
   return (
-    <Tag size="sm" color={color}>
-      <TagContent icon={icon}>{PLAN_STATUS_LABEL[status]}</TagContent>
+    <Tag size="sm" color={color} leadingIcon={icon}>
+      {PLAN_STATUS_LABEL[status]}
     </Tag>
   );
 }

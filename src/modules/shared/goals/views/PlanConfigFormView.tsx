@@ -181,8 +181,8 @@ export function PlanConfigFormView() {
                 description="Cada colaborador deve atribuir pesos às suas metas, garantindo que a soma total seja exatamente 100%."
               />
               <RuleRow
-                checked={draft.rules.allowOneOffGoals}
-                onChange={(allowOneOffGoals) => updateRules({ allowOneOffGoals })}
+                checked={draft.rules.allowOneTimeGoals}
+                onChange={(allowOneTimeGoals) => updateRules({ allowOneTimeGoals })}
                 label="Permitir criar metas pontuais"
                 description="Os colaboradores poderão criar metas pontuais que não fazem parte do plano de metas."
               />

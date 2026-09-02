@@ -375,10 +375,3 @@
   font-size: var(--sl-text-sm);
   color: var(--sl-text-secondary);
 }
-
-.tagContent {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  white-space: nowrap;
-}

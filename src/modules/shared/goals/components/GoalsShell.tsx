@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router';
-import { ModuleHeader, type ModuleHeaderTab } from '@smartleader/ui';
+import { FolderTabs, ModuleHeader, type ModuleHeaderTab } from '@smartleader/ui';
 
 import type { FolderTab } from '../types';
 import styles from '../styles/goals.module.css';
@@ -77,26 +77,20 @@ export function GoalsShell({ folderTabs, children, bare = false }: GoalsShellPro
 
       <div className={styles.body}>
         {folderTabs ? (
-          <div className={styles.tabbedSection}>
-            <div className={styles.folderTabs} role="tablist" aria-label="Seções do Plano de metas">
-              {folderTabs.map((tab) => {
-                const active = tab.id === activeFolder?.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    className={`${styles.folderTab} ${active ? styles.folderTabActive : ''}`.trim()}
-                    onClick={() => navigate(tab.path)}
-                  >
-                    {tab.label}
-                  </button>
-                );
-              })}
-            </div>
-            <div className={styles.panel}>{children}</div>
-          </div>
+          /* `FolderTabs` do DS · o padrão vivia aqui como CSS local até virar
+             componente do pacote. A aba é derivada da URL, então o `onChange`
+             navega em vez de guardar estado. */
+          <FolderTabs
+            tabs={folderTabs.map((tab) => ({ id: tab.id, label: tab.label }))}
+            value={activeFolder?.id ?? folderTabs[0].id}
+            onChange={(id) => {
+              const tab = folderTabs.find((t) => t.id === id);
+              if (tab) navigate(tab.path);
+            }}
+            ariaLabel="Seções do Plano de metas"
+          >
+            {children}
+          </FolderTabs>
         ) : bare ? (
           children
         ) : (

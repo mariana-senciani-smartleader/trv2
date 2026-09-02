@@ -82,25 +82,40 @@ export interface NumericRule {
   value: number;
 }
 
-/** Seção "Regras do plano de metas" do formulário de configuração. */
+/**
+ * Seção "Regras do plano de metas" do formulário de configuração.
+ *
+ * Espelha colunas de `goal_plan` na API · ver `rules/api-contract.ts` para o
+ * nome exato de cada uma. Campo novo aqui só com coluna correspondente lá.
+ */
 export interface PlanRules {
+  /** `allow_minimum_goal_count` + `minimum_goal_count` */
   minGoals: NumericRule;
+  /** `allow_maximum_goal_count` + `maximum_goal_count` */
   maxGoals: NumericRule;
+  /** `goals_weights_must_total_100` */
   weightsMustTotal100: boolean;
-  allowOneOffGoals: boolean;
-  /** Flag do card 86ak6ehbg · libera Encerrar/Reativar meta no plano. */
+  /** `allow_one_time_goals` */
+  allowOneTimeGoals: boolean;
+  /**
+   * Flag do card 86ak6ehbg · libera Encerrar/Reativar meta no plano.
+   * Coluna a criar: `goal_plan.allow_goal_closure`.
+   */
   allowClosingGoals: boolean;
   /**
    * Switch do card 86ak6tjyf · exige pelo menos um arquivo de evidência para
    * salvar a apuração de QUALQUER meta do plano (hoje o anexo só existe em meta
    * SMART, e opcional).
+   * Coluna a criar: `goal_plan.require_appraisal_evidence`.
    */
   evidenceRequired: boolean;
 }
 
-/** Seção "Regras do range de metas". */
+/** Seção "Regras do range de metas" · também colunas de `goal_plan`. */
 export interface RangeRules {
+  /** `use_default_range`, com `default_min_range` e `default_max_range`. */
   defaultRange: boolean;
+  /** `editable_fields` · a API guarda a lista de campos, não um booleano. */
   fieldVisibility: boolean;
 }
 
@@ -132,7 +147,8 @@ export type Farol = 'below' | 'within' | 'above';
 
 /* Mesmo shape do `UploadedFile` do DS (id/name/size em bytes), pra alimentar o
    FileUpload sem tradução. Sem `progress`/`status`: o protótipo não sobe nada,
-   o arquivo escolhido já entra como completo. */
+   o arquivo escolhido já entra como completo.
+   Persiste como `goals_attachment`, vinculado a `goals_counting_id`. */
 export interface AppraisalAttachment {
   id: string;
   name: string;
@@ -142,10 +158,13 @@ export interface AppraisalAttachment {
 }
 
 /** Uma linha da tabela de apuração · um mês do ciclo. */
+/** Uma linha de `goals_counting` · a apuração de um mês. */
 export interface MonthlyAppraisal {
-  /** 0 = Janeiro. */
+  /** 0 = Janeiro. A API usa `target_month` de 1 a 12 · converter na fronteira. */
   monthIndex: number;
+  /** `goals_counting.target_situation` */
   planned: number | null;
+  /** `goals_counting.actual_situation` */
   actual: number | null;
   attachments: AppraisalAttachment[];
   actionPlanCount: number;
