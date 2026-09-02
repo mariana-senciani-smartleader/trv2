@@ -20,6 +20,32 @@
   pointer-events: none;
 }
 
+/* Saída · a barra desliza até a borda direita, que é onde a aba de reabrir
+   fica. O movimento existe pra dizer PARA ONDE ela foi · sem ele, a barra
+   some do centro e a aba aparece na lateral sem ligação entre as duas coisas.
+
+   O alvo é `calc(50vw - 100%)`: o dock está em `left: 50%`, então a borda
+   esquerda dele já está em 50vw · deslocar pela própria largura encosta a
+   borda direita na da janela. Vale pra qualquer largura, sem número mágico. */
+@keyframes devBarSlideOut {
+  from {
+    transform: translateX(-50%) scale(1);
+    opacity: 1;
+  }
+  55% {
+    opacity: 1;
+  }
+  to {
+    transform: translateX(calc(50vw - 100%)) scale(0.86);
+    opacity: 0;
+  }
+}
+
+.dockClosing {
+  animation: devBarSlideOut 0.34s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  pointer-events: none;
+}
+
 /* Elemento único · pílula colapsada que morfa na barra completa.
    Largura expandida fixa (medida no runtime · ~248px pros 5 controles +
    3 separadores). Atualizar se o conjunto de controles mudar. */
@@ -49,7 +75,8 @@
 }
 
 .dock:hover .bar,
-.dock:focus-within .bar {
+.dock:focus-within .bar,
+.dockClosing .bar {
   width: 248px;
   height: 48px;
   padding: 6px 8px;
@@ -79,7 +106,8 @@
 }
 
 .dock:hover .content,
-.dock:focus-within .content {
+.dock:focus-within .content,
+.dockClosing .content {
   opacity: 1;
   transform: scale(1);
   pointer-events: auto;
@@ -301,6 +329,21 @@
   cursor: pointer;
   opacity: 0.7;
   transition: opacity 0.15s ease, color 0.15s ease, width 0.15s ease;
+  animation: devTabIn 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Entrada · continua o movimento de onde a barra parou. Sem `fill-mode`
+   de propósito: terminada a animação o elemento volta às regras base, e o
+   hover (que muda largura e opacidade) volta a valer. */
+@keyframes devTabIn {
+  from {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+  to {
+    opacity: 0.7;
+    transform: translateX(0);
+  }
 }
 
 .reopenHandle:hover,
@@ -308,4 +351,16 @@
   width: 32px;
   color: var(--sl-text-secondary);
   opacity: 1;
+}
+
+/* Quem pediu menos movimento não recebe o deslize · a barra some e a aba
+   aparece, sem trajeto. */
+@media (prefers-reduced-motion: reduce) {
+  .dockClosing {
+    animation-duration: 0.01ms;
+  }
+
+  .reopenHandle {
+    animation: none;
+  }
 }

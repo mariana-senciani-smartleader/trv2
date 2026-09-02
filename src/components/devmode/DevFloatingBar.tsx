@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Crown, Shield, Users, User, Sparkles, Sun, Moon, Wrench, X } from 'lucide-react';
 import { Icon } from '@smartleader/ui';
 import { useProfile } from '../../hooks/useProfile';
@@ -30,6 +30,28 @@ export default function DevFloatingBar() {
   const { start: startOnboarding, active: onboardingActive } = useOnboarding();
   const { isDark, toggleTheme } = useTheme();
   const [switchOpen, setSwitchOpen] = useState(false);
+  /* Mantém a barra montada durante a saída · sem isso o desmonte é imediato e
+     não há o que animar. Dirigido pelo clique, não por effect (invariante 10). */
+  const [closing, setClosing] = useState(false);
+  const closeTimer = useRef<number | null>(null);
+
+  useEffect(
+    () => () => {
+      if (closeTimer.current) window.clearTimeout(closeTimer.current);
+    },
+    [],
+  );
+
+  /* Casado com a duração de `devBarSlideOut` no CSS · a troca pela aba acontece
+     quando a barra já encostou na borda direita. */
+  const handleClose = () => {
+    if (closing) return;
+    setClosing(true);
+    closeTimer.current = window.setTimeout(() => {
+      closeBar();
+      setClosing(false);
+    }, 340);
+  };
 
   if (!isDevMode) return null;
 
@@ -58,7 +80,9 @@ export default function DevFloatingBar() {
 
   return (
     <>
-      <div className={`${styles.dock} ${barHidden ? styles.barHidden : ''}`}>
+      <div
+        className={`${styles.dock} ${barHidden ? styles.barHidden : ''} ${closing ? styles.dockClosing : ''}`.trim()}
+      >
         <div className={styles.bar} aria-label="Controles de desenvolvedor">
         <div className={styles.content}>
         <button
@@ -116,8 +140,8 @@ export default function DevFloatingBar() {
         <button
           type="button"
           className={`${styles.toolBtn} ${styles.toolBtnClose} ${styles.tooltipHost}`}
-          onClick={closeBar}
-          data-tooltip="Fechar barra · reabre pela alça no canto"
+          onClick={handleClose}
+          data-tooltip="Fechar barra · reabre pela aba na borda"
           aria-label="Fechar barra de desenvolvedor"
         >
           <X size={18} strokeWidth={2} />
