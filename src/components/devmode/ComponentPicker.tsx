@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router';
+import { Icon } from '@smartleader/ui';
 
 import { useComponentPicker } from '../../hooks/useComponentPicker';
 import {
+  PICKER_TOGGLE_LABEL_OFF,
+  PICKER_TOGGLE_LABEL_ON,
   PICKER_TOGGLE_SELECTOR,
   describeElement,
   formatDescription,
@@ -74,14 +77,31 @@ function PickerOverlay({ onCopy }: { onCopy: (payload: string) => void }) {
         try {
           await navigator.clipboard.writeText(payload);
         } catch {
+          /* Fallback do clipboard · precisa de um campo real, focado e
+             selecionado. Duas armadilhas, as duas já custaram uma tela torta:
+
+             1. `position: fixed` SEM `top`/`left` mantém a posição estática do
+                elemento · appendChild no fim do body coloca isso depois de todo
+                o conteúdo, muitas vezes fora da viewport. Daí `top: 0; left: 0`.
+             2. `select()` foca o campo, e focar rola o container mais próximo
+                pra revelá-lo. Era o que empurrava o shell pra baixo e deixava a
+                faixa vazia no topo. `focus({ preventScroll: true })` +
+                `setSelectionRange` seleciona sem mover a página.
+
+             O foco anterior volta no fim, senão o focus trap de uma modal
+             aberta fica sem âncora. */
+          const previous = document.activeElement;
           const area = document.createElement('textarea');
           area.value = payload;
-          area.style.position = 'fixed';
-          area.style.opacity = '0';
+          area.readOnly = true;
+          area.style.cssText =
+            'position:fixed;top:0;left:0;width:1px;height:1px;padding:0;border:0;opacity:0;pointer-events:none;';
           document.body.appendChild(area);
-          area.select();
+          area.focus({ preventScroll: true });
+          area.setSelectionRange(0, payload.length);
           document.execCommand('copy');
           area.remove();
+          if (previous instanceof HTMLElement) previous.focus({ preventScroll: true });
         }
       })();
 
@@ -101,9 +121,30 @@ function PickerOverlay({ onCopy }: { onCopy: (payload: string) => void }) {
       }
     };
 
+    /* Interceptar só `click` não bastava.
+
+       `mousedown`/`pointerdown` continuavam chegando na aplicação, e é neles
+       que começa todo arrasto: dnd-kit, resize de painel, slider. Uma seleção
+       em cima de uma alça de arrasto abria o gesto e o `click` engolido nunca
+       o fechava · a tela ficava com um arrasto pela metade, que é a "tela
+       redimensionada sozinha". Engolir a descida do ponteiro fecha a classe
+       inteira: no modo de seleção, ponteiro só seleciona.
+
+       O gatilho é a exceção · ele precisa receber o próprio clique pra
+       desligar o modo. */
+    const swallow = (event: Event) => {
+      const target = event.target;
+      if (target instanceof Element && target.closest(PICKER_TOGGLE_SELECTOR)) return;
+      event.preventDefault();
+      event.stopPropagation();
+    };
+
+    const swallowed = ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'dblclick'];
+
     document.addEventListener('mousemove', handleMove, true);
     document.addEventListener('click', handleClick, true);
     document.addEventListener('keydown', handleKey, true);
+    swallowed.forEach((type) => document.addEventListener(type, swallow, true));
     const previousCursor = document.body.style.cursor;
     document.body.style.cursor = 'crosshair';
 
@@ -111,6 +152,7 @@ function PickerOverlay({ onCopy }: { onCopy: (payload: string) => void }) {
       document.removeEventListener('mousemove', handleMove, true);
       document.removeEventListener('click', handleClick, true);
       document.removeEventListener('keydown', handleKey, true);
+      swallowed.forEach((type) => document.removeEventListener(type, swallow, true));
       document.body.style.cursor = previousCursor;
     };
   }, [handleMove, handleClick, stop]);
@@ -169,7 +211,7 @@ function PickerOverlay({ onCopy }: { onCopy: (payload: string) => void }) {
    A localização vem do `_debugStack` do fiber, que o React só popula em
    desenvolvimento · em produção o componente não renderiza nada. */
 export function ComponentPicker() {
-  const { active } = useComponentPicker();
+  const { active, toggle } = useComponentPicker();
   const [copied, setCopied] = useState<string | null>(null);
   const timer = useRef<number | null>(null);
 
@@ -190,6 +232,21 @@ export function ComponentPicker() {
 
   return (
     <>
+      {/* Gatilho · aba colada na borda direita, logo acima da aba da barra de
+          dev. Fica aqui, e não no TopMenu, porque o header fica atrás do
+          backdrop de qualquer modal · e é com modal aberta que mais se quer
+          apontar um componente. Empilhamento no topo de tudo, pelo CSS. */}
+      <button
+        type="button"
+        data-picker-toggle=""
+        className={`${styles.toggleTab} ${active ? styles.toggleTabActive : ''}`.trim()}
+        onClick={toggle}
+        aria-pressed={active}
+        aria-label={active ? PICKER_TOGGLE_LABEL_ON : PICKER_TOGGLE_LABEL_OFF}
+      >
+        <Icon name={active ? 'x-close' : 'cursor-click-01'} size={14} />
+      </button>
+
       {active && <PickerOverlay onCopy={handleCopy} />}
       {copied && (
         <div className={styles.toast} role="status">

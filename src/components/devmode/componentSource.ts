@@ -8,22 +8,22 @@
    O `@vitejs/plugin-react` v6 largou o Babel (usa oxc), então a alternativa de
    carimbar `data-source` no JSX não estava disponível. */
 
-/* Rótulos do botão que liga o modo, no TopMenu.
+/* Rótulos e marca do gatilho que liga o modo.
 
-   Moram aqui, e não no consumidor, porque o overlay precisa RECONHECER o
-   próprio gatilho no DOM: ele intercepta clique na fase de captura, então sem
-   isso clicar no botão pra desistir seria lido como uma seleção e sairia
-   copiando os dados do próprio botão.
+   Moram aqui, e não junto do botão, porque o overlay precisa RECONHECER o
+   próprio gatilho no DOM: ele intercepta ponteiro e clique na fase de captura,
+   então sem isso clicar no botão pra desistir seria lido como uma seleção e
+   sairia copiando os dados do próprio botão.
 
-   A identificação é por `aria-label` de propósito · é o único atributo que o
-   `leftAction` do `@smartleader/ui` publicado deixa o consumidor controlar.
-   Marcar com `data-*` exigiria versão nova do pacote, e a ferramenta ficaria
-   presa a um release. */
+   A identificação é por `data-picker-toggle`. Antes era por `aria-label`,
+   porque o gatilho vivia no `leftAction` do `@smartleader/ui` e aquele era o
+   único atributo que o consumidor controlava. O gatilho virou aba própria do
+   Nutshell (o header fica atrás do backdrop de qualquer modal), então o
+   atributo voltou a ser nosso · e um `data-*` não quebra se o rótulo mudar. */
 export const PICKER_TOGGLE_LABEL_OFF = 'Selecionar componente da tela';
 export const PICKER_TOGGLE_LABEL_ON = 'Sair da seleção de componente';
 
-export const PICKER_TOGGLE_SELECTOR =
-  `[aria-label="${PICKER_TOGGLE_LABEL_OFF}"],[aria-label="${PICKER_TOGGLE_LABEL_ON}"]`;
+export const PICKER_TOGGLE_SELECTOR = '[data-picker-toggle]';
 
 /** Um quadro de pilha já resolvido para caminho do repo. */
 export interface SourceLocation {

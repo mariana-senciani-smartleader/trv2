@@ -35,11 +35,6 @@ import { useSiaActions } from '@smartleader/ui';
 import { useSidebarVariant } from '../../hooks/useSidebarVariant';
 import { useTheme } from '../../hooks/useTheme';
 import { useTopMenuCustom } from '../../hooks/useTopMenuCustom';
-import { useComponentPicker } from '../../hooks/useComponentPicker';
-import {
-  PICKER_TOGGLE_LABEL_OFF,
-  PICKER_TOGGLE_LABEL_ON,
-} from '../devmode/componentSource';
 import { NOTIF_DATA, buildDefaultNotifState } from '../../config/notifications';
 
 const ROLE_LABELS = {
@@ -88,7 +83,6 @@ export default function AppShellConnector({
   const { preference: themePreference, setPreference: setThemePreference } = useTheme();
   const { fontFamily, setFontFamily } = useFontFamily();
   const { colors: headerColors, setColors: setHeaderColors } = useTopMenuCustom();
-  const { active: pickerActive, toggle: togglePicker } = useComponentPicker();
   const { variant: sidebarVariant, setVariant: setSidebarVariant, isModern, isCollapsed, toggleCollapsed } = useSidebarVariant();
   const { isOpen: newsOpen, variant: newsVariant, dismiss: dismissNews } = useNewsPop();
   const { activeAccount, otherAccounts, isAdmin, removeAccount } = useLinkedAccounts();
@@ -224,33 +218,18 @@ export default function AppShellConnector({
             onClick: () => setAccountModalOpen(true),
           },
           onSiaClick: openSia,
-          /* Seletor de componente · dev-only, porque a localização vem do
-             `_debugStack` do fiber, que o React não popula em produção.
+          /* O gatilho do seletor de componente NÃO mora aqui.
 
-             Usa a forma de OBJETO do `leftAction` (um botão), que é o contrato
-             do `@smartleader/ui` publicado · assim a ferramenta funciona em
-             qualquer instalação, sem depender de versão nova do pacote. O
-             estado ligado aparece na troca do ícone, já que o contrato antigo
-             não tem prop de estado.
+             Morou: era o `leftAction` do TopMenu. O backdrop de qualquer modal
+             se pinta por cima do header (`elementFromPoint` sobre o botão
+             devolve o overlay da modal), então com uma modal aberta · que é
+             justo quando se quer apontar um componente dela · o botão ficava
+             inalcançável. Subir o z-index dele exigiria mexer no CSS do
+             `@smartleader/ui` (invariante 12).
 
-             O slot ficou livre porque a alça de reabrir a DevFloatingBar voltou
-             pra própria barra. */
-          leftAction: import.meta.env.DEV
-            ? {
-                /* `Icon` do DS em vez de lucide direto · é o conjunto mapeado
-                   do Figma (invariante 5) e tira a dependência de nome de ícone
-                   existir na versão de `lucide-react` que o consumidor instalou. */
-                icon: pickerActive ? (
-                  <Icon name="x-close" size={20} />
-                ) : (
-                  <Icon name="cursor-click-01" size={20} />
-                ),
-                ariaLabel: pickerActive
-                  ? PICKER_TOGGLE_LABEL_ON
-                  : PICKER_TOGGLE_LABEL_OFF,
-                onClick: togglePicker,
-              }
-            : undefined,
+             O gatilho virou uma aba própria, em `devmode/ComponentPicker.tsx`,
+             colada na borda direita acima da aba da barra de dev e acima de
+             qualquer camada da UI. */
           avisosOpen: newsOpen,
           avisosSlot: (
             <NewsPop

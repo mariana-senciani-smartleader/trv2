@@ -7,9 +7,9 @@ related: [../conventions/contexts.md, ../conventions/sml-ui-sync.md]
 
 # Seletor de componente
 
-Botão ao lado do sino no TopMenu que liga um modo de seleção: passar o mouse destaca o elemento e
-mostra componente + arquivo:linha; clicar copia o bloco pra área de transferência. Serve pra apontar
-um ponto da UI num chat sem mandar print.
+Aba discreta na borda direita da janela que liga um modo de seleção: passar o mouse destaca o
+elemento e mostra componente + arquivo:linha; clicar copia o bloco pra área de transferência. Serve
+pra apontar um ponto da UI num chat sem mandar print. `Alt+C` liga e desliga sem o mouse; `Esc` sai.
 
 ## De onde vem a localização
 
@@ -35,7 +35,7 @@ retorna `null` sob `import.meta.env.DEV`.
 - `contexts/ComponentPickerContext.ts` + `ComponentPickerProvider.tsx` (split do invariante 9)
 - `hooks/useComponentPicker.ts`
 - `components/devmode/componentSource.ts` · leitura de fiber, pilha e classes de CSS Module
-- `components/devmode/ComponentPicker.tsx` · overlay
+- `components/devmode/ComponentPicker.tsx` · gatilho (a aba) + overlay
 
 O overlay é **montado condicionalmente** pelo pai (`{active && <PickerOverlay/>}`) em vez de ler
 `active` por dentro. É o que dispensa resetar `hovered` num effect · o estado nasce e morre com o
@@ -52,24 +52,70 @@ do botão. Por isso o overlay ignora cliques (e hover) dentro de
 `[data-action-id="component-picker"]`, e ali só desliga. Vale pra qualquer botão que ligue um modo
 que intercepta clique: o modo precisa reconhecer o próprio gatilho.
 
-## Não depende de versão do `@smartleader/ui`
+## O gatilho é uma aba, não um botão no header
 
-O botão usa a forma de **objeto** do `leftAction` (`{ icon, ariaLabel, onClick }`), que é o contrato
-publicado do pacote · a ferramenta roda em qualquer instalação, sem clonar o `sml-ui` ao lado nem
-esperar release. Foi decisão explícita: ferramenta de desenvolvimento que exige versão nova de
-pacote não é usável por quem mais precisa dela (design).
+Morou no `leftAction` do TopMenu por uma boa razão (é o contrato publicado do `@smartleader/ui`, e
+ferramenta de dev que exige versão nova de pacote não é usável por quem mais precisa dela). Saiu de
+lá por uma razão melhor: **o backdrop de qualquer modal se pinta por cima do header**. Com uma modal
+aberta · que é justo quando se quer apontar um componente dela · `elementFromPoint` sobre o botão
+devolvia o overlay da modal, e o clique nunca chegava. Levantar o z-index do botão exigiria mexer no
+CSS do pacote, proibido pelo invariante 12.
 
-Duas consequências de ficar no contrato antigo:
+A aba vive em `ComponentPicker.tsx` com CSS próprio, logo **acima da aba da barra de dev**: a
+vizinha ocupa a faixa de 16px a 48px da base, então esta fica em `bottom: 54px`, mesma linguagem
+(`right: 0`, sem borda direita, raio só à esquerda). Ligada, assume a cor da marca e não recua no
+hover · o estado precisa ler à distância, porque o cursor está em cruz do outro lado da tela.
 
-- **Estado ligado vai no ícone**, não numa prop · o contrato não tem `active`.
-- **O gatilho é identificado por `aria-label`**, não por `data-*` · é o único atributo do botão que
-  o consumidor controla. Os rótulos são exportados de `componentSource.ts`
-  (`PICKER_TOGGLE_LABEL_ON/OFF` + `PICKER_TOGGLE_SELECTOR`) pra não virarem string mágica repetida.
+**`z-index: 2147482900`**, cem abaixo do overlay do próprio seletor. Precisa vencer qualquer camada
+da UI (backdrop de modal do DS é 500), senão a aba reproduz o problema que ela existe pra resolver.
+Fica sob o destaque e o rótulo porque aqueles são a camada de leitura.
 
-## O slot ficou livre porque a alça de reabrir voltou pra barra
+Duas heranças do tempo do TopMenu:
+
+- **Estado ligado vai no ícone** (`cursor-click-01` ↔ `x-close`, ambos do `Icon` do DS · invariante
+  5), não em cor sozinha.
+- **O gatilho é identificado por `data-picker-toggle`**, exportado como `PICKER_TOGGLE_SELECTOR` de
+  `componentSource.ts`. Era por `aria-label` enquanto o elemento era do DS e aquele era o único
+  atributo sob controle do consumidor; agora o elemento é nosso, e um `data-*` não quebra se o
+  rótulo mudar.
+
+## No modo de seleção, ponteiro só seleciona
+
+Interceptar só `click` não bastava. `pointerdown` e `mousedown` continuavam chegando na aplicação, e
+é neles que começa **todo arrasto**: dnd-kit, resize de painel, slider. Uma seleção em cima de uma
+alça de arrasto abria o gesto, e o `click` engolido nunca o fechava · a tela ficava com um arrasto
+pela metade. Foi assim que uma sessão de design terminou com a tela "redimensionada sozinha".
+
+O overlay engole, em captura, `pointerdown`, `mousedown`, `pointerup`, `mouseup` e `dblclick`. O
+`preventDefault` também tira o foco e a seleção de texto do caminho, então o modo não escreve em
+campo nem arrasta nada. O gatilho é a exceção · precisa receber o próprio clique pra desligar.
+
+## O fallback do clipboard não pode rolar a página
+
+`navigator.clipboard.writeText` falha quando o documento não está focado ou a permissão é negada, e
+aí entra o `textarea` + `execCommand`. Duas armadilhas ali, as duas custaram tela torta:
+
+- **`position: fixed` sem `top`/`left` mantém a posição estática do elemento.** Um `appendChild` no
+  fim do `body` põe isso depois de todo o conteúdo, muitas vezes fora da viewport.
+- **`select()` foca o campo, e focar rola o container mais próximo pra revelá-lo.** Era o que
+  empurrava o shell pra baixo e deixava a faixa vazia no topo da janela.
+
+A forma correta é `top: 0; left: 0`, 1px, `focus({ preventScroll: true })` e `setSelectionRange`. O
+foco anterior é devolvido no fim, senão o focus trap de uma modal aberta fica sem âncora.
+
+## Atalho de teclado
+
+`Alt+C` liga e desliga, por listener em captura no `document` (`ComponentPickerProvider`). Nasceu
+como saída para o header coberto e ficou depois da aba: teclado não disputa empilhamento e roda
+antes de qualquer handler de modal, inclusive do focus trap. Casa por `event.code === 'KeyC'` **ou**
+`event.key === 'c'` · o primeiro ignora layout, o segundo cobre evento sintético (que chega sem
+`code`). Sem `ctrl`/`meta` pra não colidir com o inspetor do Chrome.
+
+## A alça de reabrir a barra também saiu do TopMenu
 
 O `leftAction` cabe um botão só, e já era o atalho de reabrir a `DevFloatingBar` · com a barra
-fechada o componente retornava `null`, então aquele ícone era a **única** saída.
+fechada o componente retornava `null`, então aquele ícone era a **única** saída. Hoje o slot está
+vazio: as duas afordâncias de sessão moram na borda direita, uma acima da outra.
 
 A alça passou pro próprio `DevFloatingBar`, que fechado encolhe numa **aba colada na borda direita**
 em vez de sumir · `right: 0`, sem borda do lado direito, raio só nos cantos esquerdos. Um botão
