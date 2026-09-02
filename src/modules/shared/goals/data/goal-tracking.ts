@@ -1,120 +1,30 @@
 import { needsEvidence, previewAccumulated, previewDeviation, previewPercent } from '../rules';
 import type { MonthlyAppraisal, TrackedGoal } from '../types';
+import { listPeople, replaceGoal } from './goal-plans';
 
-/* Store do acompanhamento de metas · DESCARTÁVEL.
+/* Acompanhamento de metas · DERIVAÇÃO, não store.
  *
- * Só guarda e devolve dados; vira chamada de API na implementação real. Os
- * cálculos e as decisões vivem em `../rules`, que é a parte que se reaproveita.
- * Não voltar a pôr regra aqui. */
+ * As metas vivem em `goal-plans.ts`, uma por pessoa. Esta tela é a mesma lista
+ * vista de outro ângulo: todas as metas do plano, com o dono ao lado. Antes
+ * havia um segundo array aqui, com as mesmas metas em outros objetos · encerrar
+ * no plano não tinha efeito nenhum na apuração, que é exatamente o que o DoD
+ * proíbe. */
 
-function emptyMonths(): MonthlyAppraisal[] {
-  return Array.from({ length: 12 }, (_, monthIndex) => ({
-    monthIndex,
-    planned: null,
-    actual: null,
-    /* Sem apuração salva não há estatística do servidor · a tela usa `preview*`
-       em vez de inventar um número e mostrá-lo como apurado. */
-    statistics: null,
-    attachments: [],
-    actionPlanCount: 0,
-    noteCount: 0,
-  }));
-}
-
-/** Semeia só o mês de dezembro · é o retrato dos prints de referência. */
-function withDecember(planned: number, actual: number, attachments = 0): MonthlyAppraisal[] {
-  const months = emptyMonths();
-  months[11] = {
-    monthIndex: 11,
-    planned,
-    actual,
-    /* Semeado como o servidor devolveria · acumulado é só dezembro porque os
-       outros meses não têm lançamento. */
-    statistics: {
-      percentage: previewPercent(planned, actual),
-      deviation: previewDeviation(planned, actual),
-      accumulatedPlanned: planned,
-      accumulatedActual: actual,
-    },
-    attachments: Array.from({ length: attachments }, (_, i) => ({
-      id: `att-${i}`,
-      name: `evidencia-${i + 1}.pdf`,
-      size: 245_760,
-      type: 'application/pdf',
-    })),
-    actionPlanCount: 0,
-    noteCount: 0,
-    /* Já existiam antes de qualquer ativação do switch · é o caso do cenário 5. */
-    savedBeforeEvidenceRule: true,
-  };
-  return months;
-}
-
-let goals: TrackedGoal[] = [
-  {
-    id: 'aumentar-teste',
-    title: 'Aumentar Teste',
-    ownerName: 'A Dell',
-    unit: 'UN',
-    weight: 100,
-    planName: 'Nova configuração de plano de metas',
-    minPercent: 100,
-    maxPercent: 300,
-    dueDateLabel: '31/12/2025',
-    annualResultPercent: 0,
-    direction: 'up',
-    months: withDecember(1000, 850, 2),
-  },
-  {
-    id: 'reach-teste-2',
-    title: 'Reach Teste 2',
-    ownerName: 'User Metas',
-    unit: 'US$',
-    weight: 50,
-    planName: 'Nova configuração de plano de metas',
-    minPercent: 100,
-    maxPercent: 300,
-    dueDateLabel: '31/12/2025',
-    annualResultPercent: 0,
-    direction: 'up',
-    months: withDecember(1000, 900),
-  },
-  {
-    id: 'reach-teste',
-    title: 'Reach Teste',
-    ownerName: 'User Metas',
-    unit: 'R$',
-    weight: 50,
-    planName: 'Nova configuração de plano de metas',
-    minPercent: 100,
-    maxPercent: 300,
-    dueDateLabel: '31/12/2025',
-    annualResultPercent: 0,
-    direction: 'up',
-    months: withDecember(1000, 900),
-  },
-  {
-    id: 'alcancar-cesa',
-    title: 'Alcançar cesa',
-    ownerName: 'A Dell',
-    unit: 'UN',
-    weight: 100,
-    planName: 'Nova configuração de plano de metas',
-    minPercent: 100,
-    maxPercent: 300,
-    dueDateLabel: '31/12/2025',
-    annualResultPercent: 0,
-    direction: 'up',
-    months: emptyMonths(),
-  },
-];
+const PLAN_NAME = 'Nova configuração de plano de metas';
 
 export function listTrackedGoals(): TrackedGoal[] {
-  return goals;
+  return listPeople().flatMap((person) =>
+    person.goals.map((goal) => ({
+      ...goal,
+      ownerId: person.id,
+      ownerName: person.name,
+      planName: PLAN_NAME,
+    })),
+  );
 }
 
 export function findTrackedGoal(goalId: string | undefined): TrackedGoal | undefined {
-  return goals.find((g) => g.id === goalId);
+  return listTrackedGoals().find((goal) => goal.id === goalId);
 }
 
 /* ---------- Resumo do topo ---------- */
@@ -150,6 +60,23 @@ export function saveAppraisal(
   input: SaveAppraisalInput,
   evidenceRequired: boolean,
 ): SaveAppraisalResult {
+  const goal = findTrackedGoal(input.goalId);
+  if (!goal) return { ok: false, error: 'Meta não encontrada.' };
+
+  /* Meta encerrada não recebe lançamento nos meses seguintes ao de referência ·
+     é o DoD do card 86ak6ehbg, e o motivo de os dois modelos terem sido unidos:
+     antes esta checagem era impossível, porque a apuração não sabia do
+     encerramento. */
+  if (goal.state === 'closed' && goal.closure) {
+    const closedAt = Number(goal.closure.referenceMonth.split('-')[1]) - 1;
+    if (input.monthIndex > closedAt) {
+      return {
+        ok: false,
+        error: 'Meta encerrada · os meses posteriores ao de referência não recebem apuração.',
+      };
+    }
+  }
+
   /* Mesma função que a tela usa para desabilitar o botão · a UI antecipa o
      bloqueio, este ponto é quem realmente rejeita (equivalente ao backend). */
   const blocked = needsEvidence(
@@ -160,42 +87,36 @@ export function saveAppraisal(
     return { ok: false, error: 'Anexe pelo menos um arquivo de evidência para salvar a apuração.' };
   }
 
-  goals = goals.map((goal) => {
-    if (goal.id !== input.goalId) return goal;
-
-    const months = goal.months.map((m) =>
-      m.monthIndex !== input.monthIndex
-        ? m
-        : {
-            ...m,
-            planned: input.planned,
-            actual: input.actual,
-            attachments: input.attachments,
-            /* Deixa de ser "anterior à regra" assim que é salva de novo. */
-            savedBeforeEvidenceRule: false,
-          },
-    );
-
-    /* O servidor devolve as estatísticas recalculadas na resposta do save · aqui
-       o store as monta para manter o contrato. Acumulado muda em cascata a
-       partir do mês editado, então recalcula todos. */
-    const withStats = months.map((m, index) => {
-      if (m.planned === null && m.actual === null) return { ...m, statistics: null };
-      const upTo = { ...goal, months };
-      const acc = previewAccumulated(upTo, index, []);
-      return {
-        ...m,
-        statistics: {
-          percentage: previewPercent(m.planned, m.actual),
-          deviation: previewDeviation(m.planned, m.actual),
-          accumulatedPlanned: acc.planned,
-          accumulatedActual: acc.actual,
+  const months = goal.months.map((m) =>
+    m.monthIndex !== input.monthIndex
+      ? m
+      : {
+          ...m,
+          planned: input.planned,
+          actual: input.actual,
+          attachments: input.attachments,
+          /* Deixa de ser "anterior à regra" assim que é salva de novo. */
+          savedBeforeEvidenceRule: false,
         },
-      };
-    });
+  );
 
-    return { ...goal, months: withStats };
+  /* O servidor devolve as estatísticas recalculadas na resposta do save · aqui
+     o store as monta para manter o contrato. Acumulado muda em cascata a partir
+     do mês editado, então recalcula todos. */
+  const withStats = months.map((m, index) => {
+    if (m.planned === null && m.actual === null) return { ...m, statistics: null };
+    const acc = previewAccumulated({ ...goal, months }, index, []);
+    return {
+      ...m,
+      statistics: {
+        percentage: previewPercent(m.planned, m.actual),
+        deviation: previewDeviation(m.planned, m.actual),
+        accumulatedPlanned: acc.planned,
+        accumulatedActual: acc.actual,
+      },
+    };
   });
 
+  replaceGoal(goal.ownerId, goal.id, (current) => ({ ...current, months: withStats }));
   return { ok: true };
 }

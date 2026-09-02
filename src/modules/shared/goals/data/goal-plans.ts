@@ -1,5 +1,10 @@
-import { mayCloseGoals, type GoalsRole } from '../rules';
-import type { PlanGoal, PlanPerson, PlanStatus } from '../types';
+import {
+  mayCloseGoals,
+  previewDeviation,
+  previewPercent,
+  type GoalsRole,
+} from '../rules';
+import type { MonthlyAppraisal, PlanGoal, PlanPerson, PlanStatus } from '../types';
 
 /* Store de protótipo · DESCARTÁVEL. Sobrevive à navegação entre abas mas não ao
    reload · é o suficiente pra demonstrar encerramento e reativação sem inventar
@@ -23,13 +28,78 @@ export const PLAN_STATUS_LABEL_PLURAL: Record<PlanStatus, string> = {
   'not-started': 'Não iniciados',
 };
 
-function goal(
-  code: string,
-  title: string,
-  weightPercent: number,
-  state: PlanGoal['state'] = 'active',
-): PlanGoal {
-  return { id: `${code.toLowerCase().replace(/\s+/g, '-')}`, code, title, weightPercent, state };
+function emptyMonths(): MonthlyAppraisal[] {
+  return Array.from({ length: 12 }, (_, monthIndex) => ({
+    monthIndex,
+    planned: null,
+    actual: null,
+    /* Sem apuração salva não há estatística do servidor · a tela usa `preview*`
+       em vez de inventar um número e mostrá-lo como apurado. */
+    statistics: null,
+    attachments: [],
+    actionPlanCount: 0,
+    noteCount: 0,
+  }));
+}
+
+/** Semeia só dezembro · é o retrato dos prints de referência. */
+function decemberMonths(planned: number, actual: number, attachments: number): MonthlyAppraisal[] {
+  const months = emptyMonths();
+  months[11] = {
+    monthIndex: 11,
+    planned,
+    actual,
+    statistics: {
+      percentage: previewPercent(planned, actual),
+      deviation: previewDeviation(planned, actual),
+      accumulatedPlanned: planned,
+      accumulatedActual: actual,
+    },
+    attachments: Array.from({ length: attachments }, (_, i) => ({
+      id: `att-${i}`,
+      name: `evidencia-${i + 1}.pdf`,
+      size: 245_760,
+      type: 'application/pdf',
+    })),
+    actionPlanCount: 0,
+    noteCount: 0,
+    /* Já existiam antes de qualquer ativação do switch · caso do cenário 5. */
+    savedBeforeEvidenceRule: true,
+  };
+  return months;
+}
+
+interface GoalSeed {
+  code: string;
+  title: string;
+  weightPercent: number;
+  unit?: string;
+  /** Lançamento de dezembro · `[planejado, realizado]`. Omitir = sem apuração. */
+  december?: [number, number];
+  attachments?: number;
+}
+
+/* Uma meta com os DOIS lados preenchidos · plano e acompanhamento. Antes eram
+   dois seeds separados em dois arquivos, e nada garantia que falavam da mesma
+   meta. */
+function goal(personId: string, seed: GoalSeed): PlanGoal {
+  const slug = seed.code.toLowerCase().replace(/\s+/g, '-');
+  return {
+    id: `${personId}-${slug}`,
+    code: seed.code,
+    title: seed.title,
+    weightPercent: seed.weightPercent,
+    state: 'active',
+    unit: seed.unit ?? 'UN',
+    minPercent: 100,
+    maxPercent: 300,
+    dueDateLabel: '31/12/2025',
+    annualResultPercent: 0,
+    direction: 'up',
+    months: seed.december
+      ? decemberMonths(seed.december[0], seed.december[1], seed.attachments ?? 0)
+      : emptyMonths(),
+  };
 }
 
 let people: PlanPerson[] = [
@@ -42,10 +112,10 @@ let people: PlanPerson[] = [
     planStatus: 'returned',
     appraisalStatus: 'none',
     goals: [
-      goal('Meta 01', 'teste', 5),
-      goal('Meta 02', 'Alcançar Meta cron', 5),
-      goal('Meta 03', '', 0),
-      goal('Meta 04', '', 0),
+      goal('aninha', { code: 'Meta 01', title: 'teste', weightPercent: 5 }),
+      goal('aninha', { code: 'Meta 02', title: 'Alcançar Meta cron', weightPercent: 5 }),
+      goal('aninha', { code: 'Meta 03', title: '', weightPercent: 0 }),
+      goal('aninha', { code: 'Meta 04', title: '', weightPercent: 0 }),
     ],
   },
   {
@@ -56,7 +126,16 @@ let people: PlanPerson[] = [
     avatarColor: 'var(--sl-gray-500)',
     planStatus: 'approved',
     appraisalStatus: 'approved',
-    goals: [goal('Meta 01', 'Reduzir custo de infraestrutura', 100)],
+    goals: [
+      goal('a-dell', {
+        code: 'Meta 01',
+        title: 'Aumentar Teste',
+        weightPercent: 100,
+        unit: 'UN',
+        december: [1000, 850],
+        attachments: 2,
+      }),
+    ],
   },
   {
     id: 'sandra-bullock',
@@ -77,8 +156,20 @@ let people: PlanPerson[] = [
     planStatus: 'approved',
     appraisalStatus: 'approved',
     goals: [
-      goal('Meta 01', 'Fechar contratos do trimestre', 60),
-      goal('Meta 02', 'Revisar política de compliance', 40),
+      goal('user-metas', {
+        code: 'Meta 01',
+        title: 'Reach Teste 2',
+        weightPercent: 60,
+        unit: 'US$',
+        december: [1000, 900],
+      }),
+      goal('user-metas', {
+        code: 'Meta 02',
+        title: 'Reach Teste',
+        weightPercent: 40,
+        unit: 'R$',
+        december: [1000, 900],
+      }),
     ],
   },
   {
@@ -89,7 +180,13 @@ let people: PlanPerson[] = [
     avatarColor: 'var(--sl-success-500)',
     planStatus: 'approved',
     appraisalStatus: 'validate',
-    goals: [goal('Meta 01', 'Digitalizar arquivo físico', 100)],
+    goals: [
+      goal('jake-steel', {
+        code: 'Meta 01',
+        title: 'Alcançar cesa',
+        weightPercent: 100,
+      }),
+    ],
   },
   {
     id: 'george-steel',
@@ -99,7 +196,13 @@ let people: PlanPerson[] = [
     avatarColor: 'var(--sl-warning-500)',
     planStatus: 'approved',
     appraisalStatus: 'pending',
-    goals: [goal('Meta 01', 'Auditar licenças mágicas', 100)],
+    goals: [
+      goal('george-steel', {
+        code: 'Meta 01',
+        title: 'Auditar licenças mágicas',
+        weightPercent: 100,
+      }),
+    ],
   },
   {
     id: 'hermione-granger',
@@ -110,8 +213,16 @@ let people: PlanPerson[] = [
     planStatus: 'awaiting-validation',
     appraisalStatus: 'pending',
     goals: [
-      goal('Meta 01', 'Publicar estudo de viabilidade', 50),
-      goal('Meta 02', 'Treinar time de suporte', 50),
+      goal('hermione-granger', {
+        code: 'Meta 01',
+        title: 'Publicar estudo de viabilidade',
+        weightPercent: 50,
+      }),
+      goal('hermione-granger', {
+        code: 'Meta 02',
+        title: 'Treinar time de suporte',
+        weightPercent: 50,
+      }),
     ],
   },
 ];
@@ -140,6 +251,18 @@ export const PLAN_STATUS_COUNTS: Record<PlanStatus, number> = {
 
 function replacePerson(personId: string, update: (p: PlanPerson) => PlanPerson) {
   people = people.map((p) => (p.id === personId ? update(p) : p));
+}
+
+/** Substitui UMA meta da pessoa · usado pela apuração, que edita `months`. */
+export function replaceGoal(
+  personId: string,
+  goalId: string,
+  update: (goal: PlanGoal) => PlanGoal,
+) {
+  replacePerson(personId, (person) => ({
+    ...person,
+    goals: person.goals.map((goal) => (goal.id === goalId ? update(goal) : goal)),
+  }));
 }
 
 /** Resultado das mutações · espelha o que o backend responderia. */

@@ -148,6 +148,14 @@
   color: var(--sl-text-primary);
 }
 
+/* Meta encerrada · o Acompanhamento precisa dizer por que ela não aceita
+   lançamento, senão o botão Apurar parece quebrado. */
+.goalClosed {
+  margin: 0 0 var(--sl-spacing-md);
+  font-size: var(--sl-text-sm);
+  color: var(--sl-error-600);
+}
+
 .goalOwner {
   margin: 2px 0 var(--sl-spacing-md);
   font-size: var(--sl-text-sm);

@@ -98,6 +98,11 @@ function TrackedGoalCard({ goal, onAppraise }: TrackedGoalCardProps) {
                   <div className={styles.goalMain}>
                     <p className={styles.goalTitle}>{goal.title}</p>
                     <p className={styles.goalOwner}>Responsável: {goal.ownerName}</p>
+                    {goal.state === 'closed' && (
+                      <p className={styles.goalClosed}>
+                        Encerrada · não recebe apuração após o mês de referência
+                      </p>
+                    )}
                     {/* `primary-outline` é a variante que o DS reserva pro CTA
                         repetido por linha · no print legado ele aparece vermelho,
                         que aqui significaria ação destrutiva. */}
@@ -142,7 +147,7 @@ function TrackedGoalCard({ goal, onAppraise }: TrackedGoalCardProps) {
           <TrendingUp size={14} />
         </span>
         <span className={styles.footerItem}>
-          <Scale size={14} /> {decimal2(goal.weight)}
+          <Scale size={14} /> {decimal2(goal.weightPercent)}
         </span>
         <span className={styles.footerItem}>
           <Target size={14} /> {goal.planName}

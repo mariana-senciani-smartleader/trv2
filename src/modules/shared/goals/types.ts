@@ -33,6 +33,14 @@ export interface GoalClosure {
   closedAt: string;
 }
 
+/**
+ * A meta · `goals_advanced` na API.
+ *
+ * É UM modelo só, de propósito. O plano e o acompanhamento são duas telas da
+ * mesma entidade, e mantê-las em modelos separados criava dois donos para peso,
+ * título e estado · encerrar a meta no plano não tinha efeito nenhum na
+ * apuração dela, que é justamente o que o DoD proíbe.
+ */
 export interface PlanGoal {
   id: string;
   /** Rótulo sequencial exibido no card ("Meta 01"). */
@@ -48,6 +56,21 @@ export interface PlanGoal {
    * a meta encerrada não volta.
    */
   createdAfterClosure?: boolean;
+
+  /* ---- Lado do acompanhamento · mesma entidade, outra tela ---- */
+
+  /** Unidade de medida · UN, US$, R$. */
+  unit: string;
+  /** Faixa de atingimento aceita. */
+  minPercent: number;
+  maxPercent: number;
+  /** Data limite do ciclo, já formatada. */
+  dueDateLabel: string;
+  annualResultPercent: number;
+  /** Se a meta melhora subindo ou descendo · define a leitura do desvio. */
+  direction: 'up' | 'down';
+  /** `goals_counting` · a apuração mês a mês. */
+  months: MonthlyAppraisal[];
 }
 
 export interface PlanPerson {
@@ -202,21 +225,16 @@ export interface MonthlyAppraisal {
   savedBeforeEvidenceRule?: boolean;
 }
 
-export interface TrackedGoal {
-  id: string;
-  title: string;
+/**
+ * A meta vista pelo Acompanhamento · a mesma `PlanGoal`, acrescida de quem é o
+ * dono e de qual plano ela veio.
+ *
+ * Derivada, nunca armazenada: o Acompanhamento lista as metas de todas as
+ * pessoas do plano, então esses dois campos vêm da pessoa, não da meta.
+ */
+export interface TrackedGoal extends PlanGoal {
   ownerName: string;
-  /** Unidade de medida · UN, US$, R$. */
-  unit: string;
-  weight: number;
   planName: string;
-  /** Faixa de atingimento aceita (mínimo e máximo). */
-  minPercent: number;
-  maxPercent: number;
-  /** Data limite do ciclo, já formatada. */
-  dueDateLabel: string;
-  annualResultPercent: number;
-  /** Se a meta melhora subindo ou descendo · define a leitura do desvio. */
-  direction: 'up' | 'down';
-  months: MonthlyAppraisal[];
+  /** Id da pessoa dona · necessário para voltar ao plano dela. */
+  ownerId: string;
 }
