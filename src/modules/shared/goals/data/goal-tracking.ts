@@ -1,4 +1,4 @@
-import { MONTH_SHORT, needsEvidence } from '../rules';
+import { needsEvidence, previewAccumulated, previewDeviation, previewPercent } from '../rules';
 import type { MonthlyAppraisal, TrackedGoal } from '../types';
 
 /* Store do acompanhamento de metas · DESCARTÁVEL.
@@ -8,10 +8,13 @@ import type { MonthlyAppraisal, TrackedGoal } from '../types';
  * Não voltar a pôr regra aqui. */
 
 function emptyMonths(): MonthlyAppraisal[] {
-  return MONTH_SHORT.map((_, monthIndex) => ({
+  return Array.from({ length: 12 }, (_, monthIndex) => ({
     monthIndex,
     planned: null,
     actual: null,
+    /* Sem apuração salva não há estatística do servidor · a tela usa `preview*`
+       em vez de inventar um número e mostrá-lo como apurado. */
+    statistics: null,
     attachments: [],
     actionPlanCount: 0,
     noteCount: 0,
@@ -25,6 +28,14 @@ function withDecember(planned: number, actual: number, attachments = 0): Monthly
     monthIndex: 11,
     planned,
     actual,
+    /* Semeado como o servidor devolveria · acumulado é só dezembro porque os
+       outros meses não têm lançamento. */
+    statistics: {
+      percentage: previewPercent(planned, actual),
+      deviation: previewDeviation(planned, actual),
+      accumulatedPlanned: planned,
+      accumulatedActual: actual,
+    },
     attachments: Array.from({ length: attachments }, (_, i) => ({
       id: `att-${i}`,
       name: `evidencia-${i + 1}.pdf`,
@@ -149,25 +160,42 @@ export function saveAppraisal(
     return { ok: false, error: 'Anexe pelo menos um arquivo de evidência para salvar a apuração.' };
   }
 
-  goals = goals.map((goal) =>
-    goal.id !== input.goalId
-      ? goal
-      : {
-          ...goal,
-          months: goal.months.map((m) =>
-            m.monthIndex !== input.monthIndex
-              ? m
-              : {
-                  ...m,
-                  planned: input.planned,
-                  actual: input.actual,
-                  attachments: input.attachments,
-                  /* Deixa de ser "anterior à regra" assim que é salva de novo. */
-                  savedBeforeEvidenceRule: false,
-                },
-          ),
+  goals = goals.map((goal) => {
+    if (goal.id !== input.goalId) return goal;
+
+    const months = goal.months.map((m) =>
+      m.monthIndex !== input.monthIndex
+        ? m
+        : {
+            ...m,
+            planned: input.planned,
+            actual: input.actual,
+            attachments: input.attachments,
+            /* Deixa de ser "anterior à regra" assim que é salva de novo. */
+            savedBeforeEvidenceRule: false,
+          },
+    );
+
+    /* O servidor devolve as estatísticas recalculadas na resposta do save · aqui
+       o store as monta para manter o contrato. Acumulado muda em cascata a
+       partir do mês editado, então recalcula todos. */
+    const withStats = months.map((m, index) => {
+      if (m.planned === null && m.actual === null) return { ...m, statistics: null };
+      const upTo = { ...goal, months };
+      const acc = previewAccumulated(upTo, index, []);
+      return {
+        ...m,
+        statistics: {
+          percentage: previewPercent(m.planned, m.actual),
+          deviation: previewDeviation(m.planned, m.actual),
+          accumulatedPlanned: acc.planned,
+          accumulatedActual: acc.actual,
         },
-  );
+      };
+    });
+
+    return { ...goal, months: withStats };
+  });
 
   return { ok: true };
 }

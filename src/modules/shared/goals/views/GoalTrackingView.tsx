@@ -23,7 +23,7 @@ import { Button, Input, Select } from '@smartleader/ui';
 import { GoalsShell } from '../components/GoalsShell';
 import { PLAN_FOLDER_TABS } from '../data/plan-tabs';
 import { TRACKING_SUMMARY, listTrackedGoals } from '../data/goal-tracking';
-import { MONTH_SHORT, decimal2, monthFarol, monthPercent, percent6 } from '../rules';
+import { MONTH_SHORT, decimal2, farolFor, percent6, savedPercent } from '../rules';
 import type { Farol, MonthlyAppraisal, TrackedGoal } from '../types';
 import styles from '../styles/tracking.module.css';
 
@@ -48,9 +48,11 @@ function FarolMark({ farol }: { farol: Farol }) {
   );
 }
 
+/* A grade mostra o que foi APURADO · lê a estatística do servidor, não
+   recalcula. Mês sem apuração fica vazio, e não com um número inventado. */
 function MonthCell({ month, goal }: { month: MonthlyAppraisal; goal: TrackedGoal }) {
-  const percent = monthPercent(month);
-  const farol = monthFarol(month, goal);
+  const percent = savedPercent(month);
+  const farol = farolFor(percent, goal);
   if (percent === null || farol === null) return <td className={styles.monthCell} />;
   return (
     <td className={styles.monthCell}>

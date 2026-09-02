@@ -66,7 +66,7 @@ contradizem o protótipo:
 
 | Achado | Consequência |
 | --- | --- |
-| `percentage` e `diff` **já vêm calculados** | `monthPercent()` e `monthDeviation()` recomputam no front · consumir o campo, senão as duas contas divergem no arredondamento |
+| `percentage` e `diff` **já vêm calculados** | Já tratado · ver "Quem é o dono da conta" abaixo |
 | `amount_*` vêm **formatados em pt-BR** ("1.000,00"), com gêmeo `real_amount_*` numérico | aplicar `decimal2()` em cima formata duas vezes · usar `real_amount_*` para conta e `amount_*` para exibir |
 | `percentage` tem **6 casas** | é a origem do `10.000000%` dos cards, que eu tratei como escolha de exibição |
 
@@ -108,7 +108,31 @@ a validação de obrigatoriedade, não a estrutura.
 
 ---
 
-## 4 · As regras que não estão óbvias na tela
+## 4 · Quem é o dono da conta
+
+O servidor calcula atingimento, desvio e acumulado. As funções de `rules/appraisal.ts`
+são divididas por essa fronteira, e **o nome declara a intenção**:
+
+| Prefixo | Papel | Onde é usada |
+| --- | --- | --- |
+| `saved*` | lê o que o servidor apurou · é a verdade | grade Jan-Dez do Acompanhamento |
+| `preview*` | calcula localmente | tabela de Apuração, refletindo edição **não salva** |
+
+A separação existe porque as duas coisas parecem a mesma e não são: o servidor
+não conhece o que ainda não foi enviado, e recalcular o que ele já mandou produz
+um segundo número para a mesma pergunta, divergente no arredondamento (a API
+trunca em 6 casas).
+
+Nada de `preview*` deve ser exibido como resultado apurado nem persistido. Mês
+sem apuração salva fica **vazio** na grade, não com um número inventado.
+
+`simulateServerStatistics()` é andaime do protótipo: na implementação real as
+estatísticas chegam na resposta do salvamento e essa função deixa de existir.
+
+`farolFor()` recebe o percentual, não o mês, justamente para servir aos dois
+caminhos sem decidir de qual fonte ler.
+
+## 5 · As regras que não estão óbvias na tela
 
 Todas em `rules/`, prontas para copiar. As três que mais custam se forem
 deduzidas errado:
@@ -133,7 +157,7 @@ backend.
 
 ---
 
-## 5 · O que o protótipo NÃO resolve
+## 6 · O que o protótipo NÃO resolve
 
 Nada disto foi tentado · não é regressão, é escopo.
 
@@ -148,7 +172,7 @@ Nada disto foi tentado · não é regressão, é escopo.
 
 ---
 
-## 6 · Armadilha de ambiente
+## 7 · Armadilha de ambiente
 
 **O protótipo depende de recursos do `@smartleader/ui` que não estão publicados.**
 Descoberto ao construir isto: o pacote da `origin/main` (0.22.1) **não tem**

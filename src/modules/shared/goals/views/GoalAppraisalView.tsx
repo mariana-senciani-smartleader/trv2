@@ -18,12 +18,13 @@ import { AttachEvidenceModal } from '../components/AttachEvidenceModal';
 import { findTrackedGoal, saveAppraisal } from '../data/goal-tracking';
 import {
   MONTH_SHORT,
-  accumulated,
   appraisableMonths,
   decimal2,
-  monthDeviation,
-  monthFarol,
+  farolFor,
   needsEvidence,
+  previewAccumulated,
+  previewDeviation,
+  previewPercent,
 } from '../rules';
 import { isEvidenceRequired } from '../data/plan-configs';
 import type { AppraisalAttachment, Farol, MonthlyAppraisal, TrackedGoal } from '../types';
@@ -155,16 +156,22 @@ function GoalAppraisal({ goal }: { goal: TrackedGoal }) {
               </tr>
             </thead>
             <tbody>
+              {/* Esta tabela é de EDIÇÃO: os números refletem o que está
+                  digitado, ainda não salvo. Por isso usa `preview*`, que o nome
+                  já declara · o servidor não conhece o que não foi enviado. Ao
+                  salvar, ele devolve as estatísticas de verdade. */}
               {rows.map((row) => {
                 const source = goal.months[row.monthIndex];
-                const preview: MonthlyAppraisal = {
-                  ...source,
-                  planned: row.planned === '' ? null : Number(row.planned),
-                  actual: row.actual === '' ? null : Number(row.actual),
-                };
-                const deviation = monthDeviation(preview);
-                const acc = accumulated(goal, row.monthIndex);
-                const farol = monthFarol(preview, goal);
+                const planned = row.planned === '' ? null : Number(row.planned);
+                const actual = row.actual === '' ? null : Number(row.actual);
+                const edits = rows.map((r) => ({
+                  monthIndex: r.monthIndex,
+                  planned: r.planned === '' ? null : Number(r.planned),
+                  actual: r.actual === '' ? null : Number(r.actual),
+                }));
+                const deviation = previewDeviation(planned, actual);
+                const acc = previewAccumulated(goal, row.monthIndex, edits);
+                const farol = farolFor(previewPercent(planned, actual), goal);
                 const missing = rowNeedsEvidence(row);
                 const Icon = farol === 'below' ? ArrowDown : farol === 'above' ? ArrowUp : Minus;
 

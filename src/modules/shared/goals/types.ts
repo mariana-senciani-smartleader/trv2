@@ -158,6 +158,25 @@ export interface AppraisalAttachment {
 }
 
 /** Uma linha da tabela de apuração · um mês do ciclo. */
+/**
+ * Números que o SERVIDOR calcula e envia em `months_statistics`.
+ *
+ * Existe como tipo próprio para deixar explícito que o front é leitor, não
+ * autor, destes valores. Recalcular no cliente produz um segundo número para a
+ * mesma pergunta, e os dois divergem no arredondamento (a API trunca em 6
+ * casas). `null` quando o mês não foi apurado.
+ */
+export interface MonthStatistics {
+  /** `percentage` · atingimento do mês. */
+  percentage: number | null;
+  /** `diff` · desvio do mês. */
+  deviation: number | null;
+  /** `real_amount_target` · planejado ACUMULADO até o mês. */
+  accumulatedPlanned: number | null;
+  /** `real_amount_actual` · realizado ACUMULADO até o mês. */
+  accumulatedActual: number | null;
+}
+
 /** Uma linha de `goals_counting` · a apuração de um mês. */
 export interface MonthlyAppraisal {
   /** 0 = Janeiro. A API usa `target_month` de 1 a 12 · converter na fronteira. */
@@ -166,6 +185,12 @@ export interface MonthlyAppraisal {
   planned: number | null;
   /** `goals_counting.actual_situation` */
   actual: number | null;
+  /**
+   * O que veio do servidor para este mês. `null` enquanto não há apuração
+   * salva · nesse caso a tela usa as funções `preview*`, nunca inventa um
+   * número e o apresenta como se fosse apurado.
+   */
+  statistics: MonthStatistics | null;
   attachments: AppraisalAttachment[];
   actionPlanCount: number;
   noteCount: number;
