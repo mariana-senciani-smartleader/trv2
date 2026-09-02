@@ -41,8 +41,9 @@ Dois níveis de aba, ambos derivados da URL. Nenhum estado de aba em componente.
 
 ## 3 · Mapa para a API
 
-Verificado em 02/09/2026 nos models Eloquent do `api-smartleader`. Detalhe
-completo em `rules/api-contract.ts`.
+Verificado em 02/09/2026 no `api-smartleader`: models Eloquent, resources
+(`GoalPlanResources`, `GoalAttachments`) e o helper que monta a apuração
+(`GoalHelper::monthsStatistics`). Detalhe completo em `rules/api-contract.ts`.
 
 ### Regras do plano · colunas de `goal_plan`
 
@@ -54,15 +55,41 @@ completo em `rules/api-contract.ts`.
 | `allowOneTimeGoals` | `allow_one_time_goals` |
 | `rangeRules.defaultRange` | `use_default_range` + `default_min_range` / `default_max_range` |
 | `rangeRules.fieldVisibility` | `editable_fields` · a API guarda **a lista**, não um booleano |
+| `status` | string (`goalPlanStatus->name`), não id · DRAFT=1, ACTIVE=2 |
+| `peopleCount` / `cycleCount` | `employee_count` / `cycle_count` |
 
-### Apuração · `goals_counting`
+### Apuração · `months_statistics`, não a tabela
 
-| Protótipo | Coluna |
+O front **não** recebe linhas de `goals_counting`. Recebe um array calculado por
+`GoalHelper::monthsStatistics()`, embutido no recurso da meta. Três coisas aí
+contradizem o protótipo:
+
+| Achado | Consequência |
+| --- | --- |
+| `percentage` e `diff` **já vêm calculados** | `monthPercent()` e `monthDeviation()` recomputam no front · consumir o campo, senão as duas contas divergem no arredondamento |
+| `amount_*` vêm **formatados em pt-BR** ("1.000,00"), com gêmeo `real_amount_*` numérico | aplicar `decimal2()` em cima formata duas vezes · usar `real_amount_*` para conta e `amount_*` para exibir |
+| `percentage` tem **6 casas** | é a origem do `10.000000%` dos cards, que eu tratei como escolha de exibição |
+
+| Protótipo | Campo |
 | --- | --- |
 | `monthIndex` (0-11) | `target_month` (**1-12** · converter na fronteira) |
 | `planned` | `target_situation` |
 | `actual` | `actual_situation` |
-| `attachments` | `goals_attachment` via `goals_counting_id` |
+| coluna "Plano de ação" | `fca` · Fato, Causa, Ação · estrutura, não contador |
+| farol | provavelmente `status {id, label}` · **conferir**, o protótipo deriva da faixa |
+
+Existe também `pending_months_statistics` e `under_review_situation`: um fluxo de
+validação de apuração que o protótipo não modela.
+
+### Anexo · `goals_attachment`
+
+Já aponta para `goals_counting_id`, que é o vínculo que o DoD pede. Dois detalhes
+do recurso:
+
+- **A `url` é assinada e temporária · 60 minutos.** Tela aberta por mais de uma
+  hora fica com link morto. Recarregar a lista, não guardar a URL.
+- **Não existe `size`.** O `FileUpload` do DS pede tamanho em bytes, então ou a
+  tela deixa de exibir o tamanho, ou a API passa a devolver.
 
 ### O que o backend precisa criar
 

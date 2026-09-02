@@ -15,8 +15,12 @@ export interface GoalPlanPayload {
   id: number;
   name: string;
   current_year: number;
-  customer_id: number;
-  goal_plan_status_id: number;
+  /** String, não id · vem de `goalPlanStatus->name`. DRAFT=1, ACTIVE=2. */
+  status: string;
+  /** Contagens que a listagem de configurações exibe. */
+  employee_count: number | null;
+  cycle_count: number | null;
+  is_current_plan: boolean;
 
   /** Par liga/desliga + valor · é a forma que o `NumericRule` espelha. */
   allow_minimum_goal_count: boolean;
@@ -52,8 +56,8 @@ export interface GoalPayload {
   measurement_unit: number;
 }
 
-/** `goals_counting` · a apuração de UM mês. É o que a tela de Apurar edita. */
-export interface GoalsCountingPayload {
+/** `goals_counting` · a TABELA da apuração de um mês. */
+export interface GoalsCountingRow {
   id: number;
   goals_advanced_id: number;
   /** 1 a 12 · atenção, o protótipo usa índice 0 a 11. */
@@ -68,6 +72,61 @@ export interface GoalsCountingPayload {
 }
 
 /**
+ * O que o FRONT realmente recebe por mês · `months_statistics`.
+ *
+ * NÃO é a tabela. É um array calculado por `GoalHelper::monthsStatistics()` e
+ * embutido no recurso da meta. Verificado em `app/Helpers/Goal/GoalHelper.php`.
+ *
+ * Três coisas aqui contradizem o protótipo, e valem mais que o resto deste
+ * arquivo:
+ *
+ * 1. `percentage` e `diff` **já vêm calculados** do servidor. As funções
+ *    `monthPercent()` e `monthDeviation()` de `rules/appraisal.ts` recomputam
+ *    isso no front · na implementação real, consumir o campo em vez de
+ *    recalcular, senão as duas contas divergem no arredondamento.
+ * 2. `amount_*` vêm como **string já formatada em pt-BR** ("1.000,00"), com um
+ *    gêmeo `real_amount_*` numérico para export. Aplicar `decimal2()` em cima
+ *    formata duas vezes.
+ * 3. `percentage` tem **6 casas decimais** · é a origem do `10.000000%` dos
+ *    cards de resultado, que eu havia tratado como escolha de exibição.
+ */
+export interface MonthStatisticsPayload {
+  goals_counting_id: number;
+  /** 1 a 12. */
+  target_month: number;
+  /** Atingimento do mês, 6 casas, como string. Não recalcular no front. */
+  percentage: string;
+  /** Formatado pt-BR para exibição. */
+  amount_actual: string;
+  amount_target: string;
+  /** Numérico cru · use este para qualquer conta. */
+  real_amount_actual: number;
+  real_amount_target: number;
+  actual_situation: string | null;
+  target_situation: number | null;
+  /** Desvio, já calculado. */
+  diff: string;
+  amount_diff: string;
+  real_amount_diff: number;
+  amount_child_month: number;
+  /**
+   * Plano de ação · Fato, Causa, Ação. É a coluna "Plano de ação" da tela de
+   * apuração, que o protótipo renderiza como contador. `null` quando vazio.
+   */
+  fca: unknown[] | null;
+  /** Metas de escala usam item em vez de valor · tipo que o protótipo não cobre. */
+  scale_actual: unknown;
+  scale_target: unknown;
+  /**
+   * Status do mês. Provável origem do FAROL da tela · o protótipo deriva o
+   * farol da faixa da meta, e isto precisa ser conferido contra uma resposta
+   * real antes de implementar.
+   */
+  status: { id: number; label: string } | null;
+  status_id: number;
+}
+
+/**
  * `goals_attachment` · a evidência do card 86ak6tjyf.
  *
  * O vínculo com `goals_counting_id` é o que o DoD pede ("vinculada à meta e ao
@@ -76,12 +135,21 @@ export interface GoalsCountingPayload {
  */
 export interface GoalsAttachmentPayload {
   id: number;
+  /** Nome do arquivo no storage. */
   file: string;
   name: string;
+  /**
+   * URL assinada e **TEMPORÁRIA · 60 minutos** (`Storage::temporaryUrl`).
+   * Tela aberta por mais de uma hora fica com link morto · precisa recarregar
+   * a lista, não guardar a URL.
+   */
+  url: string;
   created_date: string;
   created_by: number;
   goals_advanced_id: number;
   goals_counting_id: number | null;
+  /* NÃO existe `size`. O `FileUpload` do DS pede tamanho em bytes, então ou a
+     tela deixa de exibir o tamanho, ou a API passa a devolver. */
 }
 
 /* ---------- Conversões de fronteira ---------- */
