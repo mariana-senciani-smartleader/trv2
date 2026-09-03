@@ -67,7 +67,7 @@ export const SEED_GOALS: Goal[] = [
     iconBg: 'var(--sl-warning-100)',
     title: 'Teste meu tudo meu tudo carga de metas',
     owner: 'Ana Pereira da Silva',
-    createdAt: '15/07/2026',
+    createdAt: '15/07/2026 · 09:30',
     trackingMonth: 6,
     progress: 0,
     metric: {

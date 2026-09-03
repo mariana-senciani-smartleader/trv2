@@ -81,6 +81,8 @@
   flex-wrap: nowrap;
   gap: var(--sl-spacing-xs);
   margin-top: var(--sl-spacing-md);
+  /* Respiro abaixo dos botões · separa das opções do rodapé (chips de métrica). */
+  margin-bottom: var(--sl-spacing-xl);
 }
 
 .rowActions > * {

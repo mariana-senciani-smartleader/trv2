@@ -22,12 +22,9 @@ import {
 import { ALLOWED_EXTENSIONS, type ImportFailure, type ImportSummary } from './types';
 import styles from './BulkImportModal.module.css';
 
-/* Regras de preenchimento da planilha modelo · texto do tooltip acessível pela
-   interrogação ao lado do rótulo "Planilha modelo". O Tooltip do DS só aceita
-   string, então cada regra vira uma linha (sem negrito). */
-const TEMPLATE_RULE_MAIN =
-  'A soma dos pesos de cada responsável precisa dar 100% considerando somente este arquivo. Para complementar as metas de alguém que já tem metas no sistema, inclua todas as metas dessa pessoa na planilha.';
-const TEMPLATE_RULE_SUPPORT =
+/* Regra de preenchimento da planilha modelo · texto do tooltip acessível pela
+   interrogação ao lado do rótulo "Planilha modelo". */
+const TEMPLATE_RULE =
   'Metas com ID_PAI precisam ter a meta pai neste mesmo arquivo · as colunas ID e ID_PAI são referências internas da planilha.';
 
 const FORMATS_LABEL = ALLOWED_EXTENSIONS.join(' e ');
@@ -396,12 +393,7 @@ export function BulkImportModal({ open, onClose, onImported }: BulkImportModalPr
               orientação de como preencher. */}
           <span className={styles.fieldLabelRow}>
             <span className={styles.fieldLabel}>Planilha modelo</span>
-            <Tooltip
-              text={TEMPLATE_RULE_MAIN}
-              supportingText={TEMPLATE_RULE_SUPPORT}
-              side="right"
-              arrow
-            >
+            <Tooltip text={TEMPLATE_RULE} side="right" arrow>
               <button
                 type="button"
                 className={styles.helpBtn}

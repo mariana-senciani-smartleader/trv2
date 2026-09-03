@@ -1,0 +1,28 @@
+/* =====================================================================
+ * PONTES TEMPORÁRIAS PRO @smartleader/ui
+ *
+ * Correções de BUG do DS que não dá pra aplicar na fonte agora: o repo
+ * `../sml-ui` não está presente nesta máquina e usamos o pacote publicado
+ * (`@smartleader/ui@^0.21.0`), então não há como editar o CSS do pacote nem
+ * subir via yalc.
+ *
+ * Isto contraria o invariante #12 (zero override local de estilo do
+ * @smartleader/ui) DE PROPÓSITO e como exceção documentada · é uma ponte
+ * funcional (bugfix), não um estilo do produto. Cada regra tem um arquivo
+ * correspondente em `.sml-ui-pending/` e DEVE ser removida daqui assim que o
+ * fix entrar no sml-ui.
+ *
+ * Importado por último em `main.tsx` (depois do CSS do DS) pra vencer o cascade.
+ * ===================================================================== */
+
+/* AppShell · scroll da área de conteúdo.
+ * O `.content` do shell é `overflow-y: auto` e deveria ser a área que rola
+ * (topbar/sidebar fixos). Mas o `.body` (flex item do shell) está sem
+ * `min-height: 0`, então, com conteúdo mais alto que o viewport, ele cresce em
+ * vez de ficar limitado · o `.content` não rola e a janela passa a rolar,
+ * mostrando uma área branca (o bug reportado ao ver muitas metas importadas).
+ * `min-height: 0` é o fix clássico do bug de flexbox.
+ * Detalhes e fix pro pacote: .sml-ui-pending/2026-09-03-appshell-body-min-height-scroll.md */
+[class*='_body_1mitb_'] {
+  min-height: 0;
+}
