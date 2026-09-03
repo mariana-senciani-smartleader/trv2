@@ -82,6 +82,7 @@ Para entender como essa pasta funciona, leia [README.md](README.md). Para o prot
 - [Forms](conventions/forms.md) · label, name, validação, máscaras
 - [Git commits](conventions/git-commits.md) · prefixos, inglês, descritivos
 - [Performance](conventions/performance.md) · build rápido, bundle, re-renders
+- [Port handoff](conventions/port-handoff.md) · `PORT.md` e `api-contract.ts`, o que o protótipo entrega a quem implementa
 - [React hooks](conventions/react-hooks.md) · `useEffect`, refs, derived state, `setState` em effect (anti-pattern)
 - [Slash commands](conventions/slash-commands.md) · `/nutshell:wake` e `/nutshell:bye`, estrutura em `.claude/commands/`
 
