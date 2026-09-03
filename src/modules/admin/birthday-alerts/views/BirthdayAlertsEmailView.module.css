@@ -1,0 +1,108 @@
+.page {
+  /* Contexto de posicionamento pros inputs em absolute dos controles do DS ·
+     sem ele o foco rola a página inteira. */
+  position: relative;
+}
+
+/* Conteúdo dentro do painel do SubHeader · o padding vem do próprio painel. */
+.panelBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-3xl);
+}
+
+/* Mesma escala de título de seção dentro de card usada no SectionCard
+   (recrutamento) · 16px heading + apoio de 14px. */
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xs);
+}
+
+.headingTitle {
+  margin: 0;
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-weight-heading, var(--sl-font-bold));
+  color: var(--sl-text-primary);
+  line-height: 24px;
+}
+
+.headingDescription {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-regular);
+  color: var(--sl-text-tertiary);
+  line-height: 20px;
+}
+
+/* 50/50 · as duas colunas dividem a largura do container em partes iguais.
+   `minmax(0, 1fr)` nas duas (e não `1fr`) porque `1fr` tem mínimo `auto`: o
+   conteúdo largo de um lado (URL comprida no preview, toolbar do editor)
+   empurraria a outra coluna e desequilibraria a divisão. */
+.twoColumn {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--sl-spacing-2xl);
+  align-items: start;
+}
+
+/* Sticky na ESQUERDA, ao contrário do FormularioAplicacaoStep: aqui a coluna de
+   edição tem altura praticamente fixa (assunto + chips + editor de 18rem) e é o
+   preview que cresce, então é o editor que precisa acompanhar o scroll. Sem
+   max-height/overflow de propósito · a coluna cabe no viewport, e um scroller
+   interno brigaria com o grip `resize: vertical` nativo do SiaTextEditor. */
+.editorCol {
+  position: sticky;
+  top: var(--sl-spacing-xl);
+  align-self: start;
+  min-width: 0;
+}
+
+.previewCol {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+  min-width: 0; /* permite o 1fr encolher de verdade */
+  padding: var(--sl-spacing-xl);
+  background: var(--sl-bg-secondary);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-lg);
+}
+
+[data-theme='dark'] .previewCol {
+  background: var(--sl-bg-primary);
+}
+
+.previewLabel {
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-medium);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--sl-text-tertiary);
+  line-height: 18px;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+}
+
+.savedNote {
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-tertiary);
+  line-height: 20px;
+}
+
+/* Breakpoint < 1200px · empilha. Com a divisão 50/50, é aí que cada metade chega
+   a ~520px: abaixo disso a toolbar do editor começa a quebrar e o header do
+   cartão de e-mail (padding 36px 48px) fica sem respiro. */
+@media (max-width: 1200px) {
+  .twoColumn {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .editorCol {
+    position: static;
+  }
+}

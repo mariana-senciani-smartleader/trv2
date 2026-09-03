@@ -1,6 +1,6 @@
 ---
 title: Nutshell · Índice navegável
-updated: 2026-04-18
+updated: 2026-09-02
 author: claude
 tags: [meta, index]
 ---
@@ -35,6 +35,7 @@ Para entender como essa pasta funciona, leia [README.md](README.md). Para o prot
 - [Segmented control](patterns/segmented-control.md) · pill de filtros e abas
 - [Charts](patterns/charts.md) · AreaChart, BarChart, labels HTML fora do SVG
 - [Animations](patterns/animations.md) · popovers, modais, transitions padrão
+- [Editor + preview](patterns/editor-preview.md) · grid de duas colunas, qual coluna fica sticky, breakpoint comentado
 - [Hover popovers](patterns/hover-popovers.md) · timeout pattern 150ms pra cruzar gaps
 - [SmartApp product pages](patterns/smartapp-product-pages.md) · section blocks, feature visuals, callouts
 
@@ -44,6 +45,7 @@ Para entender como essa pasta funciona, leia [README.md](README.md). Para o prot
 - [TopMenu](components/top-menu.md) · header fixo, ícones DS 4.0, SIA button
 - [SideMenu](components/side-menu.md) · Classic e Modern, submenus, overflow Mais
 - [ModuleHeader](components/module-header.md) · hero + tabs card
+- [EmailPreview](components/email-preview.md) · cartão de e-mail shared · corpo em texto ou HTML · cores literais (não flipa no dark)
 - [ContentContainer](components/content-container.md) · card wrapper sobre fundo cinza
 - [AvatarDropdown](components/avatar-dropdown.md) · user menu + preferências
 - [AccountSwitch](components/account-switch.md) · modal + transition overlay
@@ -59,6 +61,7 @@ Para entender como essa pasta funciona, leia [README.md](README.md). Para o prot
 - [Smart Connector · cobrança](modules/smart-connector-billing.md) · modelo por registro · entidade de primeira classe × peso · auto-CAP configurável · base pra responder TI
 - [Pesquisas](modules/pesquisas.md) · product page + voice callout + 6 feature visuals
 - [Jornada](modules/jornada.md) · SmartApp gamificado, always dark, game callout + 6 feature visuals + paleta lilás/neon
+- [Alerta para Aniversariantes](modules/birthday-alerts.md) · Setup · formulário + aba de e-mail com variáveis de template · aba `disabled` por toggle · rota sem item de menu
 - [Smartboarding](modules/smartboarding.md) · onboarding fullscreen · player do colaborador (13 steps · Big Five + NR-1) + configurador admin com catálogo de items e processos por role/grupo
 
 ## Product · regras de produto, copy, tom

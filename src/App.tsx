@@ -9,6 +9,7 @@ import TreinamentoModule from './modules/admin/treinamento';
 import UniversidadeCorporativaModule from './modules/admin/universidade-corporativa';
 import RecrutamentoModule from './modules/admin/recrutamento';
 import SmartboardingModule from './modules/admin/smartboarding';
+import BirthdayAlertsModule from './modules/admin/birthday-alerts';
 import WhiteboardWelcomeModal from './components/devmode/WhiteboardWelcomeModal';
 import DevFloatingBar from './components/devmode/DevFloatingBar';
 import { Sia, AccountTransitionOverlay } from '@smartleader/ui';
@@ -18,7 +19,7 @@ import { useDevMode } from './hooks/useDevMode';
 import { useProfile } from './hooks/useProfile';
 import { useOnboarding } from './hooks/useOnboarding';
 import { SmartBoarding } from './modules/shared/onboarding/SmartBoarding';
-import { MODULE_SLUGS } from './config/navigation/routes';
+import { MODULE_SLUGS, STANDALONE_ROUTES } from './config/navigation/routes';
 
 /* Slugs com módulo próprio · não geram rota placeholder (têm <Route> explícito
    abaixo · training/studio usam splat pras rotas internas). */
@@ -46,6 +47,7 @@ function ModuleRoutes() {
       <Route path="/studio/*" element={<UniversidadeCorporativaModule />} />
       <Route path="/onboarding" element={<SmartboardingModule />} />
       <Route path="/smartapps" element={<SmartAppsModule />} />
+      <Route path={STANDALONE_ROUTES.birthdayAlerts} element={<BirthdayAlertsModule />} />
       {PLACEHOLDER_PATHS.map((path) => (
         <Route key={path} path={path} element={<InicioModule />} />
       ))}

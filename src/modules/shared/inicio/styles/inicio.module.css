@@ -9,3 +9,10 @@
   font-size: var(--sl-text-md);
   line-height: 24px;
 }
+
+.shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sl-spacing-lg);
+  margin-top: var(--sl-spacing-xl);
+}

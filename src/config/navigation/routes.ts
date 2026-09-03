@@ -105,6 +105,14 @@ export const SUB_SLUGS: Record<string, Record<string, string>> = {
   },
 };
 
+/* --- Telas sem item de menu próprio ----------------------------------------
+ * Rotas alcançadas por um CTA dentro de outra tela (ex. atalho no Início), não
+ * pelo menu. Ficam aqui pra manter o registry como único lugar onde URL do app
+ * é escrita · `check:routes` só valida menu → slug, então nada a declarar lá. */
+export const STANDALONE_ROUTES = {
+  birthdayAlerts: '/settings/birthday-alerts',
+} as const;
+
 const UC_MODULE_ID = 'universidade-corporativa';
 
 /* --- Universidade Corporativa · rotas reais do Admin Studio ------------------
