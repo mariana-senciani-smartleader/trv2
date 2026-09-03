@@ -9,6 +9,7 @@
     "check:sml-ui": "node scripts/check-sml-ui-exports.mjs",
     "check:fonts": "node scripts/check-fonts.mjs",
     "check:routes": "node scripts/check-routes.mjs",
+    "measure:surface": "node scripts/measure-change-surface.mjs",
     "predev": "node scripts/check-sml-ui-exports.mjs && node scripts/check-fonts.mjs && node scripts/check-routes.mjs",
     "dev": "vite",
     "prebuild": "node scripts/check-sml-ui-exports.mjs && node scripts/check-fonts.mjs && node scripts/check-routes.mjs",

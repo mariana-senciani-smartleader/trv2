@@ -110,6 +110,38 @@ Três regras:
   é o pedido de coluna nova, e precisa ser distinguível do que já está lá.
 - **Zero React**, como todo o `rules/`.
 
+## Como medir a fronteira
+
+`npm run measure:surface` (ou `node scripts/measure-change-surface.mjs <raiz>`,
+que aceita o caminho de outro worktree) conta, por módulo, quantos arquivos
+mudam numa troca de mock por API. É o Integration Change Surface: a conta que
+diz se vale extrair contrato de serviço, e a linha de base contra a qual medir
+depois.
+
+Três colunas, três histórias:
+
+- **`consom` / `valor`** · arquivos fora de `data/` que importam fixture ou store,
+  e quantos imports de valor. É o acoplamento real.
+- **`tipo`** · `import type` vindo de `data/`. Barato de redirecionar, mas
+  sinaliza tipo de domínio nascido junto do mock em vez de morar em `types.ts`.
+- **`inline`** · proxy de fixture dentro do componente. **Número baixo nas outras
+  colunas não é boa notícia quando este está alto**: significa que o dado de
+  demonstração não está numa pasta pra descartar, está espalhado no JSX.
+
+### Baseline · 02/09/2026
+
+Na `main` (331 arquivos de módulo): **91 arquivos, 27% da árvore**, mudam numa
+troca de mock por API. O pior caso por acoplamento explícito é
+`admin/recrutamento` · 23 arquivos em `data/`, 64 consumidores, 73 imports de
+valor. O pior caso escondido é `admin/treinamento` · 97 arquivos, 1 MB, **zero**
+import de `data/` e 28 arquivos com fixture inline.
+
+O `shared/goals` da branch `feat/goals-close-goal` é, na data, **o único módulo
+do repositório com `rules/` extraído (7 arquivos) e `PORT.md` escrito**. São 27
+arquivos, 9 consumidores e 11 imports de valor · a menor fronteira absoluta
+entre os módulos com dado próprio, e a que já tem o mapa da API pronto. É o
+candidato natural a piloto de contrato de serviço.
+
 ## O que NÃO vai no PORT.md
 
 - Repetição do que o código já diz com clareza · o doc é pro que não está lá.
