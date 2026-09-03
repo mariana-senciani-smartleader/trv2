@@ -18,7 +18,7 @@
  * pacote não estiver instalado nesse layout.
  */
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, relative, sep } from 'node:path';
 
 const ROOT = process.cwd();
 const PKG_NAME = '@smartleader/ui';
@@ -124,7 +124,8 @@ for (const file of files) {
       const imported = spec.split(/\s+as\s+/)[0].trim();
       if (!/^[A-Za-z_$][\w$]*$/.test(imported)) continue;
       if (!exportNames.has(imported) && !missing.has(imported)) {
-        missing.set(imported, file.replace(ROOT + '/', ''));
+        /* POSIX relativo · replace de `ROOT + '/'` não casa no Windows. */
+        missing.set(imported, relative(ROOT, file).split(sep).join('/'));
       }
     }
   }

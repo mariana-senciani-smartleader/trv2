@@ -1,0 +1,185 @@
+/* Grade compartilhada entre o cabeçalho e os cards · [check] [descrição] [12 meses].
+   Herdada pelos filhos via var, pra os meses alinharem coluna a coluna.
+   Descrição larga (cabe título + Editar/Consolidado/Mais numa linha) e meses
+   estreitos e fixos · o que não couber rola no `.tableScroll`. */
+.wrapper {
+  --goal-grid: 32px minmax(340px, 1fr) repeat(12, 46px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xl);
+}
+
+/* --- Indicadores ----------------------------------------------------------- */
+
+.indicators {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--sl-spacing-lg);
+}
+
+.indicator {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xs);
+  padding: var(--sl-spacing-lg) var(--sl-spacing-xl);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-lg);
+  background: var(--sl-bg-primary);
+}
+
+.indicatorValue {
+  font-size: var(--sl-text-display-sm, 30px);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+  line-height: 1.1;
+}
+
+.indicatorLabel {
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}
+
+/* --- Controles (filtrar / ordenar) ----------------------------------------- */
+
+.controls {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sl-spacing-2xl);
+}
+
+.controlGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xs);
+}
+
+.controlLabel {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+}
+
+.orderRow {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+}
+
+/* Círculo cinza com o ícone · reproduz o botão de filtro por responsáveis do
+   print (não é componente do SML-UI). */
+.avatarFilter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  border-radius: var(--sl-radius-full);
+  background: var(--sl-bg-secondary);
+  color: var(--sl-text-secondary);
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+.avatarFilter:hover {
+  background: var(--sl-gray-200);
+}
+
+.orderSelect {
+  min-width: 200px;
+}
+
+.sortBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border: 1px solid var(--sl-border-primary);
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-bg-primary);
+  color: var(--sl-text-secondary);
+  cursor: pointer;
+}
+
+.sortBtn:hover {
+  background: var(--sl-bg-secondary);
+}
+
+/* --- Selecionar todas ------------------------------------------------------ */
+
+/* Fundo cinza + alinhamento central (como no print) · o box antigo com borda
+   branca ficava "torto" ao lado do checkbox. */
+.selectAll {
+  display: flex;
+  align-items: center;
+  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
+  border-radius: var(--sl-radius-lg);
+  background: var(--sl-bg-secondary);
+}
+
+/* --- Tabela (cabeçalho + cards) com scroll horizontal ---------------------- */
+
+/* Container que rola quando a tabela não cabe · header e cards rolam juntos. */
+.tableScroll {
+  overflow-x: auto;
+}
+
+/* Largura mínima da tabela · abaixo disso o `.tableScroll` rola em vez de
+   quebrar os elementos do card (32 check + 360 desc + 12×34 meses + gaps). */
+.tableInner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+  min-width: 940px;
+}
+
+/* --- Cabeçalho por mês ----------------------------------------------------- */
+
+.tableHeader {
+  display: grid;
+  grid-template-columns: var(--goal-grid);
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+  padding: var(--sl-spacing-sm) var(--sl-spacing-lg);
+  border-bottom: 1px solid var(--sl-border-secondary);
+}
+
+.headCheck {
+  display: block;
+}
+
+.headDesc {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.star {
+  color: var(--sl-text-tertiary);
+}
+
+.headMonth {
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-tertiary);
+  text-align: center;
+}
+
+/* --- Lista de cards -------------------------------------------------------- */
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+}
+
+@media (max-width: 1100px) {
+  .indicators {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

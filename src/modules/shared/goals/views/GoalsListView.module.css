@@ -1,0 +1,60 @@
+.body {
+  padding: 0 var(--sl-spacing-3xl) var(--sl-spacing-3xl);
+}
+
+/* Conteúdo do painel da aba Lista · toolbar + lista empilhados, com um respiro
+   horizontal um pouco maior (a designer notou que a lista de hoje fica um pouco
+   mais estreita que a borda do painel). */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xl);
+  padding: var(--sl-spacing-xl) var(--sl-spacing-2xl) var(--sl-spacing-2xl);
+}
+
+/* Header de ações · busca à esquerda, ações à direita, uma linha só. */
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-spacing-xl);
+}
+
+.search {
+  flex: 0 1 280px;
+  min-width: 200px;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  flex-shrink: 0;
+}
+
+/* Abaixo de 1100px a linha única não cabe · busca em cima, ações embaixo. */
+@media (max-width: 1100px) {
+  .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .search {
+    flex: 1 1 auto;
+  }
+
+  .actions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+}
+
+@media (max-width: 768px) {
+  .body {
+    padding: 0 var(--sl-spacing-lg) var(--sl-spacing-lg);
+  }
+
+  .panel {
+    padding: var(--sl-spacing-lg);
+  }
+}

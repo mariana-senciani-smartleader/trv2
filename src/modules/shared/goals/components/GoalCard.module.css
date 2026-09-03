@@ -1,0 +1,193 @@
+.card {
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-lg);
+  background: var(--sl-bg-primary);
+  overflow: hidden;
+}
+
+/* Linha principal · mesma grade do cabeçalho da tabela (variável herdada do
+   container), pra os meses alinharem com os rótulos Jan..Dez. */
+.top {
+  display: grid;
+  grid-template-columns: var(--goal-grid);
+  align-items: center;
+  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
+  gap: var(--sl-spacing-xs);
+}
+
+/* Checkbox ancorado no topo · o resto da grade centraliza, mas o select fica no
+   canto superior esquerdo do card (alinhado com o troféu/título). */
+.checkCell {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  align-self: flex-start;
+  margin-top: 4px;
+}
+
+.descCell {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sl-spacing-md);
+  min-width: 0;
+  padding-right: var(--sl-spacing-md);
+}
+
+.emoji {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--sl-radius-full);
+  margin-top: 2px;
+}
+
+.descText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title {
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.owner {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+}
+
+/* Carimbo de data (importada/criada) logo abaixo do responsável · cinza igual ao
+   responsável, em negrito, sem ícone. */
+.stampLine {
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-tertiary);
+}
+
+/* Ações numa linha só · nunca quebram (Editar · Consolidado · Mais). Um respiro
+   a mais separa a linha da data dos botões. */
+.rowActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: var(--sl-spacing-xs);
+  margin-top: var(--sl-spacing-md);
+}
+
+.rowActions > * {
+  flex-shrink: 0;
+}
+
+/* Célula de mês · o anel fica centralizado. */
+.monthCell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+}
+
+.ringWrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.ring {
+  display: inline-flex;
+}
+
+.ringValue {
+  font-size: 10px;
+  color: var(--sl-text-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Barra de métricas do rodapé ------------------------------------------- */
+
+/* Rodapé numa linha só · chips de métrica seguidos da data de entrega, resultado
+   anual e aceite. */
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+  padding: var(--sl-spacing-sm) var(--sl-spacing-lg);
+  border-top: 1px solid var(--sl-border-secondary);
+  background: var(--sl-bg-secondary);
+}
+
+.expandBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: none;
+  background: transparent;
+  border-radius: var(--sl-radius-sm);
+  color: var(--sl-text-tertiary);
+  cursor: pointer;
+}
+
+.expandBtn:hover {
+  background: var(--sl-bg-primary);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-secondary);
+  white-space: nowrap;
+}
+
+.chip svg {
+  color: var(--sl-text-tertiary);
+}
+
+/* Ciclo em azul (ícone + texto) · destaque do print. */
+.chipCycle {
+  color: var(--sl-brand-600);
+}
+
+.chipCycle svg {
+  color: var(--sl-brand-600);
+}
+
+/* Range num pill bordado · dois alvos + os dois valores. */
+.rangePill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+  padding: 3px var(--sl-spacing-sm);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-full);
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-secondary);
+  white-space: nowrap;
+}
+
+.rangePill svg {
+  color: var(--sl-text-tertiary);
+}
+
+.chipSecondIcon {
+  margin-left: var(--sl-spacing-sm);
+}
+
+.chipMuted {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+  white-space: nowrap;
+}

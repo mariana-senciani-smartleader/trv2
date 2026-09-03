@@ -1,0 +1,190 @@
+---
+title: Metas · importação em massa
+updated: 2026-08-23
+author: claude
+tags: [modules, metas, importacao, upload, a11y]
+related: [../patterns/modal.md, ../conventions/accessibility.md, ../conventions/sml-ui-sync.md]
+---
+
+# Metas · inserir metas em massa
+
+ClickUp `86ahp4g7b` (matriz) + `86aj6rkfz` (design). Cliente Atlântica.
+
+Hoje a carga de metas é serviço manual: o cliente manda planilha, a SML executa,
+5 dias úteis, e template errado reinicia o ciclo. A v1 dá autonomia pra
+**Administrador criar** metas em massa a partir de planilha. Edição em massa
+virou HU futura · a expectativa original do cliente ("editar e inserir") é
+atendida pela metade, e isso está decidido no card.
+
+## Escopo do que existe em código
+
+`src/modules/shared/goals/` · **starter point**, não a tela de Metas migrada.
+Existe pra acionar e demonstrar o fluxo de importação com o PO.
+
+Reproduzido: abas de 1º nível (Metas/Plano de metas/OKRs), de 2º nível
+(Lista/Ciclos/Pendências), o header de ações da Lista (busca + Filtro Smart +
+Gerenciar + Exportar + Nova Meta) **e a lista de metas em cards** (ver seção
+"Lista de metas"). O item novo do menu Gerenciar e a importação são o que tem
+comportamento real; o resto do header e os controles da lista são inertes.
+
+As abas têm a ativa fixa, sem state · rota em state é roteamento soft (invariante
+16). Ligar as abas ao registry é tarefa de quando as outras telas de Metas
+migrarem. "Plano de metas" ainda não tem slug em `config/navigation/routes.ts`.
+
+## Ponto de entrada
+
+Menu do botão **Gerenciar**, item "Inserir metas em massa", **logo abaixo de
+"Planos de ação"**. Só renderiza pra perfil `admin` · os DoDs dizem que os
+demais "não visualizam", então é **ocultar, não desabilitar** (item desabilitado
+ainda revela que a funcionalidade existe). Esconder no front **não substitui** o
+bloqueio no backend.
+
+O menu usa o `DropdownMenu` do `@smartleader/ui`, que já entrega setas, Home/End,
+Esc, `role="menu"`/`menuitem`, roving tabindex e portal. **Não escrever menu à
+mão** · o comentário do PR #53 dizendo que o DS não expõe Dropdown está
+desatualizado.
+
+## Regras de produto que a tela precisa comunicar
+
+1. **Importação é parcial e não tem desfazer.** Linhas válidas entram mesmo com
+   linhas inválidas no arquivo. Corrigir depois é meta por meta, na tela.
+2. **"Já existe" não é erro.** Contador, agrupamento e tom neutros, com texto
+   dizendo que a linha foi ignorada de propósito. Se ficar igual a erro, a pessoa
+   tenta "corrigir" meta que está certa.
+3. **Uma causa invalida dezenas de linhas.** Peso de um responsável que não soma
+   100% derruba todas as metas dele. Daí o detalhamento **agrupado por motivo e
+   colapsado**: no cenário "nada criado" o mock gera 181 linhas num grupo só, e é
+   isso que lista plana tornaria ilegível.
+4. **A soma dos pesos considera só o arquivo.** Complementar metas de quem já tem
+   metas no sistema exige incluir todas as metas da pessoa na planilha. É
+   contraintuitivo justamente no caso da Atlântica (demandas picadas) · avisado
+   no modal, antes do envio, não só no relatório de erro.
+5. **ID/ID_PAI são referências locais da planilha.** No v1 a meta pai precisa
+   estar no mesmo arquivo. Não aparece na tela · é a fonte de erro mais provável,
+   então também está no aviso.
+6. **Destino em evidência.** A carga grava na lista de onde o modal abriu, e a
+   pessoa nunca escolhe esse destino. Abrir na lista errada gera dezenas de metas
+   pra apagar à mão, e não há desfazer.
+
+## Template
+
+`public/templates/Template_Metas_SmartLeader_v2.xlsx` (arquivo real do card). Aba
+**Metas** com header na **linha 2** e 42 colunas (`ID`, `ID_PAI`, `Emblema`,
+`Objetivo`, `Responsável`, `Tipo Meta`, `BSC`, ..., `Peso`, `Melhor-se`,
+`Range Min/Max`, interpolação, `JAN`..`DEZ`); aba **Lista** com os domínios dos
+dropdowns. Primeira linha de dados é a **3** · os números de linha do relatório
+seguem isso.
+
+## Lista de metas (reproducao da tela atual)
+
+`GoalsList` + `GoalCard` reproduzem a tela de Metas > Lista: cards de indicadores
+(Quantidade de Metas / alcancadas / Resultado / Diferenca), filtrar por
+responsaveis + ordenar, selecao em massa, cabecalho por mes (Jan..Dez) e o card
+de meta com anel de progresso no mes de acompanhamento + barra de metricas no
+rodape (responsaveis, unidade, direcao, peso, ciclo, range min/max, aceite,
+entrega, resultado anual). Grade compartilhada via `--goal-grid` (CSS var no
+container) pra os meses alinharem entre cabecalho e cards.
+
+As metas criadas pela importacao em massa entram como cards no topo: o
+`BulkImportModal` chama `onImported(summary)` uma vez por importacao (guard por
+`importId` num ref, pra reabrir o resultado nao duplicar), e `GoalsListView`
+faz `buildImportedGoals(created, importId)` e prepende. O `import_id` viaja no
+card, pensado pra Fase 2. A acao primaria do resultado vira "Ver metas na lista"
+quando ha metas criadas (senao "Concluir").
+
+Icones da barra de metricas sao a leitura mais proxima do print com o set do DS
+(Lucide) · designer confirma os exatos se algum divergir.
+
+## Cinco estados do modal
+
+`padrão` → `arquivo selecionado` → `processando` → `resultado` | `falha`.
+
+Processando bloqueia fechar: `dismissible={false}`, `closeButton={false}` e
+rodapé sem ações. Falha de envio/processamento é estado **separado** de erro por
+linha: em `interrupted` o texto diz que as metas já criadas permanecem e que
+reenviar o mesmo arquivo é seguro (volta como "já existe", não duplica).
+
+Como demonstrar tudo sem UI de debug: o mock **rota o cenário por tentativa**
+(parcial → tudo criado → nada criado → interrompido), e "Enviar outro arquivo"
+caminha entre eles. Arquivo ilegível dispara de verdade, pela validação de
+extensão (escolher um `.pdf`).
+
+## Acessibilidade · o que foi preciso resolver
+
+- **`FileUpload` do DS deixa o `<input type="file">` com `tabIndex={-1}` e
+  `aria-hidden="true"`** · quem recebe foco é a dropzone (`role="button"`,
+  Enter/Espaço). Funciona por teclado, mas deixa a dropzone como único caminho.
+  `ImportFileField` **soma** um `<label>` envolvendo um input real e focável.
+  Componente próprio, só tokens, sem override do pacote.
+- **Foco inicial precisa de `setTimeout`, não `requestAnimationFrame`** · quem
+  abre o modal é um item do DropdownMenu, e o gerenciador de foco do menu devolve
+  o foco ao trigger **depois** do efeito do modal. E rAF não dispara em aba
+  oculta, o que também impede testar.
+- **Foco de volta ao "Gerenciar" é explícito.** A armadilha do `Modal` restaura o
+  elemento ativo na abertura, mas ali o ativo era o item do menu, que desmonta ·
+  com o nó fora do documento a restauração não acontece.
+- **Uma região `aria-live` só.** O `Alert` do DS já é região live: onde há Alert,
+  a região do modal fica calada, senão o leitor fala duas vezes. Progresso
+  determinado se anuncia sozinho via `role="progressbar"`.
+- **Situação por linha em palavra** (`erro` / `já existe`), não só por cor.
+
+## Contraste · dois achados do DS no tema escuro
+
+Auditoria de contraste de todo texto do modal, nos dois temas, apontou dois
+problemas **do pacote**, não do módulo:
+
+- `Badge` `pill-color`: texto no tom 700 sobre fundo no tom 100 dá **2.27:1** no
+  escuro (mínimo 4.5 pra 12px). Nem o tom 500 salva (4.03). Por isso a contagem
+  de linhas do grupo é **texto neutro**, não Badge.
+- `Button variant="primary"`: branco sobre `--sl-brand-600` dá **3.17:1** no
+  escuro. Afeta todo botão primário do produto.
+
+Registrados em `.sml-ui-pending/2026-08-23-badge-contraste-dark.md`. Nada foi
+restilizado localmente (invariante 12).
+
+Também pendente: `.sml-ui-pending/2026-08-23-fileupload-item-percent-opcional.md`
+· o variant `compact` do `FileUploadItem` mostra `100%` num arquivo apenas
+escolhido, porque o percentual tem fallback pra 100 quando o status é `complete`.
+
+## Reaproveitamento do PR #53
+
+Layout herdado do `ImportIndicacoesModal` (branch `feat/carga_de_indicacoes`,
+**não mergeada**): moldura do `Modal` com título e largura por etapa, rodapé
+custom via `actions`, `FileUpload` com validação de extensão feita no consumidor,
+máquina de estados com cleanup de timer, cards de contador com featured icon
+composto localmente.
+
+Como aquele PR não está na `main`, **não deu pra extrair util compartilhado** e
+fazer o modal antigo consumir · `downloadText` está duplicado de propósito. Ao
+mergear o #53, vale extrair.
+
+## Smart Filter · drawer lateral (Fase 2)
+
+`SmartFilterSheet` usa o `Sheet` do DS (`side="left"` + backdrop escuro), NÃO um
+modal central · é o padrao do DS pra Smart Filter (o print do design mostra
+drawer da esquerda). Layout de duas colunas: categorias a esquerda (com contador
+por categoria), valores a direita (busca + Todos/Selecionados + checkboxes),
+rodape "Limpar Filtro / N de M selecionado / Salvar".
+
+Categorias funcionais no protótipo: **"Metas em massa"** (admin, recorta por lote
+data/hora · Fase 2) e **"Responsável"**. O modelo `GoalFilters` vive em
+`components/smartFilter.ts` (fora do .tsx, pra nao quebrar Fast Refresh).
+
+Reset do rascunho na abertura via padrao "adjusting state on prop change"
+(setState no render, nao em effect · invariante #10).
+
+## Controles da lista fora do SML-UI (reproduzidos do print)
+
+"Filtrar por Responsáveis" (círculo cinza + `user-edit`), "Ordenar" (Select +
+botao A-Z · glifo `arrow-down-a-z` por SVG inline, porque o set do DS nao tem
+esse icone), sub-abas decorativas (Minhas Metas / Metas da Equipe [ativa] /
+Coliderados / Indiretos) e "Selecionar todas" com fundo cinza. Gerenciar usa
+`sliders-02`. Icones do rodape do card sao a leitura mais proxima do print com o
+set do DS · balança = `scales-02`, ciclo em azul, range num pill, aceite com
+`pencil-line`.
+
+## Fase 2 · fora do código
+
+Filtro "Metas Importadas" no Smart Filter (`import_id IS NOT NULL`, só
+Administrador). A subtask de design não cobre isso · é interface nova, sem
+desenho, e o `ImportSummary.importId` já existe pensando nela.

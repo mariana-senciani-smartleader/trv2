@@ -17,7 +17,7 @@
  * tempo real no editor pro caso TSX vem da regra ESLint (eslint.config.js).
  */
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, relative, sep } from 'node:path';
 
 const ROOT = process.cwd();
 const SRC = join(ROOT, 'src');
@@ -79,7 +79,11 @@ const files = [];
 const violations = []; // { rel, line, snippet }
 
 for (const file of files) {
-  const rel = file.replace(ROOT + '/', '');
+  /* Path relativo em POSIX · o walk usa join(), que no Windows devolve `\`.
+     Um replace de `ROOT + '/'` nunca casava lá, o rel ficava absoluto e a
+     ALLOWLIST (comparada por substring POSIX) nunca batia · toda exceção
+     autorizada virava violação e o guardrail travava dev/build no Windows. */
+  const rel = relative(ROOT, file).split(sep).join('/');
   if (isAllowlisted(rel)) continue;
   const src = readFileSync(file, 'utf8');
   const lines = src.split('\n');

@@ -1,0 +1,67 @@
+.wrapper {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  /* O anel do pulso vaza pra fora do botão · sem isso ele é cortado pelo
+     contêiner da toolbar. */
+  border-radius: var(--sl-radius-md);
+}
+
+/* Cinza dos itens desabilitados do menu · aplicado ao nosso conteúdo (label +
+   ícone) porque o token que o DS usa no `:disabled` não existe neste tema.
+   `--sl-text-placeholder` é o cinza de texto inativo do DS · lê como
+   desabilitado e fica mais claro que o item ativo (text-secondary). */
+.mutedItem {
+  display: inline-flex;
+  align-items: center;
+  color: var(--sl-text-placeholder);
+}
+
+/*
+ * Destaque do starter point · sinaliza que a entrada do fluxo de importação
+ * está dentro deste menu. É andaime de protótipo, não parte da tela real: quando
+ * a feature entra em produção, o pulso sai.
+ *
+ * O anel vive num pseudo-elemento do WRAPPER, nunca no botão · o `Button` é do
+ * @smartleader/ui e não se estiliza daqui (invariante #12).
+ */
+.wrapper[data-highlight]::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: calc(var(--sl-radius-md) + 3px);
+  border: 2px solid var(--sl-brand-500);
+  pointer-events: none;
+  animation: pulse-ring 2s ease-out infinite;
+}
+
+@keyframes pulse-ring {
+  0% {
+    opacity: 0.9;
+    transform: scale(1);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--sl-brand-500) 45%, transparent);
+  }
+  70% {
+    opacity: 0.15;
+    transform: scale(1.06);
+    box-shadow: 0 0 0 8px color-mix(in srgb, var(--sl-brand-500) 0%, transparent);
+  }
+  100% {
+    opacity: 0.9;
+    transform: scale(1);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--sl-brand-500) 0%, transparent);
+  }
+}
+
+/*
+ * Com movimento reduzido o destaque não pisca: vira um anel estático. A pista
+ * visual continua existindo · só para de animar.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .wrapper[data-highlight]::after {
+    animation: none;
+    opacity: 1;
+    transform: none;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--sl-brand-500) 18%, transparent);
+  }
+}
