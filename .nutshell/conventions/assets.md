@@ -59,6 +59,29 @@ há caminho montado em template literal (`/assets/profiles/profile-${id}.png`,
 `/assets/avatars/${slug}.jpg`, `/images/ep-${n}.jpg`). Confira o prefixo antes de
 apagar qualquer coisa.
 
+## A segunda trava · referência quebrada
+
+`npm run check:asset-refs`, também em `predev` e `prebuild`. O `check:assets`
+olha o **arquivo**; este olha a **citação**: todo caminho estático de asset em
+`src/` e em `public/*.html` precisa existir no disco.
+
+Existe porque renomear `vivara-hero.jpg` pra `.png` deixou
+`public/demo-hero-banners.html` apontando pro nome antigo, e **nada acusou** ·
+build verde, lint verde, imagem sumida da tela. Referência quebrada de imagem
+não derruba nada, só some, que é o pior tipo de defeito: ninguém procura o que
+não reclama.
+
+Duas regras de leitura:
+
+- **Caminho dinâmico** (`/assets/profiles/profile-${id}.png`) não dá pra resolver
+  sem rodar o app · desses o script confere só que a pasta existe, o que já pega
+  diretório renomeado.
+- **Ausência deliberada não é defeito, e quem sabe disso é o `.gitignore`.** O
+  repositório não versiona vídeo (`*.mp4`, entregue por CDN) nem os arquivos da
+  Matter (fonte comercial). São 18 citações que nunca vão resolver num clone
+  limpo. Ausente + ignorado pelo git = deliberado; ausente + versionável =
+  quebrado. Assim a regra não precisa de lista mantida na mão.
+
 ## Exceções
 
 Vão na `ALLOWLIST` de `scripts/check-assets.mjs`, **com motivo escrito**. Hoje é

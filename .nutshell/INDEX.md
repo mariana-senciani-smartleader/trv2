@@ -73,7 +73,7 @@ Para entender como essa pasta funciona, leia [README.md](README.md). Para o prot
 - [Component checklist](conventions/component-checklist.md) · checklist obrigatório antes de criar componente
 - [TypeScript](conventions/typescript.md) · strict, interfaces, no any/as/ts-ignore
 - [Accessibility](conventions/accessibility.md) · ARIA, keyboard, contraste
-- [Assets](conventions/assets.md) · imagem no `public/` · formato honesto, teto de 2560px e 1 MiB, guardrail `check:assets`
+- [Assets](conventions/assets.md) · imagem no `public/` · formato honesto, teto de 2560px e 1 MiB, e citação que resolve · guardrails `check:assets` e `check:asset-refs`
 - [Contexts](conventions/contexts.md) · split obrigatório `XContext.ts` + `XProvider.tsx`, HMR, ordem de provider
 - [Routing](conventions/routing.md) · React Router, registry menu ↔ URL, como adicionar rota, proibições de soft routing
 - [CSS](conventions/css.md) · tokens obrigatórios, module isolation, naming
