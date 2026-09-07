@@ -34,8 +34,6 @@ const MAX_DIMENSION = 2560;
 const ALLOWLIST = {
   'public/images/university-hero-person.png':
     'Foto em PNG · formato não comprime fotografia. O arquivo existe em duas cópias idênticas (.png e .jpg) porque branches diferentes referenciam nomes diferentes: 132 citações do .png, 22 do .jpg. A correção é unificar no .jpg (0,3 MB) e apagar este, o que exige commit em cada branch.',
-  'public/images/vivara-hero.jpg':
-    'Extensão .jpg com conteúdo PNG, mas a transparência é REAL e usada · converter pra JPEG estouraria o fundo. A correção é renomear pra .png e ajustar quem referencia.',
 };
 
 const SIGNATURES = [

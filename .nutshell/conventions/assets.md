@@ -48,9 +48,11 @@ transparência.
 **Não mude o nome do arquivo pra resolver peso.** O `public/` é compartilhado por
 todas as branches, e várias referenciam nomes que não existem na `main`. Trocar
 conteúdo é seguro (toda branch herda o arquivo mais leve ao rebasear); trocar
-nome quebra quem referencia. Quando o certo for renomear · caso do
-`vivara-hero.jpg`, que tem extensão mentirosa e transparência real · isso é uma
-mudança de código, com commit em cada branch que referencia.
+nome quebra quem referencia. Quando o certo for renomear, isso é uma mudança de código: confira
+antes quantas branches têm versão própria do arquivo que referencia. O
+`vivara-hero` foi renomeado pra `.png` justamente porque a conta fechou · uma
+linha em `academy-data.ts`, e as 22 branches que têm esse arquivo têm todas a
+mesma versão dele, então nenhuma conflita ao rebasear.
 
 Vale também pra remoção: o detector de arquivo órfão **por nome mente**, porque
 há caminho montado em template literal (`/assets/profiles/profile-${id}.png`,
@@ -59,13 +61,12 @@ apagar qualquer coisa.
 
 ## Exceções
 
-Vão na `ALLOWLIST` de `scripts/check-assets.mjs`, **com motivo escrito**. Hoje
-são duas, as duas por dependerem de mudança de código pra resolver de verdade:
+Vão na `ALLOWLIST` de `scripts/check-assets.mjs`, **com motivo escrito**. Hoje é
+uma só:
 
 - `images/university-hero-person.png` · foto em PNG, 4 MB. A correção é unificar
   no `.jpg` (0,3 MB) e apagar o `.png`, o que exige commit nas branches que
-  referenciam (132 citações do `.png`, 22 do `.jpg`).
-- `images/vivara-hero.jpg` · extensão `.jpg` com conteúdo PNG, mas a
-  transparência é real e usada. Converter estouraria o fundo; o certo é renomear.
+  referenciam (132 citações do `.png`, 22 do `.jpg`). Diferente do `vivara-hero`,
+  aqui a conta não fecha: são muitas branches e duas delas com nomes diferentes.
 
 Exceção sem motivo escrito é a porta por onde os 147 MB voltam.
