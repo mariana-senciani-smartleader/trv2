@@ -96,6 +96,7 @@ Para entender como essa pasta funciona, leia [README.md](README.md). Para o prot
 
 - [Figma DS 4.0](references/figma-ds-4.md) · URL + file key + Node IDs principais + componentKeys
 - [Auditoria DS 4 ↔ código · 2026-04-29](references/ds4-audit-2026-04-29.md) · matriz de gaps, decisão dos 5 legacy, backlog P0/P1/P2
+- [Auditoria de acessibilidade · 2026-09-08](references/a11y-audit-2026-09-08.md) · linha de base por tela, o que a sonda mede e o que não mede
 - [Storybook](references/storybook.md) · referência visual do Vue antigo
 - [Legacy Vue](references/legacy-vue.md) · path do projeto Vue + notas
 
