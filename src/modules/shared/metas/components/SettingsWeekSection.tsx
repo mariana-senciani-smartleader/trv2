@@ -68,21 +68,27 @@ export default function SettingsWeekSection({ isV5 }: SettingsWeekSectionProps) 
         </div>
 
         <div className={styles.weekToggles}>
+          {/* O toggle vai dentro de `.weekToggleControl` · caixa da altura do controle do
+              Select, que é o que alinha os dois pelo centro. Ver a nota no CSS. */}
           <div className={styles.weekToggleRow}>
             <span className={styles.weekFieldLabel}>Contar sábado</span>
-            <Toggle
-              checked={weekConfig.countsSaturday}
-              onChange={checked => setWeekConfig({ ...weekConfig, countsSaturday: checked })}
-              aria-label="Contar sábado na semana do ciclo"
-            />
+            <span className={styles.weekToggleControl}>
+              <Toggle
+                checked={weekConfig.countsSaturday}
+                onChange={checked => setWeekConfig({ ...weekConfig, countsSaturday: checked })}
+                aria-label="Contar sábado na semana do ciclo"
+              />
+            </span>
           </div>
           <div className={styles.weekToggleRow}>
             <span className={styles.weekFieldLabel}>Contar domingo</span>
-            <Toggle
-              checked={weekConfig.countsSunday}
-              onChange={checked => setWeekConfig({ ...weekConfig, countsSunday: checked })}
-              aria-label="Contar domingo na semana do ciclo"
-            />
+            <span className={styles.weekToggleControl}>
+              <Toggle
+                checked={weekConfig.countsSunday}
+                onChange={checked => setWeekConfig({ ...weekConfig, countsSunday: checked })}
+                aria-label="Contar domingo na semana do ciclo"
+              />
+            </span>
           </div>
         </div>
       </div>

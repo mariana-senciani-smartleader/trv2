@@ -652,6 +652,10 @@ Agora os três controles leem `notificationSettings` direto do contexto e gravam
 
 **`SettingsGroupHeader`** virou função: o mesmo ternário `isV5` estava copiado seis vezes. Lembrete de que aqui `isV5` significa `v5 || v6 || v7`, e nesse ramo o cabeçalho **não** leva ícone · os ícones do lucide só aparecem em v1 a v4.
 
+**Os toggles de fim de semana alinham pelo `.weekToggleControl`, não pelo rótulo** (08/09/2026). Rótulo em cima do toggle alinha os RÓTULOS (mesma altura de texto, mesmo topo) e foi por isso que a solução original pareceu bastar · mas os controles continuavam tortos: o Select do DS renderiza **40px** e o toggle, **24px**, então os dois começavam no mesmo `top` e terminavam com os centros 8px fora. A correção é uma caixa nossa de `min-height: 40px` com `align-items: center` em volta do `<Toggle>`. Envolver em vez de mirar `.sl-toggle` a partir daqui é obrigatório: estilizar classe de componente do `@smartleader/ui` no Nutshell é o invariante 12. ⚠️ O 40px é espelho da altura do Select do DS · se ela mudar lá, muda aqui junto (não há token exposto pra isso).
+
+**Rótulo do toggle de status organizacional é o nome do card, por extenso** (08/09/2026): "Mostrar Status de KRs Organizacionais a todos os perfis", e não "Mostrar a todos os perfis". Dentro do bloco "Permissões e visibilidade" o rótulo curto não dizia mostrar O QUÊ · quem lia a tela de cima a baixo só descobria pelo texto de apoio. O mesmo rótulo é citado no PRD §26.4 e na HU 86ake92ej (fluxo, flag e Gherkin) · os quatro precisam falar a mesma frase.
+
 ## Paginação sempre presente na Overview (19/08/2026)
 
 Os pagers dos cards da Overview eram condicionais (`totalPages > 1 && <Pagination/>`). Como os cards ficam **lado a lado**, o pager aparecendo num e faltando no outro desalinhava o rodapé dos dois, e a altura do card mudava conforme o filtro. Agora ele fica sempre, mostrando "1".

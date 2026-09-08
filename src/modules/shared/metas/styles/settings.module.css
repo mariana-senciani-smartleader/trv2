@@ -307,18 +307,30 @@
 .weekToggles {
   display: flex;
   flex-direction: row;
-  align-items: flex-end;
+  align-items: flex-start;
   gap: var(--sl-spacing-xl);
 }
 
 /* Rótulo em cima do toggle, não ao lado · em linha os dois pares precisam do mesmo
-   alinhamento vertical do Select à esquerda, e o rótulo acima é o que dá isso sem
-   depender da altura do controle do DS. */
+   alinhamento vertical do Select à esquerda, e o rótulo acima é o que alinha os
+   RÓTULOS. Alinhar os CONTROLES é trabalho do `.weekToggleControl` abaixo. */
 .weekToggleRow {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: var(--sl-spacing-xs);
+}
+
+/* Caixa da altura do controle do Select, com o toggle centrado dentro.
+   Sem ela os dois começam no mesmo topo (os rótulos têm a mesma altura) mas ficam com
+   os CENTROS 8px fora: o Select do DS renderiza 40px e o toggle, 24px.
+   É uma caixa NOSSA em volta do componente, e não uma regra mirando `.sl-toggle` ·
+   estilizar classe do `@smartleader/ui` daqui é proibido (invariante 12 do CLAUDE.md).
+   O 40px espelha a altura do Select do DS; se ela mudar lá, muda aqui junto. */
+.weekToggleControl {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
 }
 
 /* Prévia da faixa resultante · a combinação de dia de abertura com fim de semana

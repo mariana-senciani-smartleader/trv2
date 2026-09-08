@@ -27,7 +27,9 @@ export default function SettingsOrgStatusSection({ isV5 }: SettingsOrgStatusSect
     <section className={isV5 ? styles.sectionRowV5 : styles.sectionCard}>
       <div className={styles.masterTextBlock}>
         <div className={styles.masterText}>
-          <h3 className={styles.masterTitle}>Mostrar a todos os perfis</h3>
+          <h3 className={styles.masterTitle}>
+            Mostrar Status de KRs Organizacionais a todos os perfis
+          </h3>
           <p className={styles.masterHint}>
             Exibe o card "Status de KRs Organizacionais atualizados" na Overview de
             Colaborador e Líder. Desativado, ele fica visível somente para o Admin · o
