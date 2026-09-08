@@ -17,6 +17,7 @@ export const DEFAULT_UNIVERSITY_HERO_BACKGROUND = "/images/university-hero-perso
 export interface UniversityIdentityPanelProps {
   config: PageConfig
   onUpdate: (config: PageConfig) => void
+  appearanceOnly?: boolean
 }
 
 /**
@@ -26,6 +27,7 @@ export interface UniversityIdentityPanelProps {
 export function UniversityIdentityPanel({
   config,
   onUpdate,
+  appearanceOnly = false,
 }: UniversityIdentityPanelProps) {
   const fileInputRef = useRef<HTMLInputElement>(null)
   const landing = config.landing ?? {}
@@ -57,6 +59,7 @@ export function UniversityIdentityPanel({
 
   return (
     <div className={styles.root}>
+      {!appearanceOnly && <>
       <p className={styles.hint}>
         Logo, fundo, textos, paleta, fonte e cantos. A one-page à direita muda na hora.
       </p>
@@ -151,6 +154,7 @@ export function UniversityIdentityPanel({
         </div>
       </div>
 
+      </>}
       <StudioThemePicker
         themeId={config.themeId}
         onThemeChange={(themeId) => onUpdate({ ...config, themeId })}

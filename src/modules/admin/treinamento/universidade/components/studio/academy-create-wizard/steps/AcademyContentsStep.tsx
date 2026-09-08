@@ -5,7 +5,6 @@ import {
   extraContents,
   type VideoContent,
 } from "@/lib/content-data"
-import { useRouter } from "@/lib/next-navigation-shim"
 import { categories, type Content, type Trail } from "@/lib/studio/catalog"
 import { getContents, getTrails } from "@/lib/studio/catalog-persistence"
 import type { ConteudoKind } from "@/lib/studio/studio-conteudos-data"
@@ -19,6 +18,7 @@ import type {
   AcademyTrailLink,
 } from "@/lib/studio/studio-types"
 import { ContentsCatalogModal } from "@/components/studio/content/ContentsCatalogModal"
+import { updateAcademyContentLinks, updateAcademyTrailLinks } from '@/lib/studio/academy-collections'
 import styles from "../../create-wizard/steps/steps.module.css"
 
 export interface AcademyContentsStepProps {
@@ -60,11 +60,7 @@ function contentStructure(content: Content | undefined) {
 }
 
 export function AcademyContentsStep({ academy, onPatch }: AcademyContentsStepProps) {
-  const router = useRouter()
   const [tab, setTab] = useState<CatalogTab>("contents")
-  const [pickerOpen, setPickerOpen] = useState(false)
-  const [query, setQuery] = useState("")
-  const [toAdd, setToAdd] = useState<string[]>([])
   const [expandedId, setExpandedId] = useState<string | null>(null)
   const [catalogTick, setCatalogTick] = useState(0)
   const [catalogOpen, setCatalogOpen] = useState(false)
@@ -73,13 +69,17 @@ export function AcademyContentsStep({ academy, onPatch }: AcademyContentsStepPro
     void catalogTick
     return getContents()
   }, [catalogTick])
-  const catalogTrails = useMemo(() => getTrails(), [])
+  const catalogTrails = useMemo(() => {
+    void catalogTick
+    return getTrails()
+  }, [catalogTick])
 
   const refreshCatalog = useCallback(() => {
     setCatalogTick((n) => n + 1)
   }, [])
 
   function openCatalogModal() {
+    refreshCatalog()
     setCatalogOpen(true)
   }
 
@@ -112,31 +112,29 @@ export function AcademyContentsStep({ academy, onPatch }: AcademyContentsStepPro
 
   const saveContentLinks = useCallback(
     (next: AcademyContentLink[]) => {
-      onPatch({ config: { ...academy.config, academyContents: next } })
+      onPatch({ config: updateAcademyContentLinks(academy.config, next) })
     },
     [academy.config, onPatch],
   )
 
   const saveTrailLinks = useCallback(
     (next: AcademyTrailLink[]) => {
-      onPatch({ config: { ...academy.config, academyTrails: next } })
+      onPatch({ config: updateAcademyTrailLinks(academy.config, next) })
     },
     [academy.config, onPatch],
   )
 
-  const catalogSelectedIds = useMemo(
-    () => contentLinks.map((l) => l.contentId),
-    [contentLinks],
-  )
-
-  const handleCatalogSelection = useCallback(
-    (ids: string[]) => {
-      const prevById = new Map(contentLinks.map((l) => [l.contentId, l]))
-      saveContentLinks(
-        ids.map((id) => prevById.get(id) ?? { contentId: id, visible: true }),
-      )
+  /** Uma escrita para os dois escopos · o modal confirma conteúdos e trilhas junto. */
+  const saveLibrary = useCallback(
+    (next: { contents: AcademyContentLink[]; trails: AcademyTrailLink[] }) => {
+      onPatch({
+        config: updateAcademyContentLinks(
+          updateAcademyTrailLinks(academy.config, next.trails),
+          next.contents,
+        ),
+      })
     },
-    [contentLinks, saveContentLinks],
+    [academy.config, onPatch],
   )
 
   const attachedContents = useMemo(
@@ -196,71 +194,8 @@ export function AcademyContentsStep({ academy, onPatch }: AcademyContentsStepPro
     [catalogTrails, trailLinks],
   )
 
-  const filteredPicker = useMemo(() => {
-    const q = query.trim().toLowerCase()
-    if (tab === "contents") {
-      const mapped = availableContents.map((c) => ({
-        id: c.id,
-        label: c.title,
-        meta: `${categoryLabelsFor(c)} · ${c.duration}`,
-      }))
-      if (!q) return mapped
-      return mapped.filter(
-        (c) =>
-          c.label.toLowerCase().includes(q) ||
-          c.meta.toLowerCase().includes(q),
-      )
-    }
-    const mapped = availableTrails.map((t) => ({
-      id: t.id,
-      label: t.title,
-      meta: `${t.contentIds.length} conteúdos · ${t.duration}`,
-    }))
-    if (!q) return mapped
-    return mapped.filter((t) => t.label.toLowerCase().includes(q))
-  }, [tab, query, availableContents, availableTrails])
-
   const visibleContentCount = attachedContents.filter((r) => r.link.visible).length
   const visibleTrailCount = attachedTrails.filter((r) => r.link.visible).length
-
-  function openPicker() {
-    setQuery("")
-    setToAdd([])
-    setPickerOpen(true)
-  }
-
-  function closePicker() {
-    setQuery("")
-    setToAdd([])
-    setPickerOpen(false)
-  }
-
-  function togglePick(id: string) {
-    setToAdd((prev) =>
-      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
-    )
-  }
-
-  function confirmAdd() {
-    if (toAdd.length === 0) {
-      closePicker()
-      return
-    }
-    if (tab === "contents") {
-      saveContentLinks([
-        ...contentLinks,
-        ...toAdd.map((id) => ({ contentId: id, visible: true })),
-      ])
-    } else {
-      saveTrailLinks([
-        ...trailLinks,
-        ...toAdd.map((id) => ({ trailId: id, visible: true })),
-      ])
-    }
-    closePicker()
-  }
-
-  const pickerDisabled = pickerOpen
 
   const isContentsEmpty = attachedContents.length === 0
   const isTrailsEmpty = attachedTrails.length === 0
@@ -270,15 +205,17 @@ export function AcademyContentsStep({ academy, onPatch }: AcademyContentsStepPro
     <div>
       <p className={styles.hint}>
         Abra o catálogo pra atrelar ou criar conteúdos. Expandir na lista mostra
-        módulos e atividades · tudo no modal, sem sair do fluxo.
+        módulos e atividades, sem sair do fluxo. Os vínculos alimentam o catálogo; os destaques são escolhidos depois, no editor.
       </p>
 
       <ContentsCatalogModal
         open={catalogOpen}
         onClose={closeCatalogModal}
         onCatalogChange={refreshCatalog}
-        selectedIds={catalogSelectedIds}
-        onSelectionChange={handleCatalogSelection}
+        initialScope={tab}
+        selectedLinks={contentLinks}
+        selectedTrailLinks={trailLinks}
+        onLibraryChange={saveLibrary}
       />
 
       <div className={styles.contentsTabs} role="tablist" aria-label="Tipo de catálogo">
@@ -289,7 +226,6 @@ export function AcademyContentsStep({ academy, onPatch }: AcademyContentsStepPro
           className={tab === "contents" ? styles.contentsTabActive : styles.contentsTab}
           onClick={() => {
             setTab("contents")
-            setPickerOpen(false)
             setExpandedId(null)
           }}
         >
@@ -303,7 +239,6 @@ export function AcademyContentsStep({ academy, onPatch }: AcademyContentsStepPro
           className={tab === "trails" ? styles.contentsTabActive : styles.contentsTab}
           onClick={() => {
             setTab("trails")
-            setPickerOpen(false)
             setExpandedId(null)
           }}
         >
@@ -341,91 +276,9 @@ export function AcademyContentsStep({ academy, onPatch }: AcademyContentsStepPro
             <button
               type="button"
               className={styles.contentsPrimaryBtn}
-              onClick={() =>
-                tab === "contents" ? openCatalogModal() : openPicker()
-              }
-              disabled={tab === "trails" ? pickerDisabled : false}
+              onClick={openCatalogModal}
             >
               Adicionar
-            </button>
-          </div>
-        </div>
-      ) : null}
-
-      {pickerOpen ? (
-        <div className={styles.contentsPicker}>
-          <div className={styles.contentsPickerHead}>
-            <p className={styles.contentsPickerTitle}>
-              {tab === "contents" ? "Catálogo de conteúdos" : "Catálogo de trilhas"}
-            </p>
-            <button type="button" className={styles.contentsGhostBtn} onClick={closePicker}>
-              Fechar
-            </button>
-          </div>
-          <input
-            type="search"
-            className={styles.fontSelect}
-            placeholder={
-              tab === "contents"
-                ? "Buscar por nome ou categoria…"
-                : "Buscar trilha…"
-            }
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            autoFocus
-          />
-          {tab === "trails" ? (
-            <button
-              type="button"
-              className={styles.contentsUploadInPicker}
-              onClick={() => router.push("/studio/trilhas")}
-            >
-              Criar trilha em Gestão de trilhas
-            </button>
-          ) : null}
-          <ul className={styles.contentsPickList}>
-            {filteredPicker.length === 0 ? (
-              <li className={styles.contentsPickEmpty}>
-                {tab === "contents"
-                  ? availableContents.length === 0
-                    ? "Todo o catálogo já está nesta academia. Crie conteúdos novos na gestão."
-                    : "Nenhum resultado."
-                  : availableTrails.length === 0
-                    ? "Todas as trilhas já estão nesta academia."
-                    : "Nenhum resultado."}
-              </li>
-            ) : (
-              filteredPicker.map((item) => {
-                const checked = toAdd.includes(item.id)
-                return (
-                  <li key={item.id}>
-                    <label className={styles.contentsPickRow}>
-                      <input
-                        type="checkbox"
-                        checked={checked}
-                        onChange={() => togglePick(item.id)}
-                      />
-                      <span className={styles.contentsPickCopy}>
-                        <span className={styles.contentsItemName}>{item.label}</span>
-                        <span className={styles.contentsItemMeta}>{item.meta}</span>
-                      </span>
-                    </label>
-                  </li>
-                )
-              })
-            )}
-          </ul>
-          <div className={styles.contentsPickerActions}>
-            <button type="button" className={styles.contentsGhostBtn} onClick={closePicker}>
-              Cancelar
-            </button>
-            <button
-              type="button"
-              className={styles.contentsPrimaryBtn}
-              onClick={confirmAdd}
-              disabled={toAdd.length === 0}
-            >
-              Adicionar{toAdd.length > 0 ? ` (${toAdd.length})` : ""}
             </button>
           </div>
         </div>
@@ -595,19 +448,23 @@ export function AcademyContentsStep({ academy, onPatch }: AcademyContentsStepPro
             </span>
             <p className={styles.contentsEmptyTitle}>Nenhuma trilha ainda</p>
             <p className={styles.contentsEmptyDesc}>
-              Abra o catálogo pra marcar trilhas. Dá pra criar novas na gestão
-              a partir do modal. As jornadas entram na página da academia.
+              Abra a biblioteca pra marcar trilhas. Dá pra criar novas ali
+              mesmo. As jornadas entram na página da academia.
             </p>
             <div className={styles.contentsEmptyActions}>
               <button
                 type="button"
                 className={styles.contentsPrimaryBtn}
-                onClick={openPicker}
-                disabled={pickerDisabled}
+                onClick={openCatalogModal}
               >
                 Adicionar trilhas
               </button>
             </div>
+            {availableTrails.length === 0 ? (
+              <p className={styles.contentsEmptyNote}>
+                Todas as trilhas do catálogo já estão nesta academia.
+              </p>
+            ) : null}
           </div>
         ) : (
           <ul className={styles.contentsList}>

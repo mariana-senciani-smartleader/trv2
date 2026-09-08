@@ -254,6 +254,24 @@
   color: var(--sl-text-secondary);
 }
 
+.segSummary {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.segSummaryMeta {
+  margin: 0;
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+  line-height: 1.4;
+}
+
+.segSummaryMeta strong {
+  color: var(--sl-text-secondary);
+  font-weight: var(--sl-font-medium);
+}
+
 .notFound {
   padding: var(--sl-spacing-4xl);
   text-align: center;

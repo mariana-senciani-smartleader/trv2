@@ -3,6 +3,7 @@ import { ACADEMY_SECTIONS } from "@/lib/studio/academy-sections"
 import styles from "./steps.module.css"
 
 export interface TemplateStepProps {
+  label?: string
   templates: StudioTemplate[]
   selectedId: string
   onSelect: (id: string) => void
@@ -131,9 +132,9 @@ function LayoutPreview({ tpl }: { tpl: StudioTemplate }) {
   )
 }
 
-export function TemplateStep({ templates, selectedId, onSelect }: TemplateStepProps) {
+export function TemplateStep({ templates, selectedId, onSelect, label = "Templates da universidade" }: TemplateStepProps) {
   return (
-    <div role="radiogroup" aria-label="Templates da universidade" className={styles.grid}>
+    <div role="radiogroup" aria-label={label} className={styles.grid}>
       {templates.map((tpl) => {
         const selected = selectedId === tpl.id
         const tag = tpl.tags?.[0]

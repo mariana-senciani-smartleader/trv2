@@ -19,10 +19,10 @@ export function categoryTitleKey(categoryId: string): string {
  * (mesmo critério do wizard). Com vínculos · só categorias do conjunto.
  */
 export function getEditableAcademyCategories(
-  attachedContentIds: string[],
+  attachedContentIds?: string[],
 ): AcademyCategoryRow[] {
   const items = getContents()
-  if (attachedContentIds.length === 0) {
+  if (attachedContentIds === undefined) {
     return deriveCourseCategories(undefined, items).filter(
       (row) => row.contentIds.length > 0,
     )

@@ -1,24 +1,21 @@
 
 import { useEffect, useState, useMemo } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
-import { Tabs } from "@smartleader/ui"
-import { StudioHeader } from "@/components/studio/studio-header"
-import { HubKpis } from "@/components/studio/hub/hub-kpis"
+import Link from "next/link"
+import { Button } from "@smartleader/ui"
+import { getAcademyPages } from "@/lib/studio/academy-library"
+import { useStudioDataVersion } from "@/lib/studio/studio-events"
 import { UniversityCard } from "@/components/studio/hub/university-card"
 import { AcademiesManager } from "@/components/studio/academies/AcademiesManager"
-import { ensureUniversityExists, getAcademies, UNIVERSITY_ID } from "@/lib/studio/studio-persistence"
+import { ensureUniversityExists, UNIVERSITY_ID } from "@/lib/studio/studio-persistence"
 import { loadMembers } from "@/lib/studio/studio-access"
 import type { AcademyDraft } from "@/lib/studio/studio-types"
+import styles from "./page.module.css"
 
 /* Abas do hub · "Visão geral" (overview) + "Academias" (gerenciamento).
    As antigas "Conteúdos" e "Pessoas" foram defasadas do hub · esses conceitos
    agora vivem dentro de cada academia (Detalhe · Conteúdos + Segmentação). */
 type HubTab = "academia" | "academias"
-
-const TABS: { id: HubTab; label: string }[] = [
-  { id: "academia", label: "Visão geral" },
-  { id: "academias", label: "Academias" },
-]
 
 function isHubTab(value: string | null): value is HubTab {
   return value === "academia" || value === "academias"
@@ -42,32 +39,15 @@ export default function StudioHubPage() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const [university, setUniversity] = useState<AcademyDraft | null>(null)
-  const [academies, setAcademies] = useState<AcademyDraft[]>([])
+  useStudioDataVersion()
+  const academies = getAcademyPages()
   const tabParam = searchParams.get("tab")
-  const initialTab: HubTab = isHubTab(tabParam) ? tabParam : "academia"
-  const [activeTab, setActiveTab] = useState<HubTab>(initialTab)
+  const activeTab: HubTab = isHubTab(tabParam) ? tabParam : "academia"
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado a partir de persistência externa (ensureUniversityExists/getAcademies) no mount; não é derivável em render
     setUniversity(ensureUniversityExists())
-    setAcademies(getAcademies())
   }, [])
-
-  useEffect(() => {
-    if (isHubTab(tabParam) && tabParam !== activeTab) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza aba ativa com o query param externo (tabParam) da URL; não é derivável em render
-      setActiveTab(tabParam)
-    }
-  }, [tabParam, activeTab])
-
-  function changeTab(tab: HubTab) {
-    setActiveTab(tab)
-    const sp = new URLSearchParams(searchParams.toString())
-    if (tab === "academia") sp.delete("tab")
-    else sp.set("tab", tab)
-    const qs = sp.toString()
-    router.replace(qs ? `/studio?${qs}` : "/studio", { scroll: false })
-  }
 
   const hasContent = universityHasContent(university)
   const openCreateWizard = () =>
@@ -80,32 +60,26 @@ export default function StudioHubPage() {
 
   return (
     <div className="flex flex-col flex-1 min-h-0 overflow-y-auto">
-      <StudioHeader />
-
-      <main className="pt-12 md:pt-14">
+      <main>
         {/* data-theme="dark" · casa os componentes DS (theme-aware por tokens) com
             o shell dark hardcoded do Studio, sem Tailwind/hex nas telas novas. */}
         <div data-theme="dark" className="max-w-7xl mx-auto px-6 py-6">
-          <div style={{ marginBottom: "var(--sl-spacing-xl)" }}>
-            <Tabs
-              items={TABS.map((t) => ({ label: t.label }))}
-              value={TABS.find((t) => t.id === activeTab)?.label ?? "Visão geral"}
-              onChange={(label) => {
-                const next = TABS.find((t) => t.label === label)
-                if (next) changeTab(next.id)
-              }}
-              aria-label="Abas da universidade"
-            />
-          </div>
+          <nav className={styles.navigation} aria-label="Gestão da universidade">
+            <Link href="/studio" aria-current={activeTab === 'academia' ? 'page' : undefined}>Universidade</Link>
+            <Link href="/studio?tab=academias" aria-current={activeTab === 'academias' ? 'page' : undefined}>Academias</Link>
+            <Link href="/studio/conteudos">Catálogo de conteúdos</Link>
+            <Link href="/studio/trilhas">Trilhas</Link>
+            <Link href="/studio/access">Acesso à universidade</Link>
+          </nav>
+          {activeTab === 'academia' && (
+            <header className={styles.intro}>
+              <h1>Universidade</h1>
+              <p>Organize suas páginas e academias. Os indicadores de aprendizagem ficam em Resultados, no menu Treinamento.</p>
+            </header>
+          )}
 
           {activeTab === "academia" && (
             <div>
-              <HubKpis
-                university={university}
-                academies={academies}
-                onNavigate={() => changeTab("academias")}
-                onOpenPreview={() => window.open(`/studio/preview/${UNIVERSITY_ID}`, "_blank")}
-              />
 
               {!hasContent ? (
                 <div
@@ -115,25 +89,7 @@ export default function StudioHubPage() {
                     marginBottom: "var(--sl-spacing-md)",
                   }}
                 >
-                  <button
-                    type="button"
-                    onClick={openCreateWizard}
-                    style={{
-                      display: "inline-flex",
-                      alignItems: "center",
-                      height: 40,
-                      padding: "0 16px",
-                      border: "none",
-                      borderRadius: 10,
-                      background: "linear-gradient(90deg, #7c3aed, #4f46e5)",
-                      color: "#fff",
-                      fontSize: 14,
-                      fontWeight: 600,
-                      cursor: "pointer",
-                    }}
-                  >
-                    Criar universidade
-                  </button>
+                  <Button variant="primary" onClick={openCreateWizard}>Criar universidade</Button>
                 </div>
               ) : null}
 
@@ -153,7 +109,7 @@ export default function StudioHubPage() {
           {activeTab === "academias" && (
             <div>
               <AcademiesManager
-                onOpenAcademy={(id) => router.push(`/studio/academy/${id}`)}
+                onOpenAcademy={(id) => router.push(`/studio/academy/${id}?returnTo=academias`)}
                 onCreateAcademy={() => router.push("/studio/create-academy")}
               />
             </div>

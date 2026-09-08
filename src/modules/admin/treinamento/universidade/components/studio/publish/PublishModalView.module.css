@@ -4,10 +4,29 @@
 .overlay {
   position: fixed;
   inset: 0;
-  z-index: 50;
+  /* Above the prototype's profile switcher (400), matching DS dialogs. */
+  z-index: 401;
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.review {
+  width: 100%;
+  margin-bottom: var(--sl-spacing-xl);
+  padding: var(--sl-spacing-lg) 0;
+  border-block: 1px solid hsl(var(--border));
+  font-size: var(--sl-text-xs);
+  line-height: 1.5;
+  color: hsl(var(--muted-foreground));
+}
+
+.review p { margin: 0; }
+.review p + p { margin-top: var(--sl-spacing-md); }
+.review strong { color: hsl(var(--foreground)); }
+.dialog :is(button, a):focus-visible {
+  outline: 2px solid hsl(var(--primary));
+  outline-offset: 3px;
 }
 
 .backdrop {
@@ -20,7 +39,10 @@
 .dialog {
   position: relative;
   width: 100%;
-  max-width: 28rem;
+  max-width: 32rem;
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   margin: 0 1rem;
   background-color: hsl(var(--card));
   border: 1px solid hsl(var(--border));
@@ -51,7 +73,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 2rem 2rem 1.75rem;
+  padding: var(--sl-spacing-3xl);
 }
 
 .successIcon {
@@ -228,6 +250,7 @@
 }
 
 .textarea {
+  font-family: inherit;
   width: 100%;
   padding: 0.5rem 0.75rem;
   border-radius: 0.5rem;
@@ -237,7 +260,7 @@
   line-height: 1.45;
   color: hsl(var(--foreground));
   resize: vertical;
-  min-height: 9.5rem;
+  min-height: 5.5rem;
   box-sizing: border-box;
 }
 
@@ -332,12 +355,18 @@
 
 .actions {
   display: flex;
-  flex-direction: column;
+  flex-direction: row-reverse;
   align-items: stretch;
   gap: 0.5rem;
   width: 100%;
-  margin-top: 1.75rem;
+  margin-top: var(--sl-spacing-xl);
+  position: sticky;
+  bottom: -1.5rem;
+  padding: var(--sl-spacing-lg) 0;
+  background: hsl(var(--card));
 }
+
+.actions > button { flex: 1; width: auto; }
 
 .cancelButton {
   width: 100%;

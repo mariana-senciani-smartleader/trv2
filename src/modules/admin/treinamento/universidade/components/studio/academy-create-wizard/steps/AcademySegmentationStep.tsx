@@ -102,7 +102,7 @@ export function AcademySegmentationStep({
           }
           onClick={() => setMode("all")}
         >
-          <span className={styles.segModeTitle}>Todos</span>
+          <span className={styles.segModeTitle}>Toda a organização</span>
           <span className={styles.segModeDesc}>
             Qualquer colaborador elegível vê a academia.
           </span>
@@ -118,7 +118,7 @@ export function AcademySegmentationStep({
           }
           onClick={() => setMode("segmented")}
         >
-          <span className={styles.segModeTitle}>Segmentado</span>
+          <span className={styles.segModeTitle}>Público específico</span>
           <span className={styles.segModeDesc}>
             Restrinja por cargo, área, unidade e mais.
           </span>

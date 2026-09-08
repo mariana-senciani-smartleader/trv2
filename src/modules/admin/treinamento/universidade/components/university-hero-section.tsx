@@ -5,6 +5,7 @@ import { CountPill, Popover } from "@smartleader/ui"
 import { Users, ImagePlus } from "lucide-react"
 import { IconPicker, renderLucideIcon } from "@/components/studio/icon-picker"
 import type { Company } from "@/lib/academy-data"
+import { DEFAULT_HERO_STATS } from "@/lib/studio/landing-item-fields"
 
 /** Vars HSL do tema local · copiadas pro portal do Popover (escapa do wrapper). */
 const THEME_VAR_KEYS = [
@@ -89,11 +90,7 @@ export interface UniversityHeroSectionProps {
   hideSubtitle?: boolean
 }
 
-const DEFAULT_STATS: { label: string; value: string; icon?: string }[] = [
-  { label: "Conteúdo", value: "155" },
-  { label: "Inscritos", value: "42.5K" },
-  { label: "Satisfação", value: "93%" },
-]
+const DEFAULT_STATS = DEFAULT_HERO_STATS
 
 // Ícones default por posição do KPI. Usados como fallback quando o stat não
 // tem `icon` definido — preserva o visual histórico do hero (BookOpen, Users,

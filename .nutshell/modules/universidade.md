@@ -1,12 +1,79 @@
 ---
 title: Módulo Universidade Corporativa · Studio Admin
-updated: 2026-08-13
+updated: 2026-09-07
 author: claude
 tags: [modules, universidade, treinamento, admin, studio, segmentacao]
 related: [recrutamento.md, smartboarding.md, ../conventions/sml-ui-consumer.md]
 ---
 
 # Universidade Corporativa · Studio Admin
+
+## Execução local — 07/09/2026
+
+- Nova auditoria orientada ao protótipo em `docs/auditoria-ux-universidade-prototipo.md`: matriz atual dos 23 pedidos, caminhos de navegação, casos validados e próximos ajustes de experiência, separados de backend.
+- Continuação: prévia com Visualizar como, base compartilhada de Público e acesso por versão. Pessoa/jornada preservadas na URL; biblioteca da universidade filtrada; atalhos de incluído/excluído derivados das regras reais. Não é autorização de produção.
+- Públicos reutilizáveis: biblioteca local nomeada na modal de Público, recolhida inicialmente. Salvar/atualizar/remover são ações explícitas sobre a biblioteca; carregar só preenche a prévia. Aplicar copia as regras para a academia sem vínculo vivo, preservando outras academias e versões. Remover arquiva o registro; falhas de leitura/escrita preservam os dados. Regressões atuais: 42, incluindo cinco sobre públicos salvos.
+- Primeiro acesso/com progresso usam contexto de demonstração isolado. Favoritos ficam em memória por pessoa/jornada, sem alterar os favoritos existentes; recarregar limpa a sessão. Cards/detalhes compartilham progresso e certificado exige conclusão na simulação. Regressões: 37. Cópia temporária validou público pendente, restrito e diferença rascunho/publicada, depois removida da listagem.
+- Gestão: hub com atalhos; academias com busca/status/capas; catálogo, trilhas e acesso sem cabeçalho global duplicado e com rolagem própria.
+- Onboarding de academia cria sempre rascunho, não permite ranking manual e não mostra conteúdo não vinculado. Banner/abas fixos não repetem identidade na etapa de ordem.
+- Publicação: revisão das seções reais e público da academia, modal contida com foco/teclado, confirmação persistente e acesso a `/studio/preview/:id?view=published`. Prévia identifica rascunho/publicada e oferece retornos claros. Alterações posteriores à publicação ganham indicação própria, incluindo identidade.
+- Regressões atualizadas: 30 verificações isoladas. A jornada de uma academia temporária foi exercitada na UI até publicação v1 e edição posterior com snapshot preservado.
+
+- Inspetor direito inspirado no Framer: `InspectorSection` compartilha grupos nativos
+  recolhíveis, ajuda progressiva e linhas rótulo/controle nas cores originais do editor.
+  Cards separam contexto/voltar, apresentação, imagens e tags em grupos com divisores
+  e respiro de 24 px; listas mantêm adição, ordem, remoção e restauração.
+  `LinkedItemsEditor` concentra ações em menu; Escape no seletor preserva o inspetor.
+  Textos precedem curadoria; identidade usa imagens compactas e paleta sob demanda.
+
+- Zoom do canvas movido para o cabeçalho, imediatamente antes de Preview, em ambas
+  as páginas. `FixedPreview` mantém estado/medição e porta os controles para um slot
+  da toolbar, sem faixa duplicada. Slot `previewControls` adicionado no fonte sml-ui.
+  Como o checkout irmão é anterior ao pacote instalado, só a toolbar foi compilada
+  em `src/vendor/studio-editor-toolbar`; ver README e `scripts/build-studio-toolbar.mjs`.
+  Após release do slot, voltar ao import do pacote e remover esse snapshot gerado.
+- Painel Páginas redesenhado pela referência Framer: busca fixa no topo, título com
+  ação +, Universidade como raiz recolhível e academias como páginas filhas recuadas.
+  Linhas sem cards/miniaturas, ícones de casa/documento, seleção neutra e menu de ações
+  no hover/foco (sempre disponível no toque). Abas em pills, sem sublinhado azul.
+  A lista usa rolagem própria e mantém busca/cabeçalho visíveis.
+- Gestão acessível no módulo `treinamento`: Universidade, Academias e Acesso. O shell
+  global permanece na gestão; apenas edição/criação/preview usam modo imersivo.
+- `academy-library.ts` é a resolução canônica de seeds e drafts; `studio-events.ts`
+  invalida consumidores locais. Exclusão usa `deletedAt` e não ressuscita seeds.
+- Inspetor cobre apresentação interna de conteúdo/trilha/categoria e identidade/banner.
+  Conteúdos e Público são ações do cabeçalho, não formulários extensos no rail.
+- `FixedPreview` tem iframe na largura real do dispositivo e Ajustar/100%, substituindo
+  a descrição histórica de preview sem zoom abaixo.
+- Modal compartilhada de vínculos aceita zero itens, busca/filtros e visibilidade local.
+  Público mostra pessoas demo e inclusão individual; cópia sem público fica pendente.
+- `UndoState<T>` inclui identidade/configuração. Versões incorporadas ao draft tornam
+  publicação local atômica. `ConfiguredPageContent` compartilha preview/aluno;
+  `loadPublishedAcademy` resolve snapshot, não configuração não publicada.
+- Testes: `node scripts/test-university-studio.mjs` (46 verificações isoladas), lint e build.
+- API, atividades de conteúdo, autorização e ranking real permanecem pendentes.
+  Ver `docs/execucao-universidade-academias.md` para limites e evidências.
+
+As descrições posteriores de módulo Universidade separado, hub imersivo, tabs antigas
+e preview sem Ajustar registram o histórico anterior e são substituídas por esta seção.
+
+## Atualização: navegação e inspetor separados
+
+`StudioSetupPanel` agora compõe três áreas: navegação persistente à esquerda,
+canvas como `children` no centro e propriedades contextuais à direita, tanto na
+universidade quanto na academia. Este layout substitui o modo de edição exclusiva
+no rail descrito nas notas históricas abaixo.
+
+- Esquerda: Páginas / Componentes e acesso fixo a Configurações da página.
+- Selecionar um bloco ou item não substitui a lista à esquerda; os campos existentes
+  são reaproveitados no inspetor. Fechar limpa seleção e devolve foco à navegação.
+- `navigationOnly` nos painéis de seções mantém o outline e o destaque da seleção.
+  Mover/ocultar ficam no menu de três pontos; detalhes de categorias ficam no inspetor.
+- Configurações gerais abrem separadamente à direita. Sem seleção, o painel explica
+  como editar. Os estados de configuração e histórico continuam na página do editor.
+- Em janelas estreitas, a navegação recolhe e o inspetor passa a sobrepor o canvas.
+- Validação: build/lint, seleção de showcase/itens/promo/banner, edição com desfazer,
+  ocultar com desfazer, navegação home/academia e viewport mobile de 375 px.
 
 Gerenciamento admin da Universidade. Mora no **hub do Studio** (`/studio`), montado pelo módulo
 `universidade-corporativa` via `StudioRouter`.
@@ -56,16 +123,19 @@ hierarquia **dentro** de cada academia (atrelar conteúdos + segmentar público 
   `lib/studio/studio-persistence.ts` (`getAcademies`/`createAcademy`/`deleteAcademy`/`duplicateAcademy`).
   Abrir uma academia (linha, kebab "Personalizar" ou logo após criar) **navega direto pra rota
   unificada** `router.push('/studio/academy/:id')`.
-- Os 3 painéis de config (`AcademyPersonalizePanel`/`AcademyContentsPanel`/`AcademySegmentationPanel`)
-  **não moram mais num detalhe in-hub** · foram embutidos como collapses no `StudioSetupPanel` da tela
-  unificada (ver "Tela unificada da academia" abaixo). O antigo `AcademyDetail.tsx` (in-hub,
-  `UnderlineTabs`) foi **aposentado/deletado**; `academy-detail.module.css` fica (os 3 painéis ainda
-  usam suas classes `.field/.grid/.segHeader/.count/.kebab`).
+- A config da academia **não mora mais num detalhe in-hub** · o manager navega direto pra rota
+  unificada. O antigo `AcademyDetail.tsx` (in-hub, `UnderlineTabs`) foi **aposentado/deletado**;
+  `academy-detail.module.css` fica (o `AcademyPersonalizePanel` ainda usa suas classes
+  `.field/.grid/.segHeader/.count/.kebab`).
   - **Personalizar** (`AcademyPersonalizePanel`) · nome/descrição/status/thumbnail. CTA "Abrir editor
     visual" virou opcional (`onOpenCanvas?`) e some na tela unificada (o preview já está ao lado).
-  - **Conteúdos** (`AcademyContentsPanel`) · DS `Table` escopada · atrelar/desatrelar + visibilidade.
-    Persiste em `PageConfig.academyContents` (deriva de `getConteudos(id)` na 1ª abertura).
-  - **Segmentação** (`AcademySegmentationPanel`) · Smart Filter · define QUEM vê.
+  - **Biblioteca** · `ContentsCatalogModal` com abas Conteúdos e Trilhas, aberta pelo botão do
+    cabeçalho do canvas. Persiste em `PageConfig.academyContents` / `academyTrails`
+    (conteúdos derivam de `getConteudos(id)` na 1ª abertura).
+  - **Público** (`AcademySegmentationModal`) · botão no cabeçalho + modal Attio-like
+    (categorias | valores) com **Resultados: N** no footer.
+  - Os painéis de rail `AcademyContentsPanel` e `AcademySegmentationPanel` foram removidos
+    (ver a seção de 07/09 no fim do arquivo).
 
 ## Modelo (aditivo, backward-compatible) · `lib/studio/studio-types.ts`
 
@@ -158,8 +228,10 @@ Rota `/studio/academy/[id]/page.tsx` · a coluna de config fica **à esquerda**,
 desconexão entre template e estrutura interna: `PageConfig.academyContents` (conteúdos atrelados) e
 `PageConfig.academyContent` (seções/hero/ordem) passam a ser editados na mesma tela, com preview.
 
-O `StudioSetupPanel` (esquerda, **320px**, `data-theme="dark"`) tem abas **Design | Páginas**
-(IA alinhada ao smluc · painel à esquerda no Nutshell):
+O `StudioSetupPanel` (esquerda, **320px**, `data-theme="dark"`):
+
+- **Universidade** · abas **Design | Páginas** (lista de academias no `PagesPanel`).
+- **Academia** · só **Design** (sem aba Páginas) · segmentação abre em modal.
 
 - **Design · universidade** · seções **flat** (sem `CollapsibleSection`):
   Identidade (`UniversityIdentityPanel` · logo, **fundo do hero**, título/subtítulo
@@ -180,16 +252,16 @@ O `StudioSetupPanel` (esquerda, **320px**, `data-theme="dark"`) tem abas **Desig
   Rótulos dos campos vêm de `titleLabel`/`subtitleLabel` em `LANDING_SECTION_COPY`
   quando "Título"/"Subtítulo" descreveria errado (showcase = linha 1 / linha 2 de
   uma frase só).
-- **Design · academia** · seções flat (sem collapse): **Dados** (nome, **fundo do banner**,
-  descrição + templates, status, thumbnail picker, badge TOP 10) · Conteúdos · Seções ·
-  Identidade (`StudioThemePicker`). Segmentação na aba Páginas. Recebe `academy` + `onPatchDraft`.
+- **Design · academia** · seções flat (sem collapse): **Dados** · **Conteúdos** ·
+  **Segmentação** (resumo + CTA · `AcademySegmentationModal` com alcance no footer) ·
+  Seções · Identidade (`StudioThemePicker`). Recebe `academy` + `onPatchDraft`.
   Mesmo modo exclusivo ao selecionar um bloco (tabs, linhas por categoria, etc.).
   Em **Linhas por categoria**, o rail gera um nest automático (`CategoryRowsRailNest`) a partir
   das categorias mocadas (`getEditableAcademyCategories`) · subir/descer persiste
   `academyContent.categoryRowOrder` (mesma chave do wizard e do `HeroSection`).
-- **Páginas** · `PagesPanel` com `getAcademies()` (drafts reais): card Universidade + lista de
-  academias (buscar, editar/navegar, duplicar, excluir, Nova academia → `/studio/create-academy`).
-  Prop `currentPageId` marca a página ativa.
+- **Páginas** (só universidade) · `PagesPanel` com `getAcademies()` (drafts reais): card
+  Universidade + lista de academias (buscar, editar/navegar, duplicar, excluir,
+  Nova academia → `/studio/create-academy`). Prop `currentPageId` marca a página ativa.
 
 **Volta da navegação** · quem abre uma academia (canvas da universidade, "Editar" das
 academias vinculadas, `PagesPanel`) anexa `?from=<pageId>`. O botão **Voltar** da
@@ -266,3 +338,93 @@ dados de catálogo · `AcademyCanvasEditor` **sintetiza um `Academy` mínimo** d
   rota `/studio/academy/:id` · o detalhe in-hub (`AcademyDetail`) foi aposentado, o manager navega
   direto pra rota. Vale pra academias E Universidade (a "Visão geral" do hub segue).
 - Conteúdos/Pessoas defasados do bar sem deletar `PeopleTab` (ainda serve `/studio/access`).
+
+## Curadoria editorial (07/09/2026)
+
+- Universidade é a raiz; academias são páginas filhas. Navegação à esquerda, canvas central, propriedades à direita.
+- Biblioteca e destaque não são a mesma coisa: `academyContents`/`academyTrails` definem vínculos, `academyContent.featuredContentIds`/`featuredTrailIds` definem seleções editoriais ordenadas.
+- Destaques não são sugestões por categoria. Sem seleção explícita não há destaque; o editor mantém um estado vazio configurável. Adicionar à seleção também vincula. Remover da seleção mantém o vínculo. Desvincular conteúdo remove referências editoriais; ocultar preserva a configuração sem exibir.
+- `academy-collections.ts` centraliza normalização, vínculo atômico e resolução. `AcademyCollectionEditor` reutiliza a lista de seleção/ordenação do Studio para destaques, trilhas e categorias.
+- `ConfiguredPageContent` e `AcademyCanvasEditor` passam os mesmos vínculos e seleções ao renderer. Uma academia sem vínculos não recebe implicitamente o catálogo global.
+- Continue sua jornada e favoritos são pessoais, restritos à biblioteca da academia. Progresso e pessoas continuam demonstrativos, não autorização real.
+- As abas são navegação, não controles de administração. O filtro redundante de escopo é opcional; o editor permite renomear, mas não deixar uma aba com rótulo invisível.
+- Controles de curadoria existem só no editor. Listas curtas de destaques e a faixa do editor não duplicam itens para preencher um carrossel.
+
+## Ordenação no painel de componentes (07/09/2026)
+
+- `SectionsRailPanel` usa `@dnd-kit` para ordenar pela alça, com mouse, toque ou teclado (Espaço, setas e Escape). Menus de subir/descer continuam disponíveis.
+- A lista mantém seções fixas no topo e não inclui a galeria no arraste. `section-order.ts` normaliza IDs e reordena apenas as posições visíveis, preservando componentes ocultos.
+- O drop confirma uma única alteração via `onSectionOrderChange`, refletida no canvas e no histórico de desfazer/refazer. Cancelar não escreve na configuração. O fluxo é compartilhado entre universidade e academias.
+
+## Fechamento dos pedidos da reunião de 31/08 (07/09/2026)
+
+Rodada dirigida aos quatro grupos da reunião "Atualização da Universidade e Academias".
+Substitui, onde houver conflito, as descrições anteriores de showcase, abas e modal de conteúdos.
+
+### Showcase usa o sidebar do próprio DS
+
+`AcademyShowcaseSection` voltou a passar `sidebarEyebrow={sidebarEyebrow}`. Uma tentativa
+anterior desligava a lista lateral do pacote (`sidebarEyebrow={null}`) e a reimplementava
+no Nutshell com um grid local de 144 px, só para conseguir pendurar um `+`. Custo medido no
+preview: as demais seções começavam em x=349 e o showcase em x=513, terminando 184 px antes
+da borda. Também violava a invariante 12 e perdia o ponto de marca, a seta do item ativo e
+os 32 px de respiro do header. **Não desligar esse sidebar de novo**: o pacote já renderiza
+`items[].sidebarLabel` (que carrega o override editável) e `goTo` já chama `onActiveChange`,
+que é o mesmo callback usado para retargetar a seleção em modo curadoria.
+A regressão `the academy showcase keeps the design system sidebar` guarda isso.
+
+O `+` inline no fim da fileira de academias do showcase depende de um slot novo no pacote
+(`.sml-ui-pending/2026-09-07-academy-showcase-sidebar-footer.md`). O checkout irmão
+`../sml-ui` está em 0.10.0 contra 0.20.0 instalado, então não pode ser aplicado localmente.
+Até subir, a curadoria fica na barra de chips abaixo do carrossel e no `LinkedAcademiesEditor`.
+
+### Biblioteca da academia numa modal, dois escopos
+
+`ContentsCatalogModal` virou a biblioteca da academia: abas **Conteúdos** e **Trilhas** no
+mesmo dialog, cada uma com busca, filtros, checkbox, Catálogo/Selecionados e criação embutida.
+Trilhas deixaram de ter picker inline próprio; `TrailsManager` aceita `selectedIds`,
+`onSelectionChange`, `visibility` e `compactHeader`, no mesmo contrato do `ContentsManager`.
+
+- Entrada única: botão **Biblioteca: N conteúdos · M trilhas** no cabeçalho do canvas
+  (`StudioSetupPanel`). O wizard usa a mesma modal, abrindo na aba do escopo corrente.
+- **Um Salvar, uma escrita**: a modal devolve `{ contents, trails }` por `onLibraryChange`.
+  Dois callbacks separados reconstruiriam `PageConfig` a partir do mesmo `config` e o segundo
+  descartaria o primeiro. Compor é `updateAcademyContentLinks(updateAcademyTrailLinks(config, trails), contents)`.
+- `updateAcademyTrailLinks` espelha a regra de conteúdos: desvincular limpa `featuredTrailIds`
+  e `gridTrailIds`; ocultar preserva.
+- Os seletores por seção (`LinkedItemsEditor`) continuam: são curadoria editorial do bloco,
+  não vínculo com a biblioteca.
+- `AcademyContentsPanel` e `AcademySegmentationPanel` estavam órfãos e foram removidos.
+
+### Textos de bloco: ocultar e restaurar
+
+- `SectionCopyEditor` ganhou `onTitleReset`/`onSubtitleReset` e `onReset` por campo extra.
+  O botão só aparece quando existe texto próprio a descartar.
+- Campo vazio agora **apaga** o override na universidade também (`persistOverride` em
+  `landing-sections-panel.tsx`). Antes gravava string vazia e o texto padrão ficava
+  inalcançável depois da primeira edição.
+- Restaurar resolve na origem certa: hero em `landing.heroTitle`, linhas por categoria em
+  `categoryNames`/`categoryDescs`, banner da academia em `academyContent.hero`, resto em
+  `textOverrides`.
+- **Abas só renomeiam.** O `tabExtras` definia `hidden`/`onHiddenChange` que o painel
+  descartava num `map`; o renderer nunca leu `tabs.*` de `hiddenTextKeys`. O código morto saiu.
+  Ocultar uma aba individual exigiria prop nova no `LibraryToolbar` e deixaria botão sem rótulo.
+
+### Terminologia e template
+
+- O wizard dizia "Segmentação" com modos "Todos"/"Segmentado"; agora é **Público** com
+  **Toda a organização** / **Público específico**, igual ao editor e ao `AcademySegmentationModal`.
+- `tpl-acad-iniciante` define `conteudosLabel`, antes coberto só pelo fallback do código.
+
+### Pendente de validação com produto
+
+1. Lado do painel contextual: a reunião pediu à esquerda, o editor de 07/09 pôs propriedades
+   à direita. Mantido à direita.
+2. Ocultar aba individual (precisa de prop no `LibraryToolbar`).
+3. Segmentação na aba "Páginas": a estrutura de abas mudou depois da reunião e Público já é
+   ação de cabeçalho com modal.
+4. `+` inline no showcase (depende do slot no `@smartleader/ui`).
+
+Verificação: `node scripts/test-university-studio.mjs` (46 verificações), lint, build e
+conferência no navegador do alinhamento do showcase, das duas abas da biblioteca com busca,
+seleção e cancelamento, e da ausência de olho nos rótulos das abas.

@@ -1,37 +1,20 @@
 import { useMemo, useState } from "react"
 import { lightPresets, darkPresets, type ThemePreset } from "@/lib/theme-presets"
-import type { AcademyDraft } from "@/lib/studio/studio-types"
 import { ThumbnailPicker } from "./ThumbnailPicker"
 import styles from "../../create-wizard/steps/steps.module.css"
 
 export interface AcademyIdentityStepProps {
   name: string
   description: string
-  status: AcademyDraft["status"]
   thumbnail: string
   themeId: string | null | undefined
-  /** Badge de ranking no banner da academia (default: ligado). */
-  showTopBadge: boolean
-  /** Texto do badge (ex.: TOP 10). */
-  topBadgeText: string
   onNameChange: (name: string) => void
   onDescriptionChange: (description: string) => void
-  onStatusChange: (status: AcademyDraft["status"]) => void
   onThumbnailChange: (thumbnail: string) => void
   onThemeChange: (themeId: string | null) => void
-  onShowTopBadgeChange: (show: boolean) => void
-  onTopBadgeTextChange: (text: string) => void
 }
 
 type Mode = "light" | "dark"
-
-const STATUS_OPTIONS: { value: AcademyDraft["status"]; label: string }[] = [
-  { value: "draft", label: "Rascunho" },
-  { value: "approval", label: "Em aprovação" },
-  { value: "approved", label: "Aprovada" },
-  { value: "published", label: "Publicada" },
-  { value: "archived", label: "Arquivada" },
-]
 
 /** Modelos prontos pra preencher a descrição · `{name}` vira o nome da academia. */
 const DESCRIPTION_TEMPLATES: { id: string; label: string; text: string }[] = [
@@ -75,18 +58,12 @@ const DESCRIPTION_TEMPLATES: { id: string; label: string; text: string }[] = [
 export function AcademyIdentityStep({
   name,
   description,
-  status,
   thumbnail,
   themeId,
-  showTopBadge,
-  topBadgeText,
   onNameChange,
   onDescriptionChange,
-  onStatusChange,
   onThumbnailChange,
   onThemeChange,
-  onShowTopBadgeChange,
-  onTopBadgeTextChange,
 }: AcademyIdentityStepProps) {
   const [mode, setMode] = useState<Mode>(() =>
     themeId && darkPresets.some((t) => t.id === themeId) ? "dark" : "light",
@@ -122,7 +99,7 @@ export function AcademyIdentityStep({
           Descrição
         </label>
         <p className={styles.descTemplateHint}>Escolha um modelo e ajuste o texto depois.</p>
-        <div className={styles.descTemplateList} role="list" aria-label="Modelos de descrição">
+        <div className={styles.descTemplateList} role="group" aria-label="Modelos de descrição">
           {DESCRIPTION_TEMPLATES.map((tpl) => {
             const resolved = tpl.text.replace(
               /\{name\}/g,
@@ -133,7 +110,7 @@ export function AcademyIdentityStep({
               <button
                 key={tpl.id}
                 type="button"
-                role="listitem"
+                aria-pressed={active}
                 className={
                   active ? styles.descTemplateChipActive : styles.descTemplateChip
                 }
@@ -153,59 +130,10 @@ export function AcademyIdentityStep({
           placeholder="Uma ou duas frases sobre o foco desta academia"
           rows={3}
         />
-        <label className={styles.fieldLabel} htmlFor="acad-status" style={{ marginTop: 10 }}>
-          Status
-        </label>
-        <select
-          id="acad-status"
-          className={styles.fontSelect}
-          value={status}
-          onChange={(e) => onStatusChange(e.target.value as AcademyDraft["status"])}
-        >
-          {STATUS_OPTIONS.map((opt) => (
-            <option key={opt.value} value={opt.value}>
-              {opt.label}
-            </option>
-          ))}
-        </select>
-        <p className={styles.fieldLabel} style={{ marginTop: 10 }}>
-          Thumbnail
-        </p>
+        <p className={styles.hint}>A academia será criada como rascunho. Revise a página e use Publicar no editor quando estiver pronta.</p>
+        <p className={styles.fieldLabel}>Capa do card</p>
         <ThumbnailPicker value={thumbnail} onChange={onThumbnailChange} />
 
-        <div className={styles.toggleRow}>
-          <div className={styles.toggleCopy}>
-            <span className={styles.toggleTitle}>Badge de ranking</span>
-            <span className={styles.toggleDesc}>
-              Destaque no banner da prévia. Edite o texto (ex.: TOP 10).
-            </span>
-          </div>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={showTopBadge}
-            aria-label="Ativar badge de ranking na academia"
-            className={showTopBadge ? styles.switchOn : styles.switchOff}
-            onClick={() => onShowTopBadgeChange(!showTopBadge)}
-          >
-            <span className={styles.switchThumb} />
-          </button>
-        </div>
-        {showTopBadge ? (
-          <>
-            <label className={styles.fieldLabel} htmlFor="acad-badge-text" style={{ marginTop: 10 }}>
-              Texto do badge
-            </label>
-            <input
-              id="acad-badge-text"
-              className={styles.fontSelect}
-              value={topBadgeText}
-              onChange={(e) => onTopBadgeTextChange(e.target.value)}
-              placeholder="TOP 10"
-              maxLength={24}
-            />
-          </>
-        ) : null}
       </div>
 
       <p className={styles.logoHeading} style={{ marginTop: 16 }}>

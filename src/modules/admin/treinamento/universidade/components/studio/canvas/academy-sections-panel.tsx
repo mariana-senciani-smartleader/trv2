@@ -1,4 +1,6 @@
 import { useMemo } from "react"
+import { Checkbox, Select } from '@smartleader/ui'
+import { getContents } from '@/lib/studio/catalog-persistence'
 import {
   Sparkles,
   LayoutPanelLeft,
@@ -19,10 +21,17 @@ import {
   resolveCopy,
   setTextHidden,
 } from "@/lib/studio/hidden-text"
-import type { AcademyContentState } from "@/lib/studio/studio-types"
+import type { AcademyContentState, PageConfig } from "@/lib/studio/studio-types"
+import type { AcademyCollectionKey } from "@/lib/studio/academy-collections"
+import { AcademyCollectionEditor } from './AcademyCollectionEditor'
+import { InspectorHelp, InspectorSection } from './InspectorSection'
+import collectionStyles from './AcademyCollectionEditor.module.css'
 import { CategoryRowsRailNest } from "./CategoryRowsRailNest"
 import { SectionCopyEditor } from "./SectionCopyEditor"
 import { SectionsRailPanel } from "./SectionsRailPanel"
+import { LandingItemEditor } from "./LandingItemEditor"
+import { getAcademyItemFields } from "@/lib/studio/academy-item-fields"
+import { useStudioDataVersion } from "@/lib/studio/studio-events"
 
 const ICON_MAP: Record<AcademySectionIconName, React.ElementType> = {
   Sparkles,
@@ -36,6 +45,12 @@ const ICON_MAP: Record<AcademySectionIconName, React.ElementType> = {
 }
 
 interface AcademySectionsPanelProps {
+  config?: PageConfig
+  onCollectionChange?: (key: AcademyCollectionKey, ids: string[]) => void
+  navigationOnly?: boolean
+  heroEditor?: React.ReactNode
+  images?: Record<string, string>
+  onImagesChange?: (next: Record<string, string>) => void
   sectionVisibility?: Record<string, boolean>
   sectionOrder?: string[]
   onVisibilityChange: (next: Record<string, boolean>) => void
@@ -67,13 +82,19 @@ interface AcademySectionsPanelProps {
  * CSS Modules + tokens `--sl-*` (sem Tailwind).
  */
 export function AcademySectionsPanel({
+  config,
+  onCollectionChange,
+  navigationOnly,
+  heroEditor,
+  images,
+  onImagesChange,
   sectionVisibility,
   sectionOrder,
   onVisibilityChange,
   onSectionOrderChange,
   reorderOnly = false,
   onLocateSection,
-  attachedContentIds = [],
+  attachedContentIds,
   categoryRowOrder,
   categoryRowVisibility,
   textOverrides,
@@ -88,10 +109,12 @@ export function AcademySectionsPanel({
   onHeroChange,
   academyName,
   academyDescription,
-  selectedId = null,
+  selectedId: selection = null,
   onSelect,
   onClearSelection,
 }: AcademySectionsPanelProps) {
+  useStudioDataVersion()
+  const [selectedId = null, itemId] = selection?.split('::') ?? []
   const sections = useMemo(
     () =>
       ACADEMY_SECTIONS.map((s) => ({
@@ -109,6 +132,11 @@ export function AcademySectionsPanel({
     : undefined
   const copy = selectedId ? getAcademySectionCopy(selectedId) : undefined
 
+  /**
+   * Abas só renomeiam · sem `onHiddenChange`, o `SectionCopyEditor` não mostra o
+   * olho de ocultar. Ocultar uma aba individual exigiria prop nova no
+   * `LibraryToolbar`; ocultar apenas o rótulo deixaria um botão vazio na página.
+   */
   const tabExtras =
     selectedId === "tabs"
       ? [
@@ -116,49 +144,33 @@ export function AcademySectionsPanel({
             key: "tabs.conteudo",
             label: "Aba Todos",
             value: tabs?.conteudoLabel ?? "Todos",
-            hidden: isTextHidden(hiddenTextKeys, "tabs.conteudo"),
+            hidden: false,
             onChange: (value: string) =>
               onTabsChange?.({ ...tabs, conteudoLabel: value }),
-            onHiddenChange: (hidden: boolean) =>
-              onHiddenTextKeysChange?.(
-                setTextHidden(hiddenTextKeys, "tabs.conteudo", hidden),
-              ),
           },
           {
             key: "tabs.conteudos",
             label: "Aba Conteúdos",
             value: tabs?.conteudosLabel ?? "Conteúdos",
-            hidden: isTextHidden(hiddenTextKeys, "tabs.conteudos"),
+            hidden: false,
             onChange: (value: string) =>
               onTabsChange?.({ ...tabs, conteudosLabel: value }),
-            onHiddenChange: (hidden: boolean) =>
-              onHiddenTextKeysChange?.(
-                setTextHidden(hiddenTextKeys, "tabs.conteudos", hidden),
-              ),
           },
           {
             key: "tabs.trilhas",
             label: "Aba Trilhas",
             value: tabs?.trilhasLabel ?? "Trilhas",
-            hidden: isTextHidden(hiddenTextKeys, "tabs.trilhas"),
+            hidden: false,
             onChange: (value: string) =>
               onTabsChange?.({ ...tabs, trilhasLabel: value }),
-            onHiddenChange: (hidden: boolean) =>
-              onHiddenTextKeysChange?.(
-                setTextHidden(hiddenTextKeys, "tabs.trilhas", hidden),
-              ),
           },
           {
             key: "tabs.favoritos",
             label: "Aba Meus Favoritos",
             value: tabs?.favoritosLabel ?? "Meus Favoritos",
-            hidden: isTextHidden(hiddenTextKeys, "tabs.favoritos"),
+            hidden: false,
             onChange: (value: string) =>
               onTabsChange?.({ ...tabs, favoritosLabel: value }),
-            onHiddenChange: (hidden: boolean) =>
-              onHiddenTextKeysChange?.(
-                setTextHidden(hiddenTextKeys, "tabs.favoritos", hidden),
-              ),
           },
         ]
       : undefined
@@ -166,6 +178,7 @@ export function AcademySectionsPanel({
   const categoryRowsExtra =
     selectedId === "category-rows" && onCategoryRowOrderChange ? (
       <CategoryRowsRailNest
+        onEditCategory={(id) => onSelect?.(`category-rows::category/${id}`)}
         attachedContentIds={attachedContentIds}
         categoryRowOrder={categoryRowOrder}
         categoryRowVisibility={categoryRowVisibility}
@@ -182,10 +195,16 @@ export function AcademySectionsPanel({
   const bannerExtras = isBanner
     ? [
         {
+          key: 'hero.seriesLabel', label: 'Selo do banner', value: hero?.seriesLabel ?? 'Academia',
+          hidden: hero?.showSeriesBadge === false,
+          onChange: (value: string) => onHeroChange?.({ ...hero, seriesLabel: value }),
+          onHiddenChange: (hidden: boolean) => onHeroChange?.({ ...hero, showSeriesBadge: !hidden }),
+        },
+        {
           key: "hero.primaryButtonText",
           label: "Botão principal",
-          value: hero?.primaryButtonText ?? "Play Right now",
-          hidden: hero?.showPrimaryButton === false,
+          value: hero?.primaryButtonText ?? "Começar agora",
+          hidden: hero?.showPrimaryButton !== true,
           onChange: (value: string) =>
             onHeroChange?.({ ...hero, primaryButtonText: value }),
           onHiddenChange: (hidden: boolean) =>
@@ -194,8 +213,8 @@ export function AcademySectionsPanel({
         {
           key: "hero.secondaryButtonText",
           label: "Botão secundário",
-          value: hero?.secondaryButtonText ?? "More info",
-          hidden: hero?.showSecondaryButton === false,
+          value: hero?.secondaryButtonText ?? "Saiba mais",
+          hidden: hero?.showSecondaryButton !== true,
           onChange: (value: string) =>
             onHeroChange?.({ ...hero, secondaryButtonText: value }),
           onHiddenChange: (hidden: boolean) =>
@@ -204,16 +223,42 @@ export function AcademySectionsPanel({
       ]
     : undefined
 
+  /**
+   * O banner guarda o texto no próprio `hero`, com o nome/descrição do rascunho
+   * como padrão; as outras seções guardam em `textOverrides`.
+   */
+  function copyResetters(field: "title" | "subtitle") {
+    if (!copy) return undefined
+    const isTitle = field === "title"
+    if (isBanner) {
+      const current = isTitle ? hero?.title : hero?.description
+      if (current === undefined) return undefined
+      return () =>
+        onHeroChange?.({
+          ...hero,
+          ...(isTitle ? { title: undefined } : { description: undefined }),
+        })
+    }
+    const key = isTitle ? copy.titleKey : copy.subtitleKey
+    if (textOverrides?.[key] === undefined) return undefined
+    return () => {
+      const next = { ...(textOverrides ?? {}) }
+      delete next[key]
+      onTextOverridesChange?.(next)
+    }
+  }
+
   const copyEditor =
     selected && copy && selectedId !== "tabs" ? (
       <SectionCopyEditor
         sectionLabel={selected.label}
+        groupTitle={isBanner && heroEditor ? 'Selo e botões' : 'Texto'}
         hint={
           isBanner
             ? "Título e descrição do banner desta academia. Ocultar tira o campo da prévia."
             : selectedId === "category-rows"
               ? "Título geral das linhas. As categorias geradas aparecem abaixo."
-              : "Edite o título e o subtítulo mocados deste bloco. Ocultar remove o campo da prévia."
+              : "Edite os textos desta seção. As alterações aparecem na prévia."
         }
         title={
           isBanner
@@ -226,6 +271,7 @@ export function AcademySectionsPanel({
             : resolveCopy(textOverrides, copy.subtitleKey, copy.defaultSubtitle)
         }
         titleLabel={isBanner ? "Título do banner" : "Título"}
+        showTitleFields={!isBanner || !heroEditor}
         subtitleLabel={isBanner ? "Descrição" : "Subtítulo"}
         extras={bannerExtras}
         titleHidden={isTextHidden(hiddenTextKeys, copy.titleKey)}
@@ -260,11 +306,13 @@ export function AcademySectionsPanel({
             setTextHidden(hiddenTextKeys, copy.subtitleKey, hidden),
           )
         }
+        onTitleReset={copyResetters("title")}
+        onSubtitleReset={copyResetters("subtitle")}
       />
     ) : selected && selectedId === "tabs" ? (
       <SectionCopyEditor
         sectionLabel={selected.label}
-        hint="Renomeie ou oculte cada aba. Ocultar esconde o rótulo na barra."
+        hint="Renomeie as abas de navegação do aluno. Os conteúdos são gerenciados na biblioteca e nas seções editoriais."
         title=""
         subtitle=""
         titleHidden={false}
@@ -292,16 +340,39 @@ export function AcademySectionsPanel({
       />
     ) : null
 
-  const selectionPanel =
-    copyEditor || categoryRowsExtra ? (
+  const collectionKey: AcademyCollectionKey | null = selectedId === 'destaques' ? 'featuredContentIds'
+    : selectedId === 'trilhas-featured' ? 'featuredTrailIds'
+      : selectedId === 'trilhas-grid' ? 'gridTrailIds'
+        : selectedId === 'category-rows' && itemId?.startsWith('category/') ? `category.${itemId.slice(9)}` : null
+  const personalSection = selectedId === 'continue-watching' || selectedId === 'favoritos'
+  const collectionEditor = config && onCollectionChange && collectionKey ? <AcademyCollectionEditor
+    config={config} collectionKey={collectionKey} onChange={onCollectionChange}
+    onEdit={collectionKey.startsWith('category.') ? undefined : (id) => onSelect?.(`${selectedId}::${collectionKey === 'featuredContentIds' ? 'content' : 'trail'}/${id}`)}
+  /> : null
+  const selectionPanel = itemId ? (
+    <div>
+      <LandingItemEditor fields={getAcademyItemFields(itemId)} overrides={textOverrides} images={images} onChange={(next) => onTextOverridesChange?.(next)} onImagesChange={onImagesChange} />
+      {collectionEditor}
+      <InspectorHelp>A apresentação é específica desta academia. Progresso e métricas vêm do catálogo ou da pessoa. Para editar o original, use Conteúdos.</InspectorHelp>
+    </div>
+  ) : copyEditor || categoryRowsExtra ? (
       <>
+        {isBanner && heroEditor}
         {copyEditor}
+        {collectionEditor}
+        {personalSection && <InspectorSection title="Conteúdos" hint="A seleção é individual por aluno. Você pode editar os textos e ocultar a seção."><p className={collectionStyles.hint}>{selectedId === 'continue-watching' ? 'Conteúdos em andamento do aluno.' : 'Conteúdos favoritados pelo aluno.'}</p></InspectorSection>}
+        {selectedId === 'tabs' && <Checkbox checked={tabs?.showScopeFilter === true} onChange={(checked) => onTabsChange?.({ ...tabs, showScopeFilter: checked })}>Exibir filtro adicional de conteúdos e trilhas</Checkbox>}
+        {isBanner && config && <InspectorSection title="Links" hint="Os botões abrem conteúdos vinculados. Sem destino, o botão fica oculto para o aluno.">
+          <Select id="academy-hero-primary-target" label="Destino do botão principal" value={hero?.primaryContentId ?? ''} options={[{ value: '', label: 'Selecionar conteúdo' }, ...getContents().filter((item) => config.academyContents?.some((link) => link.visible && link.contentId === item.id)).map((item) => ({ value: item.id, label: item.title }))]} onChange={(id) => onHeroChange?.({ ...hero, primaryContentId: id })} />
+          <Select id="academy-hero-secondary-target" label="Destino do botão secundário" value={hero?.secondaryContentId ?? ''} options={[{ value: '', label: 'Selecionar conteúdo' }, ...getContents().filter((item) => config.academyContents?.some((link) => link.visible && link.contentId === item.id)).map((item) => ({ value: item.id, label: item.title }))]} onChange={(id) => onHeroChange?.({ ...hero, secondaryContentId: id })} />
+        </InspectorSection>}
         {categoryRowsExtra}
       </>
     ) : null
 
   return (
     <SectionsRailPanel
+      navigationOnly={navigationOnly}
       sections={sections}
       sectionVisibility={sectionVisibility}
       sectionOrder={sectionOrder}
@@ -315,8 +386,9 @@ export function AcademySectionsPanel({
       selectionPanel={selectionPanel}
       introDesc="Clique no nome para ir até o bloco. Editar abre o editor deste componente."
       renderItemExtra={(section) =>
-        section.id === "category-rows" && onCategoryRowOrderChange ? (
+        !navigationOnly && section.id === "category-rows" && onCategoryRowOrderChange ? (
           <CategoryRowsRailNest
+            onEditCategory={(id) => onSelect?.(`category-rows::category/${id}`)}
             attachedContentIds={attachedContentIds}
             categoryRowOrder={categoryRowOrder}
             categoryRowVisibility={categoryRowVisibility}

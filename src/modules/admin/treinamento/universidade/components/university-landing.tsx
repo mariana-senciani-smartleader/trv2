@@ -28,10 +28,12 @@ import {
   FONT_OPTIONS,
   computePrimaryColor,
 } from "@smartleader/ui"
+import editorStyles from "./studio/canvas/SectionCopyEditor.module.css"
 import type { AcademyShowcaseItem } from "@smartleader/ui"
+import { parseCopyList } from "@/lib/studio/landing-item-fields"
+import { SHOWCASE_ITEMS, resolveShowcaseSource } from "@/lib/studio/showcase-data"
 import { OPEN_VIDEO_CONTENT_EVENT } from "@/lib/search-modal-events"
 import {
-  academies,
   academyCategories,
   getAcademiesByCategory,
   alifeCategories,
@@ -45,19 +47,24 @@ import {
   applyCompanyThumbnailsToMap,
 } from "@/lib/academy-data"
 import type { Academy, Company } from "@/lib/academy-data"
+import { getAcademyLibrary } from "@/lib/studio/academy-library"
+import { useStudioDataVersion } from "@/lib/studio/studio-events"
 import { RecommendationsRow } from "@/components/recommendations-row"
 import { recommendations } from "@/lib/recommendations-data"
 import { TrailDetailView } from "@/components/trail-detail-view"
 import { VideoDetailModal } from "@/components/video-detail-modal"
 import { UniversityHeroSection } from "@/components/university-hero-section"
-import { EditableText, EditableTextProvider, useEditableText } from "@/components/editable-text-context"
+import { EditableText, EditableTextProvider, useEditableText, useLandingCopy } from "@/components/editable-text-context"
 import { EditableImageProvider, useEditableImage } from "@/components/editable-image-context"
 import { IconPicker, renderLucideIcon } from "@/components/studio/icon-picker"
 import {
   EditableSection,
+  EditLandingItemButton,
+  useSectionEditor,
   EditableSectionProvider,
 } from "@/components/editable-section-context"
 import { getAllProgress } from "@/lib/course-progress"
+import { usePreviewActivity } from '@/hooks/use-preview-activity'
 import { learningTrails, videoContents, trendingContents, extraContents } from "@/lib/content-data"
 import type { LearningTrail, VideoContent } from "@/lib/content-data"
 import { AlertCenter } from "@/components/alert-center"
@@ -66,6 +73,9 @@ import {
   contentsFromIds,
   contentsNotIn,
   gridTrailsFromIds,
+  trailsFromIds,
+  trailsNotIn,
+  showcaseIdsFromAcademies,
 } from "@/lib/studio/landing-ordered-map"
 import {
   buildLandingPageStyle,
@@ -109,22 +119,13 @@ export function FeaturedTrailCard({
   const [pickerOpen, setPickerOpen] = useState(false)
 
   // Resolve trails a partir dos IDs controlados, ou usa as 5 primeiras
-  const trails = useMemo(() => {
-    const trailById = new Map(learningTrails.map((t) => [t.id, t]))
-    if (controlledTrailIds && controlledTrailIds.length > 0) {
-      const list = controlledTrailIds
-        .map((id) => trailById.get(id))
-        .filter((t): t is LearningTrail => Boolean(t))
-      // Garante pelo menos 1 slide, evitando estado vazio sem affordance
-      if (list.length > 0) return list
-    }
-    return learningTrails.slice(0, 5)
-  }, [controlledTrailIds])
+  useStudioDataVersion()
+  const trails = trailsFromIds(controlledTrailIds)
 
   // Pool de trilhas disponíveis para adicionar (não exibidas no momento)
   const availableTrails = useMemo(() => {
     const visible = new Set(trails.map((t) => t.id))
-    return learningTrails.filter((t) => !visible.has(t.id))
+    return trailsNotIn([...visible])
   }, [trails])
 
   // Mantém activeIdx dentro dos bounds quando trails mudar (ex.: após remover)
@@ -133,7 +134,15 @@ export function FeaturedTrailCard({
     if (activeIdx >= trails.length) setActiveIdx(Math.max(0, trails.length - 1))
   }, [activeIdx, trails.length])
 
-  const current = trails[Math.min(activeIdx, trails.length - 1)] ?? trail
+  const { edit, selection } = useSectionEditor()
+  const selectedItem = selection?.startsWith("featured-trail::") ? selection.split("::")[1] : undefined
+  const selectedIndex = trails.findIndex((item) => item.id === selectedItem)
+  const visibleIndex = selectedIndex >= 0 ? selectedIndex : Math.min(activeIdx, trails.length - 1)
+  const previewActivity = usePreviewActivity()
+  const sourceTrail = trails[visibleIndex] ?? trail
+  const current = previewActivity ? { ...sourceTrail, progress: previewActivity.progressFor(sourceTrail.id) } : sourceTrail
+  const copy = useLandingCopy()
+  const currentTags = parseCopyList(copy(`featured-trail.${current.id}.tags`, JSON.stringify(current.tags.map((tag, i) => copy(`featured-trail.${current.id}.tag.${i}`, tag)))), current.tags)
 
   const goTo = useCallback((idx: number) => {
     setFading(true)
@@ -161,7 +170,6 @@ export function FeaturedTrailCard({
     if (!onTrailIdsChange) return
     const currentIds = trails.map((t) => t.id)
     const next = currentIds.filter((id) => id !== current.id)
-    if (next.length === 0) return // nunca deixa vazio
     onTrailIdsChange(next)
   }
 
@@ -179,13 +187,16 @@ export function FeaturedTrailCard({
   const { url: thumbUrl } = useEditableImage(imageKey, current.thumbnail)
   const isThumbDataUrl = typeof thumbUrl === "string" && thumbUrl.startsWith("data:")
 
+  if (trails.length === 0) return studioEditMode ? <div className={editorStyles.root}><p>Nenhuma trilha vinculada.</p><button type="button" className={editorStyles.itemAction} onClick={() => edit?.('featured-trail')}>Selecionar trilhas</button></div> : null
   return (
     <div
+      data-editor-item={current.id}
       onClick={() => !studioEditMode && onSelect(current)}
       className={`group relative rounded-2xl overflow-hidden mb-6 ${
         studioEditMode ? "cursor-default" : "cursor-pointer"
       }`}
     >
+      {studioEditMode && <EditLandingItemButton sectionId="featured-trail" itemId={current.id} label="detalhes da trilha" />}
       <div className="relative aspect-[16/9] md:aspect-[21/9]">
         <Image
           key={thumbUrl}
@@ -200,7 +211,7 @@ export function FeaturedTrailCard({
         <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent pointer-events-none" />
 
         {/* Botão remover slide (top-right) */}
-        {studioEditMode && onTrailIdsChange && trails.length > 1 && (
+        {studioEditMode && onTrailIdsChange && (
           <button
             type="button"
             onClick={(e) => {
@@ -230,13 +241,8 @@ export function FeaturedTrailCard({
 
         <div className="absolute bottom-0 left-0 right-0 p-3 @[480px]:p-5 @[768px]:p-8">
           <div className="flex flex-wrap items-center gap-2 mb-3">
-            {current.tags.map((tag, i) => (
-              <EditableText
-                key={`${current.id}-tag-${i}`}
-                textKey={`featured-trail.${current.id}.tag.${i}`}
-                defaultValue={tag}
-                className="text-[10px] font-medium text-white/70 bg-white/10 backdrop-blur-sm rounded-full px-2.5 py-0.5"
-              />
+            {currentTags.filter(Boolean).map((tag, i) => (
+              <span key={`${current.id}-tag-${i}`} className="text-[10px] font-medium text-white/70 bg-white/10 backdrop-blur-sm rounded-full px-2.5 py-0.5">{tag}</span>
             ))}
           </div>
           <EditableText
@@ -259,7 +265,7 @@ export function FeaturedTrailCard({
               <span className="flex items-center gap-1.5"><Users className="h-3.5 w-3.5 shrink-0" />{current.enrolled.toLocaleString("pt-BR")} inscritos</span>
             </div>
             <button type="button"
-              onClick={(e) => { e.stopPropagation(); if (!studioEditMode) onSelect(current) }}
+              onClick={(e) => { e.stopPropagation(); if (studioEditMode) edit?.(`featured-trail::${current.id}`); else onSelect(current) }}
               className="flex items-center justify-center gap-2 text-sm font-semibold bg-primary text-primary-foreground rounded-full px-5 py-2 hover:bg-primary/90 transition-colors w-full @[480px]:w-auto">
               <Play className="h-4 w-4 fill-current" />
               <EditableText
@@ -286,19 +292,19 @@ export function FeaturedTrailCard({
               <button
                 key={i}
                 type="button"
-                onClick={() => goTo(i)}
+                onClick={() => { goTo(i); if (studioEditMode && selection?.startsWith("featured-trail::")) edit?.(`featured-trail::${trails[i].id}`) }}
                 aria-label={`Ir para slide ${i + 1}`}
-                aria-current={i === activeIdx ? "true" : undefined}
+                aria-current={i === visibleIndex ? "true" : undefined}
                 title={`Slide ${i + 1}`}
                 className={
                   studioEditMode
                     ? `inline-flex items-center justify-center rounded-full text-[10px] font-semibold transition-all duration-300 border ${
-                        i === activeIdx
+                        i === visibleIndex
                           ? "h-6 w-6 bg-primary text-primary-foreground border-primary"
                           : "h-6 w-6 bg-black/50 text-white/80 border-white/30 hover:bg-black/70 hover:border-white/60"
                       }`
                     : `rounded-full transition-all duration-300 ${
-                        i === activeIdx
+                        i === visibleIndex
                           ? "w-6 h-2 bg-primary"
                           : "w-2 h-2 bg-white/30 hover:bg-white/60"
                       }`
@@ -370,6 +376,30 @@ export function FeaturedTrailCard({
   )
 }
 
+function EditAcademyCardButton({ academy }: { academy: Academy }) {
+  const { edit } = useSectionEditor()
+  if (!edit) return null
+  return <button type="button" className={editorStyles.itemAction} onClick={(event) => {
+    event.stopPropagation()
+    const sectionId = event.currentTarget.closest<HTMLElement>("[data-section-id]")?.dataset.sectionId
+    if (sectionId) edit(`${sectionId}::${academy.id}`)
+  }}>Editar card</button>
+}
+
+function LandingTrailCard({ trail, index, studioEditMode, onSelect }: { trail: LearningTrail; index: number; studioEditMode: boolean; onSelect: (trail: LearningTrail) => void }) {
+  const previewActivity = usePreviewActivity()
+  const copy = useLandingCopy()
+  const { edit } = useSectionEditor()
+  const { url } = useEditableImage(`featured-trail.${trail.id}.thumbnail`, trail.thumbnail)
+  const prefix = `featured-trail.${trail.id}`
+  const rawLevel = copy(`${prefix}.level`, trail.level)
+  const level = rawLevel === "Iniciante" || rawLevel === "Intermediario" || rawLevel === "Avancado" ? rawLevel : trail.level
+  return <div data-editor-item={trail.id}>
+    {studioEditMode && <EditLandingItemButton sectionId="learning-trails" itemId={trail.id} label="detalhes da trilha" />}
+    <TrailCard thumbnail={url} title={copy(`${prefix}.title`, trail.title)} description={copy(`${prefix}.description`, trail.description)} tags={parseCopyList(copy(`${prefix}.tags`, JSON.stringify(trail.tags.map((tag, i) => copy(`${prefix}.tag.${i}`, tag)))), trail.tags).filter(Boolean)} level={level} courses={trail.courses} duration={trail.duration} enrolled={trail.enrolled} progress={previewActivity?.progressFor(trail.id) ?? trail.progress} index={index} onClick={() => studioEditMode ? edit?.(`learning-trails::${trail.id}`) : onSelect(trail)} />
+  </div>
+}
+
 // ─── Tall academy card — portrait, full-cover (padrão desta página) ───────────
 /**
  * Tags do card: persistidas como JSON string em
@@ -428,8 +458,11 @@ function TallAcademyCard({
         setReplaceOpen(false)
       }
     }
-    document.addEventListener("mousedown", onDocClick)
-    return () => document.removeEventListener("mousedown", onDocClick)
+    const ownerDocument = replaceRef.current?.ownerDocument ?? document
+    function onKey(event: KeyboardEvent) { if (event.key === "Escape") { setReplaceOpen(false); replaceRef.current?.querySelector("button")?.focus() } }
+    ownerDocument.addEventListener("mousedown", onDocClick)
+    ownerDocument.addEventListener("keydown", onKey)
+    return () => { ownerDocument.removeEventListener("mousedown", onDocClick); ownerDocument.removeEventListener("keydown", onKey) }
   }, [replaceOpen])
 
   const replaceFiltered = useMemo(() => {
@@ -501,6 +534,7 @@ function TallAcademyCard({
   return (
     <div
       ref={replaceRef}
+      data-editor-item={academy.id}
       draggable={canCurate}
       onDragStart={() => onDragStart(index)}
       onDragOver={(e) => onDragOver(e, index)}
@@ -510,6 +544,7 @@ function TallAcademyCard({
         ${canCurate ? "ring-2 ring-dashed ring-primary/40 hover:ring-primary" : ""}`}
       style={{ aspectRatio: "2/3.9" }}
     >
+      {curateMode && <EditAcademyCardButton academy={academy} />}
       {/* Remover da linha (edit ou curadoria Studio) */}
       {canCurate && onRemove && (
         <button
@@ -822,8 +857,9 @@ function useScrollRow() {
     const el = ref.current
     if (!el) return
     el.addEventListener("scroll", check, { passive: true })
-    window.addEventListener("resize", check)
-    return () => { el.removeEventListener("scroll", check); window.removeEventListener("resize", check) }
+    const observer = new ResizeObserver(check)
+    observer.observe(el)
+    return () => { el.removeEventListener("scroll", check); observer.disconnect() }
   }, [check])
 
   const scroll = (dir: "left" | "right") =>
@@ -873,7 +909,7 @@ export function CategoryRow({
 
   // Pool de academias adicionáveis: todas que ainda não estão na linha
   const available = useMemo(() => {
-    const pool = availablePool ?? academies
+    const pool = availablePool ?? getAcademyLibrary()
     const inRow = new Set(items.map((a) => a.id))
     return pool.filter((a) => !inRow.has(a.id))
   }, [availablePool, items])
@@ -1002,8 +1038,11 @@ function AddAcademyTile({
         setOpen(false)
       }
     }
-    document.addEventListener("mousedown", onDocClick)
-    return () => document.removeEventListener("mousedown", onDocClick)
+    const ownerDocument = containerRef.current?.ownerDocument ?? document
+    function onKey(event: KeyboardEvent) { if (event.key === "Escape") { setOpen(false); containerRef.current?.querySelector("button")?.focus() } }
+    ownerDocument.addEventListener("mousedown", onDocClick)
+    ownerDocument.addEventListener("keydown", onKey)
+    return () => { ownerDocument.removeEventListener("mousedown", onDocClick); ownerDocument.removeEventListener("keydown", onKey) }
   }, [open])
 
   const filtered = useMemo(() => {
@@ -1126,8 +1165,11 @@ function AddAcademyChip({
         setOpen(false)
       }
     }
-    document.addEventListener("mousedown", onDocClick)
-    return () => document.removeEventListener("mousedown", onDocClick)
+    const ownerDocument = containerRef.current?.ownerDocument ?? document
+    function onKey(event: KeyboardEvent) { if (event.key === "Escape") { setOpen(false); containerRef.current?.querySelector("button")?.focus() } }
+    ownerDocument.addEventListener("mousedown", onDocClick)
+    ownerDocument.addEventListener("keydown", onKey)
+    return () => { ownerDocument.removeEventListener("mousedown", onDocClick); ownerDocument.removeEventListener("keydown", onKey) }
   }, [open])
 
   const filtered = useMemo(() => {
@@ -1215,8 +1257,11 @@ function AddContentTile({
         setOpen(false)
       }
     }
-    document.addEventListener("mousedown", onDocClick)
-    return () => document.removeEventListener("mousedown", onDocClick)
+    const ownerDocument = containerRef.current?.ownerDocument ?? document
+    function onKey(event: KeyboardEvent) { if (event.key === "Escape") { setOpen(false); containerRef.current?.querySelector("button")?.focus() } }
+    ownerDocument.addEventListener("mousedown", onDocClick)
+    ownerDocument.addEventListener("keydown", onKey)
+    return () => { ownerDocument.removeEventListener("mousedown", onDocClick); ownerDocument.removeEventListener("keydown", onKey) }
   }, [open])
 
   const filtered = useMemo(() => {
@@ -1398,145 +1443,7 @@ function TallFeaturedCard({
 }
 
 // ─── Academy Showcase Section ────────────────────────────────────────────────
-const SHOWCASE_ITEMS = [
-  {
-    id: "lideranca",
-    sidebarLabel: "Liderança",
-    academyLabel: "ACADEMIA DE LIDERANÇA",
-    name: "Liderança Estratégica",
-    role: "Gestão e Alta Performance",
-    image: "/images/academy-lideranca.jpg",
-    tasks: ["Tomada de decisão estratégica", "Gestão de equipes de alta performance", "Comunicação executiva e influência"],
-    stats: [
-      { value: "12",   label: "conteúdos" },
-      { value: "48h",  label: "carga horária" },
-      { value: "2.3K", label: "inscritos ativos" },
-    ],
-    slug: "lideranca",
-  },
-  {
-    id: "vendas",
-    sidebarLabel: "Vendas",
-    academyLabel: "ACADEMIA DE VENDAS",
-    name: "Vendas Consultivas",
-    role: "Prospecção e Fechamento",
-    image: "/images/academy-vendas.jpg",
-    tasks: ["Negociação e venda consultiva", "Prospecção e qualificação de leads", "Fechamento e gestão de pós-venda"],
-    stats: [
-      { value: "15",   label: "conteúdos" },
-      { value: "60h",  label: "carga horária" },
-      { value: "5.1K", label: "inscritos ativos" },
-    ],
-    slug: "vendedores",
-  },
-  {
-    id: "tecnologia",
-    sidebarLabel: "Tecnologia",
-    academyLabel: "ACADEMIA DE TECNOLOGIA",
-    name: "Inovação Digital",
-    role: "IA e Transformação Digital",
-    image: "/images/academy-tech.jpg",
-    tasks: ["IA aplicada aos negócios", "Design thinking e prototipagem", "Transformação e cultura digital"],
-    stats: [
-      { value: "9",    label: "conteúdos" },
-      { value: "36h",  label: "carga horária" },
-      { value: "2.1K", label: "inscritos ativos" },
-    ],
-    slug: "inovacao",
-  },
-  {
-    id: "pessoas",
-    sidebarLabel: "Pessoas",
-    academyLabel: "ACADEMIA DE PESSOAS",
-    name: "Gestão de Talentos",
-    role: "RH e Cultura Organizacional",
-    image: "/images/academy-rh.jpg",
-    tasks: ["Recrutamento e seleção de talentos", "Onboarding e retenção eficaz", "Gestão de desempenho e feedback"],
-    stats: [
-      { value: "13",   label: "conteúdos" },
-      { value: "52h",  label: "carga horária" },
-      { value: "2.8K", label: "inscritos ativos" },
-    ],
-    slug: "recursos-humanos",
-  },
-  {
-    id: "financas",
-    sidebarLabel: "Finanças",
-    academyLabel: "ACADEMIA DE FINANÇAS",
-    name: "Gestão Financeira",
-    role: "Controladoria e Investimentos",
-    image: "/images/academy-financas.jpg",
-    tasks: ["KPIs, OKRs e métricas financeiras", "Orçamento e planejamento empresarial", "Análise de investimentos e DRE"],
-    stats: [
-      { value: "11",   label: "conteúdos" },
-      { value: "44h",  label: "carga horária" },
-      { value: "1.8K", label: "inscritos ativos" },
-    ],
-    slug: "financas",
-  },
-  {
-    id: "comunicacao",
-    sidebarLabel: "Comunicação",
-    academyLabel: "ACADEMIA DE COMUNICAÇÃO",
-    name: "Comunicação Estratégica",
-    role: "Oratória e Storytelling",
-    image: "/images/academy-comunicacao.jpg",
-    tasks: ["Oratória e apresentações de impacto", "Storytelling corporativo", "Comunicação assertiva e influência"],
-    stats: [
-      { value: "7",    label: "conteúdos" },
-      { value: "28h",  label: "carga horária" },
-      { value: "4.5K", label: "inscritos ativos" },
-    ],
-    slug: "comunicacao",
-  },
-  {
-    id: "marketing",
-    sidebarLabel: "Marketing",
-    academyLabel: "ACADEMIA DE MARKETING",
-    name: "Marketing Digital",
-    role: "Growth e Branding",
-    image: "/images/academy-marketing.jpg",
-    tasks: ["Marketing digital e SEO", "Branding e identidade de marca", "Growth hacking e analytics"],
-    stats: [
-      { value: "10",   label: "conteúdos" },
-      { value: "40h",  label: "carga horária" },
-      { value: "3.2K", label: "inscritos ativos" },
-    ],
-    slug: "marketing",
-  },
-]
-
-function formatShowcaseCount(n: number): string {
-  if (n >= 1000) return `${(n / 1000).toFixed(1).replace(/\.0$/, "")}K`
-  return String(n)
-}
-
-function academyToShowcaseSource(a: Academy): (typeof SHOWCASE_ITEMS)[number] {
-  return {
-    id: a.slug,
-    sidebarLabel: a.name,
-    academyLabel: `ACADEMIA DE ${a.name.toUpperCase()}`,
-    name: a.name,
-    role: a.shortDescription,
-    image: a.thumbnail,
-    tasks: a.tags.slice(0, 3),
-    stats: [
-      { value: String(a.courseCount), label: "conteúdos" },
-      { value: `${a.totalHours}h`, label: "carga horária" },
-      { value: formatShowcaseCount(a.enrolledCount), label: "inscritos ativos" },
-    ],
-    slug: a.slug,
-  }
-}
-
-function resolveShowcaseSource(
-  id: string,
-): (typeof SHOWCASE_ITEMS)[number] | null {
-  const fromCatalog = SHOWCASE_ITEMS.find((s) => s.id === id || s.slug === id)
-  if (fromCatalog) return fromCatalog
-  const academy = academies.find((a) => a.id === id || a.slug === id)
-  return academy ? academyToShowcaseSource(academy) : null
-}
+// Showcase defaults are shared with the contextual editor.
 
 /**
  * Wrapper que combina o `AcademyShowcase` canonical de `@smartleader/ui` com
@@ -1554,7 +1461,11 @@ export function AcademyShowcaseSection({
   curateMode = false,
   itemIds,
   onItemIdsChange,
+  imageOverrides,
+  academyLibrary,
 }: {
+  imageOverrides?: Record<string, string>
+  academyLibrary?: Academy[]
   onSelectAcademy: (a: Academy) => void
   curateMode?: boolean
   itemIds?: string[]
@@ -1600,40 +1511,51 @@ export function AcademyShowcaseSection({
   }
 
   const effectiveIds =
-    itemIds && itemIds.length > 0
-      ? itemIds
-      : SHOWCASE_ITEMS.map((item) => item.id)
+    itemIds ?? SHOWCASE_ITEMS.map((item) => item.id)
 
   const sources = effectiveIds
-    .map((id) => resolveShowcaseSource(id))
+    .map((id) => resolveShowcaseSource(id, academyLibrary))
     .filter((s): s is (typeof SHOWCASE_ITEMS)[number] => s !== null)
 
+  const copy = useLandingCopy()
+  const { edit, selection } = useSectionEditor()
+  const [activeIndex, setActiveIndex] = useState(0)
+  const selectedItem = selection?.startsWith("academy-showcase::") ? selection.split("::")[1] : undefined
+  const selectedIndex = sources.findIndex((item) => item.id === selectedItem)
+  const visibleIndex = selectedIndex >= 0 ? selectedIndex : Math.min(activeIndex, sources.length - 1)
+  const activeSource = sources[visibleIndex]
+  const [paused, setPaused] = useState(false)
+  useEffect(() => {
+    if (curateMode || paused || sources.length < 2) return
+    const timer = window.setInterval(() => setActiveIndex((index) => (index + 1) % sources.length), 5000)
+    return () => window.clearInterval(timer)
+  }, [curateMode, paused, sources.length])
   const items: AcademyShowcaseItem[] = sources.map((item) => ({
     id: item.id,
-    sidebarLabel: sidebarOverrides[item.id] ?? item.sidebarLabel,
-    eyebrow: item.academyLabel,
-    name: item.name,
-    role: item.role,
-    image: item.image,
-    tasks: item.tasks,
+    sidebarLabel: copy(`showcase.sidebar.item.${item.id}`, sidebarOverrides[item.id] ?? item.sidebarLabel),
+    eyebrow: copy(`showcase.item.${item.id}.eyebrow`, item.academyLabel),
+    name: copy(`showcase.item.${item.id}.name`, item.name),
+    role: copy(`showcase.item.${item.id}.role`, item.role),
+    image: imageOverrides?.[`showcase.item.${item.id}.image`] ?? item.image,
+    tasks: parseCopyList(copy(`showcase.item.${item.id}.tasks`, JSON.stringify(item.tasks)), item.tasks).filter(Boolean),
     stats: item.stats,
   }))
 
   const usedSlugs = new Set(sources.map((s) => s.slug))
-  const availableToAdd = academies.filter((a) => !usedSlugs.has(a.slug))
+  const availableToAdd = getAcademyLibrary().filter((a) => !usedSlugs.has(a.slug))
 
   const handleSelect = useCallback(
     (item: AcademyShowcaseItem) => {
-      const source = resolveShowcaseSource(item.id)
+      const source = resolveShowcaseSource(item.id, academyLibrary)
       if (!source) return
-      const academy = academies.find((a) => a.slug === source.slug)
+      const academy = (academyLibrary ?? getAcademyLibrary()).find((a) => a.slug === source.slug)
       if (academy) onSelectAcademy(academy)
     },
-    [onSelectAcademy],
+    [onSelectAcademy, academyLibrary],
   )
 
   function addShowcaseAcademy(academy: Academy) {
-    onItemIdsChange?.([...effectiveIds, academy.slug])
+    onItemIdsChange?.([...effectiveIds, ...showcaseIdsFromAcademies([academy])])
   }
 
   function removeShowcaseId(id: string) {
@@ -1642,19 +1564,30 @@ export function AcademyShowcaseSection({
   }
 
   return (
-    <div className="mt-4 mb-16 w-full min-w-0 overflow-hidden">
+    <div
+      className="mt-4 mb-16 w-full min-w-0 overflow-hidden"
+      data-editor-item={activeSource?.id}
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocusCapture={() => setPaused(true)}
+      onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setPaused(false) }}
+    >
+      {curateMode && activeSource && <EditLandingItemButton sectionId="academy-showcase" itemId={activeSource.id} label={`card e conteúdos de ${activeSource.sidebarLabel}`} />}
       <AcademyShowcase
         items={items}
+        autoplayMs={curateMode ? 0 : 5000}
+        activeIndex={visibleIndex}
+        onActiveChange={(index) => { setActiveIndex(index); if (curateMode && selection?.startsWith("academy-showcase::")) edit?.(`academy-showcase::${sources[index].id}`) }}
         title={title1Hidden ? "" : titleLine1}
         titleSecondary={title2Hidden ? undefined : titleLine2}
         sidebarEyebrow={sidebarEyebrow}
         infoCardTitle={infoCardTitle}
         ctaLabel={ctaLabel}
-        onSelect={handleSelect}
+        onSelect={(item) => curateMode ? edit?.(`academy-showcase::${item.id}`) : handleSelect(item)}
       />
-      {/* Curadoria como barra compacta de chips · a tira de miniaturas antiga
-          repetia o próprio showcase logo abaixo dele. O "+" inline no fim do
-          carrossel depende de um slot no AcademyShowcase do @smartleader/ui. */}
+      {/* Chips, e não um "+" inline no fim da lista lateral como nas CategoryRow:
+          a lista de academias do showcase vive dentro do AcademyShowcase, que não
+          expõe slot. Ver .sml-ui-pending/2026-09-07-academy-showcase-sidebar-footer.md */}
       {curateMode && onItemIdsChange ? (
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
@@ -1705,6 +1638,7 @@ export function AcademyShowcaseSection({
  * mode, o IconPicker substitui o icone renderizado.
  */
 export function UCPromoSection() {
+  const { url: mediaImage } = useEditableImage("promo.media", "")
   /* Hooks em ordem fixa · cada chamada de useEditableText e um hook React,
      entao precisamos declarar todos no top-level (rules of hooks) antes de
      montar o features array que passa pro PromoSection. */
@@ -1712,11 +1646,11 @@ export function UCPromoSection() {
     "promo.h2",
     "A plataforma de aprendizado corporativo",
   )
-  const { value: eyebrow } = useEditableText(
+  const { value: eyebrow, isHidden: eyebrowHidden } = useEditableText(
     "promo.eyebrow",
     "Universidade Corporativa",
   )
-  const { value: headline } = useEditableText(
+  const { value: headline, isHidden: headlineHidden } = useEditableText(
     "promo.h3",
     "Aprenda onde e\nquando quiser",
   )
@@ -1724,19 +1658,19 @@ export function UCPromoSection() {
     "promo.description",
     "Conteúdos premium disponíveis em qualquer hora e dispositivo para toda a sua equipe.",
   )
-  const { value: feature1Title } = useEditableText(
+  const { value: feature1Title, isHidden: feature1TitleHidden } = useEditableText(
     "promo.feature1.title",
     "Trilhas e conteúdos integrados",
   )
-  const { value: feature1Desc } = useEditableText(
+  const { value: feature1Desc, isHidden: feature1DescHidden } = useEditableText(
     "promo.feature1.desc",
     "Combinamos cursos, vídeos e práticas em jornadas estruturadas do básico ao avançado para toda a organização.",
   )
-  const { value: feature2Title } = useEditableText(
+  const { value: feature2Title, isHidden: feature2TitleHidden } = useEditableText(
     "promo.feature2.title",
     "Segurança e privacidade",
   )
-  const { value: feature2Desc } = useEditableText(
+  const { value: feature2Desc, isHidden: feature2DescHidden } = useEditableText(
     "promo.feature2.desc",
     "Dados protegidos com criptografia de ponta e controles de acesso por consentimento explícito dos colaboradores.",
   )
@@ -1745,10 +1679,10 @@ export function UCPromoSection() {
     <PromoSection
       className="uc-animate uc-fade-up uc-delay-4"
       title={titleHidden ? "" : title}
-      eyebrow={eyebrow}
-      headline={headline}
+      eyebrow={eyebrowHidden ? "" : eyebrow}
+      headline={headlineHidden ? "" : headline}
       description={descriptionHidden ? "" : description}
-      media={
+      media={mediaImage ? <img src={mediaImage} alt="" /> :
         <video autoPlay loop muted playsInline>
           <source src="/videos/lideranca.mp4" type="video/mp4" />
         </video>
@@ -1756,13 +1690,13 @@ export function UCPromoSection() {
       features={[
         {
           icon: <UCPromoFeatureIcon tileId="feature1" defaultIconName="Layers" />,
-          title: feature1Title,
-          description: feature1Desc,
+          title: feature1TitleHidden ? "" : feature1Title,
+          description: feature1DescHidden ? "" : feature1Desc,
         },
         {
           icon: <UCPromoFeatureIcon tileId="feature2" defaultIconName="Shield" />,
-          title: feature2Title,
-          description: feature2Desc,
+          title: feature2TitleHidden ? "" : feature2Title,
+          description: feature2DescHidden ? "" : feature2Desc,
         },
       ]}
     />
@@ -1847,6 +1781,7 @@ function AcademyDestaqueCard({
 
   return (
     <div
+      data-editor-item={content.id}
       onClick={() => {
         if (curateMode) return
         if (!isEditing) onSelectContent(content)
@@ -1855,6 +1790,7 @@ function AcademyDestaqueCard({
         isEditing || curateMode ? "cursor-default" : "cursor-pointer"
       }`}
     >
+      {curateMode && <EditLandingItemButton sectionId="academy-destaques" itemId={content.id} label="detalhes do conteúdo" />}
       {curateMode && onRemove ? (
         <button
           type="button"
@@ -1975,7 +1911,8 @@ export function AcademyDestaquesRow({
   onItemIdsChange?: (next: string[]) => void
 }) {
   const { ref, canLeft, canRight, scroll } = useScrollRow()
-  const items = useMemo(() => contentsFromIds(itemIds), [itemIds])
+  useStudioDataVersion()
+  const items = contentsFromIds(itemIds)
   const available = useMemo(
     () => contentsNotIn(items.map((item) => item.id)),
     [items],
@@ -2093,7 +2030,7 @@ export function DestaquesRow({ onSelectAcademy }: { onSelectAcademy: (a: Academy
                 item={item}
                 priority={idx < 3}
                 onClick={() => {
-                  const academy = academies.find((a) => a.slug === item.academySlug)
+                  const academy = getAcademyLibrary().find((a) => a.slug === item.academySlug)
                   if (academy) onSelectAcademy(academy)
                 }}
               />
@@ -2118,6 +2055,7 @@ export function DestaquesRow({ onSelectAcademy }: { onSelectAcademy: (a: Academy
 
 // ─── University Landing ────────────────────────────────────────────────────────
 interface UniversityLandingProps {
+  academyLibrary?: Academy[]
   onSelectAcademy: (academy: Academy) => void
   company?: Company | null
   isEditMode?: boolean
@@ -2220,9 +2158,10 @@ interface UniversityLandingProps {
   onFeaturedContentIdsChange?: (next: string[]) => void
 }
 
-const DEFAULT_FEATURE_FLAGS = { recommendations: true } as const
+const DEFAULT_FEATURE_FLAGS = { recommendations: false } as const
 
 export function UniversityLanding({
+  academyLibrary,
   onSelectAcademy, company, isEditMode = false,
   customLogoUrl, onUploadLogo, alertStateActive = false,
   controlledCategoryNames, onCategoryNamesChange,
@@ -2300,6 +2239,7 @@ export function UniversityLanding({
     () => ({
       ...DEFAULT_FEATURE_FLAGS,
       ...(controlledFeatureFlags ?? internalFeatureFlags),
+      recommendations: false,
     }),
     [controlledFeatureFlags, internalFeatureFlags],
   )
@@ -2335,7 +2275,8 @@ export function UniversityLanding({
     for (const arr of Object.values(orderedMap)) for (const a of arr) ids.add(a.id)
     return Array.from(ids)
   }, [orderedMap])
-  const progressMap = useMemo(() => getAllProgress(allAcademyIds), [allAcademyIds])
+  const previewActivity = usePreviewActivity()
+  const progressMap = useMemo(() => previewActivity ? Object.fromEntries(allAcademyIds.map((id) => [id, previewActivity.progressFor(id)])) : getAllProgress(allAcademyIds), [allAcademyIds, previewActivity])
 
   // eslint-disable-next-line react-hooks/set-state-in-effect -- limpa o dragState quando sai da curadoria
   useEffect(() => { if (!academyCurateEnabled) setDragState(null) }, [academyCurateEnabled])
@@ -2405,8 +2346,9 @@ export function UniversityLanding({
       if (customizerRef.current && !customizerRef.current.contains(e.target as Node))
         setCustomizerPanel(null)
     }
-    document.addEventListener("mousedown", handler)
-    return () => document.removeEventListener("mousedown", handler)
+    const ownerDocument = customizerRef.current?.ownerDocument ?? document
+    ownerDocument.addEventListener("mousedown", handler)
+    return () => ownerDocument.removeEventListener("mousedown", handler)
   }, [customizerPanel])
 
   const computedPrimary = useMemo(
@@ -2774,8 +2716,10 @@ export function UniversityLanding({
             label: "Showcase: A academia certa",
             node: (
               <AcademyShowcaseSection
+                academyLibrary={academyLibrary}
                 onSelectAcademy={onSelectAcademy}
                 curateMode={academyCurateEnabled}
+                imageOverrides={controlledContentImageOverrides}
                 itemIds={controlledShowcaseAcademyIds}
                 onItemIdsChange={onShowcaseAcademyIdsChange}
               />
@@ -2842,20 +2786,7 @@ export function UniversityLanding({
                 />
                 <div className="grid grid-cols-1 @[480px]:grid-cols-2 @[900px]:grid-cols-4 gap-3 md:gap-4">
                   {gridTrailsFromIds(controlledGridTrailIds).map((trail, idx) => (
-                    <TrailCard
-                      key={trail.id}
-                      thumbnail={trail.thumbnail}
-                      title={trail.title}
-                      description={trail.description}
-                      tags={trail.tags}
-                      level={trail.level}
-                      courses={trail.courses}
-                      duration={trail.duration}
-                      enrolled={trail.enrolled}
-                      progress={trail.progress}
-                      index={idx}
-                      onClick={() => setSelectedTrail(trail)}
-                    />
+                    <LandingTrailCard key={trail.id} trail={trail} index={idx} studioEditMode={reorderOnlyMode} onSelect={setSelectedTrail} />
                   ))}
                 </div>
               </section>

@@ -1,4 +1,5 @@
 import { useRef } from "react"
+import { ImagePlus, RotateCcw } from 'lucide-react'
 import styles from "./HeroBackgroundPicker.module.css"
 
 export interface HeroBackgroundPickerProps {
@@ -9,6 +10,7 @@ export interface HeroBackgroundPickerProps {
   onChange: (next: string | null) => void
   label?: string
   hint?: string
+  compact?: boolean
 }
 
 /**
@@ -20,6 +22,7 @@ export function HeroBackgroundPicker({
   onChange,
   label = "Fundo do hero",
   hint = "Imagem de capa do banner. A prévia à direita atualiza na hora.",
+  compact = false,
 }: HeroBackgroundPickerProps) {
   const fileInputRef = useRef<HTMLInputElement>(null)
   const custom = typeof value === "string" && value.length > 0 ? value : null
@@ -35,7 +38,14 @@ export function HeroBackgroundPicker({
   }
 
   return (
-    <div className={styles.root}>
+    <div className={compact ? styles.compact : styles.root}>
+      {compact ? <>
+        <span className={styles.compactLabel}>{label}</span>
+        <button type="button" className={styles.compactUpload} onClick={() => fileInputRef.current?.click()} aria-label={`Trocar ${label.toLowerCase()}`} title={hint}>
+          <img src={previewSrc} alt="" /><span>Escolher...</span><ImagePlus size={14} aria-hidden />
+        </button>
+        {custom && <button type="button" className={styles.compactReset} onClick={() => onChange(null)} aria-label={`Restaurar ${label.toLowerCase()}`}><RotateCcw size={14} /></button>}
+      </> : <>
       <p className={styles.heading}>{label}</p>
       {hint ? <p className={styles.hint}>{hint}</p> : null}
 
@@ -62,10 +72,13 @@ export function HeroBackgroundPicker({
           Remover · usar padrão
         </button>
       ) : null}
+      </>}
 
       <input
         ref={fileInputRef}
         type="file"
+        name={label}
+        aria-label={label}
         accept="image/png,image/jpeg,image/webp,image/gif"
         className={styles.hiddenInput}
         onChange={(e) => {

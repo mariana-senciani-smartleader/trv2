@@ -2,6 +2,12 @@
   position: relative;
 }
 
+.changeSummary {
+  margin: var(--sl-spacing-sm) 0;
+  color: var(--sl-text-secondary);
+  font-size: var(--sl-text-xs);
+}
+
 .popover {
   position: absolute;
   left: 20px;

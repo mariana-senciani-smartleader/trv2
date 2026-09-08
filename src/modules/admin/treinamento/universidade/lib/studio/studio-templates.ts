@@ -240,6 +240,7 @@ export const STUDIO_TEMPLATES: StudioTemplate[] = [
         },
         tabs: {
           conteudoLabel: "Todos",
+          conteudosLabel: "Conteúdos",
           trilhasLabel: "Trilhas",
           favoritosLabel: "Meus Favoritos",
         },

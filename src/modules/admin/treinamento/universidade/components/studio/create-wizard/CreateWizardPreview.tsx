@@ -152,6 +152,9 @@ export function CreateWizardPreview({
                 controlledHeroStats={landing.heroStats}
                 controlledHeroBackgroundImage={landing.heroBackgroundImage}
                 controlledTextOverrides={landing.textOverrides}
+                controlledHiddenTextKeys={landing.hiddenTextKeys}
+                controlledShowcaseAcademyIds={landing.showcaseAcademyIds}
+                controlledFeaturedContentIds={landing.featuredContentIds}
                 controlledContentImageOverrides={landing.contentImageOverrides}
                 controlledSectionVisibility={sectionVisibility}
                 controlledSectionOrder={landing.sectionOrder}

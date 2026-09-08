@@ -8,7 +8,8 @@ import {
 import styles from "./CategoryRowsRailNest.module.css"
 
 export interface CategoryRowsRailNestProps {
-  attachedContentIds: string[]
+  attachedContentIds?: string[]
+  onEditCategory?: (id: string) => void
   categoryRowOrder?: string[]
   categoryRowVisibility?: Record<string, boolean>
   textOverrides?: Record<string, string>
@@ -34,6 +35,7 @@ export function CategoryRowsRailNest({
   onCategoryRowOrderChange,
   onCategoryRowVisibilityChange,
   onLocateSection,
+  onEditCategory,
 }: CategoryRowsRailNestProps) {
   const categories = useMemo(
     () => getEditableAcademyCategories(attachedContentIds),
@@ -74,10 +76,8 @@ export function CategoryRowsRailNest({
       nextVisible[target]!,
       nextVisible[index]!,
     ]
-    const hiddenIds = effectiveOrder.filter(
-      (categoryId) => !nextVisible.includes(categoryId),
-    )
-    onCategoryRowOrderChange([...nextVisible, ...hiddenIds])
+    let visiblePosition = 0
+    onCategoryRowOrderChange(effectiveOrder.map((id) => visibleIds.includes(id) ? nextVisible[visiblePosition++] : id))
     onLocateSection?.("category-rows")
   }
 
@@ -139,9 +139,11 @@ export function CategoryRowsRailNest({
 
         return (
           <li key={categoryId} className={styles.row}>
-            <span className={styles.label} title={title}>
-              {title}
-            </span>
+            {onEditCategory ? (
+              <button type="button" className={styles.labelButton} title={title} onClick={() => onEditCategory(categoryId)}>
+                {title}
+              </button>
+            ) : <span className={styles.labelButton} title={title}>{title}</span>}
             <div className={styles.actions} onClick={stopBubble}>
               <button
                 type="button"

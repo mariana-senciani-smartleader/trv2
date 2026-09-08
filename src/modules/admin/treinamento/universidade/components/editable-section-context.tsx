@@ -23,6 +23,20 @@ interface EditableSectionContextValue {
 
 const EditableSectionContext = createContext<EditableSectionContextValue | null>(null)
 
+export function useSectionEditor() {
+  const ctx = useContext(EditableSectionContext)
+  return {
+    edit: ctx?.isEditing ? ctx.onEditSection : undefined,
+    selection: ctx?.selectedSectionId,
+  }
+}
+
+export function EditLandingItemButton({ sectionId, itemId, label }: { sectionId: string; itemId: string; label: string }) {
+  const { edit } = useSectionEditor()
+  if (!edit) return null
+  return <button type="button" className={styles.itemEdit} aria-label={`Editar ${label}`} onClick={(event) => { event.stopPropagation(); edit(`${sectionId}::${itemId}`) }}><Pencil size={14} aria-hidden />Editar {label}</button>
+}
+
 interface EditableSectionProviderProps {
   isEditing: boolean
   /** Quando true, habilita apenas setas de reordenar (sem toggles de visibilidade). */
@@ -209,7 +223,7 @@ export function EditableSection({ sectionId, label, pinned = false, children }: 
         sectionId={sectionId}
         label={label}
         pinned={pinned}
-        selected={ctx.selectedSectionId === sectionId}
+        selected={ctx.selectedSectionId?.split("::")[0] === sectionId}
         locateAttrs={locateAttrs}
         onEditSection={ctx.onEditSection}
         onHide={!pinned ? () => ctx.toggleVisibility(sectionId) : undefined}
@@ -314,8 +328,12 @@ export function EditableSection({ sectionId, label, pinned = false, children }: 
 const SECTION_EDIT_IGNORE =
   "a, button, input, textarea, select, [role='button'], [data-ignore-section-edit]"
 
+function isElementTarget(target: EventTarget | null): target is Element {
+  return Boolean(target && 'nodeType' in target && target.nodeType === 1 && 'closest' in target)
+}
+
 function shouldIgnoreSectionEdit(target: EventTarget | null): boolean {
-  return target instanceof Element && Boolean(target.closest(SECTION_EDIT_IGNORE))
+  return isElementTarget(target) && Boolean(target.closest(SECTION_EDIT_IGNORE))
 }
 
 /**
@@ -353,7 +371,8 @@ function SectionStudioMenu({
       onClick={(e) => {
         if (!onEditSection) return
         if (shouldIgnoreSectionEdit(e.target)) return
-        onEditSection(sectionId)
+        const item = isElementTarget(e.target) ? e.target.closest<HTMLElement>("[data-editor-item]")?.dataset.editorItem : undefined
+        onEditSection(item ? `${sectionId}::${item}` : sectionId)
       }}
     >
       <div className={styles.chipBar}>

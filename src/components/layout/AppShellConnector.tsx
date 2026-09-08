@@ -19,6 +19,7 @@ import {
   TopMenu,
 } from '@smartleader/ui';
 import immersiveStyles from './AppShellImmersive.module.css';
+import { usePathname } from '../../modules/admin/treinamento/universidade/lib/next-navigation-shim';
 import type { CommunicationHubItem } from '@smartleader/ui';
 import BR from 'country-flag-icons/react/3x2/BR';
 import ES from 'country-flag-icons/react/3x2/ES';
@@ -91,7 +92,8 @@ export default function AppShellConnector({
   const { mainNavItems, footerNavItems } = useNavigationItems();
   /* Studio UC é fullscreen no conteúdo · o SideMenu global some pra não
      competir com o painel Design | Páginas do editor. */
-  const hideSideMenu = activeModuleId === 'universidade-corporativa';
+  const pathname = usePathname();
+  const hideSideMenu = /^\/studio\/(create(?:-academy)?|preview\/[^/]+|academy\/[^/]+)\/?$/.test(pathname);
   const { open: openSia } = useSiaActions();
   const { currentProfile } = useProfile();
   const { language, setLanguage } = useLanguage();

@@ -13,15 +13,18 @@ import {
   Icon,
 } from "@smartleader/ui"
 import {
-  getAcademies,
   createAcademy,
   deleteAcademy,
-  duplicateAcademy,
+  loadVersions,
 } from "@/lib/studio/studio-persistence"
-import { getConteudos } from "@/lib/studio/studio-conteudos-data"
 import { audienceSummary } from "@/lib/studio/academy-audience"
 import type { AcademyDraft, AcademyStatus } from "@/lib/studio/studio-types"
 import styles from "./AcademiesManager.module.css"
+import { getAcademyPages } from "@/lib/studio/academy-library"
+import { useStudioDataVersion } from "@/lib/studio/studio-events"
+import { DuplicateAcademyModal } from "./DuplicateAcademyModal"
+import { normalizeSearch } from '@/lib/studio/content-filters'
+import { hasUnpublishedChanges } from '@/lib/studio/publish-review'
 
 type TagColor = NonNullable<TagProps["color"]>
 
@@ -47,12 +50,18 @@ export interface AcademiesManagerProps {
 }
 
 export function AcademiesManager({ onOpenAcademy, onCreateAcademy }: AcademiesManagerProps) {
-  const [academies, setAcademies] = useState<AcademyDraft[]>(() => getAcademies())
+  useStudioDataVersion()
+  const academies = getAcademyPages()
+  const [pendingDuplicate, setPendingDuplicate] = useState<AcademyDraft | null>(null)
+  const [error, setError] = useState('')
   const [createOpen, setCreateOpen] = useState(false)
   const [newName, setNewName] = useState("")
   const [pendingDelete, setPendingDelete] = useState<AcademyDraft | null>(null)
-
-  const refresh = useCallback(() => setAcademies(getAcademies()), [])
+  const [query, setQuery] = useState('')
+  const [statusFilter, setStatusFilter] = useState('all')
+  const filteredAcademies = academies.filter((academy) =>
+    normalizeSearch(academy.name).includes(normalizeSearch(query.trim())) && (statusFilter === 'all' || academy.status === statusFilter),
+  )
 
   const startCreate = useCallback(() => {
     if (onCreateAcademy) {
@@ -60,53 +69,51 @@ export function AcademiesManager({ onOpenAcademy, onCreateAcademy }: AcademiesMa
       return
     }
     setCreateOpen(true)
-  }, [onCreateAcademy])
+  }, [onCreateAcademy, setCreateOpen])
 
   const handleCreate = useCallback(() => {
     const name = newName.trim()
     if (!name) return
-    const draft = createAcademy(name, { components: [] })
+    let draft: AcademyDraft
+    try { draft = createAcademy(name, { components: [] }) } catch {
+      setError('Não foi possível criar a academia. Tente novamente.')
+      return
+    }
     setNewName("")
     setCreateOpen(false)
-    refresh()
     onOpenAcademy(draft.id)
-  }, [newName, refresh, onOpenAcademy])
-
-  const handleDuplicate = useCallback(
-    (id: string) => {
-      duplicateAcademy(id)
-      refresh()
-    },
-    [refresh],
-  )
+  }, [newName, onOpenAcademy, setError, setNewName, setCreateOpen])
 
   const handleConfirmDelete = useCallback(() => {
     if (!pendingDelete) return
-    deleteAcademy(pendingDelete.id)
+    try { deleteAcademy(pendingDelete.id) } catch {
+      setError('Não foi possível excluir a academia. Tente novamente.')
+      return
+    }
     setPendingDelete(null)
-    refresh()
-  }, [pendingDelete, refresh])
+  }, [pendingDelete, setError, setPendingDelete])
 
   const columns = useMemo<TableColumn<AcademyDraft>[]>(
     () => [
       {
         key: "name",
         header: "Academia",
-        render: (a) => <span className={styles.name}>{a.name}</span>,
+        render: (a) => <span className={styles.academyCell}>{a.thumbnail ? <img src={a.thumbnail} alt="" /> : <Icon name="book-open-01" size={20} />}<span className={styles.name}>{a.name}</span></span>,
       },
       {
         key: "status",
         header: "Status",
         render: (a) => {
           const s = STATUS_TAG[a.status]
-          return <Tag color={s.color}>{s.label}</Tag>
+          const pending = hasUnpublishedChanges(a, loadVersions(a.id).at(-1))
+          return <Tag color={pending ? 'warning' : s.color}>{pending ? 'Alterações não publicadas' : s.label}</Tag>
         },
       },
       {
         key: "contents",
         header: "Conteúdos",
         align: "right",
-        render: (a) => <span className={styles.muted}>{getConteudos(a.id).length}</span>,
+        render: (a) => <span className={styles.muted}>{a.config.academyContents === undefined ? 'Catálogo demo' : a.config.academyContents.length}</span>,
       },
       {
         key: "audience",
@@ -124,6 +131,7 @@ export function AcademiesManager({ onOpenAcademy, onCreateAcademy }: AcademiesMa
         width: 56,
         align: "right",
         render: (a) => (
+          <div onClick={(event) => event.stopPropagation()}>
           <DropdownMenu
             placement="bottom-end"
             trigger={
@@ -142,7 +150,7 @@ export function AcademiesManager({ onOpenAcademy, onCreateAcademy }: AcademiesMa
                 id: "duplicate",
                 label: "Duplicar",
                 icon: <Icon name="copy-01" size={16} />,
-                onSelect: () => handleDuplicate(a.id),
+                onSelect: () => setPendingDuplicate(a),
               },
               { type: "separator" },
               {
@@ -154,23 +162,34 @@ export function AcademiesManager({ onOpenAcademy, onCreateAcademy }: AcademiesMa
               },
             ]}
           />
+          </div>
         ),
       },
     ],
-    [onOpenAcademy, handleDuplicate],
+    [onOpenAcademy, setPendingDuplicate, setPendingDelete],
   )
 
   return (
     <div className={styles.wrap}>
+      <div className={styles.filters}>
+        <Input id="academy-search" label="Buscar academia" placeholder="Nome da academia..." value={query} onChange={(event) => setQuery(event.target.value)} />
+        <label className={styles.statusFilter}>Status
+          <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}>
+            <option value="all">Todos os status</option>
+            {Object.entries(STATUS_TAG).map(([value, item]) => <option key={value} value={value}>{item.label}</option>)}
+          </select>
+        </label>
+        {(query || statusFilter !== 'all') && <Button variant="tertiary" onClick={() => { setQuery(''); setStatusFilter('all') }}>Limpar filtros</Button>}
+      </div>
       <Table<AcademyDraft>
         columns={columns}
-        data={academies}
+        data={filteredAcademies}
         rowKey="id"
         onRowClick={(a) => onOpenAcademy(a.id)}
         header={
           <TableCardHeader
             title="Academias"
-            badge={String(academies.length)}
+            badge={filteredAcademies.length === academies.length ? String(academies.length) : `${filteredAcademies.length} de ${academies.length}`}
             subtitle="Crie, personalize e segmente as academias da sua universidade."
             actions={
               <Button
@@ -186,12 +205,12 @@ export function AcademiesManager({ onOpenAcademy, onCreateAcademy }: AcademiesMa
         empty={
           <EmptyState
             icon={<Icon name="book-open-01" size={24} />}
-            title="Nenhuma academia ainda"
-            subtitle="Crie a primeira academia pra organizar trilhas, conteúdos e públicos."
+            title={academies.length ? "Nenhuma academia encontrada" : "Nenhuma academia ainda"}
+            subtitle={academies.length ? "Tente outro nome ou limpe os filtros para ver todas as academias." : "Crie a primeira academia para organizar trilhas, conteúdos e públicos."}
             action={{
-              label: "Nova academia",
+              label: academies.length ? "Limpar filtros" : "Nova academia",
               icon: <Icon name="plus" size={16} />,
-              onClick: startCreate,
+              onClick: academies.length ? () => { setQuery(''); setStatusFilter('all') } : startCreate,
             }}
           />
         }
@@ -214,6 +233,7 @@ export function AcademiesManager({ onOpenAcademy, onCreateAcademy }: AcademiesMa
           </>
         }
       >
+        {error && <p role="alert">{error}</p>}
         <Input
           id="new-academy-name"
           label="Nome da academia"
@@ -230,7 +250,7 @@ export function AcademiesManager({ onOpenAcademy, onCreateAcademy }: AcademiesMa
         title="Excluir academia"
         subtitle={
           pendingDelete
-            ? `"${pendingDelete.name}" será removida permanentemente. Essa ação não pode ser desfeita.`
+            ? `“${pendingDelete.name}” será removida do menu e das páginas. Os dados serão mantidos no armazenamento local, sem exibição para alunos.`
             : ""
         }
         size="sm"
@@ -247,7 +267,8 @@ export function AcademiesManager({ onOpenAcademy, onCreateAcademy }: AcademiesMa
             </Button>
           </>
         }
-      />
+      >{error && <p role="alert">{error}</p>}</Modal>
+      {pendingDuplicate && <DuplicateAcademyModal academy={pendingDuplicate} onClose={() => setPendingDuplicate(null)} onCreated={(copy) => onOpenAcademy(copy.id)} />}
     </div>
   )
 }

@@ -17,12 +17,14 @@ import {
   buildLandingOrderedMap,
 } from "@/lib/studio/landing-ordered-map"
 import { FixedPreview } from "./FixedPreview"
+import { useStudioDataVersion } from '@/lib/studio/studio-events'
 
 interface UniversityCanvasEditorProps {
   config: PageConfig
   /** Atualiza o config inteiro. O parent persiste/registra undo. */
   onUpdate: (next: PageConfig) => void
   viewport: string
+  zoomControlsTarget?: HTMLElement | null
   /** Clique no painel Design · rola até a seção e pulsa. */
   locateRequest?: LocateSectionRequest | null
   /** Bloco aberto no editor do rail · anel de seleção no canvas. */
@@ -35,12 +37,14 @@ export const UniversityCanvasEditor = memo(function UniversityCanvasEditor({
   config,
   onUpdate,
   viewport,
+  zoomControlsTarget,
   locateRequest = null,
   selectedSectionId = null,
   onEditSection,
   onLocateSection,
 }: UniversityCanvasEditorProps) {
   const router = useRouter()
+  useStudioDataVersion()
   const landing = useMemo(() => config.landing ?? {}, [config.landing])
 
   /* `?from=` faz o botão voltar do editor da academia trazer de volta pra cá,
@@ -55,10 +59,7 @@ export const UniversityCanvasEditor = memo(function UniversityCanvasEditor({
     [router],
   )
 
-  const orderedMap = useMemo(
-    () => buildLandingOrderedMap(landing.orderedMap),
-    [landing.orderedMap],
-  )
+  const orderedMap = buildLandingOrderedMap(landing.orderedMap)
 
   const handleSectionVisibilityChange = useCallback(
     (next: Record<string, boolean>) => {
@@ -98,7 +99,7 @@ export const UniversityCanvasEditor = memo(function UniversityCanvasEditor({
   )
 
   return (
-    <FixedPreview viewport={viewport} locateRequest={locateRequest}>
+    <FixedPreview viewport={viewport} locateRequest={locateRequest} controlsTarget={zoomControlsTarget}>
       <div
         className="universidade-root mx-auto min-h-full"
         style={themeStyle}
@@ -138,6 +139,7 @@ export const UniversityCanvasEditor = memo(function UniversityCanvasEditor({
               controlledTextOverrides={landing.textOverrides}
               controlledHiddenTextKeys={landing.hiddenTextKeys}
               controlledContentImageOverrides={landing.contentImageOverrides}
+              onContentImageOverridesChange={(next) => onUpdate({ ...config, landing: { ...landing, contentImageOverrides: next } })}
               controlledSectionVisibility={landing.sectionVisibility}
               onSectionVisibilityChange={handleSectionVisibilityChange}
               controlledSectionOrder={landing.sectionOrder}

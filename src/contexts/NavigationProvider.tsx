@@ -8,7 +8,7 @@ import {
   UC_DEFAULT_ROUTE,
 } from '../config/navigation/uc-studio-routes';
 
-const UC_MODULE_ID = 'universidade-corporativa';
+const UC_MODULE_ID = 'treinamento';
 
 function syncStudioUrl(href: string): void {
   if (typeof window === 'undefined') return;
@@ -43,7 +43,7 @@ export function NavigationProvider({ children }: { children: ReactNode }) {
   const navigateTo = useCallback((moduleId: string) => {
     setActiveModuleId(moduleId);
     setActiveSubNavId(null);
-    if (moduleId === UC_MODULE_ID) {
+    if (moduleId === 'universidade-corporativa') {
       syncStudioUrl(UC_DEFAULT_ROUTE);
     } else if (typeof window !== 'undefined' && isStudioPath(window.location.pathname)) {
       window.history.replaceState({}, '', '/');
@@ -54,8 +54,11 @@ export function NavigationProvider({ children }: { children: ReactNode }) {
   const navigateToSub = useCallback((moduleId: string, subNavId: string) => {
     setActiveModuleId(moduleId);
     setActiveSubNavId(subNavId);
-    if (moduleId === UC_MODULE_ID) {
+    if (moduleId === UC_MODULE_ID && subNavId.startsWith('uc-')) {
       syncStudioUrl(resolveUcStudioRoute(subNavId));
+    } else if (typeof window !== 'undefined' && isStudioPath(window.location.pathname)) {
+      window.history.replaceState({}, '', '/');
+      window.dispatchEvent(new Event('uc-navigate'));
     }
   }, []);
 

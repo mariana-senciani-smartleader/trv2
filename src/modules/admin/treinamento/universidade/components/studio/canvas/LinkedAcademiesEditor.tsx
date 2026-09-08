@@ -8,6 +8,8 @@ export interface LinkedAcademiesEditorProps {
   onAdd: (academy: Academy) => void
   onEdit: (academy: Academy) => void
   label?: string
+  minItems?: number
+  onReorder?: (academies: Academy[]) => void
 }
 
 export function LinkedAcademiesEditor({
@@ -16,6 +18,8 @@ export function LinkedAcademiesEditor({
   onAdd,
   onEdit,
   label = "Academias vinculadas",
+  minItems = 0,
+  onReorder,
 }: LinkedAcademiesEditorProps) {
   const available = academiesNotInRow(academiesInRow)
   const byId = new Map(
@@ -24,6 +28,8 @@ export function LinkedAcademiesEditor({
 
   return (
     <LinkedItemsEditor
+      minItems={minItems}
+      onReorder={onReorder ? (ids) => onReorder(ids.flatMap((id) => { const academy = byId.get(id); return academy ? [academy] : [] })) : undefined}
       label={label}
       emptyLabel="Nenhuma academia neste bloco."
       addLabel="Adicionar academia"

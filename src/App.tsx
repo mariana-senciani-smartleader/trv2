@@ -19,12 +19,13 @@ import { useOnboarding } from './hooks/useOnboarding';
 import { SmartBoarding } from './modules/shared/onboarding/SmartBoarding';
 
 function ModuleRouter() {
-  const { activeModuleId } = useNavigation();
+  const { activeModuleId, activeSubNavId } = useNavigation();
 
   switch (activeModuleId) {
     case 'smartapps':
       return <SmartAppsModule />;
     case 'treinamento':
+      if (activeSubNavId?.startsWith('uc-')) return <UniversidadeCorporativaModule />;
       return <TreinamentoModule />;
     case 'universidade-corporativa':
       return <UniversidadeCorporativaModule />;

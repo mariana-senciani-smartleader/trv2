@@ -53,6 +53,19 @@
   gap: 2px;
 }
 
+.labelButton {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--sl-text-primary);
+  text-align: left;
+  cursor: pointer;
+  font-size: var(--sl-text-xs);
+  overflow-wrap: anywhere;
+}
+.labelButton:focus-visible { outline: 2px solid var(--sl-border-brand); }
+
 .action {
   display: inline-flex;
   align-items: center;

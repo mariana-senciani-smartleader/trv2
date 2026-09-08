@@ -1,16 +1,11 @@
-import { Input, Select, type SelectOption } from "@smartleader/ui"
-import type { AcademyDraft, AcademyStatus, PageConfig } from "@/lib/studio/studio-types"
+import { InspectorSection, InspectorHelp } from "../canvas/InspectorSection"
+import { SectionCopyEditor } from "../canvas/SectionCopyEditor"
+import type { AcademyDraft, PageConfig } from "@/lib/studio/studio-types"
 import { ThumbnailPicker } from "../academy-create-wizard/steps/ThumbnailPicker"
 import { HeroBackgroundPicker } from "../studio-setup/HeroBackgroundPicker"
 import styles from "./academy-detail.module.css"
-
-const STATUS_OPTIONS: SelectOption[] = [
-  { value: "draft", label: "Rascunho" },
-  { value: "approval", label: "Em aprovação" },
-  { value: "approved", label: "Aprovada" },
-  { value: "published", label: "Publicada" },
-  { value: "archived", label: "Arquivada" },
-]
+import { isTextHidden, setTextHidden } from "@/lib/studio/hidden-text"
+import { academies } from '@/lib/academy-data'
 
 /** Modelos prontos pra preencher a descrição · `{name}` vira o nome da academia. */
 const DESCRIPTION_TEMPLATES: { id: string; label: string; text: string }[] = [
@@ -85,119 +80,49 @@ function patchDescription(
 }
 
 export function AcademyPersonalizePanel({ academy, onPatch }: AcademyPersonalizePanelProps) {
-  const showTopBadge = academy.config.academyContent?.hero?.showTopBadge !== false
-  const topBadgeText = academy.config.academyContent?.hero?.topBadgeText ?? "TOP 10"
+  const hiddenKeys = academy.config.academyContent?.hiddenTextKeys
+  const resolvedAcademy = academies.find((item) => item.id === academy.id || item.slug === academy.id)
+  const description = academy.config.academyContent?.hero?.description ?? academy.description ?? resolvedAcademy?.description ?? ''
+  function toggleText(key: string) {
+    onPatch({ config: { ...academy.config, academyContent: { ...academy.config.academyContent, hiddenTextKeys: setTextHidden(hiddenKeys, key, !isTextHidden(hiddenKeys, key)) } } })
+  }
   const heroBackground = academy.config.academyContent?.hero?.backgroundImage
   const defaultHeroBg =
     academy.thumbnail || "/images/hero-bg.jpg"
 
   return (
-    <div className={styles.field}>
-      <p className={styles.panelHint}>
-        Defina a identidade da academia. A prévia à direita usa o nome e o tema na hora.
-      </p>
-
-      <Input
-        id="academy-name"
-        label="Nome"
-        value={academy.name}
-        onChange={(e) => onPatch({ name: e.target.value })}
-        placeholder="Ex.: Academia de Liderança"
+    <div>
+      <SectionCopyEditor
+        sectionLabel="Banner" titleLabel="Nome" subtitleLabel="Descrição"
+        title={academy.config.academyContent?.hero?.title ?? academy.name} subtitle={description}
+        titleHidden={isTextHidden(hiddenKeys, 'hero.title')}
+        subtitleHidden={isTextHidden(hiddenKeys, 'hero.description')}
+        onTitleChange={(value) => onPatch({ name: value, ...patchHero(academy, { title: value }) })}
+        onSubtitleChange={(value) => onPatch(patchDescription(academy, value))}
+        onTitleHiddenChange={() => toggleText('hero.title')}
+        onSubtitleHiddenChange={() => toggleText('hero.description')}
       />
-
-      <HeroBackgroundPicker
-        label="Fundo do banner"
-        hint="Capa do hero desta academia. Troque ou volte ao padrão."
-        value={heroBackground}
-        defaultSrc={defaultHeroBg}
-        onChange={(next) =>
-          onPatch(patchHero(academy, { backgroundImage: next ?? undefined }))
-        }
-      />
-
-      <div>
-        <label className={styles.fieldLabel} htmlFor="academy-description">
-          Descrição
-        </label>
-        <p className={styles.templateHint}>Escolha um modelo e ajuste o texto depois.</p>
-        <div className={styles.templateList} role="list" aria-label="Modelos de descrição">
-          {DESCRIPTION_TEMPLATES.map((tpl) => {
-            const resolved = tpl.text.replace(
-              /\{name\}/g,
-              academy.name.trim() || "Esta academia",
-            )
-            const active = (academy.description ?? "").trim() === resolved.trim()
-            return (
-              <button
-                key={tpl.id}
-                type="button"
-                role="listitem"
-                className={active ? styles.templateChipActive : styles.templateChip}
-                onClick={() => onPatch(patchDescription(academy, resolved))}
-                title={resolved}
-              >
-                {tpl.label}
-              </button>
-            )
+      <InspectorSection title="Imagens">
+        <HeroBackgroundPicker compact label="Capa" value={heroBackground} defaultSrc={defaultHeroBg}
+          onChange={(next) => onPatch(patchHero(academy, { backgroundImage: next ?? undefined }))} />
+        <HeroBackgroundPicker compact label="Logo" value={academy.config.academyContent?.hero?.seriesLogoUrl} defaultSrc="/images/icon-logo.png"
+          onChange={(value) => onPatch(patchHero(academy, { seriesLogoUrl: value ?? undefined }))} />
+      </InspectorSection>
+      <InspectorSection title="Modelos de descrição" defaultOpen={false}>
+        <div className={styles.templateList} role="group" aria-label="Modelos de descrição">
+          {DESCRIPTION_TEMPLATES.map((template) => {
+            const resolved = template.text.replace(/\{name\}/g, academy.name.trim() || "Esta academia")
+            const active = description.trim() === resolved.trim()
+            return <button key={template.id} type="button" aria-pressed={active}
+              className={active ? styles.templateChipActive : styles.templateChip}
+              onClick={() => onPatch(patchDescription(academy, resolved))} title={resolved}>{template.label}</button>
           })}
         </div>
-        <textarea
-          id="academy-description"
-          className={styles.textarea}
-          value={academy.description ?? ""}
-          onChange={(e) => onPatch(patchDescription(academy, e.target.value))}
-          placeholder="Uma ou duas frases sobre o foco desta academia"
-          rows={3}
-        />
-      </div>
-
-      <Select
-        id="academy-status"
-        label="Status"
-        options={STATUS_OPTIONS}
-        value={academy.status}
-        onChange={(v) => onPatch({ status: v as AcademyStatus })}
-      />
-
-      <div>
-        <p className={styles.fieldLabel}>Thumbnail</p>
-        <div className={styles.thumbnailNest} data-theme="light">
-          <ThumbnailPicker
-            value={academy.thumbnail ?? ""}
-            onChange={(thumbnail) => onPatch({ thumbnail })}
-          />
-        </div>
-      </div>
-
-      <div className={styles.toggleRow}>
-        <div className={styles.toggleCopy}>
-          <span className={styles.toggleTitle}>Badge de ranking</span>
-          <span className={styles.toggleDesc}>
-            Destaque no banner da prévia. Edite o texto (ex.: TOP 10).
-          </span>
-        </div>
-        <button
-          type="button"
-          role="switch"
-          aria-checked={showTopBadge}
-          aria-label="Ativar badge de ranking na academia"
-          className={showTopBadge ? styles.switchOn : styles.switchOff}
-          onClick={() => onPatch(patchHero(academy, { showTopBadge: !showTopBadge }))}
-        >
-          <span className={styles.switchThumb} />
-        </button>
-      </div>
-
-      {showTopBadge ? (
-        <Input
-          id="academy-badge-text"
-          label="Texto do badge"
-          value={topBadgeText}
-          onChange={(e) => onPatch(patchHero(academy, { topBadgeText: e.target.value }))}
-          placeholder="TOP 10"
-          maxLength={24}
-        />
-      ) : null}
+      </InspectorSection>
+      <InspectorSection title="Capa do card" defaultOpen={false}>
+        <ThumbnailPicker value={academy.thumbnail ?? ""} onChange={(thumbnail) => onPatch({ thumbnail })} />
+      </InspectorSection>
+      <InspectorHelp>As alterações ficam no rascunho até publicar. O ranking depende das avaliações dos alunos.</InspectorHelp>
     </div>
   )
 }

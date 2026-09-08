@@ -21,15 +21,15 @@ function configFromTemplate(tpl: NonNullable<ReturnType<typeof academyTemplates>
     ) as PageConfig["academyContent"],
     academyContents: tpl.config.academyContents
       ? JSON.parse(JSON.stringify(tpl.config.academyContents))
-      : undefined,
+      : [],
     academyTrails: tpl.config.academyTrails
       ? JSON.parse(JSON.stringify(tpl.config.academyTrails))
-      : undefined,
+      : [],
   }
 }
 
 function emptyConfig(): PageConfig {
-  return { components: [], academyContent: {} }
+  return { components: [], academyContent: {}, academyContents: [], academyTrails: [] }
 }
 
 export function useAcademyCreateWizardState() {
@@ -39,7 +39,6 @@ export function useAcademyCreateWizardState() {
   const [draftId] = useState(() => `academy_${Date.now()}`)
   const [name, setName] = useState(() => defaultTpl?.name ?? "Nova academia")
   const [description, setDescription] = useState("")
-  const [status, setStatus] = useState<AcademyDraft["status"]>("draft")
   const [thumbnail, setThumbnail] = useState(() => defaultTpl?.thumbnail ?? "")
   const [audience, setAudience] = useState<AcademyAudience>(DEFAULT_AUDIENCE)
   const [config, setConfig] = useState<PageConfig>(() =>
@@ -96,7 +95,6 @@ export function useAcademyCreateWizardState() {
   const patchDraftMeta = useCallback((patch: Partial<AcademyDraft>) => {
     if (patch.name !== undefined) setName(patch.name)
     if (patch.description !== undefined) setDescription(patch.description ?? "")
-    if (patch.status !== undefined) setStatus(patch.status)
     if (patch.thumbnail !== undefined) setThumbnail(patch.thumbnail ?? "")
     if (patch.audience !== undefined) setAudience(patch.audience)
     if (patch.config !== undefined) setConfig(patch.config)
@@ -107,14 +105,14 @@ export function useAcademyCreateWizardState() {
       id: draftId,
       name,
       description,
-      status,
+      status: "draft",
       thumbnail: thumbnail || undefined,
       audience,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
       config,
     }),
-    [draftId, name, description, status, thumbnail, audience, config],
+    [draftId, name, description, thumbnail, audience, config],
   )
 
   const goNext = useCallback(() => {
@@ -160,7 +158,7 @@ export function useAcademyCreateWizardState() {
       id: draftId,
       name: name.trim() || "Nova academia",
       description: description || undefined,
-      status,
+      status: "draft",
       thumbnail: thumbnail || undefined,
       audience,
       createdAt: now,
@@ -172,7 +170,7 @@ export function useAcademyCreateWizardState() {
     }
     saveAcademy(full)
     return full
-  }, [draftId, name, description, status, thumbnail, audience, config])
+  }, [draftId, name, description, thumbnail, audience, config])
 
   const canContinue =
     stepId === "template"

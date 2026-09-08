@@ -25,6 +25,9 @@ import {
 } from "@/lib/studio/catalog-persistence"
 import type { Trail } from "@/lib/studio/catalog"
 import { formatEnrolled } from "@/lib/studio/studio-conteudos-data"
+import { normalizeSearch, mergeFilteredSelection } from "@/lib/studio/content-filters"
+import { useStudioDataVersion } from "@/lib/studio/studio-events"
+import { useStudioDialogTheme } from "@/lib/studio/use-studio-dialog-theme"
 import styles from "./TrailsManager.module.css"
 
 type TagColor = NonNullable<TagProps["color"]>
@@ -60,10 +63,58 @@ const BLANK_FORM: TrailForm = {
   contentIds: [],
 }
 
-export function TrailsManager() {
+export interface TrailsManagerProps {
+  /**
+   * Dentro de modal · o dialog já traz título, subtítulo e ícone, então a
+   * tabela mostra só uma barra com contagem e "Nova trilha".
+   */
+  compactHeader?: boolean
+  /** Abre o form de nova trilha ao montar. */
+  startWithCreate?: boolean
+  /**
+   * Modo atrelar · checkbox por linha. `selectedIds` = trilhas já vinculadas
+   * à academia; `onSelectionChange` recebe o conjunto completo.
+   */
+  selectedIds?: string[]
+  featuredIds?: string[]
+  onSelectionChange?: (ids: string[]) => void
+  visibility?: Record<string, boolean>
+  onVisibilityChange?: (id: string, visible: boolean) => void
+  onCatalogChange?: () => void
+  className?: string
+}
+
+export function TrailsManager({
+  compactHeader = false,
+  startWithCreate = false,
+  selectedIds,
+  featuredIds,
+  onSelectionChange,
+  visibility,
+  onVisibilityChange,
+  onCatalogChange,
+  className,
+}: TrailsManagerProps = {}) {
+  const dialogRef = useStudioDialogTheme()
+  const deleteDialogRef = useStudioDialogTheme()
+  const selectable = Boolean(onSelectionChange)
+  useStudioDataVersion()
   const [trails, setTrails] = useState<Trail[]>(() => getTrails())
-  const [form, setForm] = useState<TrailForm | null>(null)
+  const [form, setForm] = useState<TrailForm | null>(() =>
+    startWithCreate ? { ...BLANK_FORM } : null,
+  )
   const [pendingDelete, setPendingDelete] = useState<Trail | null>(null)
+  const [error, setError] = useState('')
+  const [query, setQuery] = useState('')
+  const [level, setLevel] = useState('')
+  const [selectionOnly, setSelectionOnly] = useState(false)
+  const hasFilters = Boolean(query || level)
+  const filtered = trails.filter((trail) =>
+    (!selectionOnly || selectedIds?.includes(trail.id)) &&
+    normalizeSearch(trail.title).includes(normalizeSearch(query)) &&
+    (!level || trail.level === level),
+  )
+  const clearFilters = () => { setQuery(''); setLevel('') }
 
   /* Opções de conteúdo pro picker da trilha · catálogo global. */
   const contentOptions = useMemo(
@@ -71,7 +122,10 @@ export function TrailsManager() {
     [],
   )
 
-  const refresh = useCallback(() => setTrails(getTrails()), [])
+  const refresh = useCallback(() => {
+    setTrails(getTrails())
+    onCatalogChange?.()
+  }, [onCatalogChange])
 
   const openNew = () => setForm({ ...BLANK_FORM })
   const openEdit = (t: Trail) =>
@@ -89,6 +143,8 @@ export function TrailsManager() {
 
   const handleSave = useCallback(() => {
     if (!form || !form.title.trim()) return
+    setError('')
+    try {
     if (form.id) {
       const existing = trails.find((t) => t.id === form.id)
       if (existing) {
@@ -103,7 +159,7 @@ export function TrailsManager() {
         })
       }
     } else {
-      createTrail({
+      const created = createTrail({
         title: form.title.trim(),
         description: form.description,
         level: form.level,
@@ -111,21 +167,25 @@ export function TrailsManager() {
         contentIds: form.contentIds,
         courses: form.contentIds.length,
       })
+      if (onSelectionChange) onSelectionChange([...(selectedIds ?? []), created.id])
     }
     setForm(null)
     refresh()
-  }, [form, trails, refresh])
+    } catch { setError('Não foi possível salvar a trilha. Seus dados continuam no formulário.') }
+  }, [form, trails, refresh, setError, onSelectionChange, selectedIds])
 
   const handleConfirmDelete = useCallback(() => {
     if (!pendingDelete) return
+    try {
     deleteTrail(pendingDelete.id)
     setPendingDelete(null)
     refresh()
-  }, [pendingDelete, refresh])
+    } catch { setError('Não foi possível excluir a trilha. Tente novamente.') }
+  }, [pendingDelete, refresh, setError])
 
-  const columns = useMemo<TableColumn<Trail>[]>(
-    () => [
-      { key: "title", header: "Trilha", render: (t) => <span className={styles.name}>{t.title}</span> },
+  const columns = useMemo<TableColumn<Trail>[]>(() => {
+    const all: TableColumn<Trail>[] = [
+      { key: "title", header: "Trilha", render: (t) => <span className={styles.trailName}><span className={styles.name}>{t.title}</span>{featuredIds?.includes(t.id) && selectedIds?.includes(t.id) && <small className={styles.muted}>Em destaque nesta academia</small>}</span> },
       {
         key: "level",
         header: "Nível",
@@ -179,18 +239,41 @@ export function TrailsManager() {
           />
         ),
       },
-    ],
-    [],
-  )
+    ]
+    const columns = selectable ? all.filter((column) => column.key !== 'enrolled') : all
+    if (onVisibilityChange) columns.splice(columns.length - 1, 0, {
+      key: 'academyVisibility', header: 'Exibição',
+      render: (trail) => selectedIds?.includes(trail.id) ? <button type="button" className={styles.visibilityButton} aria-label={`${visibility?.[trail.id] === false ? 'Exibir' : 'Ocultar'} ${trail.title} na academia`} onClick={(event) => { event.stopPropagation(); onVisibilityChange(trail.id, visibility?.[trail.id] === false) }}><Icon name={visibility?.[trail.id] === false ? 'eye-off' : 'eye'} size={14} />{visibility?.[trail.id] === false ? 'Oculto' : 'Visível'}</button> : <span className={styles.muted}>-</span>,
+    })
+    return columns
+  }, [selectable, onVisibilityChange, selectedIds, visibility, featuredIds])
 
   return (
-    <div className={styles.wrap}>
+    <div className={[styles.wrap, className].filter(Boolean).join(" ")}>
+      {compactHeader && <div className={styles.toolbar}>
+        {selectable ? <div className={styles.collectionTabs} role="group" aria-label="Trilhas exibidas">
+          <button type="button" aria-pressed={!selectionOnly} onClick={() => setSelectionOnly(false)}>Catálogo <span>{trails.length}</span></button>
+          <button type="button" aria-pressed={selectionOnly} onClick={() => setSelectionOnly(true)}>Selecionadas <span>{selectedIds?.length ?? 0}</span></button>
+        </div> : <span className={styles.muted}>{trails.length} trilhas no catálogo</span>}
+        <Button variant="secondary" iconLeading={<Icon name="plus" size={16} />} onClick={openNew}>Nova trilha</Button>
+      </div>}
+      <div className={styles.filters}>
+        <Input id="trail-catalog-search" label="Buscar trilha" placeholder="Nome da trilha" value={query} onChange={(event) => setQuery(event.target.value)} />
+        <Select id="trail-catalog-level" label="Nível" value={level} options={[{ value: '', label: 'Todos os níveis' }, ...LEVEL_OPTIONS]} onChange={setLevel} />
+      </div>
+      <div className={styles.filterSummary}>
+        <span role="status">{filtered.length} {filtered.length === 1 ? 'resultado' : 'resultados'}{selectable ? ' · Selecionar todas vale para os resultados abaixo.' : ''}</span>
+        {hasFilters && <Button variant="tertiary" onClick={clearFilters}>Limpar filtros</Button>}
+      </div>
       <Table<Trail>
         columns={columns}
-        data={trails}
+        data={filtered}
         rowKey="id"
-        onRowClick={(t) => openEdit(t)}
-        header={
+        selectable={selectable}
+        selectedRowIds={selectable ? (selectedIds ?? []) : undefined}
+        onSelectionChange={selectable ? (ids) => onSelectionChange?.(mergeFilteredSelection(selectedIds ?? [], filtered.map((item) => item.id), ids)) : undefined}
+        onRowClick={selectable ? undefined : (t) => openEdit(t)}
+        header={compactHeader ? undefined :
           <TableCardHeader
             title="Trilhas"
             badge={String(trails.length)}
@@ -205,14 +288,18 @@ export function TrailsManager() {
         empty={
           <EmptyState
             icon={<Icon name="route" size={24} />}
-            title="Nenhuma trilha ainda"
-            subtitle="Crie a primeira trilha pra organizar conteúdos numa jornada."
-            action={{ label: "Nova trilha", icon: <Icon name="plus" size={16} />, onClick: openNew }}
+            title={selectionOnly && !selectedIds?.length ? "Nenhuma trilha selecionada" : trails.length ? "Nenhum resultado" : "Nenhuma trilha ainda"}
+            subtitle={selectionOnly && !selectedIds?.length ? "Volte ao catálogo para escolher as jornadas desta academia." : trails.length ? "Ajuste a busca ou limpe os filtros. Sua seleção foi preservada." : "Crie a primeira trilha pra organizar conteúdos numa jornada."}
+            action={selectionOnly ? { label: "Explorar catálogo", onClick: () => setSelectionOnly(false) } : hasFilters ? { label: "Limpar filtros", onClick: clearFilters } : { label: "Nova trilha", icon: <Icon name="plus" size={16} />, onClick: openNew }}
           />
         }
       />
 
+      {error && <p role="alert">{error}</p>}
       <Modal
+        ref={dialogRef}
+        baseZIndex={420}
+        className="contents-manager-dialog"
         open={form !== null}
         onClose={() => setForm(null)}
         title={form?.id ? "Editar trilha" : "Nova trilha"}
@@ -275,6 +362,9 @@ export function TrailsManager() {
       </Modal>
 
       <Modal
+        ref={deleteDialogRef}
+        baseZIndex={420}
+        className="contents-manager-dialog"
         open={pendingDelete !== null}
         onClose={() => setPendingDelete(null)}
         title="Excluir trilha"

@@ -3,13 +3,15 @@ import React, { useState, useCallback, useRef, useEffect, useMemo } from "react"
 import Image from "next/image"
 import { Heart } from "lucide-react"
 import {
-  videoContents,
-  trendingContents,
-  extraContents,
-  continueWatchingContents,
-  learningTrails,
+  trendingContents as trendingSeeds,
+  extraContents as extraSeeds,
+  continueWatchingContents as continueSeeds,
 } from "@/lib/content-data"
-import { courseCategories } from "@/lib/studio/catalog-persistence"
+import { getContents, getTrails } from "@/lib/studio/catalog-persistence"
+import { categories, deriveCourseCategories } from "@/lib/studio/catalog"
+import { useStudioDataVersion } from "@/lib/studio/studio-events"
+import { getAcademyCollections } from '@/lib/studio/academy-collections'
+import studioStyles from './hero-studio.module.css'
 import type { VideoContent, Episode, LearningTrail } from "@/lib/content-data"
 import type { Academy, Company } from "@/lib/academy-data"
 import { getCompanyThumbnail } from "@/lib/academy-data"
@@ -25,15 +27,18 @@ import {
   type ProgressFilter,
 } from "@/lib/course-progress"
 import { useFavorites } from "@/components/favorites-context"
-import { EditableText, EditableTextProvider } from "@/components/editable-text-context"
+import { usePreviewActivity } from '@/hooks/use-preview-activity'
+import { EditableText, EditableTextProvider, useEditableText } from "@/components/editable-text-context"
 import { EditableImageProvider, useEditableImage } from "@/components/editable-image-context"
-import { EditableSection, EditableSectionProvider } from "@/components/editable-section-context"
+import { EditableSection, EditableSectionProvider, useSectionEditor } from "@/components/editable-section-context"
+import { parseCopyList } from "@/lib/studio/landing-item-fields"
 import { ACADEMY_SECTIONS } from "@/lib/studio/academy-sections"
 import { tabForAcademySection } from "@/lib/studio/scroll-into-container"
 import type { AcademyContentState } from "@/lib/studio/studio-types"
-import { UniversityHero, LibraryToolbar, FeaturedCarousel, FeaturedContentCard, FeaturedTrailCard as UIFeaturedTrailCard, TrailCard as UITrailCard, type TrailLevel } from "@smartleader/ui"
+import { UniversityHero, LibraryToolbar, FeaturedCarousel, FeaturedContentCard, FeaturedTrailCard as UIFeaturedTrailCard, TrailCard as UITrailCard } from "@smartleader/ui"
 
 interface HeroSectionProps {
+  controlledCollections?: AcademyContentState
   academy?: Academy | null
   company?: Company | null
   isVivaraLight?: boolean
@@ -102,6 +107,12 @@ interface HeroSectionProps {
 const ACADEMY_SECTION_IDS = ACADEMY_SECTIONS.map((s) => s.id)
 const PINNED_SECTION_IDS = ACADEMY_SECTIONS.filter((s) => s.pinned).map((s) => s.id)
 
+function HighlightStrip({ children, staticLayout }: { children: React.ReactNode; staticLayout: boolean }) {
+  return staticLayout
+    ? <div className={studioStyles.highlights} role="list" aria-label="Conteúdos em destaque">{React.Children.map(children, (child) => <div role="listitem">{child}</div>)}</div>
+    : <FeaturedCarousel>{children}</FeaturedCarousel>
+}
+
 function computeEffectiveSectionOrder(saved: string[] | undefined): string[] {
   const userOrder = saved ?? ACADEMY_SECTION_IDS
   const validUser = userOrder.filter(
@@ -114,6 +125,7 @@ function computeEffectiveSectionOrder(saved: string[] | undefined): string[] {
 }
 
 export function HeroSection({
+  controlledCollections,
   academy,
   company,
   isVivaraLight = false,
@@ -144,6 +156,16 @@ export function HeroSection({
   onEditSection,
   onLocateSection,
 }: HeroSectionProps) {
+  const dataVersion = useStudioDataVersion()
+  const previewActivity = usePreviewActivity()
+  const progressFor = previewActivity?.progressFor ?? getProgress
+  const videoContents = useMemo(() => { void dataVersion; return getContents().filter((item) => item.visible).map((item) => previewActivity ? { ...item, progress: previewActivity.progressFor(item.id) } : item) }, [dataVersion, previewActivity])
+  const learningTrails = useMemo(() => { void dataVersion; return getTrails().map((item) => previewActivity ? { ...item, progress: previewActivity.progressFor(item.id) } : item) }, [dataVersion, previewActivity])
+  const courseCategories = useMemo(() => deriveCourseCategories(categories, videoContents), [videoContents])
+  const trendingContents = useMemo(() => videoContents.filter((item) => trendingSeeds.some((seed) => seed.id === item.id)), [videoContents])
+  const extraContents = useMemo(() => videoContents.filter((item) => extraSeeds.some((seed) => seed.id === item.id)), [videoContents])
+  const continueWatchingContents = useMemo(() => videoContents.filter((item) => controlledCollections ? matchesProgressFilter(progressFor(item.id), 'in_progress') : continueSeeds.some((seed) => seed.id === item.id)), [videoContents, controlledCollections, progressFor])
+  const collections = useMemo(() => { void dataVersion; return getAcademyCollections(controlledCollections, academyContentIds, academyTrailIds) }, [controlledCollections, academyContentIds, academyTrailIds, dataVersion])
   // Helper: handler de reordenação por rowKey
   const handleRowOrderChange = useCallback(
     (rowKey: string, next: string[]) => {
@@ -192,7 +214,6 @@ export function HeroSection({
     // eslint-disable-next-line react-hooks/set-state-in-effect -- evento one-shot do painel esquerdo; aba só existe como estado local do Hero
     setActiveTab(tab)
     if (unifiedCatalog && tab === "conteudo") {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- mesmo one-shot · garante seções de trilhas montadas no locate
       setCatalogScope("all")
     }
   }, [locateSignal, unifiedCatalog])
@@ -202,7 +223,7 @@ export function HeroSection({
 
   // Defaults para estado controlado pelo studio
   const showSeriesBadge = controlledHero?.showSeriesBadge !== false
-  const showTopBadge = controlledHero?.showTopBadge !== false
+  const showTopBadge = false // Ranking depende da integração de avaliações de reação.
   // Academia: sem CTAs de player no banner (Play / More info). Só se opt-in explícito.
   // Universidade / landing sem `academy`: mantém o default ligado.
   const showPrimaryButton = academy
@@ -254,11 +275,11 @@ export function HeroSection({
   const { favoriteIds, toggleFavorite, isFavorite } = useFavorites()
   const allContentsDedup = useMemo(
     () => Array.from(new Map([...videoContents, ...trendingContents, ...extraContents, ...continueWatchingContents].map((c) => [c.id, c])).values()),
-    []
+    [videoContents, trendingContents, extraContents, continueWatchingContents]
   )
   const favoritedContents = useMemo(
-    () => Array.from(favoriteIds).map((id) => allContentsDedup.find((c) => c.id === id)).filter(Boolean) as VideoContent[],
-    [favoriteIds, allContentsDedup]
+    () => allContentsDedup.filter((content) => content.visible !== false && favoriteIds.has(content.id) && (!academyContentIds || academyContentIds.includes(content.id))),
+    [favoriteIds, allContentsDedup, academyContentIds]
   )
 
   // Trail detail view
@@ -267,22 +288,23 @@ export function HeroSection({
   // Filtro por progresso (dentro da academia): Todos / Em andamento / Não começados
   const [progressFilter, setProgressFilterState] = useState<ProgressFilter>("all")
   useEffect(() => {
+    if (previewActivity) return
     // eslint-disable-next-line react-hooks/set-state-in-effect -- hidrata o filtro a partir do localStorage só no cliente (evita mismatch de SSR); mudar pra lazy init leria localStorage no server
     setProgressFilterState(getProgressFilter())
-  }, [])
+  }, [previewActivity])
   const setProgressFilter = useCallback((filter: ProgressFilter) => {
-    persistProgressFilter(filter)
+    if (!previewActivity) persistProgressFilter(filter)
     setProgressFilterState(filter)
-  }, [])
+  }, [previewActivity])
 
   const filterByProgress = useCallback(
     <T extends { id: string }>(items: T[]): T[] => {
-      if (progressFilter === "all") return items
+      if (studioEditMode || progressFilter === "all") return items
       return items.filter((item) =>
-        matchesProgressFilter(getProgress(item.id), progressFilter)
+        matchesProgressFilter(progressFor(item.id), progressFilter)
       )
     },
-    [progressFilter]
+    [progressFilter, studioEditMode, progressFor]
   )
 
   // Resolve contents by IDs
@@ -306,12 +328,16 @@ export function HeroSection({
   }
 
   const handleMoreInfo = () => {
-    setSelectedContent(videoContents[0])
+    if (studioEditMode) { onEditSection?.('hero'); return }
+    const content = controlledCollections ? videoContents.find((item) => item.id === controlledHero?.secondaryContentId && academyContentIds?.includes(item.id)) : videoContents[0]
+    if (content) setSelectedContent(content)
   }
 
   // Play first episode of hero content
   const handleHeroPlay = () => {
-    const content = videoContents[0]
+    if (studioEditMode) { onEditSection?.('hero'); return }
+    const content = controlledCollections ? videoContents.find((item) => item.id === controlledHero?.primaryContentId && academyContentIds?.includes(item.id)) : videoContents[0]
+    if (!content?.episodes[0]) return
     setPlayerContent(content)
     setPlayerEpisode(content.episodes[0])
   }
@@ -372,10 +398,11 @@ export function HeroSection({
     const mappedId = map[academy.category]
     if (mappedId) return courseCategories.find((c) => c.id === mappedId)
     return courseCategories.find((c) => c.id === "lideranca")
-  }, [academy])
+  }, [academy, courseCategories])
 
   const destacadosLideranca = useMemo(
     () => {
+      if (controlledCollections) return filterByProgress(getContentsByIds(collections.featuredContentIds))
       let destacadosRaw: VideoContent[]
       if (attachedIdSet) {
         // Academia curada: destaques saem da categoria representativa restrita
@@ -395,7 +422,7 @@ export function HeroSection({
       return filterByProgress(destacadosRaw)
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps -- getContentsByIds/restrictToAttached só leem constantes de módulo + attachedIdSet (estável via memo); incluir getContentsByIds quebraria a memoização a cada render
-    [academyCourseCategory, filterByProgress, attachedIdSet, academyContentIds]
+    [academyCourseCategory, filterByProgress, attachedIdSet, academyContentIds, controlledCollections, collections, videoContents]
   )
 
   const continueWatchingFiltered = useMemo(
@@ -408,7 +435,7 @@ export function HeroSection({
         : continueWatchingContents
       return filterByProgress(base)
     },
-    [filterByProgress, attachedIdSet]
+    [filterByProgress, attachedIdSet, continueWatchingContents]
   )
 
   const defaultTitle = isVivara
@@ -450,7 +477,7 @@ export function HeroSection({
             />
           ) : (
             <Image
-              src="/images/icon-logo.png"
+              src={controlledHero?.seriesLogoUrl ?? "/images/icon-logo.png"}
               alt="Smartleader"
               width={36}
               height={36}
@@ -465,7 +492,7 @@ export function HeroSection({
             : () => (
                 <EditableText
                   textKey="hero.seriesLabel"
-                  defaultValue={controlledHero?.seriesLabel ?? "Series"}
+                  defaultValue={controlledHero?.seriesLabel ?? (academy ? "Academia" : "Series")}
                   className="text-foreground/80 text-base tracking-[0.4em] font-light uppercase"
                 />
               )
@@ -517,21 +544,21 @@ export function HeroSection({
             className="text-foreground/75 text-sm md:text-base leading-relaxed max-w-lg mb-4 md:mb-6 line-clamp-3 md:line-clamp-none uc-animate uc-fade-up uc-delay-2"
           />
         )}
-        showPrimaryButton={showPrimaryButton}
-        primaryButtonText={controlledHero?.primaryButtonText ?? "Play Right now"}
+        showPrimaryButton={showPrimaryButton && (!controlledCollections || studioEditMode || Boolean(academyContentIds?.includes(controlledHero?.primaryContentId ?? '')))}
+        primaryButtonText={controlledHero?.primaryButtonText ?? "Começar agora"}
         renderPrimaryLabel={() => (
           <EditableText
             textKey="hero.button.primary"
-            defaultValue={controlledHero?.primaryButtonText ?? "Play Right now"}
+            defaultValue={controlledHero?.primaryButtonText ?? "Começar agora"}
           />
         )}
         onPrimary={handleHeroPlay}
-        showSecondaryButton={showSecondaryButton}
-        secondaryButtonText={controlledHero?.secondaryButtonText ?? "More info"}
+        showSecondaryButton={showSecondaryButton && (!controlledCollections || studioEditMode || Boolean(academyContentIds?.includes(controlledHero?.secondaryContentId ?? '')))}
+        secondaryButtonText={controlledHero?.secondaryButtonText ?? "Saiba mais"}
         renderSecondaryLabel={() => (
           <EditableText
             textKey="hero.button.secondary"
-            defaultValue={controlledHero?.secondaryButtonText ?? "More info"}
+            defaultValue={controlledHero?.secondaryButtonText ?? "Saiba mais"}
           />
         )}
         onSecondary={handleMoreInfo}
@@ -568,34 +595,7 @@ export function HeroSection({
         conteudosLabel={controlledTabs?.conteudosLabel ?? "Conteúdos"}
         trilhasLabel={controlledTabs?.trilhasLabel ?? "Trilhas"}
         favoritosLabel={controlledTabs?.favoritosLabel ?? "Meus Favoritos"}
-        renderConteudoLabel={() => (
-          <EditableText
-            textKey="tabs.conteudo"
-            defaultValue={
-              controlledTabs?.conteudoLabel ??
-              (unifiedCatalog ? "Todos" : "Todos os conteúdos")
-            }
-          />
-        )}
-        renderConteudosLabel={() => (
-          <EditableText
-            textKey="tabs.conteudos"
-            defaultValue={controlledTabs?.conteudosLabel ?? "Conteúdos"}
-          />
-        )}
-        renderTrilhasLabel={() => (
-          <EditableText
-            textKey="tabs.trilhas"
-            defaultValue={controlledTabs?.trilhasLabel ?? "Trilhas"}
-          />
-        )}
-        renderFavoritosLabel={() => (
-          <EditableText
-            textKey="tabs.favoritos"
-            defaultValue={controlledTabs?.favoritosLabel ?? "Meus Favoritos"}
-          />
-        )}
-        showFilter={unifiedCatalog ? activeTab === "conteudo" : undefined}
+        showFilter={controlledTabs?.showScopeFilter === true && (unifiedCatalog ? activeTab === "conteudo" : true)}
         filterValue={unifiedCatalog ? catalogScope : progressFilter}
         onFilterChange={(v) => {
           if (unifiedCatalog) {
@@ -615,8 +615,8 @@ export function HeroSection({
               ]
             : undefined
         }
-        showEditButton={!reorderOnlyMode}
-        showAddButton={!reorderOnlyMode}
+        showEditButton={!academy && !reorderOnlyMode}
+        showAddButton={false}
         isEditMode={reorderOnlyMode ? false : isEditMode}
         onToggleEdit={reorderOnlyMode ? undefined : () => setIsEditMode(!isEditMode)}
         editLabel="Editar ordem"
@@ -629,7 +629,12 @@ export function HeroSection({
 
   // Sub-componentes da aba "Conteúdo": cada um envolto em <EditableSection>
   // para o painel direito poder ocultar/reordenar.
-  const destaquesSection = attachedIdSet && destacadosLideranca.length === 0 ? null : (
+  const editorAction = (sectionId: string, label: string, description?: string) => studioEditMode && onEditSection ? <div className={studioStyles.notice}>
+    {description && <p>{description}</p>}
+    <button type="button" onClick={(event) => { event.stopPropagation(); onEditSection?.(sectionId) }}>{label}</button>
+  </div> : null
+
+  const destaquesSection = !studioEditMode && destacadosLideranca.length === 0 ? null : (
     <EditableSection sectionId="destaques" label="Destaques (carrossel)">
       <div className="mb-10 uc-animate uc-fade-up uc-delay-5">
         <EditableText
@@ -640,38 +645,43 @@ export function HeroSection({
         />
         <EditableText
           textKey="destaques.subtitle"
-          defaultValue="Conteudos em destaque selecionados para voce"
+          defaultValue="Conteúdos selecionados pela academia"
           as="p"
           className="text-muted-foreground text-sm mb-4"
         />
-        <FeaturedCarousel>
+        {editorAction('destaques', 'Gerenciar destaques', destacadosLideranca.length === 0 ? 'Escolha quais conteúdos destacar. A seção fica oculta para o aluno enquanto estiver vazia.' : `${destacadosLideranca.length} conteúdo(s) selecionados pela academia. Adicione, remova ou ordene no painel de propriedades.`)}
+        <HighlightStrip staticLayout={studioEditMode || destacadosLideranca.length < 4}>
           {destacadosLideranca.map((content, idx) => (
             <FeaturedContentCard
               key={content.id}
+              style={studioEditMode || destacadosLideranca.length < 4 ? { width: '100%' } : undefined}
               thumbnail={
+                controlledContentImageOverrides?.[`content.${content.id}.image`] ??
+                (
                 companyTheme === "vivara" && content.jewelryThumbnail
                   ? content.jewelryThumbnail
-                  : getCompanyThumbnail(companyTheme, idx % destacadosLideranca.length) || content.heroImage
+                  : getCompanyThumbnail(companyTheme, idx % destacadosLideranca.length) || content.heroImage)
               }
-              title={content.title}
-              subtitle={content.subtitle}
+              title={controlledTextOverrides?.[`content.${content.id}.title`] ?? content.title}
+              subtitle={controlledTextOverrides?.[`content.${content.id}.subtitle`] ?? content.subtitle}
               episodeCount={content.episodes.length}
               viewerCount={content.match * 24}
-              showFavoriteButton
+              showFavoriteButton={!studioEditMode}
               isFavorite={isFavorite(content.id)}
               onToggleFavorite={() => toggleFavorite(content.id)}
-              onSelect={() => handleSelect(content)}
+              onSelect={() => studioEditMode && onEditSection ? onEditSection(`destaques::content/${content.id}`) : handleSelect(content)}
               priorityImage={idx < 3}
             />
           ))}
-        </FeaturedCarousel>
+        </HighlightStrip>
       </div>
     </EditableSection>
   )
 
-  const continueWatchingSection = attachedIdSet && continueWatchingFiltered.length === 0 ? null : (
+  const continueWatchingSection = !studioEditMode && continueWatchingFiltered.length === 0 ? null : (
     <EditableSection sectionId="continue-watching" label="Continue sua jornada">
       <div className="uc-animate uc-fade-up uc-delay-6">
+        {editorAction('continue-watching', 'Configurar seção pessoal', 'Automático por aluno: conteúdos desta academia em andamento. A prévia usa progresso demonstrativo; não é uma seleção editorial.')}
         <ContentRow
           title="Continue sua Jornada"
           subtitle="Retome de onde parou"
@@ -681,7 +691,7 @@ export function HeroSection({
           isVivaraLight={isVivaraLight}
           companyTheme={companyTheme}
           isEditMode={isEditMode}
-          showFavoriteButton
+          showFavoriteButton={!studioEditMode}
           showHeartOnHoverOnly
           isFavorite={isFavorite}
           onToggleFavorite={(c) => toggleFavorite(c.id)}
@@ -713,11 +723,12 @@ export function HeroSection({
     return ordered
       .filter((id) => controlledCategoryRowVisibility?.[id] !== false)
       .map((id) => byId.get(id)!)
-  }, [controlledCategoryRowOrder, controlledCategoryRowVisibility])
+  }, [controlledCategoryRowOrder, controlledCategoryRowVisibility, courseCategories])
 
-  const categoryRowsSection = (
+  const categoryRowsSection = !studioEditMode && orderedVisibleCategories.every((cat) => filterByProgress(getContentsByIds(controlledCollections ? collections.categoryContentIds[cat.id] ?? [] : restrictToAttached(cat.contentIds))).length === 0) ? null : (
     <EditableSection sectionId="category-rows" label="Linhas por categoria">
       <>
+        {editorAction('category-rows', 'Configurar categorias', academyContentIds?.length === 0 ? 'Nenhum conteúdo vinculado. Use Conteúdos no cabeçalho ou adicione um destaque para começar.' : 'Estas linhas organizam os conteúdos vinculados à academia pelas categorias do catálogo.')}
         <div className="mb-4 uc-animate uc-fade-up uc-delay-5">
           <EditableText
             textKey="category-rows.title"
@@ -733,7 +744,7 @@ export function HeroSection({
           />
         </div>
         {orderedVisibleCategories.map((cat, catIdx) => {
-          const itemsRaw = getContentsByIds(restrictToAttached(cat.contentIds))
+          const itemsRaw = getContentsByIds(controlledCollections ? collections.categoryContentIds[cat.id] ?? [] : restrictToAttached(cat.contentIds))
           const items = filterByProgress(itemsRaw)
           if (items.length === 0) return null
           const titleOverride =
@@ -746,18 +757,19 @@ export function HeroSection({
             >
               <ContentRow
                 title={titleOverride ?? cat.label}
+                subtitle={controlledTextOverrides?.[`row.category.${cat.id}.subtitle`]}
                 items={items}
                 onSelect={handleSelect}
                 isVivaraLight={isVivaraLight}
                 companyTheme={companyTheme}
                 isEditMode={isEditMode}
-                showFavoriteButton
+                showFavoriteButton={!studioEditMode}
                 showHeartOnHoverOnly
                 isFavorite={isFavorite}
                 onToggleFavorite={(c) => toggleFavorite(c.id)}
                 studioEditMode={inlineEditEnabled}
                 rowKey={`category.${cat.id}`}
-                controlledOrder={controlledRowOrders?.[`category.${cat.id}`]}
+                controlledOrder={controlledCollections?.categoryContentIds?.[cat.id] ? undefined : controlledRowOrders?.[`category.${cat.id}`]}
                 onOrderChange={(next) =>
                   handleRowOrderChange(`category.${cat.id}`, next)
                 }
@@ -788,10 +800,12 @@ export function HeroSection({
     if (!academyTrailIds) return learningTrails
     const set = new Set(academyTrailIds)
     return learningTrails.filter((t) => set.has(t.id))
-  }, [academyTrailIds])
+  }, [academyTrailIds, learningTrails])
+  const featuredTrails = controlledCollections ? collections.featuredTrailIds.flatMap((id) => academyTrailsFiltered.filter((trail) => trail.id === id)) : academyTrailsFiltered.slice(0, 1)
+  const gridTrails = controlledCollections ? collections.gridTrailIds.flatMap((id) => academyTrailsFiltered.filter((trail) => trail.id === id)) : academyTrailsFiltered.slice(1)
 
   // Aba "Trilhas"
-  const trilhasFeaturedSection = (
+  const trilhasFeaturedSection = !studioEditMode && featuredTrails.length === 0 ? null : (
     <EditableSection sectionId="trilhas-featured" label="Trilha em destaque">
       <div className="mb-4">
         <EditableText
@@ -807,24 +821,25 @@ export function HeroSection({
           className="text-muted-foreground text-sm mb-4"
         />
       </div>
-      {academyTrailsFiltered.length > 0 && (() => {
-        const featured = academyTrailsFiltered[0]
+      {editorAction('trilhas-featured', 'Gerenciar trilhas em destaque', 'Escolha as jornadas que terão evidência nesta academia.')}
+      {featuredTrails.map((featured) => {
         const primaryThumbSrc = getCompanyThumbnail(companyTheme, 0) || featured.thumbnail
         const trailHighlightSrcDefault = primaryThumbSrc === heroImage
           ? (getCompanyThumbnail(companyTheme, 1) ?? featured.thumbnail)
           : primaryThumbSrc
         return (
           <FeaturedTrailCard
+            key={featured.id}
             trail={featured}
             defaultThumbnail={trailHighlightSrcDefault}
             onSelect={() => setSelectedTrail(featured)}
           />
         )
-      })()}
+      })}
     </EditableSection>
   )
 
-  const trilhasGridSection = (
+  const trilhasGridSection = !studioEditMode && gridTrails.length === 0 ? null : (
     <EditableSection sectionId="trilhas-grid" label="Grid de trilhas">
       <div className="mb-4">
         <EditableText
@@ -840,8 +855,9 @@ export function HeroSection({
           className="text-muted-foreground text-sm mb-4"
         />
       </div>
+      {editorAction('trilhas-grid', 'Gerenciar trilhas da seção', 'Controle as trilhas exibidas e sua ordem. Remover da seção não exclui a trilha.')}
       <div className="grid grid-cols-1 @[480px]:grid-cols-2 @[900px]:grid-cols-4 gap-3 md:gap-4 uc-animate uc-fade-up uc-delay-6">
-        {academyTrailsFiltered.slice(1).map((trail, idx) => (
+        {gridTrails.map((trail, idx) => (
           <TrailGridCard
             key={trail.id}
             trail={trail}
@@ -912,7 +928,7 @@ export function HeroSection({
             showProgress
             isVivaraLight={isVivaraLight}
             companyTheme={companyTheme}
-            showFavoriteButton
+            showFavoriteButton={!studioEditMode}
             isFavorite={isFavorite}
             onToggleFavorite={(content) => toggleFavorite(content.id)}
             studioEditMode={inlineEditEnabled}
@@ -1066,20 +1082,23 @@ interface FeaturedTrailCardProps {
 }
 
 function FeaturedTrailCard({ trail, defaultThumbnail, onSelect }: FeaturedTrailCardProps) {
+  const { edit } = useSectionEditor()
+  const { value: tags } = useEditableText(`trilha.${trail.id}.tags`, JSON.stringify(trail.tags))
+  const { value: level } = useEditableText(`trilha.${trail.id}.level`, trail.level)
   const { url: thumbUrl } = useEditableImage(`trilha.${trail.id}.thumbnail`, defaultThumbnail)
   return (
     <UIFeaturedTrailCard
       thumbnail={thumbUrl}
       title={trail.title}
       description={trail.description}
-      level={trail.level}
-      tags={trail.tags}
+      level={level}
+      tags={parseCopyList(tags, trail.tags)}
       courses={trail.courses}
       duration={trail.duration}
       enrolled={trail.enrolled}
       progress={trail.progress ?? 0}
       badgeLabel="Destaque"
-      onSelect={onSelect}
+      onSelect={() => edit ? edit(`trilhas-featured::trail/${trail.id}`) : onSelect()}
       renderTitle={() => (
         <EditableText
           textKey={`trilha.${trail.id}.title`}
@@ -1108,19 +1127,22 @@ interface TrailGridCardProps {
 }
 
 function TrailGridCard({ trail, defaultThumbnail, onSelect }: TrailGridCardProps) {
+  const { edit } = useSectionEditor()
+  const { value: tags } = useEditableText(`trilha.${trail.id}.tags`, JSON.stringify(trail.tags))
+  const { value: level } = useEditableText(`trilha.${trail.id}.level`, trail.level)
   const { url: thumbUrl } = useEditableImage(`trilha.${trail.id}.thumbnail`, defaultThumbnail)
   return (
     <UITrailCard
       thumbnail={thumbUrl}
       title={trail.title}
       description={trail.description}
-      tags={trail.tags}
-      level={trail.level as TrailLevel}
+      tags={parseCopyList(tags, trail.tags)}
+      level={level === 'Iniciante' || level === 'Avancado' ? level : 'Intermediario'}
       courses={trail.courses}
       duration={trail.duration}
       enrolled={trail.enrolled}
       progress={trail.progress ?? 0}
-      onClick={onSelect}
+      onClick={() => edit ? edit(`trilhas-grid::trail/${trail.id}`) : onSelect()}
       renderTitle={() => (
         <EditableText
           textKey={`trilha.${trail.id}.title`}

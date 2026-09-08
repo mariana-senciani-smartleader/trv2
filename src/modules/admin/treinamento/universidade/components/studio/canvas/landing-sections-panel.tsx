@@ -1,4 +1,5 @@
 import { useMemo } from "react"
+import { useStudioDataVersion } from '@/lib/studio/studio-events'
 import {
   Users,
   Megaphone,
@@ -34,6 +35,12 @@ import {
 import { LinkedAcademiesEditor } from "./LinkedAcademiesEditor"
 import { LinkedItemsEditor } from "./LinkedItemsEditor"
 import { SectionCopyEditor } from "./SectionCopyEditor"
+import { LandingItemEditor } from "./LandingItemEditor"
+import { InspectorSection } from './InspectorSection'
+import { DEFAULT_HERO_STATS, getLandingItemFields } from "@/lib/studio/landing-item-fields"
+import type { UniversityLandingState } from "@/lib/studio/studio-types"
+import { resolveShowcaseSource } from "@/lib/studio/showcase-data"
+import itemStyles from "./SectionCopyEditor.module.css"
 import { SectionsRailPanel } from "./SectionsRailPanel"
 
 const ICON_MAP: Record<LandingSectionIconName, React.ElementType> = {
@@ -76,6 +83,9 @@ const PROMO_EXTRA_DEFAULTS: { key: string; label: string; fallback: string }[] =
 ]
 
 type LandingSectionsPanelProps = {
+  navigationOnly?: boolean
+  heroSettings?: Pick<UniversityLandingState, 'heroStats' | 'heroBackgroundImage' | 'customLogoUrl'>
+  onHeroSettingsChange?: (next: Partial<UniversityLandingState>) => void
   sectionVisibility?: Record<string, boolean>
   sectionOrder?: string[]
   onVisibilityChange: (next: Record<string, boolean>) => void
@@ -85,6 +95,8 @@ type LandingSectionsPanelProps = {
   categoryDescs?: Record<string, string>
   onCategoryNamesChange?: (next: Record<string, string>) => void
   onCategoryDescsChange?: (next: Record<string, string>) => void
+  contentImageOverrides?: Record<string, string>
+  onContentImageOverridesChange?: (next: Record<string, string>) => void
   textOverrides?: Record<string, string>
   onTextOverridesChange?: (next: Record<string, string>) => void
   hiddenTextKeys?: string[]
@@ -115,11 +127,16 @@ type LandingSectionsPanelProps = {
  * Implementação local com tokens `--sl-*` (o DS usa `--studio-*` sem bridge no Nutshell).
  */
 export function LandingSectionsPanel({
+  navigationOnly,
+  heroSettings,
+  onHeroSettingsChange,
   categoryNames,
   categoryDescs,
   onCategoryNamesChange,
   onCategoryDescsChange,
   textOverrides,
+  contentImageOverrides,
+  onContentImageOverridesChange,
   onTextOverridesChange,
   hiddenTextKeys,
   onHiddenTextKeysChange,
@@ -144,10 +161,12 @@ export function LandingSectionsPanel({
   onSectionOrderChange,
   reorderOnly = false,
   onLocateSection,
-  selectedId = null,
+  selectedId: selection = null,
   onSelect,
   onClearSelection,
 }: LandingSectionsPanelProps) {
+  const [selectedId = null, itemId] = selection?.split("::") ?? []
+  const heroStats = heroSettings?.heroStats ?? DEFAULT_HERO_STATS
   const sections = useMemo(() => {
     const base = LANDING_SECTIONS.map((section) => {
       let label = section.label
@@ -175,30 +194,23 @@ export function LandingSectionsPanel({
     ? sections.find((s) => s.id === selectedId)
     : undefined
   const copy = selectedId ? getLandingSectionCopy(selectedId) : undefined
-  const resolvedOrderedMap = useMemo(
-    () => buildLandingOrderedMap(orderedMap),
-    [orderedMap],
-  )
+  useStudioDataVersion()
+  const resolvedOrderedMap = buildLandingOrderedMap(orderedMap)
   const linkedAcademies =
     copy?.categoryId ? (resolvedOrderedMap[copy.categoryId] ?? []) : []
-  const showcaseAcademies = useMemo(
-    () => academiesFromShowcaseIds(showcaseAcademyIds),
-    [showcaseAcademyIds],
-  )
-  const featuredTrails = useMemo(
-    () => trailsFromIds(featuredTrailIds),
-    [featuredTrailIds],
-  )
-  const gridTrails = useMemo(() => gridTrailsFromIds(gridTrailIds), [gridTrailIds])
-  const featuredContents = useMemo(
-    () => contentsFromIds(featuredContentIds),
-    [featuredContentIds],
-  )
+  const showcaseAcademies = academiesFromShowcaseIds(showcaseAcademyIds)
+  const featuredTrails = trailsFromIds(featuredTrailIds)
+  const gridTrails = gridTrailsFromIds(gridTrailIds)
+  const featuredContents = contentsFromIds(featuredContentIds)
 
+  /**
+   * Campo vazio apaga o override, não grava string vazia · sem isso o texto
+   * padrão da seção fica inalcançável depois da primeira edição.
+   */
   function persistOverride(key: string, value: string) {
     const next = { ...(textOverrides ?? {}) }
-    if (!value.trim()) delete next[key]
-    else next[key] = value
+    if (value.trim()) next[key] = value
+    else delete next[key]
     onTextOverridesChange?.(next)
   }
 
@@ -214,6 +226,7 @@ export function LandingSectionsPanel({
       ? PROMO_EXTRA_DEFAULTS.map((field) => ({
           key: field.key,
           label: field.label,
+          multiline: field.key.endsWith('.desc') || field.key === 'promo.h3',
           value: resolveCopy(textOverrides, field.key, field.fallback),
           hidden: isTextHidden(hiddenTextKeys, field.key),
           onChange: (value: string) => persistOverride(field.key, value),
@@ -229,6 +242,7 @@ export function LandingSectionsPanel({
       return (
         <LinkedAcademiesEditor
           academiesInRow={linkedAcademies}
+          onReorder={(next) => { if (copy.categoryId) persistRow(copy.categoryId, next) }}
           onRemove={(academy) => {
             const categoryId = copy.categoryId
             if (!categoryId) return
@@ -242,7 +256,7 @@ export function LandingSectionsPanel({
             if (!categoryId) return
             persistRow(categoryId, [...linkedAcademies, academy])
           }}
-          onEdit={(academy) => onEditAcademy?.(academy)}
+          onEdit={(academy) => onSelect?.(`${selectedId}::${academy.id}`)}
         />
       )
     }
@@ -250,6 +264,7 @@ export function LandingSectionsPanel({
       return (
         <LinkedAcademiesEditor
           academiesInRow={showcaseAcademies}
+          onReorder={(next) => onShowcaseAcademyIdsChange(showcaseIdsFromAcademies(next))}
           onRemove={(academy) =>
             onShowcaseAcademyIdsChange(
               showcaseIdsFromAcademies(
@@ -262,7 +277,8 @@ export function LandingSectionsPanel({
               showcaseIdsFromAcademies([...showcaseAcademies, academy]),
             )
           }
-          onEdit={(academy) => onEditAcademy?.(academy)}
+          onEdit={(academy) => onSelect?.(`${selectedId}::${showcaseIdsFromAcademies([academy])[0]}`)}
+          minItems={1}
         />
       )
     }
@@ -288,6 +304,8 @@ export function LandingSectionsPanel({
             name: trail.title,
             thumbnail: trail.thumbnail,
           }))}
+          onEdit={(id) => onSelect?.(`${selectedId}::${id}`)}
+          onReorder={onFeaturedTrailIdsChange}
           minItems={1}
           onAdd={(id) => onFeaturedTrailIdsChange([...currentIds, id])}
           onRemove={(id) =>
@@ -315,6 +333,8 @@ export function LandingSectionsPanel({
             name: trail.title,
             thumbnail: trail.thumbnail,
           }))}
+          onEdit={(id) => onSelect?.(`${selectedId}::${id}`)}
+          onReorder={onGridTrailIdsChange}
           minItems={1}
           onAdd={(id) => onGridTrailIdsChange([...currentIds, id])}
           onRemove={(id) =>
@@ -342,6 +362,8 @@ export function LandingSectionsPanel({
             name: item.title,
             thumbnail: item.thumbnail,
           }))}
+          onEdit={(id) => onSelect?.(`${selectedId}::${id}`)}
+          onReorder={onFeaturedContentIdsChange}
           onAdd={(id) => onFeaturedContentIdsChange([...currentIds, id])}
           onRemove={(id) =>
             onFeaturedContentIdsChange(currentIds.filter((item) => item !== id))
@@ -368,6 +390,37 @@ export function LandingSectionsPanel({
         ? resolveCopy(textOverrides, copy.subtitleKey, copy.defaultSubtitle)
         : ""
 
+  /**
+   * O hero guarda o texto direto em `landing.heroTitle`; as linhas por categoria
+   * em `categoryNames`/`categoryDescs`; o resto em `textOverrides`. Restaurar
+   * significa voltar ao padrão em cada um desses lugares.
+   */
+  function copyResetters(field: "title" | "subtitle") {
+    if (!copy) return undefined
+    const isTitle = field === "title"
+    const fallback = isTitle ? copy.defaultTitle : copy.defaultSubtitle
+    if (isHero) {
+      const current = isTitle ? heroTitle : heroSubtitle
+      if (current === undefined || current === fallback) return undefined
+      const apply = isTitle ? onHeroTitleChange : onHeroSubtitleChange
+      return apply ? () => apply(fallback) : undefined
+    }
+    if (copy.categoryId) {
+      const map = isTitle ? categoryNames : categoryDescs
+      const apply = isTitle ? onCategoryNamesChange : onCategoryDescsChange
+      const categoryId = copy.categoryId
+      if (!apply || map?.[categoryId] === undefined) return undefined
+      return () => {
+        const next = { ...(map ?? {}) }
+        delete next[categoryId]
+        apply(next)
+      }
+    }
+    const key = isTitle ? copy.titleKey : copy.subtitleKey
+    if (textOverrides?.[key] === undefined) return undefined
+    return () => persistOverride(key, "")
+  }
+
   const hint = isHero
     ? "Título e subtítulo do banner da universidade. Ocultar tira o campo da prévia."
     : selectedId === "uc-promo"
@@ -379,11 +432,35 @@ export function LandingSectionsPanel({
           : selectedId === "academy-destaques"
             ? "Título, subtítulo e os conteúdos da fileira."
           : copy?.categoryId
-            ? "Os textos mocados da prévia saem daqui. Ocultar tira o campo da página, sem apagar o bloco."
-            : "Edite o título e o subtítulo mocados deste bloco. Ocultar remove o campo da prévia."
+            ? "Edite os textos da seção e a apresentação de cada academia."
+            : "Edite os textos deste bloco e escolha quais aparecem na página."
+
+  const selectableItems = selectedId === 'academy-showcase'
+    ? showcaseAcademies.map((item) => ({id: showcaseIdsFromAcademies([item])[0], name: item.name}))
+    : selectedId === 'featured-trail' ? featuredTrails.map((item) => ({id: item.id, name: item.title}))
+    : selectedId === 'learning-trails' ? gridTrails.map((item) => ({id: item.id, name: item.title}))
+    : selectedId === 'academy-destaques' ? featuredContents.map((item) => ({id: item.id, name: item.title}))
+    : linkedAcademies.map((item) => ({id: item.id, name: item.name}))
 
   const selectionPanel =
-    selected && copy ? (
+    selected && itemId && selectableItems.some((item) => item.id === itemId) ? (
+      <div className={itemStyles.root}>
+        <div className={itemStyles.itemNavigation}>
+          <button type="button" className={itemStyles.itemAction} onClick={() => onSelect?.(selected.id)}>← Voltar ao bloco</button>
+        </div>
+        <InspectorSection title="Item" hint="As alterações aparecem nesta página. Quantidade de conteúdos, duração, inscritos e progresso vêm do catálogo e da atividade dos alunos.">
+          <div className={itemStyles.propertyRow}>
+            <label className={itemStyles.fieldLabel} htmlFor="selected-landing-item">Em edição</label>
+            <select className={itemStyles.control} id="selected-landing-item" name="selected-landing-item" value={itemId} onChange={(event) => onSelect?.(`${selected.id}::${event.target.value}`)}>{selectableItems.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select>
+          </div>
+        </InspectorSection>
+        <LandingItemEditor key={selection} fields={getLandingItemFields(selected.id, itemId, textOverrides)} overrides={textOverrides} images={contentImageOverrides} onChange={(next) => onTextOverridesChange?.(next)} onImagesChange={onContentImageOverridesChange} />
+        {(() => {
+          const academy = selected.id === "academy-showcase" ? showcaseAcademies.find((a) => a.slug === resolveShowcaseSource(itemId)?.slug) : linkedAcademies.find((a) => a.id === itemId)
+          return academy && onEditAcademy ? <InspectorSection title="Página vinculada"><button type="button" className={itemStyles.itemAction} onClick={() => onEditAcademy(academy)}>Abrir página da academia</button></InspectorSection> : null
+        })()}
+      </div>
+    ) : selected && copy ? (
       <SectionCopyEditor
         sectionLabel={
           copy.categoryId
@@ -440,7 +517,36 @@ export function LandingSectionsPanel({
             setTextHidden(hiddenTextKeys, copy.subtitleKey, hidden),
           )
         }
+        onTitleReset={copyResetters("title")}
+        onSubtitleReset={copyResetters("subtitle")}
       >
+        {isHero && <>
+          <LandingItemEditor fields={[
+            {key: 'hero.background', label: 'Fundo do hero', fallback: '/images/university-hero-person.png', kind: 'image'},
+            {key: 'hero.logo', label: 'Logo do hero', fallback: '', kind: 'image'},
+          ]} images={{
+            ...(heroSettings?.heroBackgroundImage ? {'hero.background': heroSettings.heroBackgroundImage} : {}),
+            ...(heroSettings?.customLogoUrl ? {'hero.logo': heroSettings.customLogoUrl} : {}),
+          }} onChange={() => undefined} onImagesChange={(next) => onHeroSettingsChange?.({heroBackgroundImage: next['hero.background'], customLogoUrl: next['hero.logo'] ?? null})} />
+          <p className={itemStyles.heading}>Indicadores do banner</p>
+          <p className={itemStyles.hint}>Valores editoriais para esta apresentação. Os números padrão são demonstrativos e não consultam métricas reais de Treinamento.</p>
+          {heroStats.map((stat, index) => <LandingItemEditor key={index} fields={[
+            {key: 'label', label: `Indicador ${index + 1} · nome`, fallback: stat.label},
+            {key: 'value', label: `Indicador ${index + 1} · valor`, fallback: stat.value},
+            {key: 'icon', label: `Indicador ${index + 1} · ícone`, fallback: stat.icon ?? DEFAULT_HERO_STATS[index]?.icon ?? 'BookOpen', kind: 'icon'},
+          ]} onChange={(next) => onHeroSettingsChange?.({heroStats: heroStats.map((item, i) => i === index ? {...item, ...next} : item)})} />)}
+        </>}
+        {selectedId === "uc-promo" && <LandingItemEditor fields={[
+          { key: "ucpromo.tile.feature1.icon", label: "Ícone do benefício 1", fallback: "Layers", kind: "icon" },
+          { key: "ucpromo.tile.feature2.icon", label: "Ícone do benefício 2", fallback: "Shield", kind: "icon" },
+          { key: "promo.media", label: "Imagem do banner promocional", fallback: "", kind: "image" },
+        ]} overrides={textOverrides} images={contentImageOverrides} onChange={(next) => onTextOverridesChange?.(next)} onImagesChange={onContentImageOverridesChange} />}
+        {selectedId === "academy-showcase" && <LandingItemEditor fields={[
+          { key: "showcase.sidebar.eyebrow", label: "Selo da navegação", fallback: "ACADEMIAS" },
+          { key: "showcase.infoCard.title", label: "Título do painel de conteúdos", fallback: "Conteúdos que esta\nacademia oferece", kind: "multiline" },
+          { key: "showcase.cta", label: "Texto do botão", fallback: "Explorar academia" },
+        ]} overrides={textOverrides} onChange={(next) => onTextOverridesChange?.(next)} />}
+        {(selectedId === "featured-trail" || selectedId === "academy-destaques") && <LandingItemEditor fields={[{key: selectedId === "featured-trail" ? "featured-trail.badge" : "destaques.badge", label: "Selo de destaque", fallback: "Destaque"}]} overrides={textOverrides} onChange={(next) => onTextOverridesChange?.(next)} />}
         {linkedChildren}
       </SectionCopyEditor>
     ) : selected ? (
@@ -475,6 +581,7 @@ export function LandingSectionsPanel({
 
   return (
     <SectionsRailPanel
+      navigationOnly={navigationOnly}
       sections={sections}
       sectionVisibility={sectionVisibility}
       sectionOrder={sectionOrder}

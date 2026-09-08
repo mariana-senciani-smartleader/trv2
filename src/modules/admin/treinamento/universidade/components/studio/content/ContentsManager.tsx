@@ -1,10 +1,10 @@
 import { useCallback, useMemo, useState } from "react"
+import { useStudioDialogTheme } from "@/lib/studio/use-studio-dialog-theme"
 import {
   Table,
   type TableColumn,
   TableCardHeader,
   Tag,
-  type TagProps,
   DropdownMenu,
   EmptyState,
   Modal,
@@ -25,21 +25,10 @@ import {
 import { categories, type Content } from "@/lib/studio/catalog"
 import { formatEnrolled, type ConteudoTipo, type ConteudoKind } from "@/lib/studio/studio-conteudos-data"
 import styles from "./ContentsManager.module.css"
-
-type TagColor = NonNullable<TagProps["color"]>
-
-const TYPE_TAG: Record<ConteudoTipo, { label: string; color: TagColor }> = {
-  video: { label: "Vídeo", color: "brand" },
-  curso: { label: "Curso", color: "purple" },
-  trilha: { label: "Trilha", color: "success" },
-}
+import { durationMinutes, normalizeSearch, mergeFilteredSelection } from '@/lib/studio/content-filters'
+import { useStudioDataVersion } from '@/lib/studio/studio-events'
 
 /* Conteúdos são vídeo ou curso · trilha é entidade separada (/studio/trilhas). */
-const TYPE_OPTIONS: SelectOption[] = [
-  { value: "video", label: "Vídeo" },
-  { value: "curso", label: "Curso" },
-]
-
 const KIND_OPTIONS: SelectOption[] = [
   { value: "video", label: "Vídeo" },
   { value: "pdf", label: "PDF" },
@@ -82,7 +71,15 @@ export interface ContentsManagerProps {
    * vinculados à academia; `onSelectionChange` recebe o conjunto completo.
    */
   selectedIds?: string[]
+  featuredIds?: string[]
   onSelectionChange?: (ids: string[]) => void
+  visibility?: Record<string, boolean>
+  onVisibilityChange?: (id: string, visible: boolean) => void
+  /**
+   * Dentro de modal · o dialog já traz título, subtítulo e ícone, então a
+   * tabela mostra só uma barra com contagem e "Novo conteúdo".
+   */
+  compactHeader?: boolean
   className?: string
 }
 
@@ -90,23 +87,46 @@ export function ContentsManager({
   startWithCreate = false,
   onCatalogChange,
   selectedIds,
+  featuredIds,
   onSelectionChange,
+  visibility,
+  onVisibilityChange,
+  compactHeader = false,
   className,
 }: ContentsManagerProps = {}) {
+  const dialogRef = useStudioDialogTheme()
+  const deleteDialogRef = useStudioDialogTheme()
   const selectable = Boolean(onSelectionChange)
-  const [contents, setContents] = useState<Content[]>(() => getContents())
+  useStudioDataVersion()
+  const contents = getContents()
+  const [query, setQuery] = useState('')
+  const [categoryId, setCategoryId] = useState('')
+  const [minimum, setMinimum] = useState('')
+  const [maximum, setMaximum] = useState('')
+  const [selectionOnly, setSelectionOnly] = useState(false)
+  const [durationOpen, setDurationOpen] = useState(false)
+  const hasFilters = Boolean(query || categoryId || minimum || maximum)
+  const [error, setError] = useState<string | null>(null)
+  const invalidRange = minimum !== '' && maximum !== '' && Number(minimum) > Number(maximum)
+  const filtered = contents.filter((content) => {
+    const minutes = durationMinutes(content.duration)
+    return (!selectionOnly || selectedIds?.includes(content.id)) && !invalidRange && normalizeSearch(content.title).includes(normalizeSearch(query))
+      && (!categoryId || content.categoryIds.includes(categoryId))
+      && (minimum === '' || (minutes !== null && minutes >= Number(minimum)))
+      && (maximum === '' || (minutes !== null && minutes <= Number(maximum)))
+  })
   const [form, setForm] = useState<ContentForm | null>(() =>
     startWithCreate ? { ...BLANK_FORM } : null,
   )
   const [pendingDelete, setPendingDelete] = useState<Content | null>(null)
 
   const refresh = useCallback(() => {
-    setContents(getContents())
     onCatalogChange?.()
   }, [onCatalogChange])
 
-  const openNew = () => setForm({ ...BLANK_FORM })
-  const openEdit = (c: Content) =>
+  const openNew = () => { setError(null); setForm({ ...BLANK_FORM }) }
+  const openEdit = (c: Content) => {
+    setError(null)
     setForm({
       id: c.id,
       title: c.title,
@@ -117,14 +137,22 @@ export function ContentsManager({
       categoryIds: c.categoryIds,
       visible: c.visible,
     })
+  }
 
   const patchForm = (patch: Partial<ContentForm>) =>
     setForm((prev) => (prev ? { ...prev, ...patch } : prev))
 
   const handleSave = useCallback(() => {
     if (!form || !form.title.trim()) return
+    setError(null)
+    if (form.duration.trim() && form.duration !== '—' && durationMinutes(form.duration) === null) {
+      setError('Informe a duração em minutos ou horas, por exemplo: 45min ou 1h 30min.')
+      return
+    }
+    try {
     if (form.id) {
       const existing = contents.find((c) => c.id === form.id)
+      if (!existing) throw new Error('Conteúdo não encontrado')
       if (existing) {
         saveContent({
           ...existing,
@@ -138,7 +166,7 @@ export function ContentsManager({
         })
       }
     } else {
-      createContent({
+      const created = createContent({
         title: form.title.trim(),
         type: form.type,
         contentKind: form.contentKind,
@@ -147,29 +175,26 @@ export function ContentsManager({
         categoryIds: form.categoryIds,
         visible: form.visible,
       })
+      if (onSelectionChange) onSelectionChange([...(selectedIds ?? []), created.id])
     }
     setForm(null)
     refresh()
-  }, [form, contents, refresh])
+    } catch { setError('Não foi possível salvar o conteúdo. Seus dados continuam no formulário. Tente novamente.') }
+  }, [form, contents, refresh, onSelectionChange, selectedIds, setError])
 
   const handleConfirmDelete = useCallback(() => {
     if (!pendingDelete) return
+    setError(null)
+    try {
     deleteContent(pendingDelete.id)
     setPendingDelete(null)
     refresh()
-  }, [pendingDelete, refresh])
+    } catch { setError('Não foi possível excluir. Tente novamente.') }
+  }, [pendingDelete, refresh, setError])
 
-  const columns = useMemo<TableColumn<Content>[]>(
-    () => [
-      { key: "title", header: "Conteúdo", render: (c) => <span className={styles.name}>{c.title}</span> },
-      {
-        key: "type",
-        header: "Tipo",
-        render: (c) => {
-          const t = TYPE_TAG[c.type]
-          return <Tag color={t.color}>{t.label}</Tag>
-        },
-      },
+  const columns = useMemo<TableColumn<Content>[]>(() => {
+    const all: TableColumn<Content>[] = [
+      { key: "title", header: "Conteúdo", render: (c) => <span className={styles.contentIdentity}>{c.thumbnail ? <img src={c.thumbnail} alt="" /> : <Icon name="book-open-01" size={20} />}<span className={styles.contentName}><span className={styles.name}>{c.title}</span>{featuredIds?.includes(c.id) && selectedIds?.includes(c.id) && <small className={styles.muted}>Em destaque nesta academia</small>}</span></span> },
       {
         key: "categories",
         header: "Categorias",
@@ -224,57 +249,86 @@ export function ContentsManager({
                 label: "Excluir",
                 icon: <Icon name="trash-03" size={16} />,
                 destructive: true,
-                onSelect: () => setPendingDelete(c),
+                onSelect: () => { setError(null); setPendingDelete(c) },
               },
             ]}
           />
         ),
       },
-    ],
-    [],
-  )
+    ]
+    const columns = selectable ? all.filter((column) => column.key !== 'enrolled' && column.key !== 'visible') : all
+    if (onVisibilityChange) columns.splice(columns.length - 1, 0, {
+      key: 'academyVisibility', header: 'Exibição',
+      render: (content) => selectedIds?.includes(content.id) ? <button type="button" className={styles.visibilityButton} aria-label={`${visibility?.[content.id] === false ? 'Exibir' : 'Ocultar'} ${content.title} na academia`} onClick={(event) => { event.stopPropagation(); onVisibilityChange(content.id, visibility?.[content.id] === false) }}><Icon name={visibility?.[content.id] === false ? 'eye-off' : 'eye'} size={14} />{visibility?.[content.id] === false ? 'Oculto' : 'Visível'}</button> : <span className={styles.muted}>-</span>,
+    })
+    return columns
+  }, [selectable, onVisibilityChange, selectedIds, visibility, featuredIds])
 
   return (
     <div className={[styles.wrap, className].filter(Boolean).join(" ")}>
+      {compactHeader && <div className={styles.toolbar}>
+        {selectable ? <div className={styles.collectionTabs} role="group" aria-label="Conteúdos exibidos">
+          <button type="button" aria-pressed={!selectionOnly} onClick={() => setSelectionOnly(false)}>Catálogo <span>{contents.length}</span></button>
+          <button type="button" aria-pressed={selectionOnly} onClick={() => setSelectionOnly(true)}>Selecionados <span>{selectedIds?.length ?? 0}</span></button>
+        </div> : <span className={styles.toolbarCount}>{contents.length} conteúdos no catálogo</span>}
+        <Button variant="secondary" iconLeading={<Icon name="plus" size={16} />} onClick={openNew}>Novo conteúdo</Button>
+      </div>}
+      <div className={styles.filters}>
+        <Input id="catalog-search" label="Buscar conteúdo" placeholder="Nome do conteúdo" value={query} onChange={(event) => setQuery(event.target.value)} />
+        <Select id="catalog-category" label="Categoria" value={categoryId} options={[{ value: '', label: 'Todas as categorias' }, ...CATEGORY_OPTIONS]} onChange={setCategoryId} />
+        <Button variant="secondary" onClick={() => setDurationOpen((open) => !open)} aria-expanded={durationOpen}>Duração{minimum || maximum ? ' · filtrada' : ''}</Button>
+      </div>
+      {durationOpen && <div className={styles.durationFilters}>
+        <Input id="catalog-min-duration" label="Duração mínima (minutos)" type="number" min={0} value={minimum} onChange={(event) => setMinimum(event.target.value)} />
+        <Input id="catalog-max-duration" label="Duração máxima (minutos)" type="number" min={0} value={maximum} onChange={(event) => setMaximum(event.target.value)} />
+      </div>}
+      <div className={styles.filterSummary}>
+        <span role="status">{filtered.length} {filtered.length === 1 ? 'resultado' : 'resultados'}{selectable ? ' · Selecionar todos vale para os resultados abaixo.' : ''}</span>
+        {hasFilters && <Button variant="tertiary" onClick={() => { setQuery(''); setCategoryId(''); setMinimum(''); setMaximum('') }}>Limpar filtros</Button>}
+      </div>
+      {invalidRange && <p role="alert" className={styles.error}>A duração mínima deve ser menor ou igual à máxima.</p>}
+      {error && <p role="alert" className={styles.error}>{error}</p>}
       <Table<Content>
         columns={columns}
-        data={contents}
+        data={filtered}
         rowKey="id"
         selectable={selectable}
         selectedRowIds={selectable ? (selectedIds ?? []) : undefined}
-        onSelectionChange={selectable ? onSelectionChange : undefined}
+        onSelectionChange={selectable ? (ids) => onSelectionChange?.(mergeFilteredSelection(selectedIds ?? [], filtered.map((item) => item.id), ids)) : undefined}
         onRowClick={selectable ? undefined : (c) => openEdit(c)}
         header={
-          <TableCardHeader
-            title="Conteúdos"
-            badge={String(contents.length)}
-            subtitle={
-              selectable
-                ? "Marque os conteúdos pra atrelar à academia. Um conteúdo pode estar em várias categorias e academias."
-                : "Catálogo global de conteúdos. Um conteúdo pode estar em várias categorias e academias."
-            }
-            actions={
-              <Button variant="primary" iconLeading={<Icon name="plus" size={16} />} onClick={openNew}>
-                Novo conteúdo
-              </Button>
-            }
-          />
+          compactHeader ? undefined : (
+            <TableCardHeader
+              title="Conteúdos"
+              badge={String(contents.length)}
+              subtitle="Catálogo global de conteúdos. Um conteúdo pode estar em várias categorias e academias."
+              actions={
+                <Button variant="secondary" iconLeading={<Icon name="plus" size={16} />} onClick={openNew}>
+                  Novo conteúdo
+                </Button>
+              }
+            />
+          )
         }
         empty={
           <EmptyState
             icon={<Icon name="book-open-01" size={24} />}
-            title="Nenhum conteúdo ainda"
-            subtitle="Crie o primeiro conteúdo do catálogo pra atrelar às academias."
-            action={{ label: "Novo conteúdo", icon: <Icon name="plus" size={16} />, onClick: openNew }}
+            title={selectionOnly && !selectedIds?.length ? "Nenhum conteúdo selecionado" : contents.length ? "Nenhum resultado" : "Nenhum conteúdo ainda"}
+            subtitle={selectionOnly && !selectedIds?.length ? "Volte ao catálogo para escolher o que entra nesta academia." : contents.length ? "Ajuste a busca ou limpe os filtros. Sua seleção foi preservada." : "Crie o primeiro conteúdo do catálogo para atrelar às academias."}
+            action={selectionOnly ? { label: "Explorar catálogo", onClick: () => setSelectionOnly(false) } : hasFilters ? { label: "Limpar filtros", onClick: () => { setQuery(''); setCategoryId(''); setMinimum(''); setMaximum('') } } : { label: "Novo conteúdo", icon: <Icon name="plus" size={16} />, onClick: openNew }}
           />
         }
       />
 
       <Modal
+        ref={dialogRef}
+        baseZIndex={420}
+        divider
+        className="contents-manager-dialog"
         open={form !== null}
         onClose={() => setForm(null)}
         title={form?.id ? "Editar conteúdo" : "Novo conteúdo"}
-        subtitle="As categorias definem em quais linhas o conteúdo aparece nas academias."
+        subtitle="Edição do catálogo global, compartilhada entre academias. O recurso abaixo é uma atividade do conteúdo."
         size="md"
         actions={
           <>
@@ -289,6 +343,7 @@ export function ContentsManager({
       >
         {form && (
           <div className={styles.form}>
+            {error && <p role="alert" className={styles.error}>{error}</p>}
             <Input
               id="content-title"
               label="Nome"
@@ -299,15 +354,8 @@ export function ContentsManager({
             />
             <div className={styles.grid2}>
               <Select
-                id="content-type"
-                label="Tipo"
-                options={TYPE_OPTIONS}
-                value={form.type}
-                onChange={(v) => patchForm({ type: v as ConteudoTipo })}
-              />
-              <Select
                 id="content-kind"
-                label="Formato"
+                label="Formato da atividade"
                 options={KIND_OPTIONS}
                 value={form.contentKind}
                 onChange={(v) => patchForm({ contentKind: v as ConteudoKind })}
@@ -345,6 +393,9 @@ export function ContentsManager({
       </Modal>
 
       <Modal
+        ref={deleteDialogRef}
+        baseZIndex={420}
+        className="contents-manager-dialog"
         open={pendingDelete !== null}
         onClose={() => setPendingDelete(null)}
         title="Excluir conteúdo"
@@ -367,7 +418,9 @@ export function ContentsManager({
             </Button>
           </>
         }
-      />
+      >
+        {error && <p role="alert" className={styles.error}>{error}</p>}
+      </Modal>
     </div>
   )
 }

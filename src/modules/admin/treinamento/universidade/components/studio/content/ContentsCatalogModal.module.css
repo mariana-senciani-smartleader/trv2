@@ -1,3 +1,20 @@
 .body {
   min-height: 280px;
+  /* Tabela larga (checkbox + cols) · scroll lateral sem cortar Inscritos/Visível. */
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
 }
+.selectionSummary { margin-right: auto; display: flex; flex-direction: column; gap: var(--sl-spacing-xs); color: var(--sl-text-primary); font-size: var(--sl-text-sm); }
+.selectionSummary span { color: var(--sl-text-tertiary); font-size: var(--sl-text-xs); }
+.catalogNotice { margin-bottom: var(--sl-spacing-lg); padding: var(--sl-spacing-md) var(--sl-spacing-lg); background: var(--sl-bg-secondary); border: 1px solid var(--sl-border-secondary); border-radius: var(--sl-radius-md); color: var(--sl-text-secondary); font-size: var(--sl-text-xs); }
+.catalogNotice summary { cursor: pointer; }
+.catalogNotice p { margin: var(--sl-spacing-md) 0 0; line-height: 1.6; }
+.emptyNotice { margin: 0 0 var(--sl-spacing-md); color: var(--sl-text-tertiary); font-size: var(--sl-text-xs); }
+
+/* Abas Conteúdos / Trilhas · a biblioteca da academia é um único fluxo. */
+.scopeTabs { display: flex; align-items: center; gap: var(--sl-spacing-sm); margin-bottom: var(--sl-spacing-lg); border-bottom: 1px solid var(--sl-border-secondary); }
+.scopeTabs button { display: inline-flex; align-items: center; gap: var(--sl-spacing-sm); padding: var(--sl-spacing-md) var(--sl-spacing-lg); border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--sl-text-tertiary); font: inherit; font-size: var(--sl-text-sm); cursor: pointer; }
+.scopeTabs button[aria-selected="true"] { border-bottom-color: var(--sl-brand-500); color: var(--sl-text-primary); font-weight: var(--sl-font-semibold); }
+.scopeTabs button:focus-visible { outline: 2px solid var(--sl-brand-400); outline-offset: -2px; }
+.scopeTabs span { padding: var(--sl-spacing-xs) var(--sl-spacing-sm); border-radius: var(--sl-radius-sm); background: var(--sl-bg-secondary); font-size: var(--sl-text-xs); }

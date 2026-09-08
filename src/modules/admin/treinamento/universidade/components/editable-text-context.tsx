@@ -86,6 +86,13 @@ export function useEditableText(textKey: string, defaultValue: string) {
   }
 }
 
+/** Read many fields in a data-driven card without calling hooks in a loop. */
+export function useLandingCopy() {
+  const ctx = useContext(EditableTextContext)
+  return (key: string, fallback: string) =>
+    ctx?.isHidden(key) ? "" : (ctx?.getOverride(key) ?? fallback)
+}
+
 interface EditableTextProps {
   /** Chave estável usada para persistir o override. */
   textKey: string

@@ -10,6 +10,7 @@
  * load · edições feitas nas telas de gestão refletem no preview após reload.
  */
 import { learningTrails } from "@/lib/content-data"
+import { notifyStudioDataChange } from './studio-events'
 import {
   catalog as SEED_CONTENTS,
   categories,
@@ -38,11 +39,8 @@ function read<T>(key: string, seed: T[]): T[] {
 
 function write<T>(key: string, value: T[]): void {
   if (typeof window === "undefined") return
-  try {
-    localStorage.setItem(key, JSON.stringify(value))
-  } catch {
-    /* noop */
-  }
+  localStorage.setItem(key, JSON.stringify(value))
+  notifyStudioDataChange()
 }
 
 /* ── Conteúdos ─────────────────────────────────────────────────────────── */

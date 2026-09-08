@@ -5,10 +5,67 @@
   margin: 0 auto;
 }
 
+/* Dentro do modal da biblioteca · o scroll lateral vive no `.body` do dialog. */
+.wrapEmbedded {
+  max-width: none;
+  margin: 0;
+  min-width: 0;
+  width: 100%;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-spacing-lg);
+  margin-bottom: var(--sl-spacing-xl);
+  font-size: var(--sl-text-sm);
+}
+
+.wrapEmbedded .toolbar {
+  margin-bottom: 0;
+  padding: var(--sl-spacing-lg);
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: minmax(160px, 2fr) minmax(160px, 1fr);
+  align-items: end;
+  gap: var(--sl-spacing-md);
+  padding: var(--sl-spacing-lg);
+}
+
+.filterSummary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-spacing-sm);
+  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-secondary);
+}
+
+.collectionTabs { display: flex; align-items: center; gap: var(--sl-spacing-sm); }
+.collectionTabs button { display: flex; align-items: center; gap: var(--sl-spacing-sm); padding: var(--sl-spacing-sm) var(--sl-spacing-md); border: 1px solid transparent; border-radius: var(--sl-radius-md); background: transparent; color: var(--sl-text-tertiary); font-size: var(--sl-text-sm); cursor: pointer; }
+.collectionTabs button[aria-pressed="true"] { background: var(--sl-bg-secondary); border-color: var(--sl-border-secondary); color: var(--sl-text-primary); }
+.collectionTabs span { padding: var(--sl-spacing-xs) var(--sl-spacing-sm); border-radius: var(--sl-radius-sm); background: var(--sl-bg-primary); font-size: var(--sl-text-xs); }
+.collectionTabs button:focus-visible, .visibilityButton:focus-visible { outline: 2px solid var(--sl-brand-400); outline-offset: 2px; }
+.visibilityButton { display: inline-flex; align-items: center; gap: var(--sl-spacing-sm); border: 1px solid var(--sl-border-secondary); border-radius: var(--sl-radius-md); background: transparent; color: var(--sl-text-secondary); padding: var(--sl-spacing-sm); cursor: pointer; font-size: var(--sl-text-xs); white-space: nowrap; }
+
+@media (max-width: 640px) {
+  .toolbar { flex-wrap: wrap; }
+  .filters { grid-template-columns: 1fr; }
+}
+
 .name {
   font-weight: 600;
   color: var(--sl-text-primary);
 }
+
+.trailName { display: flex; flex-direction: column; gap: var(--sl-spacing-xs); }
+.wrapEmbedded .name { overflow-wrap: anywhere; }
 
 .muted {
   color: var(--sl-text-tertiary);

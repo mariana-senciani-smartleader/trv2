@@ -120,3 +120,10 @@
   opacity: 0;
   pointer-events: none;
 }
+.compact { display: flex; align-items: center; gap: var(--sl-spacing-lg); min-width: 0; }
+.compactLabel { flex: 0 0 32%; font-size: var(--sl-text-xs); color: var(--sl-text-secondary); }
+.compactUpload { display: flex; flex: 1; min-width: 0; align-items: center; gap: var(--sl-spacing-md); border: 1px solid transparent; border-radius: var(--sl-radius-md); background: var(--sl-bg-secondary); color: var(--sl-text-secondary); padding: var(--sl-spacing-sm); font-size: var(--sl-text-xs); cursor: pointer; }
+.compactUpload img { width: var(--sl-spacing-3xl); height: var(--sl-spacing-3xl); object-fit: cover; border-radius: var(--sl-radius-sm); }
+.compactUpload span { flex: 1; text-align: left; }
+.compactReset { border: none; background: transparent; color: var(--sl-text-tertiary); cursor: pointer; padding: var(--sl-spacing-xs); }
+.compactUpload:focus-visible, .compactReset:focus-visible { outline: 2px solid var(--sl-border-brand); outline-offset: 2px; }

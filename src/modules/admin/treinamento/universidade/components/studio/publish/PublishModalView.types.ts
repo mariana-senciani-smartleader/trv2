@@ -23,9 +23,14 @@ export interface PublishAudiencePreview {
 export interface PublishModalViewProps {
   open: boolean
   phase?: PublishModalPhase
+  errorMessage?: string
   onClose: () => void
   onPublish: () => void
   academyName: string
+  reviewNotices?: string[]
+  audienceLabel?: string
+  publishBlocked?: boolean
+  onViewPublished?: () => void
   componentCount: number
   changedSinceLastPublish?: number
   nextVersionNumber?: number

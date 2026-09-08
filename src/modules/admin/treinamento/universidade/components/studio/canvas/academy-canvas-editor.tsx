@@ -16,6 +16,7 @@ interface AcademyCanvasEditorProps {
   /** Atualiza o config inteiro. O parent persiste/registra undo. */
   onUpdate: (next: PageConfig) => void
   viewport: string
+  zoomControlsTarget?: HTMLElement | null
   /** Nome do rascunho · usado pra sintetizar a academia quando o id não está no
    *  catálogo (academia criada pelo admin). */
   fallbackName?: string
@@ -45,6 +46,7 @@ export const AcademyCanvasEditor = memo(function AcademyCanvasEditor({
   config,
   onUpdate,
   viewport,
+  zoomControlsTarget,
   fallbackName,
   fallbackThumbnail,
   fallbackDescription,
@@ -93,18 +95,17 @@ export const AcademyCanvasEditor = memo(function AcademyCanvasEditor({
 
   const ac = useMemo(() => config.academyContent ?? {}, [config.academyContent])
 
-  /* Conteúdos atrelados (visíveis) · alimenta o sourcing das linhas do preview.
-     undefined enquanto a academia não foi curada na aba Conteúdos → HeroSection
-     mantém o catálogo global. Definido → linhas restringem aos atrelados. */
+  /* The editor and learner preview use only explicit academy links.
+     An unconfigured academy is empty, never the entire global catalog. */
   const academyContentIds = useMemo(() => {
     const links = config.academyContents
-    if (!links) return undefined
+    if (!links) return []
     return links.filter((l) => l.visible).map((l) => l.contentId)
   }, [config.academyContents])
 
   const academyTrailIds = useMemo(() => {
     const links = config.academyTrails
-    if (!links) return undefined
+    if (!links) return []
     return links.filter((l) => l.visible).map((l) => l.trailId)
   }, [config.academyTrails])
 
@@ -171,7 +172,7 @@ export const AcademyCanvasEditor = memo(function AcademyCanvasEditor({
   const themeStyle = theme?.vars as React.CSSProperties | undefined
 
   return (
-    <FixedPreview viewport={viewport} locateRequest={locateRequest}>
+    <FixedPreview viewport={viewport} locateRequest={locateRequest} controlsTarget={zoomControlsTarget}>
       <div className="mx-auto min-h-full" style={themeStyle}>
         <div
           className={`mx-auto min-h-full ${
@@ -182,6 +183,7 @@ export const AcademyCanvasEditor = memo(function AcademyCanvasEditor({
             <div className="uc-page-wrapper relative w-full">
               <HeroSection
                 academy={academy}
+                controlledCollections={ac}
                 studioEditMode
                 reorderOnlyMode
                 controlledHero={ac.hero}

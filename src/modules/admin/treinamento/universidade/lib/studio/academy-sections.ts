@@ -59,7 +59,7 @@ export const ACADEMY_SECTIONS: AcademySectionInfo[] = [
   {
     id: "destaques",
     label: "Destaques (carrossel)",
-    description: "Carrossel horizontal com auto-scroll de conteúdos em destaque",
+    description: "Seleção editorial: adicionar, remover e ordenar conteúdos em destaque",
     iconName: "Star",
   },
   {
@@ -129,7 +129,7 @@ export const ACADEMY_SECTION_COPY: Partial<
     titleKey: "destaques.title",
     subtitleKey: "destaques.subtitle",
     defaultTitle: "Destaques",
-    defaultSubtitle: "Conteúdos em destaque selecionados para você",
+    defaultSubtitle: "Conteúdos selecionados pela academia",
   },
   "continue-watching": {
     titleKey: "row.continue-watching.title",

@@ -365,7 +365,7 @@ export function AcademySectionsStep({
           {allSections.map((section) => {
             const pinned = isPinned(section)
             const visible = isVisible(section.id, visibility, pinned)
-            const fields = fieldDefaults(section)
+            const fields = pinned ? null : fieldDefaults(section)
             const moveIndex = movableVisibleIds.indexOf(section.id)
             const canUp = !pinned && visible && moveIndex > 0
             const canDown =
@@ -452,7 +452,7 @@ export function AcademySectionsStep({
                         {section.label}
                       </span>
                       <span className={styles.sectionDesc}>
-                        {section.description}
+                        {section.id === 'hero' ? 'Identidade definida na etapa Personalizar.' : section.id === 'tabs' ? 'Navegação fixa. Os rótulos podem ser ajustados no editor.' : section.description}
                       </span>
                     </button>
                   )}

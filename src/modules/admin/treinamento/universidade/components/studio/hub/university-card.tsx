@@ -112,12 +112,16 @@ export function UniversityCard({
         coverUrl={coverUrl}
         hasContent={hasContent}
         metrics={metrics}
-        unpublishedChanges={unpublishedChanges}
         onEdit={() => setChooserOpen((v) => !v)}
         onPreview={onPreview}
         onChangeTemplate={onChangeTemplate}
         onViewHistory={onViewHistory}
       />
+
+      {unpublishedChanges && <p className={styles.changeSummary}>
+        {unpublishedChanges.count} alterações não publicadas
+        {unpublishedChanges.kindsLabel ? ` · ${unpublishedChanges.kindsLabel}` : ''}
+      </p>}
 
       {chooserOpen ? (
         <div

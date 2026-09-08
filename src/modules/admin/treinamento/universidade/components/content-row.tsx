@@ -5,6 +5,8 @@ import { getCompanyThumbnail } from "@/lib/academy-data"
 import { EditableText } from "@/components/editable-text-context"
 import { useEditableImage } from "@/components/editable-image-context"
 import { ContentShelf, ContentCard as UIContentCard } from "@smartleader/ui"
+import { useSectionEditor } from "./editable-section-context"
+import editorStyles from "./studio/canvas/SectionCopyEditor.module.css"
 
 interface ContentRowProps {
   title: string
@@ -164,6 +166,7 @@ export function ContentRow({
     >
       {items.map((item, index) => (
         <ContentCard
+          sectionId={rowKey?.startsWith('category.') ? 'category-rows' : rowKey ?? 'category-rows'}
           key={item.id}
           item={item}
           index={index}
@@ -189,6 +192,7 @@ export function ContentRow({
 }
 
 interface ContentCardProps {
+  sectionId: string
   item: VideoContent
   index: number
   isEditMode: boolean
@@ -209,6 +213,7 @@ interface ContentCardProps {
 }
 
 function ContentCard({
+  sectionId,
   item,
   index,
   isEditMode,
@@ -227,6 +232,8 @@ function ContentCard({
   isFavorite,
   onToggleFavorite,
 }: ContentCardProps) {
+  const { edit } = useSectionEditor()
+  const openEditor = () => edit?.(`${sectionId}::content/${item.id}`)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [localUrl, setLocalUrl] = useState<string | null>(null)
 
@@ -292,10 +299,10 @@ function ContentCard({
         showHeartOnHoverOnly={showHeartOnHoverOnly}
         isFavorite={isFavorite ? isFavorite(item.id) : false}
         onToggleFavorite={onToggleFavorite ? () => onToggleFavorite(item) : undefined}
-        onSelect={() => onSelect(item)}
-        onPlay={onPlay ? () => onPlay(item) : undefined}
+        onSelect={() => edit ? openEditor() : onSelect(item)}
+        onPlay={onPlay ? () => edit ? openEditor() : onPlay(item) : undefined}
         editable={isAnyEditMode}
-        onPickImage={handleThumbnailClick}
+        onPickImage={edit ? openEditor : handleThumbnailClick}
         draggable={isAnyEditMode}
         onDragStart={() => onDragStart()}
         onDragOver={(e) => onDragOver(e)}
@@ -303,12 +310,14 @@ function ContentCard({
         isDragging={dragIndex === index}
         isDragOver={overIndex === index}
         renderTitle={() => (
+          <>
+          {edit && <button type="button" className={editorStyles.itemAction} aria-label={`Editar apresentação de ${item.title}`} onClick={(event) => { event.stopPropagation(); openEditor() }}>Editar card</button>}
           <EditableText
             textKey={`content.${item.id}.title`}
             defaultValue={item.title}
             as="h3"
             className="text-foreground text-sm font-semibold leading-tight line-clamp-1"
-          />
+          /></>
         )}
         renderSubtitle={() => (
           <EditableText

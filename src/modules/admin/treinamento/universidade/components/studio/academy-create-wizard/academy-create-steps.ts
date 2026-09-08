@@ -27,7 +27,7 @@ export const ACADEMY_CREATE_STEPS: AcademyCreateStepDefinition[] = [
     id: "identity",
     eyebrow: "Passo 02",
     title: "Personalizar",
-    description: "Nome, descrição, status e tema visual da academia.",
+    description: "Nome, descrição, capa e tema visual da academia.",
     continueLabel: "Continuar",
     countsTowardProgress: true,
   },
@@ -52,7 +52,7 @@ export const ACADEMY_CREATE_STEPS: AcademyCreateStepDefinition[] = [
   {
     id: "segmentation",
     eyebrow: "Passo 05",
-    title: "Segmentação",
+    title: "Público",
     description: "Defina quem pode ver esta academia · todos ou um público filtrado.",
     continueLabel: "Criar academia",
     countsTowardProgress: true,

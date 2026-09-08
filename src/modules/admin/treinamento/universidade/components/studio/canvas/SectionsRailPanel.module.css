@@ -22,7 +22,8 @@
 
 /* Modo edição de bloco · mesmo inset das seções Design (Identidade / Funcionalidades). */
 .editorRoot {
-  padding: 16px 12px;
+  padding: 0 var(--sl-spacing-2xl) var(--sl-spacing-2xl);
+  gap: 0;
 }
 
 .introTitle {
@@ -78,6 +79,7 @@
 }
 
 .listItem {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -87,6 +89,67 @@
   border-radius: var(--sl-radius-md);
   border: 1px solid var(--sl-border-secondary);
   background: var(--sl-bg-secondary);
+}
+
+.dragHandle,
+.handleSpacer {
+  flex: 0 0 20px;
+  width: 20px;
+  height: 30px;
+}
+
+.dragHandle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  border-radius: var(--sl-radius-sm);
+  background: transparent;
+  color: var(--sl-text-tertiary);
+  cursor: grab;
+  touch-action: none;
+}
+
+.dragHandle:hover {
+  color: var(--sl-text-primary);
+  background: var(--sl-bg-secondary);
+}
+
+.dragHandle:focus-visible {
+  outline: 2px solid var(--sl-border-brand);
+  outline-offset: 2px;
+}
+
+.listItem.dragging {
+  z-index: 1;
+  opacity: 0.8;
+  border-color: var(--sl-border-brand);
+  background: var(--sl-bg-secondary);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--sl-bg-primary) 65%, transparent);
+}
+
+.dragging .dragHandle {
+  cursor: grabbing;
+  color: var(--sl-brand-400);
+}
+
+.dropBefore::before,
+.dropAfter::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  height: 2px;
+  border-radius: var(--sl-radius-sm);
+  background: var(--sl-brand-400);
+  pointer-events: none;
+}
+
+.dropBefore::before { top: -4px; }
+.dropAfter::after { bottom: -4px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .listItem { transition: none !important; }
 }
 
 .listItemRow {
@@ -179,6 +242,29 @@
 
 .itemLabelMuted {
   color: var(--sl-text-secondary);
+}
+
+.navigationRoot .itemLabel {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: var(--sl-text-xs);
+  line-height: 1.5;
+}
+
+.navigationRoot .itemDesc { display: none; }
+
+.navigationRoot .listItem {
+  background: transparent;
+  border-color: transparent;
+}
+
+.navigationRoot .listItem:hover {
+  background: var(--sl-bg-secondary);
+}
+
+.navigationRoot .listItemSelected {
+  background: var(--sl-bg-secondary);
+  border-color: var(--sl-brand-400);
 }
 
 .itemDesc {

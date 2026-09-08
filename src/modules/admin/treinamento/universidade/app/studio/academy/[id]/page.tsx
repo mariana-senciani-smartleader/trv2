@@ -2,12 +2,13 @@
 import { useEffect, useState, useCallback, useRef, startTransition } from "react"
 import { useParams, useRouter, useSearchParams } from "next/navigation"
 import Link from "next/link"
-import { StudioEditorToolbar } from "@smartleader/ui"
+import { StudioEditorToolbar } from "../../../../../../../../vendor/studio-editor-toolbar"
+import "../../../../../../../../vendor/studio-editor-toolbar/style.css"
 import { Check, Loader2 } from "lucide-react"
 import {
   loadAcademy,
   saveAcademy,
-  saveVersion,
+  publishAcademy,
   loadVersions,
   restoreVersion,
   ensureUniversityExists,
@@ -38,6 +39,8 @@ import { VersionHistory } from "@/components/studio/publish/version-history"
 import { CourseEditorDrawer } from "@/components/studio/drawers/course-editor-drawer"
 import { TrailEditorDrawer } from "@/components/studio/drawers/trail-editor-drawer"
 import { countPublishChanges } from "@/lib/studio/publish-changelog"
+import { hasUnpublishedChanges } from '@/lib/studio/publish-review'
+import feedbackStyles from './page.module.css'
 
 const STATUS_CONFIG: Record<AcademyStatus, { label: string; className: string }> = {
   draft: { label: "Rascunho", className: "bg-gray-500/20 text-gray-300" },
@@ -47,10 +50,20 @@ const STATUS_CONFIG: Record<AcademyStatus, { label: string; className: string }>
   archived: { label: "Arquivada", className: "bg-red-500/20 text-red-300" },
 }
 
+type EditorSnapshot = {
+  config: PageConfig
+  identity: Pick<AcademyDraft, 'name' | 'description' | 'thumbnail' | 'audience'>
+}
+
+function editorSnapshot(draft: AcademyDraft): EditorSnapshot {
+  return { config: draft.config, identity: { name: draft.name, description: draft.description, thumbnail: draft.thumbnail, audience: draft.audience } }
+}
+
 export default function AcademyCanvasPage() {
   const params = useParams()
   const router = useRouter()
   const searchParams = useSearchParams()
+  const [zoomControlsTarget, setZoomControlsTarget] = useState<HTMLDivElement | null>(null)
   const id = params.id as string
 
   /**
@@ -60,6 +73,7 @@ export default function AcademyCanvasPage() {
    * `from` válido, cai no hub como antes.
    */
   const backTarget = (() => {
+    if (searchParams.get("returnTo") === "academias") return "/studio?tab=academias"
     const from = searchParams.get("from")
     if (!from || from === id) return "/studio"
     if (!/^[\w-]+$/.test(from)) return "/studio"
@@ -76,8 +90,9 @@ export default function AcademyCanvasPage() {
   const [selectedBlockId, setSelectedBlockId] = useState<string | null>(null)
   const [panelOpen, setPanelOpen] = useState(true)
   const [viewport, setViewport] = useState("desktop")
-  const [undoState, setUndoState] = useState<UndoState | null>(null)
+  const [undoState, setUndoState] = useState<UndoState<EditorSnapshot> | null>(null)
   const [saveStatus, setSaveStatus] = useState<"saved" | "saving" | "dirty" | "idle">("idle")
+  const [saveError, setSaveError] = useState(false)
   const [editingName, setEditingName] = useState(false)
   const [nameValue, setNameValue] = useState("")
   const [publishToast, setPublishToast] = useState<{ message: string; cta?: { label: string; onClick: () => void } } | null>(null)
@@ -132,7 +147,7 @@ export default function AcademyCanvasPage() {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza estado a partir de persistência externa (loadAcademy/ensureAcademyFromCatalog) no mount/troca de id; não é derivável em render
       setAcademy(loaded)
       setNameValue(loaded.name)
-      setUndoState(createUndoState(loaded.config))
+      setUndoState(createUndoState(editorSnapshot(loaded)))
       const loadedVersions = loadVersions(id)
       setVersions(loadedVersions)
       const lastPublished = loadedVersions.length > 0
@@ -143,7 +158,7 @@ export default function AcademyCanvasPage() {
     setLoading(false)
   }, [id])
 
-  const config = undoState?.present ?? academy?.config ?? { components: [] }
+  const config = undoState?.present.config ?? academy?.config ?? { components: [] }
 
   const persistAcademy = useCallback(
     (updatedConfig: PageConfig, draft?: Partial<AcademyDraft>) => {
@@ -156,20 +171,27 @@ export default function AcademyCanvasPage() {
       }
       setAcademy(updated)
       setSaveStatus("dirty")
+      setSaveError(false)
 
       if (saveTimerRef.current) clearTimeout(saveTimerRef.current)
       saveTimerRef.current = setTimeout(() => {
         setSaveStatus("saving")
-        saveAcademy(updated)
-        setSaveStatus("saved")
-        setTimeout(() => setSaveStatus("idle"), 2000)
+        try {
+          saveAcademy(updated)
+          setSaveStatus("saved")
+          setSaveError(false)
+          setTimeout(() => setSaveStatus((current) => current === 'saved' ? 'idle' : current), 2000)
+        } catch {
+          setSaveStatus('dirty')
+          setSaveError(true)
+        }
       }, 1500)
     },
     [academy]
   )
 
   const updateConfig = useCallback((newConfig: PageConfig) => {
-    setUndoState((prev) => (prev ? pushState(prev, newConfig) : prev))
+    setUndoState((prev) => (prev ? pushState(prev, { ...prev.present, config: newConfig }) : prev))
     persistAcademy(newConfig)
   }, [persistAcademy])
 
@@ -180,28 +202,23 @@ export default function AcademyCanvasPage() {
      (nome/status/audience/thumbnail) pelo persist debounced. */
   function handlePatchDraft(patch: Partial<AcademyDraft>) {
     if (!academy) return
-    if (patch.config) {
-      updateConfig(patch.config)
-      const meta: Partial<AcademyDraft> = { ...patch }
-      delete meta.config
-      if (Object.keys(meta).length > 0) persistAcademy(patch.config, meta)
-    } else {
-      persistAcademy(config, patch)
-    }
+    const updated = { ...academy, config, ...patch }
+    setUndoState((previous) => previous ? pushState(previous, editorSnapshot(updated)) : previous)
+    persistAcademy(updated.config, patch)
   }
 
   function handleUndo() {
     if (!undoState || !canUndo(undoState)) return
     const next = undo(undoState)
     setUndoState(next)
-    persistAcademy(next.present)
+    persistAcademy(next.present.config, { name: next.present.identity.name, description: next.present.identity.description, thumbnail: next.present.identity.thumbnail, audience: next.present.identity.audience })
   }
 
   function handleRedo() {
     if (!undoState || !canRedo(undoState)) return
     const next = redo(undoState)
     setUndoState(next)
-    persistAcademy(next.present)
+    persistAcademy(next.present.config, { name: next.present.identity.name, description: next.present.identity.description, thumbnail: next.present.identity.thumbnail, audience: next.present.identity.audience })
   }
 
   function handleAddBlock(type: BlockType, index?: number) {
@@ -285,17 +302,23 @@ export default function AcademyCanvasPage() {
   }
 
   function handleSave() {
-    if (!academy) return
+    if (!academy) return false
     if (saveTimerRef.current) clearTimeout(saveTimerRef.current)
     const updated = { ...academy, config, updatedAt: new Date().toISOString() }
-    saveAcademy(updated)
+    try { saveAcademy(updated) } catch {
+      setSaveStatus('dirty')
+      setSaveError(true)
+      return false
+    }
     setAcademy(updated)
     setSaveStatus("saved")
-    setTimeout(() => setSaveStatus("idle"), 2000)
+    setSaveError(false)
+    setTimeout(() => setSaveStatus((current) => current === 'saved' ? 'idle' : current), 2000)
+    return true
   }
 
   function handlePublish(changelog?: string) {
-    if (!academy) return
+    if (!academy) return false
     if (saveTimerRef.current) clearTimeout(saveTimerRef.current)
     const updated: AcademyDraft = {
       ...academy,
@@ -304,14 +327,22 @@ export default function AcademyCanvasPage() {
       publishedAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     }
-    saveAcademy(updated)
-    const newVersion = saveVersion(academy.id, config, { changelog })
+    let newVersion: AcademyVersion
+    try {
+      newVersion = publishAcademy(updated, changelog)
+    } catch (error) {
+      setSaveStatus("dirty")
+      setSaveError(true)
+      setPublishToast({ message: error instanceof Error ? error.message : "Não foi possível publicar. O rascunho foi preservado." })
+      return false
+    }
     setVersions((prev) => [...prev, newVersion])
     setLastPublishedConfig(JSON.parse(JSON.stringify(config)))
-    setAcademy(updated)
+    setAcademy({ ...updated, versions: [...versions, newVersion] })
     setSaveStatus("saved")
     const isFirstTime = versions.length === 0
     showPublishedToast(isFirstTime, academy.id)
+    return true
   }
 
   function showPublishedToast(isFirstPublish: boolean, academyId: string) {
@@ -320,13 +351,13 @@ export default function AcademyCanvasPage() {
     setPublishToast({
       message: isFirstPublish
         ? isUniversity
-          ? "Universidade publicada! Convide pessoas para acessar."
-          : "Academia publicada com sucesso!"
-        : "Nova versão publicada com sucesso!",
+          ? "Versão da universidade publicada no protótipo local."
+          : "Versão local da academia criada."
+        : "Nova versão local salva com sucesso.",
       cta: isFirstPublish && isUniversity
         ? {
-            label: "Convidar pessoas",
-            onClick: () => router.push(`/studio?tab=pessoas&invite=1`),
+            label: "Configurar acesso",
+            onClick: () => router.push("/studio/access"),
           }
         : undefined,
     })
@@ -335,10 +366,17 @@ export default function AcademyCanvasPage() {
 
   function handleRestoreVersion(version: AcademyVersion) {
     if (!academy) return
-    const restored = restoreVersion(academy.id, version.id)
+    let restored: AcademyDraft | null
+    try {
+      restored = restoreVersion(academy.id, version.id)
+    } catch {
+      setSaveStatus("dirty")
+      setPublishToast({ message: "Não foi possível restaurar a versão. O rascunho atual foi preservado." })
+      return
+    }
     if (!restored) return
     setAcademy(restored)
-    setUndoState(createUndoState(restored.config))
+    setUndoState(createUndoState(editorSnapshot(restored)))
     setSaveStatus("saved")
     setShowVersionHistory(false)
     setSelectedBlockId(null)
@@ -355,9 +393,7 @@ export default function AcademyCanvasPage() {
       setNameValue(academy?.name ?? "")
       return
     }
-    const updated = { ...academy, name: nameValue.trim(), config, updatedAt: new Date().toISOString() }
-    setAcademy(updated)
-    saveAcademy(updated)
+    handlePatchDraft({ name: nameValue.trim() })
   }
 
   useEffect(() => {
@@ -430,7 +466,7 @@ export default function AcademyCanvasPage() {
   if (!academy) {
     return (
       <div className="flex flex-col items-center justify-center min-h-screen gap-4">
-        <p className="text-lg text-gray-400">Universidade não encontrada</p>
+        <p className="text-lg text-gray-400">Página não encontrada</p>
         <Link
           href="/studio"
           className="text-sm text-violet-400 hover:text-violet-300 transition-colors underline underline-offset-4"
@@ -445,6 +481,7 @@ export default function AcademyCanvasPage() {
     ? config.components.find((b) => b.id === selectedBlockId) ?? null
     : null
   const status = STATUS_CONFIG[academy.status]
+  const unpublishedChanges = hasUnpublishedChanges(academy, versions.at(-1), config)
 
   return (
     <div
@@ -454,14 +491,15 @@ export default function AcademyCanvasPage() {
     >
       <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
       <StudioEditorToolbar
+        previewControls={<div ref={setZoomControlsTarget} />}
         name={academy.name}
         editingName={editingName}
         nameValue={nameValue}
-        statusLabel={status.label}
-        statusClassName={status.className}
+        statusLabel={unpublishedChanges ? 'Alterações não publicadas' : status.label}
+        statusClassName={unpublishedChanges ? STATUS_CONFIG.draft.className : status.className}
         onNameChange={setNameValue}
         onNameSubmit={handleNameSubmit}
-        onNameEditStart={() => setEditingName(true)}
+        onNameEditStart={() => { setNameValue(academy.name); setEditingName(true) }}
         onNameEditCancel={() => {
           setNameValue(academy.name)
           setEditingName(false)
@@ -475,20 +513,26 @@ export default function AcademyCanvasPage() {
         onHistory={() => setShowVersionHistory(true)}
         saveStatus={saveStatus}
         onPreview={() => {
+          if (!handleSave()) return
           window.open(`/studio/preview/${id}`, "_blank", "noopener,noreferrer")
         }}
         onSave={handleSave}
         onPublish={() => setShowPublishModal(true)}
         showBack
-        onBack={() => router.push(backTarget)}
+        onBack={() => { if (handleSave()) router.push(backTarget) }}
       />
 
       {/* Main content: left panel | canvas | right panel */}
+      {saveError && <div role="alert" className={feedbackStyles.saveError}>
+        <span>Não foi possível salvar neste navegador. Reduza o tamanho das imagens ou tente novamente. Suas alterações continuam abertas no editor.</span>
+        <button type="button" onClick={handleSave}>Tentar salvar</button>
+      </div>}
       <div className="flex flex-1 min-h-0 overflow-hidden">
         {isUniversity ? (
           <>
-            {/* Curadoria · Seções + Identidade; template é reset secundário. */}
+            {/* Navegação à esquerda, canvas ao centro e inspetor contextual à direita. */}
             <StudioSetupPanel
+              beforeNavigate={handleSave}
               scope="university"
               config={config}
               onUpdate={updateConfig}
@@ -496,9 +540,9 @@ export default function AcademyCanvasPage() {
               onLocateSection={handleLocateSection}
               selectedSectionId={selectedSectionId}
               onSelectedSectionIdChange={setSelectedSectionId}
-            />
-
+            >
             <UniversityCanvasEditor
+              zoomControlsTarget={zoomControlsTarget}
               config={config}
               onUpdate={updateConfig}
               viewport={viewport}
@@ -507,13 +551,13 @@ export default function AcademyCanvasPage() {
               onEditSection={setSelectedSectionId}
               onLocateSection={handleLocateSection}
             />
+            </StudioSetupPanel>
           </>
         ) : isAcademyPage ? (
           <>
-            {/* Tela unificada da academia · config completa à esquerda
-                (Personalizar/Conteúdos/Segmentação + Template/Paleta/Ordenar),
-                preview ao vivo à direita. */}
+            {/* A academia usa o mesmo layout dividido da universidade. */}
             <StudioSetupPanel
+              beforeNavigate={handleSave}
               scope="academy"
               config={config}
               onUpdate={updateConfig}
@@ -523,9 +567,9 @@ export default function AcademyCanvasPage() {
               onLocateSection={handleLocateSection}
               selectedSectionId={selectedSectionId}
               onSelectedSectionIdChange={setSelectedSectionId}
-            />
-
+            >
             <AcademyCanvasEditor
+              zoomControlsTarget={zoomControlsTarget}
               academyId={id}
               config={config}
               onUpdate={updateConfig}
@@ -538,6 +582,7 @@ export default function AcademyCanvasPage() {
               onEditSection={setSelectedSectionId}
               onLocateSection={handleLocateSection}
             />
+            </StudioSetupPanel>
           </>
         ) : (
           <>
@@ -627,6 +672,9 @@ export default function AcademyCanvasPage() {
         onClose={() => setShowPublishModal(false)}
         onPublish={(changelog) => handlePublish(changelog)}
         academyName={academy.name}
+        pageId={academy.id}
+        audience={academy.audience}
+        onViewPublished={() => router.push(`/studio/preview/${academy.id}?view=published`)}
         componentCount={config.components.length}
         nextVersionNumber={versions.length + 1}
         isFirstPublish={versions.length === 0}

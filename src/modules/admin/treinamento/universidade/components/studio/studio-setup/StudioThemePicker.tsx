@@ -9,7 +9,7 @@ export interface StudioThemePickerProps {
 
 type PaletteMode = "light" | "dark"
 
-/** Seletor de tema flat (sem CollapsibleSection) · dark rail do Studio. */
+/** Paleta atual primeiro; catálogo de temas disponível sob demanda. */
 export function StudioThemePicker({
   themeId,
   onThemeChange,
@@ -29,13 +29,14 @@ export function StudioThemePicker({
   const currentTheme = [...lightPresets, ...darkPresets].find((t) => t.id === themeId)
 
   return (
-    <div className={styles.root}>
-      <div className={styles.headingRow}>
-        <p className={styles.heading}>Paleta de cores</p>
+    <details className={styles.root}>
+      <summary className={styles.headingRow}>
+        <span className={styles.heading}>Paleta</span>
         <span className={styles.status}>
           {currentTheme ? currentTheme.name : "Padrão da página"}
         </span>
-      </div>
+      </summary>
+      <div className={styles.options}>
 
       <div className={styles.modeToggle} role="tablist" aria-label="Modo da paleta">
         <button
@@ -94,7 +95,8 @@ export function StudioThemePicker({
           Remover tema (voltar ao padrão)
         </button>
       ) : null}
-    </div>
+      </div>
+    </details>
   )
 }
 

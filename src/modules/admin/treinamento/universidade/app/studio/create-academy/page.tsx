@@ -121,6 +121,7 @@ export default function StudioCreateAcademyPage() {
     case "template":
       stepBody = (
         <TemplateStep
+          label="Templates da academia"
           templates={wizard.templates}
           selectedId={wizard.templateId}
           onSelect={handleSelectTemplate}
@@ -132,32 +133,12 @@ export default function StudioCreateAcademyPage() {
         <AcademyIdentityStep
           name={wizard.draftView.name}
           description={wizard.draftView.description ?? ""}
-          status={wizard.draftView.status}
           thumbnail={wizard.draftView.thumbnail ?? ""}
           themeId={wizard.config.themeId}
-          showTopBadge={wizard.config.academyContent?.hero?.showTopBadge !== false}
-          topBadgeText={wizard.config.academyContent?.hero?.topBadgeText ?? "TOP 10"}
           onNameChange={(name) => wizard.patchDraftMeta({ name })}
           onDescriptionChange={(description) => wizard.patchDraftMeta({ description })}
-          onStatusChange={(status) => wizard.patchDraftMeta({ status })}
           onThumbnailChange={(thumbnail) => wizard.patchDraftMeta({ thumbnail })}
           onThemeChange={wizard.setThemeId}
-          onShowTopBadgeChange={(showTopBadge) =>
-            wizard.setAcademyContent({
-              hero: {
-                ...wizard.config.academyContent?.hero,
-                showTopBadge,
-              },
-            })
-          }
-          onTopBadgeTextChange={(topBadgeText) =>
-            wizard.setAcademyContent({
-              hero: {
-                ...wizard.config.academyContent?.hero,
-                topBadgeText,
-              },
-            })
-          }
         />
       )
       break

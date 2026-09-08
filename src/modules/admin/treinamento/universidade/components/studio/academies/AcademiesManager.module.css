@@ -10,6 +10,28 @@
   color: var(--sl-text-primary);
 }
 
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--sl-spacing-xl);
+  margin-bottom: var(--sl-spacing-2xl);
+}
+
+.filters > :first-child { flex: 1; min-width: 200px; }
+.statusFilter { display: grid; gap: var(--sl-spacing-sm); font-size: var(--sl-text-sm); color: var(--sl-text-secondary); }
+.statusFilter select {
+  min-height: 40px;
+  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
+  border: 1px solid var(--sl-border-primary);
+  border-radius: var(--sl-radius-md);
+  color: var(--sl-text-primary);
+  background: var(--sl-bg-primary);
+}
+.statusFilter select:focus-visible { outline: 2px solid var(--sl-brand-500); outline-offset: 2px; }
+.academyCell { display: flex; align-items: center; gap: var(--sl-spacing-lg); }
+.academyCell img { width: 48px; height: 34px; object-fit: cover; border-radius: var(--sl-radius-sm); }
+
 .muted {
   color: var(--sl-text-tertiary);
 }

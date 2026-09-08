@@ -83,13 +83,13 @@ export function AcademyCreatePreview({
 
   const academyContentIds = useMemo(() => {
     const links = config.academyContents
-    if (!links) return undefined
+    if (!links) return []
     return links.filter((l) => l.visible).map((l) => l.contentId)
   }, [config.academyContents])
 
   const academyTrailIds = useMemo(() => {
     const links = config.academyTrails
-    if (!links) return undefined
+    if (!links) return []
     return links.filter((l) => l.visible).map((l) => l.trailId)
   }, [config.academyTrails])
 
@@ -234,7 +234,7 @@ export function AcademyCreatePreview({
             <span className={styles.dot} />
           </div>
           <div className={styles.address}>academia.smartleader.app</div>
-          <span className={styles.badge}>Preview</span>
+          <span className={styles.badge}>Prévia</span>
         </div>
 
         <div className={styles.scrollShell}>
@@ -252,6 +252,7 @@ export function AcademyCreatePreview({
                     academy={academy}
                     studioEditMode
                     reorderOnlyMode
+                    controlledCollections={ac}
                     controlledHero={ac.hero}
                     onHeroChange={(hero) => patchAc({ hero })}
                     controlledTabs={ac.tabs}

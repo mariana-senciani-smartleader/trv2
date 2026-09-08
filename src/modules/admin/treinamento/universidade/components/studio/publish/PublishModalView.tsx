@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import {
   X,
   Rocket,
@@ -19,6 +20,7 @@ import type { PublishModalViewProps } from "./PublishModalView.types"
 export function PublishModalView({
   open,
   phase = "form",
+  errorMessage,
   onClose,
   onPublish,
   academyName,
@@ -30,15 +32,26 @@ export function PublishModalView({
   onChangelogChange,
   changeChips,
   onChangeChipToggle,
-  audiencePreview,
+  audienceLabel,
+  reviewNotices = [],
+  publishBlocked = false,
+  onViewPublished,
   heroIcon,
   className,
 }: PublishModalViewProps) {
-  if (!open) return null
-
+  const dialogRef = useRef<HTMLDivElement>(null)
   const isPublishing = phase === "publishing"
   const isSuccess = phase === "success"
   const hasCustomHero = Boolean(heroIcon)
+
+  useEffect(() => {
+    if (!open) return
+    const previousFocus = document.activeElement
+    dialogRef.current?.focus()
+    return () => { if (previousFocus instanceof HTMLElement) previousFocus.focus() }
+  }, [open])
+
+  if (!open) return null
 
   return (
     <div
@@ -46,15 +59,28 @@ export function PublishModalView({
       role="dialog"
       aria-modal="true"
       aria-labelledby="publish-modal-title"
+      onKeyDown={(event) => {
+        if (event.key === 'Escape' && !isPublishing) { event.stopPropagation(); onClose() }
+        if (event.key !== 'Tab') return
+        const controls = Array.from(dialogRef.current?.querySelectorAll<HTMLElement>('button:not(:disabled), textarea:not(:disabled), a[href]') ?? [])
+        const first = controls[0]
+        const last = controls.at(-1)
+        if (!first) { event.preventDefault(); return }
+        if (event.shiftKey && (document.activeElement === first || document.activeElement === dialogRef.current)) {
+          event.preventDefault(); last?.focus()
+        } else if (!event.shiftKey && (document.activeElement === last || document.activeElement === dialogRef.current)) {
+          event.preventDefault(); first.focus()
+        }
+      }}
     >
       <div
         className={styles.backdrop}
-        onClick={isPublishing || isSuccess ? undefined : onClose}
+        onClick={isPublishing ? undefined : onClose}
         aria-hidden
       />
 
-      <div className={styles.dialog}>
-        {!isPublishing && !isSuccess ? (
+      <div className={styles.dialog} ref={dialogRef} tabIndex={-1}>
+        {!isPublishing ? (
           <button
             type="button"
             onClick={onClose}
@@ -72,15 +98,15 @@ export function PublishModalView({
                 <Check className={styles.iconLg} />
               </div>
               <h3 id="publish-modal-title" className={styles.title}>
-                {isFirstPublish
-                  ? "Universidade publicada!"
-                  : "Nova versão publicada!"}
+                Versão v{nextVersionNumber ?? 1} publicada
               </h3>
               <p className={styles.subtitle}>
-                {isFirstPublish
-                  ? "Agora você pode convidar pessoas para acessar."
-                  : "As alterações já estão visíveis para todos os usuários."}
+                {academyName} está pronta para conferir na experiência publicada deste protótipo.
               </p>
+              <div className={styles.actions}>
+                {onViewPublished ? <button type="button" className={styles.publishButton} onClick={onViewPublished}>Ver versão publicada</button> : null}
+                <button type="button" className={styles.cancelButton} onClick={onClose}>Continuar editando</button>
+              </div>
             </>
           ) : (
             <>
@@ -105,7 +131,7 @@ export function PublishModalView({
                 <div className={styles.statCard}>
                   <div className={styles.statLabel}>
                     <Layers className={styles.icon} />
-                    Componentes
+                    Seções configuradas
                   </div>
                   <div className={styles.statValue}>{componentCount}</div>
                 </div>
@@ -174,7 +200,7 @@ export function PublishModalView({
                   value={changelog}
                   onChange={(e) => onChangelogChange?.(e.target.value)}
                   placeholder="Ex: Atualizei o banner, adicionei nova seção de cursos..."
-                  rows={8}
+                  rows={4}
                   maxLength={280}
                   className={styles.textarea}
                   disabled={isPublishing}
@@ -182,64 +208,22 @@ export function PublishModalView({
                 <div className={styles.charCount}>{changelog.length}/280</div>
               </div>
 
-              {isFirstPublish || audiencePreview ? (
-                <div className={styles.warningBanner}>
-                  {audiencePreview && audiencePreview.people.length > 0 ? (
-                    <div className={styles.audienceAvatars} aria-hidden>
-                      {audiencePreview.people.map((person, index) => (
-                        <span
-                          key={person.id}
-                          className={styles.audienceAvatar}
-                          style={{
-                            zIndex: audiencePreview.people.length - index,
-                          }}
-                          title={person.label}
-                        >
-                          {person.avatarUrl ? (
-                            <img
-                              src={person.avatarUrl}
-                              alt=""
-                              className={styles.audienceAvatarImg}
-                            />
-                          ) : (
-                            <span className={styles.audienceAvatarInitials}>
-                              {person.initials}
-                            </span>
-                          )}
-                        </span>
-                      ))}
-                      {audiencePreview.total >
-                      audiencePreview.people.length ? (
-                        <span
-                          className={`${styles.audienceAvatar} ${styles.audienceAvatarMore}`}
-                          style={{ zIndex: 0 }}
-                        >
-                          +
-                          {audiencePreview.total -
-                            audiencePreview.people.length}
-                        </span>
-                      ) : null}
-                    </div>
-                  ) : (
-                    <AlertTriangle className={styles.iconAmber} />
-                  )}
-                  <p className={styles.warningText}>
-                    {audiencePreview
-                      ? audiencePreview.total === 0
-                        ? "Após publicar, a universidade ficará acessível para quem você convidar."
-                        : audiencePreview.total === 1
-                          ? "Após publicar, 1 pessoa terá acesso."
-                          : `Após publicar, ${audiencePreview.total} pessoas terão acesso.`
-                      : "Após publicar, a universidade ficará acessível para usuários convidados."}
-                  </p>
-                </div>
-              ) : null}
+              <div className={styles.review}>
+                <p><strong>Público</strong><br />{audienceLabel ?? 'Conforme as configurações de acesso.'}</p>
+                {reviewNotices.map((notice) => <p key={notice}>{notice}</p>)}
+                {publishBlocked ? <p role="alert">Configure o público antes de publicar. Feche esta janela e abra Público no editor.</p> : null}
+              </div>
+              <div className={styles.warningBanner}>
+                <AlertTriangle className={styles.iconAmber} />
+                <p className={styles.warningText}>Publicação de demonstração, salva neste navegador. Você poderá conferir esta versão sem alterar o rascunho.</p>
+              </div>
 
+              {errorMessage ? <p role="alert" className={styles.warningText}>{errorMessage}</p> : null}
               <div className={styles.actions}>
                 <button
                   type="button"
                   onClick={onPublish}
-                  disabled={isPublishing}
+                  disabled={isPublishing || publishBlocked}
                   className={styles.publishButton}
                 >
                   {isPublishing ? (

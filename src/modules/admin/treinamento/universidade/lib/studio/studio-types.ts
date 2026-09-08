@@ -152,6 +152,13 @@ export interface UniversityLandingState {
  * do studio corresponde a uma academia do catálogo.
  */
 export interface AcademyContentState {
+  /** Editorial highlights are opt-in. Undefined and [] never feature a record automatically. */
+  featuredContentIds?: string[]
+  featuredTrailIds?: string[]
+  /** Undefined lists linked trails not featured above; [] intentionally hides the grid's items. */
+  gridTrailIds?: string[]
+  /** Undefined category selections derive from linked catalog categories; [] intentionally empties a row. */
+  categoryContentIds?: Record<string, string[]>
   /** Estado do hero banner da página interna. */
   hero?: {
     /** Override da imagem de fundo (data URL ou path). */
@@ -160,6 +167,7 @@ export interface AcademyContentState {
     showSeriesBadge?: boolean
     /** Texto do badge "Series" (default: "Series"). */
     seriesLabel?: string
+    seriesLogoUrl?: string
     /** Override do título principal. */
     title?: string
     /** Mostrar o badge "TOP 10". */
@@ -174,13 +182,16 @@ export interface AcademyContentState {
     showPrimaryButton?: boolean
     /** Texto do botão primário. */
     primaryButtonText?: string
+    primaryContentId?: string
     /** Mostrar o botão secundário ("More info"). */
     showSecondaryButton?: boolean
     /** Texto do botão secundário. */
     secondaryButtonText?: string
+    secondaryContentId?: string
   }
   /** Labels customizados das abas Todos/Conteúdo / Conteúdos / Trilhas / Favoritos. */
   tabs?: {
+    showScopeFilter?: boolean
     conteudoLabel?: string
     /** Aba Conteúdos (academia · ao lado de Trilhas). */
     conteudosLabel?: string
@@ -271,11 +282,16 @@ export type AcademyStatus = "draft" | "approval" | "approved" | "published" | "a
  * (AND entre dimensões, OR dentro da dimensão).
  */
 export interface AcademyAudience {
+  /** Explicitly unresolved audience on copies; unlike legacy undefined, grants no access. */
+  configured?: boolean
+  includedPersonIds?: string[]
   mode: "all" | "segmented"
   filters: Partial<Record<SegmentDimension, string[]>>
 }
 
 export interface AcademyDraft {
+  deletedAt?: string
+  versions?: AcademyVersion[]
   id: string
   name: string
   status: AcademyStatus
@@ -291,6 +307,7 @@ export interface AcademyDraft {
 }
 
 export interface AcademyVersion {
+  identity?: Pick<AcademyDraft, 'name' | 'description' | 'thumbnail' | 'audience'>
   id: string
   academyId: string
   version: number
@@ -300,10 +317,10 @@ export interface AcademyVersion {
   changelog?: string
 }
 
-export interface UndoState {
-  past: PageConfig[]
-  present: PageConfig
-  future: PageConfig[]
+export interface UndoState<T = PageConfig> {
+  past: T[]
+  present: T
+  future: T[]
 }
 
 /** Papel do usuário na universidade. */

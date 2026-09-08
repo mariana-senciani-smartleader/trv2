@@ -1,6 +1,7 @@
-import type { ReactNode } from "react"
-import { Eye, EyeOff } from "lucide-react"
-import styles from "./SectionCopyEditor.module.css"
+import { useId, type ReactNode } from 'react'
+import { Eye, EyeOff, RotateCcw } from 'lucide-react'
+import { InspectorSection } from './InspectorSection'
+import styles from './SectionCopyEditor.module.css'
 
 export interface SectionCopyExtraField {
   key: string
@@ -8,11 +9,15 @@ export interface SectionCopyExtraField {
   value: string
   hidden: boolean
   onChange: (value: string) => void
-  onHiddenChange: (hidden: boolean) => void
+  onHiddenChange?: (hidden: boolean) => void
+  /** Só definir quando existe texto próprio a descartar · o botão some sem isso. */
+  onReset?: () => void
+  multiline?: boolean
 }
 
 export interface SectionCopyEditorProps {
   sectionLabel: string
+  groupTitle?: string
   titleLabel?: string
   subtitleLabel?: string
   title: string
@@ -23,125 +28,57 @@ export interface SectionCopyEditorProps {
   onSubtitleChange: (value: string) => void
   onTitleHiddenChange: (hidden: boolean) => void
   onSubtitleHiddenChange: (hidden: boolean) => void
+  /** Só definir quando existe texto próprio a descartar · o botão some sem isso. */
+  onTitleReset?: () => void
+  onSubtitleReset?: () => void
   showTitleFields?: boolean
   extras?: SectionCopyExtraField[]
   hint?: string
   children?: ReactNode
 }
 
-/**
- * Painel contextual do rail · edita título/subtítulo do bloco selecionado
- * e permite ocultar cada campo na prévia.
- */
 export function SectionCopyEditor({
-  sectionLabel,
-  titleLabel = "Título",
-  subtitleLabel = "Subtítulo",
-  title,
-  subtitle,
-  titleHidden,
-  subtitleHidden,
-  onTitleChange,
-  onSubtitleChange,
-  onTitleHiddenChange,
-  onSubtitleHiddenChange,
-  showTitleFields = true,
-  extras,
-  hint,
-  children,
+  sectionLabel, groupTitle = 'Texto', titleLabel = 'Título', subtitleLabel = 'Subtítulo', title, subtitle,
+  titleHidden, subtitleHidden, onTitleChange, onSubtitleChange, onTitleHiddenChange,
+  onSubtitleHiddenChange, onTitleReset, onSubtitleReset, showTitleFields = true, extras = [], hint, children,
 }: SectionCopyEditorProps) {
-  return (
-    <div className={styles.root}>
-      <p className={styles.kicker}>Bloco</p>
-      <p className={styles.heading}>{sectionLabel}</p>
-      {hint ? <p className={styles.hint}>{hint}</p> : null}
-
-      {showTitleFields ? (
-        <>
-          <div className={styles.field}>
-            <div className={styles.fieldHead}>
-              <span className={styles.fieldLabel}>{titleLabel}</span>
-              <button
-                type="button"
-                className={styles.hideBtn}
-                onClick={() => onTitleHiddenChange(!titleHidden)}
-                aria-pressed={titleHidden}
-                aria-label={titleHidden ? `Mostrar ${titleLabel}` : `Ocultar ${titleLabel}`}
-              >
-                {titleHidden ? <EyeOff size={14} aria-hidden /> : <Eye size={14} aria-hidden />}
-                {titleHidden ? "Oculto" : "Ocultar"}
-              </button>
-            </div>
-            <input
-              id="section-copy-title"
-              type="text"
-              className={styles.control}
-              value={title}
-              onChange={(e) => onTitleChange(e.target.value)}
-              disabled={titleHidden}
-              aria-label={titleLabel}
-            />
-          </div>
-
-          <div className={styles.field}>
-            <div className={styles.fieldHead}>
-              <span className={styles.fieldLabel}>{subtitleLabel}</span>
-              <button
-                type="button"
-                className={styles.hideBtn}
-                onClick={() => onSubtitleHiddenChange(!subtitleHidden)}
-                aria-pressed={subtitleHidden}
-                aria-label={
-                  subtitleHidden ? `Mostrar ${subtitleLabel}` : `Ocultar ${subtitleLabel}`
-                }
-              >
-                {subtitleHidden ? <EyeOff size={14} aria-hidden /> : <Eye size={14} aria-hidden />}
-                {subtitleHidden ? "Oculto" : "Ocultar"}
-              </button>
-            </div>
-            <textarea
-              id="section-copy-subtitle"
-              className={styles.textarea}
-              value={subtitle}
-              onChange={(e) => onSubtitleChange(e.target.value)}
-              disabled={subtitleHidden}
-              rows={3}
-              aria-label={subtitleLabel}
-            />
-          </div>
-        </>
-      ) : null}
-
-      {extras?.map((extra) => (
-        <div key={extra.key} className={styles.field}>
-          <div className={styles.fieldHead}>
-            <span className={styles.fieldLabel}>{extra.label}</span>
-            <button
-              type="button"
-              className={styles.hideBtn}
-              onClick={() => extra.onHiddenChange(!extra.hidden)}
-              aria-pressed={extra.hidden}
-              aria-label={
-                extra.hidden ? `Mostrar ${extra.label}` : `Ocultar ${extra.label}`
-              }
-            >
-              {extra.hidden ? <EyeOff size={14} aria-hidden /> : <Eye size={14} aria-hidden />}
-              {extra.hidden ? "Oculto" : "Ocultar"}
-            </button>
-          </div>
-          <input
-            id={`section-copy-${extra.key}`}
-            type="text"
-            className={styles.control}
-            value={extra.value}
-            onChange={(e) => extra.onChange(e.target.value)}
-            disabled={extra.hidden}
-            aria-label={extra.label}
-          />
+  const prefix = useId()
+  const fields: SectionCopyExtraField[] = [
+    ...(showTitleFields ? [
+      { key: 'title', label: titleLabel, value: title, hidden: titleHidden, onChange: onTitleChange, onHiddenChange: onTitleHiddenChange, onReset: onTitleReset },
+      { key: 'subtitle', label: subtitleLabel, value: subtitle, hidden: subtitleHidden, onChange: onSubtitleChange, onHiddenChange: onSubtitleHiddenChange, onReset: onSubtitleReset, multiline: true },
+    ] : []),
+    ...extras,
+  ]
+  return <div className={styles.root}>
+    {fields.length > 0 && <InspectorSection title={groupTitle} hint={hint}>
+      {fields.map((field) => <div key={field.key} className={styles.propertyRow}>
+        <label className={styles.fieldLabel} htmlFor={`${prefix}-${field.key}`}>{field.label}</label>
+        <div className={styles.controlGroup}>
+          {field.multiline ? <textarea
+            id={`${prefix}-${field.key}`} name={field.key} className={styles.textarea}
+            value={field.value} onChange={(event) => field.onChange(event.target.value)}
+            disabled={field.hidden} rows={3}
+          /> : <input
+            id={`${prefix}-${field.key}`} name={field.key} type="text" className={styles.control}
+            value={field.value} onChange={(event) => field.onChange(event.target.value)} disabled={field.hidden}
+          />}
+          {field.onReset && <button type="button" className={styles.hideBtn}
+            onClick={() => field.onReset?.()}
+            aria-label={`Restaurar ${field.label}`}
+            title={`Restaurar ${field.label} para o texto padrão`}>
+            <RotateCcw size={14} aria-hidden />
+          </button>}
+          {field.onHiddenChange && <button type="button" className={styles.hideBtn}
+            onClick={() => field.onHiddenChange?.(!field.hidden)} aria-pressed={field.hidden}
+            aria-label={`${field.hidden ? 'Mostrar' : 'Ocultar'} ${field.label}`}
+            title={`${field.hidden ? 'Mostrar' : 'Ocultar'} ${field.label} na página`}>
+            {field.hidden ? <EyeOff size={14} aria-hidden /> : <Eye size={14} aria-hidden />}
+          </button>}
         </div>
-      ))}
-
-      {children}
-    </div>
-  )
+      </div>)}
+    </InspectorSection>}
+    {fields.length === 0 && !children && <InspectorSection title={sectionLabel} hint={hint}><p className={styles.hint}>Selecione um item para configurar.</p></InspectorSection>}
+    {children}
+  </div>
 }

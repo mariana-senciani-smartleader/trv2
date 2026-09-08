@@ -1,6 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react"
-import { Pencil, Plus, Trash2 } from "lucide-react"
+import { ArrowUp, ArrowDown, Pencil, Plus, Trash2, MoreHorizontal } from "lucide-react"
+import { DropdownMenu } from '@smartleader/ui'
+import { InspectorSection } from './InspectorSection'
+import type { ReactNode } from 'react'
 import styles from "./LinkedAcademiesEditor.module.css"
+import { normalizeSearch } from '@/lib/studio/content-filters'
 
 export interface LinkedListItem {
   id: string
@@ -18,7 +22,9 @@ export interface LinkedItemsEditorProps {
   onAdd: (id: string) => void
   onRemove: (id: string) => void
   onEdit?: (id: string) => void
+  onReorder?: (ids: string[]) => void
   minItems?: number
+  hint?: ReactNode
 }
 
 export function LinkedItemsEditor({
@@ -31,16 +37,18 @@ export function LinkedItemsEditor({
   onAdd,
   onRemove,
   onEdit,
+  onReorder,
   minItems = 0,
+  hint,
 }: LinkedItemsEditorProps) {
   const [pickerOpen, setPickerOpen] = useState(false)
   const [search, setSearch] = useState("")
   const pickerRef = useRef<HTMLDivElement>(null)
 
   const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase()
+    const q = normalizeSearch(search.trim())
     if (!q) return available
-    return available.filter((item) => item.name.toLowerCase().includes(q))
+    return available.filter((item) => normalizeSearch(item.name).includes(q))
   }, [available, search])
 
   useEffect(() => {
@@ -55,15 +63,22 @@ export function LinkedItemsEditor({
   }, [pickerOpen])
 
   const canRemove = items.length > minItems
+  function move(index: number, offset: number) {
+    const ids = items.map((item) => item.id)
+    const target = index + offset
+    if (target < 0 || target >= ids.length) return
+    ;[ids[index], ids[target]] = [ids[target], ids[index]]
+    onReorder?.(ids)
+  }
 
   return (
+    <InspectorSection title={label} hint={hint}>
     <div className={styles.root}>
-      <p className={styles.label}>{label}</p>
       {items.length === 0 ? (
         <p className={styles.empty}>{emptyLabel}</p>
       ) : (
         <ul className={styles.list} aria-label={label}>
-          {items.map((item) => (
+          {items.map((item, index) => (
             <li key={item.id} className={styles.row}>
               {item.thumbnail ? (
                 <img src={item.thumbnail} alt="" className={styles.thumb} />
@@ -73,50 +88,37 @@ export function LinkedItemsEditor({
               <span className={styles.name} title={item.name}>
                 {item.name}
               </span>
-              <div className={styles.actions}>
-                {onEdit ? (
-                  <button
-                    type="button"
-                    className={styles.action}
-                    onClick={() => onEdit(item.id)}
-                    aria-label={`Editar ${item.name}`}
-                  >
-                    <Pencil size={12} strokeWidth={2} aria-hidden />
-                    Editar
-                  </button>
-                ) : null}
-                <button
-                  type="button"
-                  className={styles.actionDanger}
-                  onClick={() => onRemove(item.id)}
-                  disabled={!canRemove}
-                  aria-label={`Remover ${item.name}`}
-                >
-                  <Trash2 size={12} strokeWidth={2} aria-hidden />
-                  Remover
-                </button>
-              </div>
+              <DropdownMenu trigger={<button type="button" className={styles.action} aria-label={`Ações de ${item.name}`}><MoreHorizontal size={16} aria-hidden /></button>}
+                items={[
+                  ...(onEdit ? [{ id: 'edit', label: 'Editar apresentação', icon: <Pencil size={14} />, onSelect: () => onEdit(item.id) }] : []),
+                  ...(onReorder ? [
+                    { id: 'up', label: 'Mover para cima', icon: <ArrowUp size={14} />, disabled: index === 0, onSelect: () => move(index, -1) },
+                    { id: 'down', label: 'Mover para baixo', icon: <ArrowDown size={14} />, disabled: index === items.length - 1, onSelect: () => move(index, 1) },
+                  ] : []),
+                  { id: 'remove', label: 'Remover da seção', icon: <Trash2 size={14} />, disabled: !canRemove, onSelect: () => onRemove(item.id) },
+                ]}
+              />
             </li>
           ))}
         </ul>
       )}
 
       {available.length > 0 ? (
-        <div className={styles.pickerWrap} ref={pickerRef}>
+        <div className={styles.pickerWrap} ref={pickerRef} onKeyDown={(event) => { if (event.key === 'Escape' && pickerOpen) { event.stopPropagation(); setPickerOpen(false); pickerRef.current?.querySelector('button')?.focus() } }}>
           <button
             type="button"
             className={styles.addBtn}
             aria-expanded={pickerOpen}
-            aria-haspopup="listbox"
             onClick={() => setPickerOpen((open) => !open)}
           >
             <Plus size={14} strokeWidth={2} aria-hidden />
             {addLabel}
           </button>
           {pickerOpen ? (
-            <div className={styles.menu} role="listbox">
+            <div className={styles.menu}>
               <input
                 type="text"
+                name="linked-item-search"
                 className={styles.search}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -133,7 +135,6 @@ export function LinkedItemsEditor({
                       key={item.id}
                       type="button"
                       className={styles.menuItem}
-                      role="option"
                       onClick={() => {
                         onAdd(item.id)
                         setPickerOpen(false)
@@ -155,5 +156,6 @@ export function LinkedItemsEditor({
         </div>
       ) : null}
     </div>
+    </InspectorSection>
   )
 }
