@@ -78,10 +78,10 @@ type PermissionLevel = 'allowed' | 'own-only' | 'denied';
 (chave, controle, título, subtítulo, ícone) e os defaults saem dele
 automaticamente. Nada de branch por item na UI.
 
-Grupo pode ter `notice` · vira um `Alert` (`color="warning"`, `size="full-width"`,
-sem `onClose`, então permanente) logo abaixo do group button. Hoje só o
-Administrador Comum tem, avisando que restrição de unidade se sobrepõe às
-permissões configuradas. Aviso novo é campo no grupo, não condicional na UI.
+Grupo pode ter `notice` · vira um `Alert` (`color="warning"`, sem `onClose`, então
+permanente) logo abaixo do group button. Hoje só o Administrador Comum tem,
+avisando que restrição de unidade se sobrepõe às permissões configuradas. Aviso
+novo é campo no grupo, não condicional na UI.
 
 **Estado**: `localStorage` na chave `sl-setup-permissions`, no padrão de
 `sl-profile`/`sl-theme`. O store faz merge com os defaults · item novo entra com
@@ -101,6 +101,11 @@ pra Context split (ver `../conventions/contexts.md`).
   modal que tem `Select` dentro acima de 1000.
 - **`ModuleHeader.actions` é descartado em silêncio** se `onSearchChange` não for
   passado · a busca é obrigatória pra os botões aparecerem no card.
+- **`Alert size="full-width"` não é "banner que ocupa a largura toda"** · é banner
+  de sangrar no container: zera radius e as bordas de cima e laterais, deixando só
+  a inferior (feito pra encostar nas bordas de uma página ou header). Dentro de
+  container com padding ele parece quebrado, faltando borda. Pra aviso dentro de
+  card/modal, usar o default `"floating"`.
 - Primeiro uso do **`Table` do DS** no Nutshell (o resto do repo é `<table>`
   hand-rolled). Diferença visual vs Figma → `.sml-ui-pending/`, nunca CSS local.
 - **Drawer flush** · o `SetupNav` encosta no navigation rail e ocupa a altura toda

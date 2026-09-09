@@ -71,13 +71,11 @@ export default function PermissionsModal({
       </div>
 
       {activeGroup.notice && (
-        /* Sem `onClose` de propósito · é ressalva permanente, não notificação. */
-        <Alert
-          className={styles.notice}
-          color="warning"
-          size="full-width"
-          title={activeGroup.notice}
-        />
+        /* `size` fica no default "floating" · o "full-width" zera radius e as
+           bordas de cima/laterais de propósito (é banner de sangrar no container,
+           só borda inferior), o que quebra dentro do corpo com padding da modal.
+           Sem `onClose` · é ressalva permanente, não notificação. */
+        <Alert className={styles.notice} color="warning" title={activeGroup.notice} />
       )}
 
       {activeGroup.sections.map((section) => (
