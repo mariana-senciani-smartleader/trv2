@@ -31,6 +31,14 @@ export interface SourceLocation {
   file: string;
   line: number;
   column: number;
+  /** URL do módulo servido pelo Vite · chave do sourcemap. */
+  url: string;
+  /**
+   * `true` quando linha e coluna já passaram pelo sourcemap, ou seja, apontam
+   * pro ARQUIVO EM DISCO. Quando `false`, a posição é a do módulo transformado
+   * e **não deve ser exibida** · ver o bloco sobre o desvio, abaixo.
+   */
+  mapped: boolean;
 }
 
 export interface ElementDescription {
@@ -97,6 +105,129 @@ function toRepoPath(url: string): string | null {
   return match ? match[1] : null;
 }
 
+/* ─── Tradução da posição · sourcemap ──────────────────────────────────────
+
+   A pilha do `_debugStack` traz a posição no MÓDULO TRANSFORMADO pelo Vite, não
+   no arquivo em disco. O browser só aplica sourcemap na exibição do DevTools; a
+   string de `error.stack` continua com a posição gerada.
+
+   O desvio não é constante, ele CRESCE ao longo do arquivo · cada import
+   reescrito e cada JSX expandido em `jsxDEV(...)` acrescenta linhas. Medido em
+   08/09/2026 no `WhiteboardWelcomeModal.tsx`: a pilha dizia 100, o título está
+   na 59. Quarenta e um de erro.
+
+   Isso é pior que não ter linha nenhuma: manda quem lê pro lugar errado com a
+   confiança de um número exato. Por isso a posição só é exibida depois de
+   passar por aqui, e some quando a tradução falha.
+
+   O Vite serve o módulo com sourcemap inline em base64 · basta buscar o mesmo
+   URL (já em cache do browser) e decodificar. */
+
+const VLQ_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+
+/** Decodifica um segmento VLQ base64 em seus campos numéricos. */
+function decodeVlq(segment: string): number[] {
+  const out: number[] = [];
+  let shift = 0;
+  let value = 0;
+  for (const char of segment) {
+    const digit = VLQ_CHARS.indexOf(char);
+    if (digit < 0) return out;
+    value += (digit & 31) << shift;
+    if (digit & 32) {
+      shift += 5;
+    } else {
+      const negative = value & 1;
+      value >>= 1;
+      out.push(negative ? -value : value);
+      value = 0;
+      shift = 0;
+    }
+  }
+  return out;
+}
+
+type Mapper = (line: number, column: number) => { line: number; column: number } | null;
+
+/** Constrói o buscador de posição original a partir do campo `mappings`. */
+function buildMapper(mappings: string): Mapper {
+  const porLinha: Array<Array<[number, number, number]>> = [];
+  let srcLine = 0;
+  let srcColumn = 0;
+  for (const linha of mappings.split(';')) {
+    let genColumn = 0;
+    const segmentos: Array<[number, number, number]> = [];
+    for (const raw of linha.split(',')) {
+      if (!raw) continue;
+      const campos = decodeVlq(raw);
+      genColumn += campos[0] ?? 0;
+      if (campos.length >= 4) {
+        srcLine += campos[2];
+        srcColumn += campos[3];
+        segmentos.push([genColumn, srcLine, srcColumn]);
+      }
+    }
+    porLinha.push(segmentos);
+  }
+
+  return (line, column) => {
+    const segmentos = porLinha[line - 1];
+    if (!segmentos || segmentos.length === 0) return null;
+    /* O segmento válido é o último que começa antes da coluna procurada. */
+    let escolhido = segmentos[0];
+    for (const seg of segmentos) {
+      if (seg[0] <= column - 1) escolhido = seg;
+      else break;
+    }
+    return { line: escolhido[1] + 1, column: escolhido[2] + 1 };
+  };
+}
+
+const mapperCache = new Map<string, Mapper | null>();
+const emVoo = new Map<string, Promise<void>>();
+
+/**
+ * Busca e decodifica o sourcemap de um módulo · idempotente e cacheado.
+ *
+ * Retorna quando o mapa está pronto (ou marcado como impossível). O overlay
+ * chama isso ao passar o mouse e redesenha depois, então a primeira vez num
+ * arquivo mostra o caminho sem linha, e da segunda em diante já vem completo.
+ */
+export function primeSourceMap(url: string): Promise<void> {
+  if (mapperCache.has(url)) return Promise.resolve();
+  const jaPedido = emVoo.get(url);
+  if (jaPedido) return jaPedido;
+
+  const pedido = fetch(url)
+    .then((r) => (r.ok ? r.text() : ''))
+    .then((texto) => {
+      const inline = texto.match(/sourceMappingURL=data:application\/json;(?:charset=[^;]+;)?base64,([A-Za-z0-9+/=]+)/);
+      if (!inline) {
+        mapperCache.set(url, null);
+        return;
+      }
+      const mapa = JSON.parse(atob(inline[1])) as { mappings?: string };
+      mapperCache.set(url, mapa.mappings ? buildMapper(mapa.mappings) : null);
+    })
+    .catch(() => {
+      mapperCache.set(url, null);
+    })
+    .finally(() => {
+      emVoo.delete(url);
+    });
+
+  emVoo.set(url, pedido);
+  return pedido;
+}
+
+/** Aplica o sourcemap se ele já estiver em cache · nunca bloqueia o hover. */
+function traduzir(loc: SourceLocation): SourceLocation {
+  const mapper = mapperCache.get(loc.url);
+  if (!mapper) return loc;
+  const original = mapper(loc.line, loc.column);
+  return original ? { ...loc, line: original.line, column: original.column, mapped: true } : loc;
+}
+
 /**
  * Primeiro quadro da pilha que aponta para código do projeto.
  *
@@ -113,7 +244,13 @@ function parseSource(stack: string | undefined): SourceLocation | null {
     if (!position) continue;
     const file = toRepoPath(position[1]);
     if (!file) continue;
-    return { file, line: Number(position[2]), column: Number(position[3]) };
+    return traduzir({
+      file,
+      line: Number(position[2]),
+      column: Number(position[3]),
+      url: position[1],
+      mapped: false,
+    });
   }
   return null;
 }
@@ -158,7 +295,13 @@ export function describeElement(el: Element): ElementDescription {
 /** Bloco de texto que vai pra área de transferência. */
 export function formatDescription(d: ElementDescription, route: string): string {
   const lines: string[] = [];
-  if (d.source) lines.push(`${d.source.file}:${d.source.line}:${d.source.column}`);
+  if (d.source) {
+    /* Sem tradução, a posição é a do módulo transformado · o caminho sozinho é
+       mais útil que um número errado. */
+    lines.push(d.source.mapped
+      ? `${d.source.file}:${d.source.line}:${d.source.column}`
+      : `${d.source.file}`);
+  }
   if (d.chain.length) lines.push(`Componente: ${d.chain.slice(0, 4).join(' ← ')}`);
   lines.push(`Elemento: <${d.tag}>`);
   if (d.moduleClasses.length) lines.push(`Classe CSS: .${d.moduleClasses.join(' .')}`);

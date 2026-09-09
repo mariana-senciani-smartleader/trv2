@@ -9,6 +9,7 @@ import {
   PICKER_TOGGLE_SELECTOR,
   describeElement,
   formatDescription,
+  primeSourceMap,
   type ElementDescription,
 } from './componentSource';
 import styles from './ComponentPicker.module.css';
@@ -44,7 +45,20 @@ function PickerOverlay({ onCopy }: { onCopy: (payload: string) => void }) {
       setHovered(null);
       return;
     }
-    setHovered({ rect: el.getBoundingClientRect(), description: describeElement(el) });
+    const description = describeElement(el);
+    setHovered({ rect: el.getBoundingClientRect(), description });
+
+    /* A posição da pilha é a do módulo transformado · sem o sourcemap ela erra
+       por dezenas de linhas no fim de um arquivo grande. Busca o mapa (uma vez
+       por arquivo, depois é cache) e redesenha com a linha real. Até lá o
+       rótulo mostra só o caminho, que é honesto. */
+    const { source } = description;
+    if (source && !source.mapped) {
+      void primeSourceMap(source.url).then(() => {
+        if (!el.isConnected) return;
+        setHovered({ rect: el.getBoundingClientRect(), description: describeElement(el) });
+      });
+    }
   }, []);
 
   const handleClick = useCallback(
@@ -190,7 +204,7 @@ function PickerOverlay({ onCopy }: { onCopy: (payload: string) => void }) {
               <>
                 <br />
                 <span className={styles.labelSource}>
-                  {source.file}:{source.line}
+                  {source.mapped ? `${source.file}:${source.line}` : source.file}
                 </span>
               </>
             )}

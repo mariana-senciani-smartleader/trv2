@@ -30,6 +30,46 @@ leitura do fiber quebrar, a alternativa é um plugin Vite com parser, não a op�
 **Consequência:** funciona só em dev. Em produção o `_debugStack` não existe · o componente inteiro
 retorna `null` sob `import.meta.env.DEV`.
 
+## A linha vinha do módulo transformado, não do arquivo
+
+**Achado pela frente mobile em 08/09/2026, e o desktop tinha o mesmo defeito.**
+
+A pilha do `_debugStack` traz a posição no módulo **depois** da transformação do
+Vite. O browser aplica sourcemap na exibição do DevTools, mas a string de
+`error.stack` continua com a posição gerada · e cada import reescrito e cada JSX
+expandido em `jsxDEV(...)` acrescenta linhas.
+
+Por isso o desvio **cresce ao longo do arquivo**. Medido aqui:
+
+| Arquivo | A pilha dizia | Estava em | Erro |
+| --- | --- | --- | --- |
+| `AdminInicio.tsx` (49 linhas) | 35 | 25 | 10 |
+| `WhiteboardWelcomeModal.tsx` (133 linhas) | 100 | 59 | **41** |
+
+Trinta e cinco apontava pro `<AgendaEmptyState>`, um elemento sem relação com o
+que estava sob o cursor. **Isso é pior que não ter linha nenhuma**: manda quem
+lê pro lugar errado com a confiança de um número exato.
+
+### O conserto
+
+O Vite serve cada módulo com **sourcemap inline em base64**. `primeSourceMap()`
+busca o mesmo URL (já em cache do browser), decodifica o `mappings` VLQ e monta
+um buscador de posição; `traduzir()` aplica quando o mapa já está em memória.
+Cache por módulo, uma busca por arquivo.
+
+Duas consequências de desenho:
+
+- **Assíncrono, sem travar o hover.** A primeira passada num arquivo mostra só o
+  caminho; o mapa chega e o rótulo redesenha com a linha. Da segunda em diante é
+  instantâneo.
+- **Sem tradução, sem linha.** `SourceLocation.mapped` marca o que passou pelo
+  mapa. Quando falha, o rótulo e o bloco copiado mostram só o caminho do
+  arquivo · a regra é a do achado: número errado é pior que número ausente.
+
+Validado contra o disco em dois pontos: `ComponentPicker.tsx` gerado 243 → 239,
+que é exatamente a linha do `<button`; e o título do módulo Início, que a pilha
+punha em 35 e o mapa põe em 25, onde está o `title="Módulo Início"`.
+
 ## Estrutura
 
 - `contexts/ComponentPickerContext.ts` + `ComponentPickerProvider.tsx` (split do invariante 9)
