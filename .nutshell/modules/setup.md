@@ -78,6 +78,11 @@ type PermissionLevel = 'allowed' | 'own-only' | 'denied';
 (chave, controle, título, subtítulo, ícone) e os defaults saem dele
 automaticamente. Nada de branch por item na UI.
 
+Grupo pode ter `notice` · vira um `Alert` (`color="warning"`, `size="full-width"`,
+sem `onClose`, então permanente) logo abaixo do group button. Hoje só o
+Administrador Comum tem, avisando que restrição de unidade se sobrepõe às
+permissões configuradas. Aviso novo é campo no grupo, não condicional na UI.
+
 **Estado**: `localStorage` na chave `sl-setup-permissions`, no padrão de
 `sl-profile`/`sl-theme`. O store faz merge com os defaults · item novo entra com
 default, item removido cai fora, valor corrompido é descartado. O modal edita um

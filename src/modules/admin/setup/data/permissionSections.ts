@@ -84,6 +84,8 @@ export const PERMISSION_GROUPS: PermissionGroup[] = [
   {
     id: 'common-admin',
     label: 'Administrador Comum',
+    notice:
+      'Admins com restrição de unidade visualizam e podem agir apenas sobre os registros acessíveis pela sua unidade, independentemente das permissões configuradas.',
     sections: [
       {
         id: 'evaluations',

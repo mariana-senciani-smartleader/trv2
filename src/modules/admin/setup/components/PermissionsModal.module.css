@@ -3,6 +3,10 @@
   margin-bottom: var(--sl-spacing-xl);
 }
 
+.notice {
+  margin-bottom: var(--sl-spacing-xl);
+}
+
 .section {
   display: flex;
   flex-direction: column;

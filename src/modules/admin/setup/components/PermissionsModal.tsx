@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, Modal, SegmentedControl } from '@smartleader/ui';
+import { Alert, Button, Modal, SegmentedControl } from '@smartleader/ui';
 import { PERMISSION_GROUPS } from '../data/permissionSections';
 import type { PermissionGroupId, PermissionLevel, PermissionSettings } from '../types';
 import PermissionCard from './PermissionCard';
@@ -69,6 +69,16 @@ export default function PermissionsModal({
           }))}
         />
       </div>
+
+      {activeGroup.notice && (
+        /* Sem `onClose` de propósito · é ressalva permanente, não notificação. */
+        <Alert
+          className={styles.notice}
+          color="warning"
+          size="full-width"
+          title={activeGroup.notice}
+        />
+      )}
 
       {activeGroup.sections.map((section) => (
         <section key={section.id} className={styles.section}>

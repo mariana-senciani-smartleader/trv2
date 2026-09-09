@@ -52,6 +52,8 @@ export interface PermissionSection {
 export interface PermissionGroup {
   id: PermissionGroupId;
   label: string;
+  /** Aviso fixo abaixo do group button · ressalva que vale pro grupo inteiro. */
+  notice?: string;
   sections: PermissionSection[];
 }
 
