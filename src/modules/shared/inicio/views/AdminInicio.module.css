@@ -1,0 +1,75 @@
+/* Atalhos da Timeline do admin · grid que cresce conforme novos módulos
+   ganharem entrada própria aqui. */
+.shortcutGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--sl-spacing-xl);
+}
+
+.shortcut {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+  padding: var(--sl-spacing-xl);
+  background: var(--sl-bg-primary);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+  cursor: pointer;
+  text-align: left;
+  font-family: var(--sl-font-family-body);
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.shortcut:hover {
+  border-color: var(--sl-border-primary);
+  box-shadow: 0 1px 2px 0 rgba(10, 13, 18, 0.05);
+}
+
+.shortcut:focus-visible {
+  outline: 2px solid var(--sl-brand-600);
+  outline-offset: 2px;
+}
+
+.shortcutIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-brand-50);
+  color: var(--sl-brand-600);
+}
+
+.shortcutText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.shortcutTitle {
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.shortcutDesc {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+}
+
+.shortcutChevron {
+  flex-shrink: 0;
+  color: var(--sl-text-quaternary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shortcut {
+    transition: none;
+  }
+}

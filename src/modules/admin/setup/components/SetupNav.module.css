@@ -1,0 +1,122 @@
+/* Drawer · encosta no navigation rail, sem radius, altura cheia do container.
+   A altura vem do `align-items: stretch` do `.layout` (que garante no mínimo a
+   altura da viewport), não de valor fixo · assim acompanha páginas longas. */
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-lg);
+  width: 280px;
+  flex-shrink: 0;
+  padding: var(--sl-spacing-2xl) var(--sl-spacing-lg);
+  background: var(--sl-bg-primary);
+  border-right: 1px solid var(--sl-border-secondary);
+}
+
+.eyebrow {
+  margin: 0;
+  padding: 0 var(--sl-spacing-md);
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-quaternary);
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xs);
+}
+
+.groupHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-spacing-md);
+  width: 100%;
+  padding: var(--sl-spacing-md);
+  background: none;
+  border: none;
+  border-radius: var(--sl-radius-sm);
+  color: var(--sl-text-secondary);
+  cursor: pointer;
+  text-align: left;
+  font-family: var(--sl-font-family-body);
+}
+
+.groupHeader:hover {
+  background: var(--sl-bg-secondary);
+}
+
+.groupHeader:focus-visible {
+  outline: 2px solid var(--sl-brand-600);
+  outline-offset: 2px;
+}
+
+.groupLabel {
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.leafList {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.leaf {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-spacing-md);
+  width: 100%;
+  padding: var(--sl-spacing-md) var(--sl-spacing-md) var(--sl-spacing-md) var(--sl-spacing-2xl);
+  background: none;
+  border: none;
+  border-radius: var(--sl-radius-sm);
+  color: var(--sl-text-tertiary);
+  cursor: pointer;
+  text-align: left;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+}
+
+.leaf:hover {
+  background: var(--sl-bg-secondary);
+  color: var(--sl-text-secondary);
+}
+
+.leaf:focus-visible {
+  outline: 2px solid var(--sl-brand-600);
+  outline-offset: 2px;
+}
+
+.leafActive,
+.leafActive:hover {
+  color: var(--sl-brand-600);
+  font-weight: var(--sl-font-semibold);
+}
+
+.leafLabel {
+  min-width: 0;
+}
+
+.badge {
+  flex-shrink: 0;
+  padding: 2px var(--sl-spacing-sm);
+  border-radius: var(--sl-radius-xs);
+  background: var(--sl-error-500);
+  color: var(--sl-color-white);
+  font-size: 10px;
+  font-weight: var(--sl-font-semibold);
+  line-height: 16px;
+}
+
+@media (max-width: 900px) {
+  .root {
+    width: 100%;
+    border-right: none;
+    border-bottom: 1px solid var(--sl-border-secondary);
+  }
+}

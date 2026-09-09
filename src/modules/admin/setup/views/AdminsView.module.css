@@ -1,0 +1,36 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-3xl);
+  min-width: 0;
+  flex: 1;
+}
+
+/* O Table do DS já vem com card próprio · este wrapper só garante que a tabela
+   larga role dentro dela mesma, sem empurrar a página. */
+.tableCard {
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.strong {
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-primary);
+}
+
+.muted {
+  color: var(--sl-text-quaternary);
+}
+
+.primaryFlag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--sl-text-secondary);
+}
+
+.rowActions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+}
