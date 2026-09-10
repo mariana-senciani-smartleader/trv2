@@ -2,14 +2,14 @@
 title: Módulo Desempenho
 updated: 2026-09-10
 author: claude
-tags: [modules, desempenho, avaliacoes, permissions, routing]
+tags: [modules, desempenho, avaliacoes, routing]
 related: [../conventions/routing.md, ../architecture/006-react-router.md]
 ---
 
 # Módulo Desempenho · avaliações, formulários e PDIs
 
 Primeira fatia migrada do Vue: o **ciclo avaliativo** da aba Avaliações, com o
-modal de **Configurações** que carrega o controle de permissões de avaliação.
+drawer de **Configurações** de exibição do ciclo.
 
 Admin-only, sem dispatcher de role · vive em `src/modules/admin/desempenho/`.
 
@@ -57,12 +57,13 @@ o módulo nunca renderiza. `/performance` redireciona pra `/performance/forms`
 (primeira folha, mesmo alvo do clique no rail). Folha sem tela cai no placeholder,
 mantendo URL, deep link e item ativo.
 
-## Modal de Configurações
+## Drawer de Configurações
 
-`Modal` do DS no mesmo formato do modal de Configurações de visibilidade do
-organograma (`size="xl"` + `maxHeight="viewport"` + featured icon), aberto pelo
-botão Configurações da toolbar. Configurações separadas por divider e a ressalva
-da seção num `Alert` do DS.
+`Sheet` do DS · desliza da direita e ocupa a altura toda, aberto pelo botão
+Configurações da toolbar. Em `side="right"` o `size` é a **largura** (lg = 560px),
+não a altura · a altura total é inerente ao lado. Configurações separadas por
+divider, e o Salvar do rodapé leva `width: 100%` porque o rodapé do Sheet alinha
+as ações à direita.
 
 Edita um draft · `Cancelar` (ou fechar) descarta, `Salvar` commita. O consumidor
 passa `key={settingsRun}` pra resetar o draft a cada abertura.
@@ -73,15 +74,11 @@ array (chave, controle, título, subtítulo) e os defaults saem dele:
 | seção | itens |
 |---|---|
 | (sem título) | Exibir escala de desempenho nos indicadores de avaliação (toggle) |
-| Permissões do Administrador Comum | Criar avaliações (toggle) + Editar, Excluir, Gerenciar indicações e Gerenciar árvore de avaliadores/avaliados (3 níveis cada) |
 
-```ts
-type PermissionLevel = 'allowed' | 'own-only' | 'denied';
-// Permitido · Somente criação própria · Não permitido
-```
-
-A seção de permissões traz a ressalva de que restrição de unidade se sobrepõe ao
-que estiver configurado.
+**Só exibição.** As permissões de avaliação (criar, editar, excluir, indicações,
+árvore de avaliadores) moraram aqui entre `5d31c76` e o resgate do Setup, e hoje
+vivem na aba **Avaliações** do modal Configurar Permissões
+(`../modules/setup.md`). A régua: **permissão é do Setup, exibição é da tela**.
 
 **Estado**: `localStorage` na chave `sl-evaluation-settings`, no padrão de
 `sl-profile`/`sl-theme`. O store faz merge com os defaults · item novo entra com

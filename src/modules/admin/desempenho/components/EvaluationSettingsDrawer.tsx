@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { Alert, Button, Icon, Modal } from '@smartleader/ui';
+import { Alert, Button, Sheet } from '@smartleader/ui';
 import { SETTING_SECTIONS } from '../data/evaluationSettings';
-import type { EvaluationSettings, PermissionLevel } from '../types';
+import type { EvaluationSettings } from '../types';
 import SettingRow from './SettingRow';
-import styles from './EvaluationSettingsModal.module.css';
+import styles from './EvaluationSettingsDrawer.module.css';
 
-interface EvaluationSettingsModalProps {
+interface EvaluationSettingsDrawerProps {
   open: boolean;
   settings: EvaluationSettings;
   onClose: () => void;
@@ -13,47 +13,37 @@ interface EvaluationSettingsModalProps {
 }
 
 /**
- * Configurações do ciclo avaliativo · mesmo formato do modal de Configurações de
- * visibilidade do organograma (`size="xl"` + `maxHeight="viewport"` + featured
- * icon), com header e rodapé sticky e corpo rolável.
+ * Drawer de Configurações do ciclo avaliativo · `Sheet` do DS, desliza da
+ * direita e ocupa a altura toda (em `side="right"` o `size` é a largura).
  *
  * Edita um draft próprio · fechar descarta, "Salvar" commita. O consumidor passa
  * `key` pra garantir draft limpo a cada abertura.
+ *
+ * Só configuração de exibição · as permissões de avaliação vivem no modal
+ * Configurar Permissões do Setup, na aba Avaliações.
  */
-export default function EvaluationSettingsModal({
+export default function EvaluationSettingsDrawer({
   open,
   settings,
   onClose,
   onSave,
-}: EvaluationSettingsModalProps) {
+}: EvaluationSettingsDrawerProps) {
   const [draft, setDraft] = useState<EvaluationSettings>(settings);
 
   function setToggle(key: string, checked: boolean) {
     setDraft((prev) => ({ ...prev, toggles: { ...prev.toggles, [key]: checked } }));
   }
 
-  function setLevel(key: string, level: PermissionLevel) {
-    setDraft((prev) => ({ ...prev, levels: { ...prev.levels, [key]: level } }));
-  }
-
   return (
-    <Modal
+    <Sheet
       open={open}
       onClose={onClose}
-      size="xl"
-      maxHeight="viewport"
       title="Configurações"
-      subtitle="Defina o que aparece nos indicadores e o que o administrador comum pode fazer"
-      featuredIcon={<Icon name="settings-01" variant="single" size={22} strokeWidth={1.75} />}
+      size="lg"
       actions={
-        <>
-          <Button variant="secondary" onClick={onClose}>
-            Cancelar
-          </Button>
-          <Button variant="primary" onClick={() => onSave(draft)}>
-            Salvar
-          </Button>
-        </>
+        <Button variant="primary" className={styles.saveButton} onClick={() => onSave(draft)}>
+          Salvar
+        </Button>
       }
     >
       {SETTING_SECTIONS.map((section) => (
@@ -71,14 +61,12 @@ export default function EvaluationSettingsModal({
                 key={item.key}
                 item={item}
                 checked={draft.toggles[item.key] ?? false}
-                level={draft.levels[item.key] ?? 'allowed'}
                 onToggleChange={(checked) => setToggle(item.key, checked)}
-                onLevelChange={(level) => setLevel(item.key, level)}
               />
             ))}
           </div>
         </section>
       ))}
-    </Modal>
+    </Sheet>
   );
 }

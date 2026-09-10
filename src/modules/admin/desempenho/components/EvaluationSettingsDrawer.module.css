@@ -33,3 +33,9 @@
   padding-top: var(--sl-spacing-2xl);
   border-top: 1px solid var(--sl-border-secondary);
 }
+
+/* O rodapé do Sheet alinha as ações à direita · o Salvar do print ocupa a
+   largura toda. */
+.saveButton {
+  width: 100%;
+}

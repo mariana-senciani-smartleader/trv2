@@ -18,43 +18,30 @@ export interface EvaluationRow {
 
 export type EvaluationStatusFilter = 'active' | 'inactive' | 'all';
 
-/* --- Configurações do drawer ------------------------------------------------ */
+/* --- Configurações do modal ------------------------------------------------- */
 
-/** Nível de permissão graduado · usado nas configurações de avaliação. */
-export type PermissionLevel = 'allowed' | 'own-only' | 'denied';
-
-/* O drawer segue o print · linha de texto + controle, sem quadrado de ícone. */
-interface SettingBase {
+/* Linha de texto + controle, sem quadrado de ícone · o card com ícone é o
+   PermissionCard do Setup, usado no modal de permissões. */
+export interface EvaluationSetting {
   key: string;
   title: string;
   description: string;
-}
-
-/** Toggle simples (ligado / desligado). */
-export interface BooleanSetting extends SettingBase {
   control: 'toggle';
 }
 
-/** Select de três níveis. */
-export interface LevelSetting extends SettingBase {
-  control: 'level';
-}
-
-export type EvaluationSetting = BooleanSetting | LevelSetting;
-
 export interface SettingSection {
   id: string;
-  /** Opcional · a primeira seção do drawer não tem título, como no print. */
+  /** Opcional · a seção de exibição não tem título, como no print. */
   title?: string;
   description?: string;
   items: EvaluationSetting[];
 }
 
 /**
- * Estado das configurações · chave do item → valor. O tipo do valor acompanha o
- * `control` do item na definição (`data/evaluationSettings.ts`).
+ * Estado das configurações · chave do item → valor. Só exibição hoje · as
+ * permissões de avaliação moraram aqui até voltarem pro modal Configurar
+ * Permissões do Setup.
  */
 export interface EvaluationSettings {
   toggles: Record<string, boolean>;
-  levels: Record<string, PermissionLevel>;
 }

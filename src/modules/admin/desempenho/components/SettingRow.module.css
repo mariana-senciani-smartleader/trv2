@@ -1,7 +1,0 @@
-/* O texto vem do SectionLabel e do Toggle · aqui só o empilhamento do par
-   rótulo + select. */
-.levelRow {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sl-spacing-md);
-}

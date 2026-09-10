@@ -1,0 +1,9 @@
+.notice {
+  margin-bottom: var(--sl-spacing-xl);
+}
+
+.cardList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+}

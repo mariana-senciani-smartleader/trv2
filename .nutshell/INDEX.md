@@ -60,7 +60,8 @@ Para entender como essa pasta funciona, leia [README.md](README.md). Para o prot
 - [Pesquisas](modules/pesquisas.md) · product page + voice callout + 6 feature visuals
 - [Jornada](modules/jornada.md) · SmartApp gamificado, always dark, game callout + 6 feature visuals + paleta lilás/neon
 - [Smartboarding](modules/smartboarding.md) · onboarding fullscreen · player do colaborador (13 steps · Big Five + NR-1) + configurador admin com catálogo de items e processos por role/grupo
-- [Desempenho](modules/desempenho.md) · Admin · ciclo avaliativo (Table do DS + toggles de liberação) + modal de Configurações com as permissões de avaliação em 3 níveis · abas do header navegam por URL, abas do painel são estado local
+- [Desempenho](modules/desempenho.md) · Admin · ciclo avaliativo (Table do DS + toggles de liberação) + drawer de Configurações de exibição · abas do header navegam por URL, abas do painel são estado local
+- [Setup](modules/setup.md) · Admin · módulo fora do rail, entrada pelo item "Configurações" do menu do avatar · Administradores + permissões em duas superfícies (modal e aba da tela) com abas Avaliações e Gestão de colaboradores
 
 ## Product · regras de produto, copy, tom
 

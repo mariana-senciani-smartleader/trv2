@@ -33,6 +33,9 @@ export const MODULE_SLUGS: Record<string, string> = {
   ouvidoria: 'speakup',
   smartboarding: 'onboarding',
   smartapps: 'smartapps',
+  /* Setup não tem item no rail · a entrada é o item "Configurações" do menu do
+     avatar (src/components/layout/AppShellConnector.tsx). */
+  setup: 'setup',
 };
 
 /**
@@ -41,6 +44,27 @@ export const MODULE_SLUGS: Record<string, string> = {
  * Slugs só precisam ser únicos dentro do mesmo parent (o reverse é escopado).
  */
 export const SUB_SLUGS: Record<string, Record<string, string>> = {
+  /* Setup não tem item no rail · o menu "Configurações Gerais" é renderizado pelo
+     próprio módulo (src/modules/admin/setup/nav.ts), mas a URL continua sendo a
+     fonte de verdade e cada folha tem slug aqui. */
+  setup: {
+    'setup-admins': 'admins',
+    'setup-user-permissions': 'user-permissions',
+    'setup-inactive-users': 'inactive-users',
+    'setup-timezone': 'timezone',
+    'setup-birthday-alert': 'birthday-alert',
+    'setup-user-activity': 'user-activity',
+    'setup-appearance': 'appearance',
+    'setup-org-defaults': 'org-defaults',
+    'setup-customize': 'customize',
+    'setup-hierarchy-view': 'hierarchy-view',
+    'setup-areas': 'areas',
+    'setup-positions': 'positions',
+    'setup-position-levels': 'position-levels',
+    'setup-units': 'units',
+    'setup-boards': 'boards',
+    'setup-regions': 'regions',
+  },
   metas: {
     'metas-lista': 'list',
     'metas-ciclos': 'cycles',
