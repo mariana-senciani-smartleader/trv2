@@ -1,0 +1,98 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* Card do painel · o canto superior esquerdo fica reto porque a aba ativa
+   encosta ali (ver PanelTabs). */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-2xl);
+  padding: var(--sl-spacing-3xl);
+  background: var(--sl-bg-primary);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: 0 var(--sl-radius-xl) var(--sl-radius-xl) var(--sl-radius-xl);
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--sl-font-family-display);
+  font-size: var(--sl-text-xl);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+  flex-wrap: wrap;
+}
+
+.search {
+  flex: 1;
+  min-width: 220px;
+}
+
+.status {
+  width: 160px;
+  flex-shrink: 0;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+  margin-left: auto;
+}
+
+.strong {
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-primary);
+}
+
+.stacked {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.35;
+}
+
+.toggleCell {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+}
+
+.toggleLabel {
+  color: var(--sl-text-tertiary);
+}
+
+.nominations {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  color: var(--sl-text-tertiary);
+}
+
+.nominationsCount {
+  padding: 2px var(--sl-spacing-sm);
+  border-radius: var(--sl-radius-full);
+  background: var(--sl-warning-500);
+  color: var(--sl-color-white);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-semibold);
+  line-height: 18px;
+}
+
+.muted {
+  color: var(--sl-text-quaternary);
+}
+
+@media (max-width: 900px) {
+  .actions {
+    margin-left: 0;
+  }
+}

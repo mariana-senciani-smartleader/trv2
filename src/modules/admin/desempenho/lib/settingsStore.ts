@@ -1,7 +1,7 @@
-import { DEFAULT_PERMISSION_SETTINGS } from '../data/permissionSections';
-import type { PermissionLevel, PermissionSettings } from '../types';
+import { DEFAULT_EVALUATION_SETTINGS } from '../data/evaluationSettings';
+import type { EvaluationSettings, PermissionLevel } from '../types';
 
-const STORAGE_KEY = 'sl-setup-permissions';
+const STORAGE_KEY = 'sl-evaluation-settings';
 
 const LEVELS: PermissionLevel[] = ['allowed', 'own-only', 'denied'];
 
@@ -13,10 +13,10 @@ function isLevel(value: unknown): value is PermissionLevel {
  * Merge do que está salvo com os defaults · item novo na definição entra com o
  * default, item removido cai fora, valor corrompido no storage é descartado.
  */
-function merge(raw: unknown): PermissionSettings {
-  const settings: PermissionSettings = {
-    toggles: { ...DEFAULT_PERMISSION_SETTINGS.toggles },
-    levels: { ...DEFAULT_PERMISSION_SETTINGS.levels },
+function merge(raw: unknown): EvaluationSettings {
+  const settings: EvaluationSettings = {
+    toggles: { ...DEFAULT_EVALUATION_SETTINGS.toggles },
+    levels: { ...DEFAULT_EVALUATION_SETTINGS.levels },
   };
   if (typeof raw !== 'object' || raw === null) return settings;
 
@@ -39,7 +39,7 @@ function merge(raw: unknown): PermissionSettings {
   return settings;
 }
 
-export function readPermissionSettings(): PermissionSettings {
+export function readEvaluationSettings(): EvaluationSettings {
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
     if (stored) return merge(JSON.parse(stored));
@@ -49,7 +49,7 @@ export function readPermissionSettings(): PermissionSettings {
   return merge(null);
 }
 
-export function writePermissionSettings(settings: PermissionSettings): void {
+export function writeEvaluationSettings(settings: EvaluationSettings): void {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
   } catch {

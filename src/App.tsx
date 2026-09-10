@@ -9,7 +9,7 @@ import TreinamentoModule from './modules/admin/treinamento';
 import UniversidadeCorporativaModule from './modules/admin/universidade-corporativa';
 import RecrutamentoModule from './modules/admin/recrutamento';
 import SmartboardingModule from './modules/admin/smartboarding';
-import SetupModule from './modules/admin/setup';
+import DesempenhoModule from './modules/admin/desempenho';
 import WhiteboardWelcomeModal from './components/devmode/WhiteboardWelcomeModal';
 import DevFloatingBar from './components/devmode/DevFloatingBar';
 import { Sia, AccountTransitionOverlay } from '@smartleader/ui';
@@ -30,7 +30,7 @@ const REAL_ROOTS = new Set([
   'smartapps',
   'training',
   'studio',
-  'setup',
+  'performance',
 ]);
 
 /* Todo item de menu sem módulo dedicado renderiza o Início (preserva o default
@@ -55,7 +55,7 @@ function ModuleRoutes() {
       <Route path="/studio/*" element={<UniversidadeCorporativaModule />} />
       <Route path="/onboarding" element={<SmartboardingModule />} />
       <Route path="/smartapps" element={<SmartAppsModule />} />
-      <Route path="/setup/*" element={<SetupModule />} />
+      <Route path="/performance/*" element={<DesempenhoModule />} />
       {PLACEHOLDER_PATHS.map((path) => (
         <Route key={path} path={path} element={<InicioModule />} />
       ))}

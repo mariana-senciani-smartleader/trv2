@@ -1,0 +1,37 @@
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+}
+
+.section + .section {
+  margin-top: var(--sl-spacing-3xl);
+  padding-top: var(--sl-spacing-3xl);
+  border-top: 1px solid var(--sl-border-secondary);
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.sectionHint {
+  margin: 0;
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-2xl);
+  margin-top: var(--sl-spacing-md);
+}
+
+/* O rodapé do Sheet alinha as ações à direita · o Salvar do print ocupa a
+   largura toda. */
+.saveButton {
+  width: 100%;
+}

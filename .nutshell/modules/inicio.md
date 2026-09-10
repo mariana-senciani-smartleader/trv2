@@ -1,6 +1,6 @@
 ---
 title: Módulo Início
-updated: 2026-09-09
+updated: 2026-04-20
 author: Allan Mineiro
 tags: [modules, inicio, roles, profile, routing]
 related: [../architecture/005-dev-mode.md, ../components/news-pop.md]
@@ -17,7 +17,6 @@ src/modules/shared/inicio/
 ├── index.tsx                  · dispatcher · lê useProfile, renderiza a view do role ativo
 ├── views/
 │   ├── AdminInicio.tsx        · visão do admin
-│   ├── AdminInicio.module.css · grid de atalhos (só admin)
 │   ├── LeaderInicio.tsx       · visão do líder
 │   └── CollaboratorInicio.tsx · visão do colaborador
 ├── components/                · compartilhado entre as três views
@@ -43,14 +42,9 @@ return <CollaboratorInicio />;
 
 | Tab | Status | Componente |
 |---|---|---|
-| Timeline | admin · grid de atalhos (`AdminInicio.module.css`) · líder/colaborador · placeholder (texto) | inline |
+| Timeline | placeholder (texto) | inline |
 | Agenda | empty state + sync modal | `AgendaEmptyState` + `CalendarSyncModal` |
 | Vagas | placeholder (texto) | inline |
-
-**Atalhos da Timeline do admin**: `AdminInicio` tem um grid de cards clicáveis
-(`.shortcutGrid`) que entram nos módulos sem item no rail. Hoje só o **Setup**
-(`navigateTo('setup')` · ver [Setup](setup.md)). Card novo é uma entrada no grid,
-mesmo desenho: ícone em quadrado brand, título, subtítulo e chevron.
 
 Quando a agenda Timeline ou Vagas ganharem conteúdo real, cada role provavelmente terá widgets/cards diferentes · o admin ve totais da empresa, o líder ve a equipe dele, o colaborador ve o próprio feed.
 
@@ -83,4 +77,4 @@ Módulos que claramente são de um role só (ex.: painel de administração excl
 
 - O dispatcher é simples de mais pra memoizar · renderizar uma `<View />` é barato.
 - Se adicionar novo role no `ProfileContext`, atualizar o dispatcher · o TS não força exhaustive porque o último retorno é o fallback `CollaboratorInicio`. Considerar usar `switch` com `never` se mais de três roles entrarem no jogo.
-- Placeholder text nas views de líder e colaborador (`· visão Líder`, `· visão Colaborador`) é marcador temporário durante scaffold · remover quando houver conteúdo real. A view do admin já saiu do placeholder (grid de atalhos).
+- Placeholder text em cada view (`· visão Admin`, `· visão Líder`, `· visão Colaborador`) é marcador temporário durante scaffold · remover quando houver conteúdo real.
