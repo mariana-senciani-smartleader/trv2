@@ -90,8 +90,8 @@
 
    Fica logo ACIMA da aba da barra de dev, que ocupa a faixa de 16px a 48px da
    base (`.reopenHandle` em DevFloatingBar.module.css): 48 + 6 de respiro = 54.
-   Mesma linguagem visual da vizinha · `right: 0`, sem borda do lado direito,
-   raio só nos cantos esquerdos. Encostado na borda lê como afordância da
+   Mesma linguagem visual da vizinha · `left: 0`, sem borda do lado esquerdo,
+   raio só nos cantos direitos. Encostado na borda lê como afordância da
    janela; com folga lateral leria como conteúdo da página.
 
    O z-index é o do overlay menos 100. Precisa vencer QUALQUER camada da UI
@@ -100,7 +100,7 @@
    do destaque e do rótulo do próprio seletor, que são a camada de cima. */
 .toggleTab {
   position: fixed;
-  right: 0;
+  left: 0;
   bottom: 54px;
   z-index: 2147482900;
   display: grid;
@@ -109,8 +109,8 @@
   height: 32px;
   padding: 0;
   border: 1px solid var(--sl-border-secondary);
-  border-right: 0;
-  border-radius: var(--sl-radius-md) 0 0 var(--sl-radius-md);
+  border-left: 0;
+  border-radius: 0 var(--sl-radius-md) var(--sl-radius-md) 0;
   background: var(--sl-bg-primary);
   color: var(--sl-text-quaternary);
   cursor: pointer;

@@ -7,7 +7,7 @@ related: [../conventions/contexts.md, ../conventions/sml-ui-sync.md]
 
 # Seletor de componente
 
-Aba discreta na borda direita da janela que liga um modo de seleção: passar o mouse destaca o
+Aba discreta na borda esquerda da janela que liga um modo de seleção: passar o mouse destaca o
 elemento e mostra componente + arquivo:linha; clicar copia o bloco pra área de transferência. Serve
 pra apontar um ponto da UI num chat sem mandar print. `Alt+C` liga e desliga sem o mouse; `Esc` sai.
 
@@ -119,6 +119,28 @@ Duas heranças do tempo do TopMenu:
   atributo sob controle do consumidor; agora o elemento é nosso, e um `data-*` não quebra se o
   rótulo mudar.
 
+### As duas abas cobrem 18px de dois itens do menu, e isso foi decidido
+
+Na borda esquerda aquela faixa não está vazia: é o rodapé do SideMenu. Medido em
+10/09/2026, com a janela em 1280x720:
+
+| Aba | Cobre | Sobreposição |
+| --- | --- | --- |
+| barra de dev (`bottom: 16px`) | SmartApps | 18 x 32 px |
+| seletor (`bottom: 54px`) | Onboarding | 18 x 27 px |
+
+Como as abas ficam por cima, aqueles 18px de cada item · a coluna do ícone ·
+passam a acionar a aba em vez do menu. **É escolha, não descuido:** a alternativa
+medida era subir as duas pro único vão livre da coluna (95px entre "Mais" e
+"Onboarding"), o que resolveria a colisão mas amarraria a posição a um vão que
+some quando um módulo novo entra no menu. Entre perder 18px de dois itens de
+navegação de protótipo e ter uma posição que quebra em silêncio, ficou a
+primeira.
+
+Se o menu mudar e a sobreposição passar a incomodar, a saída estável é colar as
+abas na borda do menu (`left: 86px`) em vez da borda da janela · custa a leitura
+de "afordância da janela", que é o que justifica o desenho encostado.
+
 ## No modo de seleção, ponteiro só seleciona
 
 Interceptar só `click` não bastava. `pointerdown` e `mousedown` continuavam chegando na aplicação, e
@@ -155,7 +177,7 @@ antes de qualquer handler de modal, inclusive do focus trap. Casa por `event.cod
 
 O `leftAction` cabe um botão só, e já era o atalho de reabrir a `DevFloatingBar` · com a barra
 fechada o componente retornava `null`, então aquele ícone era a **única** saída. Hoje o slot está
-vazio: as duas afordâncias de sessão moram na borda direita, uma acima da outra.
+vazio: as duas afordâncias de sessão moram na borda esquerda, uma acima da outra.
 
 A alça passou pro próprio `DevFloatingBar`, que fechado encolhe numa **aba colada na borda direita**
 em vez de sumir · `right: 0`, sem borda do lado direito, raio só nos cantos esquerdos. Um botão
@@ -166,13 +188,13 @@ de ser recurso disputado por qualquer afordância de sessão.
 A aba fica na **mesma faixa vertical da barra aberta** (16px a 48px da base) · fechar e reabrir não
 desloca o olho verticalmente.
 
-Ao fechar, a barra **desliza até a borda direita** antes de sumir, e a aba entra deslizando de fora
+Ao fechar, a barra **desliza até a borda esquerda** antes de sumir, e a aba entra deslizando de fora
 para dentro. Ao reabrir, o trajeto é o mesmo ao contrário: a aba sai pela borda e a barra nasce ali,
 vindo até o centro · o olho segue o caminho de volta em vez de reencontrar a barra do zero. O movimento existe pra dizer PARA ONDE ela foi: sem ele, a barra some do centro e a aba
 aparece na lateral, sem ligação entre as duas coisas. O `closing` mantém a barra montada durante a
 saída (desmonte imediato não dá o que animar) e é dirigido pelo clique, não por effect (invariante
-10). O alvo do deslize é `calc(50vw - 100%)`, que vale pra qualquer largura da barra · o dock está
-em `left: 50%`, então deslocá-lo pela própria largura encosta a borda direita na da janela.
+10). O alvo do deslize é `-50vw`, que vale pra qualquer largura da barra · o dock está
+em `left: 50%`, então puxá-lo exatamente isso encosta sua borda esquerda na da janela.
 
 **A classe `dockOpening` não é removida ao fim da animação.** Tirar a classe devolve o `.dock` para a
 sua animação de entrada original (`devBarIn`), que reinicia do zero e pisca · custou um flash de

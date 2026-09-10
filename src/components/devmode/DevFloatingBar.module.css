@@ -20,13 +20,13 @@
   pointer-events: none;
 }
 
-/* Saída · a barra desliza até a borda direita, que é onde a aba de reabrir
+/* Saída · a barra desliza até a borda esquerda, que é onde a aba de reabrir
    fica. O movimento existe pra dizer PARA ONDE ela foi · sem ele, a barra
    some do centro e a aba aparece na lateral sem ligação entre as duas coisas.
 
-   O alvo é `calc(50vw - 100%)`: o dock está em `left: 50%`, então a borda
-   esquerda dele já está em 50vw · deslocar pela própria largura encosta a
-   borda direita na da janela. Vale pra qualquer largura, sem número mágico. */
+   O alvo é `-50vw`: o dock está em `left: 50%`, então a borda esquerda dele já
+   está em 50vw · puxar exatamente isso encosta ela na borda da janela. Vale pra
+   qualquer largura, sem número mágico. */
 @keyframes devBarSlideOut {
   from {
     transform: translateX(-50%) scale(1);
@@ -36,7 +36,7 @@
     opacity: 1;
   }
   to {
-    transform: translateX(calc(50vw - 100%)) scale(0.86);
+    transform: translateX(-50vw) scale(0.86);
     opacity: 0;
   }
 }
@@ -46,7 +46,7 @@
   pointer-events: none;
 }
 
-/* Volta · o mesmo trajeto ao contrário. A barra nasce na borda direita, onde a
+/* Volta · o mesmo trajeto ao contrário. A barra nasce na borda esquerda, onde a
    aba estava, e vem até o centro · o olho segue o caminho de volta em vez de
    ter que reencontrar a barra do zero.
 
@@ -55,7 +55,7 @@
    arquivo decidir. */
 @keyframes devBarSlideIn {
   from {
-    transform: translateX(calc(50vw - 100%)) scale(0.86);
+    transform: translateX(-50vw) scale(0.86);
     opacity: 0;
   }
   45% {
@@ -330,13 +330,13 @@
 
 /* Alça de reabrir · a barra fechada não some, vira uma aba colada na borda.
 
-   Colada mesmo: `right: 0`, sem borda do lado direito e com o raio só nos
-   cantos esquerdos. Um botão flutuante com folga na lateral lê como conteúdo
+   Colada mesmo: `left: 0`, sem borda do lado esquerdo e com o raio só nos
+   cantos direitos. Um botão flutuante com folga na lateral lê como conteúdo
    da página; encostado na borda lê como afordância da janela, que é o que ela
    é. Discreta por padrão, ganha contraste no hover. */
 .reopenHandle {
   position: fixed;
-  right: 0;
+  left: 0;
   bottom: 16px;
   z-index: 400;
   display: grid;
@@ -347,8 +347,8 @@
   height: 32px;
   padding: 0;
   border: 1px solid var(--sl-border-secondary);
-  border-right: 0;
-  border-radius: var(--sl-radius-md) 0 0 var(--sl-radius-md);
+  border-left: 0;
+  border-radius: 0 var(--sl-radius-md) var(--sl-radius-md) 0;
   background: var(--sl-bg-primary);
   color: var(--sl-text-quaternary);
   cursor: pointer;
@@ -366,7 +366,7 @@
   }
   to {
     opacity: 0;
-    transform: translateX(100%);
+    transform: translateX(-100%);
   }
 }
 
@@ -381,7 +381,7 @@
 @keyframes devTabIn {
   from {
     opacity: 0;
-    transform: translateX(100%);
+    transform: translateX(-100%);
   }
   to {
     opacity: 0.7;
