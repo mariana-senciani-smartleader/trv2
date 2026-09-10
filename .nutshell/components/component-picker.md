@@ -141,6 +141,33 @@ Se o menu mudar e a sobreposição passar a incomodar, a saída estável é cola
 abas na borda do menu (`left: 86px`) em vez da borda da janela · custa a leitura
 de "afordância da janela", que é o que justifica o desenho encostado.
 
+## Ponteiro parado recolhe as abas
+
+Meio segundo sem mover o mouse e as duas abas entram na lateral esquerda
+(`translateX(-100%)` + opacidade 0); o primeiro movimento as traz de volta. Quem
+decide é `devmode/usePointerIdle.ts`, usado pelos dois componentes · elas leem
+como um par mesmo vivendo em arquivos diferentes.
+
+Quatro decisões que o comportamento carrega:
+
+- **Começa armado.** Se a página carrega e o mouse nunca se move, as abas se
+  recolhem sozinhas. O contrário deixaria a afordância pendurada pra sempre em
+  quem abriu a aba e foi fazer outra coisa.
+- **`:hover` e `:focus-visible` vencem o recolhimento**, por especificidade
+  (`.toggleTab:hover` tem uma classe + uma pseudo-classe contra a classe só de
+  `.toggleTabIdle`). Sem isso, parar o mouse EM CIMA da aba pra clicar nela a
+  mandaria embora justo no momento do clique.
+- **A aba do seletor não recolhe com o modo ligado.** Ali ela é o X de saída e o
+  indicador de que a seleção está ativa · esconder isso faria o modo parecer
+  desligado. Idem pra aba da barra durante a reabertura, que já tem trajeto
+  próprio.
+- **Só `mousemove`.** Rolagem e toque não são "mirar", e reagir a eles faria a
+  aba piscar em quem só está lendo a tela.
+
+Sob `prefers-reduced-motion` o recolhimento continua, sem o deslize: some a
+transição, não o `translateX`. Recolher apenas com opacidade deixaria um alvo
+invisível clicável na borda.
+
 ## No modo de seleção, ponteiro só seleciona
 
 Interceptar só `click` não bastava. `pointerdown` e `mousedown` continuavam chegando na aplicação, e

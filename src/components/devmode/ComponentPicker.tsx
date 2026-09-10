@@ -3,6 +3,7 @@ import { useLocation } from 'react-router';
 import { Icon } from '@smartleader/ui';
 
 import { useComponentPicker } from '../../hooks/useComponentPicker';
+import { IDLE_DELAY_MS, usePointerIdle } from './usePointerIdle';
 import {
   PICKER_TOGGLE_LABEL_OFF,
   PICKER_TOGGLE_LABEL_ON,
@@ -226,6 +227,10 @@ function PickerOverlay({ onCopy }: { onCopy: (payload: string) => void }) {
    desenvolvimento · em produção o componente não renderiza nada. */
 export function ComponentPicker() {
   const { active, toggle } = useComponentPicker();
+  /* Ponteiro parado recolhe a aba · mas NÃO enquanto o modo está ligado: ali a
+     aba é o X de saída e o indicador de que a seleção está ativa, e esconder
+     isso faria o modo parecer desligado. */
+  const idle = usePointerIdle(IDLE_DELAY_MS) && !active;
   const [copied, setCopied] = useState<string | null>(null);
   const timer = useRef<number | null>(null);
 
@@ -253,7 +258,13 @@ export function ComponentPicker() {
       <button
         type="button"
         data-picker-toggle=""
-        className={`${styles.toggleTab} ${active ? styles.toggleTabActive : ''}`.trim()}
+        className={[
+          styles.toggleTab,
+          active ? styles.toggleTabActive : '',
+          idle ? styles.toggleTabIdle : '',
+        ]
+          .filter(Boolean)
+          .join(' ')}
         onClick={toggle}
         aria-pressed={active}
         aria-label={active ? PICKER_TOGGLE_LABEL_ON : PICKER_TOGGLE_LABEL_OFF}

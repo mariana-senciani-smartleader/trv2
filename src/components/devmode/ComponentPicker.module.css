@@ -121,7 +121,22 @@
   color: var(--sl-text-quaternary);
   cursor: pointer;
   opacity: 0.7;
-  transition: opacity 0.15s ease, color 0.15s ease, width 0.15s ease;
+  transition: opacity 0.15s ease, color 0.15s ease, width 0.15s ease,
+    transform 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Recolhida · ponteiro parado por 500ms e a aba entra na lateral da janela.
+
+   Sai pelo mesmo lado em que vive, e volta ao primeiro movimento do mouse (a
+   decisão de quando está em `usePointerIdle.ts`). A ferramenta deixa de disputar
+   atenção com a tela quando ninguém está mirando nela.
+
+   **`:hover` e `:focus-visible` vencem o recolhimento**, por especificidade:
+   controle não escapa de baixo do cursor. Sem isso, parar o mouse EM CIMA da aba
+   pra clicar nela a mandaria embora justo no momento do clique. */
+.toggleTabIdle {
+  transform: translateX(-100%);
+  opacity: 0;
 }
 
 .toggleTab:hover,
@@ -129,6 +144,7 @@
   width: 32px;
   color: var(--sl-text-secondary);
   opacity: 1;
+  transform: none;
 }
 
 /* Ligado · a aba assume a cor da marca e não recua mais. O estado precisa ler
@@ -141,4 +157,14 @@
   background: var(--sl-brand-500);
   color: var(--sl-color-white, #fff);
   opacity: 1;
+}
+
+/* Quem pediu menos movimento continua tendo a aba recolhida · o que sai é o
+   deslize. Recolher só com opacidade deixaria um alvo invisível clicável na
+   borda, então o `translateX` fica e perde a transição. */
+@media (prefers-reduced-motion: reduce) {
+  .toggleTab,
+  .toggleTabIdle {
+    transition: none;
+  }
 }
