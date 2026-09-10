@@ -88,8 +88,14 @@
 
 /* Gatilho · aba discreta colada na borda direita.
 
-   Fica logo ACIMA da aba da barra de dev, que ocupa a faixa de 16px a 48px da
-   base (`.reopenHandle` em DevFloatingBar.module.css): 48 + 6 de respiro = 54.
+   Alinhada com a FAIXA DO ÍCONE do "Onboarding", acima do título dele · a aba
+   da barra de dev faz o mesmo com o "SmartApps", logo abaixo. Medido em
+   10/09/2026 a partir da base: o ícone do Onboarding vai de 90px a 108px
+   (centro em 99) e o rótulo de 71px a 86px. Uma aba de 32px centrada no ícone
+   começa em 99 - 16 = 83.
+
+   Os dois números vêm do rodapé do SideMenu · se ele mudar de altura, as abas
+   descolam dos ícones e é aqui que se corrige.
    Mesma linguagem visual da vizinha · `left: 0`, sem borda do lado esquerdo,
    raio só nos cantos direitos. Encostado na borda lê como afordância da
    janela; com folga lateral leria como conteúdo da página.
@@ -101,7 +107,7 @@
 .toggleTab {
   position: fixed;
   left: 0;
-  bottom: 54px;
+  bottom: 83px;
   z-index: 2147482900;
   display: grid;
   place-items: center;

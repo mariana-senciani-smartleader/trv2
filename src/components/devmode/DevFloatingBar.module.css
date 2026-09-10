@@ -337,7 +337,20 @@
 .reopenHandle {
   position: fixed;
   left: 0;
-  bottom: 16px;
+  /* Alinhada com a FAIXA DO ÍCONE do "SmartApps", acima do título dele.
+
+     Cada item do rodapé do SideMenu é ícone em cima e rótulo embaixo. Medido em
+     10/09/2026, a partir da base: o ícone do SmartApps vai de 35px a 53px
+     (centro em 44) e o rótulo de 16px a 31px. Uma aba de 32px centrada no ícone
+     começa em 44 - 16 = 28 · fica na altura do ícone e acima do título.
+
+     O par de abas deixa de ser um bloco colado na base e passa a acompanhar os
+     dois itens do rodapé: esta com o SmartApps, a do seletor com o Onboarding.
+
+     O número depende do menu. Se entrar módulo novo, o vão encolhe e a
+     sobreposição volta · a saída estável, se isso acontecer, é colar as abas na
+     borda do menu (`left: 86px`) em vez da borda da janela. */
+  bottom: 28px;
   z-index: 400;
   display: grid;
   place-items: center;
