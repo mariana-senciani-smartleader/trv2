@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, Sheet } from '@smartleader/ui';
+import { Alert, Button, Sheet } from '@smartleader/ui';
 import { SETTING_SECTIONS } from '../data/evaluationSettings';
 import type { EvaluationSettings, PermissionLevel } from '../types';
 import SettingRow from './SettingRow';
@@ -40,7 +40,7 @@ export default function EvaluationSettingsDrawer({
       open={open}
       onClose={onClose}
       title="Configurações"
-      size="md"
+      size="lg"
       actions={
         <Button variant="primary" className={styles.saveButton} onClick={() => onSave(draft)}>
           Salvar
@@ -50,7 +50,11 @@ export default function EvaluationSettingsDrawer({
       {SETTING_SECTIONS.map((section) => (
         <section key={section.id} className={styles.section}>
           {section.title && <h3 className={styles.sectionTitle}>{section.title}</h3>}
-          {section.description && <p className={styles.sectionHint}>{section.description}</p>}
+          {section.description && (
+            /* `size` fica no default "floating" · o "full-width" zera radius e as
+               bordas de cima/laterais (é banner de sangrar no container). */
+            <Alert className={styles.sectionAlert} color="warning" title={section.description} />
+          )}
 
           <div className={styles.rows}>
             {section.items.map((item) => (

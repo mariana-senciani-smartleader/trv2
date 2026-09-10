@@ -57,8 +57,9 @@ mantendo URL, deep link e item ativo.
 
 ## Drawer de Configurações
 
-`Sheet` do DS (`side="right"` default, `size="md"` = 440px), aberto pelo botão
-Configurações da toolbar. Edita um draft · fechar descarta, "Salvar" commita. O
+`Sheet` do DS (`side="right"` default, `size="lg"` = 560px, o mais largo dos
+presets), aberto pelo botão Configurações da toolbar. Configurações separadas por
+divider; a ressalva da seção é um `Alert` do DS. Edita um draft · fechar descarta, "Salvar" commita. O
 consumidor passa `key={drawerRun}` pra resetar o draft a cada abertura.
 
 Conteúdo em `data/evaluationSettings.ts`, declarativo · item novo é uma entrada no

@@ -17,17 +17,21 @@
   color: var(--sl-text-primary);
 }
 
-.sectionHint {
-  margin: 0;
-  font-size: var(--sl-text-xs);
-  color: var(--sl-text-tertiary);
+.sectionAlert {
+  margin-top: var(--sl-spacing-xs);
 }
 
+/* Divider entre configurações · o gap sozinho não separava os blocos. */
 .rows {
   display: flex;
   flex-direction: column;
-  gap: var(--sl-spacing-2xl);
   margin-top: var(--sl-spacing-md);
+}
+
+.rows > * + * {
+  margin-top: var(--sl-spacing-2xl);
+  padding-top: var(--sl-spacing-2xl);
+  border-top: 1px solid var(--sl-border-secondary);
 }
 
 /* O rodapé do Sheet alinha as ações à direita · o Salvar do print ocupa a
