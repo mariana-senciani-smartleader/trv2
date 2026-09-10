@@ -4,16 +4,11 @@
   min-width: 0;
 }
 
-/* Card do painel · o canto superior esquerdo fica reto porque a aba ativa
-   encosta ali (ver PanelTabs). */
-.card {
+/* O card, a borda e o padding vêm do painel do SubHeader · aqui só o empilhamento. */
+.panel {
   display: flex;
   flex-direction: column;
   gap: var(--sl-spacing-2xl);
-  padding: var(--sl-spacing-3xl);
-  background: var(--sl-bg-primary);
-  border: 1px solid var(--sl-border-secondary);
-  border-radius: 0 var(--sl-radius-xl) var(--sl-radius-xl) var(--sl-radius-xl);
   min-width: 0;
 }
 

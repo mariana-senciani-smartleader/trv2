@@ -5,13 +5,13 @@ import {
   Icon,
   Input,
   Select,
+  SubHeader,
   Table,
   Toggle,
   type SortDirection,
   type TableColumn,
 } from '@smartleader/ui';
 import EvaluationSettingsDrawer from '../components/EvaluationSettingsDrawer';
-import PanelTabs, { type PanelTab } from '../components/PanelTabs';
 import {
   EVALUATION_ROWS,
   formatEvaluationDate,
@@ -21,10 +21,11 @@ import { useEvaluationSettings } from '../hooks/useEvaluationSettings';
 import type { EvaluationRow, EvaluationStatusFilter } from '../types';
 import styles from './EvaluationsView.module.css';
 
-const PANEL_TABS: PanelTab[] = [
-  { id: 'cycle', label: 'Ciclo avaliativo' },
-  { id: 'reports', label: 'Relatórios' },
-];
+/* Abas do painel · não estão no menu lateral, então estado local aqui não é
+   roteamento soft. O SubHeader identifica a aba pelo label. */
+const CYCLE_TAB = 'Ciclo avaliativo';
+const REPORTS_TAB = 'Relatórios';
+const PANEL_TABS = [CYCLE_TAB, REPORTS_TAB];
 
 const STATUS_OPTIONS: { value: EvaluationStatusFilter; label: string }[] = [
   { value: 'active', label: 'Ativas' },
@@ -48,7 +49,7 @@ function compare(a: EvaluationRow, b: EvaluationRow, key: SortableKey): number {
 }
 
 export default function EvaluationsView() {
-  const [panelTab, setPanelTab] = useState('cycle');
+  const [panelTab, setPanelTab] = useState(CYCLE_TAB);
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState<EvaluationStatusFilter>('active');
   const [sortKey, setSortKey] = useState<SortableKey | null>(null);
@@ -186,16 +187,13 @@ export default function EvaluationsView() {
 
   return (
     <div className={styles.root}>
-      <PanelTabs
-        tabs={PANEL_TABS}
-        value={panelTab}
-        onChange={setPanelTab}
-        ariaLabel="Painel do módulo de Desempenho"
-      />
-
-      <div className={styles.card}>
-        {panelTab === 'cycle' ? (
-          <>
+      <SubHeader
+        variant="tabs"
+        tabs={PANEL_TABS.map((label) => ({ label, active: label === panelTab }))}
+        onTabClick={setPanelTab}
+      >
+        {panelTab === CYCLE_TAB ? (
+          <div className={styles.panel}>
             <h2 className={styles.title}>Avaliações</h2>
 
             <div className={styles.toolbar}>
@@ -260,7 +258,7 @@ export default function EvaluationsView() {
                 />
               }
             />
-          </>
+          </div>
         ) : (
           <EmptyState
             icon={<Icon name="bar-chart-04" variant="single" size={24} strokeWidth={1.75} />}
@@ -268,7 +266,7 @@ export default function EvaluationsView() {
             subtitle="Os relatórios do ciclo avaliativo ainda não foram migrados pro Nutshell."
           />
         )}
-      </div>
+      </SubHeader>
 
       <EvaluationSettingsDrawer
         key={drawerRun}

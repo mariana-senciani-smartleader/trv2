@@ -45,9 +45,12 @@ As folhas `ae-*` (Avaliação Expressa) vivem dentro do grupo no menu lateral e 
 viram aba · quando uma delas está ativa, a aba destacada é "Avaliações Expressas"
 (`tabLeafFor` em `index.tsx`).
 
-**Abas do painel** (Ciclo avaliativo · Relatórios) são estado local da view. Não
-estão no menu lateral, então `useState` aqui não é roteamento soft (a proibição da
-invariante 16 vale pro que o menu aponta).
+**Abas do painel** (Ciclo avaliativo · Relatórios) são o **`SubHeader` do DS**
+(`variant="tabs"`), que já entrega a linha de abas mais o card conectado abaixo ·
+a aba ativa morde a borda do painel. Estado local da view: não estão no menu
+lateral, então `useState` aqui não é roteamento soft (a proibição da invariante 16
+vale pro que o menu aponta). O `SubHeader` identifica a aba pelo `label` e marca a
+ativa com `aria-current="page"`, não com `role="tab"`.
 
 `performance` entra em `REAL_ROOTS` (`src/App.tsx`) · sem isso o `/performance/:sub`
 gerado em `PLACEHOLDER_PATHS` vence o `/performance/*` no ranking do React Router e
@@ -94,13 +97,11 @@ pra Context split (ver `../conventions/contexts.md`).
   banner de sangrar no container: zera radius e as bordas de cima e laterais,
   deixando só a inferior. Dentro de container com padding parece quebrado. Pra
   aviso dentro de card/drawer, usar o default `"floating"`.
-- **`PanelTabs` é local de propósito.** Nenhuma aba do DS tem o formato de pasta
-  (aba ativa branca encostando no card): `Tabs` e `SegmentedControl` são pill,
-  `UnderlineTabs` é da paleta navy da Universidade Corporativa e o
-  `legacy/horizontal-tabs` não tem a variante. Promover pro DS quando aparecer um
-  segundo uso.
-- O card do painel tem `border-radius: 0 xl xl xl` · o canto superior esquerdo é
-  reto porque a aba ativa encosta ali.
+- **Aba em formato de pasta é o `SubHeader`**, não `Tabs`/`SegmentedControl` (que
+  são pill) nem `UnderlineTabs` (paleta navy da Universidade Corporativa). Ele traz
+  a linha de abas **e** o card conectado (`border-radius: 0 xl xl xl` +
+  `padding: 3xl`), então o consumidor só empilha o conteúdo dentro. Fácil de não
+  achar procurando por "tabs" · o nome não sugere abas.
 
 ## Escopo atual
 
