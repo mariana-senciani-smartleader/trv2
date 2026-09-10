@@ -11,7 +11,7 @@ import {
   type SortDirection,
   type TableColumn,
 } from '@smartleader/ui';
-import EvaluationSettingsDrawer from '../components/EvaluationSettingsDrawer';
+import EvaluationSettingsModal from '../components/EvaluationSettingsModal';
 import {
   EVALUATION_ROWS,
   formatEvaluationDate,
@@ -54,9 +54,9 @@ export default function EvaluationsView() {
   const [status, setStatus] = useState<EvaluationStatusFilter>('active');
   const [sortKey, setSortKey] = useState<SortableKey | null>(null);
   const [sortDirection, setSortDirection] = useState<SortDirection | null>(null);
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  /* Sequência de abertura · reseta o draft do drawer a cada abertura via key. */
-  const [drawerRun, setDrawerRun] = useState(0);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  /* Sequência de abertura · reseta o draft do modal a cada abertura via key. */
+  const [settingsRun, setSettingsRun] = useState(0);
   /* Os toggles da tabela são mock · o override por linha vive aqui. */
   const [releaseOverrides, setReleaseOverrides] = useState<
     Record<string, { evaluation?: boolean; scores?: boolean }>
@@ -180,9 +180,9 @@ export default function EvaluationsView() {
     },
   ];
 
-  function openDrawer() {
-    setDrawerRun((run) => run + 1);
-    setDrawerOpen(true);
+  function openSettings() {
+    setSettingsRun((run) => run + 1);
+    setSettingsOpen(true);
   }
 
   return (
@@ -226,7 +226,7 @@ export default function EvaluationsView() {
                   iconLeading={
                     <Icon name="settings-01" variant="single" size={20} strokeWidth={1.75} />
                   }
-                  onClick={openDrawer}
+                  onClick={openSettings}
                 >
                   Configurações
                 </Button>
@@ -268,14 +268,14 @@ export default function EvaluationsView() {
         )}
       </SubHeader>
 
-      <EvaluationSettingsDrawer
-        key={drawerRun}
-        open={drawerOpen}
+      <EvaluationSettingsModal
+        key={settingsRun}
+        open={settingsOpen}
         settings={settings}
-        onClose={() => setDrawerOpen(false)}
+        onClose={() => setSettingsOpen(false)}
         onSave={(next) => {
           save(next);
-          setDrawerOpen(false);
+          setSettingsOpen(false);
         }}
       />
     </div>

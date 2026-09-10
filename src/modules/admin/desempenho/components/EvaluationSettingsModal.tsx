@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { Alert, Button, Sheet } from '@smartleader/ui';
+import { Alert, Button, Icon, Modal } from '@smartleader/ui';
 import { SETTING_SECTIONS } from '../data/evaluationSettings';
 import type { EvaluationSettings, PermissionLevel } from '../types';
 import SettingRow from './SettingRow';
-import styles from './EvaluationSettingsDrawer.module.css';
+import styles from './EvaluationSettingsModal.module.css';
 
-interface EvaluationSettingsDrawerProps {
+interface EvaluationSettingsModalProps {
   open: boolean;
   settings: EvaluationSettings;
   onClose: () => void;
@@ -13,18 +13,19 @@ interface EvaluationSettingsDrawerProps {
 }
 
 /**
- * Drawer de Configurações do ciclo avaliativo · `Sheet` do DS, desliza da
- * direita.
+ * Configurações do ciclo avaliativo · mesmo formato do modal de Configurações de
+ * visibilidade do organograma (`size="xl"` + `maxHeight="viewport"` + featured
+ * icon), com header e rodapé sticky e corpo rolável.
  *
  * Edita um draft próprio · fechar descarta, "Salvar" commita. O consumidor passa
  * `key` pra garantir draft limpo a cada abertura.
  */
-export default function EvaluationSettingsDrawer({
+export default function EvaluationSettingsModal({
   open,
   settings,
   onClose,
   onSave,
-}: EvaluationSettingsDrawerProps) {
+}: EvaluationSettingsModalProps) {
   const [draft, setDraft] = useState<EvaluationSettings>(settings);
 
   function setToggle(key: string, checked: boolean) {
@@ -36,15 +37,23 @@ export default function EvaluationSettingsDrawer({
   }
 
   return (
-    <Sheet
+    <Modal
       open={open}
       onClose={onClose}
+      size="xl"
+      maxHeight="viewport"
       title="Configurações"
-      size="lg"
+      subtitle="Defina o que aparece nos indicadores e o que o administrador comum pode fazer"
+      featuredIcon={<Icon name="settings-01" variant="single" size={22} strokeWidth={1.75} />}
       actions={
-        <Button variant="primary" className={styles.saveButton} onClick={() => onSave(draft)}>
-          Salvar
-        </Button>
+        <>
+          <Button variant="secondary" onClick={onClose}>
+            Cancelar
+          </Button>
+          <Button variant="primary" onClick={() => onSave(draft)}>
+            Salvar
+          </Button>
+        </>
       }
     >
       {SETTING_SECTIONS.map((section) => (
@@ -70,6 +79,6 @@ export default function EvaluationSettingsDrawer({
           </div>
         </section>
       ))}
-    </Sheet>
+    </Modal>
   );
 }

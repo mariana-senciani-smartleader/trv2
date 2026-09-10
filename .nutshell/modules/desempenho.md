@@ -9,7 +9,7 @@ related: [../conventions/routing.md, ../architecture/006-react-router.md]
 # Módulo Desempenho · avaliações, formulários e PDIs
 
 Primeira fatia migrada do Vue: o **ciclo avaliativo** da aba Avaliações, com o
-drawer de **Configurações** que carrega o controle de permissões de avaliação.
+modal de **Configurações** que carrega o controle de permissões de avaliação.
 
 Admin-only, sem dispatcher de role · vive em `src/modules/admin/desempenho/`.
 
@@ -23,11 +23,10 @@ src/modules/admin/desempenho/
 ├── lib/settingsStore.ts            · defaults + localStorage (merge defensivo)
 ├── hooks/useEvaluationSettings.ts
 ├── data/evaluations.ts             · mock do ciclo + formatadores de data e peso
-├── data/evaluationSettings.ts      · definição declarativa do drawer
+├── data/evaluationSettings.ts      · definição declarativa do modal
 ├── components/
-│   ├── EvaluationSettingsDrawer.tsx  · Sheet do DS
-│   ├── SettingRow.tsx                · linha de configuração
-│   └── PanelTabs.tsx                 · abas em formato de pasta
+│   ├── EvaluationSettingsModal.tsx   · Modal do DS
+│   └── SettingRow.tsx                · linha de configuração
 └── views/
     ├── EvaluationsView.tsx         · a tela do ciclo avaliativo
     └── PlaceholderView.tsx
@@ -58,12 +57,15 @@ o módulo nunca renderiza. `/performance` redireciona pra `/performance/forms`
 (primeira folha, mesmo alvo do clique no rail). Folha sem tela cai no placeholder,
 mantendo URL, deep link e item ativo.
 
-## Drawer de Configurações
+## Modal de Configurações
 
-`Sheet` do DS (`side="right"` default, `size="lg"` = 560px, o mais largo dos
-presets), aberto pelo botão Configurações da toolbar. Configurações separadas por
-divider; a ressalva da seção é um `Alert` do DS. Edita um draft · fechar descarta, "Salvar" commita. O
-consumidor passa `key={drawerRun}` pra resetar o draft a cada abertura.
+`Modal` do DS no mesmo formato do modal de Configurações de visibilidade do
+organograma (`size="xl"` + `maxHeight="viewport"` + featured icon), aberto pelo
+botão Configurações da toolbar. Configurações separadas por divider e a ressalva
+da seção num `Alert` do DS.
+
+Edita um draft · `Cancelar` (ou fechar) descarta, `Salvar` commita. O consumidor
+passa `key={settingsRun}` pra resetar o draft a cada abertura.
 
 Conteúdo em `data/evaluationSettings.ts`, declarativo · item novo é uma entrada no
 array (chave, controle, título, subtítulo) e os defaults saem dele:
@@ -91,12 +93,12 @@ pra Context split (ver `../conventions/contexts.md`).
 ## Gotchas
 
 - **`Toggle` do DS já é um `<label>`** · não embrulhar num label externo, senão
-  clicar no texto liga e desliga no mesmo evento. Vale nas linhas do drawer e nas
+  clicar no texto liga e desliga no mesmo evento. Vale nas linhas do modal e nas
   células da tabela.
 - **`Alert size="full-width"` engana pelo nome** · não é "ocupa a largura toda", é
   banner de sangrar no container: zera radius e as bordas de cima e laterais,
   deixando só a inferior. Dentro de container com padding parece quebrado. Pra
-  aviso dentro de card/drawer, usar o default `"floating"`.
+  aviso dentro de card ou modal, usar o default `"floating"`.
 - **Aba em formato de pasta é o `SubHeader`**, não `Tabs`/`SegmentedControl` (que
   são pill) nem `UnderlineTabs` (paleta navy da Universidade Corporativa). Ele traz
   a linha de abas **e** o card conectado (`border-radius: 0 xl xl xl` +
