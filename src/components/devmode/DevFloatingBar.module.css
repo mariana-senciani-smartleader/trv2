@@ -371,7 +371,7 @@
   animation: devTabIn 0.17s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Recolhida · ponteiro parado por 500ms e a aba entra na lateral da janela.
+/* Recolhida · ponteiro parado por 1s e a aba entra na lateral da janela.
 
    Sai pelo mesmo lado em que vive, e volta ao primeiro movimento do mouse (a
    decisão de quando está em `usePointerIdle.ts`). A ferramenta deixa de disputar

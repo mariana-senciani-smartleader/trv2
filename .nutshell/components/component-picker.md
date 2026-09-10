@@ -143,7 +143,7 @@ de "afordância da janela", que é o que justifica o desenho encostado.
 
 ## Ponteiro parado recolhe as abas
 
-Meio segundo sem mover o mouse e as duas abas entram na lateral esquerda
+Um segundo sem mover o mouse e as duas abas entram na lateral esquerda
 (`translateX(-100%)` + opacidade 0); o primeiro movimento as traz de volta. Quem
 decide é `devmode/usePointerIdle.ts`, usado pelos dois componentes · elas leem
 como um par mesmo vivendo em arquivos diferentes.

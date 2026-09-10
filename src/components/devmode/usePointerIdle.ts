@@ -45,5 +45,5 @@ export function usePointerIdle(delay: number): boolean {
   return idle;
 }
 
-/** 500ms · tempo de "parei de mexer", não de "saí da tela". */
-export const IDLE_DELAY_MS = 500;
+/** 1s · tempo de "parei de mexer", não de "saí da tela". */
+export const IDLE_DELAY_MS = 1000;
