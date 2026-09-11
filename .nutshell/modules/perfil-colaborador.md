@@ -16,10 +16,21 @@ Código em `src/modules/shared/profile/`.
 
 ## Rota
 
-`/team/employees` e `/team/employees/:employeeId` (item de menu **Equipe ·
-Colaboradores**). Enquanto a listagem de colaboradores não existe, o item abre
-direto o perfil da pessoa mock. Quando a listagem entrar, ela assume
-`/team/employees` e o perfil fica só no `:employeeId`.
+`/profile` e `/profile/:employeeId`, mais `/team/employees` (item de menu
+**Equipe · Colaboradores**). Enquanto a listagem de colaboradores não existe,
+o item abre direto o perfil da pessoa mock. Quando a listagem entrar, ela
+assume `/team/employees` e o perfil fica só no `:employeeId`.
+
+**A porta de entrada é "Meu Perfil"**, no dropdown do avatar do `TopMenu`, e
+não a URL direta: é assim que a pessoa chega no perfil no produto. A rota vive
+fora do `AppShell`, então não tem slug no registry de navegação e o
+`navigateTo` do `useNavigation` não serve · o item usa `useNavigate` do React
+Router direto. A app segue abrindo normal na `/home`.
+
+O `TopMenu` mostra **Ana Beltrão com a foto dela**, lida de `EMPLOYEE_PROFILE`:
+quem clica em "Meu Perfil" tem que encontrar lá a cara e o nome que viu no
+topo. Ler do mock do módulo, em vez de repetir a string no shell, é o que
+impede os dois de desencontrarem.
 
 ## Estrutura
 

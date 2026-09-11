@@ -127,9 +127,9 @@ export default function App() {
           Perfil do colaborador · **tela cheia**, fora do AppShell: sem menu
           lateral e sem header do sistema, funcionando como um modal de tela
           inteira com o × como única saída (análise 86agmc1xx, rev 2).
-          O protótipo abre direto aqui.
+          A porta de entrada é "Meu Perfil", no dropdown do avatar · a app
+          continua abrindo normal na home.
         */}
-        <Route path="/" element={<Navigate to="/profile" replace />} />
         <Route path="/profile" element={<ProfileModule />} />
         <Route path="/profile/:employeeId" element={<ProfileModule />} />
         {/* O item de menu Equipe · Colaboradores continua chegando aqui. */}
