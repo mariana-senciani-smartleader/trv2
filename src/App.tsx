@@ -4,6 +4,7 @@ import AppShell from './components/layout/AppShellConnector';
 import SuperAdminShell from './components/layout/superadmin/SuperAdminShell';
 import InicioModule from './modules/shared/inicio';
 import HierarquiaModule from './modules/shared/hierarquia';
+import ProfileModule from './modules/shared/profile';
 import SmartAppsModule from './modules/admin/smartapps';
 import TreinamentoModule from './modules/admin/treinamento';
 import UniversidadeCorporativaModule from './modules/admin/universidade-corporativa';
@@ -121,31 +122,24 @@ export default function App() {
 
   return (
     <>
-      {isSuperadmin ? (
-        <SuperAdminShell>
-          {/* id usado pela SIA pra capturar o contexto da tela (screenContextProvider). */}
-          <div id="sl-module-content" data-module-content>
-            <ModuleRoutes />
-          </div>
-        </SuperAdminShell>
-      ) : (
-        <AppShell subHeaderVariant="none" onSwitchStart={handleSwitchStart}>
-          {/* id usado pela SIA pra capturar o contexto da tela (screenContextProvider). */}
-          <div id="sl-module-content" data-module-content>
-            <ModuleRoutes />
-          </div>
-        </AppShell>
-      )}
+      <Routes>
+        {/*
+          Perfil do colaborador · **tela cheia**, fora do AppShell: sem menu
+          lateral e sem header do sistema, funcionando como um modal de tela
+          inteira com o × como única saída (análise 86agmc1xx, rev 2).
+          O protótipo abre direto aqui.
+        */}
+        <Route path="/" element={<Navigate to="/profile" replace />} />
+        <Route path="/profile" element={<ProfileModule />} />
+        <Route path="/profile/:employeeId" element={<ProfileModule />} />
+        {/* O item de menu Equipe · Colaboradores continua chegando aqui. */}
+        <Route path="/team/employees" element={<ProfileModule />} />
+        <Route path="*" element={<AppRoutes isSuperadmin={isSuperadmin} onSwitchStart={handleSwitchStart} />} />
+      </Routes>
 
-      <WhiteboardWelcomeModal
-        open={showWelcome}
-        onSelect={() => {}}
-      />
-
+      <WhiteboardWelcomeModal open={showWelcome} onSelect={() => {}} />
       <Sia />
-
       <DevFloatingBar />
-
       <AccountTransitionOverlay
         departing={departing}
         targetAvatarUrl={switchTarget?.avatarUrl ?? '/assets/avatar-default.jpg'}
@@ -167,6 +161,35 @@ export default function App() {
           pointerEvents: 'none',
         }}
       />
+    </>
+  );
+}
+
+/* Shell normal do app · tudo que não é a tela cheia do perfil. */
+function AppRoutes({
+  isSuperadmin,
+  onSwitchStart,
+}: {
+  isSuperadmin: boolean;
+  onSwitchStart: (account: LinkedAccount) => void;
+}) {
+  return (
+    <>
+      {isSuperadmin ? (
+        <SuperAdminShell>
+          {/* id usado pela SIA pra capturar o contexto da tela (screenContextProvider). */}
+          <div id="sl-module-content" data-module-content>
+            <ModuleRoutes />
+          </div>
+        </SuperAdminShell>
+      ) : (
+        <AppShell subHeaderVariant="none" onSwitchStart={onSwitchStart}>
+          {/* id usado pela SIA pra capturar o contexto da tela (screenContextProvider). */}
+          <div id="sl-module-content" data-module-content>
+            <ModuleRoutes />
+          </div>
+        </AppShell>
+      )}
     </>
   );
 }

@@ -1,0 +1,32 @@
+.ring {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.track {
+  stroke: var(--sl-gray-200);
+}
+
+.fill {
+  stroke: var(--sl-brand-600);
+  transition: stroke-dashoffset 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fill {
+    transition: none;
+  }
+}
+
+.value {
+  position: absolute;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-bold);
+  line-height: 1;
+  color: var(--sl-text-primary);
+  font-variant-numeric: tabular-nums;
+}

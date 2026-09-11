@@ -1,0 +1,133 @@
+.anchor {
+  position: relative;
+  display: inline-flex;
+  vertical-align: middle;
+}
+
+.seal {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 23px;
+  height: 23px;
+  cursor: default;
+  filter: drop-shadow(0 1px 3px rgb(21 112 239 / 0.38));
+}
+
+/* Pulinho no hover · roda junto com a entrada do tooltip. */
+.anchor:hover .seal,
+.seal:focus-visible {
+  animation: sealHop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.seal:focus-visible {
+  outline: 2px solid var(--sl-brand-600);
+  outline-offset: 3px;
+  border-radius: var(--sl-radius-sm);
+}
+
+@keyframes sealHop {
+  0% {
+    transform: translateY(0) scale(1);
+  }
+  40% {
+    transform: translateY(-4px) scale(1.12);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Roseta de 8 pontas · dois quadrados arredondados, um girado 45°. */
+.shape,
+.shapeRotated {
+  position: absolute;
+  inset: 0;
+  border-radius: 7px;
+  background: linear-gradient(140deg, var(--sl-brand-400), var(--sl-brand-700));
+}
+
+.shapeRotated {
+  transform: rotate(45deg);
+}
+
+.check {
+  position: relative;
+  /* Fixo: o check fica sempre sobre o azul de marca, que não muda com o tema. */
+  color: #ffffff;
+}
+
+/* Ancorado no selo · acompanha o trigger em qualquer scroll, por construção.
+   O wrapper carrega a centralização pra o `transform` da animação não brigar
+   com o `translateX(-50%)`. */
+.tipWrap {
+  position: absolute;
+  /* 8px de folga ate a ponta do bico · o bico ocupa os 6px de cima do painel. */
+  top: calc(100% + 14px);
+  left: 50%;
+  z-index: 20;
+  transform: translateX(-50%);
+}
+
+/* Mesmos tokens do `Tooltip` do DS. */
+.tip {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: max-content;
+  max-width: 280px;
+  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-gray-950);
+  color: var(--sl-gray-50);
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-xs);
+  line-height: 18px;
+  box-shadow:
+    0 12px 16px rgb(10 13 18 / 0.08),
+    0 4px 6px rgb(10 13 18 / 0.03);
+  pointer-events: none;
+  animation: tipPop 0.26s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.arrow {
+  position: absolute;
+  /* 7px de altura contra 6px de deslocamento · sobrepõe 1px no painel e mata
+     o fio branco que aparecia entre o bico e a caixa por arredondamento. */
+  top: -6px;
+  left: 50%;
+  margin-left: -8px;
+  width: 16px;
+  height: 7px;
+  background: var(--sl-gray-950);
+  clip-path: polygon(50% 0, 0 100%, 100% 100%);
+}
+
+.tipTitle {
+  font-weight: var(--sl-font-semibold);
+}
+
+.tipText {
+  color: var(--sl-gray-300);
+}
+
+@keyframes tipPop {
+  0% {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anchor:hover .seal,
+  .seal:focus-visible,
+  .tip {
+    animation: none;
+  }
+}
