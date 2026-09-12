@@ -60,6 +60,7 @@ Para entender como essa pasta funciona, leia [README.md](README.md). Para o prot
 - [Pesquisas](modules/pesquisas.md) · product page + voice callout + 6 feature visuals
 - [Jornada](modules/jornada.md) · SmartApp gamificado, always dark, game callout + 6 feature visuals + paleta lilás/neon
 - [Smartboarding](modules/smartboarding.md) · onboarding fullscreen · player do colaborador (13 steps · Big Five + NR-1) + configurador admin com catálogo de items e processos por role/grupo
+- [Login](modules/login.md) · proposta visual split · rota `/login`
 
 ## Product · regras de produto, copy, tom
 

@@ -1,0 +1,141 @@
+.split {
+  display: grid;
+  width: 100%;
+  height: 100svh;
+  overflow: hidden;
+  background-color: var(--sl-bg-primary);
+}
+
+@media (min-width: 1024px) {
+  .split {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  height: 100svh;
+  overflow-y: auto;
+  padding: var(--sl-spacing-4xl) var(--sl-spacing-3xl);
+}
+
+.panelToolbar {
+  display: flex;
+  justify-content: flex-end;
+  flex-shrink: 0;
+}
+
+@media (min-width: 640px) {
+  .panel {
+    padding-inline: var(--sl-spacing-5xl);
+  }
+}
+
+@media (min-width: 1024px) {
+  .panel {
+    padding-inline: var(--sl-spacing-7xl);
+  }
+}
+
+.panelInner {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: var(--sl-spacing-5xl);
+}
+
+.stack {
+  display: flex;
+  width: 100%;
+  max-width: 400px;
+  margin-inline: auto;
+  flex-direction: column;
+  gap: var(--sl-spacing-4xl);
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+  height: 32px;
+}
+
+.logoMark {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+}
+
+.logoWordmark {
+  height: 18px;
+  width: auto;
+}
+
+[data-theme="dark"] .logoWordmark {
+  filter: brightness(0) invert(1);
+}
+
+.copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-sm);
+  text-align: start;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--sl-display-xs);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+  text-wrap: balance;
+}
+
+.description {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}
+
+.centered {
+  position: relative;
+  display: flex;
+  min-height: 100svh;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sl-spacing-6xl) var(--sl-spacing-xl);
+  background-color: var(--sl-bg-secondary);
+}
+
+.centeredToolbar {
+  position: absolute;
+  top: var(--sl-spacing-4xl);
+  right: var(--sl-spacing-4xl);
+}
+
+.centeredInner {
+  width: 100%;
+  max-width: 448px;
+}
+
+.centeredHeader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sl-spacing-3xl);
+  margin-bottom: var(--sl-spacing-4xl);
+  text-align: center;
+}
+
+.card {
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-lg);
+  background-color: var(--sl-bg-primary);
+  padding: var(--sl-spacing-4xl);
+}
+
+.footer {
+  margin-top: var(--sl-spacing-xl);
+}

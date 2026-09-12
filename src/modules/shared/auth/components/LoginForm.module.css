@@ -1,0 +1,68 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-3xl);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-3xl);
+}
+
+.optionsRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-spacing-lg);
+}
+
+.errorBanner {
+  border: 1px solid var(--sl-error-300);
+  border-radius: var(--sl-radius-lg);
+  background-color: var(--sl-error-50);
+  padding: var(--sl-spacing-lg) var(--sl-spacing-xl);
+  text-align: center;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-error-700);
+}
+
+.submit {
+  width: 100%;
+}
+
+.footerBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xl);
+}
+
+.signupPrompt {
+  margin: 0;
+  text-align: left;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}
+
+.signupLink,
+.termsLink {
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-brand-600);
+  text-decoration: none;
+}
+
+.signupLink:hover,
+.termsLink:hover {
+  text-decoration: underline;
+}
+
+.signupLink:focus-visible,
+.termsLink:focus-visible {
+  outline: 2px solid var(--sl-brand-600);
+  outline-offset: 2px;
+  border-radius: var(--sl-radius-sm);
+}
+
+.termsLink {
+  font-size: var(--sl-text-sm);
+}

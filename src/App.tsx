@@ -1,5 +1,5 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
-import { Routes, Route, Navigate } from 'react-router';
+import { Routes, Route, Navigate, useLocation } from 'react-router';
 import AppShell from './components/layout/AppShellConnector';
 import SuperAdminShell from './components/layout/superadmin/SuperAdminShell';
 import InicioModule from './modules/shared/inicio';
@@ -9,6 +9,7 @@ import TreinamentoModule from './modules/admin/treinamento';
 import UniversidadeCorporativaModule from './modules/admin/universidade-corporativa';
 import RecrutamentoModule from './modules/admin/recrutamento';
 import SmartboardingModule from './modules/admin/smartboarding';
+import { LoginPage } from './modules/shared/auth';
 import WhiteboardWelcomeModal from './components/devmode/WhiteboardWelcomeModal';
 import DevFloatingBar from './components/devmode/DevFloatingBar';
 import { Sia, AccountTransitionOverlay } from '@smartleader/ui';
@@ -55,6 +56,7 @@ function ModuleRoutes() {
 }
 
 export default function App() {
+  const location = useLocation();
   const { showWelcome } = useDevMode();
   const { switchAccount } = useLinkedAccounts();
   const { currentProfile } = useProfile();
@@ -106,6 +108,17 @@ export default function App() {
   }, []);
 
   const isSuperadmin = currentProfile === 'superadmin';
+  const isLoginRoute = location.pathname === '/login';
+
+  /* Proposta de login · fullscreen fora do AppShell/Sia. */
+  if (isLoginRoute) {
+    return (
+      <>
+        <LoginPage />
+        <DevFloatingBar />
+      </>
+    );
+  }
 
   /* Smart Boarding assume a tela inteira · escapa do AppShell, da Sia e dos
      overlays de troca de conta. DevFloatingBar fica disponível pra trocar
