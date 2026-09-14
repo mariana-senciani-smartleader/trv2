@@ -397,7 +397,7 @@ export function CompletionFloat({
 
   const header = (
     <div className={styles.header}>
-      <ProgressRing percent={completion.percent} size={isToast ? 40 : 44} />
+      <ProgressRing percent={completion.percent} size={isToast ? 36 : 44} />
       <div className={styles.headerText}>
         <span className={styles.title}>Complete seu perfil</span>
         <span className={styles.counter}>

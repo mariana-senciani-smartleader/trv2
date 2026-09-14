@@ -61,11 +61,13 @@
   flex-direction: column;
   gap: var(--sl-spacing-lg);
   /* Largura fixa, idêntica aberta e fechada: abrir muda só a altura, e a
-     pílula não "cresce de lado" no meio da animação. Os 360px de antes
-     sobravam · a linha fechada é anel + duas linhas curtas + dois controles. */
-  width: 312px;
+     pílula não "cresce de lado" no meio da animação.
+     Quem manda no número é o estado ABERTO, que tem padding maior nos lados:
+     12 + anel 36 + 12 + texto 132 + 12 + controles 52 + 12 = 256, mais folga.
+     Nos 312 anteriores sobravam ~38px de vazio entre o texto e os controles. */
+  width: 272px;
   /* Anel encaixado na tampa esquerda · padding curto desse lado. */
-  padding: var(--sl-spacing-sm) var(--sl-spacing-xl) var(--sl-spacing-sm) var(--sl-spacing-sm);
+  padding: var(--sl-spacing-sm) var(--sl-spacing-lg) var(--sl-spacing-sm) var(--sl-spacing-sm);
   border-radius: var(--sl-radius-full);
   animation: slideInBottom 0.38s cubic-bezier(0.34, 1.4, 0.64, 1);
   /* Ao FECHAR, arredonda de volta só depois que a altura recolheu · sem o
@@ -84,14 +86,16 @@
 
 .toastOpen {
   border-radius: var(--sl-radius-xl);
-  padding: var(--sl-spacing-2xl) var(--sl-spacing-2xl) var(--sl-spacing-lg);
+  /* Lados em `lg`, não `2xl` · com a pílula mais estreita, 20px de cada lado
+     comiam 22px do título e "Complete seu perfil" saía cortado. */
+  padding: var(--sl-spacing-2xl) var(--sl-spacing-lg) var(--sl-spacing-lg);
   transition: none;
 }
 
 .toastRow {
   display: flex;
   align-items: center;
-  gap: var(--sl-spacing-xl);
+  gap: var(--sl-spacing-lg);
 }
 
 .toastControls {

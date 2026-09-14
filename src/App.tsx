@@ -5,6 +5,7 @@ import SuperAdminShell from './components/layout/superadmin/SuperAdminShell';
 import InicioModule from './modules/shared/inicio';
 import HierarquiaModule from './modules/shared/hierarquia';
 import ProfileModule from './modules/shared/profile';
+import TeamModule from './modules/shared/team';
 import SmartAppsModule from './modules/admin/smartapps';
 import TreinamentoModule from './modules/admin/treinamento';
 import UniversidadeCorporativaModule from './modules/admin/universidade-corporativa';
@@ -41,6 +42,7 @@ function ModuleRoutes() {
       <Route path="/" element={<Navigate to="/home" replace />} />
       <Route path="/home" element={<InicioModule />} />
       <Route path="/org-chart" element={<HierarquiaModule />} />
+      <Route path="/team/employees" element={<TeamModule />} />
       <Route path="/team/org-chart" element={<HierarquiaModule />} />
       <Route path="/team/recruitment" element={<RecrutamentoModule />} />
       <Route path="/training/*" element={<TreinamentoModule />} />
@@ -132,8 +134,6 @@ export default function App() {
         */}
         <Route path="/profile" element={<ProfileModule />} />
         <Route path="/profile/:employeeId" element={<ProfileModule />} />
-        {/* O item de menu Equipe · Colaboradores continua chegando aqui. */}
-        <Route path="/team/employees" element={<ProfileModule />} />
         <Route path="*" element={<AppRoutes isSuperadmin={isSuperadmin} onSwitchStart={handleSwitchStart} />} />
       </Routes>
 

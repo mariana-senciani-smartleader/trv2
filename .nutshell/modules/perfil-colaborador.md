@@ -16,10 +16,9 @@ Código em `src/modules/shared/profile/`.
 
 ## Rota
 
-`/profile` e `/profile/:employeeId`, mais `/team/employees` (item de menu
-**Equipe · Colaboradores**). Enquanto a listagem de colaboradores não existe,
-o item abre direto o perfil da pessoa mock. Quando a listagem entrar, ela
-assume `/team/employees` e o perfil fica só no `:employeeId`.
+`/profile` e `/profile/:employeeId`. O `/team/employees` é da listagem
+([Equipe · Colaboradores](./equipe-colaboradores.md)) · clicar num card de lá
+abre `/profile/:employeeId`.
 
 **A porta de entrada é "Meu Perfil"**, no dropdown do avatar do `TopMenu`, e
 não a URL direta: é assim que a pessoa chega no perfil no produto. A rota vive
@@ -194,9 +193,18 @@ primeiro item.
 tapa nada, então abrir é gesto de quem quer ver · e aí ele cresce **pra
 cima**; crescer pra baixo empurrava a lista pra fora da tela.
 
-A pílula tem **largura fixa (312px), a mesma aberta e fechada**: abrir muda só
-a altura, e a caixa não cresce de lado no meio da animação. Os 360px de
-`min-width` de antes sobravam pro que a linha fechada carrega.
+A pílula tem **largura fixa (272px), a mesma aberta e fechada**: abrir muda só
+a altura, e a caixa não cresce de lado no meio da animação.
+
+Quem manda no número é o estado **aberto**, que tem padding maior nos lados:
+12 + anel 36 + 12 + texto 132 + 12 + controles 52 + 12 = 256, mais uma folga.
+Nos 312px anteriores sobravam ~38px de vazio entre o texto e os controles, e
+antes disso o `min-width: 360px` sobrava ainda mais.
+
+Pegadinha da diminuição: o padding dos lados no aberto era `2xl` (20px). Com a
+pílula estreita isso comia 22px do título e "Complete seu perfil" saía
+**cortado** · só no aberto, porque fechado o padding esquerdo é `sm`. Foi pra
+`lg`.
 
 Abre pela **seta diagonal pra fora** ao lado dos pontinhos, ou clicando no
 corpo da pílula; a mesma seta invertida (`ShrinkDiagonal`) recolhe. O par de
