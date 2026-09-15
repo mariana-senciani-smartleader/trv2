@@ -55,6 +55,7 @@ export function AuthLayout({
   if (variant === 'split') {
     return (
       <main className={styles.split}>
+        <AuthAside />
         <section className={styles.panel}>
           <div className={styles.panelToolbar}>
             <LanguageSwitcher />
@@ -68,7 +69,6 @@ export function AuthLayout({
             </div>
           </div>
         </section>
-        <AuthAside />
       </main>
     );
   }

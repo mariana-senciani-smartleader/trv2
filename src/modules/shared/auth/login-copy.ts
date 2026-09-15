@@ -23,23 +23,15 @@ export interface LoginCopy {
   identifierRequired: string;
   passwordRequired: string;
   forgotMock: string;
-  asideLabel: string;
-  asideQuote: string;
-  asideBody: string;
-  asideAuthorLabel: string;
-  asideAuthorName: string;
-  asideAuthorRole: string;
-  asideTagsLabel: string;
-  asideTags: [string, string, string];
   languages: Record<LoginLocale, string>;
 }
 
 export const LOGIN_COPY: Record<LoginLocale, LoginCopy> = {
   'pt-BR': {
     heading: 'Bem-vindo de volta',
-    description: 'Entre para acessar sua conta Smartleader.',
+    description: 'Acesse sua conta Smartleader para continuar.',
     identifierLabel: 'Login | E-mail | Documento',
-    identifierPlaceholder: 'Digite aqui seu login de acesso',
+    identifierPlaceholder: 'Digite seu login de acesso',
     passwordLabel: 'Senha',
     passwordPlaceholder: 'Digite sua senha',
     showPassword: 'Mostrar senha',
@@ -58,15 +50,6 @@ export const LOGIN_COPY: Record<LoginLocale, LoginCopy> = {
     identifierRequired: 'Informe seu login, e-mail ou documento.',
     passwordRequired: 'Informe sua senha.',
     forgotMock: 'Recuperação de senha ainda é proposta · mock.',
-    asideLabel: 'Depoimento Smartleader',
-    asideQuote: 'Tudo que o time precisa, em um só lugar',
-    asideBody:
-      'Metas, feedback e PDI deixaram de ser planilhas. A liderança acompanha pessoas com clareza e a equipe sente o progresso no dia a dia.',
-    asideAuthorLabel: 'Depoimento de',
-    asideAuthorName: 'Camila Rocha',
-    asideAuthorRole: 'Head de People · empresa cliente',
-    asideTagsLabel: 'Pontos fortes',
-    asideTags: ['Metas', 'Feedback', 'PDI'],
     languages: {
       'pt-BR': 'Português',
       'en-US': 'English',
@@ -75,7 +58,7 @@ export const LOGIN_COPY: Record<LoginLocale, LoginCopy> = {
   },
   'en-US': {
     heading: 'Welcome back',
-    description: 'Sign in to access your Smartleader account.',
+    description: 'Sign in to your Smartleader account to continue.',
     identifierLabel: 'Login | Email | Document',
     identifierPlaceholder: 'Enter your access login',
     passwordLabel: 'Password',
@@ -96,15 +79,6 @@ export const LOGIN_COPY: Record<LoginLocale, LoginCopy> = {
     identifierRequired: 'Enter your login, email, or document.',
     passwordRequired: 'Enter your password.',
     forgotMock: 'Password recovery is still a proposal · mock.',
-    asideLabel: 'Smartleader testimonial',
-    asideQuote: 'Everything people teams need, in one place',
-    asideBody:
-      'Goals, feedback, and IDPs stopped living in spreadsheets. Leaders follow people with clarity, and teams feel progress every day.',
-    asideAuthorLabel: 'Shared by',
-    asideAuthorName: 'Camila Rocha',
-    asideAuthorRole: 'Head of People · customer company',
-    asideTagsLabel: 'Strengths',
-    asideTags: ['Goals', 'Feedback', 'IDP'],
     languages: {
       'pt-BR': 'Português',
       'en-US': 'English',
@@ -113,7 +87,7 @@ export const LOGIN_COPY: Record<LoginLocale, LoginCopy> = {
   },
   'es-ES': {
     heading: 'Bienvenido de nuevo',
-    description: 'Inicia sesión para acceder a tu cuenta Smartleader.',
+    description: 'Accede a tu cuenta Smartleader para continuar.',
     identifierLabel: 'Login | Correo | Documento',
     identifierPlaceholder: 'Escribe tu login de acceso',
     passwordLabel: 'Contraseña',
@@ -134,15 +108,6 @@ export const LOGIN_COPY: Record<LoginLocale, LoginCopy> = {
     identifierRequired: 'Ingresa tu login, correo o documento.',
     passwordRequired: 'Ingresa tu contraseña.',
     forgotMock: 'La recuperación de contraseña aún es propuesta · mock.',
-    asideLabel: 'Testimonio Smartleader',
-    asideQuote: 'Todo lo que el equipo necesita, en un solo lugar',
-    asideBody:
-      'Metas, feedback y PDI dejaron de ser planillas. Los líderes acompañan personas con claridad y el equipo siente el progreso cada día.',
-    asideAuthorLabel: 'Compartido por',
-    asideAuthorName: 'Camila Rocha',
-    asideAuthorRole: 'Head of People · empresa cliente',
-    asideTagsLabel: 'Fortalezas',
-    asideTags: ['Metas', 'Feedback', 'PDI'],
     languages: {
       'pt-BR': 'Português',
       'en-US': 'English',

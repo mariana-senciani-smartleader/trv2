@@ -1,51 +1,31 @@
-import { useLanguage } from '../../../../hooks/useLanguage';
-import { LOGIN_COPY, resolveLoginLocale } from '../login-copy';
+import { LoginInsightCarousel } from './LoginInsightCarousel';
 import styles from './AuthAside.module.css';
 
 export function AuthAside() {
-  const { language } = useLanguage();
-  const copy = LOGIN_COPY[resolveLoginLocale(language)];
-
   return (
-    <aside className={styles.aside}>
+    <aside className={styles.aside} aria-label="Conheça a Smartleader">
       <img
-        src="/images/login/aside-art.jpg"
-        alt=""
+        src="/images/login/hero-woman-orange-cup.jpg"
+        alt="Uma jovem profissional de camiseta preta Smartleader trabalha no notebook enquanto segura uma xícara laranja, em um lounge acolhedor."
         className={styles.art}
+        fetchPriority="high"
       />
-      <div className={styles.scrim} aria-hidden />
-      <section className={styles.testimonial} aria-label={copy.asideLabel}>
-        <div className={styles.quoteBlock}>
-          <h2 className={styles.quote}>{copy.asideQuote}</h2>
-          <p className={styles.body}>{copy.asideBody}</p>
-        </div>
-        <div className={styles.metaRow}>
-          <div className={styles.authorBlock}>
-            <p className={styles.metaLabel}>{copy.asideAuthorLabel}</p>
-            <div className={styles.author}>
-              <img
-                className={styles.avatar}
-                src="/assets/avatars/anita-cruz.jpg"
-                alt=""
-              />
-              <div className={styles.authorText}>
-                <p className={styles.authorName}>{copy.asideAuthorName}</p>
-                <p className={styles.authorRole}>{copy.asideAuthorRole}</p>
-              </div>
-            </div>
-          </div>
-          <div className={styles.tagsBlock}>
-            <p className={styles.metaLabel}>{copy.asideTagsLabel}</p>
-            <ul className={styles.tags}>
-              {copy.asideTags.map((tag) => (
-                <li key={tag} className={styles.tag}>
-                  {tag}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
+      <div className={styles.scrim} />
+
+      <section className={styles.heroCopy}>
+        <h2 className={styles.heading}>
+          <span>Pessoas no centro.</span>
+          <span>Resultados que evoluem.</span>
+        </h2>
+        <p className={styles.description}>
+          Uma plataforma completa para engajar e desenvolver pessoas e transformar a gestão da
+          sua organização.
+        </p>
       </section>
+
+      <div className={styles.insights}>
+        <LoginInsightCarousel />
+      </div>
     </aside>
   );
 }
