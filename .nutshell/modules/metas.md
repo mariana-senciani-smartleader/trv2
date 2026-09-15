@@ -772,6 +772,28 @@ A aba tem dois níveis: lista de tipos (`ReportTypesList`) e a tabela do tipo es
 
 ⚠️ **A aba inteira não tem HU.** O épico 9 (`86agmy25c` · Relatório e histórico) segue em `discovery` com duas histórias cruas, e ambas falam só de **exportar .xlsx** · a tela de consulta (tipos, três tabelas, colunas, busca) nunca foi especificada. O PRD §22 também descreve só a exportação. Mesmo padrão do gap que a HU de Configurações fechou.
 
+## Filtro Smart · dimensões × valores (09/09/2026)
+
+O botão "Filtro Smart" / "Smartfilter" da Overview e da aba OKR deixou de ser placeholder (D12) e abre um painel de recorte em popover.
+
+**Container do DS, interação do Metas V2.** A casca é o `SmartFilter` do `@smartleader/ui` (legacy · traz cabeçalho, corpo e rodapé tokenizados); a navegação em DOIS NÍVEIS é portada do Smart Filter da Distribuição (`admin/goals/components/distribution/SmartFilter.tsx` na branch `feat/metas-v2`).
+
+⚠️ **O `SmartFilter.css` do DS estava quebrado** · foi escrito com a nomenclatura antiga de tokens (`--sl-color-base-white`, `--sl-color-gray-light-mode-*`) que nem `tokens.css` nem `legacy-tokens.css` emitem. Como `border: 1px solid var(--token-inexistente)` invalida a declaração inteira, o painel renderizava sem fundo, sem bordas e sem separação entre seções. Corrigido no `sml-ui` pros tokens vigentes · o dark mode veio junto, porque `--sl-bg-*`/`--sl-text-*`/`--sl-border-*` já têm valor nos dois temas e o conjunto antigo era light-only. **Não usar as outras classes `sl-color-gray-light-mode-*` do legacy sem conferir**: o mesmo buraco afeta qualquer componente daquela pasta (relacionado ao gap do `Tag purple`).
+
+- **Modelo de dimensões × valores** (`logic/smartFilter.ts`), e não um predicado com um campo por critério. Onze facetas em onze campos de tipos diferentes (lista, booleano, enum) obrigariam o painel a desenhar um controle por tipo. Com tudo reduzido a `Record<DimensionId, string[]>`, o painel é uma lista só e a regra de match é uma só.
+- **As onze**: Status de atualização · Time/Setor · Responsável · Gestor do KR · Nível de confiança · Tipo de OKR · Desdobramento · Resultado · Escopo · Bloqueios · Situação.
+- **Faceta vazia não restringe** · array vazio é "qualquer valor", não "nenhum valor". É o que faz o painel nascer sem esconder nada e o Limpar ser só voltar ao objeto vazio.
+- **"Situação" é ADITIVA e avaliada primeiro** · encerrado e excluído saem por padrão, e nenhuma outra dimensão pode trazê-los de volta. Tratá-la como as demais faria "Status: Pendente" ressuscitar KR excluído.
+- **Dois níveis, não as `SmartFilterSection` colapsáveis do DS** · as onze listas somam centenas de linhas e, mesmo colapsadas, o painel teria que rolar pra responder "o que está filtrado". A contagem de valores marcados viaja com a dimensão na lista de fora.
+- **Aplicar é explícito** · o rascunho vive dentro do painel até o botão. Recalcular a cada clique mostraria quatro recortes que ninguém pediu. O Aplicar só existe DENTRO de uma dimensão · na lista de fora não há rascunho pendente.
+- **Contagem por valor ignora o próprio recorte** · o número responde "quanto existe disso", não "quanto sobra do que já marquei". Com o recorte aplicado, marcar Marketing zeraria os outros times e o painel viraria beco sem saída.
+- **Dimensões condicionais**: Nível de confiança some com a feature desligada em Configurações (filtrar por dado que a interface não mostra devolve resultado inconferível) · Bloqueios é só Admin · Escopo só existe onde há persona.
+- **`omit` por tela** · a aba OKR esconde Escopo e Situação, porque lá quem governa Meus OKRs / Encerrados / Excluídos é o seletor "Visibilidade" ao lado. Dois donos do mesmo estado é pior que um controle a menos. Por isso o painel mostra 10 dimensões na Overview e 8 na aba OKR. ⚠️ **Decisão em aberto**: o painel virar dono único e o `VisibilityFilter` sair da toolbar.
+- **Guarda o `cycleId` junto e é derivado na renderização**, igual ao zoom e ao recorte por setor · as dimensões são rótulos, e um ciclo pode não ter o mesmo conjunto do anterior.
+- **Convive com o recorte por setor** da Overview em vez de substituí-lo · o clique no gráfico é o caminho de um clique pro time, o painel é o caminho pras outras dez dimensões.
+- **O contador vive no rótulo do botão** ("Filtro Smart · 3") e conta DIMENSÕES, não valores · "Marketing + CS" é um filtro de time, não dois. O recorte não tem chip próprio na toolbar (seriam onze), então é o botão que anuncia que está escondendo coisa.
+- **Na árvore, o OKR sobrevive se sobrou algum KR dele** · sem isso "filtrei por atrasado" mostraria objetivo sem nenhum.
+
 ## Distribuição das metas dos sub-KRs
 
 Painel dentro do form de sub-KR (criação e edição · `ChildKrFormModal`) pra gerenciar a decomposição enquanto se digita: quem já existe, quanto cada um leva, quanto o KR de origem prevê e quanto a soma já cobre. Substituiu os dois banners em texto ("faltam X" / "excede em X") · o problema real é de alocação ("de quem tiro os 50 mil que faltam?") e isso pede a lista à vista, não uma frase com dois números.

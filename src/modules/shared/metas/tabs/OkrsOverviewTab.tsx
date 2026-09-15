@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Button, Input, Notification, Pagination } from '@smartleader/ui';
+import { Button, Input, Notification, Pagination, Popover } from '@smartleader/ui';
 import { Funnel, Search, X } from 'lucide-react';
 import { useMetas } from '../../../../hooks/useMetas';
 import { useMetasOkrVersion } from '../../../../hooks/useMetasOkrVersion';
@@ -20,7 +20,15 @@ import {
   type ResponsibleEntry,
 } from '../logic/overview';
 import { computeConsolidatedGoals } from '../logic/consolidated';
-import { canCheckInKr, overviewVisibleKrIds } from '../logic/visibility';
+import { canCheckInKr, overviewVisibleKrIds, personaForViewProfile } from '../logic/visibility';
+import {
+  countMarkedDimensions,
+  krMatchesOkrFilter,
+  EMPTY_OKR_FILTER,
+  type OkrFilterContext,
+  type OkrScopeFilter,
+} from '../logic/smartFilter';
+import OkrSmartFilterPanel from '../components/OkrSmartFilterPanel';
 import { getTeamLabel, ORG_GROUP_LABEL } from '../logic/teams';
 import { getManagerForKr } from '../logic/managers';
 import BurnUpChart from '../components/BurnUpChart';
@@ -58,6 +66,7 @@ export default function OkrsOverviewTab({ onCycleCreated }: OkrsOverviewTabProps
     orgStatusVisibleToCollaborator,
     checkIns,
     weekConfig,
+    confidenceSettings,
   } = useMetas();
   const { version } = useMetasOkrVersion();
   const viewProfile = useMetasViewProfile();
@@ -106,6 +115,15 @@ export default function OkrsOverviewTab({ onCycleCreated }: OkrsOverviewTabProps
    * esvaziaria a tela sem explicar por quê.
    */
   const [teamScope, setTeamScope] = useState<{ cycleId: string; team: string } | null>(null);
+  /* Filtro Smart · guarda o `cycleId` junto e é derivado na renderização, pela mesma
+     razão do `teamScope` e do zoom: as dimensões são rótulos (time, pessoa), e um
+     ciclo pode não ter o mesmo conjunto do anterior · recorte herdado esvaziaria a
+     tela sem explicar por quê. */
+  const [smartScope, setSmartScope] = useState<{
+    cycleId: string;
+    filter: OkrScopeFilter;
+  } | null>(null);
+  const [smartFilterOpen, setSmartFilterOpen] = useState(false);
   const activeCycleId = activeCycle?.id;
   /* Estável · o handler de Esc do gráfico o tem nas deps, e recriá-lo a cada render
      re-assinaria o listener de teclado sem motivo. */
@@ -186,9 +204,33 @@ export default function OkrsOverviewTab({ onCycleCreated }: OkrsOverviewTabProps
   const scopedOkrs = teamFilter
     ? calcOkrs.filter(okr => teamGroupKey(okr, cycleOkrs) === teamFilter)
     : calcOkrs;
-  const scopedKrs = teamFilter
+  const teamScopedKrs = teamFilter
     ? calcKrs.filter(kr => scopedOkrs.some(o => o.id === kr.okrId))
     : calcKrs;
+
+  /**
+   * Recorte do FILTRO SMART · aplicado DEPOIS do recorte por setor, e sobre a mesma base.
+   *
+   * Os dois convivem em vez de um substituir o outro: o clique no gráfico é o caminho
+   * de um clique pro time, e o painel é o caminho para as outras dez dimensões. Somar
+   * os dois é o comportamento que a pessoa espera de "filtrei Marketing e agora quero
+   * só os atrasados".
+   */
+  const smartFilter =
+    smartScope && smartScope.cycleId === activeCycle.id ? smartScope.filter : EMPTY_OKR_FILTER;
+  const smartFilterCtx: OkrFilterContext = {
+    cycleOkrs,
+    cycleKrs,
+    persona: personaForViewProfile(viewProfile),
+    deletedOkrIds,
+    confidenceEnabled: confidenceSettings.enabled,
+    isAdmin: viewProfile === 'admin',
+  };
+  const smartFilterCount = countMarkedDimensions(smartFilter);
+  const scopedKrs =
+    smartFilterCount === 0
+      ? teamScopedKrs
+      : teamScopedKrs.filter(kr => krMatchesOkrFilter(kr, smartFilter, smartFilterCtx));
   const scopedActiveOkrs = scopedOkrs.filter(o => o.active);
   const scopedActiveKrs = scopedKrs.filter(
     kr => kr.active && scopedActiveOkrs.some(o => o.id === kr.okrId),
@@ -477,14 +519,34 @@ export default function OkrsOverviewTab({ onCycleCreated }: OkrsOverviewTabProps
               </span>
             )}
             {viewProfile !== 'collaborator' && (
-              <Button
-                variant="secondary"
-                size="sm"
-                iconLeading={<Funnel size={16} strokeWidth={2} />}
-                disabled
+              <Popover
+                open={smartFilterOpen}
+                onOpenChange={setSmartFilterOpen}
+                placement="bottom-end"
+                className={styles.smartFilterPopover}
+                trigger={
+                  <Button
+                    variant={smartFilterCount > 0 ? 'primary' : 'secondary'}
+                    size="sm"
+                    iconLeading={<Funnel size={16} strokeWidth={2} />}
+                  >
+                    {/* O contador vive no rótulo · o recorte do Filtro Smart não tem
+                        chip próprio na toolbar (seriam onze), então é aqui que ele
+                        anuncia que está escondendo coisa. */}
+                    {smartFilterCount > 0 ? `Filtro Smart · ${smartFilterCount}` : 'Filtro Smart'}
+                  </Button>
+                }
               >
-                Filtro Smart
-              </Button>
+                <OkrSmartFilterPanel
+                  value={smartFilter}
+                  onChange={next => setSmartScope({ cycleId: activeCycle.id, filter: next })}
+                  onClear={() => setSmartScope(null)}
+                  krs={teamScopedKrs}
+                  ctx={smartFilterCtx}
+                  reach={scopedKrs.length}
+                  onClose={() => setSmartFilterOpen(false)}
+                />
+              </Popover>
             )}
           </div>
         </div>

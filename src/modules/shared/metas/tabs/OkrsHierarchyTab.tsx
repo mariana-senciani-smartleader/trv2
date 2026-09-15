@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { Button, DropdownMenu, Notification, Select } from '@smartleader/ui';
+import { Button, DropdownMenu, Notification, Popover, Select } from '@smartleader/ui';
 import { ArrowDown, Flag, Funnel, Plus, Search, Users } from 'lucide-react';
 import { useMetas } from '../../../../hooks/useMetas';
 import { useMetasOkrVersion } from '../../../../hooks/useMetasOkrVersion';
@@ -15,6 +15,14 @@ import OkrCard from '../components/OkrCard';
 import KrRow from '../components/KrRow';
 import OkrCardsTree from '../components/tree-cards/OkrCardsTree';
 import VisibilityFilter from '../components/VisibilityFilter';
+import OkrSmartFilterPanel from '../components/OkrSmartFilterPanel';
+import {
+  countMarkedDimensions,
+  krMatchesOkrFilter,
+  EMPTY_OKR_FILTER,
+  type OkrFilterContext,
+  type OkrScopeFilter,
+} from '../logic/smartFilter';
 import OrgOkrPill from '../components/OrgOkrPill';
 import CycleFormModal from '../components/modals/CycleFormModal';
 import CopyCycleModal from '../components/modals/CopyCycleModal';
@@ -62,6 +70,7 @@ export default function OkrsHierarchyTab({ onCycleCreated, treeVariant }: OkrsHi
     deleteKR,
     deleteOKR,
     deletedOkrIds,
+    confidenceSettings,
   } = useMetas();
 
   const { version } = useMetasOkrVersion();
@@ -87,6 +96,14 @@ export default function OkrsHierarchyTab({ onCycleCreated, treeVariant }: OkrsHi
      Separado de "Encerrados" · são estados distintos no seletor "Visibilidade".
      Só a apresentação Nova usa esse controle. */
   const [showDeletedKrs, setShowDeletedKrs] = useState(false);
+  /* Filtro Smart · guarda o `cycleId` junto e é derivado na renderização, igual ao da
+     Overview: as dimensões são rótulos (time, pessoa), e um ciclo pode não ter o mesmo
+     conjunto do anterior · recorte herdado esvaziaria a árvore sem explicar por quê. */
+  const [smartScope, setSmartScope] = useState<{
+    cycleId: string;
+    filter: OkrScopeFilter;
+  } | null>(null);
+  const [smartFilterOpen, setSmartFilterOpen] = useState(false);
 
   /* Modals */
   const [cycleModalOpen, setCycleModalOpen] = useState(false);
@@ -303,10 +320,38 @@ export default function OkrsHierarchyTab({ onCycleCreated, treeVariant }: OkrsHi
       )
     : [];
 
+  /**
+   * Filtro Smart da árvore.
+   *
+   * "Escopo" e "Situação" ficam FORA do painel aqui (`omit`) · quem governa Meus OKRs,
+   * Encerrados e Excluídos nesta tela é o seletor "Visibilidade" ao lado, e oferecer as
+   * mesmas escolhas nos dois lugares criaria dois donos do mesmo estado.
+   */
+  const smartFilter =
+    smartScope && activeCycle && smartScope.cycleId === activeCycle.id
+      ? smartScope.filter
+      : EMPTY_OKR_FILTER;
+  const smartFilterCtx: OkrFilterContext = {
+    cycleOkrs,
+    cycleKrs,
+    persona: currentUser,
+    confidenceEnabled: confidenceSettings.enabled,
+    isAdmin,
+    omit: ['scope', 'situation'],
+  };
+  const smartFilterCount = countMarkedDimensions(smartFilter);
+  const passesSmart = (kr: KeyResult) =>
+    smartFilterCount === 0 || krMatchesOkrFilter(kr, smartFilter, smartFilterCtx);
+  /* O OKR sobrevive ao recorte se SOBROU algum KR dele · sem isso a árvore ficaria cheia
+     de OKR vazio, e "filtrei por atrasado" mostraria objetivo que não tem nenhum. */
+  const okrHasSmartMatch = (okrId: string) =>
+    smartFilterCount === 0 || cycleKrs.some(kr => kr.okrId === okrId && passesSmart(kr));
+
   const isOkrVisible = (o: OKR) => {
     if (graceLeavingKrIds.has(o.id)) return true; // graça · transitório, ignora filtros
     if (profileVis && !profileVis.okrIds.has(o.id)) return false;
     if (mineOkrIds && !mineOkrIds.has(o.id)) return false;
+    if (!okrHasSmartMatch(o.id)) return false;
     if (!hasActiveSearch) return true;
     return visibleOkrIds.has(o.id);
   };
@@ -316,6 +361,7 @@ export default function OkrsHierarchyTab({ onCycleCreated, treeVariant }: OkrsHi
     if (graceLeavingKrIds.has(kr.id) || graceLeavingKrIds.has(kr.okrId)) return true;
     if (profileVis && !profileVis.krIds.has(kr.id)) return false;
     if (mineOkrIds && !mineOkrIds.has(kr.okrId)) return false;
+    if (!passesSmart(kr)) return false;
     if (!hasActiveSearch) return true;
     return visibleKrIds.has(kr.id);
   };
@@ -643,14 +689,39 @@ export default function OkrsHierarchyTab({ onCycleCreated, treeVariant }: OkrsHi
           onChange={e => setSearchQuery(e.target.value)}
         />
       </div>
-      <Button
-        variant="secondary"
-        size="md"
-        iconLeading={<Funnel size={16} strokeWidth={2} />}
-        disabled
+      <Popover
+        open={smartFilterOpen}
+        onOpenChange={setSmartFilterOpen}
+        placement="bottom-start"
+        className={hierarchyStyles.smartFilterPopover}
+        trigger={
+          <Button
+            variant={smartFilterCount > 0 ? 'primary' : 'secondary'}
+            size="md"
+            iconLeading={<Funnel size={16} strokeWidth={2} />}
+          >
+            {/* O contador vive no rótulo · o recorte não tem chip próprio na toolbar
+                (seriam onze), então é aqui que ele anuncia que está escondendo coisa. */}
+            {smartFilterCount > 0
+              ? `${isV4 ? 'Smartfilter' : 'Filtro Smart'} · ${smartFilterCount}`
+              : isV4
+                ? 'Smartfilter'
+                : 'Filtro Smart'}
+          </Button>
+        }
       >
-        {isV4 ? 'Smartfilter' : 'Filtro Smart'}
-      </Button>
+        <OkrSmartFilterPanel
+          value={smartFilter}
+          onChange={next =>
+            activeCycle && setSmartScope({ cycleId: activeCycle.id, filter: next })
+          }
+          onClear={() => setSmartScope(null)}
+          krs={cycleKrs}
+          ctx={smartFilterCtx}
+          reach={cycleKrs.filter(passesSmart).length}
+          onClose={() => setSmartFilterOpen(false)}
+        />
+      </Popover>
       {/* B (Nova) · seletor "Visibilidade" no lugar dos toggles "Meus OKRs" +
           "Mostrar encerrados" · multi-escolha do que aparece (inclui excluídos). */}
       {isV7 && treeVariant === 'new' ? (
