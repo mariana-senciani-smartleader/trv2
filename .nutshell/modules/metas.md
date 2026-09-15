@@ -282,7 +282,7 @@ Todo `delete*` passa por modal de confirmação:
 | Excluir OKR | `ConfirmDeleteOkrModal` | conta KRs vinculados que serão removidos |
 | Excluir KR | `ConfirmDeleteKrModal` | conta sub-KRs e menciona check-ins |
 | Excluir KR filho | `ConfirmDeleteKrModal` (mesmo modal) | só check-ins |
-| Excluir relatório(s) | `ConfirmDeleteReportModal` | texto dinâmico 1 vs N |
+| Excluir relatório(s) | `ConfirmDeleteReportModal` | texto dinâmico 1 vs N · ⚠️ **não está ligado** (ver Relatórios) |
 
 `deactivateOKR` (soft-delete via dropdown "Encerrar OKR") **não** pede confirmação · é reversível mudando `active: false`.
 
@@ -752,6 +752,25 @@ O **`+N` abre no CLIQUE** (`Popover` do DS · fecha em click-outside/Esc, escapa
 ⚠️ Nenhuma pessoa do seed tem 4+ times, então o `+N` não aparece com o dado atual · foi verificado baixando `VISIBLE_TEAMS` pra 1 temporariamente. Pra exercitar em teste de usabilidade, o seed precisa de uma pessoa com KR pendente em 4 times.
 
 - **`ResponsibleDetailModal` · Responsável/Gestor migrou pro CARD do KR** (20/08/2026). Existia um par Responsável/Gestor num bloco único no topo do modal, reusando as classes do detalhe do KR. Ele saiu de lá junto com a consolidação (o modal é sobre uma pessoa que pode ter vários gestores · uma barra no topo teria que escolher um ou listar todos) e voltou **inline em cada card**, entre a barra de progresso e os botões: ali cada KR diz quem cobra o SEU check-in, que é o dado que varia. O par fica em duas colunas de `1fr`, então cai sempre no mesmo x independente do tamanho do nome · em flex com gap fixo a coluna do gestor caía onde o nome do responsável terminava. ⚠️ Ele nasceu espelhando o `.modalKrActions` (que também era `1fr 1fr`) pra o "Gestor do KR" alinhar com o Check-in · desde que as ações viraram rodapé à direita, as duas linhas não se alinham mais, e não devem: o par é conteúdo, os botões são rodapé. Rótulo na linha DE CIMA, reusando o `detailFieldLabel` do detalhe do KR (mesma caixa-alta e mesmo peso · o espaçamento é o `margin-bottom` dele, por isso o item não tem `gap`). O gestor chega por predicado `managerForKr` (mesmo padrão do `canCheckIn`) e não como campo pronto · a conta vive no `getManagerForKr` do parent, e duplicá-la no modal daria duas versões da regra. Sem gestor, ou gestor = a própria pessoa (KR de topo), a coluna não renderiza · nada de "Gestor ·" vazio. As duas colunas usam o `PersonIdentity` (nome, cargo, setor · líder direto no tooltip). ⚠️ O "Responsável" repete o nome do título em toda linha (a lista é de uma pessoa só) · fica porque o par Responsável/Gestor é o idioma do módulo, mas é o primeiro candidato a sair se a linha ficar apertada. Sobrou o subtítulo, que nomeia o time quando é UM (`Produto · 2 KRs sem atualização`) e conta quando são vários (`2 times · 2 KRs sem atualização`) · emendar 4 nomes ali quebra a linha e ainda assim não diz quem é quem. Foram removidos com o bloco: `Avatar`, `getAvatarUrl`, `getInitials`, o import de `krStyles` e a classe `.modalOwnership`.
+
+## Relatórios · toolbar e ações (08/09/2026)
+
+A aba tem dois níveis: lista de tipos (`ReportTypesList`) e a tabela do tipo escolhido. Três tipos, cada um com o seu modelo · **Colaborador** (`ReportTableModel`), **Time** (`ReportTeamTableModel`) e **Completo do Ciclo** (`ReportCycleTableModel`).
+
+**A toolbar concentra os quatro controles do relatório**: busca (elástica) · seletor de ciclo · Baixar Relatório · visibilidade das colunas.
+
+- **O Filtro Smart saiu e virou seletor de ciclo.** Ele nascia `disabled` (D12) e ocupava a única âncora à direita da toolbar. Ciclo é a pergunta que todo relatório precisa responder antes de qualquer filtro, e não havia onde perguntá-la · a aba herdava o ciclo sem dizer qual era. O Filtro Smart **continua** na Overview e na aba OKR; saiu só daqui.
+- **O seletor grava o `activeCycleId` do contexto**, o mesmo da aba OKR · o ciclo é do MÓDULO, não da aba. Com estado próprio, trocar aqui e voltar pra OKR levaria a pessoa pra outro ciclo sem aviso.
+- Três diferenças em relação ao seletor da aba OKR, todas deliberadas: **sem o X** de remover do dropdown (aquilo é CRUD de ciclo, e Relatórios é leitura) · **encerrado não sai em cinza** (lá o cinza quer dizer "fechado pra entrada de dados"; aqui tudo é leitura, e o encerrado é justamente o mais relatado) · **standby fica fora** (ciclo que não começou não tem check-in, e o relatório sairia vazio sem nada explicando por quê · a aba OKR tem o `CycleStandbyBanner` pra isso, Relatórios não tem).
+- **No Relatório Completo do Ciclo o seletor não aparece** · aquele relatório é uma linha POR CICLO, existe pra comparar os ciclos entre si, e recortar num só esvaziaria a própria pergunta. A busca ocupa a toolbar inteira sozinha, sem código novo: o `flex: 1` do `.toolbarSearchWrapper` já faz isso quando o irmão sai.
+- **Baixar Relatório e visibilidade das colunas subiram do header do card pra toolbar.** Estavam no `actions` do `TableCardHeader`, duplicados nos TRÊS modelos: são ações do RELATÓRIO inteiro, não daquela tabela, e no header competiam com o título e a contagem de linhas. Agora existem uma vez só, no `OkrsReportsTab`. Saíram com eles a prop `onOpenColumns` dos três modelos e os imports de `Button`/`Download`/`SlidersHorizontal`.
+- **`.toolbarIconBtn` tem 40px, e não os 36px do antigo `.iconBtn`** · na toolbar ele divide a linha com a busca e o seletor, que têm 40. Mesmo raciocínio do `.weekToggleControl` das Configurações: quem fica lado a lado alinha pela altura do controle, não pelo topo. O `.iconBtn` do `reportTableModel.module.css` ficou morto e foi removido.
+
+⚠️ **`ConfirmDeleteReportModal` existe e não é importado em lugar nenhum** · código morto desde antes desta rodada. Ou entra num fluxo de excluir relatório salvo, ou sai.
+
+⚠️ **A coluna Status do Relatório Completo do Ciclo mostra ciclo em standby como "Encerrado"** · o `render` só testa `status === 'active'` e joga todo o resto em "Encerrado". Fica visível ao lado do seletor, que corretamente omite o standby. Pendência conhecida, ainda não corrigida.
+
+⚠️ **A aba inteira não tem HU.** O épico 9 (`86agmy25c` · Relatório e histórico) segue em `discovery` com duas histórias cruas, e ambas falam só de **exportar .xlsx** · a tela de consulta (tipos, três tabelas, colunas, busca) nunca foi especificada. O PRD §22 também descreve só a exportação. Mesmo padrão do gap que a HU de Configurações fechou.
 
 ## Distribuição das metas dos sub-KRs
 

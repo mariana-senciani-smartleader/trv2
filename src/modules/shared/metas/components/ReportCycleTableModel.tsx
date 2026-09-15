@@ -1,6 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
 import {
-  Button,
   Pagination,
   Table,
   TableCardHeader,
@@ -9,7 +8,6 @@ import {
   type SortDirection,
   type TableColumn,
 } from '@smartleader/ui';
-import { Download, SlidersHorizontal } from 'lucide-react';
 import { useMetas } from '../../../../hooks/useMetas';
 import { computeCycleReportRows, type CycleReportRow } from '../logic/reports';
 import { ProgressCell } from './ReportTableModel';
@@ -129,14 +127,11 @@ interface ReportCycleTableModelProps {
   pageSize?: number;
   /** Filtro de busca (nome do ciclo). Vazio = sem filtro. */
   search?: string;
-  /** Abre o modal de visibilidade das colunas · botão à direita do CTA do card. */
-  onOpenColumns?: () => void;
 }
 
 export default function ReportCycleTableModel({
   pageSize = 5,
   search = '',
-  onOpenColumns,
 }: ReportCycleTableModelProps) {
   const { cycles, okrs, krs, deletedOkrIds } = useMetas();
   const [page, setPage] = useState(1);
@@ -206,23 +201,6 @@ export default function ReportCycleTableModel({
           title="Ciclos"
           badge={`${totalRecords} ciclos`}
           subtitle="Resultado detalhado do ciclo."
-          actions={
-            <>
-              <Button size="sm" iconLeading={<Download size={16} strokeWidth={2} />}>
-                Baixar Relatório
-              </Button>
-              {onOpenColumns && (
-                <button
-                  type="button"
-                  className={styles.iconBtn}
-                  aria-label="Visibilidade das colunas"
-                  onClick={onOpenColumns}
-                >
-                  <SlidersHorizontal size={18} strokeWidth={2} />
-                </button>
-              )}
-            </>
-          }
         />
       }
       pagination={

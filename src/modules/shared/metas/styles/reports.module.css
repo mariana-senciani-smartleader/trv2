@@ -153,6 +153,41 @@
   min-width: 240px;
 }
 
+/* Seletor de ciclo · ancorado à direita da toolbar, largura própria (o Select do DS
+   nasce fluido e encostaria na busca). Os mesmos 200px do seletor da aba OKR, pra que
+   trocar de aba não mude a largura do controle que mostra a mesma informação. */
+.toolbarCycle {
+  min-width: 200px;
+}
+
+/* Botão de ícone da toolbar (visibilidade das colunas) · 40px, e não os 36px do
+   `.iconBtn` do header do card: aqui ele divide a linha com a busca e o seletor de
+   ciclo, que têm 40px. Mesma regra do `.weekToggleControl` das Configurações · quem
+   fica lado a lado alinha pela altura do controle, não pelo topo. */
+.toolbarIconBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  background-color: var(--sl-bg-primary);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-md);
+  color: var(--sl-text-secondary);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.toolbarIconBtn:hover {
+  background-color: var(--sl-bg-secondary);
+}
+
+.toolbarIconBtn:focus-visible {
+  outline: 2px solid var(--sl-brand-500);
+  outline-offset: 1px;
+}
+
 .toolbarSearchIcon {
   position: absolute;
   left: var(--sl-spacing-lg);
