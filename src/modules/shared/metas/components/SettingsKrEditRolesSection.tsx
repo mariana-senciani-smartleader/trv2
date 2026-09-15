@@ -17,7 +17,7 @@ export default function SettingsKrEditRolesSection({ isV5 }: SettingsKrEditRoles
   const { krEditRoles, setKrEditRoles } = useMetas();
 
   return (
-    <section className={isV5 ? styles.sectionRowV5Stack : styles.sectionCard}>
+    <section className={isV5 ? styles.settingRowStack : styles.sectionCard}>
       <div className={styles.masterText}>
         <h3 className={styles.masterTitle}>Quem pode editar KRs</h3>
         <p className={styles.masterHint}>

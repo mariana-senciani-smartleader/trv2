@@ -25,6 +25,11 @@ function sentence(text: string): string {
  * cards · os níveis já declarados ficam guardados) e tornar a justificativa
  * obrigatória (sem texto, o Salvar do modal fica travado). Efeito imediato, como o
  * seletor de papéis de edição · a aba já é exclusiva do Admin.
+ *
+ * ⚠️ O toggle aparece em DOIS lugares por linha, e só um renderiza: liderando (V5+,
+ * modelo de duas colunas) ou ancorado à direita (v1 a v4, cards do A/B congelado).
+ * Duplicar o elemento é o que mantém as duas apresentações sem um wrapper que
+ * precisaria saber de layout.
  */
 export default function SettingsConfidenceSection({ isV5 }: SettingsConfidenceSectionProps) {
   const { confidenceSettings, updateConfidenceSettings } = useMetas();
@@ -32,7 +37,16 @@ export default function SettingsConfidenceSection({ isV5 }: SettingsConfidenceSe
 
   return (
     <>
-      <section className={isV5 ? styles.sectionRowV5 : styles.sectionCard}>
+      <section className={isV5 ? styles.settingRow : styles.sectionCard}>
+        {isV5 && (
+          <span className={styles.settingRowControl}>
+            <Toggle
+              checked={enabled}
+              onChange={checked => updateConfidenceSettings({ enabled: checked })}
+              aria-label="Usar nível de confiança"
+            />
+          </span>
+        )}
         <div className={styles.masterTextBlock}>
           <div className={styles.masterText}>
             <h3 className={styles.masterTitle}>Usar nível de confiança</h3>
@@ -43,19 +57,31 @@ export default function SettingsConfidenceSection({ isV5 }: SettingsConfidenceSe
             </p>
           </div>
         </div>
-        <Toggle
-          checked={enabled}
-          onChange={checked => updateConfidenceSettings({ enabled: checked })}
-          aria-label="Usar nível de confiança"
-        />
+        {!isV5 && (
+          <Toggle
+            checked={enabled}
+            onChange={checked => updateConfidenceSettings({ enabled: checked })}
+            aria-label="Usar nível de confiança"
+          />
+        )}
       </section>
 
       {/* Sem a feature ligada a obrigatoriedade não tem efeito · esmaece e trava
           (mesmo tratamento das frequências quando as notificações estão off). */}
       <section
-        className={`${isV5 ? styles.sectionRowV5 : styles.sectionCard} ${enabled ? '' : styles.frequencyDisabled}`.trim()}
+        className={`${isV5 ? styles.settingRow : styles.sectionCard} ${enabled ? '' : styles.frequencyDisabled}`.trim()}
         aria-disabled={!enabled}
       >
+        {isV5 && (
+          <span className={styles.settingRowControl}>
+            <Toggle
+              checked={justificationRequired}
+              disabled={!enabled}
+              onChange={checked => updateConfidenceSettings({ justificationRequired: checked })}
+              aria-label="Justificativa obrigatória"
+            />
+          </span>
+        )}
         <div className={styles.masterTextBlock}>
           <div className={styles.masterText}>
             <h3 className={styles.masterTitle}>Justificativa obrigatória</h3>
@@ -65,17 +91,28 @@ export default function SettingsConfidenceSection({ isV5 }: SettingsConfidenceSe
             </p>
           </div>
         </div>
-        <Toggle
-          checked={justificationRequired}
-          disabled={!enabled}
-          onChange={checked => updateConfidenceSettings({ justificationRequired: checked })}
-          aria-label="Justificativa obrigatória"
-        />
+        {!isV5 && (
+          <Toggle
+            checked={justificationRequired}
+            disabled={!enabled}
+            onChange={checked => updateConfidenceSettings({ justificationRequired: checked })}
+            aria-label="Justificativa obrigatória"
+          />
+        )}
       </section>
 
       {/* NÃO esmaece com a feature desligada · é justamente aí que ele age. Esmaecer
           junto esconderia o controle no único estado em que ele importa. */}
-      <section className={isV5 ? styles.sectionRowV5 : styles.sectionCard}>
+      <section className={isV5 ? styles.settingRow : styles.sectionCard}>
+        {isV5 && (
+          <span className={styles.settingRowControl}>
+            <Toggle
+              checked={persistWhenDisabled}
+              onChange={checked => updateConfidenceSettings({ persistWhenDisabled: checked })}
+              aria-label="Preservar o último nível declarado"
+            />
+          </span>
+        )}
         <div className={styles.masterTextBlock}>
           <div className={styles.masterText}>
             <h3 className={`${styles.masterTitle} ${styles.masterTitleWithHelp}`}>
@@ -95,11 +132,13 @@ export default function SettingsConfidenceSection({ isV5 }: SettingsConfidenceSe
             </p>
           </div>
         </div>
-        <Toggle
-          checked={persistWhenDisabled}
-          onChange={checked => updateConfidenceSettings({ persistWhenDisabled: checked })}
-          aria-label="Preservar o último nível declarado"
-        />
+        {!isV5 && (
+          <Toggle
+            checked={persistWhenDisabled}
+            onChange={checked => updateConfidenceSettings({ persistWhenDisabled: checked })}
+            aria-label="Preservar o último nível declarado"
+          />
+        )}
       </section>
     </>
   );

@@ -40,7 +40,7 @@ export default function SettingsWeekSection({ isV5 }: SettingsWeekSectionProps) 
   const { fromLabel, toLabel, countedDays } = describeWeekConfig(weekConfig);
 
   return (
-    <section className={isV5 ? styles.sectionRowV5Stack : styles.sectionCard}>
+    <section className={isV5 ? styles.settingRowStack : styles.sectionCard}>
       <div className={styles.masterText}>
         <h3 className={styles.masterTitle}>Semana do ciclo</h3>
         <p className={styles.masterHint}>

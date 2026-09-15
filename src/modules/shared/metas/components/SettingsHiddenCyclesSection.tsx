@@ -39,7 +39,7 @@ export default function SettingsHiddenCyclesSection({
   };
 
   return (
-    <section className={isV5 ? styles.sectionRowV5Stack : styles.sectionCard}>
+    <section className={isV5 ? styles.settingRowStack : styles.sectionCard}>
       <div className={styles.masterText}>
         <h3 className={styles.masterTitle}>Ciclos ocultos do seletor</h3>
         <p className={styles.masterHint}>

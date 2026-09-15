@@ -24,7 +24,16 @@ export default function SettingsOrgStatusSection({ isV5 }: SettingsOrgStatusSect
   const { orgStatusVisibleToCollaborator, setOrgStatusVisibleToCollaborator } = useMetas();
 
   return (
-    <section className={isV5 ? styles.sectionRowV5 : styles.sectionCard}>
+    <section className={isV5 ? styles.settingRow : styles.sectionCard}>
+      {isV5 && (
+        <span className={styles.settingRowControl}>
+          <Toggle
+            checked={orgStatusVisibleToCollaborator}
+            onChange={setOrgStatusVisibleToCollaborator}
+            aria-label="Mostrar o status de KRs organizacionais a todos os perfis"
+          />
+        </span>
+      )}
       <div className={styles.masterTextBlock}>
         <div className={styles.masterText}>
           <h3 className={styles.masterTitle}>
@@ -38,11 +47,13 @@ export default function SettingsOrgStatusSection({ isV5 }: SettingsOrgStatusSect
           </p>
         </div>
       </div>
-      <Toggle
-        checked={orgStatusVisibleToCollaborator}
-        onChange={setOrgStatusVisibleToCollaborator}
-        aria-label="Mostrar o status de KRs organizacionais a todos os perfis"
-      />
+      {!isV5 && (
+        <Toggle
+          checked={orgStatusVisibleToCollaborator}
+          onChange={setOrgStatusVisibleToCollaborator}
+          aria-label="Mostrar o status de KRs organizacionais a todos os perfis"
+        />
+      )}
     </section>
   );
 }

@@ -245,6 +245,86 @@
   gap: var(--sl-spacing-sm);
 }
 
+/* ── Modelo de duas colunas (V5+) ──────────────────────────────────────────
+   Rótulo do grupo à ESQUERDA (título + descrição), controles à direita, com uma
+   divisória entre grupos. Mesmo modelo das Configurações de formulário do
+   Desempenho · é o padrão da casa pra tela de configuração longa.
+
+   Por que a coluna de rótulo e não o `<h2>` full-width que existia antes: com o
+   título ocupando a largura inteira, a pessoa que rola a tela perde de vista a que
+   grupo o controle pertence assim que o cabeçalho sai do topo. Na coluna ele
+   acompanha o grupo inteiro. A descrição existe pelo mesmo motivo do subtítulo dos
+   cards: "Ciclo" sozinho não diz o que está em jogo ali. */
+.groupV5 {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: var(--sl-spacing-7xl);
+  padding: var(--sl-spacing-4xl) 0;
+  border-bottom: 1px solid var(--sl-border-secondary);
+}
+
+/* O primeiro grupo não leva o respiro de cima · ele encosta no topo da aba. */
+.groupV5First {
+  padding-top: 0;
+}
+
+.groupLabel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xs);
+}
+
+.groupTitle {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  font-weight: 600;
+  color: var(--sl-text-primary);
+}
+
+.groupDesc {
+  margin: 0;
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-quaternary);
+  line-height: 1.5;
+}
+
+.groupContent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-3xl);
+  min-width: 0;
+}
+
+/* Linha de controle · o TOGGLE lidera, o texto vem depois.
+   Invertido em relação ao `.sectionRowV5` (que ancorava o toggle à direita num
+   `space-between`): com os controles agora numa coluna mais estreita, o toggle na
+   ponta direita ficava longe do rótulo que ele governa, e a distância variava com o
+   tamanho do texto. Liderando, a coluna de toggles fica alinhada e o olho desce por
+   ela lendo só os estados. */
+.settingRow {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sl-spacing-lg);
+}
+
+/* O toggle do DS tem 24px e a primeira linha de texto ~21px · sem o empurrão ele
+   fica alto em relação ao rótulo que acompanha. Mesmo raciocínio do
+   `.weekToggleControl`: quem fica lado a lado alinha pelo controle. */
+.settingRowControl {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  min-height: 21px;
+}
+
+/* Controle que não é toggle (Select, MultiSelect) empilha embaixo do texto · na
+   linha ele competiria em largura com o rótulo e quebraria a coluna. */
+.settingRowStack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+}
+
 .sectionRowV5 {
   display: flex;
   align-items: center;
