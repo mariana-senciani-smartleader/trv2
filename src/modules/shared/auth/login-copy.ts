@@ -28,7 +28,7 @@ export interface LoginCopy {
 
 export const LOGIN_COPY: Record<LoginLocale, LoginCopy> = {
   'pt-BR': {
-    heading: 'Bem-vindo de volta',
+    heading: 'Bem-vindo',
     description: 'Acesse sua conta Smartleader para continuar.',
     identifierLabel: 'Login | E-mail | Documento',
     identifierPlaceholder: 'Digite seu login de acesso',
@@ -57,7 +57,7 @@ export const LOGIN_COPY: Record<LoginLocale, LoginCopy> = {
     },
   },
   'en-US': {
-    heading: 'Welcome back',
+    heading: 'Welcome',
     description: 'Sign in to your Smartleader account to continue.',
     identifierLabel: 'Login | Email | Document',
     identifierPlaceholder: 'Enter your access login',
@@ -86,7 +86,7 @@ export const LOGIN_COPY: Record<LoginLocale, LoginCopy> = {
     },
   },
   'es-ES': {
-    heading: 'Bienvenido de nuevo',
+    heading: 'Bienvenido',
     description: 'Accede a tu cuenta Smartleader para continuar.',
     identifierLabel: 'Login | Correo | Documento',
     identifierPlaceholder: 'Escribe tu login de acceso',

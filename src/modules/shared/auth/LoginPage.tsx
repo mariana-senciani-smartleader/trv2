@@ -3,8 +3,6 @@ import { useNavigate } from 'react-router';
 import { useLanguage } from '../../../hooks/useLanguage';
 import { AuthLayout } from './components/AuthLayout';
 import { LoginForm, LoginSignupPrompt } from './components/LoginForm';
-import type { LoginFormValues } from './components/LoginForm';
-import type { OAuthProvider } from './components/OAuthProviderButtons';
 import { LOGIN_COPY, resolveLoginLocale } from './login-copy';
 
 /**
@@ -26,11 +24,14 @@ export default function LoginPage() {
     navigate('/home');
   };
 
-  const handleSubmit = async (_values: LoginFormValues) => {
+  /* A proposta é mock: nem as credenciais nem o provider são lidos ainda, então
+     os handlers são declarados sem parâmetro · o tipo das props continua sendo
+     honrado (uma função de menos aridade satisfaz a assinatura). */
+  const handleSubmit = async () => {
     await finishDemo();
   };
 
-  const handleOAuth = async (_provider: OAuthProvider) => {
+  const handleOAuth = async () => {
     await finishDemo();
   };
 

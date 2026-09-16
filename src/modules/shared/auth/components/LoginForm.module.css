@@ -4,10 +4,27 @@
   gap: var(--sl-spacing-3xl);
 }
 
+/* Ritmo interno do formulário · espelha a tela do app (volumes/app · pages/login.vue):
+   24px entre os campos, 32px antes do CTA (lá são 31px, no .spaced-row) e 20px
+   entre o CTA e o bloco de OAuth (lá são 16px do botão + 4px do divisor).
+   Por isso não há gap uniforme: cada distância é própria. */
 .form {
   display: flex;
   flex-direction: column;
-  gap: var(--sl-spacing-3xl);
+  gap: 0;
+}
+
+.form > * + * {
+  margin-top: var(--sl-spacing-3xl);
+}
+
+.submit {
+  width: 100%;
+  margin-top: var(--sl-spacing-4xl);
+}
+
+.oauth {
+  margin-top: var(--sl-spacing-2xl);
 }
 
 .optionsRow {
@@ -25,10 +42,6 @@
   text-align: center;
   font-size: var(--sl-text-sm);
   color: var(--sl-error-700);
-}
-
-.submit {
-  width: 100%;
 }
 
 .footerBlock {

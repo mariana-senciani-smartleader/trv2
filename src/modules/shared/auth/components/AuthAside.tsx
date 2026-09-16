@@ -18,7 +18,7 @@ export function AuthAside() {
           <span>Resultados que evoluem.</span>
         </h2>
         <p className={styles.description}>
-          Uma plataforma completa para engajar e desenvolver pessoas e transformar a gestão da
+          Uma plataforma completa para engajar, desenvolver pessoas e transformar a gestão da
           sua organização.
         </p>
       </section>

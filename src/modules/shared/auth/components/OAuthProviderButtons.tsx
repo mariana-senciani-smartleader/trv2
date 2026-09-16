@@ -5,6 +5,8 @@ import styles from './OAuthProviderButtons.module.css';
 export type OAuthProvider = 'google' | 'microsoft';
 
 interface OAuthProviderButtonsProps {
+  /** Espaçamento externo fica com quem compõe · o bloco não assume margem própria. */
+  className?: string;
   dividerLabel: string;
   disabled?: boolean;
   googleLabel: string;
@@ -15,6 +17,7 @@ interface OAuthProviderButtonsProps {
 }
 
 export function OAuthProviderButtons({
+  className,
   dividerLabel,
   disabled = false,
   googleLabel,
@@ -24,7 +27,7 @@ export function OAuthProviderButtons({
   onProviderClick,
 }: OAuthProviderButtonsProps) {
   return (
-    <div className={styles.root}>
+    <div className={className ? `${styles.root} ${className}` : styles.root}>
       {showDivider ? (
         <p className={styles.dividerText}>{dividerLabel}</p>
       ) : null}

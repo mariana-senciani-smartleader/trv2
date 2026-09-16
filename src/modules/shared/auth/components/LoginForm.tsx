@@ -114,6 +114,7 @@ export function LoginForm({
             type="button"
             variant="link-color"
             size="sm"
+            underline="hover"
             disabled={pending}
             onClick={onForgotPassword}
           >
@@ -139,6 +140,7 @@ export function LoginForm({
         </Button>
 
         <OAuthProviderButtons
+          className={styles.oauth}
           layout="row"
           dividerLabel={copy.oauthDivider}
           disabled={pending}

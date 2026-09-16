@@ -65,7 +65,7 @@ export function AuthLayout({
               <BrandMark />
               <AuthCopy title={title} description={description} className={styles.copy} />
               {children}
-              {footer}
+              {footer ? <div className={styles.footerSlot}>{footer}</div> : null}
             </div>
           </div>
         </section>
