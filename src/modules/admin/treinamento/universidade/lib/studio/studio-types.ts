@@ -47,6 +47,8 @@ export interface PageBlock {
  * (títulos de categoria, ordem dos cards, logo customizado) ficam aqui.
  */
 export interface UniversityLandingState {
+  /** Draft/published administration of learner catalog groups. */
+  adminCategories?: import('./university-categories').UniversityCategory[]
   /** Logo customizado (data URL ou path). */
   customLogoUrl?: string | null
   /** Override do título principal do hero. Suporta \n para quebra de linha. */

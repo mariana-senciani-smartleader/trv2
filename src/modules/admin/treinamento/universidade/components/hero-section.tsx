@@ -35,7 +35,9 @@ import { parseCopyList } from "@/lib/studio/landing-item-fields"
 import { ACADEMY_SECTIONS } from "@/lib/studio/academy-sections"
 import { tabForAcademySection } from "@/lib/studio/scroll-into-container"
 import type { AcademyContentState } from "@/lib/studio/studio-types"
-import { UniversityHero, LibraryToolbar, FeaturedCarousel, FeaturedContentCard, FeaturedTrailCard as UIFeaturedTrailCard, TrailCard as UITrailCard } from "@smartleader/ui"
+import { UniversityHero, FeaturedCarousel } from "@smartleader/ui"
+import { FeaturedContentCard, FeaturedTrailCard as UIFeaturedTrailCard, TrailCard as UITrailCard } from './compat/UniversityCards'
+import { LibraryToolbar } from './compat/LibraryToolbar'
 
 interface HeroSectionProps {
   controlledCollections?: AcademyContentState

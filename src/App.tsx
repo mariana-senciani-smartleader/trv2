@@ -20,12 +20,13 @@ import { SmartBoarding } from './modules/shared/onboarding/SmartBoarding';
 
 function ModuleRouter() {
   const { activeModuleId, activeSubNavId } = useNavigation();
+  const { currentProfile } = useProfile();
 
   switch (activeModuleId) {
     case 'smartapps':
       return <SmartAppsModule />;
     case 'treinamento':
-      if (activeSubNavId?.startsWith('uc-')) return <UniversidadeCorporativaModule />;
+      if (activeSubNavId?.startsWith('uc-') || (currentProfile === 'admin' && (!activeSubNavId || ['tr-overview', 'tr-relatorios', 'turmas', 'tr-turmas-validacoes', 'tr-conteudos', 'tr-validacoes', 'tr-categorias', 'trilhas', 'tr-reacao', 'tr-eficacia', 'facilitador'].includes(activeSubNavId)))) return <UniversidadeCorporativaModule />;
       return <TreinamentoModule />;
     case 'universidade-corporativa':
       return <UniversidadeCorporativaModule />;

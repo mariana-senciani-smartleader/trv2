@@ -23,6 +23,7 @@
 .navigation {
   width: 280px;
   border-right: 1px solid var(--sl-border-secondary);
+  position: relative;
 }
 
 .navigationBody {
@@ -39,6 +40,7 @@
   min-width: 0;
   min-height: 0;
   overflow: hidden;
+  position: relative;
 }
 
 .pageActions {
@@ -54,25 +56,53 @@
 .inspector {
   width: 360px;
   border-left: 1px solid var(--sl-border-secondary);
+  position: relative;
+}
+
+.inspectorBody {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
 }
 
 .inspectorHeader {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--sl-spacing-md);
-  padding: var(--sl-spacing-xl) var(--sl-spacing-2xl);
+  display: block;
+  padding: var(--sl-spacing-lg) var(--sl-spacing-2xl);
+  padding-right: calc(var(--sl-spacing-2xl) + 40px);
   border-bottom: 1px solid var(--sl-border-secondary);
 }
 
-.inspectorHeader h2 {
-  font-size: var(--sl-text-sm);
-  font-weight: var(--sl-font-semibold);
-  margin: 0;
+.inspectorTabs {
   display: inline-flex;
-  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+  padding: 3px;
   border-radius: var(--sl-radius-lg);
   background: var(--sl-bg-secondary);
+}
+
+.inspectorTabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 var(--sl-spacing-md);
+  border: 0;
+  border-radius: var(--sl-radius-md);
+  background: transparent;
+  color: var(--sl-text-tertiary);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-medium);
+  cursor: pointer;
+}
+
+.inspectorTabs button:hover { color: var(--sl-text-primary); }
+
+.inspectorTabs .inspectorTabActive {
+  color: var(--sl-text-primary);
+  background: color-mix(in srgb, var(--sl-text-primary) 7%, var(--sl-bg-secondary));
+  box-shadow: var(--sl-shadow-xs);
 }
 
 .inspectorHeader p {
@@ -82,8 +112,32 @@
   overflow-wrap: anywhere;
 }
 
-.closeButton,
-.navigationToggle {
+.agentContent { overflow: hidden; }
+
+.agentCanvasPulse {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  overflow: hidden;
+  pointer-events: none;
+  border: 1px solid var(--sl-brand-500);
+  background: color-mix(in srgb, var(--sl-brand-500) 5%, transparent);
+  box-shadow: inset 0 0 90px color-mix(in srgb, var(--sl-brand-500) 18%, transparent);
+  animation: agentCanvasFlash 6500ms ease-out both;
+}
+
+.agentCanvasPulse span {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 1px;
+  background: var(--sl-brand-400);
+  box-shadow: 0 0 4px var(--sl-brand-400), 0 0 12px var(--sl-brand-500);
+  animation: agentSquareGlow 6100ms ease-in-out both;
+}
+
+.navigationToggle,
+.inspectorToggle {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -91,13 +145,39 @@
   width: 32px;
   height: 32px;
   color: var(--sl-text-secondary);
-  border: none;
-  border-radius: var(--sl-radius-md);
+  border: 1px solid transparent;
+  border-radius: 8px;
   background: transparent;
   cursor: pointer;
+  transition: color 140ms ease, background 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
 }
 
-.navigationToggle { display: none; }
+.navigationToggle,
+.inspectorToggle {
+  position: absolute;
+  top: var(--sl-spacing-md);
+  right: var(--sl-spacing-md);
+  z-index: 4;
+}
+
+.navigationToggle {
+  top: 6px;
+}
+
+.workspace[data-navigation-collapsed="true"] .navigation,
+.workspace[data-inspector-collapsed="true"] .inspector {
+  width: 48px;
+}
+
+.workspace[data-navigation-collapsed="true"] .navigationBody,
+.workspace[data-inspector-collapsed="true"] .inspectorBody {
+  display: none;
+}
+
+.workspace[data-navigation-collapsed="true"] .navigationToggle,
+.workspace[data-inspector-collapsed="true"] .inspectorToggle {
+  inset: var(--sl-spacing-sm) auto auto var(--sl-spacing-sm);
+}
 
 .settingsButton {
   display: flex;
@@ -116,10 +196,25 @@
 
 .settingsButton:hover,
 .settingsButton[aria-pressed="true"],
-.closeButton:hover,
-.navigationToggle:hover {
+.navigationToggle:hover,
+.inspectorToggle:hover {
   background: var(--sl-bg-secondary);
   color: var(--sl-text-primary);
+}
+
+.navigationToggle:hover,
+.inspectorToggle:hover { border-color: var(--sl-border-secondary); }
+
+.navigationToggle:active,
+.inspectorToggle:active { background: color-mix(in srgb, var(--sl-text-primary) 10%, var(--sl-bg-secondary)); }
+
+.navigationToggle:focus-visible,
+.inspectorToggle:focus-visible {
+  outline: 2px solid var(--sl-brand-400);
+  outline-offset: 1px;
+  color: var(--sl-text-primary);
+  background: var(--sl-bg-secondary);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--sl-brand-400) 15%, transparent);
 }
 
 .workspace button:focus-visible {
@@ -161,18 +256,8 @@
 }
 
 @media (max-width: 1000px) {
-  .navigation { width: 48px; }
-  .navigationToggle { display: inline-flex; margin: var(--sl-spacing-sm); }
-  .navigationBody { display: none; }
-  .workspace[data-navigation-open="true"] .navigation {
-    position: absolute;
-    inset: 0 auto 0 0;
-    width: min(280px, 85%);
-    z-index: 30;
-    box-shadow: var(--sl-shadow-lg);
-  }
-  .workspace[data-navigation-open="true"] .navigationBody { display: flex; }
-  .workspace[data-inspector-open="false"] .inspector { display: none; }
+  .navigation { width: 224px; }
+  .inspector { width: 300px; }
 }
 
 @media (max-width: 760px) {
@@ -183,13 +268,17 @@
     z-index: 20;
     box-shadow: var(--sl-shadow-lg);
   }
+
+  .workspace[data-inspector-collapsed="true"] .inspector {
+    width: 48px;
+  }
 }
 
 .tablist {
   display: flex;
   flex-shrink: 0;
   gap: var(--sl-spacing-xs);
-  padding: var(--sl-spacing-md);
+  padding: var(--sl-spacing-md) 48px var(--sl-spacing-md) var(--sl-spacing-md);
   border-bottom: 1px solid var(--sl-border-secondary);
 }
 
@@ -227,6 +316,24 @@
   gap: 0;
 }
 .setupSection { padding-inline: var(--sl-spacing-2xl); }
+
+@keyframes agentCanvasFlash {
+  0% { opacity: 0; }
+  16% { opacity: 1; }
+  72% { opacity: .75; }
+  100% { opacity: 0; }
+}
+
+@keyframes agentSquareGlow {
+  0% { opacity: 0; transform: scale(.4); }
+  35% { opacity: 1; transform: scale(1.25); }
+  100% { opacity: 0; transform: scale(.65); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agentCanvasPulse,
+  .agentCanvasPulse span { animation-duration: 120ms; }
+}
 
 /*
  * Divisor entre sessões · hairline clara full-bleed (1px).

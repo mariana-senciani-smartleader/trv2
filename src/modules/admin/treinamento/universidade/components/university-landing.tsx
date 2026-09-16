@@ -22,13 +22,13 @@ import {
 import {
   AcademyShowcase,
   PromoSection,
-  TrailCard,
   LandingCustomizerToolbar,
   PALETTE_COLORS,
   FONT_OPTIONS,
   computePrimaryColor,
 } from "@smartleader/ui"
 import editorStyles from "./studio/canvas/SectionCopyEditor.module.css"
+import { TrailCard } from './compat/UniversityCards'
 import type { AcademyShowcaseItem } from "@smartleader/ui"
 import { parseCopyList } from "@/lib/studio/landing-item-fields"
 import { SHOWCASE_ITEMS, resolveShowcaseSource } from "@/lib/studio/showcase-data"
@@ -249,14 +249,7 @@ export function FeaturedTrailCard({
             textKey={`featured-trail.${current.id}.title`}
             defaultValue={current.title}
             as="h2"
-            className={`block w-full max-w-2xl text-white font-extrabold text-xl @[480px]:text-2xl @[768px]:text-3xl mb-2 text-balance break-words transition-opacity duration-200 ${fading ? "opacity-0" : "opacity-100"}`}
-          />
-          <EditableText
-            textKey={`featured-trail.${current.id}.description`}
-            defaultValue={current.description}
-            as="p"
-            multiline
-            className="block w-full max-w-xl text-white/70 text-xs @[480px]:text-sm @[768px]:text-base mb-4 leading-relaxed"
+            className={`line-clamp-2 w-full max-w-2xl text-white font-extrabold text-xl @[480px]:text-2xl @[768px]:text-3xl mb-2 text-balance break-words transition-opacity duration-200 ${fading ? "opacity-0" : "opacity-100"}`}
           />
           <div className="flex flex-col gap-3 @[480px]:flex-row @[480px]:flex-wrap @[480px]:items-center @[480px]:gap-4">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-white/60">
@@ -660,13 +653,6 @@ function TallAcademyCard({
               defaultValue={academy.name}
               as="h3"
               className="text-white font-bold text-base leading-snug mb-1 line-clamp-2 w-full !border-white/40 hover:!border-white/70 focus:!border-white"
-            />
-            <EditableText
-              textKey={`academy.${academy.id}.shortDescription`}
-              defaultValue={academy.shortDescription}
-              as="p"
-              multiline
-              className="text-white/70 text-sm leading-relaxed mb-2 line-clamp-2 w-full !border-white/40 hover:!border-white/70 focus:!border-white"
             />
             <div className="flex items-center gap-2 flex-wrap mb-2">
               <span className="text-xs font-bold tracking-widest text-white/90 bg-black/50 backdrop-blur-sm border border-white/20 rounded-full px-3 py-1 leading-none">
@@ -1866,12 +1852,6 @@ function AcademyDestaqueCard({
             defaultValue={content.title}
             as="h3"
             className="text-white text-base font-bold leading-tight mb-1 line-clamp-2 w-full !border-white/40 hover:!border-white/70 focus:!border-white"
-          />
-          <EditableText
-            textKey={`destaque.${content.id}.subtitle`}
-            defaultValue={content.subtitle ?? ""}
-            as="p"
-            className="text-white/70 text-xs line-clamp-2 mb-2 w-full !border-white/40 hover:!border-white/70 focus:!border-white"
           />
           <div className="flex items-center gap-3">
             <span className="flex items-center gap-1 text-white/60 text-[10px]">

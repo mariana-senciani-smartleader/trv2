@@ -12,7 +12,7 @@ const UC_MODULE_ID = 'treinamento';
 
 function syncStudioUrl(href: string): void {
   if (typeof window === 'undefined') return;
-  window.history.replaceState({}, '', href);
+  if (window.location.pathname + window.location.search !== href) window.history.pushState({}, '', href);
   window.dispatchEvent(new Event('uc-navigate'));
 }
 
@@ -43,24 +43,24 @@ export function NavigationProvider({ children }: { children: ReactNode }) {
   const navigateTo = useCallback((moduleId: string) => {
     setActiveModuleId(moduleId);
     setActiveSubNavId(null);
-    if (moduleId === 'universidade-corporativa') {
+    if (moduleId === 'universidade-corporativa' || (moduleId === UC_MODULE_ID && currentProfile === 'admin')) {
       syncStudioUrl(UC_DEFAULT_ROUTE);
     } else if (typeof window !== 'undefined' && isStudioPath(window.location.pathname)) {
       window.history.replaceState({}, '', '/');
       window.dispatchEvent(new Event('uc-navigate'));
     }
-  }, []);
+  }, [currentProfile]);
 
   const navigateToSub = useCallback((moduleId: string, subNavId: string) => {
     setActiveModuleId(moduleId);
     setActiveSubNavId(subNavId);
-    if (moduleId === UC_MODULE_ID && subNavId.startsWith('uc-')) {
+    if (moduleId === UC_MODULE_ID && (subNavId.startsWith('uc-') || (currentProfile === 'admin' && ['tr-overview', 'tr-relatorios', 'turmas', 'tr-turmas-validacoes', 'tr-conteudos', 'tr-validacoes', 'tr-categorias', 'trilhas', 'tr-reacao', 'tr-eficacia', 'facilitador'].includes(subNavId)))) {
       syncStudioUrl(resolveUcStudioRoute(subNavId));
     } else if (typeof window !== 'undefined' && isStudioPath(window.location.pathname)) {
       window.history.replaceState({}, '', '/');
       window.dispatchEvent(new Event('uc-navigate'));
     }
-  }, []);
+  }, [currentProfile]);
 
   /* Deep links: /studio… deve ativar o módulo UC mesmo em refresh direto. */
   useEffect(() => {

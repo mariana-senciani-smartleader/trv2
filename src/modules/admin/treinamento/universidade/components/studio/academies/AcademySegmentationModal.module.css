@@ -339,6 +339,44 @@
   border: 1px solid var(--sl-border-secondary);
   border-radius: var(--sl-radius-lg);
 }
+
+.stepHeader {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sl-spacing-md);
+}
+
+.stepHeader > span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  border-radius: var(--sl-radius-full, 999px);
+  color: var(--sl-brand-300);
+  background: color-mix(in srgb, var(--sl-brand-400) 14%, transparent);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-semibold);
+}
+
+.stepHeader h3,
+.stepHeader p {
+  margin: 0;
+}
+
+.stepHeader h3 {
+  color: var(--sl-text-primary);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+}
+
+.stepHeader p {
+  margin-top: var(--sl-spacing-xs);
+  color: var(--sl-text-tertiary);
+  font-size: var(--sl-text-xs);
+  line-height: 1.5;
+}
 .peopleList {
   flex: 1;
   min-height: 0;
@@ -363,7 +401,7 @@
   color: var(--sl-text-tertiary);
 }
 
-.workspace { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: var(--sl-spacing-xl); }
+.workspace { display: grid; grid-template-columns: minmax(340px, .82fr) minmax(420px, 1.18fr); gap: var(--sl-spacing-xl); }
 .rulesSection { min-width: 0; display: flex; flex-direction: column; gap: var(--sl-spacing-md); }
 .workspace[data-mode="all"] { grid-template-columns: 1fr; gap: var(--sl-spacing-lg); }
 .workspace[data-mode="all"] .allBanner { padding: var(--sl-spacing-lg); }
@@ -376,10 +414,22 @@
 .modeCard[aria-pressed="true"] { border-color: var(--sl-brand-400); background: color-mix(in srgb, var(--sl-brand-400) 7%, var(--sl-bg-primary)); }
 .root button:focus-visible { outline: 2px solid var(--sl-brand-400); outline-offset: 2px; }
 .previewHead { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--sl-spacing-sm); }
-.demoBadge, .reason { color: var(--sl-text-tertiary); font-size: var(--sl-text-xs); }
+.demoBadge,
+.reasonRule,
+.reasonIndividual,
+.reasonBoth { color: var(--sl-text-tertiary); font-size: var(--sl-text-xs); }
 .demoBadge { border: 1px solid var(--sl-border-secondary); border-radius: var(--sl-radius-sm); padding: var(--sl-spacing-xs) var(--sl-spacing-sm); }
-.previewCount { margin: 0; font-size: var(--sl-text-sm); color: var(--sl-text-tertiary); }
-.previewCount strong { color: var(--sl-text-primary); font-size: var(--sl-text-xl); }
+.audienceSummary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--sl-border-secondary); border-radius: var(--sl-radius-lg); overflow: hidden; }
+.audienceSummary > div { display: grid; gap: var(--sl-spacing-xs); padding: var(--sl-spacing-md); border-right: 1px solid var(--sl-border-secondary); background: var(--sl-bg-secondary); }
+.audienceSummary > div:last-child { border-right: 0; }
+.audienceSummary span, .audienceSummary small { color: var(--sl-text-tertiary); font-size: var(--sl-text-xs); }
+.audienceSummary strong { color: var(--sl-text-primary); font-size: var(--sl-text-lg); font-weight: var(--sl-font-semibold); }
+.audienceSummary small { display: inline; margin-left: var(--sl-spacing-xs); }
+.reasonRule,
+.reasonIndividual,
+.reasonBoth { flex-shrink: 0; padding: 3px 7px; border: 1px solid var(--sl-border-secondary); border-radius: var(--sl-radius-full, 999px); }
+.reasonIndividual { color: var(--sl-brand-300); border-color: color-mix(in srgb, var(--sl-brand-400) 45%, var(--sl-border-secondary)); background: color-mix(in srgb, var(--sl-brand-400) 8%, transparent); }
+.reasonBoth { color: var(--sl-text-secondary); background: var(--sl-bg-secondary); }
 .peopleSection .search { margin: 0; }
 .personIdentity strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: var(--sl-font-medium); }
 .reason { flex-shrink: 0; }
@@ -387,3 +437,4 @@
 .disclaimer { display: flex; align-items: center; gap: var(--sl-spacing-sm); }
 @media (max-width: 900px) { .workspace { grid-template-columns: 1fr; } .peopleList { max-height: 220px; } }
 @media (max-width: 600px) { .modeChoices { grid-template-columns: 1fr; } .split { grid-template-columns: 120px minmax(0, 1fr); } .modeCard { padding: var(--sl-spacing-lg); } .workspace[data-mode="all"] .peopleList { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { .audienceSummary { grid-template-columns: 1fr; } .audienceSummary > div { border-right: 0; border-bottom: 1px solid var(--sl-border-secondary); } .audienceSummary > div:last-child { border-bottom: 0; } }

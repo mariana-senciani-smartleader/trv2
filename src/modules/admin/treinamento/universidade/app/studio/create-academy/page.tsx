@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
-import { useRouter } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
+import { safeAdminReturn } from '@/lib/studio/learning-analytics'
 import { Sparkles } from "lucide-react"
 import { UniversityCreateShell } from "@/components/studio/create-wizard/UniversityCreateShell"
 import { TemplateStep } from "@/components/studio/create-wizard/steps/TemplateStep"
@@ -20,6 +21,8 @@ import { AcademyIdentityStep } from "@/components/studio/academy-create-wizard/s
  */
 export default function StudioCreateAcademyPage() {
   const router = useRouter()
+  const params = useSearchParams()
+  const returnTo = safeAdminReturn(params.get('returnTo')) ?? '/studio?tab=academias'
   const wizard = useAcademyCreateWizardState()
   const [toast, setToast] = useState<string | null>(null)
   const [locateRequest, setLocateRequest] = useState<LocateSectionRequest | null>(null)
@@ -60,8 +63,8 @@ export default function StudioCreateAcademyPage() {
 
   const handleCancel = useCallback(() => {
     buildAbortRef.current?.abort()
-    router.push("/studio?tab=academias")
-  }, [router])
+    router.push(returnTo)
+  }, [router, returnTo])
 
   useEffect(() => {
     if (wizard.stepId !== "building") return
@@ -99,12 +102,12 @@ export default function StudioCreateAcademyPage() {
         "Academia criada. No editor, organize as categorias dos conteúdos atrelados.",
       )
       setTimeout(() => {
-        router.push(`/studio/academy/${draft.id}`)
+        router.push(`/studio/academy/${draft.id}?${new URLSearchParams({ returnTo })}`)
       }, 450)
       return
     }
     wizard.goNext()
-  }, [wizard, router])
+  }, [wizard, router, returnTo])
 
   const handleBack = useCallback(() => {
     if (wizard.isFirst) {

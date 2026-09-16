@@ -109,6 +109,15 @@ function SegmentationSession({
   const total = MOCK_COLABORADORES.length
   const eligiblePeople = MOCK_COLABORADORES.filter((person) => isEligible(person, draft))
   const eligible = eligiblePeople.length
+  const ruleOnlyAudience: AcademyAudience = { ...draft, includedPersonIds: [] }
+  const ruleMatchedIds = new Set(
+    MOCK_COLABORADORES.filter((person) => isEligible(person, ruleOnlyAudience)).map((person) => person.id),
+  )
+  const individualIds = new Set(draft.includedPersonIds ?? [])
+  const individualOnlyCount = MOCK_COLABORADORES.filter(
+    (person) => individualIds.has(person.id) && !ruleMatchedIds.has(person.id),
+  ).length
+  const ruleCount = draft.mode === 'all' ? total : ruleMatchedIds.size
   const people = (peopleView === 'eligible' ? eligiblePeople : MOCK_COLABORADORES).filter((person) =>
     normalizeSearch(`${person.name} ${person.cargo} ${person.area}`).includes(normalizeSearch(peopleQuery.trim())),
   )
@@ -159,7 +168,7 @@ function SegmentationSession({
     setSelectedSavedId(saved?.id ?? '')
     setSavedAction(null)
     setSavedError('')
-    setSavedNotice(saved ? `“${saved.name}” carregado na prévia. Clique em Aplicar público para usar nesta academia.` : '')
+    setSavedNotice(saved ? `“${saved.name}” carregado na prévia. Clique em Aplicar abaixo para usar nesta academia.` : '')
     if (saved) {
       setDraft(structuredClone(saved.audience))
       setPeopleView('eligible')
@@ -198,9 +207,9 @@ function SegmentationSession({
       ref={dialogRef}
       open
       onClose={onClose}
-      title="Público da academia"
+      title="Público e regra de segmentação"
       eyebrow={academyName}
-      subtitle="Defina quem participa e confira o resultado antes de aplicar."
+      subtitle="Defina quem terá acesso. Pessoas atuais e futuras que atenderem aos critérios entram automaticamente."
       size="xl"
       maxWidth={1120}
       divider
@@ -229,7 +238,7 @@ function SegmentationSession({
             Cancelar
           </Button>
           <Button variant="primary" onClick={() => onApply(draft)}>
-            Aplicar público
+            {draft.mode === 'segmented' ? 'Aplicar regra' : 'Aplicar público'}
           </Button>
         </>
       }
@@ -268,7 +277,7 @@ function SegmentationSession({
             </button>
             <button type="button" className={styles.modeCard} aria-pressed={draft.mode === 'segmented'} onClick={() => setMode('segmented')}>
               <Icon name="filter-lines" size={20} />
-              <span><strong>Público específico</strong><small>Combine regras e inclusões individuais.</small></span>
+              <span><strong>Criar regra de segmentação</strong><small>Combine critérios automáticos e inclusões individuais.</small></span>
               {draft.mode === 'segmented' && <Icon name="check-circle" size={18} />}
             </button>
           </div>
@@ -276,13 +285,17 @@ function SegmentationSession({
             {draft.mode === "all"
               ? "Todas as pessoas participam, sem filtros adicionais."
               : appliedCount === 0
-                ? "Sem filtros, todos participam. Adicione uma regra para restringir."
+                ? "A regra ainda não tem critérios e inclui toda a base."
                 : `${appliedCount} filtro${appliedCount === 1 ? "" : "s"} aplicado${appliedCount === 1 ? "" : "s"}.`}
           </span>
         </div>
 
         <div className={styles.workspace} data-mode={draft.mode}>
         <section className={styles.rulesSection} aria-label="Configurar regras">
+        <header className={styles.stepHeader}>
+          <span>1</span>
+          <div><h3>Defina os critérios da regra</h3><p>A regra é dinâmica: ela considera a base atual e também novas pessoas que passarem a atender aos critérios.</p></div>
+        </header>
         {draft.mode === "segmented" ? (
           <div className={styles.split}>
             <aside className={styles.dims} aria-label="Categorias de filtro">
@@ -402,33 +415,42 @@ function SegmentationSession({
               <p className={styles.allTitle}>Ninguém fica de fora</p>
               <p className={styles.allDesc}>
                 As {total.toLocaleString("pt-BR")} pessoas da base estão incluídas.
-                Para escolher cargos, áreas ou pessoas, use Público específico.
+                Para escolher cargos, áreas ou pessoas, crie uma regra de segmentação.
               </p>
             </div>
           </div>
         )}
-        {draft.mode === 'segmented' && <p className={styles.ruleHint}>A pessoa precisa atender a todos os grupos de regras. Dentro de um grupo, basta atender a um dos valores.</p>}
+        {draft.mode === 'segmented' && <p className={styles.ruleHint}>Entre grupos, a regra usa “E”. Dentro do mesmo grupo, usa “OU”. Inclusões individuais são somadas ao resultado da regra.</p>}
         </section>
         <section className={styles.peopleSection} aria-label="Conferir público">
+          <header className={styles.stepHeader}>
+            <span>2</span>
+            <div><h3>Confira o resultado</h3><p>Revise quem entra pela regra e quem foi adicionado individualmente.</p></div>
+          </header>
           <div className={styles.previewHead}><h4 className={styles.valuesTitle}>Prévia do público</h4><span className={styles.demoBadge}>Base demonstrativa</span></div>
-          <p className={styles.previewCount}><strong>{eligible}</strong> de {total} pessoas incluídas</p>
+          <div className={styles.audienceSummary} role="status" aria-label={`${eligible} pessoas incluídas no total`}>
+            <div><span>Por regra</span><strong>{ruleCount}</strong></div>
+            <div><span>Só individual</span><strong>{individualOnlyCount}</strong></div>
+            <div><span>Total</span><strong>{eligible}</strong><small> de {total}</small></div>
+          </div>
           {draft.mode === 'segmented' && <SegmentedControl<'eligible' | 'include'> options={[
-            { value: 'eligible', label: 'Elegíveis' },
-            { value: 'include', label: 'Incluir pessoas' },
+            { value: 'eligible', label: 'Público resultante' },
+            { value: 'include', label: 'Inclusões individuais' },
           ]} value={peopleView} onChange={setPeopleView} ariaLabel="Visualização de pessoas" />}
-          {peopleView === 'include' && <p className={styles.allDesc}>Inclua pessoas além das regras. {draft.includedPersonIds?.length ?? 0} inclusões individuais.</p>}
+          {peopleView === 'include' && <p className={styles.allDesc}>Adicione exceções nominais além dos critérios. Essas pessoas permanecem identificadas separadamente. {draft.includedPersonIds?.length ?? 0} inclusão(ões) configurada(s).</p>}
           <input type="search" name="audience-people-search" className={styles.search} value={peopleQuery} onChange={(event) => setPeopleQuery(event.target.value)} placeholder="Buscar nome, cargo ou área" aria-label="Buscar pessoas no público" />
           <div className={styles.peopleList}>
             {people.length === 0 && <p className={styles.allDesc}>Nenhuma pessoa encontrada.</p>}
             {people.map((person) => {
               const included = draft.mode === 'segmented' && (draft.includedPersonIds?.includes(person.id) ?? false)
+              const matchedByRule = draft.mode === 'all' || ruleMatchedIds.has(person.id)
               return <div className={styles.personResult} key={person.id}>
                 <span className={styles.avatarFallback} aria-hidden>{person.avatarInitials}</span>
                 <span className={styles.personIdentity}><strong>{person.name}</strong><small>{person.cargo} · {person.area}</small></span>
                 {peopleView === 'include' ? <Button size="sm" variant="secondary" disabled={draft.mode === 'all'} onClick={() => setDraft((previous) => ({
                   ...previous,
                   includedPersonIds: included ? previous.includedPersonIds?.filter((id) => id !== person.id) : [...(previous.includedPersonIds ?? []), person.id],
-                }))} aria-label={`${included ? 'Remover inclusão de' : 'Incluir'} ${person.name}`}>{included ? 'Remover' : 'Incluir'}</Button> : <small className={styles.reason}>{included ? 'Individual' : draft.mode === 'all' ? 'Todos' : 'Regra'}</small>}
+                }))} aria-label={`${included ? 'Remover inclusão de' : 'Incluir'} ${person.name}`}>{included ? 'Remover' : 'Incluir'}</Button> : <small className={included && matchedByRule ? styles.reasonBoth : included ? styles.reasonIndividual : styles.reasonRule}>{included && matchedByRule ? 'Regra + individual' : included ? 'Inclusão individual' : draft.mode === 'all' ? 'Toda a organização' : 'Regra'}</small>}
               </div>
             })}
           </div>

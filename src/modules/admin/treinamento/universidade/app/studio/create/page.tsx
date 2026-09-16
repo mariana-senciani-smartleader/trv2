@@ -13,7 +13,8 @@ import { PaletteStep } from "@/components/studio/create-wizard/steps/PaletteStep
 import { SectionsStep } from "@/components/studio/create-wizard/steps/SectionsStep"
 import { BuildingStep } from "@/components/studio/create-wizard/steps/BuildingStep"
 import { CREATE_STEPS, type CreateStepDefinition } from "@/components/studio/create-wizard/create-steps"
-import { saveVersion, UNIVERSITY_ID } from "@/lib/studio/studio-persistence"
+import { loadUniversity, saveVersion, UNIVERSITY_ID } from "@/lib/studio/studio-persistence"
+import { safeAdminReturn } from '@/lib/studio/learning-analytics'
 
 const RECONFIGURE_NOTICE =
   "Você está reconfigurando uma universidade existente. As alterações substituem a composição atual."
@@ -56,6 +57,9 @@ export default function StudioCreatePage() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const isReconfigure = searchParams.get("mode") === "reconfigure"
+  const [existingAtEntry] = useState(() => Boolean(loadUniversity()))
+  const isTrial = searchParams.get('source') === 'discovery' && existingAtEntry
+  const returnTo = safeAdminReturn(searchParams.get('returnTo')) ?? '/studio'
   const steps = useMemo(() => stepsForMode(isReconfigure), [isReconfigure])
 
   const wizard = useCreateWizardState()
@@ -71,8 +75,8 @@ export default function StudioCreatePage() {
 
   const handleCancel = useCallback(() => {
     buildAbortRef.current?.abort()
-    router.push("/studio")
-  }, [router])
+    router.push(returnTo)
+  }, [router, returnTo])
 
   /* Auto-inicia a construção ao entrar no step building. */
   useEffect(() => {
@@ -107,6 +111,7 @@ export default function StudioCreatePage() {
     }
     if (wizard.stepId === "building") {
       if (wizard.buildStatus !== "done") return
+      if (isTrial) { router.push(returnTo); return }
       if (isReconfigure) {
         const published = wizard.finish({ publish: true })
         saveVersion(UNIVERSITY_ID, published.config, {
@@ -126,9 +131,13 @@ export default function StudioCreatePage() {
       return
     }
     wizard.goNext()
-  }, [wizard, router, isReconfigure])
+  }, [wizard, router, isReconfigure, isTrial, returnTo])
 
   const handleOpenUniversity = useCallback(() => {
+    if (isTrial) {
+      router.push(`/studio/academy/${UNIVERSITY_ID}?` + new URLSearchParams({ returnTo }))
+      return
+    }
     if (wizard.stepId === "building" && wizard.buildStatus === "done") {
       if (isReconfigure) {
         const published = wizard.finish({ publish: true })
@@ -140,7 +149,7 @@ export default function StudioCreatePage() {
       }
     }
     router.push(`/studio/academy/${UNIVERSITY_ID}`)
-  }, [wizard, router, isReconfigure])
+  }, [wizard, router, isReconfigure, isTrial, returnTo])
 
   const handleBack = useCallback(() => {
     if (wizard.isFirst) {
@@ -196,7 +205,7 @@ export default function StudioCreatePage() {
           status={wizard.buildStatus}
           durationMs={wizard.buildDurationMs}
           tip={
-            isReconfigure
+            isTrial ? 'Esta prévia é uma demonstração. Sua universidade atual permanece intacta.' : isReconfigure
               ? "Salve e publique pra aplicar na página ao vivo, ou abra o editor pra revisar."
               : null
           }
@@ -212,7 +221,7 @@ export default function StudioCreatePage() {
 
   const continueLabel =
     wizard.stepId === "building" && wizard.buildStatus === "done"
-      ? isReconfigure
+      ? isTrial ? 'Concluir teste' : isReconfigure
         ? "Salvar e publicar"
         : "Criar primeira academia"
       : wizard.stepId === "sections" && isReconfigure
@@ -229,7 +238,7 @@ export default function StudioCreatePage() {
         isFirst={wizard.isFirst}
         isLast={wizard.isLast}
         continueLabel={continueLabel}
-        notice={isReconfigure ? RECONFIGURE_NOTICE : null}
+        notice={isTrial ? 'Modo de teste: explore templates e personalize a prévia sem alterar sua universidade atual.' : isReconfigure ? RECONFIGURE_NOTICE : null}
         hideBack={wizard.stepId === "building" && wizard.buildStatus === "running"}
         loading={wizard.stepId === "building" && wizard.buildStatus === "running"}
         loadingLabel={isReconfigure ? "Aplicando…" : "Construindo…"}
@@ -239,7 +248,7 @@ export default function StudioCreatePage() {
         secondaryAction={
           wizard.stepId === "building" && wizard.buildStatus === "done"
             ? {
-                label: isReconfigure ? "Abrir editor" : "Abrir universidade",
+                label: isTrial ? 'Abrir editor atual' : isReconfigure ? "Abrir editor" : "Abrir universidade",
                 onClick: handleOpenUniversity,
               }
             : undefined

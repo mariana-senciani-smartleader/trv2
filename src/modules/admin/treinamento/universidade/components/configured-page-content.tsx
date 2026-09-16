@@ -10,6 +10,7 @@ import { mergeCustomizerOntoThemeStyle } from '@/lib/landing-customizer'
 import { themePresets } from '@/lib/theme-presets'
 import { UniversityLanding } from './university-landing'
 import { HeroSection } from './hero-section'
+import { UniversityCatalogGroups } from './university-catalog-groups'
 
 /** Same read-only renderer for the draft preview and the local published version. */
 export function ConfiguredPageContent({ page, mode = 'draft', viewer, onSelectAcademy = () => undefined }: {
@@ -76,5 +77,6 @@ export function ConfiguredPageContent({ page, mode = 'draft', viewer, onSelectAc
       academyContentIds={(config.academyContents ?? []).filter((link) => link.visible).map((link) => link.contentId)}
       academyTrailIds={(config.academyTrails ?? []).filter((link) => link.visible).map((link) => link.trailId)}
     /> : <p>Esta academia não está disponível.</p>}
+    {page.id === UNIVERSITY_ID && landing?.adminCategories && <UniversityCatalogGroups categories={landing.adminCategories} viewerId={viewer?.id} allowedContentIds={viewer ? allowedContentIds : undefined}/>}
   </div>
 }

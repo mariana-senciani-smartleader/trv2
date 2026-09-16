@@ -29,6 +29,7 @@ import { normalizeSearch, mergeFilteredSelection } from "@/lib/studio/content-fi
 import { useStudioDataVersion } from "@/lib/studio/studio-events"
 import { useStudioDialogTheme } from "@/lib/studio/use-studio-dialog-theme"
 import styles from "./TrailsManager.module.css"
+import { useSearchParams, useRouter, usePathname } from '../../../lib/next-navigation-shim'
 
 type TagColor = NonNullable<TagProps["color"]>
 type TrailLevel = Trail["level"]
@@ -64,6 +65,7 @@ const BLANK_FORM: TrailForm = {
 }
 
 export interface TrailsManagerProps {
+  adminContext?: boolean
   /**
    * Dentro de modal · o dialog já traz título, subtítulo e ícone, então a
    * tabela mostra só uma barra com contagem e "Nova trilha".
@@ -85,6 +87,7 @@ export interface TrailsManagerProps {
 }
 
 export function TrailsManager({
+  adminContext = false,
   compactHeader = false,
   startWithCreate = false,
   selectedIds,
@@ -95,8 +98,9 @@ export function TrailsManager({
   onCatalogChange,
   className,
 }: TrailsManagerProps = {}) {
-  const dialogRef = useStudioDialogTheme()
-  const deleteDialogRef = useStudioDialogTheme()
+  const dialogRef = useStudioDialogTheme(adminContext ? undefined : 'dark')
+  const deleteDialogRef = useStudioDialogTheme(adminContext ? undefined : 'dark')
+  const params = useSearchParams(), router = useRouter(), pathname = usePathname()
   const selectable = Boolean(onSelectionChange)
   useStudioDataVersion()
   const [trails, setTrails] = useState<Trail[]>(() => getTrails())
@@ -105,8 +109,18 @@ export function TrailsManager({
   )
   const [pendingDelete, setPendingDelete] = useState<Trail | null>(null)
   const [error, setError] = useState('')
-  const [query, setQuery] = useState('')
-  const [level, setLevel] = useState('')
+  const [localQuery, setLocalQuery] = useState('')
+  const [localLevel, setLocalLevel] = useState('')
+  const query = adminContext ? params.get('q') ?? '' : localQuery
+  const level = adminContext ? params.get('level') ?? '' : localLevel
+  function setFilter(key: string, value: string) {
+    const next = new URLSearchParams(params.toString())
+    if (value) next.set(key, value)
+    else next.delete(key)
+    router.replace(pathname + '?' + next)
+  }
+  const setQuery = (value: string) => adminContext ? setFilter('q', value) : setLocalQuery(value)
+  const setLevel = (value: string) => adminContext ? setFilter('level', value) : setLocalLevel(value)
   const [selectionOnly, setSelectionOnly] = useState(false)
   const hasFilters = Boolean(query || level)
   const filtered = trails.filter((trail) =>
@@ -114,7 +128,12 @@ export function TrailsManager({
     normalizeSearch(trail.title).includes(normalizeSearch(query)) &&
     (!level || trail.level === level),
   )
-  const clearFilters = () => { setQuery(''); setLevel('') }
+  const clearFilters = () => {
+    if (!adminContext) { setLocalQuery(''); setLocalLevel(''); return }
+    const next = new URLSearchParams(params.toString())
+    next.delete('q'); next.delete('level')
+    router.replace(pathname + '?' + next)
+  }
 
   /* Opções de conteúdo pro picker da trilha · catálogo global. */
   const contentOptions = useMemo(
@@ -213,6 +232,7 @@ export function TrailsManager({
         width: 56,
         align: "right",
         render: (t) => (
+          <div onClick={(event) => event.stopPropagation()}>
           <DropdownMenu
             placement="bottom-end"
             trigger={
@@ -237,16 +257,17 @@ export function TrailsManager({
               },
             ]}
           />
+          </div>
         ),
       },
     ]
-    const columns = selectable ? all.filter((column) => column.key !== 'enrolled') : all
+    const columns = selectable || adminContext ? all.filter((column) => column.key !== 'enrolled') : all
     if (onVisibilityChange) columns.splice(columns.length - 1, 0, {
       key: 'academyVisibility', header: 'Exibição',
       render: (trail) => selectedIds?.includes(trail.id) ? <button type="button" className={styles.visibilityButton} aria-label={`${visibility?.[trail.id] === false ? 'Exibir' : 'Ocultar'} ${trail.title} na academia`} onClick={(event) => { event.stopPropagation(); onVisibilityChange(trail.id, visibility?.[trail.id] === false) }}><Icon name={visibility?.[trail.id] === false ? 'eye-off' : 'eye'} size={14} />{visibility?.[trail.id] === false ? 'Oculto' : 'Visível'}</button> : <span className={styles.muted}>-</span>,
     })
     return columns
-  }, [selectable, onVisibilityChange, selectedIds, visibility, featuredIds])
+  }, [selectable, adminContext, onVisibilityChange, selectedIds, visibility, featuredIds])
 
   return (
     <div className={[styles.wrap, className].filter(Boolean).join(" ")}>
@@ -297,7 +318,7 @@ export function TrailsManager({
 
       {error && <p role="alert">{error}</p>}
       <Modal
-        ref={dialogRef}
+        ref={adminContext ? undefined : dialogRef}
         baseZIndex={420}
         className="contents-manager-dialog"
         open={form !== null}
@@ -362,7 +383,7 @@ export function TrailsManager({
       </Modal>
 
       <Modal
-        ref={deleteDialogRef}
+        ref={adminContext ? undefined : deleteDialogRef}
         baseZIndex={420}
         className="contents-manager-dialog"
         open={pendingDelete !== null}

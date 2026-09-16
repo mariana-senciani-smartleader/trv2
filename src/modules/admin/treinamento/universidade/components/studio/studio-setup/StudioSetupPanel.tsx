@@ -1,7 +1,7 @@
 import type { ReactNode } from "react"
 import { cloneElement, useEffect, useId, useRef, useState } from "react"
-import { ChevronLeft, PanelLeft, Settings2, MousePointer2, X } from "lucide-react"
-import { useRouter } from "next/navigation"
+import { Settings2, MousePointer2 } from "lucide-react"
+import { useRouter, useSearchParams } from "next/navigation"
 import { Button, Icon } from "@smartleader/ui"
 import { AcademySegmentationModal } from "../academies/AcademySegmentationModal"
 import { audienceSummary } from "@/lib/studio/academy-audience"
@@ -17,11 +17,27 @@ import { updateAcademyCollection, updateAcademyContentLinks, updateAcademyTrailL
 import { getConteudos } from "@/lib/studio/studio-conteudos-data"
 import { UniversityIdentityPanel } from "./UniversityIdentityPanel"
 import { StudioThemePicker } from "./StudioThemePicker"
+import { StudioAgentPanel } from './StudioAgentPanel'
+import { StudioSiaMark } from './StudioSiaMark'
 import type { AcademyDraft, PageConfig } from "@/lib/studio/studio-types"
 import styles from "./StudioSetupPanel.module.css"
 
 type SetupScope = "university" | "academy"
 type SetupTab = "components" | "pages"
+type InspectorMode = 'agent' | 'style'
+
+const AGENT_SPARKS = [
+  [4, 8], [10, 24], [7, 58], [13, 82], [20, 16], [24, 46], [19, 72], [29, 91],
+  [35, 10], [40, 32], [37, 66], [46, 84], [51, 18], [56, 42], [53, 76], [62, 94],
+  [68, 9], [72, 29], [69, 61], [78, 80], [84, 14], [89, 39], [86, 69], [94, 90],
+]
+
+function PanelToggleIcon() {
+  return <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden>
+    <rect x="2.25" y="2.75" width="15.5" height="14.5" rx="3.25" stroke="currentColor" strokeWidth="1.5" />
+    <path d="M7.5 3.25V16.75" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+  </svg>
+}
 
 function SetupSection({
   title,
@@ -78,13 +94,17 @@ export function StudioSetupPanel({
   onSelectedSectionIdChange,
 }: StudioSetupPanelProps) {
   const router = useRouter()
+  const searchParams = useSearchParams()
   const isUniversity = scope === "university"
   const showAcademyConfig = !isUniversity && Boolean(academy) && Boolean(onPatchDraft)
   const [activeTab, setActiveTab] = useState<SetupTab>("pages")
-  const [pageSettingsOpen, setPageSettingsOpen] = useState(false)
+  const [pageSettingsOpen, setPageSettingsOpen] = useState(() => searchParams.get('settings') === 'page')
   const [contentsOpen, setContentsOpen] = useState(false)
   const [audienceOpen, setAudienceOpen] = useState(false)
-  const [navigationOpen, setNavigationOpen] = useState(false)
+  const [navigationCollapsed, setNavigationCollapsed] = useState(false)
+  const [inspectorCollapsed, setInspectorCollapsed] = useState(false)
+  const [inspectorMode, setInspectorMode] = useState<InspectorMode>('style')
+  const [agentPulse, setAgentPulse] = useState(0)
   const navigationId = useId()
   const navigationRef = useRef<HTMLElement>(null)
   const [internalSelectedId, setInternalSelectedId] = useState<string | null>(null)
@@ -93,7 +113,7 @@ export function StudioSetupPanel({
 
   function setSelectedSectionId(id: string | null) {
     setPageSettingsOpen(false)
-    setNavigationOpen(false)
+    if (id) setInspectorCollapsed(false)
     onSelectedSectionIdChange?.(id)
     if (selectedSectionIdProp === undefined) setInternalSelectedId(id)
   }
@@ -285,11 +305,13 @@ export function StudioSetupPanel({
   const outline = isUniversity
     ? cloneElement(landingSectionsPanel, { navigationOnly: true })
     : cloneElement(academySectionsPanel, { navigationOnly: true })
-  const inspectorOpen = blockEditMode || pageSettingsOpen
+  const inspectorOpen = blockEditMode || pageSettingsOpen || inspectorMode === 'agent'
 
   function openPageSettings() {
     setSelectedSectionId(null)
     setPageSettingsOpen(true)
+    setInspectorCollapsed(false)
+    setInspectorMode('style')
   }
 
   function closeInspector() {
@@ -302,10 +324,10 @@ export function StudioSetupPanel({
   }
 
   return (
-    <div className={styles.workspace} data-theme="dark" data-navigation-open={navigationOpen} data-inspector-open={inspectorOpen}>
+    <div className={styles.workspace} data-theme="dark" data-navigation-collapsed={navigationCollapsed} data-inspector-collapsed={inspectorCollapsed} data-inspector-open={inspectorOpen}>
       <aside ref={navigationRef} className={styles.navigation} aria-label="Navegação do editor">
-        <button type="button" className={styles.navigationToggle} aria-label={navigationOpen ? "Recolher navegação" : "Abrir navegação"} aria-expanded={navigationOpen} aria-controls={navigationId} onClick={() => setNavigationOpen(!navigationOpen)}>
-          {navigationOpen ? <ChevronLeft size={18} /> : <PanelLeft size={18} />}
+        <button type="button" className={styles.navigationToggle} aria-label={navigationCollapsed ? "Exibir painel esquerdo" : "Ocultar painel esquerdo"} aria-expanded={!navigationCollapsed} aria-controls={navigationId} onClick={() => setNavigationCollapsed(!navigationCollapsed)}>
+          <PanelToggleIcon />
         </button>
         <div id={navigationId} className={styles.navigationBody}>
           <nav className={styles.tablist} aria-label="Explorar página">
@@ -316,7 +338,7 @@ export function StudioSetupPanel({
             {activeTab === "pages" ? <PagesPanel currentPageId={currentPageId} beforeNavigate={beforeNavigate} /> : outline}
           </div>
           <button type="button" className={styles.settingsButton} aria-pressed={pageSettingsOpen && !blockEditMode} onClick={openPageSettings}>
-            <Settings2 size={16} /> Configurações da página
+            <Settings2 size={16} /> {isUniversity ? "Personalizar universidade" : "Personalizar academia"}
           </button>
         </div>
       </aside>
@@ -325,6 +347,11 @@ export function StudioSetupPanel({
         {showAcademyConfig && academy && <div className={styles.pageActions} aria-label="Gestão da academia">
           <Button variant="secondary" size="sm" iconLeading={<Icon name="book-open-01" size={16} />} onClick={() => setContentsOpen(true)}>Biblioteca: {librarySummary}</Button>
           <Button variant="secondary" size="sm" iconLeading={<Icon name="users-02" size={16} />} onClick={() => setAudienceOpen(true)}>Público: {audienceSummary(academy.audience)}</Button>
+        </div>}
+        {agentPulse > 0 && <div key={agentPulse} className={styles.agentCanvasPulse} aria-hidden onAnimationEnd={(event) => {
+          if (event.currentTarget === event.target) setAgentPulse(0)
+        }}>
+          {AGENT_SPARKS.map(([left, top], index) => <span key={`${left}-${top}`} style={{ left: `${left}%`, top: `${top}%`, animationDelay: `${(index % 8) * 70}ms` }} />)}
         </div>}
         {children}
       </div>
@@ -348,15 +375,21 @@ export function StudioSetupPanel({
           closeInspector()
         }
       }}>
+        <button type="button" className={styles.inspectorToggle} aria-label={inspectorCollapsed ? "Exibir painel direito" : "Ocultar painel direito"} aria-expanded={!inspectorCollapsed} onClick={() => setInspectorCollapsed(!inspectorCollapsed)}>
+          <PanelToggleIcon />
+        </button>
+        <div className={styles.inspectorBody}>
         <div className={styles.inspectorHeader}>
-          <div>
-            <h2>{blockEditMode ? "Propriedades" : pageSettingsOpen ? "Configurações da página" : "Propriedades"}</h2>
-            <p>{selectedLabel ?? (isUniversity ? "Página inicial" : academy?.name ?? "Academia")}</p>
+          <div className={styles.inspectorTabs} role="tablist" aria-label="Modo do painel direito">
+            <button type="button" role="tab" aria-selected={inspectorMode === 'agent'} className={inspectorMode === 'agent' ? styles.inspectorTabActive : ''} onClick={() => { setInspectorMode('agent'); setInspectorCollapsed(false) }}><StudioSiaMark size={15} breathing />SIA</button>
+            <button type="button" role="tab" aria-selected={inspectorMode === 'style'} className={inspectorMode === 'style' ? styles.inspectorTabActive : ''} onClick={() => setInspectorMode('style')}>Propriedades</button>
           </div>
-          {inspectorOpen && <button type="button" className={styles.closeButton} aria-label="Fechar propriedades" onClick={closeInspector}><X size={18} /></button>}
+          {inspectorMode === 'style' && <p>{selectedLabel ?? (isUniversity ? "Página inicial" : academy?.name ?? "Academia")}</p>}
         </div>
-        <div ref={contentRef} className={styles.content}>
-          {blockEditMode
+        <div ref={contentRef} className={`${styles.content} ${inspectorMode === 'agent' ? styles.agentContent : ''}`}>
+          {inspectorMode === 'agent'
+            ? <StudioAgentPanel scope={scope} contextLabel={selectedLabel ?? (isUniversity ? 'Página inicial da universidade' : `Academia ${academy?.name ?? ''}`)} onInvoke={() => setAgentPulse((value) => value + 1)} />
+            : blockEditMode
             ? cloneElement(blockEditor, { onClearSelection: undefined })
             : pageSettingsOpen
               ? isUniversity ? universityDesign : academyDesign
@@ -364,8 +397,9 @@ export function StudioSetupPanel({
                   <MousePointer2 size={24} aria-hidden />
                   <h3>Selecione um componente</h3>
                   <p>Clique na página ou na lista à esquerda. As propriedades aparecem aqui e as alterações são exibidas na hora.</p>
-                  <button type="button" className={styles.settingsButton} onClick={openPageSettings}><Settings2 size={16} /> Configurações da página</button>
+                  <button type="button" className={styles.settingsButton} onClick={openPageSettings}><Settings2 size={16} /> {isUniversity ? "Personalizar universidade" : "Personalizar academia"}</button>
                 </div>}
+        </div>
         </div>
       </aside>
     </div>

@@ -1,6 +1,5 @@
 import { useCallback, useMemo, useState } from "react"
 import {
-  ensureUniversityExists,
   saveAcademy,
   UNIVERSITY_ID,
 } from "@/lib/studio/studio-persistence"
@@ -10,15 +9,16 @@ import type { AcademyDraft, PageConfig } from "@/lib/studio/studio-types"
 import { CREATE_STEPS, type CreateStepId } from "./create-steps"
 import { getBuildPlan } from "./build-plan"
 import type { BuildStatus } from "./steps/BuildingStep"
+import { universityWizardDraft } from '@/lib/studio/university-discovery'
 
 function cloneConfig(config: PageConfig): PageConfig {
   return JSON.parse(JSON.stringify(config)) as PageConfig
 }
 
 export function useCreateWizardState() {
-  const [university] = useState<AcademyDraft>(() => ensureUniversityExists())
+  const [university] = useState<AcademyDraft>(universityWizardDraft)
   const [config, setConfig] = useState<PageConfig>(() =>
-    cloneConfig(ensureUniversityExists().config),
+    cloneConfig(university.config),
   )
   const [templateId, setTemplateId] = useState<string>("")
   const [stepId, setStepId] = useState<CreateStepId>("template")

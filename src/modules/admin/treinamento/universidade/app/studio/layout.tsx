@@ -1,7 +1,13 @@
 /* Layout do Studio · preenche o slot do AppShell sem deixar o fundo claro
    do Nutshell vazar embaixo (overflow no `_content` pai). */
 
+import { usePathname } from 'next/navigation'
+
 export default function StudioLayout({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname()
+  if (pathname === '/studio' || pathname === '/studio/' || pathname.startsWith('/studio/conteudos') || /^\/studio\/academy\/[^/]+\/analytics\/?$/.test(pathname)) {
+    return <div style={{ minWidth: 0, color: 'var(--sl-text-primary)' }}>{children}</div>
+  }
   return (
     <div
       className="bg-[#0a0a0f] text-gray-100"

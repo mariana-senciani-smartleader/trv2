@@ -1,6 +1,7 @@
 
 import { useEffect, useState, useCallback, useRef, startTransition } from "react"
 import { useParams, useRouter, useSearchParams } from "next/navigation"
+import { safeAdminReturn } from '@/lib/studio/learning-analytics'
 import Link from "next/link"
 import { StudioEditorToolbar } from "../../../../../../../../vendor/studio-editor-toolbar"
 import "../../../../../../../../vendor/studio-editor-toolbar/style.css"
@@ -73,6 +74,8 @@ export default function AcademyCanvasPage() {
    * `from` válido, cai no hub como antes.
    */
   const backTarget = (() => {
+    const adminReturn = safeAdminReturn(searchParams.get("returnTo"))
+    if (adminReturn) return adminReturn
     if (searchParams.get("returnTo") === "academias") return "/studio?tab=academias"
     const from = searchParams.get("from")
     if (!from || from === id) return "/studio"

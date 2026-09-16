@@ -12,6 +12,7 @@ import { MOCK_COLABORADORES } from '@/lib/studio/segmentation'
 import { previewAccess, previewAudienceExamples, previewUrl, resolvePreviewViewer, type PreviewActivity } from '@/lib/studio/preview-viewer'
 import { PreviewActivityProvider } from '@/contexts/PreviewActivityProvider'
 import previewStyles from './page.module.css'
+import { safeAdminReturn } from '@/lib/studio/learning-analytics'
 
 export default function PreviewPage() {
   const router = useRouter()
@@ -34,9 +35,11 @@ export default function PreviewPage() {
   const access = person && page && !isUniversity ? previewAccess(person, page.audience) : null
   const examples = previewAudienceExamples(page?.audience)
   const availableCount = person ? getAcademyLibrary(mode, person).length : 0
-  const href = (pageId: string, nextPublished = published) => previewUrl(pageId, nextPublished, viewerId, activity)
-  const changeViewer = (value: string) => router.replace(previewUrl(id, published, value, activity))
-  const editorUrl = `/studio/academy/${id}`
+  const adminReturn = safeAdminReturn(searchParams.get('returnTo'))
+  const withReturn = (url: string) => adminReturn ? `${url}${url.includes('?') ? '&' : '?'}returnTo=${encodeURIComponent(adminReturn)}` : url
+  const href = (pageId: string, nextPublished = published) => withReturn(previewUrl(pageId, nextPublished, viewerId, activity))
+  const changeViewer = (value: string) => router.replace(withReturn(previewUrl(id, published, value, activity)))
+  const editorUrl = withReturn(`/studio/academy/${id}`)
   const versions = draft ? loadVersions(draft.id) : []
   const version = versions.at(-1)?.version
   const sessionKey = `${person?.id ?? 'editor'}:${activity}`
@@ -50,6 +53,7 @@ export default function PreviewPage() {
         <span className={previewStyles.caption}>{published ? `Publicação local${version ? ` · v${version}` : ''}` : 'Configurações atuais, sem publicar alterações'}</span>
       </div>
       <nav className={previewStyles.actions} aria-label="Navegação da prévia">
+        {adminReturn && <Link className={previewStyles.link} href={adminReturn}><ArrowLeft size={14} aria-hidden />Voltar à gestão</Link>}
         {!isUniversity && <Link className={previewStyles.link} href={href(UNIVERSITY_ID)}>Universidade</Link>}
         {versions.length ? <Link className={previewStyles.link} href={href(id, !published)}>{published ? 'Ver rascunho' : 'Ver publicada'}</Link> : null}
         <Link className={previewStyles.link} href={editorUrl}><ArrowLeft size={14} aria-hidden />Voltar ao editor</Link>
@@ -63,7 +67,7 @@ export default function PreviewPage() {
         ]} onChange={changeViewer} />
       </div>
       {person && <div className={previewStyles.activityField}>
-        <Select id="preview-activity" label="Jornada demonstrativa" value={activity} options={[{ value: 'new', label: 'Primeiro acesso' }, { value: 'active', label: 'Com progresso' }]} onChange={(value) => router.replace(previewUrl(id, published, viewerId, value === 'active' ? 'active' : 'new'))} />
+        <Select id="preview-activity" label="Jornada demonstrativa" value={activity} options={[{ value: 'new', label: 'Primeiro acesso' }, { value: 'active', label: 'Com progresso' }]} onChange={(value) => router.replace(withReturn(previewUrl(id, published, viewerId, value === 'active' ? 'active' : 'new')))} />
       </div>}
       <div className={previewStyles.simulationInfo} aria-live="polite">
         {person ? <>

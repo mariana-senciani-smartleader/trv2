@@ -35,6 +35,21 @@ try {
   const people = await server.ssrLoadModule(base + 'segmentation.ts')
   const savedAudiences = await server.ssrLoadModule(base + 'saved-audiences.ts')
   const hiddenText = await server.ssrLoadModule(base + 'hidden-text.ts')
+  const studioAgent = await server.ssrLoadModule(base + 'studio-agent-simulation.ts')
+
+  check('studio agent asks contextual questions and blocks after two simulated uses', () => {
+    assert.equal(studioAgent.isStudioAgentBlocked(0), false)
+    assert.equal(studioAgent.isStudioAgentBlocked(1), false)
+    assert.equal(studioAgent.isStudioAgentBlocked(2), true)
+    const banner = studioAgent.createStudioAgentSimulation('Melhore o banner principal', 'Banner', 'academy')
+    assert.match(banner.response, /Banner/)
+    assert.match(banner.question.title, /banner/i)
+    const content = studioAgent.createStudioAgentSimulation('Organize os conteúdos', 'Destaques', 'academy')
+    assert.match(content.question.title, /objetivo/i)
+    const followUp = studioAgent.createStudioAgentSimulation('Priorize: Facilitar a descoberta', 'Destaques', 'academy', true)
+    assert.equal(followUp.question, undefined)
+    assert.match(followUp.response, /Facilitar a descoberta/)
+  })
 
   check('saved audiences preserve rules and individual inclusions without sharing mutable references', () => {
     const rules = { mode: 'segmented', filters: { hierarquia: ['Liderança'] }, includedPersonIds: ['colab-002'] }

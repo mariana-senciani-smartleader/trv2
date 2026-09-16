@@ -4,7 +4,8 @@ import type { VideoContent } from "@/lib/content-data"
 import { getCompanyThumbnail } from "@/lib/academy-data"
 import { EditableText } from "@/components/editable-text-context"
 import { useEditableImage } from "@/components/editable-image-context"
-import { ContentShelf, ContentCard as UIContentCard } from "@smartleader/ui"
+import { ContentShelf } from "@smartleader/ui"
+import { ContentCard as UIContentCard } from './compat/UniversityCards'
 import { useSectionEditor } from "./editable-section-context"
 import editorStyles from "./studio/canvas/SectionCopyEditor.module.css"
 

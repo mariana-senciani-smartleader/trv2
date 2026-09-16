@@ -27,6 +27,7 @@ import { formatEnrolled, type ConteudoTipo, type ConteudoKind } from "@/lib/stud
 import styles from "./ContentsManager.module.css"
 import { durationMinutes, normalizeSearch, mergeFilteredSelection } from '@/lib/studio/content-filters'
 import { useStudioDataVersion } from '@/lib/studio/studio-events'
+import { usePathname, useRouter, useSearchParams } from '@/lib/next-navigation-shim'
 
 /* Conteúdos são vídeo ou curso · trilha é entidade separada (/studio/trilhas). */
 const KIND_OPTIONS: SelectOption[] = [
@@ -80,6 +81,8 @@ export interface ContentsManagerProps {
    * tabela mostra só uma barra com contagem e "Novo conteúdo".
    */
   compactHeader?: boolean
+  /** Administração integrada: filtros na URL e tema herdado do aplicativo. */
+  adminContext?: boolean
   className?: string
 }
 
@@ -92,6 +95,7 @@ export function ContentsManager({
   visibility,
   onVisibilityChange,
   compactHeader = false,
+  adminContext = false,
   className,
 }: ContentsManagerProps = {}) {
   const dialogRef = useStudioDialogTheme()
@@ -99,10 +103,17 @@ export function ContentsManager({
   const selectable = Boolean(onSelectionChange)
   useStudioDataVersion()
   const contents = getContents()
-  const [query, setQuery] = useState('')
-  const [categoryId, setCategoryId] = useState('')
-  const [minimum, setMinimum] = useState('')
-  const [maximum, setMaximum] = useState('')
+  const params = useSearchParams(), router = useRouter(), pathname = usePathname()
+  const [localFilters, setLocalFilters] = useState({ q:'', category:'', minDuration:'', maxDuration:'' })
+  function filterValue(key:keyof typeof localFilters) { return adminContext ? params.get(key)??'' : localFilters[key] }
+  function setFilter(key:keyof typeof localFilters,value:string) {
+    if(!adminContext){setLocalFilters(current=>({...current,[key]:value}));return}
+    const next=new URLSearchParams(window.location.search)
+    if(value)next.set(key,value);else next.delete(key)
+    router.replace(pathname+'?'+next)
+  }
+  const query=filterValue('q'),categoryId=filterValue('category'),minimum=filterValue('minDuration'),maximum=filterValue('maxDuration')
+  const setQuery=(v:string)=>setFilter('q',v),setCategoryId=(v:string)=>setFilter('category',v),setMinimum=(v:string)=>setFilter('minDuration',v),setMaximum=(v:string)=>setFilter('maxDuration',v)
   const [selectionOnly, setSelectionOnly] = useState(false)
   const [durationOpen, setDurationOpen] = useState(false)
   const hasFilters = Boolean(query || categoryId || minimum || maximum)
@@ -232,7 +243,7 @@ export function ContentsManager({
           <DropdownMenu
             placement="bottom-end"
             trigger={
-              <button type="button" className={styles.kebab} aria-label={`Ações de ${c.title}`}>
+              <button type="button" className={styles.kebab} aria-label={`Ações de ${c.title}`} onClick={event=>event.stopPropagation()}>
                 <Icon name="dots-vertical" size={18} />
               </button>
             }
@@ -256,13 +267,14 @@ export function ContentsManager({
         ),
       },
     ]
-    const columns = selectable ? all.filter((column) => column.key !== 'enrolled' && column.key !== 'visible') : all
+    // Admin results use the shared reporting ledger, not the catalogue's legacy social-proof counts.
+    const columns = selectable ? all.filter((column) => column.key !== 'enrolled' && column.key !== 'visible') : adminContext ? all.filter(column=>column.key!=='enrolled') : all
     if (onVisibilityChange) columns.splice(columns.length - 1, 0, {
       key: 'academyVisibility', header: 'Exibição',
       render: (content) => selectedIds?.includes(content.id) ? <button type="button" className={styles.visibilityButton} aria-label={`${visibility?.[content.id] === false ? 'Exibir' : 'Ocultar'} ${content.title} na academia`} onClick={(event) => { event.stopPropagation(); onVisibilityChange(content.id, visibility?.[content.id] === false) }}><Icon name={visibility?.[content.id] === false ? 'eye-off' : 'eye'} size={14} />{visibility?.[content.id] === false ? 'Oculto' : 'Visível'}</button> : <span className={styles.muted}>-</span>,
     })
     return columns
-  }, [selectable, onVisibilityChange, selectedIds, visibility, featuredIds])
+  }, [selectable, onVisibilityChange, selectedIds, visibility, featuredIds, adminContext])
 
   return (
     <div className={[styles.wrap, className].filter(Boolean).join(" ")}>
@@ -321,7 +333,7 @@ export function ContentsManager({
       />
 
       <Modal
-        ref={dialogRef}
+        ref={adminContext ? undefined : dialogRef}
         baseZIndex={420}
         divider
         className="contents-manager-dialog"
@@ -393,7 +405,7 @@ export function ContentsManager({
       </Modal>
 
       <Modal
-        ref={deleteDialogRef}
+        ref={adminContext ? undefined : deleteDialogRef}
         baseZIndex={420}
         className="contents-manager-dialog"
         open={pendingDelete !== null}

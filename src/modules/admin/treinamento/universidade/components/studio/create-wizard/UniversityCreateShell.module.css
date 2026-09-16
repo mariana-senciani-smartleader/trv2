@@ -211,6 +211,13 @@
   }
 }
 
+@media (max-width: 991px) {
+  .footer {
+    /* Keep wizard actions above the application's floating prototype tools. */
+    padding-bottom: max(84px, env(safe-area-inset-bottom));
+  }
+}
+
 .actions {
   display: flex;
   align-items: center;

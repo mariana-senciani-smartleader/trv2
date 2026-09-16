@@ -93,7 +93,9 @@ export function AcademyPersonalizePanel({ academy, onPatch }: AcademyPersonalize
   return (
     <div>
       <SectionCopyEditor
-        sectionLabel="Banner" titleLabel="Nome" subtitleLabel="Descrição"
+        sectionLabel="Banner"
+        titleLabel="Nome da academia"
+        subtitleLabel="Descrição / subtítulo da academia"
         title={academy.config.academyContent?.hero?.title ?? academy.name} subtitle={description}
         titleHidden={isTextHidden(hiddenKeys, 'hero.title')}
         subtitleHidden={isTextHidden(hiddenKeys, 'hero.description')}

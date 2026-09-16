@@ -86,7 +86,7 @@ export function AcademyIdentityStep({
       <div className={styles.typePanel}>
         <p className={styles.logoHeading}>Dados</p>
         <label className={styles.fieldLabel} htmlFor="acad-name">
-          Nome
+          Nome da academia
         </label>
         <input
           id="acad-name"
@@ -96,7 +96,7 @@ export function AcademyIdentityStep({
           placeholder="Ex.: Academia de Liderança"
         />
         <label className={styles.fieldLabel} htmlFor="acad-desc" style={{ marginTop: 10 }}>
-          Descrição
+          Descrição / subtítulo da academia
         </label>
         <p className={styles.descTemplateHint}>Escolha um modelo e ajuste o texto depois.</p>
         <div className={styles.descTemplateList} role="group" aria-label="Modelos de descrição">
