@@ -31,7 +31,7 @@ function OkrsSettingsModalBody({
   onClose: () => void;
   onSaved?: (toast: SettingsToastPayload) => void;
 }) {
-  const { notificationSettings, updateNotificationSettings } = useMetas();
+  const { notificationSettings, updateNotificationSettings, weekConfig } = useMetas();
   const [activeSection, setActiveSection] = useState<Section>('notifications');
   const [notificationsEnabled, setNotificationsEnabled] = useState(notificationSettings.enabled);
   const [collaboratorFreq, setCollaboratorFreq] = useState<Frequency>(
@@ -174,6 +174,7 @@ function OkrsSettingsModalBody({
                   value={collaboratorFreq}
                   onChange={setCollaboratorFreq}
                   disabled={!notificationsEnabled}
+                  startsOn={weekConfig.startsOn}
                 />
 
                 <SettingsFrequencySection
@@ -184,6 +185,7 @@ function OkrsSettingsModalBody({
                   value={leaderFreq}
                   onChange={setLeaderFreq}
                   disabled={!notificationsEnabled}
+                  startsOn={weekConfig.startsOn}
                 />
               </section>
             )}

@@ -3,38 +3,24 @@ export type Frequency = 'semanal' | 'quinzenal' | 'mensal' | 'desabilitado';
 export interface FrequencyOption {
   value: Frequency;
   label: string;
-  hintCollaborator: string;
-  hintLeader: string;
 }
 
 export const FREQUENCY_OPTIONS: FrequencyOption[] = [
   {
     value: 'semanal',
     label: 'Semanalmente',
-    hintCollaborator: 'O colaborador receberá 1 lembrete por semana.',
-    // Escalonamento da decomposição: o responsável do sub-KR é notificado no dia
-    // configurado; o responsável do KR de origem recebe em configurado+1 (quando é
-    // pessoa distinta do sub-KR); o gestor vem depois. Por isso o semanal do gestor
-    // é +2 dias · no quinzenal/mensal o escalonamento já era >= +2.
-    hintLeader: 'O gestor receberá 1 lembrete por semana mais 2 dias.',
   },
   {
     value: 'quinzenal',
     label: 'Quinzenalmente',
-    hintCollaborator: 'O colaborador receberá 1 lembrete a cada 2 semanas.',
-    hintLeader: 'O gestor receberá 1 lembrete a cada 2 semanas mais 2 dias.',
   },
   {
     value: 'mensal',
     label: 'Mensalmente',
-    hintCollaborator: 'O colaborador receberá 1 lembrete por mês.',
-    hintLeader: 'O gestor receberá 1 lembrete por mês mais 3 dias.',
   },
   {
     value: 'desabilitado',
     label: 'Desabilitar notificações para esse perfil',
-    hintCollaborator: 'O colaborador não receberá nenhuma notificação de check-in.',
-    hintLeader: 'O gestor não receberá nenhuma notificação sobre check-ins dos liderados.',
   },
 ];
 
@@ -87,4 +73,63 @@ export function gestorCadence(freq: Frequency): string {
   if (freq === 'desabilitado') return 'sem notificação';
   const days = GESTOR_EXTRA_DAYS[freq];
   return `${frequencyAdverb(freq)} mais ${days} ${days === 1 ? 'dia' : 'dias'}`;
+}
+
+/* ── Dia de referência ─────────────────────────────────────────────────────
+   O dia que abre a semana (Configurações › Ciclo › Semana do ciclo) é também o dia
+   em que a cobrança de check-in sai. Um parâmetro só governando as duas coisas foi
+   decisão do PO (15/09/2026): ter um dia pro gráfico e outro pra notificação dava
+   duas semanas diferentes convivendo na mesma tela.
+
+   O escalonamento do gestor (+2 no semanal e no quinzenal, +3 no mensal · PRD §14)
+   é contado a partir DESSE dia, então o rótulo consegue dizer o dia dele também. */
+
+const WEEKDAYS = [
+  'domingo',
+  'segunda-feira',
+  'terça-feira',
+  'quarta-feira',
+  'quinta-feira',
+  'sexta-feira',
+  'sábado',
+] as const;
+
+/** "no sábado" / "na segunda-feira" · só sábado e domingo levam "no". */
+function onDay(day: number): string {
+  const label = WEEKDAYS[((day % 7) + 7) % 7];
+  return `${label === 'sábado' || label === 'domingo' ? 'no' : 'na'} ${label}`;
+}
+
+/**
+ * O que a pessoa lê embaixo de cada opção de frequência, já com o DIA resolvido.
+ *
+ * Substitui os textos fixos ("1 lembrete por semana"), que descreviam o intervalo mas
+ * não diziam quando · sem o dia, escolher "Semanalmente" não deixava ninguém saber em
+ * que manhã o time seria cobrado.
+ *
+ * O mensal não nomeia dia da semana de propósito: ele cai no primeiro dia do mês
+ * (PRD §14), que muda de dia da semana a cada mês.
+ */
+export function frequencyHint(
+  freq: Frequency,
+  profile: 'collaborator' | 'leader',
+  startsOn: number,
+): string {
+  if (freq === 'desabilitado') {
+    return profile === 'leader'
+      ? 'O gestor não receberá nenhuma notificação sobre check-ins dos liderados.'
+      : 'O colaborador não receberá nenhuma notificação de check-in.';
+  }
+
+  const who = profile === 'leader' ? 'O gestor' : 'O colaborador';
+  const shift = profile === 'leader' ? GESTOR_EXTRA_DAYS[freq] : 0;
+  const day = startsOn + shift;
+
+  if (freq === 'mensal') {
+    const when = profile === 'leader' ? 'no 3º dia do mês' : 'no primeiro dia do mês';
+    return `${who} receberá 1 lembrete por mês, ${when}.`;
+  }
+
+  const cadence = freq === 'semanal' ? 'por semana' : 'a cada 2 semanas';
+  return `${who} receberá 1 lembrete ${cadence}, ${onDay(day)}.`;
 }

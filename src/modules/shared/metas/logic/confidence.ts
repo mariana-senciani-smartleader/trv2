@@ -1,5 +1,6 @@
 import { CircleAlert, CircleCheck, TriangleAlert, type LucideIcon } from 'lucide-react';
 import type { ConfidenceLevel, KeyResult, KrConfidence } from '../types';
+import { justificationContentError } from './justification';
 
 /** Teto da justificativa. O campo trava no limite (`maxLength`) e o `CharCounter`
  *  do DS sinaliza a aproximação: âmbar a partir de 85% (425) e vermelho ao atingir
@@ -59,6 +60,14 @@ export interface ConfidenceSettings {
   enabled: boolean;
   /** Sem justificativa preenchida o Salvar fica travado. */
   justificationRequired: boolean;
+  /**
+   * Exige CONTEÚDO mínimo na justificativa, não só que ela exista · mínimo de letras
+   * e limite de letras iguais em sequência (ver `logic/justification.ts`).
+   *
+   * Depende de `justificationRequired`: sem justificativa obrigatória não há o que
+   * ter conteúdo mínimo, e por isso o controle só aparece com ela ligada.
+   */
+  justificationMinimum: boolean;
   /** Persistência · com a feature DESLIGADA, o último nível declarado continua
    *  aparecendo (card e detalhe), congelado: não dá pra declarar nem editar. Sem
    *  isso, desligar esconde tudo. Só faz diferença quando `enabled` é false. */
@@ -68,6 +77,7 @@ export interface ConfidenceSettings {
 export const DEFAULT_CONFIDENCE_SETTINGS: ConfidenceSettings = {
   enabled: true,
   justificationRequired: false,
+  justificationMinimum: false,
   persistWhenDisabled: false,
 };
 
@@ -91,6 +101,7 @@ export function isConfidenceVisible(settings: ConfidenceSettings): boolean {
 export function rejectJustificationReason(
   justification: string,
   required: boolean,
+  minimum = false,
 ): string | null {
   const text = justification.trim();
   if (required && text === '') return 'Justificativa obrigatória.';
@@ -98,5 +109,9 @@ export function rejectJustificationReason(
     const over = justification.length - CONFIDENCE_JUSTIFICATION_MAX;
     return `Limite excedido em ${over} ${over === 1 ? 'caractere' : 'caracteres'}.`;
   }
+  /* Conteúdo mínimo por ÚLTIMO · o campo vazio já foi respondido acima com a mensagem
+     de obrigatoriedade, que é mais direta que "faltam 10 letras" para quem não digitou
+     nada. E só quando ligado: sem a config, o comportamento é o de antes. */
+  if (minimum && text !== '') return justificationContentError(justification);
   return null;
 }

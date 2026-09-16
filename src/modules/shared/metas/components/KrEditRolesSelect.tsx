@@ -10,8 +10,10 @@ interface KrEditRolesSelectProps {
   onChange: (roles: KrEditRole[]) => void;
 }
 
-/** Papéis opcionais (o Admin é fixo, fora desta lista). */
+/** Papéis opcionais (o Administrador da conta é fixo, fora desta lista).
+ *  Ordem por ALCANCE decrescente · administração delegada, gestão, execução. */
 const OPTIONAL_ROLES: { value: Exclude<KrEditRole, 'admin'>; label: string }[] = [
+  { value: 'admin-unit', label: 'Administrador comum' },
   { value: 'leader', label: 'Gestor' },
   { value: 'collaborator', label: 'Colaborador' },
 ];

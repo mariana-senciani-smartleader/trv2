@@ -1,11 +1,16 @@
 import { useId } from 'react';
-import { Select, Toggle } from '@smartleader/ui';
-import { useMetas } from '../../../../hooks/useMetas';
+import { Select } from '@smartleader/ui';
 import { WEEKDAY_LABELS, describeWeekConfig } from '../logic/overview';
+import type { WeekConfig } from '../logic/overview';
 import styles from '../styles/settings.module.css';
 
 interface SettingsWeekSectionProps {
   isV5: boolean;
+  /** Rascunho · a aba só grava no contexto quando o rodapé Salvar é acionado. */
+  value: WeekConfig;
+  onChange: (next: WeekConfig) => void;
+  /** Semana do GRÁFICO é da conta · o Administrador comum lê, não edita. */
+  readOnly?: boolean;
 }
 
 /* Capitaliza só a primeira letra · os rótulos vivem em minúscula porque também
@@ -18,36 +23,52 @@ const START_OPTIONS = WEEKDAY_LABELS.map((label, day) => ({
 }));
 
 /**
- * Config global (Admin · Configurações) de **de quando a quando vai uma semana** no
- * burn-up da Saúde do Ciclo.
+ * Config global (Admin · Configurações) do **dia que abre a semana**.
  *
  * Antes a semana era um bloco fixo de 7 dias contado do início do ciclo · um ciclo que
  * abria numa quarta produzia "semanas" de quarta a terça, e o eixo dizia S3 para um
  * período que não é semana em lugar nenhum da empresa. Aqui a semana é de calendário, e
- * são estes três controles que dizem qual calendário.
+ * é este seletor que diz qual calendário.
  *
- * Os dois desligáveis são só sábado e domingo · dia de semana no meio não se tira, porque
- * o buraco quebraria a continuidade que a linha Referência mede (ela anda por dia
- * contado). Desligar uma ponta encurta a semana e o denominador da reta ao mesmo tempo.
+ * ⚠️ **Um controle só, e a semana tem sempre os sete dias.** Houve uma versão com
+ * sábado e domingo desligáveis (19/08 a 15/09/2026): saiu porque semana de cinco dias
+ * fazia o eixo do burn-up e o denominador da linha Referência medirem um calendário
+ * diferente do que a empresa usa, e o ganho não pagava a confusão.
  *
- * A prévia existe porque a combinação não é óbvia: abrir no domingo com domingo desligado
- * dá uma semana que começa na segunda, e sem a frase de volta a pessoa só descobriria
- * isso olhando o gráfico.
+ * ⚠️ **É configuração da CONTA, não da unidade** (15/09/2026). O eixo da Saúde do Ciclo
+ * mede a média de OKRs organizacionais e é um só · com semanas diferentes por unidade, o
+ * mesmo "S7" apontaria períodos diferentes conforme quem olha.
+ *
+ * ⚠️ **Este seletor também define o dia da cobrança do check-in** (decisão do PO,
+ * 15/09/2026). Houve por algumas horas um segundo seletor só para a cobrança: saiu porque
+ * as duas perguntas eram a mesma pergunta em roupas diferentes · a semana começa no dia em
+ * que se cobra o que a semana anterior entregou. O padrão é segunda-feira: cobrar num
+ * domingo não faz sentido para ninguém.
+ *
+ * Para o Administrador comum a seção vem em `readOnly` · ele precisa saber qual semana
+ * está valendo (ela explica o gráfico que ele lê) sem poder mudá-la para a conta toda.
  */
-export default function SettingsWeekSection({ isV5 }: SettingsWeekSectionProps) {
-  const { weekConfig, setWeekConfig } = useMetas();
+export default function SettingsWeekSection({
+  isV5,
+  value,
+  onChange,
+  readOnly = false,
+}: SettingsWeekSectionProps) {
+  const weekConfig = value;
+  const setWeekConfig = onChange;
   const startId = useId();
-  const { fromLabel, toLabel, countedDays } = describeWeekConfig(weekConfig);
+  const { fromLabel, toLabel } = describeWeekConfig(weekConfig);
 
   return (
     <section className={isV5 ? styles.settingRowStack : styles.sectionCard}>
       <div className={styles.masterText}>
         <h3 className={styles.masterTitle}>Semana do ciclo</h3>
         <p className={styles.masterHint}>
-          Define de quando a quando vai uma semana na Saúde do Ciclo · vale para o eixo do
-          gráfico, para os dias que o zoom da semana abre e para a linha Referência. A
-          primeira semana do ciclo começa no primeiro dia dele e vai até o fechamento; a
-          última termina no último dia do ciclo.
+          Define em que dia a semana abre · vale para o eixo da Saúde do Ciclo, para os
+          dias que o zoom da semana abre, para a linha Referência e para o dia em que a
+          cobrança do check-in é enviada. A primeira semana do ciclo começa no primeiro dia
+          dele e vai até o fechamento; a última termina no último dia do ciclo.
+          {readOnly && ' Definido pelo Administrador da conta · o gráfico é um só para toda a organização.'}
         </p>
       </div>
 
@@ -60,42 +81,21 @@ export default function SettingsWeekSection({ isV5 }: SettingsWeekSectionProps) 
             id={startId}
             searchable={false}
             value={String(weekConfig.startsOn)}
-            onChange={value => setWeekConfig({ ...weekConfig, startsOn: Number(value) })}
+            disabled={readOnly}
+            onChange={day => setWeekConfig({ ...weekConfig, startsOn: Number(day) })}
             options={START_OPTIONS}
             triggerText={optionLabel(WEEKDAY_LABELS[weekConfig.startsOn])}
             ariaLabel="Dia em que a semana começa"
           />
         </div>
-
-        <div className={styles.weekToggles}>
-          {/* O toggle vai dentro de `.weekToggleControl` · caixa da altura do controle do
-              Select, que é o que alinha os dois pelo centro. Ver a nota no CSS. */}
-          <div className={styles.weekToggleRow}>
-            <span className={styles.weekFieldLabel}>Contar sábado</span>
-            <span className={styles.weekToggleControl}>
-              <Toggle
-                checked={weekConfig.countsSaturday}
-                onChange={checked => setWeekConfig({ ...weekConfig, countsSaturday: checked })}
-                aria-label="Contar sábado na semana do ciclo"
-              />
-            </span>
-          </div>
-          <div className={styles.weekToggleRow}>
-            <span className={styles.weekFieldLabel}>Contar domingo</span>
-            <span className={styles.weekToggleControl}>
-              <Toggle
-                checked={weekConfig.countsSunday}
-                onChange={checked => setWeekConfig({ ...weekConfig, countsSunday: checked })}
-                aria-label="Contar domingo na semana do ciclo"
-              />
-            </span>
-          </div>
-        </div>
       </div>
 
+      {/* A cobrança aparece aqui, e não numa seção própria, porque não é outra decisão ·
+          é a consequência desta. Dizê-la junto evita que alguém procure um seletor que
+          deliberadamente não existe. */}
       <p className={styles.weekPreview}>
-        A semana vai de <strong>{fromLabel}</strong> a <strong>{toLabel}</strong> ·{' '}
-        {countedDays} {countedDays === 1 ? 'dia contado' : 'dias contados'}
+        A semana vai de <strong>{fromLabel}</strong> a <strong>{toLabel}</strong> · a cobrança
+        do check-in sai no primeiro dia dela (<strong>{fromLabel}</strong>)
       </p>
     </section>
   );

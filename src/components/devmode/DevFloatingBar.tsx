@@ -8,11 +8,12 @@ import { useTheme } from '../../hooks/useTheme';
 import ProfileSwitchModal from '../layout/ProfileSwitchModal';
 import styles from './DevFloatingBar.module.css';
 
-type ProfileRole = 'superadmin' | 'admin' | 'leader' | 'collaborator';
+import type { ProfileRole } from '../../contexts/ProfileContext';
 
 const PROFILE_ICONS: Record<ProfileRole, typeof Shield> = {
   superadmin: Crown,
   admin: Shield,
+  'admin-unit': Shield,
   leader: Users,
   collaborator: User,
 };
@@ -20,6 +21,7 @@ const PROFILE_ICONS: Record<ProfileRole, typeof Shield> = {
 const PROFILE_LABELS: Record<ProfileRole, string> = {
   superadmin: 'Super Admin',
   admin: 'Admin',
+  'admin-unit': 'Admin comum',
   leader: 'Líder',
   collaborator: 'Colaborador',
 };

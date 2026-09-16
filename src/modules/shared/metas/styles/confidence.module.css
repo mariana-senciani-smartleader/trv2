@@ -148,6 +148,14 @@
   color: var(--sl-error-600);
 }
 
+/* Contador de letras da justificativa mínima · orientação enquanto ainda não é erro,
+   por isso peso de metadado e NÃO a cor de erro. Vira `.fieldError` (vermelho) só
+   quando o campo é tocado e a regra não passa. */
+.fieldHint {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-quaternary);
+}
+
 /* Campo travado no teto · não é erro (500 caracteres é um valor válido), é aviso. */
 .fieldLimit {
   font-size: var(--sl-text-xs);

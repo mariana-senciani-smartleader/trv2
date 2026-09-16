@@ -1,14 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
-import { Bell, BellOff, Calendar, Crown, Lock, User } from 'lucide-react';
-import { Notification, Toggle } from '@smartleader/ui';
+import { ArrowLeft, Bell, BellOff, Calendar, Crown, Lock, User } from 'lucide-react';
+import { Button, Notification, Toggle } from '@smartleader/ui';
 import { useMetas } from '../../../../hooks/useMetas';
 import { useMetasOkrVersion } from '../../../../hooks/useMetasOkrVersion';
 import SettingsFrequencySection from '../components/SettingsFrequencySection';
-import SettingsHiddenCyclesSection from '../components/SettingsHiddenCyclesSection';
 import SettingsKrEditRolesSection from '../components/SettingsKrEditRolesSection';
 import SettingsConfidenceSection from '../components/SettingsConfidenceSection';
 import SettingsOrgStatusSection from '../components/SettingsOrgStatusSection';
 import SettingsWeekSection from '../components/SettingsWeekSection';
+import type { NotificationSettings } from '../logic/settings';
+import type { ConfidenceSettings } from '../logic/confidence';
+import type { KrEditRole } from '../logic/visibility';
+import type { WeekConfig } from '../logic/overview';
 import styles from '../styles/settings.module.css';
 
 const TOAST_DURATION_MS = 3000;
@@ -17,6 +20,21 @@ interface ToastState {
   id: number;
   title: string;
   message?: React.ReactNode;
+}
+
+/** Tudo que a aba edita antes de gravar · um objeto só, pra o "sujo" ser uma
+ *  comparação e não seis. A reabilitação de ciclo NÃO entra: é ação, não config. */
+interface SettingsDraft {
+  notifications: NotificationSettings;
+  confidence: ConfidenceSettings;
+  krEditRoles: KrEditRole[];
+  orgStatusVisible: boolean;
+  week: WeekConfig;
+}
+
+interface OkrsSettingsTabProps {
+  /** Destino do "Voltar" · a aba de onde a pessoa veio ao entrar em Configurações. */
+  onBack: () => void;
 }
 
 /**
@@ -69,30 +87,80 @@ function SettingsGroup({
   );
 }
 
-export default function OkrsSettingsTab() {
+export default function OkrsSettingsTab({ onBack }: OkrsSettingsTabProps) {
   const { version } = useMetasOkrVersion();
-  const { notificationSettings, updateNotificationSettings } = useMetas();
+  const {
+    notificationSettings,
+    updateNotificationSettings,
+    confidenceSettings,
+    updateConfidenceSettings,
+    krEditRoles,
+    setKrEditRoles,
+    orgStatusVisibleToCollaborator,
+    setOrgStatusVisibleToCollaborator,
+    weekConfig,
+    setWeekConfig,
+    viewerUnit,
+    unitAdminCanConfigure,
+    setUnitAdminCanConfigure,
+  } = useMetas();
   const isV5 = version === 'v5' || version === 'v6' || version === 'v7';
+
   /**
-   * Notificações **aplicam na hora**, como todas as outras configurações da aba.
+   * **A aba grava no Salvar, não no ato.** (Decisão do PO, 15/09/2026 · reverte a de
+   * 19/08/2026, que tinha tirado o botão.) Gravação automática não é o comportamento
+   * padrão do produto, e uma tela de configuração que aplica sozinha não dá à pessoa
+   * o momento de conferir o conjunto antes de valer.
    *
-   * Antes havia cópia local (`useState`) mais um botão "Salvar": era o único item da
-   * tela com gravação diferida, e a inconsistência custava duas coisas · a pessoa mexia
-   * num radio e não sabia se valia, e o botão no fim da página parecia salvar os outros
-   * blocos, que nunca precisaram dele.
+   * Por isso os controles são CONTROLADOS por este rascunho, e não leem o contexto
+   * direto: as seções viraram `value`/`onChange` puros e não sabem que existe contexto.
    *
-   * Ler direto do contexto também corrige um bug latente: a cópia local inicializava UMA
-   * vez e nunca ressincronizava, então mudança vinda de fora deixava o formulário
-   * mostrando valor velho. `updateNotificationSettings` aceita patch parcial e mescla,
-   * então cada controle grava só o próprio campo.
+   * O rascunho nasce do contexto UMA vez (`useState` com inicializador) · ressincronizar
+   * a cada render jogaria fora o que a pessoa está editando. A contrapartida é que
+   * mudança vinda de fora enquanto a aba está aberta não aparece aqui, o que é o
+   * comportamento certo pra um formulário com Salvar.
    */
+  const [draft, setDraft] = useState<SettingsDraft>(() => ({
+    notifications: notificationSettings,
+    confidence: confidenceSettings,
+    krEditRoles,
+    orgStatusVisible: orgStatusVisibleToCollaborator,
+    week: weekConfig,
+  }));
+
+  /* O que está GRAVADO agora · a régua do "sujo". Comparação estrutural porque os
+     valores são objetos e arrays: identidade mudaria a cada patch mesmo com o mesmo
+     conteúdo, e o Salvar acenderia sozinho. */
+  const saved: SettingsDraft = {
+    notifications: notificationSettings,
+    confidence: confidenceSettings,
+    krEditRoles,
+    orgStatusVisible: orgStatusVisibleToCollaborator,
+    week: weekConfig,
+  };
+  const dirty = JSON.stringify(draft) !== JSON.stringify(saved);
+
   const {
     enabled: notificationsEnabled,
     collaborator: collaboratorFreq,
     leader: leaderFreq,
-  } = notificationSettings;
+  } = draft.notifications;
+
   const [toast, setToast] = useState<ToastState | null>(null);
   const toastTimer = useRef<number | null>(null);
+
+  const handleSave = () => {
+    updateNotificationSettings(draft.notifications);
+    updateConfidenceSettings(draft.confidence);
+    setKrEditRoles(draft.krEditRoles);
+    setOrgStatusVisibleToCollaborator(draft.orgStatusVisible);
+    setWeekConfig(draft.week);
+    setToast({
+      id: Date.now(),
+      title: 'Configurações salvas',
+      message: 'As alterações já valem para todo o módulo de OKR.',
+    });
+  };
 
   useEffect(() => {
     if (!toast) return;
@@ -117,26 +185,15 @@ export default function OkrsSettingsTab() {
       <SettingsGroup
         first
         title="Ciclo"
-        description="Defina de quando a quando vai uma semana do ciclo e devolva ao seletor os ciclos que você escondeu."
+        description="Defina em que dia a semana do ciclo abre · é ele que ancora o eixo da Saúde do Ciclo e a cobrança do check-in."
         icon={<Calendar size={20} strokeWidth={2} aria-hidden="true" />}
         isV5={isV5}
       >
-        {/* Semana antes de "ciclos ocultos" · uma define o que o ciclo É, a outra só
-            escolhe quais aparecem no seletor. */}
-        <SettingsWeekSection isV5={isV5} />
-
-        <SettingsHiddenCyclesSection
+        <SettingsWeekSection
           isV5={isV5}
-          onRestored={count =>
-            setToast({
-              id: Date.now(),
-              title: count > 1 ? 'Ciclos reabilitados' : 'Ciclo reabilitado',
-              message:
-                count > 1
-                  ? `${count} ciclos voltaram a aparecer no seletor da tela de OKR.`
-                  : 'O ciclo voltou a aparecer no seletor da tela de OKR.',
-            })
-          }
+          value={draft.week}
+          onChange={week => setDraft(d => ({ ...d, week }))}
+          readOnly={!!viewerUnit}
         />
       </SettingsGroup>
 
@@ -155,7 +212,9 @@ export default function OkrsSettingsTab() {
             <span className={styles.settingRowControl}>
               <Toggle
                 checked={notificationsEnabled}
-                onChange={enabled => updateNotificationSettings({ enabled })}
+                onChange={enabled =>
+                  setDraft(d => ({ ...d, notifications: { ...d.notifications, enabled } }))
+                }
                 aria-label="Ativar notificações do módulo de OKR"
               />
             </span>
@@ -181,7 +240,9 @@ export default function OkrsSettingsTab() {
           {!isV5 && (
             <Toggle
               checked={notificationsEnabled}
-              onChange={enabled => updateNotificationSettings({ enabled })}
+              onChange={enabled =>
+                  setDraft(d => ({ ...d, notifications: { ...d.notifications, enabled } }))
+                }
               aria-label="Ativar notificações do módulo de OKR"
             />
           )}
@@ -193,8 +254,11 @@ export default function OkrsSettingsTab() {
           title="Colaborador"
           description="Frequência com que o colaborador será notificado para realizar o check-in."
           value={collaboratorFreq}
-          onChange={collaborator => updateNotificationSettings({ collaborator })}
+          onChange={collaborator =>
+            setDraft(d => ({ ...d, notifications: { ...d.notifications, collaborator } }))
+          }
           disabled={!notificationsEnabled}
+          startsOn={draft.week.startsOn}
           isV5={isV5}
         />
 
@@ -204,14 +268,23 @@ export default function OkrsSettingsTab() {
           title="Gestor"
           description="Frequência com que o gestor será notificado sobre os liderados que não realizaram o check-in."
           value={leaderFreq}
-          onChange={leader => updateNotificationSettings({ leader })}
+          onChange={leader =>
+            setDraft(d => ({ ...d, notifications: { ...d.notifications, leader } }))
+          }
           disabled={!notificationsEnabled}
+          startsOn={draft.week.startsOn}
           isV5={isV5}
         />
 
         {/* Confiança fecha o grupo do check-in · é o que a pessoa declara junto de
             atualizar o KR, não uma configuração de tela. */}
-        <SettingsConfidenceSection isV5={isV5} />
+        <SettingsConfidenceSection
+          isV5={isV5}
+          value={draft.confidence}
+          onChange={patch =>
+            setDraft(d => ({ ...d, confidence: { ...d.confidence, ...patch } }))
+          }
+        />
       </SettingsGroup>
 
       <SettingsGroup
@@ -221,10 +294,75 @@ export default function OkrsSettingsTab() {
         isV5={isV5}
       >
         {/* Quem PODE mexer, e depois quem VÊ · as duas únicas configs de governança. */}
-        <SettingsKrEditRolesSection isV5={isV5} />
+        {/* Delegação de configuração · SÓ o Administrador da conta vê. Pro Admin comum
+            este toggle seria a chave da própria porta, e desligá-lo o trancaria do lado
+            de fora sem conseguir voltar. Fica fora do rascunho porque é chave de acesso,
+            não configuração de operação: enfileirá-la no Salvar deixaria a aba em estado
+            "vou perder o acesso quando salvar". */}
+        {!viewerUnit && (
+          <section className={isV5 ? styles.settingRow : styles.sectionCard}>
+            {isV5 && (
+              <span className={styles.settingRowControl}>
+                <Toggle
+                  checked={unitAdminCanConfigure}
+                  onChange={setUnitAdminCanConfigure}
+                  aria-label="Administrador comum pode editar as Configurações"
+                />
+              </span>
+            )}
+            <div className={styles.masterTextBlock}>
+              <div className={styles.masterText}>
+                <h3 className={styles.masterTitle}>
+                  Administrador comum pode editar as Configurações
+                </h3>
+                <p className={styles.masterHint}>
+                  Permite que o Administrador comum ajuste as configurações da unidade
+                  dele. Desativado, a aba Configurações não aparece para esse perfil e a
+                  unidade segue o padrão da conta.
+                </p>
+              </div>
+            </div>
+            {!isV5 && (
+              <Toggle
+                checked={unitAdminCanConfigure}
+                onChange={setUnitAdminCanConfigure}
+                aria-label="Administrador comum pode editar as Configurações"
+              />
+            )}
+          </section>
+        )}
 
-        <SettingsOrgStatusSection isV5={isV5} />
+        <SettingsKrEditRolesSection
+          isV5={isV5}
+          value={draft.krEditRoles}
+          onChange={roles => setDraft(d => ({ ...d, krEditRoles: roles }))}
+        />
+
+        <SettingsOrgStatusSection
+          isV5={isV5}
+          value={draft.orgStatusVisible}
+          onChange={visible => setDraft(d => ({ ...d, orgStatusVisible: visible }))}
+        />
       </SettingsGroup>
+
+      {/* Barra de ações · fixa no rodapé, independente do scroll. Os botões ficam à
+          direita, com o Salvar na extremidade · a ação primária é a última coisa no
+          caminho de leitura. O Salvar nasce DESABILITADO e só acende com alteração
+          pendente: aceso sem nada pra gravar, ele convida ao clique que não faz nada e
+          ainda deixa dúvida se salvou. */}
+      <div className={styles.footerBar}>
+        <Button
+          variant="secondary"
+          size="md"
+          iconLeading={<ArrowLeft size={16} strokeWidth={2} />}
+          onClick={onBack}
+        >
+          Voltar
+        </Button>
+        <Button variant="primary" size="md" disabled={!dirty} onClick={handleSave}>
+          Salvar
+        </Button>
+      </div>
 
       {toast && (
         <div className={styles.toastWrap}>

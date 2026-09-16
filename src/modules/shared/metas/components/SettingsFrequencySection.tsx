@@ -1,9 +1,5 @@
 import { useId, type ReactNode } from 'react';
-import {
-  FREQUENCY_OPTIONS,
-  type Frequency,
-  type FrequencyOption,
-} from '../logic/settings';
+import { FREQUENCY_OPTIONS, frequencyHint, type Frequency } from '../logic/settings';
 import styles from '../styles/settings.module.css';
 
 type Profile = 'collaborator' | 'leader';
@@ -16,12 +12,10 @@ interface SettingsFrequencySectionProps {
   value: Frequency;
   onChange: (value: Frequency) => void;
   disabled?: boolean;
+  /** Dia que abre a semana · é dele que sai o dia de referência da cobrança. */
+  startsOn: number;
   /* V5 · layout inline sem card e sem ícone de header */
   isV5?: boolean;
-}
-
-function hintFor(option: FrequencyOption, profile: Profile): string {
-  return profile === 'leader' ? option.hintLeader : option.hintCollaborator;
 }
 
 export default function SettingsFrequencySection({
@@ -32,12 +26,13 @@ export default function SettingsFrequencySection({
   value,
   onChange,
   disabled,
+  startsOn,
   isV5 = false,
 }: SettingsFrequencySectionProps) {
   const groupName = useId();
 
   const containerClass = isV5
-    ? `${styles.sectionRowV5Stack} ${disabled ? styles.frequencyDisabled : ''}`
+    ? `${styles.settingRowStack} ${disabled ? styles.frequencyDisabled : ''}`
     : `${styles.sectionCard} ${styles.frequencySection} ${disabled ? styles.frequencyDisabled : ''}`;
 
   return (
@@ -79,7 +74,7 @@ export default function SettingsFrequencySection({
               />
               <span className={styles.frequencyOptionText}>
                 <span className={styles.frequencyOptionLabel}>{option.label}</span>
-                <span className={styles.frequencyOptionHint}>{hintFor(option, profile)}</span>
+                <span className={styles.frequencyOptionHint}>{frequencyHint(option.value, profile, startsOn)}</span>
               </span>
             </label>
           );

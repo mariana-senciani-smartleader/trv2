@@ -104,6 +104,14 @@ export interface MetasContextValue {
    *  tempo · são a mesma reta vista em duas escalas. */
   weekConfig: WeekConfig;
   setWeekConfig: (config: WeekConfig) => void;
+  /** Unidade de quem está olhando · `null` para o Admin da conta, que lê o padrão.
+   *  A aba de Configurações usa pra dizer em qual nível está gravando. */
+  viewerUnit: string | null;
+  /** O Administrador comum pode editar Configurações? Chave do Administrador da CONTA.
+   *  Desligada, a aba Configurações nem aparece para ele · não adianta mostrar uma tela
+   *  inteira em leitura. Nunca é overridável por unidade, senão ele se religaria. */
+  unitAdminCanConfigure: boolean;
+  setUnitAdminCanConfigure: (can: boolean) => void;
   /** Empilha uma NOVA declaração de confiança no KR (topo do log) · carimba autor e
    *  a data simulada. É o que o botão "Nível de confiança" do detalhe faz · cada
    *  clique registra uma mudança de status, preservando as anteriores. */

@@ -45,19 +45,28 @@ const MOCK_WEEKLY_PROGRESS: Record<number, number> = {
  * CALENDÁRIO, e quem manda é a configuração.
  */
 export interface WeekConfig {
-  /** Dia que ABRE a semana · 0 = domingo ... 6 = sábado. */
+  /**
+   * Dia que ABRE a semana · 0 = domingo ... 6 = sábado.
+   *
+   * É o único parâmetro: a semana tem SEMPRE os sete dias. Houve uma versão com
+   * sábado e domingo desligáveis (19/08 a 15/09/2026) · saiu porque semana de cinco
+   * dias fazia o eixo do burn-up e o denominador da Referência medirem coisas
+   * diferentes do calendário que a empresa usa, e o ganho não pagava a confusão.
+   *
+   * Este dia é também o **dia de referência da notificação de check-in** · é a partir
+   * dele que a cadência de cada perfil é contada (ver `logic/settings.ts`). Houve uma
+   * versão (15/09/2026) em que os dois foram separados em controles diferentes · voltou
+   * a ser um só por decisão do PO: duas perguntas parecidas na mesma tela custavam mais
+   * do que a flexibilidade que davam.
+   */
   startsOn: number;
-  /** Sábado entra na contagem. */
-  countsSaturday: boolean;
-  /** Domingo entra na contagem. */
-  countsSunday: boolean;
 }
 
-/** Domingo a sábado, fim de semana contando · o comportamento pedido como padrão. */
+/** Semana de SEGUNDA a domingo · o padrão do ritual de trabalho, não o do calendário.
+ *  A semana do ciclo é também o dia em que a cobrança de check-in sai, e cobrar no
+ *  domingo não faz sentido nenhum · é isso que decide o default, não o calendário. */
 export const DEFAULT_WEEK_CONFIG: WeekConfig = {
-  startsOn: 0,
-  countsSaturday: true,
-  countsSunday: true,
+  startsOn: 1,
 };
 
 /** Domingo a sábado, na ordem de `Date.getDay()` · rótulo do seletor e da prévia. */
@@ -75,24 +84,20 @@ export const WEEKDAY_LABELS = [
  * "De quando a quando vai a semana", já resolvido · é o que a tela de Configurações
  * mostra de volta pra pessoa.
  *
- * Existe porque a resposta não é só `startsOn`: desligar sábado ou domingo move a ponta
- * sem mexer no dia de abertura (semana que abre no domingo, com domingo desligado,
- * começa de fato na segunda). Deixar a tela deduzir isso daria uma prévia que discorda do
- * gráfico na primeira configuração fora do padrão.
+ * Com a semana sempre cheia, a conta é só `startsOn` e o dia anterior a ele. Continua
+ * como função (e não como interpolação na tela) porque a prévia, o eixo do gráfico e a
+ * cadência da notificação têm que falar do mesmo intervalo · duas derivações divergiriam
+ * na primeira mudança de regra.
  */
 export function describeWeekConfig(config: WeekConfig): {
   fromLabel: string;
   toLabel: string;
   countedDays: number;
 } {
-  const order = Array.from({ length: 7 }, (_, i) => (config.startsOn + i) % 7);
-  const counted = order.filter(day =>
-    day === 6 ? config.countsSaturday : day === 0 ? config.countsSunday : true,
-  );
   return {
-    fromLabel: WEEKDAY_LABELS[counted[0]],
-    toLabel: WEEKDAY_LABELS[counted[counted.length - 1]],
-    countedDays: counted.length,
+    fromLabel: WEEKDAY_LABELS[config.startsOn],
+    toLabel: WEEKDAY_LABELS[(config.startsOn + 6) % 7],
+    countedDays: 7,
   };
 }
 
@@ -277,14 +282,6 @@ function longDayLabel(date: Date): string {
   });
 }
 
-/** O dia entra na contagem? Só sábado e domingo são desligáveis. */
-function dayCounts(date: Date, config: WeekConfig): boolean {
-  const weekday = date.getDay();
-  if (weekday === 6) return config.countsSaturday;
-  if (weekday === 0) return config.countsSunday;
-  return true;
-}
-
 /**
  * Semanas de CALENDÁRIO do ciclo, recortadas nas duas pontas.
  *
@@ -294,9 +291,7 @@ function dayCounts(date: Date, config: WeekConfig): boolean {
  * `days` tem de 1 a 7 posições e não 7 sempre: semana recortada é semana curta, não
  * semana que invade o mês vizinho.
  *
- * Também é aqui que sábado e domingo saem, quando a configuração diz que não contam · o
- * dia desaparece do eixo e do denominador da Referência ao mesmo tempo, senão a reta
- * mediria dias que a empresa não considera trabalho.
+ * Todos os sete dias entram · a semana não tem mais dias desligáveis (ver `WeekConfig`).
  */
 export function buildCycleWeekGrid(
   cycle: Cycle,
@@ -318,7 +313,7 @@ export function buildCycleWeekGrid(
 
     const days: Date[] = [];
     for (let day = cursor; day.getTime() <= last.getTime(); day = addDays(day, 1)) {
-      if (dayCounts(day, config)) days.push(day);
+      days.push(day);
     }
     /* Semana que ficou sem nenhum dia contado não vira ponto no eixo · acontece quando o
        recorte pega só o fim de semana e ele está desligado. Sem isto o eixo teria um S

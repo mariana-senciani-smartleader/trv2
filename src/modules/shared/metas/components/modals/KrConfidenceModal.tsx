@@ -7,6 +7,7 @@ import {
   confidenceOption,
   rejectJustificationReason,
 } from '../../logic/confidence';
+import { justificationHint } from '../../logic/justification';
 import { useMetas } from '../../../../../hooks/useMetas';
 import { useMetasViewProfile } from '../../../../../hooks/useMetasViewProfile';
 import { currentUserName } from '../../logic/visibility';
@@ -97,7 +98,12 @@ function KrConfidenceModalBody({
   const [touched, setTouched] = useState(false);
 
   const required = confidenceSettings.justificationRequired;
-  const justificationError = rejectJustificationReason(justification, required);
+  /* Conteúdo mínimo só vale com a obrigatoriedade ligada · é assim que Configurações
+     oferece o controle (ver `SettingsConfidenceSection`), e repetir a dependência aqui
+     evita que um estado salvo antigo (mínimo ligado, obrigatoriedade desligada) trave
+     o Salvar sem que a tela de config mostre o porquê. */
+  const minimum = required && confidenceSettings.justificationMinimum;
+  const justificationError = rejectJustificationReason(justification, required, minimum);
   // `maxLength` no campo · o usuário ATINGE o teto, não passa dele.
   const limitReached = justification.length >= CONFIDENCE_JUSTIFICATION_MAX;
   const showError = justificationError !== null && touched;
@@ -205,6 +211,11 @@ function KrConfidenceModalBody({
         <div className={styles.counterRow}>
           {showError ? (
             <span className={styles.fieldError}>{justificationError}</span>
+          ) : minimum && justification !== '' ? (
+            /* Contador de LETRAS enquanto não há erro · ensina a regra antes de barrar.
+               Conta letras e não caracteres, senão diria "10" para dez traços e
+               contradiria a própria regra que existe pra explicar. */
+            <span className={styles.fieldHint}>{justificationHint(justification)}</span>
           ) : (
             limitReached && (
               <span className={styles.fieldLimit}>

@@ -898,3 +898,32 @@
   background: transparent;
   box-shadow: none;
 }
+
+/* Rótulo de campo da barra de ciclo · serve tanto o seletor "Ciclos" (removidos)
+   quanto o "Vigente" (o ciclo em uso). Mesma classe porque são o mesmo papel visual ·
+   dois nomes para o mesmo estilo divergiriam na primeira mudança.
+
+   `.cycleBarField` agrupa RÓTULO + CONTROLE com o mesmo respiro nos dois campos da
+   barra. Sem ele, "Vigente" era filho direto do `.cycleBarStart` e herdava o `gap`
+   de 16px da barra, enquanto "Ciclos" tinha os 8px do próprio grupo · os dois pares
+   ficavam com espaçamento diferente entre rótulo e seletor.
+
+   Reverter o "remover do dropdown" · vive na barra de ciclo, entre o anel e o seletor.
+   Só renderiza quando há ciclo escondido (ver `CycleVisibilitySelect`), então a barra
+   não reserva espaço pra ele: quando aparece, empurra o seletor de ciclo pra direita.
+   É aceitável porque o estado é excepcional e transitório · a pessoa reabilita e ele
+   some. */
+.cycleBarField {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+}
+
+.cycleBarLabel {
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-xs);
+  font-weight: 500;
+  color: var(--sl-text-secondary);
+  white-space: nowrap;
+}
+

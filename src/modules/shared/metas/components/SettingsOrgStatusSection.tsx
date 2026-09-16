@@ -1,9 +1,11 @@
 import { Toggle } from '@smartleader/ui';
-import { useMetas } from '../../../../hooks/useMetas';
 import styles from '../styles/settings.module.css';
 
 interface SettingsOrgStatusSectionProps {
   isV5: boolean;
+  /** Rascunho · a aba só grava no contexto quando o rodapé Salvar é acionado. */
+  value: boolean;
+  onChange: (next: boolean) => void;
 }
 
 /**
@@ -17,11 +19,18 @@ interface SettingsOrgStatusSectionProps {
  * Desligado, o card fica **só para o Admin** · o Líder perde junto com o Colaborador
  * (decisão do PO, 19/08/2026). Antes o toggle só governava o Colaborador, o que
  * deixava o dado circulando numa camada que não responde por ele. Restrito quer dizer
- * restrito a quem configura, e Admin é o único perfil que configura. Efeito imediato,
- * como as outras configs de exibição.
+ * restrito a quem configura, e Admin é o único perfil que configura.
+ *
+ * Grava no **Salvar** do rodapé da aba, como todas as outras · o componente é
+ * controlado e não conhece o contexto.
  */
-export default function SettingsOrgStatusSection({ isV5 }: SettingsOrgStatusSectionProps) {
-  const { orgStatusVisibleToCollaborator, setOrgStatusVisibleToCollaborator } = useMetas();
+export default function SettingsOrgStatusSection({
+  isV5,
+  value,
+  onChange,
+}: SettingsOrgStatusSectionProps) {
+  const orgStatusVisibleToCollaborator = value;
+  const setOrgStatusVisibleToCollaborator = onChange;
 
   return (
     <section className={isV5 ? styles.settingRow : styles.sectionCard}>

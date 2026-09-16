@@ -2,6 +2,7 @@ import type { OKR, KeyResult, CheckIn, CheckInManagerComment } from '../types';
 import type { ProfileRole } from '../../../../contexts/ProfileContext';
 import type { MetasLeaderView } from '../../../../contexts/MetasLeaderViewContext';
 import { getManagerForKr } from './managers';
+import { collaboratorUnit } from './collaborators';
 
 /**
  * Visibilidade do módulo Metas por perfil de visualização.
@@ -23,14 +24,24 @@ import { getManagerForKr } from './managers';
  *   - Domínio: tudo abaixo do(s) OKR(s) que a persona é responsável (Líder), ou
  *     o time/contribuição da persona (Colaborador). Derivado da árvore.
  */
-export type MetasViewProfile = 'admin' | 'leader-org' | 'leader-team' | 'collaborator';
+export type MetasViewProfile =
+  | 'admin'
+  | 'admin-unit'
+  | 'leader-org'
+  | 'leader-team'
+  | 'collaborator';
 
 /**
  * Papéis da config global "Quem pode editar KR" (Admin · Configurações). Granularidade
- * de permissão (3 papéis), mais grossa que o `MetasViewProfile` (que separa Líder de
- * Org/Time) · ambos os líderes caem em `leader` (Gestor).
+ * de permissão, mais grossa que o `MetasViewProfile` (que separa Líder de Org/Time) ·
+ * ambos os líderes caem em `leader` (Gestor).
+ *
+ * `admin` é o Administrador da conta (acesso completo) e é FIXO · não sai da lista.
+ * `admin-unit` é o **Administrador comum**, cujo alcance é a própria unidade: ele entra
+ * marcado por padrão, mas pode ser desmarcado, porque é um papel de administração
+ * delegada e nem toda organização quer que ele mexa em KR.
  */
-export const KR_EDIT_ROLES = ['admin', 'leader', 'collaborator'] as const;
+export const KR_EDIT_ROLES = ['admin', 'admin-unit', 'leader', 'collaborator'] as const;
 export type KrEditRole = (typeof KR_EDIT_ROLES)[number];
 
 export function isKrEditRole(value: string): value is KrEditRole {
@@ -38,6 +49,10 @@ export function isKrEditRole(value: string): value is KrEditRole {
 }
 
 const VIEW_PERSONA: Partial<Record<MetasViewProfile, string>> = {
+  /* Administrador comum · Curitiba · Batel (CS + Suporte). Escolhida por estar numa
+     unidade que NÃO tem Diretoria nem os OKRs de Organização · é o que faz o recorte
+     aparecer na tela em vez de coincidir com "tudo". */
+  'admin-unit': 'Tatiane Ramos',
   'leader-org': 'Roberta Souza',
   'leader-team': 'Mariana Costa',
   collaborator: 'Fernanda Alves',
@@ -47,6 +62,7 @@ const VIEW_PERSONA: Partial<Record<MetasViewProfile, string>> = {
 export function resolveViewProfile(profile: ProfileRole, leaderView: MetasLeaderView): MetasViewProfile {
   if (profile === 'leader') return leaderView === 'team' ? 'leader-team' : 'leader-org';
   if (profile === 'collaborator') return 'collaborator';
+  if (profile === 'admin-unit') return 'admin-unit';
   return 'admin'; // admin + superadmin
 }
 
@@ -141,6 +157,7 @@ export function canEditKr(view: MetasViewProfile, kr: KeyResult): boolean {
  *  Líder de Org e de Time colapsam em `leader` (Gestor). */
 export function editRoleForViewProfile(view: MetasViewProfile): KrEditRole {
   if (view === 'admin') return 'admin';
+  if (view === 'admin-unit') return 'admin-unit';
   if (view === 'leader-org' || view === 'leader-team') return 'leader';
   return 'collaborator';
 }
@@ -294,6 +311,38 @@ export function computeMetasVisibility(
   const persona = personaForViewProfile(view);
   if (!persona) return null;
 
+  /**
+   * Administrador comum · administra a PRÓPRIA UNIDADE.
+   *
+   * Recorta por unidade da PESSOA RESPONSÁVEL, e não por setor: setor é a área
+   * (Marketing, CS) e atravessa unidades; unidade é o endereço. Quem responde por um KR
+   * fora da unidade dele não aparece, mesmo que o setor coincida.
+   *
+   * ⚠️ Os OKRs de ORGANIZAÇÃO continuam visíveis, como para todos os outros perfis · são
+   * o compromisso da empresa inteira, e escondê-los deixaria o Admin comum sem a régua
+   * contra a qual a unidade dele se compara. O que ele NÃO vê é o KR de gente de outra
+   * unidade, que é o que a restrição pede.
+   */
+  if (view === 'admin-unit') {
+    const unit = collaboratorUnit(persona);
+    if (!unit) return null;
+    const inUnit = (name?: string) => !!name && collaboratorUnit(name) === unit;
+
+    const krIds = new Set<string>();
+    for (const kr of krs) {
+      if (inUnit(kr.responsible)) krIds.add(kr.id);
+    }
+    const okrIds = new Set<string>();
+    for (const o of okrs) {
+      // OKR de Org é público · e OKR de time entra se tem KR de alguém da unidade.
+      if (o.ownerType === 'organization' || inUnit(o.responsible ?? o.owner)) okrIds.add(o.id);
+    }
+    for (const kr of krs) {
+      if (krIds.has(kr.id)) okrIds.add(kr.okrId);
+    }
+    return { okrIds, krIds };
+  }
+
   const okrIds = new Set<string>();
   // Box dos OKRs de Org é público a todos.
   for (const o of okrs) {
@@ -430,6 +479,18 @@ export function overviewVisibleKrIds(
   if (!persona) return null;
 
   const result = new Set<string>();
+  /* Administrador comum · a Overview dele é a da UNIDADE. Mesmo recorte do
+     `computeMetasVisibility` · duas regras para "o que ele enxerga" divergiriam na
+     primeira mudança, e a Overview é justamente onde o vazamento apareceria primeiro
+     (ela lista pessoas, não só KRs). */
+  if (view === 'admin-unit') {
+    const unit = collaboratorUnit(persona);
+    if (!unit) return null;
+    for (const kr of krs) {
+      if (collaboratorUnit(kr.responsible) === unit) result.add(kr.id);
+    }
+    return result;
+  }
   if (view === 'collaborator') {
     for (const kr of krs) {
       if (kr.responsible === persona) result.add(kr.id);

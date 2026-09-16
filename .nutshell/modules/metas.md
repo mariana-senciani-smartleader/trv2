@@ -627,7 +627,7 @@ Dentro do zoom, clicar num DIA filtra "KRs atualizados na semana" nos check-ins 
 
 - **O dia NÃO muda o gráfico** · a série continua sendo a da semana. Recortar o plot num único dia deixaria dois pontos na tela e mataria a leitura de cadência, que é justamente o que o zoom existe pra mostrar. O dia é recorte da LISTA, sinalizado no gráfico por linha brand tracejada (`.chartV7SelectedDayLine`) + rótulo do eixo destacado (`.chartV7XAxisTickSelected`) + chip na barra do zoom.
 - **O filtro mora em `computeWeekUpdates`**, como parâmetro `dayIndex` opcional: o conjunto `dayKeys` passa a ter um elemento e o resto da função não muda · `count` já conta os check-ins do dia sem nenhum `if` a mais. Ela também devolve `dayLabel`, e a tela lê essa resposta em vez de repetir a conta, pra que o título nunca anuncie um dia que a lista não filtrou.
-- **Dia fora da grade é IGNORADO** (volta pra semana inteira), e não clampado como o índice da semana. Desligar o fim de semana encurta a semana de 7 pra 5 dias · clampar mostraria o dado de uma sexta sob o rótulo de um sábado que já não conta. Mentir sobre QUAL dia é pior que perder um nível.
+- **Dia fora da grade é IGNORADO** (volta pra semana inteira), e não clampado como o índice da semana. A primeira e a última semana do ciclo são recortadas pelas datas dele, então têm menos de 7 dias · clampar mostraria o dado de um dia sob o rótulo de outro. Mentir sobre QUAL dia é pior que perder um nível.
 - **Estado no parent** (`zoom: { cycleId, week, day }`), derivado na renderização como os outros recortes. Trocar de semana zera o dia: o índice é relativo à semana ("dia 2 da S7"), então herdá-lo apontaria pra outra data.
 - **Toggle, e `Esc` volta UM nível** · clicar no dia já aberto limpa (mesma regra do filtro de setor: o gráfico é o liga/desliga do próprio recorte). Com dia aberto, `Esc` limpa o dia e mantém a semana; na semana inteira ele fecha o zoom. Desfazer os dois de uma vez obrigaria a reabrir a semana pra corrigir um clique de dia.
 - **O plot virou clicável nos DOIS níveis** · antes ele parava de responder ao entrar no zoom (e a mão de clique desaparecia com o `chartV7PlotInnerZoomable` condicional). Agora clique no plot age no ponto sob o cursor em qualquer nível, e o rótulo do eixo segue como caminho de teclado · no nível diário com `aria-pressed`, porque ali ele é um toggle de recorte, não uma navegação.
@@ -640,27 +640,47 @@ Agora são três blocos, cada um respondendo uma pergunta diferente:
 
 | Bloco | Pergunta | Contém |
 | ---| ---| --- |
-| **Ciclo** | quando | Semana do ciclo · Ciclos ocultos do seletor |
+| **Ciclo** | quando | Semana do ciclo |
 | **Check-in** | como se atualiza | Ativar notificações · Colaborador · Gestor · Nível de confiança |
 | **Permissões e visibilidade** | quem pode, quem vê | Quem pode editar KRs · Status de KRs organizacionais na Overview |
 
 A ordem segue dependência: sem ciclo definido, o resto não tem sobre o que incidir. Dentro do bloco Ciclo, a semana vem antes porque define o que o ciclo É, e "ciclos ocultos" só escolhe quais aparecem no seletor.
 
-**O botão de salvar deixou de existir** (decisão do PO, 19/08/2026). As notificações eram o ÚNICO item da aba com gravação diferida: cópia local em `useState` mais um `handleSave`, enquanto os outros cinco aplicam na hora. A inconsistência custava duas coisas · a pessoa mexia num radio e não sabia se valia, e o botão no rodapé parecia salvar os outros blocos, que nunca precisaram dele.
+⚠️ **O botão Salvar VOLTOU** (decisão do PO, 15/09/2026 · reverte a de 19/08/2026, que o tinha removido em favor de gravação no ato). Gravação automática não é o comportamento padrão do produto, e uma tela de configuração que aplica sozinha não dá o momento de conferir o conjunto antes de valer.
 
-Agora os três controles leem `notificationSettings` direto do contexto e gravam campo a campo (`updateNotificationSettings` aceita patch parcial e mescla). Isso também **corrigiu um bug latente**: a cópia local inicializava uma vez e nunca ressincronizava, então mudança vinda de fora deixava o formulário mostrando valor velho, e sair da aba sem salvar perdia a edição em silêncio. Sumiram junto o toast de "salvas" (os outros itens imediatos também não toastam), o `handleSave`, os imports de `Button` e `frequencyLabel`, e as classes mortas `.saveArea`/`.saveAreaV5`. A infra de toast fica, porque `SettingsHiddenCyclesSection` ainda usa.
+- **Barra de ações fixa no rodapé da janela** (`.footerBar`, `position: fixed`), independente do scroll · a decisão de salvar não pode depender de rolar até o fim de uma tela longa. Botões à direita: **Voltar** (secundário) e **Salvar** (primário, na extremidade).
+- **O Salvar nasce desabilitado** e só acende com alteração pendente. Aceso sem nada pra gravar, convida ao clique que não faz nada e deixa dúvida se salvou.
+- **O `Voltar` devolve à aba de ORIGEM**, não a uma fixa · o `OkrsModuleContent` guarda `tabBeforeSettings` na entrada (e nunca a própria settings, senão voltar de Configurações levaria a Configurações). Sem origem registrada, cai na Overview.
+- **As seis seções viraram CONTROLADAS** (`value`/`onChange`) e não leem mais o contexto · o rascunho vive todo no `OkrsSettingsTab`, num objeto só, pra o "sujo" ser uma comparação e não seis. A comparação é estrutural (`JSON.stringify`): os valores são objetos e arrays, e comparar identidade acenderia o Salvar sozinho a cada patch.
+- **O rascunho nasce do contexto UMA vez** (inicializador do `useState`). Ressincronizar a cada render jogaria fora o que está sendo editado. A contrapartida aceita: mudança vinda de fora enquanto a aba está aberta não aparece, que é o comportamento certo de um formulário com Salvar.
+- **"Reabilitar ciclos ocultos" segue IMEDIATO** e fora do rascunho · é ação, não configuração, e já tem confirmação própria por toast. Enfileirá-la no Salvar faria um botão que promete "reabilitar" não reabilitar nada.
+- ⚠️ **Sair pela barra de abas descarta o rascunho em silêncio.** Não há guarda de alterações não salvas · decidir se entra (modal de confirmação) está em aberto.
+
+**"Ciclos ocultos do seletor" SAIU de Configurações** (15/09/2026) e virou o seletor **Ciclos** da barra de ciclo da aba OKR, entre o anel de progresso e o seletor de ciclo (`CycleVisibilitySelect`). O rótulo não é "Visibilidade" porque a toolbar logo abaixo já tem um controle com esse nome (Meus OKRs / Encerrados / Excluídos) · dois rótulos iguais a poucos centímetros, governando coisas diferentes, é colisão garantida.
+
+- **Foi pra perto do que ele desfaz.** O gesto de esconder é o X dentro do próprio dropdown de ciclo; quem escondeu sem querer procura o desfazer ali, não numa aba de configuração que talvez nem saiba que existe.
+- **Só renderiza quando há ciclo escondido** · sem isso seria um segundo combobox vazio colado no de ciclo, confundindo os dois. Consequência aceita: quando aparece, empurra o seletor de ciclo pra direita. O estado é excepcional e transitório.
+- **Painel com o Reabilitar no TOPO**, seguido dos ciclos com checkbox · fora da caixa o botão ficava órfão na barra e parecia uma terceira ação da toolbar; no topo do painel ele lê como "o que fazer com o que acabei de marcar". Desabilitado até haver marcação, e o rótulo carrega a contagem ("Reabilitar (2)").
+- **Controle próprio, não o `MultiSelect` do DS** · ele não aceita item de AÇÃO no painel, e estilizar o do pacote daqui é proibido (invariante 12). Segue o mesmo padrão do `VisibilityFilter`, reusando `multi-select-filter.module.css`.
+- **A marcação é cruzada com a lista viva na renderização**, não limpa por efeito (invariante 10) · reabilitar dois de três não deixa id fantasma apontando pra opção que sumiu.
+- Ciclos **excluídos** (soft delete) continuam fora da lista · esses não voltam pelo seletor.
+- Confirma pelo toast de sucesso que a aba OKR já tinha (`showSuccessToast`), nomeando o ciclo · não precisou de mecanismo novo.
+- ⚠️ **A permissão fica em quem CHAMA** (`showCycleRestore` em `OkrsHierarchyTab`), não dentro do componente. Reabilitar segue a mesma regra de esconder · Administrador da conta apenas. O `hiddenDropdownCycleIds` é estado da CONTA e não de quem olha: sem a trava, um Gestor desfazia uma organização do seletor que só o Admin pôde fazer. O mesmo sinalizador governa o rótulo do seletor vizinho ("Vigente" com o controle, "Ciclo" sem ele) · com a trava só no componente, o Gestor leria "Vigente" sem nada ao lado pra contrastar. O `return null` interno virou rede de segurança, não a regra.
+- O componente `SettingsHiddenCyclesSection` foi **deletado**, não desligado.
 
 **Modelo de duas colunas** (11/09/2026 · só V5+). Rótulo do grupo à ESQUERDA (título + descrição), controles à direita, divisória entre grupos e sem cards · o mesmo padrão das Configurações de formulário do Desempenho, que é o da casa pra tela de configuração longa.
 
 - **Por que a coluna e não o `<h2>` de largura inteira que existia antes**: com o título ocupando a linha toda, quem rola perde de vista a que grupo o controle pertence assim que o cabeçalho sai do topo. Na coluna ele acompanha o grupo inteiro.
 - **As descrições são novas** · "Ciclo" sozinho não dizia o que estava em jogo ali, pelo mesmo motivo que os cards têm subtítulo.
 - **O toggle passou a LIDERAR a linha** (`.settingRow` + `.settingRowControl`), invertendo o `space-between` que o ancorava à direita. Numa coluna de controles mais estreita o toggle na ponta ficava longe do rótulo que governa, e a distância variava com o tamanho do texto; liderando, a coluna de toggles alinha e o olho desce lendo só os estados. O `.settingRowControl` tem `min-height: 21px` pelo mesmo motivo do `.weekToggleControl`: o toggle tem 24px e a primeira linha de texto ~21px.
-- **Controle que não é toggle empilha** (`.settingRowStack` · Semana do ciclo, Ciclos ocultos, Quem pode editar KRs) · Select e MultiSelect competiriam em largura com o rótulo se ficassem na linha.
+- **Controle que não é toggle empilha** (`.settingRowStack` · Semana do ciclo, Quem pode editar KRs) · Select e MultiSelect competiriam em largura com o rótulo se ficassem na linha.
 - ⚠️ **Cada linha de toggle declara o controle DUAS vezes**, e só uma renderiza: liderando (V5+) ou à direita (v1 a v4). É o que mantém as duas apresentações sem um wrapper que precisaria saber de layout · não "limpar" a duplicação sem ler isto. As versões dormentes seguem com `<h2>` full-width e cards, que é a referência congelada do A/B.
 
 **`SettingsGroupHeader`** virou função: o mesmo ternário `isV5` estava copiado seis vezes. Lembrete de que aqui `isV5` significa `v5 || v6 || v7`, e nesse ramo o cabeçalho **não** leva ícone · os ícones do lucide só aparecem em v1 a v4.
 
-**Os toggles de fim de semana alinham pelo `.weekToggleControl`, não pelo rótulo** (08/09/2026). Rótulo em cima do toggle alinha os RÓTULOS (mesma altura de texto, mesmo topo) e foi por isso que a solução original pareceu bastar · mas os controles continuavam tortos: o Select do DS renderiza **40px** e o toggle, **24px**, então os dois começavam no mesmo `top` e terminavam com os centros 8px fora. A correção é uma caixa nossa de `min-height: 40px` com `align-items: center` em volta do `<Toggle>`. Envolver em vez de mirar `.sl-toggle` a partir daqui é obrigatório: estilizar classe de componente do `@smartleader/ui` no Nutshell é o invariante 12. ⚠️ O 40px é espelho da altura do Select do DS · se ela mudar lá, muda aqui junto (não há token exposto pra isso).
+⚠️ **Os toggles "Contar sábado"/"Contar domingo" foram REMOVIDOS** (15/09/2026 · decisão do PO). A semana tem sempre os sete dias e o único parâmetro é o dia de abertura. Semana de cinco dias fazia o eixo do burn-up e o denominador da linha Referência medirem um calendário diferente do que a empresa usa, e o ganho não pagava a confusão. Saíram com eles `countsSaturday`/`countsSunday` do `WeekConfig`, o `dayCounts()` e o filtro de dia no `buildCycleWeekGrid` · o `.weekToggleControl` (que existia pra alinhar os dois toggles com o Select) ficou sem uso.
+
+**O dia de abertura é também o dia de referência da NOTIFICAÇÃO** · a cadência de cada perfil é contada a partir dele, e o escalonamento do gestor (+2 semanal e quinzenal, +3 mensal · PRD §14) também. Por isso os hints fixos do `FREQUENCY_OPTIONS` (`hintCollaborator`/`hintLeader`) saíram e viraram `frequencyHint(freq, profile, startsOn)`: o texto agora nomeia o dia ("na segunda-feira") em vez de só o intervalo. O mensal não nomeia dia da semana de propósito · cai no primeiro dia do mês, que muda de dia a cada mês.
 
 **Rótulo do toggle de status organizacional é o nome do card, por extenso** (08/09/2026): "Mostrar Status de KRs Organizacionais a todos os perfis", e não "Mostrar a todos os perfis". Dentro do bloco "Permissões e visibilidade" o rótulo curto não dizia mostrar O QUÊ · quem lia a tela de cima a baixo só descobria pelo texto de apoio. O mesmo rótulo é citado no PRD §26.4 e na HU 86ake92ej (fluxo, flag e Gherkin) · os quatro precisam falar a mesma frase.
 
@@ -760,6 +780,69 @@ O **`+N` abre no CLIQUE** (`Popover` do DS · fecha em click-outside/Esc, escapa
 ⚠️ Nenhuma pessoa do seed tem 4+ times, então o `+N` não aparece com o dado atual · foi verificado baixando `VISIBLE_TEAMS` pra 1 temporariamente. Pra exercitar em teste de usabilidade, o seed precisa de uma pessoa com KR pendente em 4 times.
 
 - **`ResponsibleDetailModal` · Responsável/Gestor migrou pro CARD do KR** (20/08/2026). Existia um par Responsável/Gestor num bloco único no topo do modal, reusando as classes do detalhe do KR. Ele saiu de lá junto com a consolidação (o modal é sobre uma pessoa que pode ter vários gestores · uma barra no topo teria que escolher um ou listar todos) e voltou **inline em cada card**, entre a barra de progresso e os botões: ali cada KR diz quem cobra o SEU check-in, que é o dado que varia. O par fica em duas colunas de `1fr`, então cai sempre no mesmo x independente do tamanho do nome · em flex com gap fixo a coluna do gestor caía onde o nome do responsável terminava. ⚠️ Ele nasceu espelhando o `.modalKrActions` (que também era `1fr 1fr`) pra o "Gestor do KR" alinhar com o Check-in · desde que as ações viraram rodapé à direita, as duas linhas não se alinham mais, e não devem: o par é conteúdo, os botões são rodapé. Rótulo na linha DE CIMA, reusando o `detailFieldLabel` do detalhe do KR (mesma caixa-alta e mesmo peso · o espaçamento é o `margin-bottom` dele, por isso o item não tem `gap`). O gestor chega por predicado `managerForKr` (mesmo padrão do `canCheckIn`) e não como campo pronto · a conta vive no `getManagerForKr` do parent, e duplicá-la no modal daria duas versões da regra. Sem gestor, ou gestor = a própria pessoa (KR de topo), a coluna não renderiza · nada de "Gestor ·" vazio. As duas colunas usam o `PersonIdentity` (nome, cargo, setor · líder direto no tooltip). ⚠️ O "Responsável" repete o nome do título em toda linha (a lista é de uma pessoa só) · fica porque o par Responsável/Gestor é o idioma do módulo, mas é o primeiro candidato a sair se a linha ficar apertada. Sobrou o subtítulo, que nomeia o time quando é UM (`Produto · 2 KRs sem atualização`) e conta quando são vários (`2 times · 2 KRs sem atualização`) · emendar 4 nomes ali quebra a linha e ainda assim não diz quem é quem. Foram removidos com o bloco: `Avatar`, `getAvatarUrl`, `getInitials`, o import de `krStyles` e a classe `.modalOwnership`.
+
+## Administrador comum · perfil com recorte por unidade (15/09/2026)
+
+Perfil novo entre o **Administrador** (conta inteira) e o **Líder**: administra as mesmas telas do Admin, mas só enxerga **a própria unidade**.
+
+- **`unit` entrou no `CollaboratorMeta`** das 18 pessoas do seed, com rótulos no formato do módulo de Recrutamento ("São Paulo · Morumbi"). Três unidades e não as dez da lista de lá · com 18 pessoas, dez deixariam 1 ou 2 em cada e o recorte não teria o que demonstrar. Distribuição por setor: **Morumbi** (Diretoria, Produto, Tecnologia) · **Paulista** (Marketing, Comercial) · **Curitiba · Batel** (CS, Suporte).
+- ⚠️ **`unit` não é `sector`** · setor é a ÁREA e atravessa unidades; unidade é o ENDEREÇO. Fundir os dois faria a tela mentir no primeiro time distribuído.
+- ⚠️ **Não confundir com `UnitSelect`**, que é **unidade de MEDIDA** do KR (%, R$, Kg). Mesma palavra, assuntos diferentes.
+- **Persona: Tatiane Ramos** (Curitiba · Batel). Escolhida por estar numa unidade SEM Diretoria e sem os OKRs de Organização · numa unidade que tivesse tudo, o recorte coincidiria com "tudo" e o protótipo não provaria nada.
+- **O recorte é por unidade do RESPONSÁVEL do KR** e vive em dois lugares que precisam concordar: `computeMetasVisibility` (árvore) e `overviewVisibleKrIds` (Overview). A Overview é onde um vazamento apareceria primeiro, porque ela lista PESSOAS e não só KRs · foi exatamente o que aconteceu na primeira versão, que só recortava a árvore.
+- **OKRs de Organização continuam visíveis** · são o compromisso da empresa inteira e a régua contra a qual a unidade se compara. O que some é o KR de gente de outra unidade.
+- **O que ele NÃO faz**, porque é administração da CONTA e não da unidade: aba Configurações, CRUD de ciclo, esconder ciclo do seletor, criar unidade de medida, e ver o card de status organizacional quando ele está restrito. Todos esses gates já testavam `viewProfile === 'admin'` e por isso continuaram corretos sem mudança.
+- **Fora do módulo ele espelha o Admin** · mesmo menu (`navigation/index.ts`) e mesmo catálogo da SIA. A diferença dele é de ESCOPO DE DADO, não de repertório de telas.
+- **"Administrador comum" entrou em "Quem pode editar KRs"**, marcado por padrão e desmarcável · é administração delegada, e nem toda organização quer que ele mexa em KR. O "Administrador" da conta segue fixo.
+
+⚠️ **Duas armadilhas encontradas ao introduzir o perfil**, ambas corrigidas · quem for criar o próximo perfil passa pelas mesmas:
+
+1. **`getStoredProfile` tinha uma lista fixa de perfis** e engolia em silêncio qualquer valor fora dela, devolvendo `admin`. O perfil novo "funcionava" mas nunca era assumido. Agora valida contra `ALL_PROFILES`.
+2. **Havia QUATRO declarações locais de `ProfileRole`** copiadas à mão (`ProfileSwitchModal`, `DevFloatingBar`, `WhiteboardWelcomeModal` e `navigation/index.ts`), sombreando a canônica do `ProfileContext`. As três primeiras agora importam a de verdade.
+3. **`WhiteboardWelcomeModal` tem a própria lista de perfis, escrita à mão** · não deriva de `ALL_PROFILES` como o `ProfileSwitchModal`. O perfil novo aparecia no trocador mas não na porta de entrada do dev mode, então quem chegava pelo Whiteboard não conseguia escolhê-lo. Corrigido acrescentando a entrada lá também · a lista continua manual porque ela carrega ícone e descrição próprios, então **todo perfil novo precisa ser adicionado nos DOIS lugares**.
+
+## Justificativa mínima do nível de confiança (15/09/2026)
+
+Terceira configuração de confiança, **aninhada sob "Justificativa obrigatória"**: exige conteúdo de verdade, e não só que o campo esteja preenchido.
+
+⚠️ **É porte da branch `feat/avaliacao-justificativa-minima`** (`shared/desempenho/data/justification.ts`, card ClickUp 86ajj991r). Regras, números e mensagens são os MESMOS de lá de propósito · a mesma exigência escrita de dois jeitos em dois módulos é o começo de duas regras diferentes. **Quando aquela branch entrar na main, `logic/justification.ts` daqui vira duplicata** e o certo é promover o módulo a compartilhado, apagando um dos dois.
+
+- **Duas regras**: mínimo de **10 letras** (pontuação, números e espaços não contam) e no máximo **4 caracteres idênticos em sequência**. A primeira sozinha deixaria passar `----------`; a segunda existe porque a primeira sozinha deixaria passar `aaaaaaaaaa`.
+- **Três mensagens diferentes, não uma** · quem encheu com traço ouve "Impute inválido · mínimo de 10 letras", quem repetiu letra ouve sobre repetição, e quem só escreveu pouco ouve o mínimo. "Justificativa inválida" obrigaria a pessoa a adivinhar qual é o problema.
+- **O contador conta LETRAS, não caracteres** · diria "10" para dez traços e contradiria a regra que ele existe para ensinar.
+- **O controle SOME quando a obrigatoriedade está desligada**, em vez de esmaecer como os outros dependentes da tela. Esmaecido, ocuparia uma linha permanente anunciando uma regra sem sobre o que incidir · "conteúdo mínimo" numa justificativa que pode nem existir não quer dizer nada.
+- **A dependência é repetida no modal** (`minimum = required && justificationMinimum`) · um estado salvo antigo com mínimo ligado e obrigatoriedade desligada travaria o Salvar sem que a tela de config mostrasse o porquê.
+- **O erro só aparece depois de tocar o campo**; antes disso o hint ensina a regra em peso de metadado (`.fieldHint`), não em vermelho.
+
+Casos verificados no browser, com os dois toggles ligados: `----------` barra por impute inválido · `aaaaaaaaaa` barra por repetição · 8 letras barra por mínimo · "Time sem capacidade" libera e mostra "17 letras · mínimo atingido".
+
+## Configurações em dois níveis · conta e unidade (15/09/2026)
+
+O **Administrador comum** tem a aba Configurações, mas o que ele muda vale só para a unidade dele.
+
+- **Padrão da conta + override por unidade** (`logic/unitSettings.ts`). Herança, não cópia: unidade que nunca foi tocada segue o padrão, então mudar o padrão alcança quem não se pronunciou · com cópia na criação, o Admin da conta perderia o leme.
+- **Quem lê recebe o valor JÁ RESOLVIDO** para a unidade de quem está olhando · é por isso que os nomes expostos pelo contexto (`notificationSettings`, `krEditRoles`, `confidenceSettings`, `orgStatusVisibleToCollaborator`) continuam os mesmos e **nenhum consumidor mudou**. Só a aba de Configurações sabe que existem dois níveis, porque é ela que escolhe onde gravar.
+- **Resolve pelo LEITOR**, não pela unidade do KR · uma regra só, e a tela inteira fala do mesmo conjunto. ⚠️ Aberto: a cadência que define o *status* de um KR seria mais fiel se viesse da unidade do RESPONSÁVEL dele, não de quem olha. Vale revisitar quando a regra de status por cadência for implementada de fato.
+
+### A semana é uma configuração só, e da conta
+
+"Semana do ciclo" (`weekConfig.startsOn`) responde a **duas** perguntas com **um** seletor: em que dia a semana abre e em que dia a cobrança do check-in sai.
+
+- **É da CONTA, não da unidade** · é o eixo da Saúde do Ciclo, que mede a média de OKRs organizacionais e é um só. Com semanas diferentes por unidade, o mesmo "S7" apontaria períodos diferentes conforme quem olha.
+- **O Admin comum vê a semana em `readOnly`**, com aviso de que é da conta · ela explica o gráfico que ele lê, mas não é dele para mudar.
+- **O padrão é segunda-feira** (`DEFAULT_WEEK_CONFIG.startsOn = 1`) · cobrar num domingo não faz sentido para ninguém.
+- **A prévia diz as duas coisas**: "A semana vai de segunda-feira a domingo · a cobrança do check-in sai no primeiro dia dela (segunda-feira)". Dizê-las juntas evita que alguém procure um seletor que deliberadamente não existe.
+
+⚠️ **Houve por algumas horas um `checkInDay` separado** (15/09/2026), com nível de unidade, justificado por "uma operação de loja e uma de matriz não precisam ser cobradas na mesma manhã". Saiu no mesmo dia, por decisão do PO: eram a mesma pergunta em roupas diferentes · a semana começa no dia em que se cobra o que a semana anterior entregou, e duas perguntas parecidas na mesma tela custavam mais que a flexibilidade. **Consequência aceita**: o dia da cobrança é da conta, não da unidade.
+
+### A chave de delegação
+
+- **`unitAdminCanConfigure`** · toggle em "Permissões e visibilidade", visível **só para o Admin da conta**. Desligado, a aba Configurações **não aparece** para o Admin comum · mostrar uma tela inteira em leitura é pior que não mostrar.
+- ⚠️ **Vive só no nível da conta**, nunca em `UnitSettings`. Se fosse overridável por unidade, o Admin comum se religaria sozinho e a chave deixaria de ser chave.
+- ⚠️ **Fica FORA do rascunho do Salvar**, ao contrário de todo o resto da aba · é chave de acesso, não configuração de operação. Enfileirá-la deixaria a tela em estado "vou perder o acesso quando salvar".
+- O toggle não aparece para o próprio Admin comum · seria a chave da própria porta, e desligá-la o trancaria do lado de fora sem conseguir voltar.
+
+⚠️ **`MetasProvider` fica FORA do `MetasLeaderViewProvider`** (ver `main.tsx`) · por isso o `viewerUnit` lê `currentProfile` direto em vez de passar por `resolveViewProfile`, que pediria o `leaderView`. Chamar o hook do filho dentro do pai quebra a árvore de contexto. Não "simplificar" isso de volta.
 
 ## Relatórios · toolbar e ações (08/09/2026)
 

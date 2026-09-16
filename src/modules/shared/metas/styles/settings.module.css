@@ -235,6 +235,8 @@
   display: flex;
   flex-direction: column;
   /* sem max-width · ocupa a largura disponível do MetasModuleContent */
+  /* Espaço pra barra de ações fixa não cobrir a última configuração. */
+  padding-bottom: var(--sl-spacing-8xl);
 }
 
 .introV5 {
@@ -243,6 +245,32 @@
   display: flex;
   flex-direction: column;
   gap: var(--sl-spacing-sm);
+}
+
+/* ── Barra de ações do rodapé ─────────────────────────────────────────────
+   Fixa no rodapé da JANELA e independente do scroll da tela · a decisão de salvar
+   não pode depender de rolar até o fim de uma tela longa.
+
+   `left`/`right` em 0 com o conteúdo alinhado à direita: a barra atravessa a
+   largura toda porque ela pertence à janela, não ao painel. O `padding-right`
+   maior que o esquerdo é o que traz o Salvar pra mesma margem visual do conteúdo.
+
+   ⚠️ O `.shellV5` ganha `padding-bottom` do tamanho da barra · sem ele a última
+   configuração fica escondida atrás dela, e é justamente a que a pessoa acabou de
+   mexer antes de salvar. */
+.footerBar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--sl-spacing-md);
+  padding: var(--sl-spacing-lg) var(--sl-spacing-4xl);
+  background-color: var(--sl-bg-primary);
+  border-top: 1px solid var(--sl-border-secondary);
 }
 
 /* ── Modelo de duas colunas (V5+) ──────────────────────────────────────────
@@ -308,8 +336,8 @@
 }
 
 /* O toggle do DS tem 24px e a primeira linha de texto ~21px · sem o empurrão ele
-   fica alto em relação ao rótulo que acompanha. Mesmo raciocínio do
-   `.weekToggleControl`: quem fica lado a lado alinha pelo controle. */
+   fica alto em relação ao rótulo que acompanha. Regra geral do módulo: quem fica
+   lado a lado alinha pela altura do CONTROLE, não pelo topo da caixa. */
 .settingRowControl {
   flex-shrink: 0;
   display: inline-flex;
@@ -380,37 +408,6 @@
   font-size: var(--sl-text-xs);
   font-weight: 500;
   color: var(--sl-text-secondary);
-}
-
-/* Os dois desligáveis ficam LADO A LADO · são a mesma pergunta ("o fim de semana
-   conta?") feita duas vezes, e empilhados liam como dois ajustes independentes. */
-.weekToggles {
-  display: flex;
-  flex-direction: row;
-  align-items: flex-start;
-  gap: var(--sl-spacing-xl);
-}
-
-/* Rótulo em cima do toggle, não ao lado · em linha os dois pares precisam do mesmo
-   alinhamento vertical do Select à esquerda, e o rótulo acima é o que alinha os
-   RÓTULOS. Alinhar os CONTROLES é trabalho do `.weekToggleControl` abaixo. */
-.weekToggleRow {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--sl-spacing-xs);
-}
-
-/* Caixa da altura do controle do Select, com o toggle centrado dentro.
-   Sem ela os dois começam no mesmo topo (os rótulos têm a mesma altura) mas ficam com
-   os CENTROS 8px fora: o Select do DS renderiza 40px e o toggle, 24px.
-   É uma caixa NOSSA em volta do componente, e não uma regra mirando `.sl-toggle` ·
-   estilizar classe do `@smartleader/ui` daqui é proibido (invariante 12 do CLAUDE.md).
-   O 40px espelha a altura do Select do DS; se ela mudar lá, muda aqui junto. */
-.weekToggleControl {
-  display: inline-flex;
-  align-items: center;
-  min-height: 40px;
 }
 
 /* Prévia da faixa resultante · a combinação de dia de abertura com fim de semana

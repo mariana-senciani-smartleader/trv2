@@ -1,20 +1,30 @@
-import { useMetas } from '../../../../hooks/useMetas';
+import type { KrEditRole } from '../logic/visibility';
 import KrEditRolesSelect from './KrEditRolesSelect';
 import styles from '../styles/settings.module.css';
 
 interface SettingsKrEditRolesSectionProps {
   isV5: boolean;
+  /** Rascunho · a aba só grava no contexto quando o rodapé Salvar é acionado. */
+  value: KrEditRole[];
+  onChange: (next: KrEditRole[]) => void;
 }
 
 /**
  * Config global "Quem pode editar KR" (Admin · Configurações). Seletor dos papéis
  * autorizados a editar KRs/sub-KRs · Administrador é fixo (sempre editor), Gestor e
  * Colaborador são opcionais. Quem o Admin remove daqui perde o item "Editar" no menu
- * do KR e o controle "Bloquear edição" nos modais · passa a só visualizar. Efeito
- * imediato (a aba de Configurações já é exclusiva do Admin).
+ * do KR e o controle "Bloquear edição" nos modais · passa a só visualizar.
+ *
+ * Grava no **Salvar** do rodapé da aba · o componente é controlado e não conhece o
+ * contexto.
  */
-export default function SettingsKrEditRolesSection({ isV5 }: SettingsKrEditRolesSectionProps) {
-  const { krEditRoles, setKrEditRoles } = useMetas();
+export default function SettingsKrEditRolesSection({
+  isV5,
+  value,
+  onChange,
+}: SettingsKrEditRolesSectionProps) {
+  const krEditRoles = value;
+  const setKrEditRoles = onChange;
 
   return (
     <section className={isV5 ? styles.settingRowStack : styles.sectionCard}>

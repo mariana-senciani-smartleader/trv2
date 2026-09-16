@@ -3,11 +3,12 @@ import { X, ChevronRight, Crown, Shield, Users, User, CheckCircle2 } from 'lucid
 import { useProfile } from '../../hooks/useProfile';
 import styles from './ProfileSwitchModal.module.css';
 
-type ProfileRole = 'superadmin' | 'admin' | 'leader' | 'collaborator';
+import type { ProfileRole } from '../../contexts/ProfileContext';
 
 const PROFILE_ICONS: Record<ProfileRole, { icon: typeof Shield; className: string }> = {
   superadmin: { icon: Crown, className: styles.profileCardIconSuperadmin },
   admin: { icon: Shield, className: styles.profileCardIconAdmin },
+  'admin-unit': { icon: Shield, className: styles.profileCardIconAdmin },
   leader: { icon: Users, className: styles.profileCardIconLeader },
   collaborator: { icon: User, className: styles.profileCardIconCollab },
 };
@@ -15,6 +16,7 @@ const PROFILE_ICONS: Record<ProfileRole, { icon: typeof Shield; className: strin
 const PROFILE_LABELS: Record<ProfileRole, string> = {
   superadmin: 'Super Admin',
   admin: 'Administrador',
+  'admin-unit': 'Administrador comum',
   leader: 'Líder',
   collaborator: 'Colaborador',
 };

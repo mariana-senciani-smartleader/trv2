@@ -24,13 +24,19 @@ import {
   DEFAULT_WEEK_CONFIG,
   type WeekConfig,
 } from '../modules/shared/metas/logic/overview';
-import { KR_EDIT_ROLES, type KrEditRole } from '../modules/shared/metas/logic/visibility';
+import { personaForViewProfile, type KrEditRole } from '../modules/shared/metas/logic/visibility';
+import { collaboratorUnit } from '../modules/shared/metas/logic/collaborators';
 import {
-  DEFAULT_NOTIFICATION_SETTINGS,
+  DEFAULT_UNIT_SETTINGS,
+  resolveUnitSettings,
+  type UnitSettings,
+  type UnitSettingsOverrides,
+} from '../modules/shared/metas/logic/unitSettings';
+import { useProfile } from '../hooks/useProfile';
+import {
   type NotificationSettings,
 } from '../modules/shared/metas/logic/settings';
 import {
-  DEFAULT_CONFIDENCE_SETTINGS,
   type ConfidenceSettings,
 } from '../modules/shared/metas/logic/confidence';
 
@@ -118,27 +124,79 @@ export function MetasProvider({ children }: { children: ReactNode }) {
   // settings commita aqui no Salvar; o detalhe do KR lê pra montar o tooltip.
   // Config global · papéis autorizados a editar KR (Admin · Configurações). Default
   // todos · o Admin restringe removendo papéis no MultiSelect de Configurações.
-  const [krEditRoles, setKrEditRoles] = useState<KrEditRole[]>(() => [...KR_EDIT_ROLES]);
-  const [notificationSettings, setNotificationSettings] = useState<NotificationSettings>(
-    DEFAULT_NOTIFICATION_SETTINGS,
+  /**
+   * Configurações em DOIS níveis: o padrão da conta e o override por unidade.
+   *
+   * Quem lê recebe o valor JÁ RESOLVIDO para a unidade de quem está olhando · é por
+   * isso que os nomes expostos (`notificationSettings`, `krEditRoles`, ...) continuam
+   * os mesmos e nenhum consumidor precisou mudar. Só a aba de Configurações sabe que
+   * existem dois níveis, porque é ela que escolhe em qual escrever.
+   */
+  const [accountSettings, setAccountSettings] = useState<UnitSettings>(DEFAULT_UNIT_SETTINGS);
+  const [unitOverrides, setUnitOverrides] = useState<UnitSettingsOverrides>({});
+  /* Delegação de configuração ao Administrador comum · vive SÓ no nível da conta e
+     nunca em `UnitSettings`. Se fosse overridável por unidade, o Admin comum poderia
+     se religar sozinho e a chave deixaria de ser uma chave. Nasce LIGADA porque é
+     assim que o perfil foi introduzido · desligar é o ato deliberado. */
+  const [unitAdminCanConfigure, setUnitAdminCanConfigure] = useState(true);
+
+  const { currentProfile } = useProfile();
+  /* Unidade de quem ESTÁ OLHANDO · o Admin da conta não tem uma, e por isso lê o
+     padrão. Resolver pelo leitor (e não pela unidade do KR) mantém uma regra só:
+     a tela inteira fala do mesmo conjunto de configurações.
+
+     ⚠️ Lê `currentProfile` DIRETO, sem `resolveViewProfile`: aquela função pede o
+     `leaderView`, cujo provider é FILHO deste · chamar o hook dele aqui quebra a
+     árvore de contexto. E não faz falta, porque a sub-escolha de líder não muda nada
+     para o perfil de unidade. */
+  const viewerUnit = useMemo(() => {
+    if (currentProfile !== 'admin-unit') return null;
+    return collaboratorUnit(personaForViewProfile('admin-unit')) ?? null;
+  }, [currentProfile]);
+
+  const effectiveSettings = useMemo(
+    () => resolveUnitSettings(accountSettings, unitOverrides, viewerUnit),
+    [accountSettings, unitOverrides, viewerUnit],
   );
-  const updateNotificationSettings = useCallback((patch: Partial<NotificationSettings>) => {
-    setNotificationSettings(prev => ({ ...prev, ...patch }));
-  }, []);
-  // Config global do "Nível de confiança" (Admin · Configurações) · liga a feature e
-  // define se a justificativa é obrigatória. Efeito imediato (sem Salvar), como o
-  // seletor de papéis de edição.
-  const [confidenceSettings, setConfidenceSettings] = useState<ConfidenceSettings>(
-    DEFAULT_CONFIDENCE_SETTINGS,
+
+  /** Grava no nível certo · unidade quando há leitor de unidade, conta quando não há. */
+  const patchSettings = useCallback(
+    (patch: Partial<UnitSettings>) => {
+      if (viewerUnit) {
+        setUnitOverrides(prev => ({ ...prev, [viewerUnit]: { ...prev[viewerUnit], ...patch } }));
+      } else {
+        setAccountSettings(prev => ({ ...prev, ...patch }));
+      }
+    },
+    [viewerUnit],
   );
-  const updateConfidenceSettings = useCallback((patch: Partial<ConfidenceSettings>) => {
-    setConfidenceSettings(prev => ({ ...prev, ...patch }));
-  }, []);
+
+  const krEditRoles = effectiveSettings.krEditRoles;
+  const setKrEditRoles = useCallback(
+    (roles: KrEditRole[]) => patchSettings({ krEditRoles: roles }),
+    [patchSettings],
+  );
+  const notificationSettings = effectiveSettings.notifications;
+  const updateNotificationSettings = useCallback(
+    (patch: Partial<NotificationSettings>) =>
+      patchSettings({ notifications: { ...effectiveSettings.notifications, ...patch } }),
+    [patchSettings, effectiveSettings.notifications],
+  );
+  const confidenceSettings = effectiveSettings.confidence;
+  const updateConfidenceSettings = useCallback(
+    (patch: Partial<ConfidenceSettings>) =>
+      patchSettings({ confidence: { ...effectiveSettings.confidence, ...patch } }),
+    [patchSettings, effectiveSettings.confidence],
+  );
   /* Visibilidade do card de KRs organizacionais para o Colaborador · nasce LIGADO
      porque hoje o card já é visível pra todo mundo: virar default o oposto tiraria
      silenciosamente uma informação que o time já enxerga. Efeito imediato (sem
      Salvar), como as outras configs de exibição. */
-  const [orgStatusVisibleToCollaborator, setOrgStatusVisibleToCollaborator] = useState(true);
+  const orgStatusVisibleToCollaborator = effectiveSettings.orgStatusVisible;
+  const setOrgStatusVisibleToCollaborator = useCallback(
+    (visible: boolean) => patchSettings({ orgStatusVisible: visible }),
+    [patchSettings],
+  );
   /* De quando a quando vai a semana no burn-up · nasce domingo a sábado com o fim de
      semana contando, que é o calendário que a empresa lê. Antes a semana era um bloco
      fixo de 7 dias a partir do início do ciclo, então um ciclo que abria numa quarta
@@ -957,6 +1015,9 @@ export function MetasProvider({ children }: { children: ReactNode }) {
       setOrgStatusVisibleToCollaborator,
       weekConfig,
       setWeekConfig,
+      viewerUnit,
+      unitAdminCanConfigure,
+      setUnitAdminCanConfigure,
       addKrConfidence,
       updateKrConfidence,
       deleteKrConfidence,
@@ -1009,12 +1070,16 @@ export function MetasProvider({ children }: { children: ReactNode }) {
       notificationSettings,
       updateNotificationSettings,
       krEditRoles,
+      setKrEditRoles,
       confidenceSettings,
       updateConfidenceSettings,
       orgStatusVisibleToCollaborator,
       setOrgStatusVisibleToCollaborator,
       weekConfig,
       setWeekConfig,
+      viewerUnit,
+      unitAdminCanConfigure,
+      setUnitAdminCanConfigure,
       addKrConfidence,
       updateKrConfidence,
       deleteKrConfidence,

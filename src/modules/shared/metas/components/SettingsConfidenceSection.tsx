@@ -1,9 +1,13 @@
 import { HelpIcon, Toggle } from '@smartleader/ui';
-import { useMetas } from '../../../../hooks/useMetas';
+import type { ConfidenceSettings } from '../logic/confidence';
+import { MAX_REPEATED_LETTERS, MIN_JUSTIFICATION_LETTERS } from '../logic/justification';
 import styles from '../styles/settings.module.css';
 
 interface SettingsConfidenceSectionProps {
   isV5: boolean;
+  /** Rascunho · a aba só grava no contexto quando o rodapé Salvar é acionado. */
+  value: ConfidenceSettings;
+  onChange: (patch: Partial<ConfidenceSettings>) => void;
 }
 
 /** As duas legendas da persistência · o hint mostra a do estado atual e o tooltip
@@ -23,17 +27,23 @@ function sentence(text: string): string {
  * Config global do "Nível de confiança" (Admin · Configurações). Dois controles:
  * ligar a feature (desligada, o botão some do detalhe do KR e as pills somem dos
  * cards · os níveis já declarados ficam guardados) e tornar a justificativa
- * obrigatória (sem texto, o Salvar do modal fica travado). Efeito imediato, como o
- * seletor de papéis de edição · a aba já é exclusiva do Admin.
+ * obrigatória (sem texto, o Salvar do modal de confiança fica travado).
+ *
+ * Grava no **Salvar** do rodapé da aba · o componente é controlado e não conhece o
+ * contexto. ⚠️ Não confundir os dois "Salvar": o do rodapé grava ESTA config, o do
+ * modal de confiança grava a declaração de um KR.
  *
  * ⚠️ O toggle aparece em DOIS lugares por linha, e só um renderiza: liderando (V5+,
  * modelo de duas colunas) ou ancorado à direita (v1 a v4, cards do A/B congelado).
  * Duplicar o elemento é o que mantém as duas apresentações sem um wrapper que
  * precisaria saber de layout.
  */
-export default function SettingsConfidenceSection({ isV5 }: SettingsConfidenceSectionProps) {
-  const { confidenceSettings, updateConfidenceSettings } = useMetas();
-  const { enabled, justificationRequired, persistWhenDisabled } = confidenceSettings;
+export default function SettingsConfidenceSection({
+  isV5,
+  value,
+  onChange: updateConfidenceSettings,
+}: SettingsConfidenceSectionProps) {
+  const { enabled, justificationRequired, justificationMinimum, persistWhenDisabled } = value;
 
   return (
     <>
@@ -100,6 +110,45 @@ export default function SettingsConfidenceSection({ isV5 }: SettingsConfidenceSe
           />
         )}
       </section>
+
+      {/* Justificativa mínima · só existe com a obrigatoriedade LIGADA, e por isso não
+          é esmaecida como os outros dependentes: ela some. Esmaecida, ocuparia uma linha
+          permanente anunciando uma regra que não tem sobre o que incidir · "exigir
+          conteúdo mínimo" numa justificativa que pode nem existir não quer dizer nada.
+
+          As regras (mínimo de letras, limite de repetição, mensagens) são as MESMAS da
+          branch `feat/avaliacao-justificativa-minima` · ver `logic/justification.ts`. */}
+      {enabled && justificationRequired && (
+        <section className={isV5 ? styles.settingRow : styles.sectionCard}>
+          {isV5 && (
+            <span className={styles.settingRowControl}>
+              <Toggle
+                checked={justificationMinimum}
+                onChange={checked => updateConfidenceSettings({ justificationMinimum: checked })}
+                aria-label="Justificativa mínima"
+              />
+            </span>
+          )}
+          <div className={styles.masterTextBlock}>
+            <div className={styles.masterText}>
+              <h3 className={styles.masterTitle}>Justificativa mínima</h3>
+              <p className={styles.masterHint}>
+                Exige conteúdo de verdade, e não só que o campo esteja preenchido: no
+                mínimo {MIN_JUSTIFICATION_LETTERS} letras, sem contar pontuação, números
+                e espaços, e no máximo {MAX_REPEATED_LETTERS} caracteres idênticos em
+                sequência.
+              </p>
+            </div>
+          </div>
+          {!isV5 && (
+            <Toggle
+              checked={justificationMinimum}
+              onChange={checked => updateConfidenceSettings({ justificationMinimum: checked })}
+              aria-label="Justificativa mínima"
+            />
+          )}
+        </section>
+      )}
 
       {/* NÃO esmaece com a feature desligada · é justamente aí que ele age. Esmaecer
           junto esconderia o controle no único estado em que ele importa. */}

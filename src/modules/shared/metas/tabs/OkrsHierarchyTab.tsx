@@ -15,6 +15,7 @@ import OkrCard from '../components/OkrCard';
 import KrRow from '../components/KrRow';
 import OkrCardsTree from '../components/tree-cards/OkrCardsTree';
 import VisibilityFilter from '../components/VisibilityFilter';
+import CycleVisibilitySelect from '../components/CycleVisibilitySelect';
 import OkrSmartFilterPanel from '../components/OkrSmartFilterPanel';
 import {
   countMarkedDimensions,
@@ -65,6 +66,7 @@ export default function OkrsHierarchyTab({ onCycleCreated, treeVariant }: OkrsHi
     deletedCycleIds,
     hideCycleFromDropdown,
     hiddenDropdownCycleIds,
+    restoreCycleToDropdown,
     addKR,
     addOKR,
     deleteKR,
@@ -560,60 +562,103 @@ export default function OkrsHierarchyTab({ onCycleCreated, treeVariant }: OkrsHi
     ? new Set([...selectedKrIds, ...visibleKrIds])
     : selectedKrIds;
 
+  /* Ciclos escondidos do seletor (X nos encerrados). Excluídos (soft delete) ficam de
+     fora · esses não voltam pelo seletor. */
+  const hiddenCycles = cycles.filter(
+    c => hiddenDropdownCycleIds.has(c.id) && !deletedCycleIds.has(c.id),
+  );
+
+  /* Reabilitar segue a MESMA permissão de esconder · só o Administrador da conta, e o
+     X só aparece em ciclo encerrado (ver o menu do dropdown, abaixo). Sem esta trava,
+     qualquer perfil desfazia uma organização do seletor que só o Admin pôde fazer,
+     porque `hiddenDropdownCycleIds` é estado da conta e não de quem olha.
+
+     Governa DUAS coisas na barra: a existência do seletor de removidos e o rótulo do
+     seletor vigente. Uma variável só pra os dois não poderem discordar · com a trava
+     só no componente, o Gestor leria "Vigente" sem nada ao lado pra contrastar. */
+  const showCycleRestore = isAdmin && hiddenCycles.length > 0;
+
   const cycleBarMarkup = (
     <div className={`${hierarchyStyles.cycleBar} ${isV2 ? hierarchyStyles.cycleBarV2 : ''} ${isV7 && treeVariant === 'new' ? hierarchyStyles.cycleBarNova : ''}`.trim().replace(/\s+/g, ' ')}>
       <div className={hierarchyStyles.cycleBarStart}>
         <span className={isCycleClosed ? hierarchyStyles.dimmed : undefined}>
           <CycleProgressRing value={cycleProgress} />
         </span>
-        {/* Dropdown de ciclo permanece colorido/ativo mesmo com ciclo encerrado:
-            é o que permite navegar pra outro ciclo. */}
-        <div style={{ minWidth: 200 }}>
-          <Select
-            id={cycleSelectId}
-            searchable={false}
-            value={activeCycle.id}
-            onChange={setActiveCycleId}
-            options={cyclesByRecent
-              // Esconde do dropdown: escondidos (X) e excluídos (soft-delete) · mantém sempre o selecionado.
-              .filter(
-                c =>
-                  !deletedCycleIds.has(c.id) &&
-                  (c.id === activeCycle.id || !hiddenDropdownCycleIds.has(c.id)),
-              )
-              .map(c => ({
-                value: c.id,
-                // Encerrado · cinza (referência a ciclo desabilitado pra input de dados).
-                // Standby (início futuro) · badge "Agendado" · ainda não conta como ativo.
-                label:
-                  c.status === 'closed' ? (
-                    <span style={{ color: 'var(--sl-text-quaternary)' }}>{c.name}</span>
-                  ) : c.status === 'standby' ? (
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sl-spacing-xs)' }}>
-                      {c.name}
-                      <span
-                        style={{
-                          fontSize: 'var(--sl-text-xs)',
-                          fontWeight: 600,
-                          color: 'var(--sl-brand-700)',
-                          backgroundColor: 'var(--sl-brand-25)',
-                          borderRadius: 'var(--sl-radius-md)',
-                          padding: '0 var(--sl-spacing-xs)',
-                        }}
-                      >
-                        Agendado
-                      </span>
-                    </span>
-                  ) : (
-                    c.name
-                  ),
-                // X só nos encerrados e só pro Admin · remove do dropdown (não exclui).
-                onRemove: isAdmin && c.status === 'closed' ? () => setCycleToHide(c) : undefined,
-                removeLabel: `Remover ${c.name} do dropdown`,
-              }))}
-            triggerText={`Ciclo: ${activeCycle.name}`}
-            ariaLabel="Selecionar ciclo"
+        {/* Reverter o "remover do dropdown" · entre o anel e o seletor, e só quando há
+            ciclo escondido. É o desfazer de uma ação feita AQUI (o X do dropdown), então
+            mora ao lado dela · morava em Configurações até 15/09/2026. */}
+        {showCycleRestore && (
+          <CycleVisibilitySelect
+            hidden={hiddenCycles}
+            onRestore={restored => {
+              restored.forEach(cycle => restoreCycleToDropdown(cycle.id));
+              showSuccessToast(
+                restored.length === 1
+                  ? `${restored[0].name} voltou a aparecer no seletor de ciclo.`
+                  : `${restored.length} ciclos voltaram a aparecer no seletor de ciclo.`,
+              );
+            }}
           />
+        )}
+
+        {/* O rótulo muda com o contexto: sozinho na barra, o seletor é só "Ciclo".
+            Com o de removidos ao lado, vira "Vigente" · são dois dropdowns de ciclo
+            lado a lado, e "Ciclo" em um deles não diria qual é qual. O par passa a ler
+            "Ciclos [removidos] · Vigente [Q3 2026]". */}
+        <div className={hierarchyStyles.cycleBarField}>
+          <span className={hierarchyStyles.cycleBarLabel}>
+            {showCycleRestore ? 'Vigente' : 'Ciclo'}
+          </span>
+
+          {/* Dropdown de ciclo permanece colorido/ativo mesmo com ciclo encerrado:
+              é o que permite navegar pra outro ciclo. */}
+          <div style={{ minWidth: 200 }}>
+            <Select
+              id={cycleSelectId}
+              searchable={false}
+              value={activeCycle.id}
+              onChange={setActiveCycleId}
+              options={cyclesByRecent
+                // Esconde do dropdown: escondidos (X) e excluídos (soft-delete) · mantém sempre o selecionado.
+                .filter(
+                  c =>
+                    !deletedCycleIds.has(c.id) &&
+                    (c.id === activeCycle.id || !hiddenDropdownCycleIds.has(c.id)),
+                )
+                .map(c => ({
+                  value: c.id,
+                  // Encerrado · cinza (referência a ciclo desabilitado pra input de dados).
+                  // Standby (início futuro) · badge "Agendado" · ainda não conta como ativo.
+                  label:
+                    c.status === 'closed' ? (
+                      <span style={{ color: 'var(--sl-text-quaternary)' }}>{c.name}</span>
+                    ) : c.status === 'standby' ? (
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sl-spacing-xs)' }}>
+                        {c.name}
+                        <span
+                          style={{
+                            fontSize: 'var(--sl-text-xs)',
+                            fontWeight: 600,
+                            color: 'var(--sl-brand-700)',
+                            backgroundColor: 'var(--sl-brand-25)',
+                            borderRadius: 'var(--sl-radius-md)',
+                            padding: '0 var(--sl-spacing-xs)',
+                          }}
+                        >
+                          Agendado
+                        </span>
+                      </span>
+                    ) : (
+                      c.name
+                    ),
+                  // X só nos encerrados e só pro Admin · remove do dropdown (não exclui).
+                  onRemove: isAdmin && c.status === 'closed' ? () => setCycleToHide(c) : undefined,
+                  removeLabel: `Remover ${c.name} do dropdown`,
+                }))}
+              triggerText={activeCycle.name}
+              ariaLabel="Selecionar ciclo"
+            />
+          </div>
         </div>
       </div>
       {/* Criar/Encerrar e o CRUD do ciclo (Copiar/Editar/Excluir) são restritos ao Admin.
