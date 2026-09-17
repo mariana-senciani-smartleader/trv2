@@ -18,10 +18,11 @@ import {
   Trophy,
   TrendingUp,
 } from 'lucide-react';
-import { Button, Input, Select } from '@smartleader/ui';
+import { Button, Input, Pagination, Select } from '@smartleader/ui';
 
 import { GoalsShell } from '../components/GoalsShell';
 import { TRACKING_SUMMARY, listTrackedGoals } from '../data/goal-tracking';
+import { PAGE_SIZE, rowsLabel } from '../lib/table';
 import { MONTH_SHORT, decimal2, farolFor, percent6, savedPercent } from '../rules';
 import type { Farol, MonthlyAppraisal, TrackedGoal } from '../types';
 import styles from '../styles/tracking.module.css';
@@ -175,6 +176,7 @@ function TrackedGoalCard({ goal, onAppraise }: TrackedGoalCardProps) {
 export function GoalTrackingView() {
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState('created');
+  const [page, setPage] = useState(1);
   const navigate = useNavigate();
 
   const goals = listTrackedGoals();
@@ -186,6 +188,14 @@ export function GoalTrackingView() {
       (g) => g.title.toLowerCase().includes(q) || g.ownerName.toLowerCase().includes(q),
     );
   }, [goals, query]);
+
+  /* Mesma página de 12 da lista de pessoas · duas listas do mesmo módulo
+     paginando diferente leem como bug. A página fica presa ao total para a
+     busca não deixar a lista vazia com rodapé cheio. */
+  const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const currentPage = Math.min(page, pageCount);
+  const firstRow = (currentPage - 1) * PAGE_SIZE;
+  const visible = filtered.slice(firstRow, firstRow + PAGE_SIZE);
 
   return (
     <GoalsShell planTabs>
@@ -222,7 +232,10 @@ export function GoalTrackingView() {
             placeholder="Pesquisar"
             iconLeading={<Search size={18} />}
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setPage(1);
+            }}
           />
         </div>
         <div className={styles.filterSelect}>
@@ -247,13 +260,23 @@ export function GoalTrackingView() {
       </div>
 
       <div className={styles.goals}>
-        {filtered.map((goal) => (
+        {visible.map((goal) => (
           <TrackedGoalCard
             key={goal.id}
             goal={goal}
             onAppraise={() => navigate(`/goals/plan/tracking/${goal.id}/appraise`)}
           />
         ))}
+      </div>
+
+      <div className={styles.pagination}>
+        <Pagination
+          page={currentPage}
+          totalPages={pageCount}
+          onPageChange={setPage}
+          variant="aligned-right"
+          resultsLabel={rowsLabel(firstRow, visible.length, filtered.length)}
+        />
       </div>
     </GoalsShell>
   );

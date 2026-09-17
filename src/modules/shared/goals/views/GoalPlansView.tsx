@@ -15,7 +15,7 @@ import {
   SlidersHorizontal,
   Target,
 } from 'lucide-react';
-import { Button, Input, Select, Tag } from '@smartleader/ui';
+import { Button, Input, Pagination, Select, Tag } from '@smartleader/ui';
 
 import { GoalsShell } from '../components/GoalsShell';
 import {
@@ -25,6 +25,7 @@ import {
   TOTAL_PLANS,
   listPeople,
 } from '../data/goal-plans';
+import { PAGE_SIZE, rowsLabel } from '../lib/table';
 import type { AppraisalStatus, PlanPerson, PlanStatus } from '../types';
 import styles from '../styles/plan.module.css';
 
@@ -225,6 +226,7 @@ function PlanOverview({ year, onYearChange }: { year: string; onYearChange: (v: 
 export function GoalPlansView() {
   const [year, setYear] = useState('2025');
   const [query, setQuery] = useState('');
+  const [page, setPage] = useState(1);
   const people = listPeople();
 
   const filtered = useMemo(() => {
@@ -232,6 +234,13 @@ export function GoalPlansView() {
     if (!q) return people;
     return people.filter((p) => p.name.toLowerCase().includes(q));
   }, [people, query]);
+
+  /* Página presa ao total · filtrar até sobrar menos páginas que a atual
+     deixaria a lista vazia com o rodapé dizendo que há registros. */
+  const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const currentPage = Math.min(page, pageCount);
+  const firstRow = (currentPage - 1) * PAGE_SIZE;
+  const visible = filtered.slice(firstRow, firstRow + PAGE_SIZE);
 
   return (
     <GoalsShell planTabs>
@@ -266,9 +275,19 @@ export function GoalPlansView() {
       </div>
 
       <div className={styles.rows}>
-        {filtered.map((person) => (
+        {visible.map((person) => (
           <PersonRow key={person.id} person={person} />
         ))}
+      </div>
+
+      <div className={styles.pagination}>
+        <Pagination
+          page={currentPage}
+          totalPages={pageCount}
+          onPageChange={setPage}
+          variant="aligned-right"
+          resultsLabel={rowsLabel(firstRow, visible.length, filtered.length)}
+        />
       </div>
     </GoalsShell>
   );

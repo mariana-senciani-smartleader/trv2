@@ -1,3 +1,9 @@
+/* Rodapé da lista · o `Pagination` do DS já alinha por dentro, aqui só o
+   respiro que separa da última linha. */
+.pagination {
+  margin-top: var(--sl-spacing-xl);
+}
+
 /* ---------- Visão geral ---------- */
 
 .overview {

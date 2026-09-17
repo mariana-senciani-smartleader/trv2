@@ -1,3 +1,8 @@
+/* Rodapé da lista · o `Pagination` do DS alinha por dentro, aqui só o respiro. */
+.pagination {
+  margin-top: var(--sl-spacing-xl);
+}
+
 /* ---------- Cards de resumo ---------- */
 
 .kpis {
