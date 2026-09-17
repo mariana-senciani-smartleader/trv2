@@ -4,7 +4,7 @@ import { Icon } from '@smartleader/ui';
 
 import { useComponentPicker } from '../../hooks/useComponentPicker';
 import { useDevMode } from '../../hooks/useDevMode';
-import { IDLE_DELAY_MS, usePointerIdle } from './usePointerIdle';
+import { usePointerInMenuColumn } from './usePointerInMenuColumn';
 import {
   PICKER_TOGGLE_LABEL_OFF,
   PICKER_TOGGLE_LABEL_ON,
@@ -230,7 +230,9 @@ export function ComponentPicker() {
   const { active, toggle } = useComponentPicker();
   const { barOpen } = useDevMode();
 
-  /* Ponteiro parado recolhe a aba, com duas exceções.
+  const pointerInMenu = usePointerInMenuColumn();
+
+  /* A aba fica recolhida fora da coluna do menu, com duas exceções.
 
      **Barra de dev aberta.** A barra aberta é a declaração de que há uma sessão
      de desenvolvimento em curso · nela as ferramentas ficam à vista, e recolher
@@ -240,7 +242,7 @@ export function ComponentPicker() {
 
      **Modo de seleção ligado.** Ali a aba é o X de saída e o indicador de que a
      seleção está ativa · esconder isso faria o modo parecer desligado. */
-  const idle = usePointerIdle(IDLE_DELAY_MS) && !active && !barOpen;
+  const tucked = !pointerInMenu && !active && !barOpen;
   const [copied, setCopied] = useState<string | null>(null);
   const timer = useRef<number | null>(null);
 
@@ -271,7 +273,7 @@ export function ComponentPicker() {
         className={[
           styles.toggleTab,
           active ? styles.toggleTabActive : '',
-          idle ? styles.toggleTabIdle : '',
+          tucked ? styles.toggleTabTucked : '',
         ]
           .filter(Boolean)
           .join(' ')}

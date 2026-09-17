@@ -141,36 +141,34 @@ Se o menu mudar e a sobreposição passar a incomodar, a saída estável é cola
 abas na borda do menu (`left: 86px`) em vez da borda da janela · custa a leitura
 de "afordância da janela", que é o que justifica o desenho encostado.
 
-## Ponteiro parado recolhe as abas
+## As abas aparecem com o ponteiro na coluna do menu
 
-Um segundo sem mover o mouse e as duas abas entram na lateral esquerda
-(`translateX(-100%)` + opacidade 0); o primeiro movimento as traz de volta. Quem
-decide é `devmode/usePointerIdle.ts`, usado pelos dois componentes · elas leem
-como um par mesmo vivendo em arquivos diferentes.
+Fora da coluna do menu lateral as duas abas ficam recolhidas na lateral esquerda
+(`translateX(-100%)` + opacidade 0); o ponteiro entrando na coluna as traz de
+volta. Quem decide é `devmode/usePointerInMenuColumn.ts`, usado pelos dois
+componentes · elas leem como um par mesmo vivendo em arquivos diferentes.
 
-Quatro decisões que o comportamento carrega:
+**A versão anterior reagia a movimento e recolhia por inatividade** (1s parado).
+Isso fazia as abas piscarem na tela inteira, inclusive pra quem estava só lendo
+conteúdo do outro lado da janela, e sumirem no meio de uma leitura. Ligar a
+aparição ao LUGAR onde elas moram é mais previsível: a ferramenta responde quando
+você vai até ela.
 
-- **Começa armado.** Se a página carrega e o mouse nunca se move, as abas se
-  recolhem sozinhas. O contrário deixaria a afordância pendurada pra sempre em
-  quem abriu a aba e foi fazer outra coisa.
+Decisões que o comportamento carrega:
+
+- **Geometria, não `mouseenter` no elemento.** As abas são `position: fixed` e
+  vivem fora do `<aside>` no DOM, mas por cima dele na tela (x 0 a 26, dentro dos
+  0 a 68 da coluna). Com listener de entrada/saída no elemento, mover o mouse do
+  menu pra cima da aba dispararia `mouseleave` justo no gesto de clicar nela.
+- **O retângulo é relido no máximo a cada 250ms**, não a cada evento ·
+  `getBoundingClientRect` força cálculo de layout, e a 60 eventos por segundo
+  isso é trabalho à toa. O intervalo cobre a troca de variante do menu, que muda
+  a largura da coluna.
+- **Ponteiro fora da janela recolhe.** Sem isso a aba ficaria pendurada quando o
+  mouse sai pela lateral esquerda.
 - **`:hover` e `:focus-visible` vencem o recolhimento**, por especificidade
   (`.toggleTab:hover` tem uma classe + uma pseudo-classe contra a classe só de
-  `.toggleTabIdle`). Sem isso, parar o mouse EM CIMA da aba pra clicar nela a
-  mandaria embora justo no momento do clique.
-- **A aba do seletor não recolhe com a barra de dev aberta.** Barra aberta é a
-  declaração de que há uma sessão de desenvolvimento em curso: nela as
-  ferramentas ficam à vista. Fechada a barra, tudo se recolhe junto · é o estado
-  de quem está olhando o produto, e não a ferramenta. Recolher só uma das duas
-  deixaria o par desemparelhado.
-- **Nem com o modo de seleção ligado.** Ali a aba é o X de saída e o indicador de
-  que a seleção está ativa · esconder isso faria o modo parecer desligado. Idem
-  pra aba da barra durante a reabertura, que já tem trajeto próprio.
-- **Só `mousemove`.** Rolagem e toque não são "mirar", e reagir a eles faria a
-  aba piscar em quem só está lendo a tela.
-
-Sob `prefers-reduced-motion` o recolhimento continua, sem o deslize: some a
-transição, não o `translateX`. Recolher apenas com opacidade deixaria um alvo
-invisível clicável na borda.
+  `.toggleTabTucked`).
 
 ## No modo de seleção, ponteiro só seleciona
 

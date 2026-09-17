@@ -125,16 +125,16 @@
     transform 0.18s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* Recolhida · ponteiro parado por 1s e a aba entra na lateral da janela.
+/* Recolhida · ponteiro fora da coluna do menu e a aba entra na lateral.
 
-   Sai pelo mesmo lado em que vive, e volta ao primeiro movimento do mouse (a
-   decisão de quando está em `usePointerIdle.ts`). A ferramenta deixa de disputar
-   atenção com a tela quando ninguém está mirando nela.
+   Sai pelo mesmo lado em que vive, e volta quando o mouse entra na coluna (a
+   decisão de quando está em `usePointerInMenuColumn.ts`). A ferramenta responde
+   quando você vai até ela, em vez de piscar a cada movimento na tela inteira.
 
    **`:hover` e `:focus-visible` vencem o recolhimento**, por especificidade:
    controle não escapa de baixo do cursor. Sem isso, parar o mouse EM CIMA da aba
    pra clicar nela a mandaria embora justo no momento do clique. */
-.toggleTabIdle {
+.toggleTabTucked {
   transform: translateX(-100%);
   opacity: 0;
 }
@@ -164,7 +164,7 @@
    borda, então o `translateX` fica e perde a transição. */
 @media (prefers-reduced-motion: reduce) {
   .toggleTab,
-  .toggleTabIdle {
+  .toggleTabTucked {
     transition: none;
   }
 }

@@ -371,16 +371,16 @@
   animation: devTabIn 0.17s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Recolhida · ponteiro parado por 1s e a aba entra na lateral da janela.
+/* Recolhida · ponteiro fora da coluna do menu e a aba entra na lateral.
 
-   Sai pelo mesmo lado em que vive, e volta ao primeiro movimento do mouse (a
-   decisão de quando está em `usePointerIdle.ts`). A ferramenta deixa de disputar
-   atenção com a tela quando ninguém está mirando nela.
+   Sai pelo mesmo lado em que vive, e volta quando o mouse entra na coluna (a
+   decisão de quando está em `usePointerInMenuColumn.ts`). A ferramenta responde
+   quando você vai até ela, em vez de piscar a cada movimento na tela inteira.
 
    **`:hover` e `:focus-visible` vencem o recolhimento**, por especificidade:
    controle não escapa de baixo do cursor. Sem isso, parar o mouse EM CIMA da aba
    pra clicar nela a mandaria embora justo no momento do clique. */
-.reopenHandleIdle {
+.reopenHandleTucked {
   transform: translateX(-100%);
   opacity: 0;
 }
@@ -442,7 +442,7 @@
      deslize. Recolher só com opacidade deixaria um alvo invisível clicável na
      borda, então o `translateX` fica e perde a transição. */
   .reopenHandle,
-  .reopenHandleIdle {
+  .reopenHandleTucked {
     transition: none;
   }
 }

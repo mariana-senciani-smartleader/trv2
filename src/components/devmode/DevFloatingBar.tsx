@@ -3,7 +3,7 @@ import { Crown, Shield, Users, User, Sparkles, Sun, Moon, Wrench, X } from 'luci
 import { Icon } from '@smartleader/ui';
 import { useProfile } from '../../hooks/useProfile';
 import { useDevMode } from '../../hooks/useDevMode';
-import { IDLE_DELAY_MS, usePointerIdle } from './usePointerIdle';
+import { usePointerInMenuColumn } from './usePointerInMenuColumn';
 import { useOnboarding } from '../../hooks/useOnboarding';
 import { useTheme } from '../../hooks/useTheme';
 import ProfileSwitchModal from '../layout/ProfileSwitchModal';
@@ -37,10 +37,11 @@ export default function DevFloatingBar() {
   /* Espelho do `closing` na volta · a aba sai deslizando antes de a barra
      entrar, e a barra entra com a classe que faz o trajeto ao contrário. */
   const [opening, setOpening] = useState(false);
-  /* Ponteiro parado recolhe a aba pra dentro da lateral · mesma regra da aba do
+  /* Fora da coluna do menu a aba fica recolhida · mesma regra da aba do
      seletor, pra as duas lerem como um par. Não vale durante a reabertura
      (`opening`), que já tem trajeto próprio e não pode ser interrompido. */
-  const idle = usePointerIdle(IDLE_DELAY_MS) && !opening;
+  const pointerInMenu = usePointerInMenuColumn();
+  const tucked = !pointerInMenu && !opening;
   const timers = useRef<number[]>([]);
 
   useEffect(
@@ -96,9 +97,9 @@ export default function DevFloatingBar() {
         className={[
           styles.reopenHandle,
           opening ? styles.reopenHandleLeaving : '',
-          /* Recolhe com o ponteiro parado, igual à aba do seletor · as duas se
+          /* Recolhe fora da coluna do menu, igual à aba do seletor · as duas se
              comportam como um par, mesmo vivendo em componentes diferentes. */
-          idle ? styles.reopenHandleIdle : '',
+          tucked ? styles.reopenHandleTucked : '',
         ]
           .filter(Boolean)
           .join(' ')}
