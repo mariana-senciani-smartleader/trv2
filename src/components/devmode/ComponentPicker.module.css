@@ -107,6 +107,7 @@
 .toggleTab {
   position: fixed;
   left: 0;
+  overflow: hidden;
   bottom: 83px;
   z-index: 2147482900;
   display: grid;
@@ -121,22 +122,38 @@
   color: var(--sl-text-quaternary);
   cursor: pointer;
   opacity: 0.7;
-  transition: opacity 0.15s ease, color 0.15s ease, width 0.15s ease,
-    transform 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: opacity 0.15s ease, color 0.15s ease,
+    width 0.18s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* Recolhida · ponteiro fora da coluna do menu e a aba entra na lateral.
+/* Recolhida · ponteiro fora da coluna do menu e a aba encolhe numa microaba.
 
-   Sai pelo mesmo lado em que vive, e volta quando o mouse entra na coluna (a
-   decisão de quando está em `usePointerInMenuColumn.ts`). A ferramenta responde
-   quando você vai até ela, em vez de piscar a cada movimento na tela inteira.
+   **Encolhe, não some.** Sobram 4px colados na borda, sem ícone · o suficiente
+   pra dizer "tem algo aqui" e nada além disso. Sumir por completo apagava a
+   pista: quem não sabe que a ferramenta existe nunca vai levar o mouse até a
+   coluna pra descobrir.
 
-   **`:hover` e `:focus-visible` vencem o recolhimento**, por especificidade:
-   controle não escapa de baixo do cursor. Sem isso, parar o mouse EM CIMA da aba
-   pra clicar nela a mandaria embora justo no momento do clique. */
+   Os 4px são geometria desta peça, não espaço do sistema · por isso número cru e
+   não `--sl-spacing-xs`, que por acaso vale o mesmo (invariante 18).
+
+   O ícone sai por opacidade e a aba tem `overflow: hidden`, senão ele vazaria
+   pra fora dos 4px enquanto a largura anima.
+
+   **`:hover` e `:focus-visible` devolvem a aba inteira**, por especificidade:
+   mirar nos 4px é o gesto de chamá-la de volta. */
 .toggleTabTucked {
-  transform: translateX(-100%);
+  width: 4px;
+  opacity: 0.4;
+}
+
+.toggleTabTucked > * {
   opacity: 0;
+}
+
+/* O ícone acompanha a largura · transição própria e mais curta, pra ele sumir
+   antes de a aba terminar de encolher e não parecer espremido. */
+.toggleTab > * {
+  transition: opacity 0.12s ease;
 }
 
 .toggleTab:hover,
@@ -144,7 +161,6 @@
   width: 32px;
   color: var(--sl-text-secondary);
   opacity: 1;
-  transform: none;
 }
 
 /* Ligado · a aba assume a cor da marca e não recua mais. O estado precisa ler

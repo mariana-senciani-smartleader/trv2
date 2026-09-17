@@ -143,9 +143,15 @@ de "afordância da janela", que é o que justifica o desenho encostado.
 
 ## As abas aparecem com o ponteiro na coluna do menu
 
-Fora da coluna do menu lateral as duas abas ficam recolhidas na lateral esquerda
-(`translateX(-100%)` + opacidade 0); o ponteiro entrando na coluna as traz de
-volta. Quem decide é `devmode/usePointerInMenuColumn.ts`, usado pelos dois
+Fora da coluna do menu lateral as duas abas **encolhem numa microaba de 4px sem
+ícone**, colada na borda; o ponteiro entrando na coluna as devolve inteiras
+(26px, ícone à mostra).
+
+**Encolher, não sumir.** Sumir por completo apagava a pista: quem não sabe que a
+ferramenta existe nunca ia levar o mouse até a coluna pra descobrir. Os 4px dizem
+"tem algo aqui" e nada além disso. Eles são geometria desta peça, não espaço do
+sistema · por isso número cru e não `--sl-spacing-xs`, que por acaso vale o mesmo
+(invariante 18). Quem decide é `devmode/usePointerInMenuColumn.ts`, usado pelos dois
 componentes · elas leem como um par mesmo vivendo em arquivos diferentes.
 
 **A versão anterior reagia a movimento e recolhia por inatividade** (1s parado).
@@ -166,9 +172,12 @@ Decisões que o comportamento carrega:
   a largura da coluna.
 - **Ponteiro fora da janela recolhe.** Sem isso a aba ficaria pendurada quando o
   mouse sai pela lateral esquerda.
-- **`:hover` e `:focus-visible` vencem o recolhimento**, por especificidade
+- **`:hover` e `:focus-visible` devolvem a aba inteira**, por especificidade
   (`.toggleTab:hover` tem uma classe + uma pseudo-classe contra a classe só de
-  `.toggleTabTucked`).
+  `.toggleTabTucked`) · mirar nos 4px é o gesto de chamá-la de volta.
+- **A aba clipa o conteúdo** (`overflow: hidden`) e o ícone sai por opacidade,
+  com transição mais curta que a da largura · sem isso ele vazaria pra fora dos
+  4px e pareceria espremido enquanto a aba encolhe.
 
 ## No modo de seleção, ponteiro só seleciona
 
