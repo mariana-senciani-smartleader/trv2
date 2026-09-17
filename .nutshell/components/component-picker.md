@@ -151,7 +151,32 @@ Fora da coluna do menu lateral as duas abas **encolhem numa microaba de 4px sem
 ferramenta existe nunca ia levar o mouse até a coluna pra descobrir. Os 4px dizem
 "tem algo aqui" e nada além disso. Eles são geometria desta peça, não espaço do
 sistema · por isso número cru e não `--sl-spacing-xs`, que por acaso vale o mesmo
-(invariante 18). Quem decide é `devmode/usePointerInMenuColumn.ts`, usado pelos dois
+(invariante 18).
+
+**E a microaba precisa contrastar, senão ela não existe.** Na primeira tentativa
+ela herdou o fundo claro da aba inteira: branco a 40% sobre o SideMenu branco,
+razão de contraste **1.00** · invisível, e indistinguível de um bug. O fundo
+agora é `--sl-text-primary`, o único token que inverte com o tema (escuro no
+claro, claro no escuro) · o DS não tem token de superfície invertida, e usar um
+token de texto como fundo é o mais próximo disso. A 0.55 dá **3.8** contra o
+menu: lê como vinco, não disputa atenção.
+
+### A sequência de fechar a barra
+
+Fechar a `DevFloatingBar` encadeia três movimentos, nesta ordem:
+
+1. a barra desliza até a borda esquerda (`devBarSlideOut`, 0.22s)
+2. a aba entra por aquele lado e fica **inteira**, com ícone
+3. passados 500ms, retrai pra microaba
+
+O passo 3 existe por causa de onde o ponteiro está: no instante do fechamento ele
+está no botão de fechar, no rodapé da barra, e não na coluna do menu · a regra de
+posição encolheria a aba na hora, e quem clicou veria a barra sumir e nada
+aparecer. A carência está em `useLingerAfterClose.ts` e vale pras duas abas, que
+retraem juntas.
+
+Medido: 350ms a aba tem 19px (entrando), 600ms tem 26px (inteira), 900ms tem 5px
+(retraindo), 1300ms assenta em 4px. Quem decide é `devmode/usePointerInMenuColumn.ts`, usado pelos dois
 componentes · elas leem como um par mesmo vivendo em arquivos diferentes.
 
 **A versão anterior reagia a movimento e recolhia por inatividade** (1s parado).

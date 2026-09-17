@@ -5,6 +5,7 @@ import { Icon } from '@smartleader/ui';
 import { useComponentPicker } from '../../hooks/useComponentPicker';
 import { useDevMode } from '../../hooks/useDevMode';
 import { usePointerInMenuColumn } from './usePointerInMenuColumn';
+import { useLingerAfterClose } from './useLingerAfterClose';
 import {
   PICKER_TOGGLE_LABEL_OFF,
   PICKER_TOGGLE_LABEL_ON,
@@ -242,7 +243,10 @@ export function ComponentPicker() {
 
      **Modo de seleção ligado.** Ali a aba é o X de saída e o indicador de que a
      seleção está ativa · esconder isso faria o modo parecer desligado. */
-  const tucked = !pointerInMenu && !active && !barOpen;
+  /* Mesma carência da aba vizinha ao fechar a barra · as duas encolhem juntas,
+     500ms depois, em vez de uma sumir enquanto a outra ainda se apresenta. */
+  const lingering = useLingerAfterClose(barOpen);
+  const tucked = !pointerInMenu && !active && !barOpen && !lingering;
   const [copied, setCopied] = useState<string | null>(null);
   const timer = useRef<number | null>(null);
 

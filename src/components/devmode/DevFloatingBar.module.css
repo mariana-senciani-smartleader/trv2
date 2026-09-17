@@ -389,7 +389,16 @@
    mirar nos 4px é o gesto de chamá-la de volta. */
 .reopenHandleTucked {
   width: 4px;
-  opacity: 0.4;
+  /* A microaba precisa CONTRASTAR com o menu, senão ela não existe: clara sobre
+     o SideMenu branco dava razão de contraste 1.00 · literalmente invisível.
+
+     `--sl-text-primary` é o único token que inverte com o tema (escuro no claro,
+     claro no escuro) · o DS não tem um token de superfície invertida, e usar um
+     token de texto como fundo é o mais próximo disso. A 0.55 ele vira um cinza
+     médio: visível como vinco, discreto como afordância. */
+  background: var(--sl-text-primary);
+  border-color: transparent;
+  opacity: 0.55;
 }
 
 .reopenHandleTucked > * {

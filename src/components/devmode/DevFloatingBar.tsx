@@ -4,6 +4,7 @@ import { Icon } from '@smartleader/ui';
 import { useProfile } from '../../hooks/useProfile';
 import { useDevMode } from '../../hooks/useDevMode';
 import { usePointerInMenuColumn } from './usePointerInMenuColumn';
+import { useLingerAfterClose } from './useLingerAfterClose';
 import { useOnboarding } from '../../hooks/useOnboarding';
 import { useTheme } from '../../hooks/useTheme';
 import ProfileSwitchModal from '../layout/ProfileSwitchModal';
@@ -41,7 +42,11 @@ export default function DevFloatingBar() {
      seletor, pra as duas lerem como um par. Não vale durante a reabertura
      (`opening`), que já tem trajeto próprio e não pode ser interrompido. */
   const pointerInMenu = usePointerInMenuColumn();
-  const tucked = !pointerInMenu && !opening;
+  /* Fechou a barra: a aba aparece inteira e só depois encolhe · a sequência é
+     desliza, vira aba, retrai. Sem isso ela nasceria já microaba, porque o
+     ponteiro está no botão de fechar e não na coluna. */
+  const lingering = useLingerAfterClose(barOpen);
+  const tucked = !pointerInMenu && !opening && !lingering;
   const timers = useRef<number[]>([]);
 
   useEffect(
