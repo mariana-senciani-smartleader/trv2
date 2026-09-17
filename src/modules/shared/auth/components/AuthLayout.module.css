@@ -1,0 +1,199 @@
+/* Split do login · proporção e breakpoints herdados da tela já aprovada no app
+   (volumes/app · layouts/login.vue, branch trunk):
+
+     < 768px          · a arte some, o formulário ocupa a tela inteira
+     768px a 1370px   · formulário em 40vw
+     >= 1371px        · formulário em clamp(540px, 33vw, 780px)
+
+   Sem moldura: os dois painéis sangram até a borda da viewport em qualquer
+   resolução (o padding externo antigo desenhava faixas claras nas bordas). */
+.split {
+  display: grid;
+  width: 100%;
+  min-height: 100svh;
+  overflow: hidden;
+  background-color: var(--sl-bg-primary);
+}
+
+@media (min-width: 768px) {
+  .split {
+    grid-template-columns: minmax(0, 1fr) 40vw;
+    height: 100svh;
+  }
+}
+
+@media (min-width: 1371px) {
+  .split {
+    grid-template-columns: minmax(0, 1fr) clamp(540px, 33vw, 780px);
+  }
+}
+
+/* Tela muito baixa (notebook curto, navegador com barras): solta a altura pro
+   formulário rolar em vez de comprimir. Mesmo escape do app. */
+@media (max-height: 500px) {
+  .split {
+    height: auto;
+  }
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 100svh;
+  height: 100%;
+  overflow-y: auto;
+  padding: var(--sl-spacing-2xl) var(--sl-spacing-3xl);
+  background-color: var(--sl-bg-primary);
+}
+
+@media (min-width: 768px) {
+  .panel {
+    min-height: 0;
+    /* 20px / clamp(32px, 4vw, 64px) do app, escritos em token. */
+    padding: var(--sl-spacing-2xl) clamp(var(--sl-spacing-4xl), 4vw, var(--sl-spacing-7xl));
+  }
+}
+
+.panelToolbar {
+  display: flex;
+  justify-content: flex-end;
+  flex-shrink: 0;
+}
+
+.panelInner {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* margin-block auto centra o bloco quando sobra altura e o empurra pro topo
+   quando falta · diferente de justify-content: center, não deixa o começo do
+   formulário inalcançável no scroll em telas baixas.
+
+   O ritmo vertical é o mesmo da tela do app (volumes/app · layouts/login.vue):
+   logo → título 24px, título → subtítulo 6px (gap do .copy), subtítulo →
+   formulário 28px, formulário → rodapé 28px · os 28px agora têm token próprio
+   (--sl-spacing-3-5xl), criado no DS para este ritmo.
+   Por isso o .stack não usa gap: cada distância é própria, não uniforme. */
+.stack {
+  display: flex;
+  width: 100%;
+  max-width: clamp(340px, 22vw, 420px);
+  margin-inline: auto;
+  margin-block: auto;
+  padding-block: var(--sl-spacing-3xl);
+  flex-direction: column;
+  gap: 0;
+}
+
+.stack .logo {
+  margin-bottom: var(--sl-spacing-3xl);
+}
+
+.stack .copy {
+  margin-bottom: var(--sl-spacing-3-5xl);
+}
+
+.footerSlot {
+  margin-top: var(--sl-spacing-3-5xl);
+}
+
+@media (max-height: 760px) {
+  .stack .logo {
+    margin-bottom: var(--sl-spacing-2xl);
+  }
+
+  .stack .copy,
+  .footerSlot {
+    margin-block: var(--sl-spacing-3xl);
+  }
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+  height: 32px;
+}
+
+.logoMark {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+}
+
+.logoWordmark {
+  height: 18px;
+  width: auto;
+}
+
+[data-theme="dark"] .logoWordmark {
+  filter: brightness(0) invert(1);
+}
+
+.copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-sm);
+  text-align: start;
+}
+
+/* 28px/36px no app · display-sm (30px) é o degrau equivalente na escala. */
+.title {
+  margin: 0;
+  font-size: var(--sl-display-sm);
+  font-weight: var(--sl-font-semibold);
+  line-height: 1.25;
+  color: var(--sl-text-primary);
+  text-wrap: balance;
+}
+
+.description {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}
+
+.centered {
+  position: relative;
+  display: flex;
+  min-height: 100svh;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sl-spacing-6xl) var(--sl-spacing-xl);
+  background-color: var(--sl-bg-secondary);
+}
+
+.centeredToolbar {
+  position: absolute;
+  top: var(--sl-spacing-4xl);
+  right: var(--sl-spacing-4xl);
+}
+
+.centeredInner {
+  width: 100%;
+  max-width: 448px;
+}
+
+.centeredHeader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sl-spacing-3xl);
+  margin-bottom: var(--sl-spacing-4xl);
+  text-align: center;
+}
+
+.card {
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-lg);
+  background-color: var(--sl-bg-primary);
+  padding: var(--sl-spacing-4xl);
+}
+
+.footer {
+  margin-top: var(--sl-spacing-xl);
+}

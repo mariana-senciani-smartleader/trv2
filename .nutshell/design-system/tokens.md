@@ -57,6 +57,7 @@ Mais detalhes em [typography.md](typography.md).
 
 ```css
 --sl-spacing-xs: 4px → --sl-spacing-10xl: 128px
+--sl-spacing-3-5xl: 28px  (único degrau intermediário · entre 3xl 24px e 4xl 32px)
 ```
 
 ## Border Radius
@@ -100,6 +101,14 @@ jeito que as exceções de fonte e de cor.
 | `--sl-radius-*` | 4, 6, 8, 10, 12, 16, 20, `full` (9999) |
 | `--sl-text-*` (tamanho) | 12, 14, 16, 18, 20 |
 | cor | a paleta inteira deste arquivo · o mais próximo se decide por distância perceptual, não por hex parecido |
+
+**Dívida que chega por merge entra no teto com o número que tem.** Em 17/09/2026
+o merge com a `main` trouxe a tela de login nova, com 25 cores fixas em dois
+arquivos · eles entraram no `CEILING` com esse número, não foram corrigidos. A
+catraca continua valendo (não podem piorar) e o conserto fica pra quem mexer na
+tela. Corrigir código recém-aprovado de outra frente dentro de um PR de
+infraestrutura é o tipo de coisa que transforma revisão de 10 minutos em uma
+hora.
 
 **Empate resolve pro menor**, dizendo que houve empate: 10px de padding fica em
 8px, não em 12px, e o aviso cita os dois. Apertar é menos arriscado que afastar ·

@@ -200,6 +200,10 @@
   --sl-spacing-xl: 16px;
   --sl-spacing-2xl: 20px;
   --sl-spacing-3xl: 24px;
+  /* Degrau intermediário · única metade da escala. Criado para o ritmo do
+     login (28px). Espelha @smartleader/ui-tokens · pendente de criação no
+     Figma DS 4.0, que ainda pula de 24 para 32. */
+  --sl-spacing-3-5xl: 28px;
   --sl-spacing-4xl: 32px;
   --sl-spacing-5xl: 40px;
   --sl-spacing-6xl: 48px;

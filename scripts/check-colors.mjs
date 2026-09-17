@@ -57,6 +57,11 @@ if (!existsSync(SRC)) process.exit(0);
  * O número é quantas cores fixas o arquivo tinha. Só pode DIMINUIR.
  * Limpou o arquivo? baixe o número, ou apague a linha se zerou. */
 const CEILING = {
+  /* Chegaram no merge com a main de 17/09/2026 (redesign do login) · dívida
+     herdada, não criada aqui. Entram com o número que tinham pra a catraca
+     continuar valendo: eles não podem piorar, e quem mexer na tela baixa. */
+  'modules/shared/auth/components/LoginInsightCarousel.module.css': 19,
+  'modules/shared/auth/components/AuthAside.module.css': 6,
   'modules/admin/smartapps/styles/smartappDetail.module.css': 295,
   'modules/shared/onboarding/steps/_assessment.module.css': 55,
   'modules/shared/onboarding/steps/training.module.css': 38,

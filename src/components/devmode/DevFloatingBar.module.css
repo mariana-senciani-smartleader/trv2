@@ -72,9 +72,27 @@
 }
 
 /* Elemento único · pílula colapsada que morfa na barra completa.
-   Largura expandida fixa (medida no runtime · ~248px pros 5 controles +
-   3 separadores). Atualizar se o conjunto de controles mudar. */
+   A largura expandida é DERIVADA dos controles (não medida à mão): ao
+   adicionar ou remover um botão/separador, atualize apenas --dev-bar-items
+   ou --dev-bar-separators abaixo · o cálculo acompanha. As mesmas variáveis
+   alimentam o tamanho do botão, o gap e o separador, então a conta não tem
+   como divergir do layout real. */
 .bar {
+  --dev-bar-items: 6;
+  --dev-bar-separators: 3;
+  --dev-bar-item-size: 36px;
+  --dev-bar-gap: 4px;
+  --dev-bar-sep-line: 1px;
+  --dev-bar-sep-margin: 2px;
+  --dev-bar-padding-x: 8px;
+  --dev-bar-sep-space: calc(var(--dev-bar-sep-line) + var(--dev-bar-sep-margin) * 2);
+  --dev-bar-expanded-width: calc(
+    var(--dev-bar-items) * var(--dev-bar-item-size) +
+    var(--dev-bar-separators) * var(--dev-bar-sep-space) +
+    (var(--dev-bar-items) + var(--dev-bar-separators) - 1) * var(--dev-bar-gap) +
+    var(--dev-bar-padding-x) * 2
+  );
+
   display: flex;
   align-items: center;
   justify-content: center;
@@ -101,10 +119,12 @@
 
 .dock:hover .bar,
 .dock:focus-within .bar,
+/* Saindo, a barra mantém a largura expandida · encolher e deslizar ao mesmo
+   tempo lê como dois movimentos disputando. */
 .dockClosing .bar {
-  width: 248px;
+  width: var(--dev-bar-expanded-width);
   height: 48px;
-  padding: 6px 8px;
+  padding: 6px var(--dev-bar-padding-x);
   border-radius: var(--sl-radius-full, 999px);
   cursor: default;
   /* expandindo · caixa cresce imediatamente */
@@ -120,7 +140,7 @@
 .content {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--dev-bar-gap);
   opacity: 0;
   transform: scale(0.9);
   pointer-events: none;
@@ -144,11 +164,11 @@
 
 /* Separator vertical entre grupos */
 .separator {
-  width: 1px;
+  width: var(--dev-bar-sep-line);
   height: 22px;
   background-color: var(--sl-dev-border-default);
   flex-shrink: 0;
-  margin: 0 2px;
+  margin: 0 var(--dev-bar-sep-margin);
 }
 
 /* === Toolbar buttons · Figma-style 36x36 com tooltip === */
@@ -157,8 +177,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: var(--dev-bar-item-size);
+  height: var(--dev-bar-item-size);
   padding: 0;
   border: none;
   border-radius: 8px;
@@ -166,6 +186,7 @@
   color: var(--sl-dev-text-secondary);
   cursor: pointer;
   flex-shrink: 0;
+  text-decoration: none;
   transition: background 0.15s ease, color 0.15s ease, transform 0.12s ease;
 }
 
