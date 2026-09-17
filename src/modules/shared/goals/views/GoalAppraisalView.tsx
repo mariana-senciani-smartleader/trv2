@@ -19,6 +19,8 @@ import { AttachEvidenceModal } from '../components/AttachEvidenceModal';
 import { DiscardChangesModal } from '../components/DiscardChangesModal';
 import { GoalHistoryModal } from '../components/GoalHistoryModal';
 import { useToast } from '../../../../hooks/useToast';
+import { TableFooter } from '../components/TableFooter';
+import { usePagination } from '../hooks/usePagination';
 
 import { findTrackedGoal, saveAppraisal } from '../data/goal-tracking';
 import {
@@ -88,6 +90,12 @@ function GoalAppraisal({ goal }: { goal: TrackedGoal }) {
   const [initialRows] = useState<DraftRow[]>(() => appraisableMonths(goal).map(toDraft));
   const [confirmingLeave, setConfirmingLeave] = useState(false);
   const { show: showToast } = useToast();
+
+  /* A tabela mostra a fatia da página; o cálculo continua lendo `rows` inteiro ·
+     acumulado e totais são do ANO, não da página. Com o primeiro degrau em 12 a
+     página cabe o ano todo, então na prática não corta · o seletor existe pela
+     consistência com o legado. */
+  const { visible: visibleRows, footer } = usePagination(rows);
   const [error, setError] = useState<string | null>(null);
   /** Mês cujo modal de anexos está aberto · `null` quando fechado. */
   const [attachingMonth, setAttachingMonth] = useState<number | null>(null);
@@ -268,7 +276,7 @@ function GoalAppraisal({ goal }: { goal: TrackedGoal }) {
                   digitado, ainda não salvo. Por isso usa `preview*`, que o nome
                   já declara · o servidor não conhece o que não foi enviado. Ao
                   salvar, ele devolve as estatísticas de verdade. */}
-              {rows.map((row) => {
+              {visibleRows.map((row) => {
                 const source = goal.months[row.monthIndex];
                 const planned = row.planned === '' ? null : Number(row.planned);
                 const actual = row.actual === '' ? null : Number(row.actual);
@@ -376,9 +384,10 @@ function GoalAppraisal({ goal }: { goal: TrackedGoal }) {
           </table>
         </div>
 
-        <p className={styles.recordCount}>
-          Exibindo 1 a {rows.length} de {rows.length} registros
-        </p>
+        {/* Seletor de linhas por página + contagem, como no legado. O primeiro
+            degrau é 12 de propósito: é o ano inteiro numa página só, e o 10 do
+            legado partia dezembro para uma segunda página sem motivo. */}
+        <TableFooter id="appraisal" {...footer} />
       </div>
 
       {attaching && (

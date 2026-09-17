@@ -1,0 +1,34 @@
+/* Rodapé das listas · seletor de linhas por página + contagem + paginação. */
+
+.footer {
+  margin-top: var(--sl-spacing-xl);
+}
+
+.results {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}
+
+/* Largura do campo pelo maior número da escala ("100") mais o chevron · deixar
+   o Select decidir faria o rodapé pular de largura ao trocar de degrau. */
+.sizeField {
+  width: 96px;
+  flex-shrink: 0;
+}
+
+.sizeLabel {
+  white-space: nowrap;
+}
+
+.separator {
+  color: var(--sl-text-quaternary);
+}
+
+@media (max-width: 720px) {
+  .results {
+    flex-wrap: wrap;
+  }
+}

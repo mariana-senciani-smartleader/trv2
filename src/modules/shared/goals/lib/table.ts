@@ -6,8 +6,17 @@
  * duas tabelas com páginas de tamanhos diferentes leem como bug.
  */
 
-/** Linhas por página nas listas do produto. */
+/** Linhas por página que a lista abre · primeiro degrau do seletor. */
 export const PAGE_SIZE = 12;
+
+/**
+ * Degraus do seletor de linhas por página.
+ *
+ * O legado abre em 10; aqui o primeiro degrau é 12, que é o tamanho de página
+ * do módulo. Os outros três seguem o legado, então quem vem de lá encontra os
+ * mesmos números.
+ */
+export const PAGE_SIZE_OPTIONS = [12, 25, 50, 100];
 
 /**
  * Rodapé da tabela · "Exibindo 1 a 12 de 19 registros".
