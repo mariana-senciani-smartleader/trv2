@@ -75,6 +75,51 @@ Mais detalhes em [typography.md](typography.md).
 --sl-paragraph-max-width: 720px;
 ```
 
+## Valor pedido vira token · e isso é dito
+
+Quando o pedido traz um número cru que a escala de token cobre (padding, gap,
+margin, raio, tamanho de fonte, cor), **aplica-se o token mais próximo** e
+avisa-se no mesmo momento. O contrário é o que produziu os 618 hardcodes de cor:
+ninguém escolheu fugir do sistema, o valor cru só entrou porque era o que estava
+escrito no pedido.
+
+Formato do aviso · uma linha, com o número pedido, o aplicado e a saída:
+
+> Foi aplicado padding de 8px por ser token do DS (`--sl-spacing-md`). Se
+> precisar de 9px mesmo, confirme.
+
+**Valor fora da escala só entra com confirmação explícita** · "confirme" não é
+"já apliquei e depois vemos". Confirmado, ele vira exceção registrada, do mesmo
+jeito que as exceções de fonte e de cor.
+
+### As escadas
+
+| Escala | Valores |
+| --- | --- |
+| `--sl-spacing-*` | 4, 6, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 96, 128 |
+| `--sl-radius-*` | 4, 6, 8, 10, 12, 16, 20, `full` (9999) |
+| `--sl-text-*` (tamanho) | 12, 14, 16, 18, 20 |
+| cor | a paleta inteira deste arquivo · o mais próximo se decide por distância perceptual, não por hex parecido |
+
+**Empate resolve pro menor**, dizendo que houve empate: 10px de padding fica em
+8px, não em 12px, e o aviso cita os dois. Apertar é menos arriscado que afastar ·
+espaço a mais quebra alinhamento de grade, espaço a menos raramente quebra algo.
+
+### Onde a regra NÃO vale
+
+Número que não é do vocabulário do DS não tem token mais próximo, e forçar um
+seria pior que o valor cru:
+
+- **Coordenada de posicionamento medida** · as abas de dev em `bottom: 28px` e
+  `83px` saem do centro do ícone do item do menu, não de uma escala de espaço.
+- **Geometria de componente** · `width: 26px` de uma aba, `1px` de borda.
+- **Unidade relativa** · `%`, `vw`, `vh`, `translateX(-100%)`.
+- **Tempo e z-index** · duração de transição, camada de empilhamento.
+
+A pergunta que separa: *"esse número descreve espaço, cor, raio ou texto do
+sistema, ou descreve a geometria desta peça?"* O primeiro tem token. O segundo
+tem motivo, e o motivo vai no comentário.
+
 ## Regras
 
 - **NUNCA** hardcode cores, spacing, font-sizes ou radius em componentes. Usar sempre `var(--sl-*)`.
