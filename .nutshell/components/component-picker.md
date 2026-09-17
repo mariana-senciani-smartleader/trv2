@@ -158,8 +158,12 @@ ela herdou o fundo claro da aba inteira: branco a 40% sobre o SideMenu branco,
 razão de contraste **1.00** · invisível, e indistinguível de um bug. O fundo
 agora é `--sl-text-primary`, o único token que inverte com o tema (escuro no
 claro, claro no escuro) · o DS não tem token de superfície invertida, e usar um
-token de texto como fundo é o mais próximo disso. A 0.55 dá **3.8** contra o
-menu: lê como vinco, não disputa atenção.
+token de texto como fundo é o mais próximo disso.
+
+A opacidade calibra o peso: **0.35, que dá 2.17** contra o menu. Começou em 0.55
+(3.8) e desceu por decisão de design · o vinco aparece pra quem passa o olho pela
+borda e não puxa atenção de quem está lendo a tela. Abaixo disso volta a virar a
+ausência que a microaba existe pra evitar.
 
 ### A sequência de fechar a barra
 

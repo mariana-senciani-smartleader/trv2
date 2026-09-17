@@ -394,11 +394,15 @@
 
      `--sl-text-primary` é o único token que inverte com o tema (escuro no claro,
      claro no escuro) · o DS não tem um token de superfície invertida, e usar um
-     token de texto como fundo é o mais próximo disso. A 0.55 ele vira um cinza
-     médio: visível como vinco, discreto como afordância. */
+     token de texto como fundo é o mais próximo disso.
+
+     A opacidade calibra o quanto ela pesa. 0.35 dá um cinza claro contra o menu:
+     o vinco aparece pra quem passa o olho pela borda e não puxa atenção de quem
+     está lendo a tela. É o mínimo sustentável · abaixo disso volta a virar a
+     ausência que a microaba existe pra evitar. */
   background: var(--sl-text-primary);
   border-color: transparent;
-  opacity: 0.55;
+  opacity: 0.35;
 }
 
 .reopenHandleTucked > * {
