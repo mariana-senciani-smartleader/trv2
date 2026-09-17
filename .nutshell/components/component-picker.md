@@ -157,10 +157,14 @@ Quatro decisões que o comportamento carrega:
   (`.toggleTab:hover` tem uma classe + uma pseudo-classe contra a classe só de
   `.toggleTabIdle`). Sem isso, parar o mouse EM CIMA da aba pra clicar nela a
   mandaria embora justo no momento do clique.
-- **A aba do seletor não recolhe com o modo ligado.** Ali ela é o X de saída e o
-  indicador de que a seleção está ativa · esconder isso faria o modo parecer
-  desligado. Idem pra aba da barra durante a reabertura, que já tem trajeto
-  próprio.
+- **A aba do seletor não recolhe com a barra de dev aberta.** Barra aberta é a
+  declaração de que há uma sessão de desenvolvimento em curso: nela as
+  ferramentas ficam à vista. Fechada a barra, tudo se recolhe junto · é o estado
+  de quem está olhando o produto, e não a ferramenta. Recolher só uma das duas
+  deixaria o par desemparelhado.
+- **Nem com o modo de seleção ligado.** Ali a aba é o X de saída e o indicador de
+  que a seleção está ativa · esconder isso faria o modo parecer desligado. Idem
+  pra aba da barra durante a reabertura, que já tem trajeto próprio.
 - **Só `mousemove`.** Rolagem e toque não são "mirar", e reagir a eles faria a
   aba piscar em quem só está lendo a tela.
 

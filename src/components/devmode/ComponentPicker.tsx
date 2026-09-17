@@ -3,6 +3,7 @@ import { useLocation } from 'react-router';
 import { Icon } from '@smartleader/ui';
 
 import { useComponentPicker } from '../../hooks/useComponentPicker';
+import { useDevMode } from '../../hooks/useDevMode';
 import { IDLE_DELAY_MS, usePointerIdle } from './usePointerIdle';
 import {
   PICKER_TOGGLE_LABEL_OFF,
@@ -227,10 +228,19 @@ function PickerOverlay({ onCopy }: { onCopy: (payload: string) => void }) {
    desenvolvimento · em produção o componente não renderiza nada. */
 export function ComponentPicker() {
   const { active, toggle } = useComponentPicker();
-  /* Ponteiro parado recolhe a aba · mas NÃO enquanto o modo está ligado: ali a
-     aba é o X de saída e o indicador de que a seleção está ativa, e esconder
-     isso faria o modo parecer desligado. */
-  const idle = usePointerIdle(IDLE_DELAY_MS) && !active;
+  const { barOpen } = useDevMode();
+
+  /* Ponteiro parado recolhe a aba, com duas exceções.
+
+     **Barra de dev aberta.** A barra aberta é a declaração de que há uma sessão
+     de desenvolvimento em curso · nela as ferramentas ficam à vista, e recolher
+     só uma das duas deixaria o par desemparelhado. Fechada a barra, tudo se
+     recolhe junto, que é o estado de quem está olhando o produto e não a
+     ferramenta.
+
+     **Modo de seleção ligado.** Ali a aba é o X de saída e o indicador de que a
+     seleção está ativa · esconder isso faria o modo parecer desligado. */
+  const idle = usePointerIdle(IDLE_DELAY_MS) && !active && !barOpen;
   const [copied, setCopied] = useState<string | null>(null);
   const timer = useRef<number | null>(null);
 
