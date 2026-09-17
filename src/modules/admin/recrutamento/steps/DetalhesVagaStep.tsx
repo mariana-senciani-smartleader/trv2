@@ -13,7 +13,7 @@ import {
   WORKING_HOURS_OPTIONS,
 } from '../data/nova-vaga-options';
 import { getLanguageOptionsWithFlags } from '../data/language-options-with-flags';
-import { useToast } from '../hooks/useToast';
+import { useToast } from '../../../../hooks/useToast';
 import type {
   NovaVagaErrors,
   NovaVagaState,

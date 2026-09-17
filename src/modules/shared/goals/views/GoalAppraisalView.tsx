@@ -16,7 +16,9 @@ import { Alert, Button } from '@smartleader/ui';
 
 import { csvFileName, downloadCsv, toCsv } from '../lib/csv';
 import { AttachEvidenceModal } from '../components/AttachEvidenceModal';
+import { DiscardChangesModal } from '../components/DiscardChangesModal';
 import { GoalHistoryModal } from '../components/GoalHistoryModal';
+import { useToast } from '../../../../hooks/useToast';
 
 import { findTrackedGoal, saveAppraisal } from '../data/goal-tracking';
 import {
@@ -71,17 +73,31 @@ function toDraft(month: MonthlyAppraisal): DraftRow {
    ANEXOS como obrigatória e trava o "Pronto!". A validação de verdade roda no
    `saveAppraisal` do store · aqui a UI só antecipa o bloqueio, porque o card
    exige a mesma rejeição no backend. */
+/* Vive no MÓDULO, não no componente · é o que faz o card de cálculo ficar
+   fechado ao navegar e voltar, e reaparecer só quando a página recarrega (o
+   módulo é reavaliado no refresh). */
+let calcNoteVisible = true;
+
 function GoalAppraisal({ goal }: { goal: TrackedGoal }) {
   const navigate = useNavigate();
   const evidenceRequired = isEvidenceRequired();
   const [rows, setRows] = useState<DraftRow[]>(() => appraisableMonths(goal).map(toDraft));
+  /* Retrato do que veio salvo · a comparação com ele é o que define "alteração
+     pendente". Um `useRef` não serve: o valor precisa sobreviver ao re-render
+     sem ser recalculado, e `useState` com inicializador preguiçoso já faz isso. */
+  const [initialRows] = useState<DraftRow[]>(() => appraisableMonths(goal).map(toDraft));
+  const [confirmingLeave, setConfirmingLeave] = useState(false);
+  const { show: showToast } = useToast();
   const [error, setError] = useState<string | null>(null);
   /** Mês cujo modal de anexos está aberto · `null` quando fechado. */
   const [attachingMonth, setAttachingMonth] = useState<number | null>(null);
   /** Mês cujo histórico está aberto · `null` quando fechado. */
   const [historyMonth, setHistoryMonth] = useState<number | null>(null);
-  /* Sem persistência de propósito · ver o comentário no ponto de uso. */
-  const [calcNoteOpen, setCalcNoteOpen] = useState(true);
+  /* Fechado fica fechado até o REFRESH · o estado mora no módulo, não no
+     componente. Em `useState` ele voltaria a cada entrada na tela, e o card
+     pede o contrário: some ao fechar, volta quando a página recarrega. Fora do
+     `sessionStorage` de propósito, senão nem o refresh o traria de volta. */
+  const [calcNoteOpen, setCalcNoteOpen] = useState(calcNoteVisible);
 
   const backTo = '/goals/plan/tracking';
 
@@ -94,7 +110,15 @@ function GoalAppraisal({ goal }: { goal: TrackedGoal }) {
      função que o `saveAppraisal` usa para rejeitar. */
   const rowNeedsEvidence = (row: DraftRow) => needsEvidence(row, evidenceRequired);
 
-  const blocked = rows.some(rowNeedsEvidence);
+  /* Há alteração pendente? · compara com o que foi carregado da meta. É o que
+     habilita o "Pronto!" (cenário 2 do card de redesign). O botão NÃO é mais
+     desabilitado por falta de evidência: com ele travado o usuário nunca chega
+     a clicar, e o cenário 3 pede justamente que o clique aconteça e a recusa
+     seja explicada. */
+  const dirty = rows.some((row, index) => {
+    const original = initialRows[index];
+    return !original || row.actual !== original.actual || row.planned !== original.planned;
+  });
 
   /* Reage ao que está digitado · mesma razão das demais `preview*`. */
   const totals = goalTotals(
@@ -122,9 +146,25 @@ function GoalAppraisal({ goal }: { goal: TrackedGoal }) {
         evidenceRequired && !row.savedBeforeEvidenceRule,
       );
       if (!result.ok) {
+        /* Erro fica na tela, não em toast · toast neste produto é confirmação de
+           sucesso. O card pede a mensagem "em toast", divergência registrada
+           com o PO. Os valores digitados ficam onde estão. */
         setError(result.error);
         return;
       }
+    }
+    /* Fechado só depois do último salvamento dar certo · anunciar antes seria
+       mentira se alguma linha fosse recusada no meio. */
+    showToast({ message: 'Apuração salva.', variant: 'success' });
+    navigate(backTo);
+  };
+
+  /* Sair com alteração pendente pede confirmação · vale para o Cancelar e para
+     o "Voltar para o acompanhamento" do topo, que descartam a mesma coisa. */
+  const leave = () => {
+    if (dirty) {
+      setConfirmingLeave(true);
+      return;
     }
     navigate(backTo);
   };
@@ -134,7 +174,7 @@ function GoalAppraisal({ goal }: { goal: TrackedGoal }) {
       {/* Mesma faixa branca das outras telas do fluxo · variante sem abas. */}
       <div className={`${form.formHero} ${form.formHeroFlush}`}>
         <div className={form.formHeroContent}>
-          <button type="button" className={form.formBack} onClick={() => navigate(backTo)}>
+          <button type="button" className={form.formBack} onClick={leave}>
             <ChevronLeft size={18} />
             Voltar para o acompanhamento de metas
           </button>
@@ -180,7 +220,10 @@ function GoalAppraisal({ goal }: { goal: TrackedGoal }) {
           size="floating"
           title="Como estes números são calculados"
           description="Desvio no mês e os acumulados consideram apenas apurações aprovadas."
-          onClose={() => setCalcNoteOpen(false)}
+          onClose={() => {
+            calcNoteVisible = false;
+            setCalcNoteOpen(false);
+          }}
           closeLabel="Dispensar aviso"
         />
       )}
@@ -353,6 +396,15 @@ function GoalAppraisal({ goal }: { goal: TrackedGoal }) {
         />
       )}
 
+      <DiscardChangesModal
+        open={confirmingLeave}
+        onCancel={() => setConfirmingLeave(false)}
+        onConfirm={() => {
+          setConfirmingLeave(false);
+          navigate(backTo);
+        }}
+      />
+
       {historyMonth !== null && (
         <GoalHistoryModal
           goalTitle={goal.title}
@@ -366,10 +418,12 @@ function GoalAppraisal({ goal }: { goal: TrackedGoal }) {
         {/* Cancelar à esquerda e terciário · sair não é uma alternativa à
             conclusão, é o caminho de desistir. Deixá-lo ao lado do primário,
             com peso de secundário, faz os dois disputarem a mesma decisão. */}
-        <Button variant="tertiary" onClick={() => navigate(backTo)}>
+        <Button variant="tertiary" onClick={leave}>
           Cancelar
         </Button>
-        {blocked && (
+        {/* Aviso de pendência continua no rodapé · ele diz o que falta ANTES do
+            clique, e o botão agora não está mais travado. */}
+        {rows.some(rowNeedsEvidence) && (
           <span className={styles.blockedNote}>
             Anexe a evidência para concluir a apuração.
           </span>
@@ -419,7 +473,7 @@ function GoalAppraisal({ goal }: { goal: TrackedGoal }) {
         >
           Exportar
         </Button>
-        <Button iconLeading={<Check size={16} />} onClick={handleSave} disabled={blocked}>
+        <Button iconLeading={<Check size={16} />} onClick={handleSave} disabled={!dirty}>
           Pronto!
         </Button>
         </div>

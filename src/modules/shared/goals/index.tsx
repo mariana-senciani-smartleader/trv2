@@ -6,6 +6,7 @@ import { GoalsShell } from './components/GoalsShell';
 import { GoalPlansView } from './views/GoalPlansView';
 import { GoalTrackingView } from './views/GoalTrackingView';
 import { GoalAppraisalView } from './views/GoalAppraisalView';
+import { ToastProvider } from '../../../components/Toast/ToastProvider';
 import { GoalPlanDetailView } from './views/GoalPlanDetailView';
 import { PlanConfigListView } from './views/PlanConfigListView';
 import { PlanConfigFormView } from './views/PlanConfigFormView';
@@ -37,7 +38,10 @@ function Placeholder({ icon, title, subtitle, withFolderTabs }: PlaceholderProps
    cobra slug de item selecionável do SideMenu. */
 export default function GoalsModule() {
   return (
-    <Routes>
+    /* Confirmação de sucesso do módulo · fica na raiz para o toast sobreviver à
+       navegação que acontece logo depois de salvar. */
+    <ToastProvider>
+      <Routes>
       <Route path="/" element={<Navigate to="list" replace />} />
 
       {/* Nível 1 · Metas */}
@@ -95,6 +99,7 @@ export default function GoalsModule() {
       />
 
       <Route path="*" element={<Navigate to="list" replace />} />
-    </Routes>
+      </Routes>
+    </ToastProvider>
   );
 }
