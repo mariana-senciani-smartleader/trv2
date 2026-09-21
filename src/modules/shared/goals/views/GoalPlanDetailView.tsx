@@ -4,10 +4,8 @@ import {
   ArrowLeft,
   Ban,
   Plus,
-  Check,
   ChevronDown,
-  Clock,
-  Circle,
+  MoreVertical,
   RotateCcw,
   Scale,
   Target,
@@ -93,12 +91,11 @@ function GoalCard({
             <Tag
               size="sm"
               color={closed ? 'gray' : 'success'}
-              leadingIcon={<Scale size={13} />}
             >
               Peso: {goal.weightPercent}%
             </Tag>
             {closed && (
-              <Tag size="sm" color="gray" leadingIcon={<Ban size={13} />}>
+              <Tag size="sm" color="gray">
                 Encerrada
               </Tag>
             )}
@@ -110,7 +107,7 @@ function GoalCard({
           {closingAllowed && (
             <DropdownMenu
               items={menuItems}
-              triggerLabel={`Ações da ${goal.code}`}
+              trigger={<Button size="sm" variant="tertiary" iconLeading={<MoreVertical size={16} />}>{`Ações da ${goal.code}`}</Button>}
               placement="bottom-end"
             />
           )}
@@ -209,22 +206,13 @@ function PersonHeader({ person }: { person: PlanPerson }) {
                   ? 'brand'
                   : 'gray'
         }
-        leadingIcon={
-          status === 'approved' ? (
-            <Check size={13} />
-          ) : status === 'not-started' ? (
-            <Circle size={13} />
-          ) : (
-            <Clock size={13} />
-          )
-        }
       >
         {PLAN_STATUS_LABEL[status]}
       </Tag>
 
       <DropdownMenu
         items={[{ id: 'noop', label: 'Ver histórico do plano' }]}
-        triggerLabel={`Ações do plano de ${person.name}`}
+        trigger={<Button size="sm" variant="tertiary" iconLeading={<MoreVertical size={16} />}>{`Ações do plano de ${person.name}`}</Button>}
         placement="bottom-end"
       />
     </div>

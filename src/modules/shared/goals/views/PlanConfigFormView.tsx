@@ -163,7 +163,7 @@ export function PlanConfigFormView() {
             <div style={{ maxWidth: 320 }}>
               <Select
                 id="plan-config-year"
-                ariaLabel="Ano vigente do plano"
+                aria-label="Ano vigente do plano"
                 value={String(draft.year)}
                 options={YEAR_OPTIONS}
                 onChange={(v) => update({ year: Number(v) })}

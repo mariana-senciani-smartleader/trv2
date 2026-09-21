@@ -48,10 +48,7 @@ export function TableFooter({
             <span className={styles.sizeField}>
               <Select
                 id={`${id}-page-size`}
-                ariaLabel="Linhas por página"
-                /* Quatro números não precisam de busca · o campo de texto só
-                   atrasaria o clique. */
-                searchable={false}
+                aria-label="Linhas por página"
                 value={String(pageSize)}
                 options={PAGE_SIZE_OPTIONS.map((size) => ({
                   value: String(size),

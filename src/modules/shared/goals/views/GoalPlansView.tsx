@@ -60,9 +60,9 @@ const STATUS_TAG: Record<PlanStatus, { color: 'success' | 'error' | 'warning' | 
 };
 
 function PlanStatusTag({ status }: { status: PlanStatus }) {
-  const { color, icon } = STATUS_TAG[status];
+  const { color } = STATUS_TAG[status];
   return (
-    <Tag size="sm" color={color} leadingIcon={icon}>
+    <Tag size="sm" color={color}>
       {PLAN_STATUS_LABEL[status]}
     </Tag>
   );
@@ -75,7 +75,7 @@ function AppraisalCell({ status }: { status: AppraisalStatus }) {
   if (status === 'none') return null;
   const label =
     status === 'approved' ? 'Aprovado' : status === 'validate' ? 'Validar' : 'Pendente';
-  const variant = status === 'pending' ? 'secondary' : 'primary-outline';
+  const variant = status === 'pending' ? 'secondary' : 'secondary';
   return (
     <Button size="sm" variant={variant} iconTrailing={<ArrowUpRight size={14} />}>
       {label}
@@ -175,7 +175,7 @@ function PlanOverview({ year, onYearChange }: { year: string; onYearChange: (v: 
         <div style={{ width: 120 }}>
           <Select
             id="plan-overview-year"
-            ariaLabel="Ano do plano"
+            aria-label="Ano do plano"
             value={year}
             options={YEAR_OPTIONS}
             onChange={onYearChange}

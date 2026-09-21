@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router';
-import { FolderTabs, ModuleHeader, type ModuleHeaderTab } from '@smartleader/ui';
+import { ModuleHeader, type ModuleHeaderTab } from '@smartleader/ui';
+import { FolderTabs } from './FolderTabs';
 
 import { useProfile } from '../../../../hooks/useProfile';
 import { planFolderTabs } from '../data/plan-tabs';

@@ -103,12 +103,12 @@ function TrackedGoalCard({ goal, onAppraise }: TrackedGoalCardProps) {
                         Encerrada · não recebe apuração após o mês de referência
                       </p>
                     )}
-                    {/* `primary-outline` é a variante que o DS reserva pro CTA
-                        repetido por linha · no print legado ele aparece vermelho,
-                        que aqui significaria ação destrutiva. */}
+                    {/* `secondary` no lugar de `primary-outline` (ainda não
+                        publicado no DS instalado) · no print legado aparece
+                        vermelho, que significaria ação destrutiva. */}
                     <Button
                       size="sm"
-                      variant="primary-outline"
+                      variant="secondary"
                       iconLeading={<Pencil size={14} />}
                       onClick={onAppraise}
                     >
@@ -228,7 +228,7 @@ export function GoalTrackingView() {
         <div className={styles.filterSelect}>
           <Select
             id="tracking-sort"
-            ariaLabel="Ordenar por"
+            aria-label="Ordenar por"
             value={sort}
             options={SORT_OPTIONS}
             onChange={setSort}
