@@ -1,3 +1,5 @@
+import { LayoutTemplate, Library, Rocket, Users } from "lucide-react"
+import type { WizardIntro } from "../create-wizard/WizardIntroSheet"
 import type { WizardShellStep } from "../create-wizard/UniversityCreateShell"
 
 export type AcademyCreateStepId =
@@ -69,4 +71,34 @@ export const ACADEMY_CREATE_STEPS: AcademyCreateStepDefinition[] = [
 
 export function getAcademyCreateStep(id: AcademyCreateStepId): AcademyCreateStepDefinition {
   return ACADEMY_CREATE_STEPS.find((s) => s.id === id) ?? ACADEMY_CREATE_STEPS[0]
+}
+
+export const ACADEMY_CREATE_INTRO: WizardIntro & { storageKey: string } = {
+  storageKey: "sl-studio-intro-academy-v1",
+  title: "Crie uma academia",
+  subtitle:
+    "Uma academia agrupa conteúdos e trilhas de um tema ou área, com página própria dentro da universidade.",
+  duration: "4 min",
+  items: [
+    {
+      icon: LayoutTemplate,
+      title: "Template e identidade",
+      description: "Escolha a composição, dê um nome, uma capa e um tema.",
+    },
+    {
+      icon: Library,
+      title: "Atrele conteúdos",
+      description: "Marque conteúdos e trilhas que já existem no catálogo.",
+    },
+    {
+      icon: Users,
+      title: "Defina o público",
+      description: "Aberta pra todos ou só pra um grupo filtrado.",
+    },
+    {
+      icon: Rocket,
+      title: "Academia no ar",
+      description: "Montamos a página pra você. Ajuste o que quiser no editor.",
+    },
+  ],
 }

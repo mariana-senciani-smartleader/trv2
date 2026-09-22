@@ -1,5 +1,23 @@
-import { useEffect, type ReactNode } from "react"
+import { useCallback, useEffect, useState, type ReactNode } from "react"
+import { Info } from "lucide-react"
+import { WizardIntroSheet, type WizardIntro } from "./WizardIntroSheet"
 import styles from "./UniversityCreateShell.module.css"
+
+function hasSeenIntro(key: string): boolean {
+  try {
+    return window.localStorage.getItem(key) === "1"
+  } catch {
+    return true
+  }
+}
+
+function markIntroSeen(key: string): void {
+  try {
+    window.localStorage.setItem(key, "1")
+  } catch {
+    /* storage indisponível · só não lembra */
+  }
+}
 
 export interface WizardShellStep {
   id: string
@@ -31,6 +49,8 @@ export interface UniversityCreateShellProps {
   secondaryAction?: { label: string; onClick: () => void }
   railAriaLabel?: string
   canvasAriaLabel?: string
+  /** Sheet "What's New" · abre sozinho na 1ª visita e via botão no header. */
+  intro?: WizardIntro & { storageKey: string }
   preview: ReactNode
   children: ReactNode
 }
@@ -53,6 +73,7 @@ export function UniversityCreateShell({
   secondaryAction,
   railAriaLabel = "Configuração",
   canvasAriaLabel = "Prévia",
+  intro,
   preview,
   children,
 }: UniversityCreateShellProps) {
@@ -60,6 +81,14 @@ export function UniversityCreateShell({
   const position = steps.findIndex((s) => s.id === stepId) + 1
   const primaryLabel = continueLabel ?? step.continueLabel
   const showBack = !isFirst && !hideBack
+  const introKey = intro?.storageKey
+  const [introOpen, setIntroOpen] = useState(() =>
+    introKey ? !hasSeenIntro(introKey) : false,
+  )
+  const closeIntro = useCallback(() => {
+    setIntroOpen(false)
+    if (introKey) markIntroSeen(introKey)
+  }, [introKey])
 
   useEffect(() => {
     const prev = document.body.style.overflow
@@ -86,8 +115,21 @@ export function UniversityCreateShell({
               height={21}
             />
           </span>
-          <span className={styles.progressCaption}>
-            {position} / {steps.length}
+          <span className={styles.headerMeta}>
+            {intro ? (
+              <button
+                type="button"
+                className={styles.introTrigger}
+                onClick={() => setIntroOpen(true)}
+                aria-haspopup="dialog"
+              >
+                <Info className={styles.introTriggerIcon} aria-hidden />
+                Como funciona · {intro.duration}
+              </button>
+            ) : null}
+            <span className={styles.progressCaption}>
+              {position} / {steps.length}
+            </span>
           </span>
         </header>
 
@@ -147,6 +189,8 @@ export function UniversityCreateShell({
       <div className={styles.canvas} aria-label={canvasAriaLabel}>
         <div className={styles.canvasInner}>{preview}</div>
       </div>
+
+      {intro ? <WizardIntroSheet intro={intro} open={introOpen} onClose={closeIntro} /> : null}
     </div>
   )
 }

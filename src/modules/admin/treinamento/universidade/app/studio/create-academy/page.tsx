@@ -8,7 +8,7 @@ import { BuildingStep } from "@/components/studio/create-wizard/steps/BuildingSt
 import type { LocateSectionRequest } from "@/components/studio/create-wizard/CreateWizardPreview"
 import { AcademyContentsStep } from "@/components/studio/academy-create-wizard/steps/AcademyContentsStep"
 import { AcademySegmentationStep } from "@/components/studio/academy-create-wizard/steps/AcademySegmentationStep"
-import { ACADEMY_CREATE_STEPS } from "@/components/studio/academy-create-wizard/academy-create-steps"
+import { ACADEMY_CREATE_STEPS, ACADEMY_CREATE_INTRO } from "@/components/studio/academy-create-wizard/academy-create-steps"
 import { useAcademyCreateWizardState } from "@/components/studio/academy-create-wizard/useAcademyCreateWizardState"
 import { runAcademyBuild } from "@/components/studio/academy-create-wizard/academy-build-plan"
 import { AcademyCreatePreview } from "@/components/studio/academy-create-wizard/AcademyCreatePreview"
@@ -214,6 +214,7 @@ export default function StudioCreateAcademyPage() {
         onContinue={handleContinue}
         onBack={handleBack}
         onCancel={handleCancel}
+        intro={ACADEMY_CREATE_INTRO}
         railAriaLabel="Configuração da academia"
         canvasAriaLabel="Prévia da academia"
         preview={

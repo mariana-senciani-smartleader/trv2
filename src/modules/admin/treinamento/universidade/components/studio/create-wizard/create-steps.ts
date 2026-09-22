@@ -1,3 +1,6 @@
+import { LayoutTemplate, ListOrdered, Palette, Rocket } from "lucide-react"
+import type { WizardIntro } from "./WizardIntroSheet"
+
 export type CreateStepId = "template" | "palette" | "sections" | "building"
 
 export interface CreateStepDefinition {
@@ -57,3 +60,33 @@ export function createStepIndex(id: CreateStepId): number {
 }
 
 export const COUNTED_STEPS = CREATE_STEPS.filter((s) => s.countsTowardProgress)
+
+export const UNIVERSITY_CREATE_INTRO: WizardIntro & { storageKey: string } = {
+  storageKey: "sl-studio-intro-university-v1",
+  title: "Crie sua universidade",
+  subtitle:
+    "A universidade é a página inicial onde seus colaboradores encontram todas as academias e conteúdos.",
+  duration: "3 min",
+  items: [
+    {
+      icon: LayoutTemplate,
+      title: "Escolha um template",
+      description: "Comece de uma composição pronta, sem página em branco.",
+    },
+    {
+      icon: Palette,
+      title: "Aplique sua marca",
+      description: "Logo, cores e tipografia. A prévia atualiza em tempo real.",
+    },
+    {
+      icon: ListOrdered,
+      title: "Organize as seções",
+      description: "Mostre, esconda e reordene blocos arrastando.",
+    },
+    {
+      icon: Rocket,
+      title: "Pronto pra publicar",
+      description: "Montamos a página pra você. Tudo continua editável depois.",
+    },
+  ],
+}

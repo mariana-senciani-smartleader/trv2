@@ -12,7 +12,7 @@ import { TemplateStep } from "@/components/studio/create-wizard/steps/TemplateSt
 import { PaletteStep } from "@/components/studio/create-wizard/steps/PaletteStep"
 import { SectionsStep } from "@/components/studio/create-wizard/steps/SectionsStep"
 import { BuildingStep } from "@/components/studio/create-wizard/steps/BuildingStep"
-import { CREATE_STEPS, type CreateStepDefinition } from "@/components/studio/create-wizard/create-steps"
+import { CREATE_STEPS, UNIVERSITY_CREATE_INTRO, type CreateStepDefinition } from "@/components/studio/create-wizard/create-steps"
 import { loadUniversity, saveVersion, UNIVERSITY_ID } from "@/lib/studio/studio-persistence"
 import { safeAdminReturn } from '@/lib/studio/learning-analytics'
 
@@ -253,6 +253,7 @@ export default function StudioCreatePage() {
               }
             : undefined
         }
+        intro={isTrial || isReconfigure ? undefined : UNIVERSITY_CREATE_INTRO}
         railAriaLabel="Configuração da universidade"
         canvasAriaLabel="Prévia da universidade"
         preview={
