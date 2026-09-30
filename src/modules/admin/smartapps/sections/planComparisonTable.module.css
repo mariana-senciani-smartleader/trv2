@@ -1,0 +1,127 @@
+/* Plan comparison table · tokens only, dark-safe */
+
+.scroller {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+  background-color: var(--sl-bg-primary);
+  -webkit-overflow-scrolling: touch;
+}
+
+.scroller:focus-visible {
+  outline: 2px solid var(--sl-brand-500);
+  outline-offset: 2px;
+}
+
+.table {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-secondary);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.labelHead,
+.planHead {
+  padding: var(--sl-spacing-xl) var(--sl-spacing-2xl);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+  border-bottom: 1px solid var(--sl-border-secondary);
+  background-color: var(--sl-bg-secondary);
+}
+
+.labelHead {
+  text-align: left;
+}
+
+.planHead {
+  text-align: center;
+  white-space: nowrap;
+}
+
+.labelCell {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  padding: var(--sl-spacing-lg) var(--sl-spacing-2xl);
+  text-align: left;
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-secondary);
+  background-color: var(--sl-bg-primary);
+  border-bottom: 1px solid var(--sl-border-secondary);
+}
+
+.labelHead {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+}
+
+.valueCell {
+  padding: var(--sl-spacing-lg) var(--sl-spacing-2xl);
+  text-align: center;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  border-bottom: 1px solid var(--sl-border-secondary);
+}
+
+tbody tr:last-child .labelCell,
+tbody tr:last-child .valueCell {
+  border-bottom: none;
+}
+
+.highlighted {
+  background-color: var(--sl-brand-50);
+  color: var(--sl-text-primary);
+}
+
+.planHead.highlighted {
+  color: var(--sl-brand-700);
+}
+
+.yes,
+.no {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--sl-radius-full);
+}
+
+.yes {
+  background-color: var(--sl-success-50);
+  color: var(--sl-success-600);
+}
+
+.no {
+  color: var(--sl-text-quaternary);
+}
+
+@media (max-width: 640px) {
+  .labelHead,
+  .labelCell {
+    width: 132px;
+    min-width: 132px;
+    max-width: 132px;
+    padding-left: var(--sl-spacing-lg);
+    padding-right: var(--sl-spacing-md);
+    font-size: var(--sl-text-xs);
+  }
+
+  .table {
+    min-width: 600px;
+  }
+}

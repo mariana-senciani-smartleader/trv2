@@ -1,6 +1,6 @@
 ---
 title: SmartApp product pages · shared patterns
-updated: 2026-04-18
+updated: 2026-09-30
 author: allan
 tags: [patterns, smartapps, product-page]
 related: [../modules/smart-connector.md, ../modules/pesquisas.md]
@@ -29,6 +29,7 @@ Cada feature em `SmartAppFeature` pode ter `title` + `description` + `visual`. O
 - **Smart Connector**: `bi`, `code`, `realtime`, `monitor`, `security`, `sync`
 - **Pesquisas**: `builder`, `formats`, `live`, `emojis`, `actionflow`, `anon`
 - **R&S**: `rsJobAi`, `rsStages`, `rsExam`, `rsReview`, `rsApply`, `rsFunnel` (arte própria · não reusa a de outros apps)
+- **SmartBoarding**: `sbDocs`, `sbSign`, `sbEsocial`, `sbChecklist`, `sbTrail`, `sbFollowUp` (arte própria)
 - Mapeamentos soltos: `insight`, `game`, `assistant`, `shop` reaproveitam gradients/animações existentes
 
 ### Para adicionar um visual novo
@@ -70,9 +71,17 @@ Data-driven, opcional, sem impacto nos produtos existentes:
 
 Ver [../modules/rs.md](../modules/rs.md).
 
-`iconName` atual: `pesquisas | marketplace | jornada | sia | connector | rs`.
+`iconName` atual: `pesquisas | marketplace | jornada | sia | connector | rs | smartboarding`.
+
+## Franquia anual + pacotes extras · SmartBoarding
+
+Produtos com franquia (admissões/ano) usam `admissionPricing` + config numérica central
+(`smartboarding/plans.ts`), `PricingSection.renderExtra` pra tabela/simulador e
+`AdmissionUsagePanel` + `BillingPanel` (copy parametrizada) no estado contratado.
+Ver [../modules/smartboarding-smartapp.md](../modules/smartboarding-smartapp.md).
 
 ## Produtos com conteúdo específico documentado em memória
 
 - **Pesquisas**: ver [../product/pesquisas-types.md](../product/pesquisas-types.md) pros 7 tipos canônicos.
 - **R&S**: ver [../modules/rs.md](../modules/rs.md) · vitrine + roadmap "Em breve" + planos.
+- **SmartBoarding**: ver [../modules/smartboarding-smartapp.md](../modules/smartboarding-smartapp.md) · franquia anual, simulador, pacotes extras.

@@ -9,7 +9,16 @@ interface CapContractModalProps {
   packages: CapPackage[];
   onClose: () => void;
   onContracted: (packageId: string) => void;
+  /** Copy · defaults = pacote CAP do Connector. */
+  title?: string;
+  subtitle?: string;
+  /** Unidade exibida em cada pacote (ex: "admissões adicionais"). */
+  unitLabel?: string;
+  confirmLabel?: string;
 }
+
+const DEFAULT_TITLE = 'Contratar pacote CAP';
+const DEFAULT_SUBTITLE = 'Adicione chamadas extras ao seu plano sem precisar fazer upgrade. O pacote é adicionado imediatamente e cobrado na próxima fatura.';
 
 type Step = 'select' | 'success';
 
@@ -22,7 +31,16 @@ function formatCalls(n: number) {
   return n.toLocaleString('pt-BR');
 }
 
-export default function CapContractModal({ open, packages, onClose, onContracted }: CapContractModalProps) {
+export default function CapContractModal({
+  open,
+  packages,
+  onClose,
+  onContracted,
+  title = DEFAULT_TITLE,
+  subtitle = DEFAULT_SUBTITLE,
+  unitLabel = 'chamadas adicionais',
+  confirmLabel = 'Contratar pacote',
+}: CapContractModalProps) {
   const [step, setStep] = useState<Step>('select');
   const [selectedId, setSelectedId] = useState<string>(packages[1]?.id ?? packages[0]?.id ?? '');
   const [justContractedName, setJustContractedName] = useState<string>('');
@@ -75,14 +93,14 @@ export default function CapContractModal({ open, packages, onClose, onContracted
     <Modal
       open={open}
       onClose={onClose}
-      title="Contratar pacote CAP"
-      subtitle="Adicione chamadas extras ao seu plano sem precisar fazer upgrade. O pacote é adicionado imediatamente e cobrado na próxima fatura."
+      title={title}
+      subtitle={subtitle}
       featuredIcon={<Sparkles size={20} strokeWidth={2} />}
       size="lg"
       actions={
         <>
           <Button variant="secondary" onClick={onClose}>Cancelar</Button>
-          <Button variant="primary" onClick={handleContract}>Contratar pacote</Button>
+          <Button variant="primary" onClick={handleContract}>{confirmLabel}</Button>
         </>
       }
     >
@@ -110,7 +128,7 @@ export default function CapContractModal({ open, packages, onClose, onContracted
                 </div>
                 <span className={styles.packageTagline}>{pkg.tagline}</span>
                 <span className={styles.packageCalls}>
-                  +{formatCalls(pkg.additionalCalls)} chamadas adicionais
+                  +{formatCalls(pkg.additionalCalls)} {unitLabel}
                 </span>
               </div>
             </button>
