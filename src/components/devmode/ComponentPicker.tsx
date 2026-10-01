@@ -267,7 +267,7 @@ export function ComponentPicker() {
 
   return (
     <>
-      {/* Gatilho · aba colada na borda direita, logo acima da aba da barra de
+      {/* Gatilho · aba colada na borda esquerda, logo acima da aba da barra de
           dev. Fica aqui, e não no TopMenu, porque o header fica atrás do
           backdrop de qualquer modal · e é com modal aberta que mais se quer
           apontar um componente. Empilhamento no topo de tudo, pelo CSS. */}

@@ -228,7 +228,7 @@ export default function AppShellConnector({
              `@smartleader/ui` (invariante 12).
 
              O gatilho virou uma aba própria, em `devmode/ComponentPicker.tsx`,
-             colada na borda direita acima da aba da barra de dev e acima de
+             colada na borda esquerda acima da aba da barra de dev e acima de
              qualquer camada da UI. */
           avisosOpen: newsOpen,
           avisosSlot: (

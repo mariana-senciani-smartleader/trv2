@@ -62,7 +62,7 @@ export default function DevFloatingBar() {
   };
 
   /* Casado com a duração de `devBarSlideOut` no CSS · a troca pela aba acontece
-     quando a barra já encostou na borda direita. */
+     quando a barra já encostou na borda esquerda. */
   const handleClose = () => {
     if (closing) return;
     /* Some junto com `closing` no mesmo render · as duas classes ativas ao
