@@ -68,6 +68,26 @@ export function getFiber(el: Element): FiberLike | null {
   return (el as unknown as Record<string, FiberLike>)[key] ?? null;
 }
 
+/**
+ * Nome que sobrou da minificação · `Rf`, `xh`, `Th`.
+ *
+ * O `@smartleader/ui` é consumido como bundle construído e minificado, então o
+ * React só tem o identificador mangled dos componentes dele. Mostrar isso na
+ * cadeia é pior que não mostrar nada: "Rf ← AdminInicio" faz quem lê procurar um
+ * componente chamado Rf. Filtrados, sobra o componente de aplicação mais
+ * próximo, que é verdadeiro e útil · e o `arquivo:linha` continua exato, porque
+ * vem da pilha do `jsxDEV`, não do nome.
+ *
+ * Dois sinais, os dois impossíveis num componente escrito à mão: nome com até
+ * duas letras, ou começando em minúscula (JSX exige inicial maiúscula pra
+ * renderizar um componente, então `xh` nunca seria chamado como `<xh />`).
+ *
+ * A correção de verdade é no DS · pedido registrado em `.sml-ui-pending/`.
+ */
+function looksMinified(name: string): boolean {
+  return name.length <= 2 || /^[a-z]/.test(name);
+}
+
 function componentNameOf(fiber: FiberLike): string | null {
   const type = fiber.type;
   if (typeof type === 'string') return null;
@@ -272,7 +292,9 @@ export function describeElement(el: Element): ElementDescription {
        do componente que escreveu este JSX. */
     if (!source) source = parseSource(node._debugStack?.stack);
     const name = componentNameOf(node);
-    if (name && !IGNORED_COMPONENTS.has(name) && !chain.includes(name)) chain.push(name);
+    if (name && !IGNORED_COMPONENTS.has(name) && !looksMinified(name) && !chain.includes(name)) {
+      chain.push(name);
+    }
     node = node.return;
   }
 
