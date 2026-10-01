@@ -1,4 +1,10 @@
 :root {
+  /* Texto sobre fundo tingido (Badge success/warning/error do @smartleader/ui) ·
+     espelha @smartleader/ui-tokens · sem isso o texto herda cinza e perde contraste */
+  --sl-success-on-tint: var(--sl-success-700);
+  --sl-warning-on-tint: var(--sl-warning-700);
+  --sl-error-on-tint: var(--sl-error-700);
+
   /* ========================================
      SMARTLEADER NUTSHELL — Design Tokens
      Source of truth: Figma Design System 4.0
@@ -285,6 +291,10 @@
    Each layer is ~5-8 hex points lighter than the previous.
    ======================================== */
 [data-theme="dark"] {
+  --sl-success-on-tint: #75e0a7;
+  --sl-warning-on-tint: #fec84b;
+  --sl-error-on-tint: #fda29b;
+
   /* Render UA controls (number-input spinners, native select chevrons,
      scrollbars, date picker) in dark style — without this, native widgets
      stay light even when the page is dark. */

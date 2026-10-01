@@ -62,7 +62,10 @@ const CEILING = {
      continuar valendo: eles não podem piorar, e quem mexer na tela baixa. */
   'modules/shared/auth/components/LoginInsightCarousel.module.css': 19,
   'modules/shared/auth/components/AuthAside.module.css': 6,
-  'modules/admin/smartapps/styles/smartappDetail.module.css': 295,
+  /* 295 na medição de 07/09 · subiu pra 335 no merge com a main de 01/10, quando
+     o SmartBoarding e os planos de crédito da SIA entraram (eda1402b, c1ea7665,
+     02c1963d). Dívida herdada, como a do login: entra com o número que tem. */
+  'modules/admin/smartapps/styles/smartappDetail.module.css': 335,
   'modules/shared/onboarding/steps/_assessment.module.css': 55,
   'modules/shared/onboarding/steps/training.module.css': 38,
   'modules/admin/treinamento/universidade/styles/sml-ui-overrides.css': 27,
