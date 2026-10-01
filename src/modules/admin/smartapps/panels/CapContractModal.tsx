@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { CheckCircle2, Sparkles, Zap } from 'lucide-react';
-import { Button, Modal } from '@smartleader/ui';
+import { Button, Checkbox, Modal } from '@smartleader/ui';
 import type { CapPackage } from '../data';
 import styles from './capContractModal.module.css';
 
@@ -15,19 +15,23 @@ interface CapContractModalProps {
   /** Unidade exibida em cada pacote (ex: "admissões adicionais"). */
   unitLabel?: string;
   confirmLabel?: string;
+  /** Condições com aceite obrigatório · o link abre as condições no próprio modal. */
+  terms?: { title: string; items: string[]; acceptLead: string; linkLabel: string };
+  /** Texto do sucesso · default fala de "pacote adicionado ao plano". */
+  renderSuccess?: (packageName: string) => ReactNode;
 }
 
 const DEFAULT_TITLE = 'Contratar pacote CAP';
 const DEFAULT_SUBTITLE = 'Adicione chamadas extras ao seu plano sem precisar fazer upgrade. O pacote é adicionado imediatamente e cobrado na próxima fatura.';
 
-type Step = 'select' | 'success';
+type Step = 'select' | 'terms' | 'success';
 
 function formatBRL(v: number) {
   return v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 }
 
 function formatCalls(n: number) {
-  if (n >= 1000) return `${(n / 1000).toLocaleString('pt-BR')}k`;
+  if (n >= 10000) return `${(n / 1000).toLocaleString('pt-BR')}k`;
   return n.toLocaleString('pt-BR');
 }
 
@@ -40,8 +44,11 @@ export default function CapContractModal({
   subtitle = DEFAULT_SUBTITLE,
   unitLabel = 'chamadas adicionais',
   confirmLabel = 'Contratar pacote',
+  terms,
+  renderSuccess,
 }: CapContractModalProps) {
   const [step, setStep] = useState<Step>('select');
+  const [termsAccepted, setTermsAccepted] = useState(false);
   const [selectedId, setSelectedId] = useState<string>(packages[1]?.id ?? packages[0]?.id ?? '');
   const [justContractedName, setJustContractedName] = useState<string>('');
   const prevOpenRef = useRef(open);
@@ -56,6 +63,7 @@ export default function CapContractModal({
     prevOpenRef.current = open;
     if (opened) {
       setStep('select');
+      setTermsAccepted(false);
       setSelectedId(packages[1]?.id ?? packages[0]?.id ?? '');
     }
   }, [open, packages]);
@@ -82,9 +90,33 @@ export default function CapContractModal({
         }
       >
         <p className={styles.successText}>
-          <strong>{justContractedName}</strong> foi adicionado ao seu plano e já está disponível.
-          Uma linha correspondente aparece no seu extrato de cobrança.
+          {renderSuccess ? renderSuccess(justContractedName) : (
+            <>
+              <strong>{justContractedName}</strong> foi adicionado ao seu plano e já está disponível.
+              Uma linha correspondente aparece no seu extrato de cobrança.
+            </>
+          )}
         </p>
+      </Modal>
+    );
+  }
+
+  if (step === 'terms' && terms) {
+    return (
+      <Modal
+        open={open}
+        onClose={onClose}
+        title={terms.title}
+        size="md"
+        actions={
+          <Button variant="secondary" onClick={() => setStep('select')}>Voltar</Button>
+        }
+      >
+        <ul className={styles.termsList}>
+          {terms.items.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
       </Modal>
     );
   }
@@ -100,7 +132,13 @@ export default function CapContractModal({
       actions={
         <>
           <Button variant="secondary" onClick={onClose}>Cancelar</Button>
-          <Button variant="primary" onClick={handleContract}>{confirmLabel}</Button>
+          <Button
+            variant="primary"
+            onClick={handleContract}
+            disabled={Boolean(terms) && !termsAccepted}
+          >
+            {confirmLabel}
+          </Button>
         </>
       }
     >
@@ -135,6 +173,26 @@ export default function CapContractModal({
           );
         })}
       </div>
+      {terms && (
+        <div className={styles.terms}>
+          <Checkbox checked={termsAccepted} onChange={setTermsAccepted}>
+            {terms.acceptLead}{' '}
+            <button
+              type="button"
+              className={styles.termsLink}
+              onClick={(e) => {
+                /* dentro do <label> · não alterna o checkbox */
+                e.preventDefault();
+                e.stopPropagation();
+                setStep('terms');
+              }}
+            >
+              {terms.linkLabel}
+            </button>
+            .
+          </Checkbox>
+        </div>
+      )}
     </Modal>
   );
 }

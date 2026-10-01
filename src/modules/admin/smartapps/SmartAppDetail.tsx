@@ -37,8 +37,8 @@ import {
   X,
 } from 'lucide-react';
 import { createPortal } from 'react-dom';
-import { Checkbox, ContentContainer, OptionLedger } from '@smartleader/ui';
-import type { AdmissionUsageData, BillingData, FaqItem, FeatureVisual, PricingPlan, RoadmapGroup, SmartAppFeature, SmartAppProduct, TrustItem, UsageData } from './data';
+import { Checkbox, ContentContainer, HelpIcon, OptionLedger, SegmentedControl } from '@smartleader/ui';
+import type { AdmissionUsageData, BillingData, BillingEntry, FaqItem, SiaBillingPeriod, SiaLedgerEntry, SiaUsageData, FeatureVisual, PricingPlan, RoadmapGroup, SmartAppFeature, SmartAppProduct, TrustItem, UsageData } from './data';
 import ApiPanel from './panels/ApiPanel';
 import UsagePanel from './panels/UsagePanel';
 import BillingPanel from './panels/BillingPanel';
@@ -48,6 +48,25 @@ import AdmissionUsagePanel from './panels/AdmissionUsagePanel';
 import SmartboardingPricingExtras from './smartboarding/SmartboardingPricingExtras';
 import { EXTRA_PACKAGE_MODAL_COPY, SMARTBOARDING_CONTRACT_TERMS, extraAdmissionPackages, findSmartboardingPlan } from './smartboarding/plans';
 import { buildAdmissionStatement, buildAdmissionUsage } from './smartboarding/mock';
+import SiaUsagePanel from './panels/SiaUsagePanel';
+import SiaLedgerPanel from './panels/SiaLedgerPanel';
+import SiaBillingPanel from './panels/SiaBillingPanel';
+import CapContractModal from './panels/CapContractModal';
+import SiaCreditsModal from './sia/SiaCreditsModal';
+import SiaPricingExtras from './sia/SiaPricingExtras';
+import PackSuccess from './sia/PackSuccess';
+import { SIA_ACTION_COUNT } from './sia/copy';
+import {
+  SIA_CONTRACT_TERMS,
+  SIA_CREDIT_DEFINITION,
+  SIA_CREDIT_PACKS,
+  SIA_PACK_MODAL_COPY,
+  SIA_PACK_TERMS,
+  findSiaPlan,
+  siaPacksAsCapPackages,
+  toSiaPricingPlans,
+} from './sia/plans';
+import { SIA_MOCK_TODAY, buildSiaLedger, buildSiaStatement, buildSiaUsage } from './sia/mock';
 import styles from './styles/smartappDetail.module.css';
 
 type SmartAppTab = 'overview' | 'api' | 'usage' | 'billing';
@@ -512,8 +531,8 @@ function SiaCopilotCallout() {
           </div>
           <div className={styles.siaStatDivider} aria-hidden="true" />
           <div className={styles.siaStat}>
-            <span className={styles.siaStatNumber}>∞</span>
-            <span className={styles.siaStatLabel}>perguntas no Plano PRO, sem teto</span>
+            <span className={styles.siaStatNumber}>{SIA_ACTION_COUNT}</span>
+            <span className={styles.siaStatLabel}>ações de IA pelo Smartleader, com preço fixo em créditos</span>
           </div>
         </div>
       </div>
@@ -2065,6 +2084,8 @@ interface PricingSectionProps {
   terms?: { title: string; items: string[]; acceptLead: string; linkLabel: string };
   /** Cards dividem a largura (sem largura fixa) · volta pro carrossel abaixo do mínimo. */
   fluid?: boolean;
+  /** Controles entre o título e os cards (ex: toggle mensal/anual + ajuda). */
+  toolbar?: ReactNode;
 }
 
 /* "R$ 1.290,00" → moeda menor + número em destaque. */
@@ -2089,6 +2110,7 @@ function PricingSection({
   successText = 'Seu acesso foi liberado. Vamos levar você para a área técnica para começar a integração.',
   terms,
   fluid = false,
+  toolbar,
 }: PricingSectionProps) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [atStart, setAtStart] = useState(true);
@@ -2105,6 +2127,7 @@ function PricingSection({
   const [termsOpen, setTermsOpen] = useState(false);
 
   const activePlan = activePlanId ? plans.find((p) => p.id === activePlanId) ?? null : null;
+  const anyPriceFrom = plans.some((p) => p.priceFrom);
 
   function getRank(id: string) {
     return plans.findIndex((p) => p.id === id);
@@ -2219,6 +2242,7 @@ function PricingSection({
         <h2 className={styles.sectionTitle}>{title}</h2>
         <p className={styles.sectionSubtitle}>{subtitle}</p>
       </div>
+      {toolbar && <div className={styles.pricingToolbar}>{toolbar}</div>}
       <div
         className={`${styles.pricingScrollWrapper} ${atStart ? styles.pricingScrollWrapperAtStart : ''} ${atEnd ? styles.pricingScrollWrapperAtEnd : ''}`}
       >
@@ -2231,7 +2255,7 @@ function PricingSection({
         >
           <ChevronLeft size={20} strokeWidth={2.25} />
         </button>
-        <div className={`${styles.pricingGrid} ${fitsAll ? styles.pricingGridCentered : ''} ${fluid ? styles.pricingGridFluid : ''}`} ref={scrollerRef}>
+        <div className={`${styles.pricingGrid} ${fitsAll ? styles.pricingGridCentered : ''} ${fluid ? styles.pricingGridFluid : ''} ${plans.length >= 5 ? styles.pricingGridDense : ''}`} ref={scrollerRef}>
         {plans.map((plan) => {
           const isFree = plan.monthlyPrice === 'Grátis';
           const isCustom = plan.monthlyPrice === 'Sob consulta' || plan.monthlyPrice === 'Em contrato';
@@ -2263,15 +2287,18 @@ function PricingSection({
               <div className={styles.pricingCardTop}>
                 <span className={styles.pricingPlanName}>{plan.name}</span>
                 {!isActive && (plan.badge ?? (plan.recommended ? 'Mais popular' : null)) && (
-                  <span className={`${styles.pricingBadge} ${plan.featured ? styles.pricingBadgeFeatured : ''}`}>
+                  <span className={`${styles.pricingBadge} ${plan.featured || plan.badgeStrong ? styles.pricingBadgeFeatured : ''}`}>
                     {plan.badge ?? 'Mais popular'}
                   </span>
                 )}
               </div>
 
               <div className={styles.pricingPriceBlock}>
-                {plan.priceFrom && (
+                {plan.priceFrom ? (
                   <span className={styles.pricingPlanPriceFrom}>a partir de</span>
+                ) : anyPriceFrom && (
+                  /* Reserva a linha · preços alinhados quando outro card do grupo tem "a partir de" */
+                  <span className={`${styles.pricingPlanPriceFrom} ${styles.pricingPlanPriceFromSpacer}`} aria-hidden="true">a partir de</span>
                 )}
                 <div className={styles.pricingPriceRow}>
                   <span
@@ -2287,6 +2314,17 @@ function PricingSection({
                   <span className={styles.pricingPlanPriceSecondary}>{plan.priceSecondary}</span>
                 )}
               </div>
+
+              {plan.stats && plan.stats.length > 0 && (
+                <dl className={styles.pricingStats}>
+                  {plan.stats.map((stat) => (
+                    <div key={stat.label} className={styles.pricingStat}>
+                      <dt className={styles.pricingStatLabel}>{stat.label}</dt>
+                      <dd className={styles.pricingStatValue}>{stat.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
 
               <p className={styles.pricingPlanTagline}>{plan.tagline}</p>
 
@@ -2731,6 +2769,23 @@ export default function SmartAppDetail({ product, icon, onBack }: SmartAppDetail
      (mock derivado do plano) e sobrevivem a upgrade (usadas são descontadas). */
   const [admissionUsage, setAdmissionUsage] = useState<AdmissionUsageData | null>(null);
   const [admissionBilling, setAdmissionBilling] = useState<BillingData | null>(null);
+  /* SIA · planos de créditos · estado mock nasce do plano ativo (Básico) e
+     acompanha upgrade/recarga. Em produção vem da API de créditos. */
+  const [siaPeriod, setSiaPeriod] = useState<SiaBillingPeriod>('monthly');
+  const [siaCreditsOpen, setSiaCreditsOpen] = useState(false);
+  const [siaPackModalOpen, setSiaPackModalOpen] = useState(false);
+  const [siaUsage, setSiaUsage] = useState<SiaUsageData | null>(() => {
+    const plan = product.creditPricing ? findSiaPlan(activePlanId) : undefined;
+    return plan ? buildSiaUsage(plan) : null;
+  });
+  const [siaLedger] = useState<SiaLedgerEntry[]>(() => {
+    const plan = product.creditPricing ? findSiaPlan(activePlanId) : undefined;
+    return plan ? buildSiaLedger(plan, buildSiaUsage(plan).usedFromPlan) : [];
+  });
+  const [siaBilling, setSiaBilling] = useState<BillingData | null>(() => {
+    const plan = product.creditPricing ? findSiaPlan(activePlanId) : undefined;
+    return plan ? { statement: buildSiaStatement(plan), capPackages: siaPacksAsCapPackages() } : null;
+  });
   const pricingRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -2779,6 +2834,36 @@ export default function SmartAppDetail({ product, icon, onBack }: SmartAppDetail
   function handleActivePlanChange(nextId: string | null) {
     const wasNull = activePlanId === null;
     setActivePlanId(nextId);
+    const prevSiaPlan = product.creditPricing ? findSiaPlan(activePlanId) : undefined;
+    const nextSiaPlan = product.creditPricing ? findSiaPlan(nextId) : undefined;
+    if (nextSiaPlan) {
+      /* Upgrade libera os créditos do plano novo na hora (cobrança proporcional · mock). */
+      setSiaUsage((prev) => (prev ? { ...prev, planCredits: nextSiaPlan.credits } : buildSiaUsage(nextSiaPlan)));
+      setSiaBilling((prev) => {
+        /* Upgrade no meio do ciclo · cobra a diferença proporcional aos dias até a
+           renovação. Saindo do Básico não existe histórico pago: o extrato começa aqui. */
+        const diff = nextSiaPlan.monthlyPrice - (prevSiaPlan?.monthlyPrice ?? 0);
+        const renewsAt = new Date(siaUsage?.renewsAt ?? SIA_MOCK_TODAY).getTime();
+        const remaining = Math.min(1, Math.max(0, (renewsAt - new Date(SIA_MOCK_TODAY).getTime()) / (30 * 24 * 60 * 60 * 1000)));
+        const prorata: BillingEntry[] = diff > 0
+          ? [{
+              id: `sia-upgrade-${Date.now()}`,
+              date: SIA_MOCK_TODAY,
+              type: 'subscription',
+              description: `Upgrade para o ${nextSiaPlan.name} · cobrança proporcional`,
+              amount: Math.round(diff * remaining * 100) / 100,
+              addedBy: 'Ana Silva',
+              status: 'pending',
+              receiptUrl: '#',
+            }]
+          : [];
+        return { statement: [...prorata, ...(prev?.statement ?? [])], capPackages: siaPacksAsCapPackages() };
+      });
+      if (prevSiaPlan && prevSiaPlan.id !== nextSiaPlan.id) {
+        setActiveTab('usage');
+        requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: 'smooth' }));
+      }
+    }
     const admissionPlan = product.admissionPricing ? findSmartboardingPlan(nextId) : undefined;
     if (admissionPlan) {
       if (!admissionUsage) setAdmissionUsage(buildAdmissionUsage(admissionPlan));
@@ -2837,6 +2922,30 @@ export default function SmartAppDetail({ product, icon, onBack }: SmartAppDetail
     setAdmissionUsage({ ...admissionUsage, extraAdmissions: admissionUsage.extraAdmissions + pkg.additionalCalls });
   }
 
+  /* SIA · recarga comprada (aba Uso, Cobrança ou seção de planos). */
+  function handleSiaPackPurchased(packId: string) {
+    const pack = SIA_CREDIT_PACKS.find((p) => p.id === packId);
+    if (!pack) return;
+    setSiaUsage((prev) => (prev
+      ? { ...prev, packCredits: prev.packCredits + pack.credits, packSpendThisCycle: prev.packSpendThisCycle + pack.price }
+      : prev));
+    setSiaBilling((prev) => (prev
+      ? {
+          ...prev,
+          statement: [{
+            id: `sia-pack-${Date.now()}`,
+            date: new Date().toISOString(),
+            type: 'cap-purchase',
+            description: `Recarga ${pack.credits.toLocaleString('pt-BR')} créditos`,
+            amount: pack.price,
+            addedBy: 'Ana Silva',
+            status: 'paid',
+            receiptUrl: '#',
+          }, ...prev.statement],
+        }
+      : prev));
+  }
+
   /* "Fazer upgrade" (aba Uso) · volta pra Sobre e rola até os planos. */
   function scrollToPricing() {
     setActiveTab('overview');
@@ -2853,7 +2962,9 @@ export default function SmartAppDetail({ product, icon, onBack }: SmartAppDetail
   const hasInviteData = Boolean(invitePricing);
   const activeAdmissionPlan = product.admissionPricing ? findSmartboardingPlan(activePlanId) : undefined;
   const hasAdmissionData = Boolean(activeAdmissionPlan && admissionUsage && admissionBilling);
-  const showTabs = isContracted && (hasContractedData || hasInviteData || hasAdmissionData);
+  const activeSiaPlan = product.creditPricing ? findSiaPlan(activePlanId) : undefined;
+  const hasSiaData = Boolean(activeSiaPlan && siaUsage);
+  const showTabs = isContracted && (hasContractedData || hasInviteData || hasAdmissionData || hasSiaData);
   const media = product.mediaItems ?? [];
   const hasMedia = media.length > 0;
   const baseFeatures = product.features.filter((f) => !f.proOnly);
@@ -2934,7 +3045,8 @@ export default function SmartAppDetail({ product, icon, onBack }: SmartAppDetail
       ? [{ id: 'api' as SmartAppTab, label: 'API', icon: <Code size={16} strokeWidth={2} /> }]
       : []),
     { id: 'usage',    label: 'Uso',      icon: <BarChart3 size={16} strokeWidth={2} /> },
-    { id: 'billing',  label: 'Cobrança', icon: <Receipt   size={16} strokeWidth={2} /> },
+    // SIA · "Extrato" é o financeiro mensal (mensalidade + recargas).
+    { id: 'billing', label: hasSiaData ? 'Extrato' : 'Cobrança', icon: <Receipt size={16} strokeWidth={2} /> },
   ];
 
   /* Jornada has its own palette of custom props (violet, fuchsia, pink, neon,
@@ -3275,11 +3387,42 @@ export default function SmartAppDetail({ product, icon, onBack }: SmartAppDetail
             <section ref={pricingRef} className={`${styles.sectionBlock} ${styles.sectionBlockPlain} ${styles.sectionBlockAnchor}`}>
               <div className={styles.sectionBlockInner}>
                 <PricingSection
-                  plans={product.pricingPlans}
+                  plans={product.creditPricing ? toSiaPricingPlans(siaPeriod) : product.pricingPlans}
                   activePlanId={activePlanId}
                   onActivePlanChange={handleActivePlanChange}
                   title={product.pricingTitle}
                   subtitle={product.pricingSubtitle}
+                  {...(product.creditPricing && {
+                    toolbar: (
+                      <>
+                        <SegmentedControl<SiaBillingPeriod>
+                          ariaLabel="Período de cobrança"
+                          value={siaPeriod}
+                          onChange={setSiaPeriod}
+                          options={[
+                            { value: 'monthly', label: 'Mensal' },
+                            { value: 'annual', label: 'Anual · 2 meses grátis' },
+                          ]}
+                        />
+                        <span className={styles.pricingToolbarHelp}>
+                          <HelpIcon text={SIA_CREDIT_DEFINITION.plain} supportingText={SIA_CREDIT_DEFINITION.short} ariaLabel="O que é um crédito" />
+                          <button type="button" className={styles.pricingToolbarLink} onClick={() => setSiaCreditsOpen(true)}>
+                            Como funcionam os créditos
+                          </button>
+                        </span>
+                      </>
+                    ),
+                    renderExtra: (requestPlan: (planId: string) => void) => (
+                      <SiaPricingExtras
+                        activePlanId={activePlanId}
+                        onRequestPlan={requestPlan}
+                        onPackPurchased={handleSiaPackPurchased}
+                      />
+                    ),
+                    successText: 'Plano ativo. Vamos levar você para a gestão de uso, com o saldo de créditos do mês.',
+                    terms: SIA_CONTRACT_TERMS,
+                    fluid: true,
+                  })}
                   {...(product.admissionPricing && {
                     renderExtra: (requestPlan: (planId: string) => void) => (
                       <SmartboardingPricingExtras onRequestPlan={requestPlan} />
@@ -3373,6 +3516,36 @@ export default function SmartAppDetail({ product, icon, onBack }: SmartAppDetail
             />
           )}
 
+          {/* SIA · uso do saldo de créditos */}
+          {showTabs && activeTab === 'usage' && activeSiaPlan && siaUsage && (
+            <SiaUsagePanel
+              plan={activeSiaPlan}
+              usage={siaUsage}
+              ledger={siaLedger}
+              onUsageChange={setSiaUsage}
+              onBuyPacks={() => setSiaPackModalOpen(true)}
+              onUpgrade={scrollToPricing}
+            />
+          )}
+
+          {/* SIA · histórico de ações (débitos por ação, usuário e módulo) no fim do Uso */}
+          {showTabs && activeTab === 'usage' && activeSiaPlan && (
+            <div className={styles.siaLedgerSpacer}>
+              <SiaLedgerPanel entries={siaLedger} />
+            </div>
+          )}
+
+          {/* SIA · extrato financeiro mensal (mensalidade + recargas, recibo) */}
+          {showTabs && activeTab === 'billing' && activeSiaPlan && siaUsage && siaBilling && (
+            <SiaBillingPanel
+              plan={activeSiaPlan}
+              usage={siaUsage}
+              statement={siaBilling.statement}
+              onBuyPacks={() => setSiaPackModalOpen(true)}
+              onUpgrade={scrollToPricing}
+            />
+          )}
+
           {/* Usage tab — franquia anual + admissões extras (SmartBoarding) */}
           {showTabs && activeTab === 'usage' && activeAdmissionPlan && admissionUsage && admissionBilling && (
             <AdmissionUsagePanel
@@ -3414,6 +3587,21 @@ export default function SmartAppDetail({ product, icon, onBack }: SmartAppDetail
           )}
         </ContentContainer>
       </div>
+
+      {product.creditPricing && (
+        <>
+          <SiaCreditsModal open={siaCreditsOpen} onClose={() => setSiaCreditsOpen(false)} />
+          <CapContractModal
+            open={siaPackModalOpen}
+            packages={siaPacksAsCapPackages()}
+            onClose={() => setSiaPackModalOpen(false)}
+            onContracted={handleSiaPackPurchased}
+            terms={SIA_PACK_TERMS}
+            renderSuccess={(name) => <PackSuccess name={name} />}
+            {...SIA_PACK_MODAL_COPY}
+          />
+        </>
+      )}
 
       {/* Media lightbox — portal to body so it covers full viewport */}
       {lightboxOpen && activeMedia && createPortal(

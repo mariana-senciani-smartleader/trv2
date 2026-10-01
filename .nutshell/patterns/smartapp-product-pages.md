@@ -73,6 +73,10 @@ Ver [../modules/rs.md](../modules/rs.md).
 
 `iconName` atual: `pesquisas | marketplace | jornada | sia | connector | rs | smartboarding`.
 
+## Planos de créditos mensais · SIA
+
+Produto com `creditPricing`: cards vêm de `toSiaPricingPlans(period)` (toggle mensal/anual no `toolbar` do `PricingSection`, números em destaque via `PricingPlan.stats`), recargas + simulador no `renderExtra`, e abas Uso · Extrato · Cobrança. Ver [../modules/sia-credits-billing.md](../modules/sia-credits-billing.md).
+
 ## Franquia anual + pacotes extras · SmartBoarding
 
 Produtos com franquia (admissões/ano) usam `admissionPricing` + config numérica central

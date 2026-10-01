@@ -1,0 +1,98 @@
+import type { FaqItem } from '../data';
+import { formatBRL, formatNumber } from '../format';
+import {
+  SIA_ACTIONS,
+  SIA_ALERT_THRESHOLDS,
+  SIA_ANNUAL_MONTHS_CHARGED,
+  SIA_CREDIT_DEFINITION,
+  SIA_CREDIT_PACKS,
+  SIA_PLANS,
+  findSiaAction,
+} from './plans';
+
+/* ===================================================================
+   SIA · textos da página que dependem do modelo de créditos.
+   Números sempre vindos de sia/plans.ts (nada solto no texto).
+   =================================================================== */
+
+const basic = SIA_PLANS[0];
+const enterprise = SIA_PLANS[SIA_PLANS.length - 1];
+const firstAccessForAll = SIA_PLANS.find((p) => p.caps.accessForAll);
+const paidNames = SIA_PLANS.filter((p) => p.monthlyPrice > 0).map((p) => p.name);
+const paidList = `${paidNames.slice(0, -1).join(', ')} e ${paidNames[paidNames.length - 1]}`;
+const validity = SIA_CREDIT_PACKS[0].validityMonths;
+
+function cost(id: Parameters<typeof findSiaAction>[0]): string {
+  const credits = findSiaAction(id).credits;
+  return `${formatNumber(credits)} ${credits === 1 ? 'crédito' : 'créditos'}`;
+}
+
+/** Quantidade de ações de IA disponíveis hoje (stat do callout). */
+export const SIA_ACTION_COUNT = SIA_ACTIONS.length;
+
+export const SIA_OVERVIEW_INTRO = `Facilite sua rotina de liderança com Inteligência Artificial especializada em gestão de pessoas · em poucos passos, a SIA passa a ser seu copiloto no dia a dia. Comece grátis no ${basic.name}, com ${formatNumber(basic.credits)} créditos por mês, e cresça com planos de créditos do tamanho do seu uso.`;
+
+export const SIA_OVERVIEW_KNOWLEDGE = `Em qualquer plano pago, suba a base de conhecimento da sua empresa · políticas internas, manuais, históricos, decisões e documentos próprios · e a SIA cria assistentes personalizados que pensam com o DNA da sua organização. Vira atendimento 24/7 pra qualquer colaborador tirar dúvida · de regras de férias a dilema de liderança · com a voz, a cultura e o tom da sua marca.`;
+
+export const SIA_ASSISTANT_FEATURE = `Em qualquer plano pago, a SIA Assistente é parametrizada com o contexto específico da sua organização · políticas, valores, estrutura, ciclos internos. Respostas passam a refletir a linguagem e as práticas da empresa, não recomendações genéricas. Liderança consultiva no DNA da sua marca.`;
+
+export const SIA_STEPS = [
+  `A SIA já vem ativa no ${basic.name} · ${formatNumber(basic.credits)} créditos por mês grátis pra testar com seu time`,
+  'Use nas tarefas reais do dia a dia · feedback, 1:1, PDI, avaliações e pesquisas',
+  'Escolha o plano de créditos do tamanho do seu uso e recarregue quando precisar',
+];
+
+export const SIA_FAQ: FaqItem[] = [
+  {
+    question: 'O que é a SIA?',
+    answer: 'É uma Inteligência Artificial especializada em gestão de pessoas, integrada ao Smartleader. Funciona como copiloto de liderança · apoia a criação de Feedbacks e PDIs, analisa relatórios de Avaliação trazendo pontos relevantes e planos de ação, responde perguntas sobre gestão, orienta em problemas complexos e traz dicas práticas pro dia a dia do líder. Não é uma IA genérica · é treinada pra o contexto de liderança corporativa.',
+  },
+  {
+    question: 'Como a SIA ajuda em Feedbacks, PDIs e Avaliações?',
+    answer: 'Em Feedbacks e PDIs · ao criar no Smartleader, a SIA sugere estrutura, tópicos relevantes e fraseado apropriado ao contexto (quem é o colaborador, qual o histórico, qual o objetivo). Você edita, ajusta e publica · mas começa com uma base sólida em vez de cabeça em branco. Em Avaliações · a SIA gera o relatório, identifica pontos críticos e padrões, e sugere planos de ação concretos pro líder agir já no próximo ciclo.',
+  },
+  {
+    question: 'Como funcionam os créditos?',
+    answer: `Cada ação da SIA tem um preço fixo em créditos: uma pergunta no chat custa ${cost('chat')}, um relatório individual da avaliação custa ${cost('individual-report')} e um relatório consolidado custa ${cost('consolidated-report')}. ${SIA_CREDIT_DEFINITION.plain} A lista completa está em "Como funcionam os créditos", na seção de planos.`,
+  },
+  {
+    question: 'Ler um relatório que a SIA já gerou consome crédito?',
+    answer: 'Não. Ver de novo um relatório já gerado é grátis · só gerar ou gerar de novo consome créditos. E se a IA falhar, a ação não consome.',
+  },
+  {
+    question: `O ${basic.name} é grátis mesmo?`,
+    answer: `Sim. O ${basic.name} tem ${formatNumber(basic.credits)} créditos por mês e até ${formatNumber(typeof basic.seats === 'number' ? basic.seats : 0)} usuários habilitados, sem cartão de crédito e sem prazo. Ele não tem recarga: quando precisar de mais créditos, é só escolher um plano pago.`,
+  },
+  {
+    question: 'O que muda entre os planos?',
+    answer: `Só a quantidade de créditos por mês e de usuários habilitados. Os planos ${paidList} têm todos os recursos de IA da SIA, recarga e recarga automática, assistentes personalizados e base de conhecimento. O ${basic.name} é grátis e inclui perguntas no chat, o editor IA e a ajuda para escrever feedbacks.`,
+  },
+  {
+    question: 'Qual plano escolher?',
+    answer: `O plano é escolhido pelo maior entre dois números: quantos créditos sua empresa usa por mês e quantos usuários vão usar a SIA. Use o simulador na seção de planos pra ver o plano ideal. No plano anual você paga ${SIA_ANNUAL_MONTHS_CHARGED} meses e usa 12.`,
+  },
+  {
+    question: 'O que acontece quando o saldo acaba?',
+    answer: `A ação fica bloqueada até uma recarga ou a renovação do plano · nunca cobramos parcial. Nos planos pagos, compre uma recarga a qualquer momento (${SIA_CREDIT_PACKS.map((p) => `${formatNumber(p.credits)} créditos por ${formatBRL(p.price)}`).join(', ')}). Nos planos pagos, a recarga automática (Auto-CAP) compra créditos sozinha, até o teto mensal definido pelo admin. O admin recebe alertas quando a empresa usa ${SIA_ALERT_THRESHOLDS.slice(0, -1).map((t) => `${t}%`).join(', ')} e ${SIA_ALERT_THRESHOLDS[SIA_ALERT_THRESHOLDS.length - 1]}% do saldo.`,
+  },
+  {
+    question: 'Os créditos acumulam de um mês pro outro?',
+    answer: `Os créditos do plano renovam todo mês, no dia de aniversário da contratação, e não acumulam. Os créditos de recarga valem ${validity} meses e são usados depois do saldo do plano.`,
+  },
+  {
+    question: 'Quem da empresa pode usar a SIA?',
+    answer: `O saldo é da empresa e é compartilhado por todos os usuários habilitados na SIA · o admin liga e desliga cada usuário. A partir do ${firstAccessForAll?.name ?? 'Business'}, dá pra liberar o acesso para todos, sem habilitação individual. No ${enterprise.name}, os usuários são ilimitados.`,
+  },
+  {
+    question: 'O que é a SIA Assistente?',
+    answer: `É uma instância da SIA parametrizada com o contexto da sua empresa · políticas internas, valores, estrutura organizacional, ciclos de avaliação, linguagem da marca. As respostas passam a refletir a cultura da sua organização, não recomendações genéricas. Todos os planos pagos incluem assistentes personalizados e base de conhecimento própria · no ${enterprise.name}, sob medida.`,
+  },
+  {
+    question: 'As minhas perguntas e dados ficam privados?',
+    answer: 'Sim. A SIA opera dentro da infraestrutura do Smartleader · perguntas e respostas não treinam modelos externos, não são compartilhadas com outras empresas, não são expostas publicamente. Os assistentes personalizados são isolados por empresa · cada uma tem o próprio contexto fechado.',
+  },
+  {
+    question: 'Como contratar ou trocar de plano?',
+    answer: `O ${basic.name} já vem ativo. Pra um plano pago, clique em "Contratar" no card do plano · o upgrade libera os créditos do plano novo na hora, com cobrança proporcional, e o downgrade vale a partir do próximo ciclo. No ${enterprise.name}, clique em "Falar com consultor".`,
+  },
+];

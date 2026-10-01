@@ -6,7 +6,7 @@ import CapContractModal from './CapContractModal';
 import BillingEntryDetailModal from './BillingEntryDetailModal';
 import styles from './billingPanel.module.css';
 
-type PackageModalCopy = Pick<ComponentProps<typeof CapContractModal>, 'title' | 'subtitle' | 'unitLabel' | 'confirmLabel'>;
+type PackageModalCopy = Pick<ComponentProps<typeof CapContractModal>, 'title' | 'subtitle' | 'unitLabel' | 'confirmLabel' | 'terms' | 'renderSuccess'>;
 
 interface BillingPanelProps {
   billing: BillingData;

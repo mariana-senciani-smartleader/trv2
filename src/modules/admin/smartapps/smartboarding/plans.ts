@@ -1,4 +1,5 @@
 import type { CapPackage, PricingPlan } from '../data';
+import { formatBRL } from '../format';
 
 /* ===================================================================
    SmartBoarding · fonte única de preços e regras dos planos.
@@ -151,9 +152,7 @@ export const SIMULATOR_RANGE = { min: 0, max: 3000, step: 10 } as const;
 /** Quantidades dos pacotes de admissões extras (preço = qtd × excedente do plano). */
 const EXTRA_PACKAGE_SIZES = [10, 25, 50, 100] as const;
 
-export function formatBRL(value: number): string {
-  return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-}
+export { formatBRL } from '../format';
 
 export function findSmartboardingPlan(id: string | null): SmartboardingPlan | undefined {
   return SMARTBOARDING_PLANS.find((p) => p.id === id);

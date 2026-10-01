@@ -1,0 +1,339 @@
+/* SIA · painel de uso · card do plano, saldo e Auto-CAP · o resto reusa usagePanel.module.css */
+
+.planCard {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-xl);
+  padding: var(--sl-spacing-xl);
+  background-color: var(--sl-bg-primary);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-lg);
+}
+
+@media (max-width: 900px) {
+  .planCard {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+.planIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--sl-radius-md);
+  background-color: var(--sl-brand-50);
+  color: var(--sl-brand-600);
+  flex-shrink: 0;
+}
+
+.planText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.planName {
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.planMeta {
+  font-size: var(--sl-text-sm);
+  line-height: 20px;
+  color: var(--sl-text-tertiary);
+}
+
+.planActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sl-spacing-md);
+}
+
+.balanceGrid {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: var(--sl-spacing-xl);
+}
+
+@media (max-width: 900px) {
+  .balanceGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.balanceGrid > section {
+  align-items: center;
+}
+
+.balanceGrid > .balanceDetail {
+  align-items: stretch;
+  gap: var(--sl-spacing-lg);
+}
+
+.balanceFacts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sl-spacing-md);
+  margin: 0;
+}
+
+.balanceFacts div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.balanceFacts dt {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+}
+
+.balanceFacts dd {
+  margin: 0;
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-semibold);
+  font-variant-numeric: tabular-nums;
+  color: var(--sl-text-primary);
+}
+
+.forecast {
+  margin: 0;
+  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
+  border-radius: var(--sl-radius-md);
+  background-color: var(--sl-bg-secondary);
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-secondary);
+}
+
+.alertBadges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+}
+
+.alertBadgesLabel {
+  margin-right: var(--sl-spacing-xs);
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+}
+
+.autoCap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-lg);
+}
+
+.autoCapTitle {
+  display: block;
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.autoCapText {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}
+
+.autoCapFields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 320px));
+  gap: var(--sl-spacing-xl);
+}
+
+@media (max-width: 640px) {
+  .autoCapFields {
+    grid-template-columns: 1fr;
+  }
+}
+
+.autoCapLocked {
+  margin: 0;
+  padding: var(--sl-spacing-lg) var(--sl-spacing-xl);
+  border: 1px dashed var(--sl-border-primary);
+  border-radius: var(--sl-radius-lg);
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}
+
+/* =====================================================
+   Atividade da SIA · inspirada na observabilidade da IA
+   (KPIs, mini colunas por período, consumo por recurso,
+   participação por usuário) · só o que o cliente usa
+   ===================================================== */
+
+.activity {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-2xl);
+  padding: var(--sl-spacing-2xl);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-lg);
+  background-color: var(--sl-bg-primary);
+}
+
+.activityHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sl-spacing-xl);
+}
+
+.activityTitle {
+  margin: 0;
+  font-size: var(--sl-text-lg);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.activitySubtitle {
+  margin: var(--sl-spacing-xs) 0 0;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}
+
+.activityKpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--sl-spacing-lg);
+}
+
+@media (max-width: 900px) {
+  .activityKpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.activityKpi {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xs);
+  padding: var(--sl-spacing-lg) var(--sl-spacing-xl);
+  border-radius: var(--sl-radius-md);
+  background-color: var(--sl-bg-secondary);
+}
+
+.activityKpiLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-tertiary);
+}
+
+.activityKpiValue {
+  font-family: var(--sl-font-family-display);
+  font-size: var(--sl-display-xs);
+  font-weight: var(--sl-font-bold);
+  line-height: 32px;
+  font-variant-numeric: tabular-nums;
+  color: var(--sl-text-primary);
+}
+
+.activityKpiValue.isBrand {
+  color: var(--sl-brand-600);
+}
+
+.activityKpiSub {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-quaternary);
+}
+
+.activityBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-lg);
+  padding-top: var(--sl-spacing-2xl);
+  border-top: 1px solid var(--sl-border-secondary);
+}
+
+.activityBlockHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sl-spacing-lg);
+}
+
+.activityBlockTitle {
+  margin: 0;
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.activityBlockSub {
+  margin: var(--sl-spacing-xs) 0 0;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}
+
+.resources {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sl-spacing-lg);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (max-width: 900px) {
+  .resources {
+    grid-template-columns: 1fr;
+  }
+}
+
+.resource {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-sm);
+  padding: var(--sl-spacing-lg) var(--sl-spacing-xl);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-md);
+}
+
+.resourceName {
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.resourceMeta {
+  font-size: var(--sl-text-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--sl-text-tertiary);
+}
+
+.share {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+}
+
+.shareBar {
+  flex: 1;
+  min-width: 0;
+}
+
+.shareValue {
+  min-width: 36px;
+  text-align: right;
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-semibold);
+  font-variant-numeric: tabular-nums;
+  color: var(--sl-text-secondary);
+}
+
+.userName {
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}

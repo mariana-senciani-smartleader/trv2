@@ -1,5 +1,7 @@
 import type { SmartAppPlan as PlanType, SmartAppStatus as ProductStatus } from '@smartleader/ui';
 import { toPricingPlans } from './smartboarding/plans';
+import { toSiaPricingPlans } from './sia/plans';
+import { SIA_ASSISTANT_FEATURE, SIA_FAQ, SIA_OVERVIEW_INTRO, SIA_OVERVIEW_KNOWLEDGE, SIA_STEPS } from './sia/copy';
 
 export interface MediaItem {
   type: 'image' | 'video' | 'youtube';
@@ -25,8 +27,12 @@ export interface PricingPlan {
   badge?: string;
   /** Lista "Não inclui" abaixo dos itens incluídos. */
   excludes?: string[];
-  /** Destaque visual forte (borda de marca) · além do `recommended`. */
+  /** Destaque visual forte (borda de marca + tag sólida) · além do `recommended`. */
   featured?: boolean;
+  /** Só a tag sólida, sem a borda de marca (ex: SIA, onde a borda brigaria com o plano ativo). */
+  badgeStrong?: boolean;
+  /** Números em destaque abaixo do preço (ex: "350" créditos/mês, "até 100" usuários). */
+  stats?: { value: string; label: string }[];
 }
 
 export type FeatureVisual =
@@ -253,6 +259,103 @@ export interface AdmissionUsageData {
   monthlyHistory: AdmissionMonthUsage[];
 }
 
+/* --- SIA · planos de créditos mensais --------------------------------------
+   1 crédito = 10 mil tokens ponderados (saída conta 5x). Cada ação tem preço
+   fixo em créditos (catálogo em sia/plans.ts). Saldo é da empresa (pool),
+   compartilhado pelos usuários habilitados. Recarga vale 6 meses e é consumida
+   depois do saldo do plano. Valores e regras: sia/plans.ts. */
+export type SiaPlanId = 'basic' | 'essential' | 'professional' | 'business' | 'enterprise';
+export type SiaBillingPeriod = 'monthly' | 'annual';
+
+export interface SiaPlanCaps {
+  /** Tolerância de habilitados acima do limite (0.1 = +10%) · null = sem limite. */
+  seatTolerance: number | null;
+  /** "Acesso para todos" (sem habilitação individual). */
+  accessForAll: boolean;
+  /** Recarga automática com teto mensal (Auto-CAP). */
+  autoCap: boolean;
+  /** Assistentes / skills personalizadas. */
+  customAssistants: boolean;
+  /** Base de conhecimento própria. */
+  knowledgeBase: boolean;
+  /** Excedente pós-pago por crédito (Enterprise). */
+  overagePerCredit: number | null;
+  /** Limite de créditos por usuário/mês definido pelo admin. */
+  perUserLimit: 'none' | 'optional';
+  /** Pode comprar recarga. */
+  canBuyPacks: boolean;
+}
+
+export interface SiaCreditPlan {
+  id: SiaPlanId;
+  name: string;
+  /** Preço mensal no plano mensal · 0 = grátis. */
+  monthlyPrice: number;
+  /** "a partir de" (Enterprise). */
+  priceFrom?: boolean;
+  /** Créditos por mês (renovam no aniversário, não acumulam). */
+  credits: number;
+  /** Usuários habilitados na SIA. */
+  seats: number | 'unlimited';
+  recommended?: boolean;
+  /** Plano negociado com consultor (fluxo de contato). */
+  contact?: boolean;
+  tagline: string;
+  caps: SiaPlanCaps;
+}
+
+export interface SiaCreditPack {
+  id: string;
+  credits: number;
+  price: number;
+  validityMonths: number;
+}
+
+export interface SiaDailyUsage {
+  date: string;
+  credits: number;
+}
+
+export interface SiaAutoCapConfig {
+  enabled: boolean;
+  /** Pacote usado na recarga automática. */
+  packId: string;
+  /** Teto mensal em R$ para recargas automáticas. */
+  monthlyCeiling: number;
+}
+
+export interface SiaUsageData {
+  cycleStart: string;
+  renewsAt: string;
+  /** Créditos do plano no ciclo. */
+  planCredits: number;
+  /** Créditos de recarga válidos (ainda dentro dos 6 meses). */
+  packCredits: number;
+  usedFromPlan: number;
+  usedFromPack: number;
+  /** Consumo de meses anteriores, do mais antigo ao mais recente (regra de upgrade). */
+  previousMonths: { month: string; credits: number; packSpend: number }[];
+  /** Gasto com recarga no ciclo atual (R$) · regra de upgrade. */
+  packSpendThisCycle: number;
+  dailyHistory: SiaDailyUsage[];
+  /** Créditos usados por mês nos últimos 12 meses (o último é o ciclo atual). */
+  monthlyHistory: { month: string; credits: number }[];
+  /** Ações que falharam no ciclo · não consomem créditos. */
+  failedActions: number;
+  seatsEnabled: number;
+  autoCap: SiaAutoCapConfig;
+}
+
+export interface SiaLedgerEntry {
+  id: string;
+  at: string;
+  userName: string;
+  action: string;
+  module: string;
+  credits: number;
+  source: 'plan' | 'pack';
+}
+
 export interface SmartAppProduct {
   id: string;
   name: string;
@@ -290,6 +393,9 @@ export interface SmartAppProduct {
   roadmap?: RoadmapGroup[];
   /** R&S · faixa compacta de robustez/segurança (SSO, LGPD, OWASP, uptime). */
   trust?: TrustItem[];
+  /** SIA · planos de créditos mensais · liga toggle mensal/anual, modal de créditos,
+      recargas, simulador e gestão de uso/extrato quando ativo. Dados em sia/plans.ts. */
+  creditPricing?: boolean;
   /** SmartBoarding · franquia anual de admissões · liga tabela comparativa,
       simulador e explicação da franquia na página, e a gestão de uso quando ativo. */
   admissionPricing?: boolean;
@@ -931,7 +1037,7 @@ export const SMART_APPS: SmartAppProduct[] = [
     id: 'sia',
     name: 'SIA',
     description: 'Desbloqueie todo o potencial e economize tempo. Potencialize sua rotina com o Smartleader IA!',
-    plan: 'pro',
+    plan: 'basic',
     status: 'default',
     iconGradientFrom: '#202939',
     iconGradientTo: '#59729f',
@@ -945,7 +1051,7 @@ export const SMART_APPS: SmartAppProduct[] = [
     featuresTitle: 'Tudo que você precisa de um copiloto de gestão',
     featuresSubtitle: 'Do apoio na criação de Feedbacks e PDIs à SIA Assistente personalizado · inteligência especializada no contexto da sua equipe, disponível sempre que você precisar.',
     contentBlocks: [
-      { text: 'Facilite sua rotina de liderança com Inteligência Artificial especializada em gestão de pessoas · em poucos passos, a SIA passa a ser seu copiloto no dia a dia. Comece grátis no Plano Básico ou fale com um especialista pra liberar a experiência completa no PRO.' },
+      { text: SIA_OVERVIEW_INTRO },
 
       { heading: 'Copiloto especializado em Gestão' },
       { text: 'A SIA não é uma IA genérica · é treinada no contexto de gestão de pessoas. Apoia na criação de Feedbacks e PDIs com sugestões personalizadas, analisa relatórios de Avaliação trazendo pontos relevantes e sugerindo planos de ação, oferece conselhos práticos pra problemas complexos e dicas de gestão aplicáveis no mesmo dia.' },
@@ -954,7 +1060,7 @@ export const SMART_APPS: SmartAppProduct[] = [
       { text: 'Tire qualquer dúvida sobre gestão em segundos · desde como estruturar uma conversa de feedback difícil até como abordar uma queda de performance. A SIA está disponível sempre que você precisar, sem agenda, sem espera.' },
 
       { heading: 'Segundo cérebro da sua empresa' },
-      { text: 'No Plano PRO, suba a base de conhecimento da sua empresa · políticas internas, manuais, históricos, decisões e documentos próprios · e a SIA cria agentes personalizados que pensam com o DNA da sua organização. Vira atendimento 24/7 pra qualquer colaborador tirar dúvida · de regras de férias a dilema de liderança · com a voz, a cultura e o tom da sua marca.' },
+      { text: SIA_OVERVIEW_KNOWLEDGE },
     ],
     features: [
       {
@@ -978,15 +1084,9 @@ export const SMART_APPS: SmartAppProduct[] = [
       {
         label: 'SIA Assistente · bot inteligente treinado com a sua empresa',
         title: 'Assistente personalizado com a cultura da sua empresa',
-        description: 'No Plano PRO, a SIA Assistente é parametrizado com o contexto específico da sua organização · políticas, valores, estrutura, ciclos internos. Respostas passam a refletir a linguagem e as práticas da empresa, não recomendações genéricas. Liderança consultiva no DNA da sua marca.',
+        description: SIA_ASSISTANT_FEATURE,
         visual: 'security',
-        proOnly: true,
       },
-      { label: 'Sem limite de prompts (perguntas)', proOnly: true },
-      { label: 'Utilize por tempo indeterminado', proOnly: true },
-      { label: 'Usuários ilimitados', proOnly: true },
-      { label: 'Parametrizações customizadas pra demandas da sua empresa', proOnly: true },
-      { label: 'Novas funcionalidades do módulo sem custo adicional', proOnly: true },
     ],
     mediaItems: [
       { type: 'youtube', src: 'https://www.youtube.com/watch?v=A8H5WyFUXxk', alt: 'SIA · Smartleader IA' },
@@ -1003,88 +1103,17 @@ export const SMART_APPS: SmartAppProduct[] = [
       {
         type: 'image',
         src: '/assets/images/smartapps/sia/sia-personalized-agent.svg',
-        alt: 'SIA Assistente PRO · base de conhecimento da empresa conectada ao hub central · respostas com a voz e cultura da marca',
+        alt: 'SIA Assistente · base de conhecimento da empresa conectada ao hub central · respostas com a voz e cultura da marca',
       },
     ],
-    steps: [
-      'Ative a SIA pelo Plano Básico · 200 prompts grátis pra testar com seu time',
-      'Faça perguntas reais do seu dia a dia · feedback, PDI, conflitos, desempenho',
-      'Escale pro Plano PRO quando quiser ilimitado + a SIA Assistente personalizado',
-    ],
-    faq: [
-      {
-        question: 'O que é a SIA?',
-        answer: 'É uma Inteligência Artificial especializada em gestão de pessoas, integrada ao Smartleader. Funciona como copiloto de liderança · apoia a criação de Feedbacks e PDIs, analisa relatórios de Avaliação trazendo pontos relevantes e planos de ação, responde perguntas sobre gestão, orienta em problemas complexos e traz dicas práticas pro dia a dia do líder. Não é uma IA genérica · é treinada pra o contexto de liderança corporativa.',
-      },
-      {
-        question: 'Como a SIA ajuda em Feedbacks, PDIs e Avaliações?',
-        answer: 'Em Feedbacks e PDIs · ao criar no Smartleader, a SIA sugere estrutura, tópicos relevantes e fraseado apropriado ao contexto (quem é o colaborador, qual o histórico, qual o objetivo). Você edita, ajusta e publica · mas começa com uma base sólida em vez de cabeça em branco. Em Avaliações · você sobe o relatório de Avaliação no Smartleader, e a SIA analisa, identifica pontos críticos e padrões, e sugere planos de ação concretos pro líder agir já no próximo ciclo.',
-      },
-      {
-        question: 'Quantos prompts estão inclusos no Plano Básico?',
-        answer: 'O Básico gratuito inclui 200 prompts (perguntas) no total, com até 5 usuários ativos. É o suficiente pra que a liderança teste a SIA em cenários reais do dia a dia antes de escalar pro PRO. Os 200 prompts são do pacote total · não é mensal.',
-      },
-      {
-        question: 'O que muda no Plano PRO?',
-        answer: 'O PRO libera prompts ilimitados (sem teto de perguntas), usuários ilimitados (a empresa inteira pode consultar), uso por tempo indeterminado, parametrizações customizadas pro contexto da sua empresa (valores, políticas, estrutura) e a SIA Assistente · bot inteligente treinado com respostas personalizadas pra sua marca. Todas as novas funcionalidades do módulo entram sem custo adicional.',
-      },
-      {
-        question: 'O que é a SIA Assistente (PRO)?',
-        answer: 'É uma instância da SIA parametrizada especificamente com o contexto da sua empresa · políticas internas, valores, estrutura organizacional, ciclos de avaliação, linguagem da marca. As respostas passam a refletir a cultura da sua organização, não recomendações genéricas. É o salto de "IA genérica de gestão" pra "copiloto que pensa como a sua empresa pensa".',
-      },
-      {
-        question: 'Preciso contratar o PRO pra testar a SIA?',
-        answer: 'Não. O Plano Básico é 100% gratuito, sem cartão de crédito, sem período de teste · é grátis permanente dentro dos limites (200 prompts, 5 usuários). Quando quiser escalar, fale com um consultor pro PRO ser ajustado ao tamanho da sua operação.',
-      },
-      {
-        question: 'As minhas perguntas e dados ficam privados?',
-        answer: 'Sim. A SIA opera dentro da infraestrutura do Smartleader · perguntas e respostas não treinam modelos externos, não são compartilhadas com outras empresas, não são expostas publicamente. No PRO, a parametrização é isolada por tenant · cada empresa tem o próprio contexto fechado.',
-      },
-      {
-        question: 'Como ativar a SIA?',
-        answer: 'O Plano Básico fica disponível com um clique em "Ativar" · não precisa setup, não precisa cartão. Pra o PRO, clique em "Solicitar contato" e um consultor da Smartleader retorna pra entender o tamanho da operação e ajustar a parametrização personalizada.',
-      },
-    ],
-    pricingPlans: [
-      {
-        id: 'basic',
-        name: 'Plano Básico',
-        monthlyPrice: 'Grátis',
-        priceSecondary: 'sem cartão de crédito',
-        ctaLabel: 'Plano ativo',
-        ctaVariant: 'success',
-        tagline: 'Teste a SIA em cenários reais do seu dia a dia · 200 prompts pra sentir o valor antes de escalar.',
-        features: [
-          'Até 200 prompts (perguntas)',
-          'Até 5 usuários ativos',
-          'Apoio na criação de Feedbacks e PDIs',
-          'Análise de relatórios de Avaliação · pontos críticos e plano de ação',
-          'Conselhos práticos para líderes',
-          'Orientação para resolver problemas complexos',
-          'Dicas sobre gestão de pessoas e desempenho',
-          'Respostas instantâneas para qualquer dúvida',
-        ],
-      },
-      {
-        id: 'pro',
-        name: 'Plano PRO',
-        monthlyPrice: 'Sob consulta',
-        priceSecondary: 'preço ajustado ao tamanho da operação',
-        recommended: true,
-        ctaLabel: 'Falar com consultor',
-        ctaVariant: 'primary',
-        tagline: 'Libere a SIA em potência total · ilimitado, personalizado e com a SIA Assistente treinado na sua empresa.',
-        features: [
-          'Inclui tudo do Básico, e mais:',
-          'Sem limite de prompts (perguntas)',
-          'Usuários ilimitados',
-          'Utilize por tempo indeterminado',
-          'Parametrizações customizadas pra sua empresa',
-          'SIA Assistente · bot inteligente com respostas personalizadas',
-          'Novas funcionalidades do módulo sem custo adicional',
-        ],
-      },
-    ],
+    steps: SIA_STEPS,
+    faq: SIA_FAQ,
+    /* Planos de créditos · fonte única em sia/plans.ts (mensal aqui · a página
+       alterna mensal/anual via toSiaPricingPlans). */
+    pricingTitle: 'Planos de créditos do tamanho do seu uso',
+    pricingSubtitle: 'Cada plano traz créditos por mês para a empresa toda usar. Comece grátis no Básico e recarregue ou mude de plano quando precisar.',
+    pricingPlans: toSiaPricingPlans('monthly'),
+    creditPricing: true,
   },
   {
     id: 'connector',
