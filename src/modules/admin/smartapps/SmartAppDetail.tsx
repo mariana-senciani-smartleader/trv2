@@ -46,9 +46,8 @@ import { InviteUsagePanel } from './panels/InviteUsagePanel';
 import { InviteBillingPanel } from './panels/InviteBillingPanel';
 import AdmissionUsagePanel from './panels/AdmissionUsagePanel';
 import SmartboardingPricingExtras from './smartboarding/SmartboardingPricingExtras';
-import { EXTRA_PACKAGE_MODAL_COPY, extraAdmissionPackages, findSmartboardingPlan } from './smartboarding/plans';
+import { EXTRA_PACKAGE_MODAL_COPY, SMARTBOARDING_CONTRACT_TERMS, extraAdmissionPackages, findSmartboardingPlan } from './smartboarding/plans';
 import { buildAdmissionStatement, buildAdmissionUsage } from './smartboarding/mock';
-import { useNavigation } from '../../../hooks/useNavigation';
 import styles from './styles/smartappDetail.module.css';
 
 type SmartAppTab = 'overview' | 'api' | 'usage' | 'billing';
@@ -2061,8 +2060,9 @@ interface PricingSectionProps {
   renderExtra?: (requestPlan: (planId: string) => void) => ReactNode;
   /** Texto do sucesso da contratação · default fala da área técnica (Connector). */
   successText?: string;
-  /** Aceite obrigatório (termos, uso justo) antes de confirmar contratação/troca. */
-  termsLabel?: ReactNode;
+  /** Condições exibidas no modal + aceite obrigatório antes de confirmar contratação/troca.
+      O texto aceito fica visível no próprio modal (nunca pedir aceite de documento ausente). */
+  terms?: { title: string; items: string[]; acceptLead: string; linkLabel: string };
   /** Cards dividem a largura (sem largura fixa) · volta pro carrossel abaixo do mínimo. */
   fluid?: boolean;
 }
@@ -2087,7 +2087,7 @@ function PricingSection({
   subtitle = 'Comece grátis e escale quando fizer sentido · Plano Básico para começar, PRO sob medida para o tamanho da sua operação.',
   renderExtra,
   successText = 'Seu acesso foi liberado. Vamos levar você para a área técnica para começar a integração.',
-  termsLabel,
+  terms,
   fluid = false,
 }: PricingSectionProps) {
   const scrollerRef = useRef<HTMLDivElement>(null);
@@ -2102,6 +2102,7 @@ function PricingSection({
   const [contactSent, setContactSent] = useState(false);
   const [contractSuccess, setContractSuccess] = useState(false);
   const [termsAccepted, setTermsAccepted] = useState(false);
+  const [termsOpen, setTermsOpen] = useState(false);
 
   const activePlan = activePlanId ? plans.find((p) => p.id === activePlanId) ?? null : null;
 
@@ -2163,18 +2164,21 @@ function PricingSection({
     setContractSuccess(false);
   }
 
-  /* ESC key closes the confirmation modal */
+  /* ESC closes the terms dialog first (it sits above), then the confirmation modal */
   useEffect(() => {
     if (!pendingPlan) return;
     function onKey(e: KeyboardEvent) {
-      if (e.key === 'Escape') {
-        setPendingPlan(null);
-        setContactSent(false);
+      if (e.key !== 'Escape') return;
+      if (termsOpen) {
+        setTermsOpen(false);
+        return;
       }
+      setPendingPlan(null);
+      setContactSent(false);
     }
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [pendingPlan]);
+  }, [pendingPlan, termsOpen]);
 
   /* Card width 280px + gap xl (16px) = 296px per card · scroll 2 cards = 592px */
   function handleScrollForward() {
@@ -2483,10 +2487,23 @@ function PricingSection({
                         </p>
                       </div>
 
-                      {termsLabel && (
+                      {terms && (
                         <div className={styles.planModalTerms}>
                           <Checkbox checked={termsAccepted} onChange={setTermsAccepted}>
-                            {termsLabel}
+                            {terms.acceptLead}{' '}
+                            <button
+                              type="button"
+                              className={styles.planModalTermsLink}
+                              onClick={(e) => {
+                                /* dentro do <label> · não alterna o checkbox */
+                                e.preventDefault();
+                                e.stopPropagation();
+                                setTermsOpen(true);
+                              }}
+                            >
+                              {terms.linkLabel}
+                            </button>
+                            .
                           </Checkbox>
                         </div>
                       )}
@@ -2506,7 +2523,7 @@ function PricingSection({
                     type="button"
                     onClick={confirmContract}
                     className={styles.planModalConfirm}
-                    disabled={Boolean(termsLabel) && changeType !== 'contact' && !termsAccepted}
+                    disabled={Boolean(terms) && changeType !== 'contact' && !termsAccepted}
                   >
                     {changeType === 'upgrade' && 'Confirmar upgrade'}
                     {changeType === 'downgrade' && 'Confirmar downgrade'}
@@ -2516,6 +2533,43 @@ function PricingSection({
                 </footer>
               </>
             )}
+          </div>
+        </div>,
+        document.body,
+      )}
+
+      {/* Condições de contratação · diálogo acima do modal de contratação
+           (overlay próprio z-index 1001 · o Modal do DS fica abaixo do planModal) */}
+      {pendingPlan && terms && termsOpen && createPortal(
+        <div
+          className={styles.planTermsOverlay}
+          onClick={() => setTermsOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="plan-terms-title"
+        >
+          <div className={styles.planTermsDialog} onClick={(e) => e.stopPropagation()}>
+            <header className={styles.planTermsHeader}>
+              <h3 id="plan-terms-title" className={styles.planTermsTitle}>{terms.title}</h3>
+              <button
+                type="button"
+                onClick={() => setTermsOpen(false)}
+                className={styles.planModalClose}
+                aria-label="Fechar condições"
+              >
+                <X size={20} />
+              </button>
+            </header>
+            <ul className={styles.planTermsList}>
+              {terms.items.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+            <footer className={styles.planTermsFooter}>
+              <button type="button" className={styles.planModalCancel} onClick={() => setTermsOpen(false)}>
+                Fechar
+              </button>
+            </footer>
           </div>
         </div>,
         document.body,
@@ -2678,7 +2732,6 @@ export default function SmartAppDetail({ product, icon, onBack }: SmartAppDetail
   const [admissionUsage, setAdmissionUsage] = useState<AdmissionUsageData | null>(null);
   const [admissionBilling, setAdmissionBilling] = useState<BillingData | null>(null);
   const pricingRef = useRef<HTMLElement>(null);
-  const { navigateTo } = useNavigation();
 
   useEffect(() => {
     const sentinel = sentinelRef.current;
@@ -3232,7 +3285,7 @@ export default function SmartAppDetail({ product, icon, onBack }: SmartAppDetail
                       <SmartboardingPricingExtras onRequestPlan={requestPlan} />
                     ),
                     successText: 'Seu SmartBoarding está ativo. Vamos levar você para a gestão de uso, com a franquia do ciclo e as admissões extras.',
-                    termsLabel: 'Li e aceito os termos de uso e a política de uso justo do SmartBoarding.',
+                    terms: SMARTBOARDING_CONTRACT_TERMS,
                     fluid: true,
                   })}
                 />
@@ -3328,7 +3381,6 @@ export default function SmartAppDetail({ product, icon, onBack }: SmartAppDetail
               packages={admissionBilling.capPackages}
               onPackageContracted={handleAdmissionPackageContracted}
               onUpgrade={scrollToPricing}
-              onOpenModule={() => navigateTo('smartboarding')}
             />
           )}
 

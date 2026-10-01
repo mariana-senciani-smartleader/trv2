@@ -248,7 +248,7 @@ export interface AdmissionUsageData {
   inProgress: number;
   /** Admissões extras contratadas via pacote no ciclo. */
   extraAdmissions: number;
-  /** Quadro ativo · base da política de uso justo do Ilimitado (100%/ano). */
+  /** Quadro ativo · base do teto anual do Ilimitado (100%/ano). */
   activeHeadcount: number;
   monthlyHistory: AdmissionMonthUsage[];
 }
@@ -2153,7 +2153,7 @@ export const SMART_APPS: SmartAppProduct[] = [
       },
       {
         question: 'Como funciona o plano Ilimitado?',
-        answer: 'Admissões sem limite dentro da política de uso justo: até o equivalente a 100% do quadro ativo da empresa por ano, para os CNPJs do próprio cliente (não inclui admissões feitas para terceiros).',
+        answer: 'Admissões sem franquia até o equivalente a 100% do quadro ativo da empresa por ano, para os CNPJs do próprio cliente (não inclui admissões feitas para terceiros).',
       },
       {
         question: 'Tem custo de implantação?',

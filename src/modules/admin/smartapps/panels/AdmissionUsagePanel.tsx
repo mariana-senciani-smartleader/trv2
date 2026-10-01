@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AlertTriangle, ArrowUpRight, CalendarRange, Clock, Plus, TrendingUp, UserRoundPlus } from 'lucide-react';
-import { BarChart, Icon } from '@smartleader/ui';
+import { BarChart } from '@smartleader/ui';
 import type { AdmissionUsageData, CapPackage } from '../data';
 import type { SmartboardingPlan } from '../smartboarding/plans';
 import { EXTRA_PACKAGE_MODAL_COPY } from '../smartboarding/plans';
@@ -14,7 +14,6 @@ interface AdmissionUsagePanelProps {
   packages: CapPackage[];
   onPackageContracted: (packageId: string) => void;
   onUpgrade: () => void;
-  onOpenModule: () => void;
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -33,13 +32,12 @@ export default function AdmissionUsagePanel({
   packages,
   onPackageContracted,
   onUpgrade,
-  onOpenModule,
 }: AdmissionUsagePanelProps) {
   const [packageModalOpen, setPackageModalOpen] = useState(false);
   const [now] = useState(() => Date.now());
 
   const isUnlimited = plan.franchise === null;
-  /* Ilimitado mede contra o limite de uso justo (100% do quadro ativo/ano). */
+  /* Ilimitado mede contra o teto anual (100% do quadro ativo/ano). */
   const totalAllowed = isUnlimited ? usage.activeHeadcount : (plan.franchise ?? 0) + usage.extraAdmissions;
   const remaining = Math.max(0, totalAllowed - usage.used);
   const usagePercent = totalAllowed > 0 ? (usage.used / totalAllowed) * 100 : 0;
@@ -61,7 +59,7 @@ export default function AdmissionUsagePanel({
             </div>
             <div className={sharedStyles.alertBody}>
               <strong className={sharedStyles.alertTitle}>
-                {isUnlimited ? 'Perto do limite de uso justo' : 'Franquia anual quase no fim'}
+                {isUnlimited ? 'Perto do teto anual do plano' : 'Franquia anual quase no fim'}
               </strong>
               <p className={sharedStyles.alertText}>
                 {isUnlimited
@@ -86,13 +84,10 @@ export default function AdmissionUsagePanel({
             <span className={styles.planName}>Plano {plan.name}</span>
             <span className={styles.planMeta}>
               Ciclo de {formatDate(usage.cycleStart)} a {formatDate(usage.cycleEnd)} · {daysLeft} dias para renovar
-              {isUnlimited ? ' · admissões ilimitadas (uso justo)' : ` · ${formatNumber(plan.franchise ?? 0)} admissões por ano`}
+              {isUnlimited ? ' · admissões ilimitadas até 100% do quadro ativo' : ` · ${formatNumber(plan.franchise ?? 0)} admissões por ano`}
             </span>
           </div>
           <div className={styles.planActions}>
-            <button type="button" className={styles.actionSecondary} onClick={onOpenModule}>
-              <Icon name="heart-hand" variant="duo" size={16} /> Abrir Onboarding
-            </button>
             {plan.id !== 'ilimitado' && (
               <button type="button" className={styles.actionSecondary} onClick={onUpgrade}>
                 <ArrowUpRight size={16} strokeWidth={2} /> Fazer upgrade
@@ -135,7 +130,7 @@ export default function AdmissionUsagePanel({
             </div>
             <div className={sharedStyles.progressHead}>
               <span className={sharedStyles.kpiLabel}>
-                {isUnlimited ? 'Uso justo (quadro ativo)' : 'Consumo da franquia anual'}
+                {isUnlimited ? 'Teto anual (quadro ativo)' : 'Consumo da franquia anual'}
               </span>
               <span className={sharedStyles.progressPct}>{Math.round(usagePercent)}%</span>
             </div>

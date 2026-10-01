@@ -6063,9 +6063,105 @@
 }
 
 .planModalTerms {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-lg);
   margin-top: var(--sl-spacing-xl);
   font-size: var(--sl-text-sm);
   color: var(--sl-text-secondary);
+}
+
+.planModalTermsLink {
+  display: inline;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-brand-600);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.planModalTermsLink:hover {
+  color: var(--sl-brand-700);
+}
+
+.planModalTermsLink:focus-visible {
+  outline: 2px solid var(--sl-brand-500);
+  outline-offset: 2px;
+  border-radius: var(--sl-radius-xs);
+}
+
+/* Diálogo das condições · acima do planModal (z-index 1000) */
+.planTermsOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1001;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sl-spacing-xl);
+  background-color: rgba(10, 13, 18, 0.35);
+  animation: planModalFade 0.2s ease-out;
+}
+
+.planTermsDialog {
+  width: 100%;
+  max-width: 520px;
+  max-height: 85vh;
+  overflow-y: auto;
+  background-color: var(--sl-bg-primary);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+  animation: planModalSlide 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.planTermsHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-spacing-md);
+  padding: var(--sl-spacing-xl) var(--sl-spacing-2xl);
+  border-bottom: 1px solid var(--sl-border-secondary);
+}
+
+/* Reusa o X do planModal, mas no fluxo do header (sem absolute) */
+.planTermsHeader .planModalClose {
+  position: static;
+  flex-shrink: 0;
+}
+
+.planTermsTitle {
+  margin: 0;
+  font-size: var(--sl-text-lg);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.planTermsList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+  margin: 0;
+  padding: var(--sl-spacing-2xl) var(--sl-spacing-2xl) var(--sl-spacing-2xl) calc(var(--sl-spacing-2xl) + var(--sl-spacing-lg));
+  list-style: disc;
+  font-size: var(--sl-text-sm);
+  line-height: 20px;
+  color: var(--sl-text-secondary);
+}
+
+.planTermsList li::marker {
+  color: var(--sl-text-quaternary);
+}
+
+.planTermsFooter {
+  display: flex;
+  justify-content: flex-end;
+  padding: var(--sl-spacing-lg) var(--sl-spacing-2xl);
+  border-top: 1px solid var(--sl-border-secondary);
 }
 
 .planModalConfirm:disabled {

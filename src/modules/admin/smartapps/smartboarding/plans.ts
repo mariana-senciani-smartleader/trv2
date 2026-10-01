@@ -17,7 +17,7 @@ export interface SmartboardingPlan {
   monthly: number;
   /** Valor anual (12 × mensal). */
   annual: number;
-  /** Admissões incluídas por ano · null = ilimitado (uso justo). */
+  /** Admissões incluídas por ano · null = ilimitado (teto de 100% do quadro ativo/ano). */
   franchise: number | null;
   /** Valor por admissão extra · null = sem excedente (Ilimitado). */
   overage: number | null;
@@ -68,7 +68,7 @@ export const SMARTBOARDING_PLANS: SmartboardingPlan[] = [
     franchise: null,
     overage: null,
     badge: 'Para alto volume',
-    tagline: 'Admita sem se preocupar com franquia, dentro da política de uso justo.',
+    tagline: 'Admita sem se preocupar com franquia, até o equivalente a 100% do seu quadro ativo por ano.',
     highlights: ['Sem franquia para controlar'],
   },
 ];
@@ -77,16 +77,65 @@ export const SMARTBOARDING_PLANS: SmartboardingPlan[] = [
 export const SMARTBOARDING_ALL_INCLUDED_LABEL = 'Admissão e onboarding completos';
 export const SMARTBOARDING_SETUP_LABEL = 'Implantação grátis';
 
-/** O módulo completo · incluso em todos os planos. */
-export const SMARTBOARDING_INCLUDED_FEATURES = [
-  'Coleta digital de documentos',
-  'Assinatura eletrônica',
-  'Qualificação cadastral eSocial',
-  'Armazenamento de documentos',
-  'Checklist de onboarding',
-  'Trilhas de onboarding',
-  'Acompanhamento do novo colaborador',
+export type SmartboardingIncludedIcon =
+  | 'document-collection'
+  | 'e-signature'
+  | 'esocial'
+  | 'storage'
+  | 'checklist'
+  | 'tracks'
+  | 'follow-up';
+
+export interface SmartboardingIncludedItem {
+  label: string;
+  hint: string;
+  icon: SmartboardingIncludedIcon;
+}
+
+export interface SmartboardingIncludedGroup {
+  id: 'admission' | 'onboarding';
+  title: string;
+  items: SmartboardingIncludedItem[];
+}
+
+/** O módulo completo · incluso em todos os planos, agrupado pelas 2 fases do produto. */
+export const SMARTBOARDING_INCLUDED_GROUPS: SmartboardingIncludedGroup[] = [
+  {
+    id: 'admission',
+    title: 'Admissão digital',
+    items: [
+      { label: 'Coleta digital de documentos', hint: 'O candidato envia tudo pelo celular.', icon: 'document-collection' },
+      { label: 'Assinatura eletrônica', hint: 'Contratos assinados com validade jurídica.', icon: 'e-signature' },
+      { label: 'Qualificação cadastral eSocial', hint: 'Dados conferidos antes do envio.', icon: 'esocial' },
+      { label: 'Armazenamento de documentos', hint: 'Tudo organizado e seguro em um só lugar.', icon: 'storage' },
+    ],
+  },
+  {
+    id: 'onboarding',
+    title: 'Onboarding',
+    items: [
+      { label: 'Checklist de onboarding', hint: 'Tarefas de RH, gestor e colaborador num só lugar.', icon: 'checklist' },
+      { label: 'Trilhas de onboarding', hint: 'Jornada guiada para os primeiros dias.', icon: 'tracks' },
+      { label: 'Acompanhamento do novo colaborador', hint: 'Veja o progresso de cada pessoa.', icon: 'follow-up' },
+    ],
+  },
 ];
+
+/** Condições de contratação · abertas pelo link do aceite no modal de contratação.
+    Mesmas regras da FAQ · editar aqui e lá juntos. */
+export const SMARTBOARDING_CONTRACT_TERMS = {
+  title: 'Condições de contratação',
+  items: [
+    'Contrato anual com pagamento mensal e renovação automática. O preço é revisado anualmente.',
+    'A franquia de admissões é anual e de uso livre. O saldo não utilizado é zerado ao fim de cada ciclo de 12 meses.',
+    'Consumida a franquia, admissões extras são contratadas por pacote, pelo valor de excedente do plano.',
+    'Plano Ilimitado: admissões sem franquia até o equivalente a 100% do quadro ativo por ano, para os CNPJs do próprio cliente. Não inclui admissões feitas para terceiros.',
+    'Cancelamento antes de 12 meses: as admissões utilizadas acima da proporção do período pago são cobradas pelo valor de excedente do plano.',
+  ],
+  /** Checkbox · "Li e concordo com as" + link que abre as condições. */
+  acceptLead: 'Li e concordo com as',
+  linkLabel: 'condições de contratação',
+};
 
 /** Copy do modal de admissões extras (aba Uso e aba Cobrança). */
 export const EXTRA_PACKAGE_MODAL_COPY = {
@@ -127,7 +176,7 @@ export function cheapestPlan(admissions: number): SmartboardingPlan {
 export function toPricingPlans(): PricingPlan[] {
   return SMARTBOARDING_PLANS.map((plan) => {
     const franchiseLine = plan.franchise === null
-      ? 'Admissões ilimitadas (uso justo)'
+      ? 'Admissões ilimitadas (até 100% do quadro ativo/ano)'
       : `${plan.franchise.toLocaleString('pt-BR')} admissões por ano`;
     const overageLines = plan.overage === null ? [] : [`Admissão extra: ${formatBRL(plan.overage)}`];
     return {

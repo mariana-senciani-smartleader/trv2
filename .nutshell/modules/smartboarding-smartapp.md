@@ -19,7 +19,7 @@ Mesmo padrão `SmartAppDetail.tsx` + `data.ts` dos outros produtos.
 | Starter | R$ 249,90 | R$ 2.998,80 | 60 | R$ 69,90 | Para começar |
 | Essencial | R$ 1.290,00 | R$ 15.480,00 | 240 | R$ 54,90 | · |
 | Profissional | R$ 2.290,00 | R$ 27.480,00 | 600 | R$ 44,90 | Mais escolhido (destaque) |
-| Ilimitado | R$ 4.890,00 | R$ 58.680,00 | uso justo (100% do quadro ativo/ano) | · | Para alto volume |
+| Ilimitado | R$ 4.890,00 | R$ 58.680,00 | sem franquia, teto de 100% do quadro ativo/ano | · | Para alto volume |
 
 - Contrato anual, pagamento mensal, implantação grátis em todos.
 - **Todos os planos têm o módulo completo** (decisão Allan, 2026-09-30): o que muda é só a franquia
@@ -29,22 +29,29 @@ Mesmo padrão `SmartAppDetail.tsx` + `data.ts` dos outros produtos.
   pacotes +10/+25/+50/+100 admissões pelo valor de excedente do plano ativo (modelo CAP do
   Connector). Não existe cobrança automática por admissão avulsa. Ilimitado não tem pacote.
 - **Sem formulário de lead** (decisão Allan): o cliente já está logado · contratar = modal de
-  confirmação do `PricingSection` + aceite obrigatório dos termos e da política de uso justo.
+  confirmação do `PricingSection` + aceite obrigatório "Li e concordo com as **condições de
+  contratação**", onde o trecho em negrito é um link que abre as condições num diálogo acima do
+  modal (`SMARTBOARDING_CONTRACT_TERMS` em `plans.ts`). Não deixar o texto aberto direto no modal.
+- **Nunca pedir aceite de documento ausente** (Allan, 2026-09-30): o checkbox antigo citava "termos
+  de uso" sem link nem texto. Se um dia existir documento jurídico, o link passa a apontar pra ele.
+- **Sem o termo "uso justo"** (Allan: "esquisito"): falar direto "até 100% do quadro ativo por ano"
+  (cards, rodapé, FAQ, condições) e "teto anual" na gestão de uso do Ilimitado.
 
 ## Onde vive
 
 - `smartapps/smartboarding/plans.ts` · **fonte única de preços** (`SMARTBOARDING_PLANS`) + helpers
   (`annualCost`, `toPricingPlans`, `extraAdmissionPackages`). Reajuste = editar só aqui.
-- `smartapps/smartboarding/SmartboardingPricingExtras.tsx` · tabela comparativa (só o que muda:
-  valor mensal, franquia, admissão extra, módulo completo, implantação · sem linha de valor anual),
-  bloco "Incluso em todos os planos" e simulador, via `PricingSection.renderExtra`.
+- `smartapps/smartboarding/SmartboardingPricingExtras.tsx` · rodapé dos planos,
+  bloco "Tudo isso em qualquer plano" (2 colunas por fase · Admissão digital e Onboarding, ícone + hint · `SMARTBOARDING_INCLUDED_GROUPS`) e simulador, via `PricingSection.renderExtra`.
 - Simulador mostra **custo mensal** (anual ÷ 12) e custo médio por admissão · anual assusta.
 - Regras da franquia (uso livre, ciclo de 12 meses, pacotes extras, upgrade) vivem na **FAQ**
   ("Como funciona a franquia anual?"), não em bloco próprio.
-- `smartapps/sections/` · `PlanComparisonTable`, `PlanSimulator`
-  (genéricos, Fase 1 local · candidatos a promover pro `@smartleader/ui`).
+- `smartapps/sections/` · `PlanSimulator` (genérico, Fase 1 local · candidato a promover pro `@smartleader/ui`).
+- **Sem tabela comparativa** (Allan, 2026-09-30): com todos os planos com o módulo completo, a tabela
+  só repetia os cards (valor, franquia, admissão extra, implantação). Removida junto com o
+  `PlanComparisonTable`. Se um dia os planos voltarem a diferir em recurso, reavaliar.
 - `smartapps/panels/AdmissionUsagePanel.tsx` · aba Uso (ciclo, franquia + extras, alerta ≥85%,
-  gráfico mensal, "Abrir Onboarding", "Fazer upgrade"). Cobrança reusa `BillingPanel` com copy
+  gráfico mensal, "Fazer upgrade", admissões extras). Cobrança reusa `BillingPanel` com copy
   de admissões (`packageTypeLabel`, `packageModalCopy`).
 - `smartapps/smartboarding/mock.ts` · consumo (~87% da franquia) e extrato mock gerados na 1ª
   contratação · em produção vem do backend de metering.
@@ -53,7 +60,7 @@ Mesmo padrão `SmartAppDetail.tsx` + `data.ts` dos outros produtos.
 
 - `admissionPricing` · liga seções da franquia + gestão de uso quando contratado.
 - `PricingPlan.badge` / `excludes` / `featured` · selo custom, lista "Não inclui", borda de marca.
-- `PricingSection`: `renderExtra`, `successText`, `termsLabel`, `fluid` (cards dividem a largura).
+- `PricingSection`: `renderExtra`, `successText`, `terms`, `fluid` (cards dividem a largura).
 - `TrustStrip` voltou a renderizar `product.trust` (estava declarado e sem render) · aparece também no R&S.
 
 ## Feature visuals próprios (`sb*`)
@@ -73,4 +80,4 @@ Dados fictícios · "x de 13" é ilustrativo (o admitido real só tem status).
 
 ## Pendências
 
-- Link real dos termos de uso / política de uso justo.
+- Documento jurídico formal (termos de uso) · quando existir, linkar no modal de contratação.

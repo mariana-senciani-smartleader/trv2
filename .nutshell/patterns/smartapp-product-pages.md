@@ -76,7 +76,7 @@ Ver [../modules/rs.md](../modules/rs.md).
 ## Franquia anual + pacotes extras · SmartBoarding
 
 Produtos com franquia (admissões/ano) usam `admissionPricing` + config numérica central
-(`smartboarding/plans.ts`), `PricingSection.renderExtra` pra tabela/simulador e
+(`smartboarding/plans.ts`), `PricingSection.renderExtra` pro bloco "incluso em todos" + simulador e
 `AdmissionUsagePanel` + `BillingPanel` (copy parametrizada) no estado contratado.
 Ver [../modules/smartboarding-smartapp.md](../modules/smartboarding-smartapp.md).
 
