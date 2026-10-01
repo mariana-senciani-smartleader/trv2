@@ -20,9 +20,11 @@ import { formatBRL, formatNumber } from '../format';
 
 /** Definição do crédito para o cliente (única menção a tokens). */
 export const SIA_CREDIT_DEFINITION = {
-  technical: '1 crédito equivale a 10 mil tokens processados pela IA.',
-  plain: '1 crédito equivale a cerca de 7 mil palavras lidas ou 1.400 palavras escritas pela SIA.',
-  short: 'Cada ação da SIA tem um preço fixo em créditos.',
+  /* Sem equivalência crédito x palavra (Jorge Lima, 2026-10-01): cada tokenizador conta
+     diferente, muda com idioma e acentos, e modelos novos podem usar ~30% mais tokens na
+     mesma ação. Os créditos de cada ação são estimativa mínima, não preço fixo. */
+  plain: 'Os créditos de cada ação são uma estimativa mínima: o consumo exato varia com o tamanho do conteúdo, o idioma e o modelo de IA usado.',
+  short: 'Cada ação da SIA consome créditos a partir de um valor mínimo.',
 };
 
 /** Alertas ao admin (% do saldo usado) · e-mail + notificação. */

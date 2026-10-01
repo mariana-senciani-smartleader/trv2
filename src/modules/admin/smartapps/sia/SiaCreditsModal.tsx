@@ -46,7 +46,7 @@ const EQUIVALENCE_ROWS: EquivalenceRow[] = SIA_EQUIVALENCE_ACTIONS.map(({ action
     values: SIA_EQUIVALENCE_PLANS.map((planId) => {
       const plan = findSiaPlan(planId);
       if (!plan || siaPlanRank(planId) < siaPlanRank(action.minPlan)) return 'Não incluso';
-      return formatNumber(Math.floor(plan.credits / action.credits));
+      return `até ${formatNumber(Math.floor(plan.credits / action.credits))}`;
     }),
   };
 });
@@ -70,28 +70,28 @@ export default function SiaCreditsModal({ open, onClose }: SiaCreditsModalProps)
         <section className={styles.section} aria-labelledby="sia-credit-catalog">
           <h3 id="sia-credit-catalog" className={styles.sectionTitle}>O que dá para fazer com os créditos</h3>
           <div className={styles.oneCredit}>
-            <span className={styles.oneCreditLabel}>Com 1 crédito</span>
+            <span className={styles.oneCreditLabel}>A partir de 1 crédito</span>
             <p className={styles.oneCreditText}>
-              {SIA_CREDIT_DEFINITION.plain} {ONE_CREDIT_ACTIONS.join(', ')}.
+              {ONE_CREDIT_ACTIONS.join(', ')}.
             </p>
           </div>
           <p className={styles.sectionHint}>
-            Ações maiores usam mais créditos. Veja quanto rende uma recarga de {formatNumber(SIA_CREDIT_EXAMPLE_BASE)} créditos:
+            Ações maiores usam mais créditos. Veja até quanto rende uma recarga de {formatNumber(SIA_CREDIT_EXAMPLE_BASE)} créditos:
           </p>
           <ul className={styles.amounts}>
             {SIA_CREDIT_EXAMPLES.map(({ actionId, label }) => {
               const action = findSiaAction(actionId);
               return (
                 <li key={actionId} className={styles.amount}>
-                  <span className={styles.amountQty}>{formatNumber(Math.floor(SIA_CREDIT_EXAMPLE_BASE / action.credits))}</span>
+                  <span className={styles.amountQty}>até {formatNumber(Math.floor(SIA_CREDIT_EXAMPLE_BASE / action.credits))}</span>
                   <span className={styles.amountLabel}>{label}</span>
-                  <span className={styles.amountCost}>{action.creditsLabel ?? `${formatNumber(action.credits)} créditos cada`}</span>
+                  <span className={styles.amountCost}>a partir de {formatNumber(action.credits)} créditos cada</span>
                 </li>
               );
             })}
           </ul>
           <p className={styles.sectionHint}>
-            O resumo de cada 1:1 concluída é automático e não consome créditos.
+            {SIA_CREDIT_DEFINITION.plain} O resumo de cada 1:1 concluída é automático e não consome créditos.
           </p>
         </section>
 
@@ -125,7 +125,7 @@ export default function SiaCreditsModal({ open, onClose }: SiaCreditsModalProps)
                       </ul>
                       {total !== null && (
                         <span className={styles.exampleTotal}>
-                          cerca de {formatNumber(total)} de {formatNumber(plan.credits)} créditos
+                          no mínimo {formatNumber(total)} de {formatNumber(plan.credits)} créditos
                         </span>
                       )}
                     </>

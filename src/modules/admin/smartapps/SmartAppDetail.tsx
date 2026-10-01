@@ -532,7 +532,7 @@ function SiaCopilotCallout() {
           <div className={styles.siaStatDivider} aria-hidden="true" />
           <div className={styles.siaStat}>
             <span className={styles.siaStatNumber}>{SIA_ACTION_COUNT}</span>
-            <span className={styles.siaStatLabel}>ações de IA pelo Smartleader, com preço fixo em créditos</span>
+            <span className={styles.siaStatLabel}>ações de IA pelo Smartleader, cobradas em créditos</span>
           </div>
         </div>
       </div>

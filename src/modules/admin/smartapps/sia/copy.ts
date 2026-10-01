@@ -4,7 +4,6 @@ import {
   SIA_ACTIONS,
   SIA_ALERT_THRESHOLDS,
   SIA_ANNUAL_MONTHS_CHARGED,
-  SIA_CREDIT_DEFINITION,
   SIA_CREDIT_PACKS,
   SIA_PLANS,
   findSiaAction,
@@ -53,7 +52,7 @@ export const SIA_FAQ: FaqItem[] = [
   },
   {
     question: 'Como funcionam os créditos?',
-    answer: `Cada ação da SIA tem um preço fixo em créditos: uma pergunta no chat custa ${cost('chat')}, um relatório individual da avaliação custa ${cost('individual-report')} e um relatório consolidado custa ${cost('consolidated-report')}. ${SIA_CREDIT_DEFINITION.plain} A lista completa está em "Como funcionam os créditos", na seção de planos.`,
+    answer: `Cada ação da SIA consome créditos a partir de um mínimo: uma pergunta no chat a partir de ${cost('chat')}, um relatório individual da avaliação a partir de ${cost('individual-report')} e um relatório consolidado a partir de ${cost('consolidated-report')}. São estimativas: o consumo exato varia com o tamanho do conteúdo, o idioma e o modelo de IA usado. Os exemplos estão em "Como funcionam os créditos", na seção de planos.`,
   },
   {
     question: 'Ler um relatório que a SIA já gerou consome crédito?',

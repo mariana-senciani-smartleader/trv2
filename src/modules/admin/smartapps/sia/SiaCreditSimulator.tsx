@@ -72,7 +72,7 @@ export default function SiaCreditSimulator({ activePlanId, onRequestPlan }: SiaC
       <div className={styles.head}>
         <h3 className={styles.title}>Qual plano é ideal para você?</h3>
         <p className={styles.subtitle}>
-          Informe quantas vezes por mês sua empresa faz cada ação e veja quantos créditos precisa.
+          Informe quantas vezes por mês sua empresa faz cada ação e veja uma estimativa mínima dos créditos que precisa.
         </p>
       </div>
 
@@ -89,7 +89,7 @@ export default function SiaCreditSimulator({ activePlanId, onRequestPlan }: SiaC
                 min={0}
                 max={MAX_QTY}
                 label={input.label}
-                hint={`${formatNumber(action.credits)} ${action.credits === 1 ? 'crédito' : 'créditos'} cada`}
+                hint={`a partir de ${formatNumber(action.credits)} ${action.credits === 1 ? 'crédito' : 'créditos'} cada`}
                 value={String(qty[input.actionId] ?? 0)}
                 onChange={(e) => setQty((prev) => ({ ...prev, [input.actionId]: clampInt(e.target.value, MAX_QTY) }))}
               />
@@ -109,7 +109,7 @@ export default function SiaCreditSimulator({ activePlanId, onRequestPlan }: SiaC
         </div>
 
         <aside className={styles.result} aria-live="polite">
-          <span className={styles.resultLabel}>Créditos por mês</span>
+          <span className={styles.resultLabel}>Créditos por mês (no mínimo)</span>
           <span className={styles.resultCredits}>{formatNumber(credits)}</span>
 
           <div className={styles.planRow}>

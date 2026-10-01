@@ -22,6 +22,11 @@ saldo = créditos do plano (mês corrente) + recargas válidas
 - Leitura de relatório já gerado (cache) é grátis. Regenerar consome de novo.
 - Falha da IA não consome (hoje relatórios descontam mesmo quando falham: corrigir).
 
+> **Créditos são estimativa mínima** (Jorge Lima e Allan, 2026-10-01): não prometer equivalência
+> crédito x palavra. Cada tokenizador conta diferente, a contagem muda com idioma e acentos, e modelos
+> novos podem usar ~30% mais tokens na mesma ação. Na tela: custo "a partir de X créditos",
+> quantidades "até N", simulador como "estimativa mínima".
+
 ## Regras de consumo
 
 | Caso | Conta |
