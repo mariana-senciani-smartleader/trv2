@@ -31,8 +31,6 @@
     "@react-pdf/renderer": "^4.5.1",
     "@smartleader/ui": "^0.25.0",
     "@smartleader/ui-tokens": "^0.25.0",
-    "@tiptap/core": "3.30.4",
-    "@tiptap/pm": "3.30.4",
     "clsx": "^2.1.1",
     "country-flag-icons": "^1.6.20",
     "lucide-react": "^1.24.0",
@@ -63,7 +61,7 @@
     "typescript-eslint": "^8.63.0",
     "vite": "^8.1.3"
   },
-  "comment:tiptap": "Da 0.25 em diante o @smartleader/ui declara a arvore @tiptap inteira como dependencia PROPRIA · antes ela vinha como peer e o Nutshell precisava declarar 4 pacotes no topo. Sobraram aqui SO @tiptap/core e @tiptap/pm, e por um motivo de modo yalc: com o DS linkado por file:, o npm instala as deps dele DENTRO de .yalc/@smartleader/ui/node_modules e ica apenas alguns pacotes pra raiz · os icados (extension-collaboration, y-tiptap, bubble-menu, floating-menu) nao enxergam o @tiptap/core aninhado, e o build quebra com \"failed to resolve @tiptap/core\". Declarar core e pm na raiz resolve nos dois modos. MANTER NA MESMA VERSAO DO DS · subiu o @smartleader/ui, confira a versao de @tiptap dele e suba estas duas junto.",
+  "comment:tiptap": "Nada de @tiptap/* aqui, de proposito. Da 0.25 em diante o @smartleader/ui declara a arvore @tiptap inteira como dependencia PROPRIA · o consumidor nao precisa saber que ela existe. Ate a 0.24 ele pedia como PEER, e com --legacy-peer-deps o npm nao instala peer, entao o Nutshell declarava 4 pacotes na raiz que nao importava em lugar nenhum. Se o build reclamar \"failed to resolve @tiptap/...\", NAO declare nada aqui: e node_modules em estado inconsistente (tipico depois de alternar yalc/registry na mao). rm -rf node_modules && npm install --legacy-peer-deps resolve.",
   "overrides": {
     "@babel/core": "^7.29.1",
     "@emoji-mart/react": {
