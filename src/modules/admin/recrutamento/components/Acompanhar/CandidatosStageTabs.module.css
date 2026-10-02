@@ -1,0 +1,72 @@
+/* Track cinza full-width · tabs encostadas à esquerda, espaço sobra à direita. */
+.tabs {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-xxs);
+  width: 100%;
+  padding: var(--sl-spacing-xxs);
+  background: var(--sl-bg-secondary);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-md);
+  overflow-x: auto;
+}
+
+.tab {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
+  border: 1px solid transparent;
+  border-radius: var(--sl-radius-md);
+  background: transparent;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  line-height: 20px;
+  color: var(--sl-text-quaternary);
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    color 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.tab:hover {
+  color: var(--sl-text-secondary);
+}
+
+/* Ativa · pílula branca elevada. */
+.tab[data-active] {
+  background: var(--sl-bg-primary);
+  border-color: var(--sl-border-primary);
+  color: var(--sl-text-secondary);
+  box-shadow: 0 1px 2px 0 rgba(10, 13, 18, 0.05);
+}
+
+.tab:focus-visible {
+  outline: 2px solid var(--sl-brand-500);
+  outline-offset: 2px;
+}
+
+/* Badge de contagem · pílula cinza (mesma do Figma · gray-50/200/700). */
+.count {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--sl-spacing-xxs) var(--sl-spacing-md);
+  background: var(--sl-gray-50);
+  border: 1px solid var(--sl-gray-200);
+  border-radius: var(--sl-radius-full);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-medium);
+  line-height: 18px;
+  color: var(--sl-gray-700);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab {
+    transition: none;
+  }
+}

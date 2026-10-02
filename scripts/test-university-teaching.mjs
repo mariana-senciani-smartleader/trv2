@@ -13,7 +13,7 @@ try {
   const base = '/src/modules/admin/treinamento/universidade/lib/studio/'
   const { loadUniversityReports, reportScope, monthRange } = await server.ssrLoadModule(base + 'university-reporting.ts')
   const { teachingView } = await server.ssrLoadModule(base + 'university-teaching.ts')
-  const { resolveUcStudioRoute, resolveUcSubNavFromPath } = await server.ssrLoadModule('/src/config/navigation/uc-studio-routes.ts')
+  const { resolveUcStudioRoute, resolveUcSubNavFromPath } = await server.ssrLoadModule('/src/config/navigation/routes.ts')
   const data = loadUniversityReports('2026-09-15'), filter = monthRange(3, '2026-09-15')
   let checks = 0
   function check(name, run) { run(); checks++; console.log('PASS', name) }

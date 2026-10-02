@@ -51,8 +51,8 @@ function SmartboardingPage() {
   return (
     <div>
       <ModuleHeader
-        title="Smartboarding"
-        subtitle="Onboarding e admissão digital · catálogo de itens e processos por grupo"
+        title="Onboarding"
+        subtitle="Admissão digital · catálogo de itens e processos por grupo"
         tabs={tabs}
         onTabChange={handleTabChange}
       />

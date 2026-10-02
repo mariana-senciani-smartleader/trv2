@@ -1506,7 +1506,8 @@
 }
 
 .buildCount {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--sl-font-family-body);
+  font-variant-numeric: tabular-nums;
   font-size: 12px;
   color: #6b7280;
 }
@@ -1604,7 +1605,8 @@
 
 .buildLog {
   margin: 16px 0 0;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--sl-font-family-body);
+  font-variant-numeric: tabular-nums;
   font-size: 11px;
   color: #6b7280;
 }

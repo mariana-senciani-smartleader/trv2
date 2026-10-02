@@ -40,3 +40,14 @@ public/assets/videos/
 # yalc · local package linking (legado · @smartleader/ui agora vem via GH Packages)
 .yalc/
 yalc.lock
+
+# package-lock · não versionado · o modo yalc reescreve o lock (file:.yalc/) o
+# tempo todo, gerando churn e risco de commitar refs locais. Deps declaradas no
+# package.json são a fonte de verdade.
+package-lock.json
+
+# Matter é fonte comercial · arquivos de trial/licenciados NÃO versionados (ver public/fonts/matter/README.md)
+public/fonts/matter/*.woff2
+public/fonts/matter/*.woff
+public/fonts/matter/*.otf
+public/fonts/matter/*.ttf

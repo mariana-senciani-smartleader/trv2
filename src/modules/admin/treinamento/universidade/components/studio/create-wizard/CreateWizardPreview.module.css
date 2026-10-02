@@ -84,7 +84,8 @@
   background: #fff;
   border: 1px solid #e5e7eb;
   font-size: 11px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--sl-font-family-body);
+  font-variant-numeric: tabular-nums;
   color: #6b7280;
   overflow: hidden;
   text-overflow: ellipsis;

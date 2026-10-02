@@ -65,7 +65,6 @@ export const adminNav: NavigationConfig = {
             { id: 'ae-configuracoes', label: 'Configurações' },
           ],
         },
-        { id: 'pdi', label: 'PDI' },
       ],
     },
     {
@@ -136,7 +135,7 @@ export const adminNav: NavigationConfig = {
     },
   ],
   footerNavItems: [
-    { id: 'smartboarding', label: 'SmartBoarding', icon: <Icon name="heart-hand" variant="duo" /> },
+    { id: 'smartboarding', label: 'Onboarding', icon: <Icon name="heart-hand" variant="duo" /> },
     { id: 'smartapps', label: 'SmartApps', icon: <Icon name="grid-01" variant="single" strokeWidth={1.5} /> },
   ],
 };

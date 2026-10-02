@@ -1,0 +1,47 @@
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xl);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.cepRow {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--sl-spacing-md);
+  min-width: 0;
+}
+
+/* Permite que o input do CEP e o botão "Buscar CEP" encolham dentro do modal
+   estreito · sem min-width:0 o conteúdo intrínseco força overflow horizontal. */
+.cepRow > * {
+  min-width: 0;
+}
+
+.cepRow > :first-child {
+  flex: 1;
+}
+
+.grid {
+  display: grid;
+  /* minmax(0, 1fr) (em vez de 1fr) garante que as trilhas encolham abaixo do
+     min-content dos campos · evita o scroll horizontal em larguras estreitas. */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sl-spacing-lg);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.grid > * {
+  min-width: 0;
+}
+
+.streetField {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+@media (max-width: 640px) {
+  .grid { grid-template-columns: 1fr; }
+}

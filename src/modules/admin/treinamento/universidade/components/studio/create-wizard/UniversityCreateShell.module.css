@@ -23,7 +23,7 @@
   overflow: hidden;
   background: #fff;
   color: var(--ucw-ink);
-  font-family: Inter, system-ui, -apple-system, sans-serif;
+  font-family: var(--sl-font-family-body);
 }
 
 @media (min-width: 992px) {

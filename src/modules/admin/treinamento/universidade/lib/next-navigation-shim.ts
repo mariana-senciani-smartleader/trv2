@@ -1,10 +1,12 @@
 /**
- * Shim para `next/navigation` · hooks de routing do Next.js mapeados pra
- * SPA reativa dentro do Nutshell. push/replace disparam `uc-navigate` e
- * popstate para re-render dos consumidores via useSyncExternalStore.
+ * Shim para `next/navigation` · hooks de routing do Next.js mapeados pro
+ * React Router. Depois da migração de roteamento (ADR 006), o React Router é a
+ * única fonte de histórico · este shim é um adaptador fino sobre
+ * `useNavigate`/`useLocation`/`useSearchParams`, sem `window.history` nem
+ * eventos custom.
  */
 
-import { useSyncExternalStore } from 'react';
+import { useLocation, useNavigate, useSearchParams as useRouterSearchParams } from 'react-router';
 
 export interface ReadonlyURLSearchParams {
   get(name: string): string | null;
@@ -18,43 +20,11 @@ export interface ReadonlyURLSearchParams {
   [Symbol.iterator](): IterableIterator<[string, string]>;
 }
 
+/** Evento legado · mantido pra compat com quem ainda escuta a navegação do UC. */
 export const UC_NAVIGATE_EVENT = 'uc-navigate';
+/** Disparado pelos links do studio que apontam pra "/" · StudioRouter escuta e
+ *  volta pro Início do Nutshell (`navigateTo('inicio')` → `/home`). */
 export const NUTSHELL_NAVIGATE_HOME_EVENT = 'nutshell-navigate-home';
-
-function readSearch(): string {
-  if (typeof window === 'undefined') return '';
-  return window.location.search;
-}
-
-function readPathname(): string {
-  if (typeof window === 'undefined') return '/';
-  return window.location.pathname;
-}
-
-function notifyNavigate(): void {
-  if (typeof window === 'undefined') return;
-  window.dispatchEvent(new Event(UC_NAVIGATE_EVENT));
-}
-
-function navigateToHref(href: string, replace = false): void {
-  if (typeof window === 'undefined') return;
-  if (replace) {
-    window.history.replaceState({}, '', href);
-  } else {
-    window.history.pushState({}, '', href);
-  }
-  notifyNavigate();
-}
-
-function subscribe(callback: () => void): () => void {
-  if (typeof window === 'undefined') return () => undefined;
-  window.addEventListener(UC_NAVIGATE_EVENT, callback);
-  window.addEventListener('popstate', callback);
-  return () => {
-    window.removeEventListener(UC_NAVIGATE_EVENT, callback);
-    window.removeEventListener('popstate', callback);
-  };
-}
 
 export function parseRouteParams(pathname: string): Record<string, string> {
   const academyAnalytics = pathname.match(/^\/studio\/academy\/([^/]+)\/analytics\/?$/);
@@ -73,12 +43,12 @@ export function parseRouteParams(pathname: string): Record<string, string> {
 }
 
 export function useSearchParams(): ReadonlyURLSearchParams {
-  const search = useSyncExternalStore(subscribe, readSearch, () => '');
-  return new URLSearchParams(search) as unknown as ReadonlyURLSearchParams;
+  const [searchParams] = useRouterSearchParams();
+  return searchParams as unknown as ReadonlyURLSearchParams;
 }
 
 export function usePathname(): string {
-  return useSyncExternalStore(subscribe, readPathname, () => '/');
+  return useLocation().pathname;
 }
 
 export interface NavigateOptions {
@@ -99,16 +69,13 @@ export interface AppRouterInstance {
 }
 
 export function useRouter(): AppRouterInstance {
+  const navigate = useNavigate();
   return {
-    push: (href: string) => navigateToHref(href, false),
-    replace: (href: string) => navigateToHref(href, true),
-    back: () => {
-      if (typeof window !== 'undefined') window.history.back();
-    },
-    forward: () => {
-      if (typeof window !== 'undefined') window.history.forward();
-    },
-    refresh: () => notifyNavigate(),
+    push: (href: string) => navigate(href),
+    replace: (href: string) => navigate(href, { replace: true }),
+    back: () => navigate(-1),
+    forward: () => navigate(1),
+    refresh: () => {},
     prefetch: () => {},
   };
 }

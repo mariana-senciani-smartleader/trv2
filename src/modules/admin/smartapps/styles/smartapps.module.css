@@ -19,7 +19,7 @@
 .filterTitle {
   font-family: var(--sl-font-family-display);
   font-size: var(--sl-text-lg);
-  font-weight: var(--sl-font-semibold);
+  font-weight: var(--sl-font-weight-title, var(--sl-font-semibold));
   line-height: 28px;
   color: var(--sl-text-primary);
   margin: 0;
@@ -100,7 +100,7 @@
 .emptyTitle {
   font-family: var(--sl-font-family-body);
   font-size: var(--sl-text-lg);
-  font-weight: var(--sl-font-semibold);
+  font-weight: var(--sl-font-weight-title, var(--sl-font-semibold));
   line-height: 28px;
   color: var(--sl-text-primary);
   margin: 0;

@@ -97,7 +97,7 @@
   min-width: 0;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: var(--sl-text-lg);
-  font-weight: var(--sl-font-semibold);
+  font-weight: var(--sl-font-weight-title, var(--sl-font-semibold));
   color: var(--sl-text-primary);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -224,7 +224,7 @@
 .sectionTitle {
   font-family: var(--sl-font-family-body);
   font-size: var(--sl-text-xs);
-  font-weight: var(--sl-font-bold);
+  font-weight: var(--sl-font-weight-heading, var(--sl-font-bold));
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--sl-text-quaternary);
@@ -534,7 +534,7 @@
 .metaTitle {
   font-family: var(--sl-font-family-body);
   font-size: var(--sl-text-xs);
-  font-weight: var(--sl-font-bold);
+  font-weight: var(--sl-font-weight-heading, var(--sl-font-bold));
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--sl-text-quaternary);

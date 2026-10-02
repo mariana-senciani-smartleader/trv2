@@ -1,0 +1,116 @@
+/* Largura máxima de 900px pra esse modal (responsivo · encolhe em telas
+   pequenas). Via className do Modal (não há size de 900 · sizes vão até xl=720,
+   e `maxWidth` sozinho colapsa o painel). !important pra vencer a classe de
+   width do size default do sml-ui. */
+.modalPanel {
+  width: min(900px, calc(100vw - 48px)) !important;
+  max-width: none !important;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-2xl);
+}
+
+/* ─── Meta (criado por · etapa · datas) ─────────────────────────────────────── */
+.meta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sl-spacing-lg) var(--sl-spacing-2xl);
+  padding: var(--sl-spacing-lg) var(--sl-spacing-xl);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+  background: var(--sl-bg-primary);
+}
+
+.metaItem {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xs);
+  min-width: 0;
+}
+
+.metaLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-quaternary);
+  line-height: 20px;
+}
+
+.metaValue {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  min-width: 0;
+}
+
+.metaStrong {
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-primary);
+  line-height: 20px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stagePill {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--sl-spacing-xxs) var(--sl-spacing-md);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-full);
+  background: var(--sl-bg-secondary);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-secondary);
+}
+
+/* ─── Editor ────────────────────────────────────────────────────────────────── */
+.editorWrap {
+  display: flex;
+  flex-direction: column;
+  min-height: 260px;
+}
+
+/* ─── Footer (Excluir · Fechar · Salvar) ────────────────────────────────────── */
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: var(--sl-spacing-md);
+}
+
+.footerRight {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+}
+
+.deleteLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-error-600);
+}
+
+.deleteLink:hover {
+  text-decoration: underline;
+}
+
+.deleteLink:focus-visible {
+  outline: 2px solid var(--sl-error-500);
+  outline-offset: 2px;
+  border-radius: var(--sl-radius-xs);
+}

@@ -309,25 +309,36 @@
 }
 
 @layer base {
-  * {
+  /* Tudo escopado ao root do módulo · regras em `body`/`*` vazavam pro
+     Nutshell inteiro: tema escuro no body (flash preto na troca de variante
+     do SideMenu), border-color default e scrollbars invisíveis na
+     plataforma toda. O módulo não usa portal (nada renderiza fora do
+     .universidade-root), então o escopo por descendência cobre tudo. */
+  .universidade-root *,
+  .uc-page-wrapper * {
     @apply border-border;
   }
-  body {
+  .universidade-root,
+  .uc-page-wrapper {
     @apply bg-background text-foreground;
   }
 
-  /* Regra geral: scrollbars invisíveis em toda a plataforma, mantendo rolagem funcional */
-  * {
+  /* Scrollbars invisíveis dentro da universidade, mantendo rolagem funcional */
+  .universidade-root,
+  .uc-page-wrapper,
+  .universidade-root *,
+  .uc-page-wrapper * {
     scrollbar-width: none;
     -ms-overflow-style: none;
+    -webkit-overflow-scrolling: touch;
   }
-  *::-webkit-scrollbar {
+  .universidade-root::-webkit-scrollbar,
+  .uc-page-wrapper::-webkit-scrollbar,
+  .universidade-root *::-webkit-scrollbar,
+  .uc-page-wrapper *::-webkit-scrollbar {
     display: none;
     width: 0;
     height: 0;
-  }
-  * {
-    -webkit-overflow-scrolling: touch;
   }
 }
 

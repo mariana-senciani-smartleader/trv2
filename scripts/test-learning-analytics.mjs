@@ -34,7 +34,7 @@ try {
   const persistence = await server.ssrLoadModule(base + 'studio-persistence.ts')
   const catalog = await server.ssrLoadModule(base + 'catalog-persistence.ts')
   const routes = await server.ssrLoadModule(
-    '/src/config/navigation/uc-studio-routes.ts'
+    '/src/config/navigation/routes.ts'
   )
   const filter = { start: '2026-09-01', end: '2026-09-15' }
   const data = {
