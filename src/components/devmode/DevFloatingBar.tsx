@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Crown, Shield, Users, User, Sparkles, Sun, Moon, X } from 'lucide-react';
+import { Link } from 'react-router';
+import { Crown, Shield, Users, User, Sparkles, Sun, Moon, X, LogIn } from 'lucide-react';
 import { Icon } from '@smartleader/ui';
 import { useProfile } from '../../hooks/useProfile';
 import { useDevMode } from '../../hooks/useDevMode';
@@ -64,6 +65,15 @@ export default function DevFloatingBar() {
         >
           <Icon name="heart-hand" variant="duo" size={18} />
         </button>
+
+        <Link
+          to="/login"
+          className={`${styles.toolBtn} ${styles.tooltipHost}`}
+          data-tooltip="Login · proposta visual"
+          aria-label="Abrir proposta de Login"
+        >
+          <LogIn size={18} strokeWidth={2} />
+        </Link>
 
         <a
           className={`${styles.toolBtn} ${styles.tooltipHost}`}
