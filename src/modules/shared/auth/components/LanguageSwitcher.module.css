@@ -1,0 +1,110 @@
+.root {
+  position: relative;
+  display: inline-flex;
+  justify-content: flex-end;
+}
+
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  min-height: 36px;
+  padding: var(--sl-spacing-sm) var(--sl-spacing-lg);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-md);
+  background-color: var(--sl-bg-primary);
+  color: var(--sl-text-secondary);
+  font-family: inherit;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  cursor: pointer;
+}
+
+.trigger:hover {
+  background-color: var(--sl-bg-secondary);
+}
+
+.trigger:focus-visible {
+  outline: 2px solid var(--sl-brand-600);
+  outline-offset: 2px;
+}
+
+.flag {
+  display: inline-flex;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--sl-color-black) 8%, transparent);
+}
+
+.label {
+  white-space: nowrap;
+}
+
+.chevron {
+  color: var(--sl-text-quaternary);
+  flex-shrink: 0;
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + var(--sl-spacing-sm));
+  right: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: max-content;
+  min-width: 100%;
+  max-width: 11rem;
+  margin: 0;
+  padding: var(--sl-spacing-sm);
+  list-style: none;
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-md);
+  background-color: var(--sl-bg-primary);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--sl-color-black) 12%, transparent);
+}
+
+.option {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  padding: var(--sl-spacing-sm) var(--sl-spacing-lg);
+  border: none;
+  border-radius: var(--sl-radius-sm);
+  background: transparent;
+  color: var(--sl-text-secondary);
+  font-family: inherit;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  text-align: left;
+  cursor: pointer;
+}
+
+.option:hover {
+  background-color: var(--sl-bg-secondary);
+}
+
+.option:focus-visible {
+  outline: 2px solid var(--sl-brand-600);
+  outline-offset: -2px;
+}
+
+.optionSelected {
+  background-color: var(--sl-brand-50);
+  color: var(--sl-brand-700);
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

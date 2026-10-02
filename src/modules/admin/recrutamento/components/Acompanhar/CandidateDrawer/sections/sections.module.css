@@ -1,0 +1,527 @@
+/* Estilos compartilhados das 7 seções do drawer de perfil (view + edit). */
+
+/* ─── View · campos (Informações pessoais) ─────────────────────────────────── */
+.fieldGrid {
+  display: flex;
+  gap: var(--sl-spacing-7xl);
+}
+
+.fieldCol {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-3xl);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xxs);
+  min-width: 0;
+}
+
+.fieldLabel {
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-quaternary);
+  line-height: 20px;
+}
+
+.fieldValue {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  min-width: 0;
+}
+
+.fieldIcon {
+  display: inline-flex;
+  color: var(--sl-text-quaternary);
+  flex-shrink: 0;
+}
+
+.fieldText {
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-primary);
+  line-height: 20px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.linkText {
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-brand-700);
+  text-align: left;
+}
+
+.linkText:hover {
+  text-decoration: underline;
+}
+
+/* ─── Sobre mim · texto expansível ─────────────────────────────────────────── */
+.about {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xxs);
+}
+
+.aboutRow {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sl-spacing-md);
+}
+
+.aboutText {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-regular);
+  color: var(--sl-text-primary);
+  line-height: 20px;
+}
+
+.aboutText[data-clamped='true'] {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.moreBtn {
+  border: none;
+  background: transparent;
+  padding: 0;
+  margin-left: var(--sl-spacing-xs);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: var(--sl-text-md);
+  color: var(--sl-text-quaternary);
+}
+
+.moreBtn:hover {
+  text-decoration: underline;
+}
+
+/* ─── Experiência / Educação · view ────────────────────────────────────────── */
+.entries {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Divider de 16px entre cada item repetível (experiência/formação/certificação),
+   separando as entradas que o candidato pode cadastrar (Figma 164-6569). */
+.entries > *:not(:last-child) {
+  border-bottom: 1px solid var(--sl-border-secondary);
+  padding-bottom: var(--sl-spacing-xl);
+}
+
+.entries > *:not(:first-child) {
+  padding-top: var(--sl-spacing-xl);
+}
+
+.entry {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xl);
+}
+
+.entryHead {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+}
+
+.logo {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: var(--sl-radius-md);
+  border: 1px solid var(--sl-border-secondary);
+  background: var(--sl-bg-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-tertiary);
+}
+
+.entryHeadText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.entryStrong {
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-primary);
+  line-height: 20px;
+}
+
+.entryMuted {
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+  line-height: 18px;
+}
+
+/* Timeline (2+ cargos na mesma empresa) · cada bolinha alinhada ao título da
+   função, com a linha conectando · bolinha brand + stroke 2px brand-200. */
+.roleTimeline {
+  display: flex;
+  flex-direction: column;
+  padding-left: var(--sl-spacing-xs);
+}
+
+.roleItem {
+  display: flex;
+  gap: var(--sl-spacing-lg);
+  position: relative;
+}
+
+.roleItem:not(:last-child) {
+  padding-bottom: var(--sl-spacing-3xl);
+}
+
+/* Coluna do marcador · bolinha no topo (alinhada ao título) + linha preenchendo. */
+.marker {
+  width: 12px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.timelineDot {
+  width: 12px;
+  height: 12px;
+  box-sizing: border-box;
+  border-radius: var(--sl-radius-full);
+  background: var(--sl-brand-600);
+  border: 2px solid var(--sl-brand-200);
+  flex-shrink: 0;
+  /* centra a bolinha (12px) na 1ª linha do título (line-height 20px). */
+  margin-top: 4px;
+}
+
+/* Linha conectando dois cargos · absoluta pra ter o MESMO gap (4px) acima e
+   abaixo das bolinhas. top = margin-top (4) + altura da bolinha (12) + gap (4)
+   = 20 · bottom:0 = base do padding, e a próxima bolinha fica 4px abaixo. */
+.timelineLine {
+  position: absolute;
+  left: 5px;
+  top: 20px;
+  bottom: 0;
+  width: 2px;
+  background: var(--sl-border-secondary);
+}
+
+/* Cargo único · sem timeline, só leve indentação pra alinhar com multi-cargo. */
+.singleRole {
+  padding-left: var(--sl-spacing-xs);
+}
+
+.role {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xxs);
+}
+
+.roleDesc {
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-regular);
+  color: var(--sl-text-primary);
+  line-height: 20px;
+  margin-top: var(--sl-spacing-sm);
+}
+
+.eduItem {
+  display: flex;
+  gap: var(--sl-spacing-lg);
+  align-items: flex-start;
+}
+
+.eduBody {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xxs);
+}
+
+/* ─── Certificações · view ─────────────────────────────────────────────────── */
+.certCredential {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  margin-top: var(--sl-spacing-md);
+  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-lg);
+  background: var(--sl-bg-primary);
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-secondary);
+  cursor: pointer;
+}
+
+.certCredential:hover {
+  background: var(--sl-bg-secondary);
+}
+
+/* ─── Idiomas · grid ───────────────────────────────────────────────────────── */
+.langGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  /* Gap uniforme · linha = coluna (8px). */
+  gap: var(--sl-spacing-md);
+}
+
+.langItem {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sl-spacing-md);
+  min-width: 0;
+  padding: var(--sl-spacing-md);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+}
+
+.flag {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.langText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.langLevel {
+  font-size: var(--sl-text-md);
+  color: var(--sl-text-tertiary);
+  line-height: 20px;
+}
+
+/* ─── Habilidades · grid de cards (Figma 163-6291) ─────────────────────────── */
+.skillsBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xl);
+}
+
+.skillGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  /* Gap uniforme · linha = coluna (8px), igual ao grid de idiomas. */
+  gap: var(--sl-spacing-md);
+}
+
+/* Card = nome + nível · padding 8px (topo/base) e 12px (laterais) · o nome
+   trunca com reticências (fieldText · nowrap + ellipsis). */
+.skillCard {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+}
+
+/* "Ver mais" / "Ver menos" · link brand alinhado à esquerda abaixo do grid. */
+.seeMoreBtn {
+  align-self: flex-start;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-brand-700);
+}
+
+.seeMoreBtn:hover {
+  text-decoration: underline;
+}
+
+/* ─── Redes sociais · tags ─────────────────────────────────────────────────── */
+.socialTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sl-spacing-lg);
+}
+
+.socialTag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  padding: var(--sl-spacing-xs) var(--sl-spacing-lg);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-full);
+  background: var(--sl-bg-primary);
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-secondary);
+}
+
+.socialIcon {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.emptyHint {
+  font-size: var(--sl-text-md);
+  color: var(--sl-text-quaternary);
+  font-style: italic;
+}
+
+/* ─── Edit · forms ─────────────────────────────────────────────────────────── */
+.editGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sl-spacing-lg);
+}
+
+.editFull {
+  grid-column: 1 / -1;
+}
+
+.textarea {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 88px;
+  resize: vertical;
+  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
+  border: 1px solid var(--sl-border-primary);
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-bg-primary);
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-md);
+  color: var(--sl-text-primary);
+  line-height: 24px;
+}
+
+.textarea:focus {
+  outline: none;
+  border-color: var(--sl-brand-300);
+  box-shadow: 0 0 0 4px var(--sl-brand-100, rgba(21, 112, 239, 0.12));
+}
+
+.entryCards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-lg);
+}
+
+.entryCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-lg);
+  padding: var(--sl-spacing-lg);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-lg);
+  background: var(--sl-bg-secondary);
+}
+
+.entryCardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-spacing-md);
+}
+
+.entryCardTitle {
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-secondary);
+}
+
+.removeBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--sl-text-quaternary);
+  border-radius: var(--sl-radius-md);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.removeBtn:hover {
+  background: var(--sl-error-50);
+  color: var(--sl-error-600);
+}
+
+.editRow2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sl-spacing-md);
+}
+
+.currentRow {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  font-size: var(--sl-text-md);
+  color: var(--sl-text-secondary);
+}
+
+.addBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sl-spacing-sm);
+  width: 100%;
+  padding: var(--sl-spacing-md);
+  border: 1px dashed var(--sl-border-primary);
+  border-radius: var(--sl-radius-md);
+  background: transparent;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-secondary);
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.addBtn:hover {
+  background: var(--sl-bg-secondary);
+  border-color: var(--sl-brand-300);
+  color: var(--sl-brand-700);
+}
+
+.rowEditList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+}
+
+.rowEdit {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+}
+
+.rowEditField {
+  flex: 1;
+  min-width: 0;
+}

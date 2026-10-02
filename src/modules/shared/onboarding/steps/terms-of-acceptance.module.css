@@ -126,7 +126,7 @@
 
 .checkTitle {
   font-size: var(--sl-text-sm);
-  font-weight: var(--sl-font-semibold);
+  font-weight: var(--sl-font-weight-title, var(--sl-font-semibold));
   color: var(--sl-text-primary);
 }
 
@@ -189,7 +189,7 @@
 .dialogTitle {
   font-family: 'Fraunces', 'Georgia', serif;
   font-size: var(--sl-display-xs);
-  font-weight: 700;
+  font-weight: var(--sl-font-weight-heading, var(--sl-font-bold));
   color: var(--sl-text-primary);
   letter-spacing: -0.02em;
   margin: 0;
@@ -230,7 +230,7 @@
 
 .dialogSectionTitle {
   font-size: var(--sl-text-lg);
-  font-weight: var(--sl-font-semibold);
+  font-weight: var(--sl-font-weight-title, var(--sl-font-semibold));
   color: var(--sl-text-primary);
   margin: 0 0 var(--sl-spacing-lg);
   padding-bottom: var(--sl-spacing-md);

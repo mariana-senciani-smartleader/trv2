@@ -25,7 +25,8 @@ Glossário vivo de termos do produto e da iniciativa. Mantido conforme vocabulá
 ## Conceitos do produto
 
 - **SIA** · assistente (search bar no TopMenu diz "Pergunte a SIA")
-- **Smartapps** · família de apps de produto (Smart Connector, Pesquisas, etc). Aparece como footer do SideMenu, só pra Admin.
+- **Smartapps** · família de apps de produto (Smart Connector, Pesquisas, Jornada, Marketplace, SIA, R&S). Aparece como footer do SideMenu, só pra Admin.
+- **R&S** · Recrutamento & Seleção. SmartApp de recrutamento ponta a ponta. Ver [../modules/rs.md](../modules/rs.md). "Onda/Wave" é termo interno de planejamento, nunca aparece na tela (régua = "Disponível agora" vs "Em breve").
 - **Tipos de Pesquisa** · 7 tipos canônicos. Ver [pesquisas-types.md](pesquisas-types.md).
 - **Distribuição externa** · modo de envio de pesquisa, não tipo.
 

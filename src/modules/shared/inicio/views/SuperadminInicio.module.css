@@ -95,7 +95,7 @@
 .cardTitle {
   margin: 0;
   font-size: var(--sl-text-xl);
-  font-weight: var(--sl-font-semibold);
+  font-weight: var(--sl-font-weight-title, var(--sl-font-semibold));
   letter-spacing: -0.011em;
   color: var(--sl-text-primary);
 }

@@ -1,0 +1,400 @@
+/* Pesquisas · pay-as-you-go por convites · faixas + uso + cobrança. */
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xl);
+}
+
+/* --- "Seu plano" · card destacado no topo da aba Uso --- */
+.planCard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-spacing-xl);
+  flex-wrap: wrap;
+  padding: var(--sl-spacing-xl) var(--sl-spacing-2xl);
+  border: 1px solid var(--sl-brand-200);
+  border-radius: var(--sl-radius-2xl);
+  background: linear-gradient(135deg, var(--sl-brand-50), var(--sl-bg-primary));
+}
+
+[data-theme='dark'] .planCard {
+  border-color: var(--sl-brand-800, var(--sl-border-secondary));
+  background: linear-gradient(135deg, var(--sl-brand-950, var(--sl-bg-secondary)), var(--sl-bg-primary));
+}
+
+.planCardInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.planCardEyebrow {
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--sl-brand-700);
+}
+
+[data-theme='dark'] .planCardEyebrow {
+  color: var(--sl-brand-400, var(--sl-brand-500));
+}
+
+.planCardNameRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.planCardName {
+  font-family: var(--sl-font-family-display);
+  font-size: var(--sl-text-2xl);
+  font-weight: var(--sl-font-bold);
+  letter-spacing: -0.02em;
+  color: var(--sl-text-primary);
+}
+
+.planCardBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: var(--sl-radius-full);
+  background: var(--sl-brand-100);
+  color: var(--sl-brand-700);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-semibold);
+}
+
+.planCardPriceRow {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.planCardFrom {
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-quaternary);
+}
+
+.planCardPrice {
+  font-family: var(--sl-font-family-display);
+  font-size: var(--sl-text-xl);
+  font-weight: var(--sl-font-bold);
+  color: var(--sl-text-primary);
+}
+
+.planCardSuffix {
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-quaternary);
+}
+
+.planCardSecondary {
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}
+
+.planCardAction {
+  flex-shrink: 0;
+}
+
+/* --- Tabela de faixas (footer + aba uso) --- */
+.tiersCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-lg);
+  padding: var(--sl-spacing-2xl);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-2xl);
+  background: var(--sl-bg-primary);
+}
+
+.tiersHead {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tiersTitle {
+  margin: 0;
+  font-family: var(--sl-font-family-display);
+  font-weight: var(--sl-font-weight-title, var(--sl-font-semibold));
+  font-size: var(--sl-text-lg);
+  color: var(--sl-text-primary);
+}
+
+.tiersSubtitle {
+  margin: 0;
+  font-size: var(--sl-text-md);
+  line-height: 1.5;
+  color: var(--sl-text-tertiary);
+}
+
+.tiersTableWrap {
+  overflow-x: auto;
+}
+
+.tiersTable,
+.billingTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--sl-text-md);
+}
+
+.tiersTable th,
+.billingTable th {
+  padding: 0 12px 10px;
+  text-align: left;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-tertiary);
+  white-space: nowrap;
+  border-bottom: 1px solid var(--sl-border-secondary);
+}
+
+.tiersTable td,
+.billingTable td {
+  padding: 12px;
+  color: var(--sl-text-secondary);
+  border-bottom: 1px solid var(--sl-border-secondary);
+  white-space: nowrap;
+}
+
+.tiersTable tbody tr:last-child td,
+.billingTable tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.tiersTable tr[data-current='true'] td {
+  background: var(--sl-brand-50);
+}
+
+.tierName {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-primary);
+}
+
+.currentBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--sl-radius-full);
+  background: var(--sl-brand-100);
+  color: var(--sl-brand-700);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-semibold);
+}
+
+.tierPrice {
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+/* --- KPIs (uso + cobrança) --- */
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--sl-spacing-lg);
+}
+
+.kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--sl-spacing-lg) var(--sl-spacing-xl);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+  background: var(--sl-bg-primary);
+}
+
+.kpiLabel {
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}
+
+.kpiValue {
+  font-family: var(--sl-font-family-display);
+  font-size: 26px;
+  font-weight: var(--sl-font-bold);
+  letter-spacing: -0.02em;
+  color: var(--sl-text-primary);
+}
+
+.kpiHint {
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}
+
+/* --- Gráfico de convites por mês (barras) --- */
+.chartCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-lg);
+  padding: var(--sl-spacing-2xl);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-2xl);
+  background: var(--sl-bg-primary);
+}
+
+.chartTitle {
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-weight-title, var(--sl-font-semibold));
+  color: var(--sl-text-primary);
+}
+
+.bars {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--sl-spacing-lg);
+  height: 180px;
+  padding-top: 8px;
+}
+
+.barCol {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+  justify-content: flex-end;
+}
+
+.barTrack {
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  max-width: 48px;
+  flex: 1;
+}
+
+.barFill {
+  width: 100%;
+  min-height: 4px;
+  border-radius: var(--sl-radius-md) var(--sl-radius-md) 0 0;
+  background: linear-gradient(180deg, var(--sl-brand-500), var(--sl-brand-600));
+}
+
+.barCol[data-current='true'] .barFill {
+  background: linear-gradient(180deg, var(--sl-brand-600), var(--sl-brand-700));
+}
+
+.barValue {
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.barMonth {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+}
+
+/* --- Billing · status + ações --- */
+.actionCell {
+  text-align: right;
+  width: 1%;
+}
+
+.receiptBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid var(--sl-border-primary);
+  border-radius: var(--sl-radius-md);
+  background: transparent;
+  color: var(--sl-brand-600);
+  font-family: inherit;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+
+.receiptBtn:hover {
+  background: var(--sl-bg-secondary);
+  border-color: var(--sl-brand-300);
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: var(--sl-radius-full);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-semibold);
+}
+
+.statusPaid {
+  background: var(--sl-success-50, #ecfdf3);
+  color: var(--sl-success-700, #067647);
+}
+
+.statusPending {
+  background: var(--sl-warning-50, #fffaeb);
+  color: var(--sl-warning-700, #b54708);
+}
+
+.statusFailed {
+  background: var(--sl-error-50, #fef3f2);
+  color: var(--sl-error-700, #b42318);
+}
+
+/* --- Recibo (modal) --- */
+.receipt {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-lg);
+}
+
+.receiptRows {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.receiptRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--sl-border-secondary);
+  font-size: var(--sl-text-md);
+}
+
+.receiptRow:last-child {
+  border-bottom: none;
+}
+
+.receiptRowLabel {
+  color: var(--sl-text-tertiary);
+}
+
+.receiptRowValue {
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-primary);
+}
+
+.receiptTotal {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 16px;
+  border-radius: var(--sl-radius-lg);
+  background: var(--sl-bg-secondary);
+  font-weight: var(--sl-font-bold);
+  color: var(--sl-text-primary);
+}
+
+.receiptTotalValue {
+  font-family: var(--sl-font-family-display);
+  font-size: var(--sl-text-lg);
+}

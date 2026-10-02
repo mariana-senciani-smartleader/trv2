@@ -34,7 +34,7 @@ export default function RecrutamentoListView({ onCreateClick }: RecrutamentoList
   const [activeTab, setActiveTab] = useState<TabLabel>('Vagas');
 
   const { show: showToast } = useToast();
-  const { goToEdit } = useRecrutamentoNav();
+  const { goToEdit, goToTrack } = useRecrutamentoNav();
 
   const {
     jobs,
@@ -147,9 +147,12 @@ export default function RecrutamentoListView({ onCreateClick }: RecrutamentoList
     setPendingDelete(null);
   }
 
-  /* Noop intentional · "Acompanhar" exibido com estados visuais completos
-     (hover/focus/pressed) mas sem ação. Trabalho futuro. */
-  function noop() {}
+  /* Acompanhar · abre a tela de gestão de candidatos da vaga
+     (AcompanharVagaView). O openedJob é capturado no render · vale mesmo se o
+     menu fechar antes. */
+  function handleWatchJob() {
+    if (openedJob) goToTrack(openedJob);
+  }
 
   /* Editar · abre a vaga no modo de edição (NovaVagaView mode="edit"). O
      openedJob é capturado no render · vale mesmo se o menu fechar antes. */
@@ -256,6 +259,7 @@ export default function RecrutamentoListView({ onCreateClick }: RecrutamentoList
                     onToggleAllOnPage={toggleAllOnPage}
                     onOpenRowMenu={openRowMenu}
                     openedRowMenuId={openedRowMenuId}
+                    onOpenJob={(job) => (job.status === 'rascunho' ? goToEdit(job) : goToTrack(job))}
                   />
                   <div className={styles.paginationWrapper}>
                     <Pagination
@@ -325,7 +329,8 @@ export default function RecrutamentoListView({ onCreateClick }: RecrutamentoList
         open={openedRowMenuId !== null}
         anchorRef={rowMenuAnchorRef}
         onClose={closeRowMenu}
-        onWatch={noop}
+        watchable={openedJob ? openedJob.status !== 'rascunho' : false}
+        onWatch={handleWatchJob}
         onEdit={handleEditJob}
         onCopyExternal={handleCopyExternal}
         onCopyInternal={handleCopyInternal}

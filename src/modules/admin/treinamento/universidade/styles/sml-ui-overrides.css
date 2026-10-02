@@ -1,0 +1,82 @@
+/* ================================================
+   sml-ui token overrides · escopado ao modulo Universidade Corporativa.
+
+   Por que esse arquivo existe:
+   - Os componentes do @smartleader/ui (AcademyCard, AcademyShowcase,
+     CountPill, PromoSection, TrailCard) usam `var(--sl-brand-*)` para
+     cores de destaque/CTA.
+   - O sml-ui default define `--sl-brand-500: #2e90fa` (AZUL).
+   - O tema da Universidade Corporativa (herdado do sml_uc) usa
+     `--primary: 24 90% 55%` (LARANJA, hsl).
+   - Sem essa ponte, todos os destaques laranjas do design original
+     virariam azul ao consumir o DS. Aqui mapeamos `--sl-brand-*` pro
+     `--primary` local pra manter fidelidade visual com o design.
+
+   Escopo: .universidade-root (learner) e .uc-page-wrapper (studio canvas
+   e preview) · nao afeta o resto do Nutshell nem outras consumers do DS.
+   ================================================ */
+
+.universidade-root,
+.uc-page-wrapper {
+  /* ── Brand · cor primaria laranja em vez do azul default do sml-ui ── */
+  --sl-brand-25: hsl(var(--primary) / 0.06);
+  --sl-brand-50: hsl(var(--primary) / 0.1);
+  --sl-brand-100: hsl(var(--primary) / 0.18);
+  --sl-brand-200: hsl(var(--primary) / 0.3);
+  --sl-brand-300: hsl(var(--primary) / 0.55);
+  --sl-brand-400: hsl(var(--primary) / 0.8);
+  --sl-brand-500: hsl(var(--primary));
+  --sl-brand-600: hsl(var(--primary));
+  --sl-brand-700: hsl(var(--primary));
+  --sl-brand-800: hsl(var(--primary));
+  --sl-brand-900: hsl(var(--primary));
+  --sl-brand-950: hsl(var(--primary));
+
+  /* ── Backgrounds · seguem o tema local (--card/--background/--muted)
+     pra que TrailCard, AcademyCard, AcademyShowcase, PromoSection etc.
+     flipem junto quando o usuario troca de tema (default dark · light
+     mode · ou qualquer theme-{empresa} do .theme-* applied no body). ── */
+  --sl-bg-primary: hsl(var(--card));
+  --sl-bg-secondary: hsl(var(--muted));
+  --sl-bg-tertiary: hsl(var(--accent));
+  --sl-bg-quaternary: hsl(var(--secondary));
+
+  /* ── Text · idem · acompanha foreground/muted-foreground do tema local. ── */
+  --sl-text-primary: hsl(var(--foreground));
+  --sl-text-secondary: hsl(var(--foreground));
+  --sl-text-tertiary: hsl(var(--muted-foreground));
+  --sl-text-quaternary: hsl(var(--muted-foreground));
+
+  /* ── Borders · usam o `--border` do tema local. ── */
+  --sl-border-primary: hsl(var(--border));
+  --sl-border-secondary: hsl(var(--border));
+  --sl-border-tertiary: hsl(var(--border) / 0.5);
+
+  /* ── Academy tokens (--uc-*) · ponte pro tema local ──────────────────
+     Os componentes academy do @smartleader/ui (UniversityHero, etc.) usam
+     `hsl(var(--uc-*))` — esses tokens vêm com a paleta fixa da academia em
+     academy-theme.css. Aqui mapeamos cada `--uc-*` pro TRIPLET HSL cru do
+     var local correspondente (SEM wrapper hsl(), porque os componentes já
+     fazem `hsl(var(--uc-*))`). Assim o DS herda o tema vivo da Universidade
+     e flipa junto com qualquer theme-{empresa}/light/dark do tema local.
+     Mesma razão da ponte `--sl-*` acima. ── */
+  --uc-background: var(--background);
+  --uc-foreground: var(--foreground);
+  --uc-card: var(--card);
+  --uc-card-foreground: var(--card-foreground);
+  --uc-popover: var(--popover);
+  --uc-popover-foreground: var(--popover-foreground);
+  --uc-primary: var(--primary);
+  --uc-primary-foreground: var(--primary-foreground);
+  --uc-secondary: var(--secondary);
+  --uc-secondary-foreground: var(--secondary-foreground);
+  --uc-muted: var(--muted);
+  --uc-muted-foreground: var(--muted-foreground);
+  --uc-accent: var(--accent);
+  --uc-accent-foreground: var(--accent-foreground);
+  --uc-destructive: var(--destructive);
+  --uc-destructive-foreground: var(--destructive-foreground);
+  --uc-border: var(--border);
+  --uc-input: var(--input);
+  --uc-ring: var(--ring);
+}

@@ -1,0 +1,867 @@
+
+import React, { useState, useCallback, useRef, useEffect, useMemo } from "react"
+import Image from "next/image"
+import { Heart } from "lucide-react"
+import {
+  videoContents,
+  trendingContents,
+  extraContents,
+  continueWatchingContents,
+  courseCategories,
+  learningTrails,
+} from "@/lib/content-data"
+import type { VideoContent, Episode, LearningTrail } from "@/lib/content-data"
+import type { Academy, Company } from "@/lib/academy-data"
+import { getCompanyThumbnail } from "@/lib/academy-data"
+import { ContentRow } from "@/components/content-row"
+import { VideoPlayerModal } from "@/components/video-player-modal"
+import { TrailDetailView } from "@/components/trail-detail-view"
+import { VideoDetailModal } from "@/components/video-detail-modal"
+import {
+  getProgressFilter,
+  setProgressFilter as persistProgressFilter,
+  getProgress,
+  matchesProgressFilter,
+  type ProgressFilter,
+} from "@/lib/course-progress"
+import { useFavorites } from "@/components/favorites-context"
+import { EditableText, EditableTextProvider } from "@/components/editable-text-context"
+import { EditableImageProvider, useEditableImage } from "@/components/editable-image-context"
+import { EditableSection, EditableSectionProvider } from "@/components/editable-section-context"
+import { ACADEMY_SECTIONS } from "@/lib/studio/academy-sections"
+import type { AcademyContentState } from "@/lib/studio/studio-types"
+import { UniversityHero, LibraryToolbar, FeaturedCarousel, FeaturedContentCard, FeaturedTrailCard as UIFeaturedTrailCard, TrailCard as UITrailCard, type TrailLevel } from "@smartleader/ui"
+
+interface HeroSectionProps {
+  academy?: Academy | null
+  company?: Company | null
+  isVivaraLight?: boolean
+  companyTheme?: string
+  /**
+   * Quando `true`, ativa o modo de edição do studio admin: textos viram
+   * inputs editáveis, imagens ganham overlay "Trocar foto", seções podem
+   * ser ocultadas/reordenadas. Independente do toggle local "Editar ordem"
+   * que é UX de runtime do usuário final.
+   */
+  studioEditMode?: boolean
+  controlledHero?: AcademyContentState["hero"]
+  onHeroChange?: (next: AcademyContentState["hero"]) => void
+  controlledTabs?: AcademyContentState["tabs"]
+  onTabsChange?: (next: AcademyContentState["tabs"]) => void
+  controlledFavoritesEmpty?: AcademyContentState["favoritesEmpty"]
+  onFavoritesEmptyChange?: (next: AcademyContentState["favoritesEmpty"]) => void
+  controlledTextOverrides?: Record<string, string>
+  onTextOverridesChange?: (next: Record<string, string>) => void
+  controlledContentImageOverrides?: Record<string, string>
+  onContentImageOverridesChange?: (next: Record<string, string>) => void
+  controlledSectionVisibility?: Record<string, boolean>
+  onSectionVisibilityChange?: (next: Record<string, boolean>) => void
+  controlledSectionOrder?: string[]
+  onSectionOrderChange?: (next: string[]) => void
+  /**
+   * Ordem persistida dos cards dentro de cada `ContentRow`. Chave é o
+   * rowKey ("continue-watching", "category.lideranca", "favoritos") e o
+   * valor é o array de `content.id` na ordem desejada.
+   */
+  controlledRowOrders?: Record<string, string[]>
+  onRowOrdersChange?: (next: Record<string, string[]>) => void
+}
+
+const ACADEMY_SECTION_IDS = ACADEMY_SECTIONS.map((s) => s.id)
+const PINNED_SECTION_IDS = ACADEMY_SECTIONS.filter((s) => s.pinned).map((s) => s.id)
+
+function computeEffectiveSectionOrder(saved: string[] | undefined): string[] {
+  const userOrder = saved ?? ACADEMY_SECTION_IDS
+  const validUser = userOrder.filter(
+    (id) => ACADEMY_SECTION_IDS.includes(id) && !PINNED_SECTION_IDS.includes(id),
+  )
+  const remaining = ACADEMY_SECTION_IDS.filter(
+    (id) => !PINNED_SECTION_IDS.includes(id) && !validUser.includes(id),
+  )
+  return [...PINNED_SECTION_IDS, ...validUser, ...remaining]
+}
+
+export function HeroSection({
+  academy,
+  company,
+  isVivaraLight = false,
+  companyTheme,
+  studioEditMode = false,
+  controlledHero,
+  onHeroChange,
+  controlledTabs,
+  controlledFavoritesEmpty,
+  controlledTextOverrides,
+  onTextOverridesChange,
+  controlledContentImageOverrides,
+  onContentImageOverridesChange,
+  controlledSectionVisibility,
+  onSectionVisibilityChange,
+  controlledSectionOrder,
+  onSectionOrderChange,
+  controlledRowOrders,
+  onRowOrdersChange,
+}: HeroSectionProps) {
+  // Helper: handler de reordenação por rowKey
+  const handleRowOrderChange = useCallback(
+    (rowKey: string, next: string[]) => {
+      onRowOrdersChange?.({ ...(controlledRowOrders ?? {}), [rowKey]: next })
+    },
+    [controlledRowOrders, onRowOrdersChange],
+  )
+  const isVivara = companyTheme === "vivara"
+  // Precedência da foto de capa do hero:
+  // 1) Override controlado pelo studio (controlledHero.backgroundImage)
+  // 2) Tema de empresa (Vivara) com sua própria imagem hero
+  // 3) Foto da academia (academy.thumbnail) — vale mesmo sem company set,
+  //    para que cada academia tenha sua própria capa no studio/página interna
+  // 4) Fallback genérico (hero-bg.jpg)
+  const defaultHeroImage = isVivara && company?.heroImage
+    ? company.heroImage
+    : isVivaraLight
+      ? "/images/life-vivara-hero.jpg"
+      : academy?.thumbnail ?? company?.heroImage ?? "/images/hero-bg.jpg"
+  const heroImage = controlledHero?.backgroundImage ?? defaultHeroImage
+  const heroBgInputRef = useRef<HTMLInputElement>(null)
+
+  const [selectedContent, setSelectedContent] = useState<VideoContent | null>(null)
+
+  // Video player state
+  const [playerEpisode, setPlayerEpisode] = useState<Episode | null>(null)
+  const [playerContent, setPlayerContent] = useState<VideoContent | null>(null)
+
+  // Tabs and edit mode
+  const [activeTab, setActiveTab] = useState<"conteudo" | "trilhas" | "favoritos">("conteudo")
+  const [isEditMode, setIsEditMode] = useState(false)
+
+  // Defaults para estado controlado pelo studio
+  const showSeriesBadge = controlledHero?.showSeriesBadge !== false
+  const showTopBadge = controlledHero?.showTopBadge !== false
+  const showPrimaryButton = controlledHero?.showPrimaryButton !== false
+  const showSecondaryButton = controlledHero?.showSecondaryButton !== false
+
+  const updateHero = useCallback(
+    (patch: Partial<NonNullable<AcademyContentState["hero"]>>) => {
+      onHeroChange?.({ ...(controlledHero ?? {}), ...patch })
+    },
+    [controlledHero, onHeroChange],
+  )
+
+  const handleHeroBackgroundUpload = useCallback(
+    (file: File) => {
+      const reader = new FileReader()
+      reader.onload = (e) => {
+        const result = e.target?.result
+        if (typeof result === "string") {
+          updateHero({ backgroundImage: result })
+        }
+      }
+      reader.readAsDataURL(file)
+    },
+    [updateHero],
+  )
+
+  const resetHeroBackground = useCallback(() => {
+    updateHero({ backgroundImage: undefined })
+  }, [updateHero])
+
+  const effectiveSectionOrder = useMemo(
+    () => computeEffectiveSectionOrder(controlledSectionOrder),
+    [controlledSectionOrder],
+  )
+
+  const isSectionVisible = useCallback(
+    (id: string) => {
+      if (PINNED_SECTION_IDS.includes(id)) return true
+      return controlledSectionVisibility?.[id] !== false
+    },
+    [controlledSectionVisibility],
+  )
+
+  // Favoritos (persistidos no contexto)
+  const { favoriteIds, toggleFavorite, isFavorite } = useFavorites()
+  const allContentsDedup = useMemo(
+    () => Array.from(new Map([...videoContents, ...trendingContents, ...extraContents, ...continueWatchingContents].map((c) => [c.id, c])).values()),
+    []
+  )
+  const favoritedContents = useMemo(
+    () => Array.from(favoriteIds).map((id) => allContentsDedup.find((c) => c.id === id)).filter(Boolean) as VideoContent[],
+    [favoriteIds, allContentsDedup]
+  )
+
+  // Trail detail view
+  const [selectedTrail, setSelectedTrail] = useState<LearningTrail | null>(null)
+
+  // Filtro por progresso (dentro da academia): Todos / Em andamento / Não começados
+  const [progressFilter, setProgressFilterState] = useState<ProgressFilter>("all")
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- hidrata o filtro a partir do localStorage só no cliente (evita mismatch de SSR); mudar pra lazy init leria localStorage no server
+    setProgressFilterState(getProgressFilter())
+  }, [])
+  const setProgressFilter = useCallback((filter: ProgressFilter) => {
+    persistProgressFilter(filter)
+    setProgressFilterState(filter)
+  }, [])
+
+  const filterByProgress = useCallback(
+    <T extends { id: string }>(items: T[]): T[] => {
+      if (progressFilter === "all") return items
+      return items.filter((item) =>
+        matchesProgressFilter(getProgress(item.id), progressFilter)
+      )
+    },
+    [progressFilter]
+  )
+
+  // Resolve contents by IDs
+  const allContents = [...videoContents, ...trendingContents, ...extraContents]
+  const getContentsByIds = (ids: string[]) => ids.map((id) => allContents.find((c) => c.id === id)).filter(Boolean) as VideoContent[]
+
+  const handleSelect = (content: VideoContent) => {
+    setSelectedContent(content)
+  }
+
+  const handleMoreInfo = () => {
+    setSelectedContent(videoContents[0])
+  }
+
+  // Play first episode of hero content
+  const handleHeroPlay = () => {
+    const content = videoContents[0]
+    setPlayerContent(content)
+    setPlayerEpisode(content.episodes[0])
+  }
+
+  // Play an episode from the detail modal
+  const handlePlayEpisode = useCallback(
+    (episode: Episode, content: VideoContent) => {
+      setPlayerContent(content)
+      setPlayerEpisode(episode)
+    },
+    []
+  )
+
+  // Next episode handler
+  const handleNextEpisode = useCallback(() => {
+    if (!playerContent || !playerEpisode) return
+    const currentIndex = playerContent.episodes.findIndex(
+      (ep) => ep.number === playerEpisode.number
+    )
+    if (currentIndex < playerContent.episodes.length - 1) {
+      setPlayerEpisode(playerContent.episodes[currentIndex + 1])
+    } else {
+      setPlayerEpisode(null)
+      setPlayerContent(null)
+    }
+  }, [playerContent, playerEpisode])
+
+  const handleClosePlayer = useCallback(() => {
+    setPlayerEpisode(null)
+    setPlayerContent(null)
+  }, [])
+
+  // Check if there's a next episode
+  const hasNextEpisode =
+    playerContent && playerEpisode
+      ? playerContent.episodes.findIndex(
+          (ep) => ep.number === playerEpisode.number
+        ) <
+        playerContent.episodes.length - 1
+      : false
+
+  // Destaques: escolhe a categoria de conteúdo que melhor representa a academia
+  // selecionada. Cai na categoria genérica "lideranca" quando não há academia
+  // (uso fora do contexto de academia).
+  const academyCourseCategory = useMemo(() => {
+    if (!academy) return courseCategories.find((c) => c.id === "lideranca")
+    // 1) match direto por slug (ex.: "comunicacao", "comercial")
+    const bySlug = courseCategories.find((c) => c.id === academy.slug)
+    if (bySlug) return bySlug
+    // 2) mapeamento academy.category → courseCategory.id
+    const map: Record<string, string> = {
+      "lideranca-gestao": "lideranca",
+      comercial: "comercial",
+      "tech-inovacao": "dados",
+      "pessoas-cultura": "cultura",
+      operacoes: "governanca",
+    }
+    const mappedId = map[academy.category]
+    if (mappedId) return courseCategories.find((c) => c.id === mappedId)
+    return courseCategories.find((c) => c.id === "lideranca")
+  }, [academy])
+
+  const destacadosLideranca = useMemo(
+    () => {
+      const destacadosRaw = academyCourseCategory
+        ? getContentsByIds(academyCourseCategory.contentIds)
+        : [...videoContents.slice(0, 3), ...trendingContents.slice(0, 2)]
+      return filterByProgress(destacadosRaw)
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- getContentsByIds só lê constantes de módulo (estável); incluí-la quebraria a memoização a cada render
+    [academyCourseCategory, filterByProgress]
+  )
+
+  const continueWatchingFiltered = useMemo(
+    () => filterByProgress(continueWatchingContents),
+    [filterByProgress]
+  )
+
+  const defaultTitle = isVivara
+    ? academy ? academy.name.replace("Academia de ", "") : "Life Vivara"
+    : academy ? academy.name.replace("Academia de ", "") : "Desenvolvimento"
+  const defaultDescription = academy
+    ? academy.description
+    : "Desenvolva as competencias essenciais de lideranca para inspirar equipes, tomar decisoes estrategicas e construir uma cultura organizacional de alto desempenho."
+
+  const heroSection = (
+    <EditableSection sectionId="hero" label="Banner" pinned>
+      {/* Hidden file input — acionado por onPickBackground do UniversityHero */}
+      {studioEditMode && (
+        <input
+          ref={heroBgInputRef}
+          type="file"
+          accept="image/*"
+          className="hidden"
+          onChange={(e) => {
+            const file = e.target.files?.[0]
+            if (file) handleHeroBackgroundUpload(file)
+            e.target.value = ""
+          }}
+        />
+      )}
+      <UniversityHero
+        className="uc-animate uc-fade-in uc-delay-0"
+        backgroundImage={heroImage}
+        alt={academy ? academy.name : "Desenvolvimento de lideres"}
+        seriesLogo={
+          isVivara ? (
+            <Image
+              src="/images/life-vivara-logo.png"
+              alt="Life by Vivara"
+              width={140}
+              height={60}
+              className="h-12 w-auto object-contain"
+              style={isVivaraLight ? { filter: "invert(0)" } : { filter: "invert(1)" }}
+            />
+          ) : (
+            <Image
+              src="/images/icon-logo.png"
+              alt="Smartleader"
+              width={36}
+              height={36}
+              className="h-9 w-9 object-contain"
+            />
+          )
+        }
+        showSeriesBadge={showSeriesBadge}
+        renderSeriesLabel={
+          isVivara
+            ? () => null
+            : () => (
+                <EditableText
+                  textKey="hero.seriesLabel"
+                  defaultValue={controlledHero?.seriesLabel ?? "Series"}
+                  className="text-foreground/80 text-base tracking-[0.4em] font-light uppercase"
+                />
+              )
+        }
+        title={controlledHero?.title ?? defaultTitle}
+        renderTitle={() => (
+          <EditableText
+            textKey="hero.title"
+            defaultValue={controlledHero?.title ?? defaultTitle}
+            className="text-2xl sm:text-5xl md:text-6xl lg:text-[4rem] block"
+          />
+        )}
+        titleLine2={!academy ? "de lideres" : undefined}
+        renderTitleLine2={
+          !academy
+            ? () => (
+                <EditableText
+                  textKey="hero.titleLine2"
+                  defaultValue="de lideres"
+                  className="text-2xl sm:text-5xl md:text-6xl lg:text-[4rem]"
+                />
+              )
+            : undefined
+        }
+        showTopBadge={showTopBadge}
+        topBadgeText={controlledHero?.topBadgeText ?? "TOP 10"}
+        renderTopBadgeText={() => (
+          <EditableText
+            textKey="hero.topBadge.text"
+            defaultValue={controlledHero?.topBadgeText ?? "TOP 10"}
+            className="flex items-center justify-center bg-primary text-primary-foreground text-[11px] font-bold rounded px-2 py-1 leading-none"
+          />
+        )}
+        topBadgeSubtitle={controlledHero?.topBadgeSubtitle ?? "#1 entre seus colaboradores"}
+        renderTopBadgeSubtitle={() => (
+          <EditableText
+            textKey="hero.topBadge.subtitle"
+            defaultValue={controlledHero?.topBadgeSubtitle ?? "#1 entre seus colaboradores"}
+            className="text-foreground text-sm md:text-lg font-semibold"
+          />
+        )}
+        description={controlledHero?.description ?? defaultDescription}
+        renderDescription={() => (
+          <EditableText
+            textKey="hero.description"
+            defaultValue={controlledHero?.description ?? defaultDescription}
+            as="p"
+            multiline
+            className="text-foreground/75 text-sm md:text-base leading-relaxed max-w-lg mb-4 md:mb-6 line-clamp-3 md:line-clamp-none uc-animate uc-fade-up uc-delay-2"
+          />
+        )}
+        showPrimaryButton={showPrimaryButton}
+        primaryButtonText={controlledHero?.primaryButtonText ?? "Play Right now"}
+        renderPrimaryLabel={() => (
+          <EditableText
+            textKey="hero.button.primary"
+            defaultValue={controlledHero?.primaryButtonText ?? "Play Right now"}
+          />
+        )}
+        onPrimary={handleHeroPlay}
+        showSecondaryButton={showSecondaryButton}
+        secondaryButtonText={controlledHero?.secondaryButtonText ?? "More info"}
+        renderSecondaryLabel={() => (
+          <EditableText
+            textKey="hero.button.secondary"
+            defaultValue={controlledHero?.secondaryButtonText ?? "More info"}
+          />
+        )}
+        onSecondary={handleMoreInfo}
+        editable={studioEditMode}
+        onPickBackground={() => heroBgInputRef.current?.click()}
+        onResetBackground={resetHeroBackground}
+        canResetBackground={Boolean(controlledHero?.backgroundImage)}
+      />
+    </EditableSection>
+  )
+
+  // Sub-componentes de cada seção (renderizados ordenados via effectiveSectionOrder)
+  const tabsRow = (
+    <EditableSection sectionId="tabs" label="Abas (Conteúdo / Trilhas / Favoritos)">
+      <LibraryToolbar
+        className="mb-6 uc-animate uc-fade-up uc-delay-4"
+        activeTab={activeTab}
+        onTabChange={setActiveTab}
+        conteudoLabel={controlledTabs?.conteudoLabel ?? "Conteúdo"}
+        trilhasLabel={controlledTabs?.trilhasLabel ?? "Trilhas"}
+        favoritosLabel={controlledTabs?.favoritosLabel ?? "Meus Favoritos"}
+        renderConteudoLabel={() => (
+          <EditableText
+            textKey="tabs.conteudo"
+            defaultValue={controlledTabs?.conteudoLabel ?? "Conteúdo"}
+          />
+        )}
+        renderTrilhasLabel={() => (
+          <EditableText
+            textKey="tabs.trilhas"
+            defaultValue={controlledTabs?.trilhasLabel ?? "Trilhas"}
+          />
+        )}
+        renderFavoritosLabel={() => (
+          <EditableText
+            textKey="tabs.favoritos"
+            defaultValue={controlledTabs?.favoritosLabel ?? "Meus Favoritos"}
+          />
+        )}
+        filterValue={progressFilter}
+        onFilterChange={(v) => setProgressFilter(v as ProgressFilter)}
+        isEditMode={isEditMode}
+        onToggleEdit={() => setIsEditMode(!isEditMode)}
+        editLabel="Editar ordem"
+        doneLabel="Concluir"
+        addLabel="Adicionar conteúdo"
+        onAdd={() => {}}
+      />
+    </EditableSection>
+  )
+
+  // Sub-componentes da aba "Conteúdo": cada um envolto em <EditableSection>
+  // para o painel direito poder ocultar/reordenar.
+  const destaquesSection = (
+    <EditableSection sectionId="destaques" label="Destaques (carrossel)">
+      <div className="mb-10 uc-animate uc-fade-up uc-delay-5">
+        <EditableText
+          textKey="destaques.title"
+          defaultValue="Destaques"
+          as="h2"
+          className="text-foreground text-xl font-bold mb-1"
+        />
+        <EditableText
+          textKey="destaques.subtitle"
+          defaultValue="Conteudos em destaque selecionados para voce"
+          as="p"
+          className="text-muted-foreground text-sm mb-4"
+        />
+        <FeaturedCarousel>
+          {destacadosLideranca.map((content, idx) => (
+            <FeaturedContentCard
+              key={content.id}
+              thumbnail={
+                companyTheme === "vivara" && content.jewelryThumbnail
+                  ? content.jewelryThumbnail
+                  : getCompanyThumbnail(companyTheme, idx % destacadosLideranca.length) || content.heroImage
+              }
+              title={content.title}
+              subtitle={content.subtitle}
+              episodeCount={content.episodes.length}
+              viewerCount={content.match * 24}
+              showFavoriteButton
+              isFavorite={isFavorite(content.id)}
+              onToggleFavorite={() => toggleFavorite(content.id)}
+              onSelect={() => handleSelect(content)}
+              priorityImage={idx < 3}
+            />
+          ))}
+        </FeaturedCarousel>
+      </div>
+    </EditableSection>
+  )
+
+  const continueWatchingSection = (
+    <EditableSection sectionId="continue-watching" label="Continue sua jornada">
+      <div className="uc-animate uc-fade-up uc-delay-6">
+        <ContentRow
+          title="Continue sua Jornada"
+          items={continueWatchingFiltered}
+          onSelect={handleSelect}
+          showProgress
+          isVivaraLight={isVivaraLight}
+          companyTheme={companyTheme}
+          isEditMode={isEditMode}
+          showFavoriteButton
+          showHeartOnHoverOnly
+          isFavorite={isFavorite}
+          onToggleFavorite={(c) => toggleFavorite(c.id)}
+          studioEditMode={studioEditMode}
+          rowKey="continue-watching"
+          controlledOrder={controlledRowOrders?.["continue-watching"]}
+          onOrderChange={(next) => handleRowOrderChange("continue-watching", next)}
+        />
+      </div>
+    </EditableSection>
+  )
+
+  const categoryRowsSection = (
+    <EditableSection sectionId="category-rows" label="Linhas por categoria">
+      <>
+        {courseCategories.map((cat, catIdx) => {
+          const itemsRaw = getContentsByIds(cat.contentIds)
+          const items = filterByProgress(itemsRaw)
+          if (items.length === 0) return null
+          return (
+            <div key={cat.id} className={`uc-animate uc-fade-up uc-delay-${Math.min(catIdx + 6, 7)}`}>
+              <ContentRow
+                title={cat.label}
+                items={items}
+                onSelect={handleSelect}
+                isVivaraLight={isVivaraLight}
+                companyTheme={companyTheme}
+                isEditMode={isEditMode}
+                showFavoriteButton
+                showHeartOnHoverOnly
+                isFavorite={isFavorite}
+                onToggleFavorite={(c) => toggleFavorite(c.id)}
+                studioEditMode={studioEditMode}
+                rowKey={`category.${cat.id}`}
+                controlledOrder={controlledRowOrders?.[`category.${cat.id}`]}
+                onOrderChange={(next) =>
+                  handleRowOrderChange(`category.${cat.id}`, next)
+                }
+              />
+            </div>
+          )
+        })}
+      </>
+    </EditableSection>
+  )
+
+  // Aba "Conteúdo" — render ordenado das 3 sub-seções via effectiveSectionOrder
+  const conteudoTabSectionsMap: Record<string, React.ReactNode> = {
+    "destaques": destaquesSection,
+    "continue-watching": continueWatchingSection,
+    "category-rows": categoryRowsSection,
+  }
+  const conteudoTabIds = ["destaques", "continue-watching", "category-rows"]
+  const conteudoTabOrder = [
+    ...effectiveSectionOrder.filter((id) => conteudoTabIds.includes(id)),
+    ...conteudoTabIds.filter(
+      (id) => !effectiveSectionOrder.includes(id),
+    ),
+  ]
+
+  // Aba "Trilhas"
+  const trilhasFeaturedSection = (
+    <EditableSection sectionId="trilhas-featured" label="Trilha em destaque">
+      {learningTrails.length > 0 && (() => {
+        const featured = learningTrails[0]
+        const primaryThumbSrc = getCompanyThumbnail(companyTheme, 0) || featured.thumbnail
+        const trailHighlightSrcDefault = primaryThumbSrc === heroImage
+          ? (getCompanyThumbnail(companyTheme, 1) ?? featured.thumbnail)
+          : primaryThumbSrc
+        return (
+          <FeaturedTrailCard
+            trail={featured}
+            defaultThumbnail={trailHighlightSrcDefault}
+            onSelect={() => setSelectedTrail(featured)}
+          />
+        )
+      })()}
+    </EditableSection>
+  )
+
+  const trilhasGridSection = (
+    <EditableSection sectionId="trilhas-grid" label="Grid de trilhas">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 uc-animate uc-fade-up uc-delay-6">
+        {learningTrails.slice(1).map((trail, idx) => (
+          <TrailGridCard
+            key={trail.id}
+            trail={trail}
+            defaultThumbnail={getCompanyThumbnail(companyTheme, idx + 1) || trail.thumbnail}
+            onSelect={() => setSelectedTrail(trail)}
+          />
+        ))}
+      </div>
+    </EditableSection>
+  )
+
+  const trilhasTabIds = ["trilhas-featured", "trilhas-grid"]
+  const trilhasTabSectionsMap: Record<string, React.ReactNode> = {
+    "trilhas-featured": trilhasFeaturedSection,
+    "trilhas-grid": trilhasGridSection,
+  }
+  const trilhasTabOrder = [
+    ...effectiveSectionOrder.filter((id) => trilhasTabIds.includes(id)),
+    ...trilhasTabIds.filter(
+      (id) => !effectiveSectionOrder.includes(id),
+    ),
+  ]
+
+  // Aba "Favoritos"
+  const favoritosSection = (
+    <EditableSection sectionId="favoritos" label="Meus favoritos">
+      <div className="pb-12">
+        {favoritedContents.length === 0 ? (
+          <div className="rounded-xl border border-border bg-card p-10 text-center">
+            <Heart className="h-12 w-12 text-muted-foreground/50 mx-auto mb-4" />
+            <EditableText
+              textKey="favoritos.empty.title"
+              defaultValue={controlledFavoritesEmpty?.title ?? "Nenhum conteúdo favoritado"}
+              as="h2"
+              className="text-foreground font-bold text-lg mb-2"
+            />
+            <EditableText
+              textKey="favoritos.empty.description"
+              defaultValue={
+                controlledFavoritesEmpty?.description ??
+                "Ao abrir um conteúdo, clique no coração no topo para adicioná-lo aos favoritos. Ele aparecerá aqui."
+              }
+              as="p"
+              multiline
+              className="text-muted-foreground text-sm max-w-sm mx-auto"
+            />
+          </div>
+        ) : (
+          <ContentRow
+            title="Meus Favoritos"
+            items={favoritedContents}
+            onSelect={handleSelect}
+            showProgress
+            isVivaraLight={isVivaraLight}
+            companyTheme={companyTheme}
+            showFavoriteButton
+            isFavorite={isFavorite}
+            onToggleFavorite={(content) => toggleFavorite(content.id)}
+            studioEditMode={studioEditMode}
+            rowKey="favoritos"
+            controlledOrder={controlledRowOrders?.["favoritos"]}
+            onOrderChange={(next) => handleRowOrderChange("favoritos", next)}
+          />
+        )}
+      </div>
+    </EditableSection>
+  )
+
+  // Render do shell (sem providers ainda)
+  const shell = (
+    <>
+      <div className="relative w-full h-[calc(100vh-3rem)] overflow-y-auto hide-scrollbar">
+        {/* Hero banner */}
+        {isSectionVisible("hero") && heroSection}
+
+        {/* Content rows */}
+        <div className="relative z-10 px-4 md:px-8 mx-auto w-full max-w-[1440px]">
+          {/* Tabs row */}
+          {isSectionVisible("tabs") && tabsRow}
+
+          {/* Tab: Conteúdo */}
+          {activeTab === "conteudo" && (
+            <>
+              {conteudoTabOrder.map((id) =>
+                isSectionVisible(id) ? (
+                  <React.Fragment key={id}>{conteudoTabSectionsMap[id]}</React.Fragment>
+                ) : null,
+              )}
+            </>
+          )}
+
+          {/* Tab: Trilhas */}
+          {activeTab === "trilhas" && (
+            <div className="pb-12">
+              {trilhasTabOrder.map((id) =>
+                isSectionVisible(id) ? (
+                  <React.Fragment key={id}>{trilhasTabSectionsMap[id]}</React.Fragment>
+                ) : null,
+              )}
+            </div>
+          )}
+
+          {/* Tab: Meus Favoritos */}
+          {activeTab === "favoritos" && isSectionVisible("favoritos") && favoritosSection}
+        </div>
+      </div>
+
+      {/* Content detail -- VideoDetailModal (bottom sheet on mobile) */}
+      <VideoDetailModal
+        content={selectedContent}
+        onClose={() => setSelectedContent(null)}
+        onPlayEpisode={handlePlayEpisode}
+      />
+
+      {/* Trail detail -- only for "Iniciar trilha" */}
+      {selectedTrail && (
+        <TrailDetailView
+          trail={selectedTrail}
+          onClose={() => setSelectedTrail(null)}
+        />
+      )}
+
+      {/* Video Player */}
+      <VideoPlayerModal
+        episode={playerEpisode}
+        content={playerContent}
+        onClose={handleClosePlayer}
+        onNextEpisode={hasNextEpisode ? handleNextEpisode : undefined}
+        onPlayEpisode={playerContent ? (ep: Episode) => {
+          setPlayerEpisode(ep)
+        } : undefined}
+      />
+    </>
+  )
+
+  // Wrapper com providers (apenas em studioEditMode)
+  if (!studioEditMode) {
+    return shell
+  }
+
+  return (
+    <EditableTextProvider
+      isEditing={studioEditMode}
+      overrides={controlledTextOverrides}
+      onOverridesChange={onTextOverridesChange}
+    >
+      <EditableImageProvider
+        isEditing={studioEditMode}
+        overrides={controlledContentImageOverrides}
+        onOverridesChange={onContentImageOverridesChange}
+      >
+        <EditableSectionProvider
+          isEditing={studioEditMode}
+          visibility={controlledSectionVisibility}
+          onVisibilityChange={onSectionVisibilityChange}
+          orderedSectionIds={effectiveSectionOrder}
+          onSectionOrderChange={onSectionOrderChange}
+        >
+          {shell}
+        </EditableSectionProvider>
+      </EditableImageProvider>
+    </EditableTextProvider>
+  )
+}
+
+/* --------- Sub-componentes da aba Trilhas (extraídos para usar useEditableImage) --------- */
+
+interface FeaturedTrailCardProps {
+  trail: LearningTrail
+  defaultThumbnail: string
+  onSelect: () => void
+}
+
+function FeaturedTrailCard({ trail, defaultThumbnail, onSelect }: FeaturedTrailCardProps) {
+  const { url: thumbUrl } = useEditableImage(`trilha.${trail.id}.thumbnail`, defaultThumbnail)
+  return (
+    <UIFeaturedTrailCard
+      thumbnail={thumbUrl}
+      title={trail.title}
+      description={trail.description}
+      level={trail.level}
+      tags={trail.tags}
+      courses={trail.courses}
+      duration={trail.duration}
+      enrolled={trail.enrolled}
+      progress={trail.progress ?? 0}
+      badgeLabel="Destaque"
+      onSelect={onSelect}
+      renderTitle={() => (
+        <EditableText
+          textKey={`trilha.${trail.id}.title`}
+          defaultValue={trail.title}
+          as="h2"
+          className="text-white font-extrabold text-xl md:text-2xl mb-1.5 text-balance"
+        />
+      )}
+      renderDescription={() => (
+        <EditableText
+          textKey={`trilha.${trail.id}.description`}
+          defaultValue={trail.description}
+          as="p"
+          multiline
+          className="text-white/70 text-xs md:text-sm max-w-xl mb-3 leading-relaxed"
+        />
+      )}
+    />
+  )
+}
+
+interface TrailGridCardProps {
+  trail: LearningTrail
+  defaultThumbnail: string
+  onSelect: () => void
+}
+
+function TrailGridCard({ trail, defaultThumbnail, onSelect }: TrailGridCardProps) {
+  const { url: thumbUrl } = useEditableImage(`trilha.${trail.id}.thumbnail`, defaultThumbnail)
+  return (
+    <UITrailCard
+      thumbnail={thumbUrl}
+      title={trail.title}
+      description={trail.description}
+      tags={trail.tags}
+      level={trail.level as TrailLevel}
+      courses={trail.courses}
+      duration={trail.duration}
+      enrolled={trail.enrolled}
+      progress={trail.progress ?? 0}
+      onClick={onSelect}
+      renderTitle={() => (
+        <EditableText
+          textKey={`trilha.${trail.id}.title`}
+          defaultValue={trail.title}
+          as="h3"
+          className="text-foreground font-bold text-sm mb-1.5 line-clamp-2 text-balance"
+        />
+      )}
+      renderDescription={() => (
+        <EditableText
+          textKey={`trilha.${trail.id}.description`}
+          defaultValue={trail.description}
+          as="p"
+          multiline
+          className="text-muted-foreground text-xs leading-relaxed mb-3 line-clamp-2 flex-1"
+        />
+      )}
+    />
+  )
+}

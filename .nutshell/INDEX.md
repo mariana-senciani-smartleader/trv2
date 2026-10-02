@@ -18,6 +18,7 @@ Para entender como essa pasta funciona, leia [README.md](README.md). Para o prot
 - [003 · Multi-account switching](architecture/003-multi-account.md) · LinkedAccountsContext, switching sem reload
 - [004 · Navigation por perfil](architecture/004-profile-navigation.md) · admin/leader/collaborator nav config
 - [005 · Dev mode · Whiteboard Creation](architecture/005-dev-mode.md) · identidade verde, welcome modal, floating bar
+- [006 · React Router](architecture/006-react-router.md) · substitui roteamento soft · registry menu ↔ URL · UC Studio unificado · guardrail check:routes
 - [Project structure](architecture/project-structure.md) · árvore de pastas anotada
 
 ## Design System · fundamentos visuais
@@ -56,15 +57,20 @@ Para entender como essa pasta funciona, leia [README.md](README.md). Para o prot
 - [Recrutamento](modules/recrutamento.md) · Admin · listagem de vagas · search + smartfilter + kebab + bulk panel · primeira tela
 - [Smart Connector](modules/smart-connector.md) · panels pós contratação + EndpointDetailModal interativo
 - [Smart Connector · cobrança](modules/smart-connector-billing.md) · modelo por registro · entidade de primeira classe × peso · auto-CAP configurável · base pra responder TI
+- [SmartBoarding · product page SmartApps](modules/smartboarding-smartapp.md) · franquia anual de admissões, 4 planos, simulador, excedente por pacote (modelo CAP)
+- [SIA · créditos, caps e billing](modules/sia-credits-billing.md) · planos de créditos mensais da SIA no SmartApps · regras de consumo, caps, alertas, Auto-CAP · seção "Onde vive" do frontend
 - [Pesquisas](modules/pesquisas.md) · product page + voice callout + 6 feature visuals
 - [Jornada](modules/jornada.md) · SmartApp gamificado, always dark, game callout + 6 feature visuals + paleta lilás/neon
 - [Smartboarding](modules/smartboarding.md) · onboarding fullscreen · player do colaborador (13 steps · Big Five + NR-1) + configurador admin com catálogo de items e processos por role/grupo
+- [Login](modules/login.md) · proposta visual split · rota `/login`
 
 ## Product · regras de produto, copy, tom
 
 - [Mantras · 7 princípios pra questionar decisões](product/mantras.md) · filtro de UX/fluxo · time to value, fluxo > estética, UX invisível, botão único
 - [Tone of voice](product/tone-of-voice.md) · sem em dash, alternativas aceitas
 - [Pesquisas · 7 tipos canônicos](product/pesquisas-types.md) · Pulse, e-NPS, Clima, Preferência, Engajamento, Satisfação, Psicossocial NR-1
+- [SIA · pesquisa de precificação](product/sia-pricing-research.md) · estudo jan a set/2026 · definição do crédito, planos, recargas, pontos de upgrade, simulação da carteira
+- [SIA · catálogo de ações de IA](product/sia-ai-catalog.md) · custo em créditos e plano mínimo de cada ação, roadmap Em breve, o que cabe em cada plano
 - [Terminology](product/terminology.md) · vocabulário consistente
 
 ## Conventions · regras operacionais de código
@@ -73,6 +79,7 @@ Para entender como essa pasta funciona, leia [README.md](README.md). Para o prot
 - [TypeScript](conventions/typescript.md) · strict, interfaces, no any/as/ts-ignore
 - [Accessibility](conventions/accessibility.md) · ARIA, keyboard, contraste
 - [Contexts](conventions/contexts.md) · split obrigatório `XContext.ts` + `XProvider.tsx`, HMR, ordem de provider
+- [Routing](conventions/routing.md) · React Router, registry menu ↔ URL, como adicionar rota, proibições de soft routing
 - [CSS](conventions/css.md) · tokens obrigatórios, module isolation, naming
 - [Copy](conventions/copy.md) · aponta pra product/tone-of-voice
 - [Dark mode](conventions/dark-mode.md) · regras obrigatórias em novos componentes
