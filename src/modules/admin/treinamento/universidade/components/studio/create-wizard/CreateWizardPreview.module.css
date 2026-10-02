@@ -1,0 +1,196 @@
+/* Canvas de preview do wizard · mesma direção do onboarding wb-updated:
+   janela flutuante em escala real que “sangra” pela direita, sem zoom-fit. */
+
+.stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #e5eeff;
+}
+
+.glow {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(120% 80% at 78% -10%, rgba(255, 255, 255, 0.9) 0%, rgba(229, 238, 255, 0) 60%);
+}
+
+.grid {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  opacity: 0.35;
+  background-image:
+    linear-gradient(to right, rgba(38, 109, 240, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(38, 109, 240, 0.07) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* Janela do produto · ancorada no canvas, sangra à direita. */
+.window {
+  position: absolute;
+  top: 48px;
+  left: 32px;
+  right: -120px;
+  bottom: 0;
+  overflow: hidden;
+  border-radius: 12px 12px 0 0;
+  /* Fallback · a página pinta via themeId (light branco / dark / roxo). */
+  background: #f8fafc;
+  box-shadow:
+    0 24px 48px rgba(15, 23, 42, 0.12),
+    0 2px 8px rgba(15, 23, 42, 0.06);
+}
+
+@media (min-width: 1280px) {
+  .window {
+    left: 56px;
+    right: -160px;
+  }
+}
+
+.chrome {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 12px;
+  border-bottom: 1px solid #e5e7eb;
+  background: #f8fafc;
+}
+
+.dots {
+  display: flex;
+  gap: 6px;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #d1d5db;
+}
+
+.address {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+  height: 22px;
+  padding: 0 10px;
+  border-radius: 4px;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  font-size: 11px;
+  font-family: var(--sl-font-family-body);
+  font-variant-numeric: tabular-nums;
+  color: #6b7280;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.badge {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: #e8f0fe;
+  color: #266df0;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.scrollShell {
+  position: relative;
+  height: calc(100% - 36px);
+}
+
+.scroll {
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: transparent;
+}
+
+.scrollHint {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transform: translateX(-50%);
+  padding: 8px 14px;
+  border: 1px solid rgba(38, 109, 240, 0.28);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+  color: #1d4ed8;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  animation: scrollHintBounce 1.6s ease-in-out infinite;
+}
+
+.scrollHint:hover {
+  background: #eff6ff;
+}
+
+@keyframes scrollHintBounce {
+  0%,
+  100% {
+    transform: translateX(-50%) translateY(0);
+  }
+  50% {
+    transform: translateX(-50%) translateY(4px);
+  }
+}
+
+@keyframes sectionTemplateHighlight {
+  0% {
+    box-shadow: 0 0 0 0 rgba(109, 40, 217, 0.35);
+    background-color: rgba(237, 233, 254, 0.55);
+  }
+  40% {
+    box-shadow: 0 0 0 6px rgba(109, 40, 217, 0.18);
+    background-color: rgba(237, 233, 254, 0.85);
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+    background-color: transparent;
+  }
+}
+
+.sectionTemplateHighlight {
+  animation: sectionTemplateHighlight 2.6s ease-out;
+  border-radius: 12px;
+}
+
+.page {
+  min-height: 100%;
+  width: 100%;
+  background-color: hsl(var(--background, 210 40% 98%));
+  color: hsl(var(--foreground, 222 47% 11%));
+}
+
+@keyframes sectionLocatePulse {
+  0% {
+    outline-color: transparent;
+  }
+  25% {
+    outline-color: rgba(38, 109, 240, 0.85);
+  }
+  100% {
+    outline-color: transparent;
+  }
+}
+
+.sectionLocatePulse {
+  animation: sectionLocatePulse 1s ease-out;
+  outline: 2px solid transparent;
+  outline-offset: 4px;
+  border-radius: 12px;
+}

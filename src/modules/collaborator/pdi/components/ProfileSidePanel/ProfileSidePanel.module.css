@@ -1,0 +1,32 @@
+.panel {
+  flex: 0 0 380px;
+  width: 380px;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: 16px;
+  background: var(--sl-bg-primary);
+  box-shadow: 0 1px 2px rgba(10, 13, 18, 0.04);
+}
+
+.scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.scroll::-webkit-scrollbar {
+  display: none;
+}
+
+@media (max-width: 1100px) {
+  .panel {
+    flex: 0 0 auto;
+    width: 100%;
+    max-height: 42vh;
+  }
+}

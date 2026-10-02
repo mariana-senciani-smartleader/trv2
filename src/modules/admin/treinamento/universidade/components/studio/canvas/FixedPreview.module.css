@@ -1,0 +1,59 @@
+/* Dispositivo real em iframe. O zoom apenas escala a superfície externa. */
+
+.viewport {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  /* ~10% mais escuro que o painel lateral (StudioSetupPanel · --sl-bg-primary) */
+  background: color-mix(in srgb, black 10%, var(--sl-bg-primary));
+}
+
+.frame {
+  display: block;
+  height: 100%;
+  border: 0;
+  transform-origin: top left;
+  /* Container queries acompanham o viewport interno. */
+  container-type: inline-size;
+  container-name: studio-preview;
+}
+
+@keyframes sectionLocatePulse {
+  0% {
+    outline-color: transparent;
+  }
+  25% {
+    outline-color: color-mix(in srgb, var(--sl-brand-500) 85%, transparent);
+  }
+  100% {
+    outline-color: transparent;
+  }
+}
+
+.sectionLocatePulse {
+  animation: sectionLocatePulse 1s ease-out;
+  outline: 2px solid transparent;
+  outline-offset: 4px;
+  border-radius: 12px;
+}
+
+.stage { flex: 1; min-height: 0; min-width: 0; overflow: auto; }
+.surface { margin: 0 auto; position: relative; flex-shrink: 0; }
+.zoomBar {
+  display: flex; align-items: center; justify-content: flex-end;
+  gap: var(--sl-spacing-sm); padding: var(--sl-spacing-xs) var(--sl-spacing-sm);
+  color: var(--sl-text-tertiary); font-size: var(--sl-text-xs);
+  white-space: nowrap;
+}
+.zoomBar button {
+  border: 1px solid var(--sl-border-secondary); border-radius: var(--sl-radius-sm);
+  padding: var(--sl-spacing-xs) var(--sl-spacing-sm); cursor: pointer;
+  background: var(--sl-bg-primary); color: var(--sl-text-primary); font: inherit;
+}
+.zoomBar button[aria-pressed="true"] { color: var(--sl-text-brand-primary); border-color: var(--sl-border-brand); }
+.zoomBar button:focus-visible { outline: 2px solid var(--sl-border-brand); outline-offset: 2px; }
+@media (max-width: 1400px) { .zoomInfo { display: none; } }
+@media (prefers-reduced-motion: reduce) { .sectionLocatePulse { animation: none; } }

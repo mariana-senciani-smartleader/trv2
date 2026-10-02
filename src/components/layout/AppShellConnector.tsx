@@ -16,7 +16,10 @@ import {
   Icon,
   NewsPop,
   PreferencesModal,
+  TopMenu,
 } from '@smartleader/ui';
+import immersiveStyles from './AppShellImmersive.module.css';
+import { usePathname } from '../../modules/admin/treinamento/universidade/lib/next-navigation-shim';
 import type { CommunicationHubItem } from '@smartleader/ui';
 import BR from 'country-flag-icons/react/3x2/BR';
 import ES from 'country-flag-icons/react/3x2/ES';
@@ -92,6 +95,10 @@ export default function AppShellConnector({
   const { activeAccount, otherAccounts, isAdmin, removeAccount } = useLinkedAccounts();
   const { activeModuleId, navigateTo, navigateToSub } = useNavigation();
   const { mainNavItems, footerNavItems } = useNavigationItems();
+  /* Studio UC é fullscreen no conteúdo · o SideMenu global some pra não
+     competir com o painel Design | Páginas do editor. */
+  const pathname = usePathname();
+  const hideSideMenu = /^\/studio\/(create(?:-academy)?|preview\/[^/]+|academy\/[^/]+)\/?$/.test(pathname);
   const { open: openSia } = useSiaActions();
   const { currentProfile } = useProfile();
   const navigate = useNavigate();
@@ -102,7 +109,7 @@ export default function AppShellConnector({
     setLanguageDefault,
     setSidebarVariantDefault,
   } = useCompanyDefaults();
-  const { isDevMode, barOpen, openBar } = useDevMode();
+  const { isDevMode, barOpen, openBar, siaEnabled } = useDevMode();
 
   const communicationItems: CommunicationHubItem[] = [
     {
@@ -213,69 +220,85 @@ export default function AppShellConnector({
     ? `Gerenciar contas (${otherAccounts.length + 1})`
     : 'Gerenciar conta';
 
+  const topMenuProps = {
+    logoUrl: '/assets/logos/smartleader-logo.svg',
+    /* Mesma pessoa do perfil em tela cheia · quem clica em "Meu Perfil"
+       tem que encontrar lá a cara e o nome que viu aqui. Vem do mock do
+       módulo pra os dois não desencontrarem. */
+    user: { name: EMPLOYEE_PROFILE.name, avatarUrl: EMPLOYEE_PROFILE.avatarUrl },
+    avatarPrimaryItems,
+    avatarSecondaryItems,
+    avatarAccount: {
+      label: `${activeAccount.company.name} · ${ROLE_LABELS[activeAccount.role]}`,
+      actionLabel: accountActionLabel,
+      onClick: () => setAccountModalOpen(true),
+    },
+    onSiaClick: siaEnabled ? openSia : undefined,
+    /* Dev-only · reabre a DevFloatingBar quando ela foi fechada. Some
+       assim que a barra volta. leftAction fica livre fora do dev mode. */
+    leftAction: isDevMode && !barOpen
+      ? {
+          icon: <Wrench size={20} strokeWidth={2} />,
+          ariaLabel: 'Reabrir barra de desenvolvedor',
+          onClick: openBar,
+        }
+      : undefined,
+    avisosOpen: newsOpen,
+    avisosSlot: (
+      <NewsPop
+        variant={newsVariant}
+        browserControlsUrl="/assets/news/browser-controls.svg"
+        iphoneMockupUrl="/assets/news/iphone-mockup.svg"
+        onClose={dismissNews}
+      />
+    ),
+    /* Sem SideMenu · Ajuda fica no TopMenu mesmo no variant Modern. */
+    hideHelp: isModern && !hideSideMenu,
+    onHelpClick: () => setHelpOpen(true),
+    helpIcon: <Icon name="messages-square" variant="single" size={20} strokeWidth={1.67} />,
+  };
+
+  const shell = hideSideMenu ? (
+    <div className={immersiveStyles.shell}>
+      <TopMenu {...topMenuProps} />
+      <div className={immersiveStyles.body}>
+        <div className={immersiveStyles.main}>
+          <div className={immersiveStyles.content}>{children}</div>
+        </div>
+      </div>
+    </div>
+  ) : (
+    <AppShell
+      topMenu={topMenuProps}
+      sideMenu={{
+        variant: sidebarVariant,
+        mainNavItems,
+        footerNavItems,
+        activeId: activeModuleId,
+        onSelect: navigateTo,
+        onSubMenuSelect: navigateToSub,
+        isCollapsed,
+        onToggleCollapsed: toggleCollapsed,
+        supportSlot: (
+          <CommunicationHub
+            items={communicationItems}
+            role={currentProfile}
+            userName={userFirstName}
+            headerIcon={<Icon name="messages-square" variant="single" size={24} strokeWidth={1.67} />}
+            triggerIcon={<Icon name="messages-square" variant="single" size={20} strokeWidth={1.67} />}
+            compact
+          />
+        ),
+      }}
+      subHeader={{ variant: subHeaderVariant, tabs }}
+    >
+      {children}
+    </AppShell>
+  );
+
   return (
     <>
-      <AppShell
-        topMenu={{
-          logoUrl: '/assets/logos/smartleader-logo.svg',
-          /* Mesma pessoa do perfil em tela cheia · quem clica em "Meu Perfil"
-             tem que encontrar lá a cara e o nome que viu aqui. Vem do mock do
-             módulo pra os dois não desencontrarem. */
-          user: { name: EMPLOYEE_PROFILE.name, avatarUrl: EMPLOYEE_PROFILE.avatarUrl },
-          avatarPrimaryItems,
-          avatarSecondaryItems,
-          avatarAccount: {
-            label: `${activeAccount.company.name} · ${ROLE_LABELS[activeAccount.role]}`,
-            actionLabel: accountActionLabel,
-            onClick: () => setAccountModalOpen(true),
-          },
-          onSiaClick: openSia,
-          /* Dev-only · reabre a DevFloatingBar quando ela foi fechada. Some
-             assim que a barra volta. leftAction fica livre fora do dev mode. */
-          leftAction: isDevMode && !barOpen
-            ? {
-                icon: <Wrench size={20} strokeWidth={2} />,
-                ariaLabel: 'Reabrir barra de desenvolvedor',
-                onClick: openBar,
-              }
-            : undefined,
-          avisosOpen: newsOpen,
-          avisosSlot: (
-            <NewsPop
-              variant={newsVariant}
-              browserControlsUrl="/assets/news/browser-controls.svg"
-              iphoneMockupUrl="/assets/news/iphone-mockup.svg"
-              onClose={dismissNews}
-            />
-          ),
-          hideHelp: isModern,
-          onHelpClick: () => setHelpOpen(true),
-          helpIcon: <Icon name="messages-square" variant="single" size={20} strokeWidth={1.67} />,
-        }}
-        sideMenu={{
-          variant: sidebarVariant,
-          mainNavItems,
-          footerNavItems,
-          activeId: activeModuleId,
-          onSelect: navigateTo,
-          onSubMenuSelect: navigateToSub,
-          isCollapsed,
-          onToggleCollapsed: toggleCollapsed,
-          supportSlot: (
-            <CommunicationHub
-              items={communicationItems}
-              role={currentProfile}
-              userName={userFirstName}
-              headerIcon={<Icon name="messages-square" variant="single" size={24} strokeWidth={1.67} />}
-              triggerIcon={<Icon name="messages-square" variant="single" size={20} strokeWidth={1.67} />}
-              compact
-            />
-          ),
-        }}
-        subHeader={{ variant: subHeaderVariant, tabs }}
-      >
-        {children}
-      </AppShell>
+      {shell}
 
       {/* Preferências · pessoal pra todos os roles (admin igual aos demais). */}
       <PreferencesModal
@@ -342,11 +365,10 @@ export default function AppShellConnector({
         onRemove={removeAccount}
       />
 
-      {/* Fale conosco · no menu Classic não há card de suporte na sidebar,
-          então o ícone Ajuda do TopMenu abre a mesma modal (controlado,
-          sem trigger próprio). No Modern, o CommunicationHub vive no
-          supportSlot da sidebar. */}
-      {!isModern && (
+      {/* Fale conosco · Classic (ou qualquer shell sem SideMenu) abre pelo
+          ícone Ajuda do TopMenu. No Modern com sidebar, o Hub vive no
+          supportSlot. */}
+      {(!isModern || hideSideMenu) && (
         <CommunicationHub
           items={communicationItems}
           role={currentProfile}
