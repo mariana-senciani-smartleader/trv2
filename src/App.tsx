@@ -9,6 +9,8 @@ import TreinamentoModule from './modules/admin/treinamento';
 import UniversidadeCorporativaModule from './modules/admin/universidade-corporativa';
 import RecrutamentoModule from './modules/admin/recrutamento';
 import SmartboardingModule from './modules/admin/smartboarding';
+import MarketplaceModule from './modules/collaborator/marketplace';
+import AdminMarketplaceModule from './modules/admin/marketplace';
 import { LoginPage } from './modules/shared/auth';
 import WhiteboardWelcomeModal from './components/devmode/WhiteboardWelcomeModal';
 import DevFloatingBar from './components/devmode/DevFloatingBar';
@@ -34,6 +36,13 @@ const PLACEHOLDER_PATHS = Object.values(MODULE_SLUGS)
   .filter((slug) => !REAL_ROOTS.has(slug))
   .flatMap((slug) => [`/${slug}`, `/${slug}/:sub`]);
 
+/* Marketplace · o admin gerencia as unidades de retirada; os outros perfis veem
+   a loja. Rota estática, vence o `/gamification/:sub` do placeholder. */
+function MarketplaceRoute() {
+  const { currentProfile } = useProfile();
+  return currentProfile === 'admin' ? <AdminMarketplaceModule /> : <MarketplaceModule />;
+}
+
 /* Roteador de módulos · compartilhado pelo AppShell e pelo SuperAdminShell. */
 function ModuleRoutes() {
   return (
@@ -47,6 +56,7 @@ function ModuleRoutes() {
       <Route path="/studio/*" element={<UniversidadeCorporativaModule />} />
       <Route path="/onboarding" element={<SmartboardingModule />} />
       <Route path="/smartapps" element={<SmartAppsModule />} />
+      <Route path="/gamification/marketplace" element={<MarketplaceRoute />} />
       {PLACEHOLDER_PATHS.map((path) => (
         <Route key={path} path={path} element={<InicioModule />} />
       ))}
