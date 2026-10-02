@@ -1,4 +1,5 @@
 import { LineChart } from '@smartleader/ui';
+import { useMetas } from '../../../../hooks/useMetas';
 import type { Cycle } from '../types';
 import { computeBurnUpData } from '../logic/overview';
 
@@ -9,7 +10,13 @@ interface BurnUpChartProps {
 }
 
 export default function BurnUpChart({ cycle, currentProgress }: BurnUpChartProps) {
-  const { xLabels, reference, realized } = computeBurnUpData(cycle, false, currentProgress);
+  const { simulatedToday } = useMetas();
+  const { xLabels, reference, realized } = computeBurnUpData(
+    cycle,
+    false,
+    currentProgress,
+    new Date(simulatedToday).getTime(),
+  );
 
   return (
     <LineChart

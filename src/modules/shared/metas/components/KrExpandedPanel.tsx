@@ -28,7 +28,7 @@ export default function KrExpandedPanel({ kr, okrs, krs, disabled, onBlockedWrit
   const { version } = useMetasOkrVersion();
   const viewProfile = useMetasViewProfile();
   // Check-in só pra quem é responsável (colaborador não faz check-in de KR de colega).
-  // KR pai (com desdobramentos) NÃO faz check-in · o resultado vem dos filhos.
+  // KR de origem (com desdobramentos) NÃO faz check-in · o resultado vem dos sub-KRs.
   const canCheckIn = canCheckInKr(viewProfile, kr) && !krHasChildren(kr.id, krs);
   // V3 herda o visual da V2 · V4 tem isV4 próprio para o single-line layout
   const isV2 = version === 'v2' || version === 'v3';

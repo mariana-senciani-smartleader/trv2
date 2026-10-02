@@ -83,18 +83,23 @@ function buildSteps(profile: OnboardingProfile): OnboardingStep[] {
       body: (
         <>
           <p className={styles.lead}>
-            O ciclo é o período de acompanhamento das metas · por exemplo, Q1 2026.
+            O ciclo é o período de acompanhamento das metas · sua empresa escolhe a duração: mensal,
+            bimestral, trimestral, quadrimestral, semestral ou anual.
           </p>
           <ul className={styles.bullets}>
-            <li>Você pode manter até 2 ciclos ativos ao mesmo tempo.</li>
             <li>
-              Sobreposição de até <strong>30 dias</strong>: dá pra abrir o próximo ciclo antes do
-              atual terminar.
+              Sempre em <strong>meses redondos</strong>: começa no dia 1 e termina no último dia do
+              mês. Ex.: um ciclo trimestral vai de 01/04 a 30/06.
             </li>
+            <li>
+              O <strong>primeiro mês do ciclo novo</strong> é a janela de ajuste do anterior · nele os
+              dois convivem, e o anterior encerra sozinho quando o mês vira.
+            </li>
+            <li>Você pode manter até 2 ciclos ativos ao mesmo tempo.</li>
           </ul>
           <div className={styles.callout}>
-            Use essa janela de 30 dias pra ajustar o fechamento do ciclo anterior sem travar o
-            início do próximo.
+            Não precisa esticar o ciclo pra ganhar essa sobreposição: cadastre o período fechado e a
+            janela de ajuste acontece automática no primeiro mês do ciclo seguinte.
           </div>
         </>
       ),
@@ -124,22 +129,22 @@ function buildSteps(profile: OnboardingProfile): OnboardingStep[] {
     },
     {
       id: 'kr-children',
-      title: 'KR e KR filho',
+      title: 'KR e sub-KR',
       icon: ListTree,
       body: (
         <>
           <p className={styles.lead}>
-            Um KR pode ser decomposto em KRs filhos quando faz sentido dividir a meta.
+            Um KR pode ser decomposto em sub-KRs quando faz sentido dividir a meta.
           </p>
           <div className={styles.tree}>
             <div className={styles.treeRoot}>KR: Gerar 500 leads</div>
-            <div className={styles.treeChild}>KR filho 1: Gerar 300 leads</div>
-            <div className={styles.treeChild}>KR filho 2: Gerar 200 leads</div>
+            <div className={styles.treeChild}>sub-KR 1: Gerar 300 leads</div>
+            <div className={styles.treeChild}>sub-KR 2: Gerar 200 leads</div>
           </div>
           <ul className={styles.bullets}>
-            <li>O KR pai não recebe check-in · o check-in acontece nos filhos.</li>
-            <li>O resultado do pai é a <strong>soma dos filhos</strong>.</li>
-            <li>O pai assume o <strong>pior status</strong> entre os filhos.</li>
+            <li>O KR de origem não recebe check-in · o check-in acontece nos sub-KRs.</li>
+            <li>O resultado do KR de origem é a <strong>soma dos sub-KRs</strong>.</li>
+            <li>O KR de origem assume o <strong>pior status</strong> entre os sub-KRs.</li>
           </ul>
         </>
       ),

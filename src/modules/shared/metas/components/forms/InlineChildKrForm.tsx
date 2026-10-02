@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Button, Input } from '@smartleader/ui';
+import { useId, useState } from 'react';
+import { Button, Checkbox, Input, Select } from '@smartleader/ui';
 import { KeyRound, Type } from 'lucide-react';
 import type { KeyResult, KRType } from '../../types';
 import { useMetas } from '../../../../../hooks/useMetas';
@@ -7,7 +7,6 @@ import { useMetasViewProfile } from '../../../../../hooks/useMetasViewProfile';
 import { currentUserName } from '../../logic/visibility';
 import { selectOnFocus } from '../../logic/selectOnFocus';
 import { unitInputAddons } from '../../logic/unitInputAddons';
-import MetasSelect from '../MetasSelect';
 import ResponsibleSelect from '../ResponsibleSelect';
 import UnitSelect from '../UnitSelect';
 import formStyles from '../../styles/forms.module.css';
@@ -25,12 +24,14 @@ const TYPE_OPTIONS = [
 export default function InlineChildKrForm({ parentKr, onClose }: InlineChildKrFormProps) {
   const { addKR } = useMetas();
   const viewProfile = useMetasViewProfile();
+  const typeId = useId();
   const [title, setTitle] = useState('');
   const [responsible, setResponsible] = useState(currentUserName(viewProfile));
   const [initialValue, setInitialValue] = useState('');
   const [targetValue, setTargetValue] = useState('');
-  const [unit, setUnit] = useState('');
-  const [type, setType] = useState<KRType>('growth');
+  // sub-KR herda perfil (crescimento/redução) e unidade de medida do KR de origem.
+  const [unit, setUnit] = useState(parentKr.unit ?? '');
+  const [type, setType] = useState<KRType>(parentKr.type);
   const [restricted, setRestricted] = useState(false);
 
   const isValid = title.trim() && responsible.trim() && targetValue.trim();
@@ -96,31 +97,29 @@ export default function InlineChildKrForm({ parentKr, onClose }: InlineChildKrFo
       <div className={formStyles.formGrid2}>
         <div className={formStyles.formField}>
           <span className={formStyles.formLabel}>Unidade de medida</span>
-          <UnitSelect value={unit} onChange={setUnit} />
+          <UnitSelect value={unit} onChange={setUnit} disabled />
         </div>
         <div className={formStyles.formField}>
           <span className={formStyles.formLabel}>Tipo</span>
-          <MetasSelect
+          <Select
+            id={typeId}
+            searchable={false}
             value={type}
             onChange={v => setType(v as KRType)}
             options={TYPE_OPTIONS.map(o => ({ value: o.value, label: o.label }))}
+            disabled
           />
         </div>
       </div>
 
-      <label className={formStyles.checkboxRow}>
-        <input
-          type="checkbox"
-          checked={restricted}
-          onChange={e => setRestricted(e.target.checked)}
-        />
-        <span className={formStyles.checkboxText}>
-          <span className={formStyles.checkboxTitle}>Visibilidade restrita</span>
-          <span className={formStyles.checkboxHint}>
-            Apenas o responsável e gestores podem visualizar
-          </span>
+      <div className={formStyles.checkboxField}>
+        <Checkbox size="md" checked={restricted} onChange={setRestricted}>
+          <span className={formStyles.checkboxLabel}>Visibilidade restrita</span>
+        </Checkbox>
+        <span className={formStyles.checkboxHint}>
+          Apenas o responsável e gestores podem visualizar
         </span>
-      </label>
+      </div>
 
       <div className={formStyles.formActions}>
         <Button variant="secondary" size="md" onClick={onClose}>

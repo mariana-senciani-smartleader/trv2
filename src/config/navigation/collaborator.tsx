@@ -16,7 +16,7 @@ export const collaboratorNav: NavigationConfig = {
             { id: 'metas-pendencias', label: 'Pendências' },
           ],
         },
-        { id: 'okr', label: 'OKR' },
+        { id: 'okrs', label: 'OKR' },
       ],
     },
     {

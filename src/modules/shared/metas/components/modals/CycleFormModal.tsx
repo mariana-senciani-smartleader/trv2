@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ChevronDown, Type } from 'lucide-react';
 import { Button, Input, Modal } from '@smartleader/ui';
 import { useMetas } from '../../../../../hooks/useMetas';
@@ -6,7 +6,11 @@ import { useMetasOkrVersion } from '../../../../../hooks/useMetasOkrVersion';
 import MetasPeriodPicker, { type DateRange } from '../MetasPeriodPicker';
 import SiaTextarea from '../SiaTextarea';
 import type { Cycle } from '../../types';
-import { validateCycleDates, type CycleValidationMode } from '../../logic/cycles';
+import {
+  getAdjustmentDeadline,
+  validateCycleDates,
+  type CycleValidationMode,
+} from '../../logic/cycles';
 import { formatDateBR } from '../../logic/format';
 import formStyles from '../../styles/forms.module.css';
 import krStyles from '../../styles/kr.module.css';
@@ -49,6 +53,35 @@ function CycleFormBody({
 
   const mode: CycleValidationMode = editing ? 'edit' : copyFromCycleId ? 'copy' : 'create';
   const isValid = Boolean(name.trim() && period.start && period.end);
+  /* Ciclo de referência para a criação · o de maior endDate entre os não-excluídos
+     (mesma regra da janela de transição em validateCycleDates). Serve de âncora
+     visual: mostra onde o ciclo anterior termina pra guiar o início do novo. */
+  const referenceCycle = useMemo(() => {
+    const others = cycles.filter(c => !deletedCycleIds.has(c.id) && c.id !== editing?.id);
+    if (others.length === 0) return null;
+    return others.reduce((latest, c) =>
+      new Date(c.endDate).getTime() > new Date(latest.endDate).getTime() ? c : latest,
+    );
+  }, [cycles, deletedCycleIds, editing]);
+  /* Hint do período · além de onde o anterior termina, diz a data em que o novo pode
+     começar e o que acontece no primeiro mês dele. A janela de ajuste é automática
+     (regra de negócio), então o usuário cadastra o trimestre em meses redondos e não
+     precisa mais esticar o ciclo pra 4 meses na mão pra ganhar a sobreposição. */
+  const periodHint = useMemo(() => {
+    if (mode === 'edit' || !referenceCycle) return 'Selecione data de início e fim.';
+    const refEnd = new Date(referenceCycle.endDate);
+    const nextDay = new Date(refEnd.getFullYear(), refEnd.getMonth(), refEnd.getDate() + 1);
+    const adjustmentEnd = period.start
+      ? getAdjustmentDeadline(period.start.toISOString())
+      : getAdjustmentDeadline(nextDay.toISOString());
+    return (
+      `Selecione o período em meses redondos (dia 1 ao último dia do mês), na duração que sua ` +
+      `empresa usa. O ciclo anterior (${referenceCycle.name}) termina em ` +
+      `${formatDateBR(referenceCycle.endDate)}, então o novo pode iniciar em ` +
+      `${formatDateBR(nextDay.toISOString())} · o primeiro mês dele é a janela de ajuste do ` +
+      `${referenceCycle.name}, que segue ajustável até ${formatDateBR(adjustmentEnd.toISOString())}.`
+    );
+  }, [mode, referenceCycle, period.start]);
   /* Histórico de versões · cada edição salva empilha o estado prévio. A versão atual
      (estado vivo) é a quantidade de versões anteriores + 1. */
   const priorVersions = editing?.versions ?? [];
@@ -110,7 +143,7 @@ function CycleFormBody({
           setPeriod(next);
           setError(null);
         }}
-        hint="Selecione data de início e fim."
+        hint={periodHint}
       />
       {isV5 && <hr className={krStyles.detailDivider} />}
       <div className={formStyles.formField}>
@@ -164,7 +197,7 @@ function CycleFormBody({
             ))}
         </div>
       )}
-      <div className={isV5 ? formStyles.formActionsSpread : formStyles.formActions}>
+      <div className={isV5 ? formStyles.formActionsRight : formStyles.formActions}>
         <Button variant="secondary" size="md" onClick={onClose}>
           Voltar
         </Button>

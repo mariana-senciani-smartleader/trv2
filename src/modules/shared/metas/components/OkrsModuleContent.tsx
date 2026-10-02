@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Settings } from 'lucide-react';
 import {
   Button,
   ModuleHeader,
   Notification,
+  Select,
   type ModuleHeaderTab,
 } from '@smartleader/ui';
 import { useMetas } from '../../../../hooks/useMetas';
@@ -14,7 +15,6 @@ import { useMetasViewProfile } from '../../../../hooks/useMetasViewProfile';
 import type { MetasLeaderView } from '../../../../contexts/MetasLeaderViewContext';
 import CycleClosedBanner from './CycleClosedBanner';
 import CycleStandbyBanner from './CycleStandbyBanner';
-import MetasSelect from './MetasSelect';
 import OkrsOverviewTab from '../tabs/OkrsOverviewTab';
 import OkrsHierarchyTab from '../tabs/OkrsHierarchyTab';
 import OkrsReportsTab from '../tabs/OkrsReportsTab';
@@ -42,31 +42,43 @@ interface ToastState extends SettingsToastPayload {
   id: number;
 }
 
-function renderTab(tab: OkrTab, onCycleCreated: () => void) {
+function renderTab(tab: OkrTab, onCycleCreated: () => void, onLeaveSettings: () => void) {
   switch (tab) {
     case 'overview':
       return <OkrsOverviewTab onCycleCreated={onCycleCreated} />;
     case 'hierarchy':
-      return <OkrsHierarchyTab onCycleCreated={onCycleCreated} />;
+      // Apresentação "Nova" (B) é o padrão único desde a vitória no teste A/B ·
+      // o antigo variant "current" (Atual/V7) ficou dormente.
+      return <OkrsHierarchyTab onCycleCreated={onCycleCreated} treeVariant="new" />;
     case 'reports':
       return <OkrsReportsTab />;
     case 'settings':
-      return <OkrsSettingsTab />;
+      return <OkrsSettingsTab onBack={onLeaveSettings} />;
   }
 }
 
 export default function OkrsModuleContent() {
-  const { activeCycle, reopenCycle } = useMetas();
+  const { activeCycle, reopenCycle, unitAdminCanConfigure } = useMetas();
   const { version } = useMetasOkrVersion();
   const { currentProfile } = useProfile();
   const { leaderView, setLeaderView } = useMetasLeaderView();
   const viewProfile = useMetasViewProfile();
-  // Configurações é exclusiva do Admin · Relatórios não aparece pro Colaborador.
+  /* `isAdmin` aqui é o Admin da CONTA · governa reabrir ciclo, que é ação de conta.
+     A aba Configurações tem gate próprio (`canConfigure`) porque o Administrador comum
+     também configura · só que o que ele muda vale para a unidade dele. */
   const isAdmin = viewProfile === 'admin';
+  /* Admin comum só configura se a conta delegar · desligado, a aba nem aparece (mostrar
+     uma tela inteira em leitura é pior que não mostrar). */
+  const canConfigure =
+    viewProfile === 'admin' || (viewProfile === 'admin-unit' && unitAdminCanConfigure);
   const isCollaborator = viewProfile === 'collaborator';
   // Sub-seletor de tipo de líder só aparece quando o perfil global é "Líder".
   const showLeaderViewSelect = currentProfile === 'leader';
   const [activeTab, setActiveTab] = useState<OkrTab>('overview');
+  /* Aba de origem do acesso a Configurações · destino do "Voltar" do rodapé.
+     Nasce em 'overview' porque é onde o módulo abre: quem chega em Configurações
+     por deep link não tem de onde voltar, e a Home é o fallback honesto. */
+  const [tabBeforeSettings, setTabBeforeSettings] = useState<OkrTab>('overview');
   const [settingsModalOpen, setSettingsModalOpen] = useState(false);
   const [toast, setToast] = useState<ToastState | null>(null);
   const toastTimer = useRef<number | null>(null);
@@ -76,7 +88,7 @@ export default function OkrsModuleContent() {
       ? TAB_OPTIONS.filter(o => o.value !== 'settings')
       : TAB_OPTIONS;
     /* Configurações só Admin · Relatórios não pro Colaborador. */
-    if (!isAdmin) base = base.filter(o => o.value !== 'settings');
+    if (!canConfigure) base = base.filter(o => o.value !== 'settings');
     if (isCollaborator) base = base.filter(o => o.value !== 'reports');
     /* V5/V6/V7 · "KR/OKR/Ciclo" vira "OKR" */
     return base.map(opt =>
@@ -84,7 +96,7 @@ export default function OkrsModuleContent() {
         ? { ...opt, label: 'OKR' }
         : opt,
     );
-  }, [version, isAdmin, isCollaborator]);
+  }, [version, canConfigure, isCollaborator]);
 
   /* Aba ativa cai pra "overview" se não estiver disponível no perfil/versão. */
   const effectiveTab: OkrTab = tabOptions.some(o => o.value === activeTab)
@@ -107,7 +119,12 @@ export default function OkrsModuleContent() {
 
   const handleTabChange = (label: string) => {
     const next = tabOptions.find(opt => opt.label === label)?.value;
-    if (next) setActiveTab(next);
+    if (!next) return;
+    /* Guarda de onde a pessoa VEIO ao entrar em Configurações · é pra lá que o "Voltar"
+       do rodapé devolve. Só registra na ENTRADA (e nunca a própria settings), senão
+       voltar de Configurações levaria a Configurações. */
+    if (next === 'settings' && activeTab !== 'settings') setTabBeforeSettings(activeTab);
+    setActiveTab(next);
   };
 
   useEffect(() => {
@@ -123,12 +140,16 @@ export default function OkrsModuleContent() {
     setToast({ id: Date.now(), ...payload });
   };
 
+  const leaderViewId = useId();
+
   const headerActions = (
     <div className={styles.headerActions}>
       {/* Sub-seletor de tipo de líder · só quando o perfil global é "Líder". */}
       {showLeaderViewSelect && (
         <div className={styles.versionSelectWrap}>
-          <MetasSelect
+          <Select
+            id={leaderViewId}
+            searchable={false}
             value={leaderView}
             onChange={v => setLeaderView(v as MetasLeaderView)}
             options={LEADER_VIEW_OPTIONS}
@@ -176,7 +197,7 @@ export default function OkrsModuleContent() {
 
       <div className={styles.body}>
         <div className={styles.okrsPanel}>
-          {renderTab(effectiveTab, () => setActiveTab('hierarchy'))}
+          {renderTab(effectiveTab, () => setActiveTab('hierarchy'), () => setActiveTab(tabBeforeSettings))}
         </div>
       </div>
 

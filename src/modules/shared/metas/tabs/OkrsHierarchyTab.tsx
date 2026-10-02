@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { Button, Notification } from '@smartleader/ui';
+import { useEffect, useId, useRef, useState } from 'react';
+import { Button, DropdownMenu, Notification, Popover, Select } from '@smartleader/ui';
 import { ArrowDown, Flag, Funnel, Plus, Search, Users } from 'lucide-react';
 import { useMetas } from '../../../../hooks/useMetas';
 import { useMetasOkrVersion } from '../../../../hooks/useMetasOkrVersion';
@@ -11,10 +11,19 @@ import { computeMetasVisibility, personaForViewProfile, canCreateOkr } from '../
 // persona já importado acima · usado tb pro pre-fill do quick-add (Líder/Colab veem o stub).
 import CycleProgressRing from '../components/CycleProgressRing';
 import CycleEmptyState from '../components/CycleEmptyState';
-import MetasSelect from '../components/MetasSelect';
-import MetasDropdownMenu from '../components/MetasDropdownMenu';
 import OkrCard from '../components/OkrCard';
 import KrRow from '../components/KrRow';
+import OkrCardsTree from '../components/tree-cards/OkrCardsTree';
+import VisibilityFilter from '../components/VisibilityFilter';
+import CycleVisibilitySelect from '../components/CycleVisibilitySelect';
+import OkrSmartFilterPanel from '../components/OkrSmartFilterPanel';
+import {
+  countMarkedDimensions,
+  krMatchesOkrFilter,
+  EMPTY_OKR_FILTER,
+  type OkrFilterContext,
+  type OkrScopeFilter,
+} from '../logic/smartFilter';
 import OrgOkrPill from '../components/OrgOkrPill';
 import CycleFormModal from '../components/modals/CycleFormModal';
 import CopyCycleModal from '../components/modals/CopyCycleModal';
@@ -39,9 +48,12 @@ import hierarchyStyles from '../styles/hierarchy.module.css';
 interface OkrsHierarchyTabProps {
   /** Recebido por consistência com a Overview · aqui o empty-state já está na tab OKR. */
   onCycleCreated?: () => void;
+  /* A/B (V7) · apresentação da árvore. Estado vive no pai (OkrsModuleContent) porque
+     o seletor A/B foi movido pra barra de abas · a árvore só consome o valor. */
+  treeVariant: 'current' | 'new';
 }
 
-export default function OkrsHierarchyTab({ onCycleCreated }: OkrsHierarchyTabProps) {
+export default function OkrsHierarchyTab({ onCycleCreated, treeVariant }: OkrsHierarchyTabProps) {
   const {
     cycles,
     activeCycle,
@@ -54,14 +66,17 @@ export default function OkrsHierarchyTab({ onCycleCreated }: OkrsHierarchyTabPro
     deletedCycleIds,
     hideCycleFromDropdown,
     hiddenDropdownCycleIds,
+    restoreCycleToDropdown,
     addKR,
     addOKR,
     deleteKR,
     deleteOKR,
     deletedOkrIds,
+    confidenceSettings,
   } = useMetas();
 
   const { version } = useMetasOkrVersion();
+  const cycleSelectId = useId();
   const viewProfile = useMetasViewProfile();
   // Admin vê e interage com tudo · Líder(es)/Colaborador têm visibilidade restrita.
   const isAdmin = viewProfile === 'admin';
@@ -79,6 +94,18 @@ export default function OkrsHierarchyTab({ onCycleCreated }: OkrsHierarchyTabPro
   /* "Mostrar encerrados" · revela os OKRs encerrados no lugar de origem na árvore,
      esmaecidos e read-only (só "Reabrir"). Não entram em contagem/progresso. */
   const [showClosedOkrs, setShowClosedOkrs] = useState(false);
+  /* B (Nova) · "Excluídos" · revela os KRs soft-deletados (read-only, restauráveis).
+     Separado de "Encerrados" · são estados distintos no seletor "Visibilidade".
+     Só a apresentação Nova usa esse controle. */
+  const [showDeletedKrs, setShowDeletedKrs] = useState(false);
+  /* Filtro Smart · guarda o `cycleId` junto e é derivado na renderização, igual ao da
+     Overview: as dimensões são rótulos (time, pessoa), e um ciclo pode não ter o mesmo
+     conjunto do anterior · recorte herdado esvaziaria a árvore sem explicar por quê. */
+  const [smartScope, setSmartScope] = useState<{
+    cycleId: string;
+    filter: OkrScopeFilter;
+  } | null>(null);
+  const [smartFilterOpen, setSmartFilterOpen] = useState(false);
 
   /* Modals */
   const [cycleModalOpen, setCycleModalOpen] = useState(false);
@@ -116,6 +143,12 @@ export default function OkrsHierarchyTab({ onCycleCreated }: OkrsHierarchyTabPro
   const [deleteKrTarget, setDeleteKrTarget] = useState<KeyResult | null>(null);
   const [closeOkrTarget, setCloseOkrTarget] = useState<OKR | null>(null);
   const [closeKrTarget, setCloseKrTarget] = useState<KeyResult | null>(null);
+  /* B (Nova) · itens que saem da árvore (KR ou OKR, excluídos OU encerrados) ficam 3s
+     na tela e somem com fade · depois só reaparecem pelos toggles "Excluídos"/"Encerrados".
+     Os Sets guardam ids de KR e de OKR (ids são únicos). `grace` = exibição transitória;
+     `fading` = na animação de saída. */
+  const [graceLeavingKrIds, setGraceLeavingKrIds] = useState<Set<string>>(() => new Set());
+  const [fadingLeavingKrIds, setFadingLeavingKrIds] = useState<Set<string>>(() => new Set());
   /* V5 · clique no row abre detalhe · check-in via modal · criação via quick-add inline (OkrCard/KrRow) */
   const [detailKr, setDetailKr] = useState<KeyResult | null>(null);
   const [detailOkr, setDetailOkr] = useState<OKR | null>(null);
@@ -145,11 +178,117 @@ export default function OkrsHierarchyTab({ onCycleCreated }: OkrsHierarchyTabPro
   // resultado do encerrado segue contabilizado · card OKR V2). Independe do toggle.
   const calcOkrs = okrs.filter(o => o.cycleId === activeCycle.id && !deletedOkrIds.has(o.id));
   const calcKrs = krs.filter(kr => calcOkrs.some(o => o.id === kr.okrId));
+  // Ordem original (índice no array de estado) · ao re-injetar na Nova os itens que
+  // saem (grace/encerrado/excluído), reordenamos por ela pra o item ficar no LUGAR
+  // durante o fade, em vez de pular pro fim da lista antes de sumir.
+  const okrOrderIndex = new Map(okrs.map((o, i) => [o.id, i]));
+  const krOrderIndex = new Map(krs.map((k, i) => [k.id, i]));
+  const byOkrOrder = (a: OKR, b: OKR) =>
+    (okrOrderIndex.get(a.id) ?? 0) - (okrOrderIndex.get(b.id) ?? 0);
+  const byKrOrder = (a: KeyResult, b: KeyResult) =>
+    (krOrderIndex.get(a.id) ?? 0) - (krOrderIndex.get(b.id) ?? 0);
   // Base de VISIBILIDADE · encerrados só aparecem (esmaecidos) com o toggle ligado.
   const cycleOkrs = calcOkrs.filter(o => o.active || showClosedOkrs);
   const cycleKrs = calcKrs.filter(
-    kr => cycleOkrs.some(o => o.id === kr.okrId) && (kr.active || showClosedOkrs),
+    kr =>
+      cycleOkrs.some(o => o.id === kr.okrId) &&
+      // Não-excluídos · encerrados aparecem (esmaecidos) só com o toggle "Encerrados".
+      // O excluído (soft-delete) nunca entra aqui · é tratado à parte na Nova.
+      !kr.deleted &&
+      (kr.active || showClosedOkrs),
   );
+
+  /* B (Nova) · o KR que sai da árvore (excluído OU encerrado) NÃO aparece por padrão:
+     fica 3s na tela + fade e só volta sob o toggle correspondente ("Excluídos" pro
+     soft-delete, "Encerrados" pro encerrado). É um esconder de RENDER · o excluído sai
+     do cálculo (recomputeParents ignora deletado), o encerrado segue contando. */
+  const isExcluded = (kr: KeyResult) => !!kr.deleted;
+  const isClosedNova = (kr: KeyResult) => !kr.active && !kr.deleted;
+  const isKrHiddenInNova = (kr: KeyResult) => {
+    if (graceLeavingKrIds.has(kr.id)) return false; // janela de graça · sempre visível
+    if (isExcluded(kr)) return !showDeletedKrs;
+    if (isClosedNova(kr)) return !showClosedOkrs;
+    return false;
+  };
+  const isKrFading = (krId: string) => fadingLeavingKrIds.has(krId);
+
+  /* B (Nova) · OKR que sai da árvore (excluído OU encerrado) tem a MESMA animação de
+     graça+fade dos KRs · reusa os mesmos Sets (ids de KR e OKR convivem). */
+  const isOkrExcluded = (o: OKR) => deletedOkrIds.has(o.id);
+  const isOkrClosedNova = (o: OKR) => !o.active && !deletedOkrIds.has(o.id);
+  const isOkrHiddenInNova = (o: OKR) => {
+    if (graceLeavingKrIds.has(o.id)) return false; // janela de graça · sempre visível
+    if (isOkrExcluded(o)) return !showDeletedKrs; // excluído · revelável por "Excluídos" (igual ao KR)
+    if (isOkrClosedNova(o)) return !showClosedOkrs; // encerrado · toggle "Encerrados" ou graça
+    return false;
+  };
+  const isOkrFading = (okrId: string) => fadingLeavingKrIds.has(okrId);
+  /* OKRs do ciclo que SAÍRAM do cycleOkrs normal · re-injetados só na Nova pra:
+     - excluídos (soft-delete): revelar via "Excluídos" ou tocar a graça+fade;
+     - em graça (encerrado com toggle off): tocar a saída antes de sumir.
+     A ocultação/fade é no RENDER (isOkrHidden/isOkrFading) · a posição original é
+     preservada pelo sort (byOkrOrder), então o item some no lugar, sem pular pro fim. */
+  const novaExitOkrs = okrs.filter(
+    o =>
+      o.cycleId === activeCycle.id &&
+      !cycleOkrs.some(c => c.id === o.id) &&
+      (deletedOkrIds.has(o.id) || graceLeavingKrIds.has(o.id)),
+  );
+  const novaExitOkrIdSet = new Set(novaExitOkrs.map(o => o.id));
+  const novaCycleOkrs = novaExitOkrs.length
+    ? [...cycleOkrs, ...novaExitOkrs].sort(byOkrOrder)
+    : cycleOkrs;
+
+  /* B (Nova) · ao excluir ou encerrar, mantém o KR + subárvore 2s na tela e depois
+     toca o fade de saída (~0,45s) antes de escondê-los da árvore. */
+  const GRACE_MS = 2000;
+  const FADE_MS = 450;
+  const handleKrLeaving = (krIds: string[]) => {
+    setGraceLeavingKrIds(prev => {
+      const next = new Set(prev);
+      krIds.forEach(id => next.add(id));
+      return next;
+    });
+    window.setTimeout(() => {
+      setFadingLeavingKrIds(prev => {
+        const next = new Set(prev);
+        krIds.forEach(id => next.add(id));
+        return next;
+      });
+      window.setTimeout(() => {
+        setGraceLeavingKrIds(prev => {
+          const next = new Set(prev);
+          krIds.forEach(id => next.delete(id));
+          return next;
+        });
+        setFadingLeavingKrIds(prev => {
+          const next = new Set(prev);
+          krIds.forEach(id => next.delete(id));
+          return next;
+        });
+      }, FADE_MS);
+    }, GRACE_MS);
+  };
+
+  /* B (Nova) · a árvore Nova precisa dos que saíram (excluídos e encerrados)
+     DISPONÍVEIS pra revelar via toggle ou exibir na janela de graça. Os excluídos
+     ficam fora do cycleKrs compartilhado (a versão A faz hard-delete), e os encerrados
+     ficam de fora quando o toggle "Encerrados" está desligado · aqui junta os que
+     faltam só pra B. A ocultação/fade é no RENDER (isKrHidden/isKrFading). */
+  const cycleKrIdSet = new Set(cycleKrs.map(k => k.id));
+  const novaExtraKrs = calcKrs.filter(
+    kr => !cycleKrIdSet.has(kr.id) && (isExcluded(kr) || isClosedNova(kr)),
+  );
+  /* KRs de OKRs que saíram (excluído sai do calcKrs junto; ou em graça) · re-incluídos
+     pra Nova exibir o card cheio ao revelar/na saída. Dedup contra os já adicionados. */
+  const addedKrIdSet = new Set([...cycleKrIdSet, ...novaExtraKrs.map(k => k.id)]);
+  const novaExtraOkrKrs = novaExitOkrIdSet.size
+    ? krs.filter(kr => novaExitOkrIdSet.has(kr.okrId) && !addedKrIdSet.has(kr.id))
+    : [];
+  const novaCycleKrs =
+    novaExtraKrs.length || novaExtraOkrKrs.length
+      ? [...cycleKrs, ...novaExtraKrs, ...novaExtraOkrKrs].sort(byKrOrder)
+      : cycleKrs;
 
   const { visibleOkrIds, visibleKrIds, matchedKrIds, okrCardIds } = computeSearchVisibility(
     searchQuery,
@@ -161,14 +300,19 @@ export default function OkrsHierarchyTab({ onCycleCreated }: OkrsHierarchyTabPro
   // Filtro por perfil (null = Admin vê tudo). Aplica antes do "Meus OKRs" e da busca.
   const profileVis = computeMetasVisibility(viewProfile, cycleOkrs, cycleKrs);
 
-  /* "Meus OKRs": os OKRs em que sou responsável/dono. No V5+ o OKR de Time
-     aninha sob o OKR de Org pai · sob o toggle mostro meus OKRs SOLTOS no topo
-     (sem o pai org), e os KRs visíveis são só os do(s) MEU(S) OKR(s). */
+  /* "Meus OKRs" · Colaborador participa do RESULTADO via KRs, então mostra os OKRs
+     que têm KR(s) dele vinculados (inclui sub-KRs · todo KR carrega okrId). Demais
+     perfis mantêm o critério de posse (OKRs em que sou responsável/dono). No V5+ o
+     OKR de Time aninha sob o pai org · sob o toggle mostro os OKRs SOLTOS no topo. */
   const mineOkrIds = myOkrsOnly
     ? new Set(
-        cycleOkrs
-          .filter(o => (o.responsible ?? o.owner) === currentUser)
-          .map(o => o.id),
+        isCollaborator
+          ? cycleKrs
+              .filter(kr => kr.responsible === currentUser)
+              .map(kr => kr.okrId)
+          : cycleOkrs
+              .filter(o => (o.responsible ?? o.owner) === currentUser)
+              .map(o => o.id),
       )
     : null;
   // Meus OKRs (qualquer tipo) achatados no topo · usado no V5+ que aninha time no pai.
@@ -178,16 +322,48 @@ export default function OkrsHierarchyTab({ onCycleCreated }: OkrsHierarchyTabPro
       )
     : [];
 
+  /**
+   * Filtro Smart da árvore.
+   *
+   * "Escopo" e "Situação" ficam FORA do painel aqui (`omit`) · quem governa Meus OKRs,
+   * Encerrados e Excluídos nesta tela é o seletor "Visibilidade" ao lado, e oferecer as
+   * mesmas escolhas nos dois lugares criaria dois donos do mesmo estado.
+   */
+  const smartFilter =
+    smartScope && activeCycle && smartScope.cycleId === activeCycle.id
+      ? smartScope.filter
+      : EMPTY_OKR_FILTER;
+  const smartFilterCtx: OkrFilterContext = {
+    cycleOkrs,
+    cycleKrs,
+    persona: currentUser,
+    confidenceEnabled: confidenceSettings.enabled,
+    isAdmin,
+    omit: ['scope', 'situation'],
+  };
+  const smartFilterCount = countMarkedDimensions(smartFilter);
+  const passesSmart = (kr: KeyResult) =>
+    smartFilterCount === 0 || krMatchesOkrFilter(kr, smartFilter, smartFilterCtx);
+  /* O OKR sobrevive ao recorte se SOBROU algum KR dele · sem isso a árvore ficaria cheia
+     de OKR vazio, e "filtrei por atrasado" mostraria objetivo que não tem nenhum. */
+  const okrHasSmartMatch = (okrId: string) =>
+    smartFilterCount === 0 || cycleKrs.some(kr => kr.okrId === okrId && passesSmart(kr));
+
   const isOkrVisible = (o: OKR) => {
+    if (graceLeavingKrIds.has(o.id)) return true; // graça · transitório, ignora filtros
     if (profileVis && !profileVis.okrIds.has(o.id)) return false;
     if (mineOkrIds && !mineOkrIds.has(o.id)) return false;
+    if (!okrHasSmartMatch(o.id)) return false;
     if (!hasActiveSearch) return true;
     return visibleOkrIds.has(o.id);
   };
 
   const isKrVisible = (kr: KeyResult) => {
+    // graça · o item (ou o OKR que o contém) está saindo · ignora filtros de perfil/busca.
+    if (graceLeavingKrIds.has(kr.id) || graceLeavingKrIds.has(kr.okrId)) return true;
     if (profileVis && !profileVis.krIds.has(kr.id)) return false;
     if (mineOkrIds && !mineOkrIds.has(kr.okrId)) return false;
+    if (!passesSmart(kr)) return false;
     if (!hasActiveSearch) return true;
     return visibleKrIds.has(kr.id);
   };
@@ -206,6 +382,11 @@ export default function OkrsHierarchyTab({ onCycleCreated }: OkrsHierarchyTabPro
           return true;
         });
   const teamOkrs = cycleOkrs.filter(o => o.ownerType === 'team' && isOkrVisible(o));
+  /* B (Nova) · junta os OKRs de Org em graça (não estão no orgOkrs normal) pra aparecerem
+     durante a saída · a ocultação/fade é no RENDER (isOkrHidden/isOkrFading). */
+  const novaOrgOkrs = novaExitOkrs.length
+    ? [...orgOkrs, ...novaExitOkrs.filter(o => o.ownerType === 'organization')].sort(byOkrOrder)
+    : orgOkrs;
 
   // V7 · busca · KRs que casaram direto mas cujo OKR NÃO virou card (só o KR casou) ·
   // mostrados achatados no topo, sem o card do OKR pai (mostra só o item casado).
@@ -272,6 +453,7 @@ export default function OkrsHierarchyTab({ onCycleCreated }: OkrsHierarchyTabPro
       targetValue: 0,
       initialValue: 0,
       type: 'growth' as const,
+      createdBy: currentPersona ?? undefined,
     };
     const newId = addKR(stub);
     draftKrIdRef.current = newId;
@@ -289,6 +471,8 @@ export default function OkrsHierarchyTab({ onCycleCreated }: OkrsHierarchyTabPro
   const handleCreateChildKrFromInline = (parentKrId: string, okrId: string, title: string) => {
     const parent = krs.find(k => k.id === parentKrId);
     if (!parent) return;
+    // sub-KR herda perfil e unidade de medida do KR de origem já no stub, pra que
+    // o modal (que abre em edit mode sobre o stub) reflita a herança.
     const stub = {
       okrId,
       parentKrId,
@@ -296,7 +480,9 @@ export default function OkrsHierarchyTab({ onCycleCreated }: OkrsHierarchyTabPro
       responsible: currentPersona ?? '',
       targetValue: 0,
       initialValue: 0,
-      type: 'growth' as const,
+      type: parent.type,
+      unit: parent.unit,
+      createdBy: currentPersona ?? undefined,
     };
     const newId = addKR(stub);
     draftChildKrIdRef.current = newId;
@@ -376,58 +562,103 @@ export default function OkrsHierarchyTab({ onCycleCreated }: OkrsHierarchyTabPro
     ? new Set([...selectedKrIds, ...visibleKrIds])
     : selectedKrIds;
 
+  /* Ciclos escondidos do seletor (X nos encerrados). Excluídos (soft delete) ficam de
+     fora · esses não voltam pelo seletor. */
+  const hiddenCycles = cycles.filter(
+    c => hiddenDropdownCycleIds.has(c.id) && !deletedCycleIds.has(c.id),
+  );
+
+  /* Reabilitar segue a MESMA permissão de esconder · só o Administrador da conta, e o
+     X só aparece em ciclo encerrado (ver o menu do dropdown, abaixo). Sem esta trava,
+     qualquer perfil desfazia uma organização do seletor que só o Admin pôde fazer,
+     porque `hiddenDropdownCycleIds` é estado da conta e não de quem olha.
+
+     Governa DUAS coisas na barra: a existência do seletor de removidos e o rótulo do
+     seletor vigente. Uma variável só pra os dois não poderem discordar · com a trava
+     só no componente, o Gestor leria "Vigente" sem nada ao lado pra contrastar. */
+  const showCycleRestore = isAdmin && hiddenCycles.length > 0;
+
   const cycleBarMarkup = (
-    <div className={`${hierarchyStyles.cycleBar} ${isV2 ? hierarchyStyles.cycleBarV2 : ''}`.trim()}>
+    <div className={`${hierarchyStyles.cycleBar} ${isV2 ? hierarchyStyles.cycleBarV2 : ''} ${isV7 && treeVariant === 'new' ? hierarchyStyles.cycleBarNova : ''}`.trim().replace(/\s+/g, ' ')}>
       <div className={hierarchyStyles.cycleBarStart}>
         <span className={isCycleClosed ? hierarchyStyles.dimmed : undefined}>
           <CycleProgressRing value={cycleProgress} />
         </span>
-        {/* Dropdown de ciclo permanece colorido/ativo mesmo com ciclo encerrado:
-            é o que permite navegar pra outro ciclo. */}
-        <div style={{ minWidth: 200 }}>
-          <MetasSelect
-            value={activeCycle.id}
-            onChange={setActiveCycleId}
-            options={cyclesByRecent
-              // Esconde do dropdown: escondidos (X) e excluídos (soft-delete) · mantém sempre o selecionado.
-              .filter(
-                c =>
-                  !deletedCycleIds.has(c.id) &&
-                  (c.id === activeCycle.id || !hiddenDropdownCycleIds.has(c.id)),
-              )
-              .map(c => ({
-                value: c.id,
-                // Encerrado · cinza (referência a ciclo desabilitado pra input de dados).
-                // Standby (início futuro) · badge "Agendado" · ainda não conta como ativo.
-                label:
-                  c.status === 'closed' ? (
-                    <span style={{ color: 'var(--sl-text-quaternary)' }}>{c.name}</span>
-                  ) : c.status === 'standby' ? (
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sl-spacing-xs)' }}>
-                      {c.name}
-                      <span
-                        style={{
-                          fontSize: 'var(--sl-text-xs)',
-                          fontWeight: 600,
-                          color: 'var(--sl-brand-700)',
-                          backgroundColor: 'var(--sl-brand-25)',
-                          borderRadius: 'var(--sl-radius-md)',
-                          padding: '0 var(--sl-spacing-xs)',
-                        }}
-                      >
-                        Agendado
-                      </span>
-                    </span>
-                  ) : (
-                    c.name
-                  ),
-                // X só nos encerrados e só pro Admin · remove do dropdown (não exclui).
-                onRemove: isAdmin && c.status === 'closed' ? () => setCycleToHide(c) : undefined,
-                removeLabel: `Remover ${c.name} do dropdown`,
-              }))}
-            triggerText={`Ciclo: ${activeCycle.name}`}
-            ariaLabel="Selecionar ciclo"
+        {/* Reverter o "remover do dropdown" · entre o anel e o seletor, e só quando há
+            ciclo escondido. É o desfazer de uma ação feita AQUI (o X do dropdown), então
+            mora ao lado dela · morava em Configurações até 15/09/2026. */}
+        {showCycleRestore && (
+          <CycleVisibilitySelect
+            hidden={hiddenCycles}
+            onRestore={restored => {
+              restored.forEach(cycle => restoreCycleToDropdown(cycle.id));
+              showSuccessToast(
+                restored.length === 1
+                  ? `${restored[0].name} voltou a aparecer no seletor de ciclo.`
+                  : `${restored.length} ciclos voltaram a aparecer no seletor de ciclo.`,
+              );
+            }}
           />
+        )}
+
+        {/* O rótulo muda com o contexto: sozinho na barra, o seletor é só "Ciclo".
+            Com o de removidos ao lado, vira "Vigente" · são dois dropdowns de ciclo
+            lado a lado, e "Ciclo" em um deles não diria qual é qual. O par passa a ler
+            "Ciclos [removidos] · Vigente [Q3 2026]". */}
+        <div className={hierarchyStyles.cycleBarField}>
+          <span className={hierarchyStyles.cycleBarLabel}>
+            {showCycleRestore ? 'Vigente' : 'Ciclo'}
+          </span>
+
+          {/* Dropdown de ciclo permanece colorido/ativo mesmo com ciclo encerrado:
+              é o que permite navegar pra outro ciclo. */}
+          <div style={{ minWidth: 200 }}>
+            <Select
+              id={cycleSelectId}
+              searchable={false}
+              value={activeCycle.id}
+              onChange={setActiveCycleId}
+              options={cyclesByRecent
+                // Esconde do dropdown: escondidos (X) e excluídos (soft-delete) · mantém sempre o selecionado.
+                .filter(
+                  c =>
+                    !deletedCycleIds.has(c.id) &&
+                    (c.id === activeCycle.id || !hiddenDropdownCycleIds.has(c.id)),
+                )
+                .map(c => ({
+                  value: c.id,
+                  // Encerrado · cinza (referência a ciclo desabilitado pra input de dados).
+                  // Standby (início futuro) · badge "Agendado" · ainda não conta como ativo.
+                  label:
+                    c.status === 'closed' ? (
+                      <span style={{ color: 'var(--sl-text-quaternary)' }}>{c.name}</span>
+                    ) : c.status === 'standby' ? (
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sl-spacing-xs)' }}>
+                        {c.name}
+                        <span
+                          style={{
+                            fontSize: 'var(--sl-text-xs)',
+                            fontWeight: 600,
+                            color: 'var(--sl-brand-700)',
+                            backgroundColor: 'var(--sl-brand-25)',
+                            borderRadius: 'var(--sl-radius-md)',
+                            padding: '0 var(--sl-spacing-xs)',
+                          }}
+                        >
+                          Agendado
+                        </span>
+                      </span>
+                    ) : (
+                      c.name
+                    ),
+                  // X só nos encerrados e só pro Admin · remove do dropdown (não exclui).
+                  onRemove: isAdmin && c.status === 'closed' ? () => setCycleToHide(c) : undefined,
+                  removeLabel: `Remover ${c.name} do dropdown`,
+                }))}
+              triggerText={activeCycle.name}
+              ariaLabel="Selecionar ciclo"
+            />
+          </div>
         </div>
       </div>
       {/* Criar/Encerrar e o CRUD do ciclo (Copiar/Editar/Excluir) são restritos ao Admin.
@@ -458,28 +689,31 @@ export default function OkrsHierarchyTab({ onCycleCreated }: OkrsHierarchyTabPro
           </Button>
           {/* Copiar/Editar/Excluir o ciclo SELECIONADO · Excluir sempre clicável (o modal
               bloqueia ciclo ativo e confirma o encerrado). */}
-          <MetasDropdownMenu
-            ariaLabel={`Ações do ciclo ${activeCycle.name}`}
+          <DropdownMenu
+            triggerLabel={`Ações do ciclo ${activeCycle.name}`}
             tone="solid"
             items={[
               {
+                id: 'copy',
                 label: 'Copiar ciclo',
-                onClick: () => setCopyCycleExplainOpen(true),
+                onSelect: () => setCopyCycleExplainOpen(true),
               },
               {
+                id: 'edit',
                 label: 'Editar ciclo',
                 // Ciclo encerrado não se edita · só Copiar/Excluir fazem sentido.
                 disabled: isCycleClosed,
-                onClick: () => {
+                onSelect: () => {
                   setCycleCopyFromId(null);
                   setEditingCycle(activeCycle);
                   setCycleModalOpen(true);
                 },
               },
               {
+                id: 'delete',
                 label: 'Excluir ciclo',
-                danger: true,
-                onClick: () => setCycleToDelete(activeCycle),
+                destructive: true,
+                onSelect: () => setCycleToDelete(activeCycle),
               },
             ]}
           />
@@ -489,7 +723,7 @@ export default function OkrsHierarchyTab({ onCycleCreated }: OkrsHierarchyTabPro
   );
 
   const toolbarMarkup = (
-    <div className={`${hierarchyStyles.toolbar} ${isV2 ? hierarchyStyles.toolbarV2 : ''} ${isCycleClosed ? hierarchyStyles.dimmed : ''}`.trim()}>
+    <div className={`${hierarchyStyles.toolbar} ${isV2 ? hierarchyStyles.toolbarV2 : ''} ${isV7 && treeVariant === 'new' ? hierarchyStyles.toolbarNova : ''} ${isCycleClosed ? hierarchyStyles.dimmed : ''}`.trim().replace(/\s+/g, ' ')}>
       <div className={hierarchyStyles.toolbarSearchWrapper}>
         <Search size={16} className={hierarchyStyles.toolbarSearchIcon} aria-hidden="true" />
         <input
@@ -500,37 +734,81 @@ export default function OkrsHierarchyTab({ onCycleCreated }: OkrsHierarchyTabPro
           onChange={e => setSearchQuery(e.target.value)}
         />
       </div>
-      <Button
-        variant="secondary"
-        size="md"
-        iconLeading={<Funnel size={16} strokeWidth={2} />}
-        disabled
+      <Popover
+        open={smartFilterOpen}
+        onOpenChange={setSmartFilterOpen}
+        placement="bottom-start"
+        className={hierarchyStyles.smartFilterPopover}
+        trigger={
+          <Button
+            variant={smartFilterCount > 0 ? 'primary' : 'secondary'}
+            size="md"
+            iconLeading={<Funnel size={16} strokeWidth={2} />}
+          >
+            {/* O contador vive no rótulo · o recorte não tem chip próprio na toolbar
+                (seriam onze), então é aqui que ele anuncia que está escondendo coisa. */}
+            {smartFilterCount > 0
+              ? `${isV4 ? 'Smartfilter' : 'Filtro Smart'} · ${smartFilterCount}`
+              : isV4
+                ? 'Smartfilter'
+                : 'Filtro Smart'}
+          </Button>
+        }
       >
-        {isV4 ? 'Smartfilter' : 'Filtro Smart'}
-      </Button>
-      {/* Colaborador já vê só o que é seu · o toggle "Meus OKRs" não faz sentido. */}
-      {!isCollaborator && (
-        <label className={isV4 ? hierarchyStyles.toolbarToggleSwitchV4 : hierarchyStyles.toolbarToggle}>
-          <input
-            type="checkbox"
-            checked={myOkrsOnly}
-            onChange={e => setMyOkrsOnly(e.target.checked)}
+        <OkrSmartFilterPanel
+          value={smartFilter}
+          onChange={next =>
+            activeCycle && setSmartScope({ cycleId: activeCycle.id, filter: next })
+          }
+          onClear={() => setSmartScope(null)}
+          krs={cycleKrs}
+          ctx={smartFilterCtx}
+          reach={cycleKrs.filter(passesSmart).length}
+          onClose={() => setSmartFilterOpen(false)}
+        />
+      </Popover>
+      {/* B (Nova) · seletor "Visibilidade" no lugar dos toggles "Meus OKRs" +
+          "Mostrar encerrados" · multi-escolha do que aparece (inclui excluídos). */}
+      {isV7 && treeVariant === 'new' ? (
+        <div className={hierarchyStyles.toolbarVisibility}>
+          <span className={hierarchyStyles.toolbarVisibilityLabel}>Visibilidade</span>
+          <VisibilityFilter
+            value={{ myOkrsOnly, showClosed: showClosedOkrs, showDeleted: showDeletedKrs }}
+            onChange={next => {
+              setMyOkrsOnly(next.myOkrsOnly);
+              setShowClosedOkrs(next.showClosed);
+              setShowDeletedKrs(next.showDeleted);
+            }}
           />
-          Meus OKRs
-        </label>
-      )}
-      {/* V7 · revela OKRs encerrados (esmaecidos, read-only) no lugar de origem · só pra reabrir. */}
-      {isV7 && (
-        <label className={hierarchyStyles.toolbarToggleSwitchV4}>
-          <input
-            type="checkbox"
-            checked={showClosedOkrs}
-            onChange={e => setShowClosedOkrs(e.target.checked)}
-          />
-          Mostrar encerrados
-        </label>
+        </div>
+      ) : (
+        <>
+          {/* "Meus OKRs" disponível a todos os perfis (inclui Colaborador): filtra do que
+             o usuário enxerga pros OKRs em que ele participa/é responsável. */}
+          <label className={isV4 ? hierarchyStyles.toolbarToggleSwitchV4 : hierarchyStyles.toolbarToggle}>
+            <input
+              type="checkbox"
+              checked={myOkrsOnly}
+              onChange={e => setMyOkrsOnly(e.target.checked)}
+            />
+            Meus OKRs
+          </label>
+          {/* V7 · revela OKRs encerrados (esmaecidos, read-only) no lugar de origem · só pra reabrir. */}
+          {isV7 && (
+            <label className={hierarchyStyles.toolbarToggleSwitchV4}>
+              <input
+                type="checkbox"
+                checked={showClosedOkrs}
+                onChange={e => setShowClosedOkrs(e.target.checked)}
+              />
+              Mostrar encerrados
+            </label>
+          )}
+        </>
       )}
       <div className={hierarchyStyles.toolbarSpacer} />
+      {/* A/B (V7) · o seletor de apresentação da árvore vive na barra de abas
+          (OkrsModuleContent) · aqui a toolbar só mostra busca/filtros/Criar OKR. */}
       {/* Só Administrador ou Gestor (Líder) criam OKR · Colaborador não vê o CTA
           (card OKR V2 · Cenário 10). */}
       {canCreateOkr(viewProfile) && (
@@ -556,7 +834,7 @@ export default function OkrsHierarchyTab({ onCycleCreated }: OkrsHierarchyTabPro
   return (
     <div className={hierarchyStyles.shellWrapper}>
       <div
-        className={`${hierarchyStyles.shell} ${isV2 ? hierarchyStyles.shellV2 : ''}`.trim()}
+        className={`${hierarchyStyles.shell} ${isV2 ? hierarchyStyles.shellV2 : ''} ${isV7 && treeVariant === 'new' ? hierarchyStyles.shellNova : ''}`.trim().replace(/\s+/g, ' ')}
       >
         {isV2 ? (
           <div className={hierarchyStyles.cycleControlsCardV2}>
@@ -570,7 +848,39 @@ export default function OkrsHierarchyTab({ onCycleCreated }: OkrsHierarchyTabPro
           </>
         )}
 
-        {isV4 ? (
+        {isV7 && treeVariant === 'new' ? (
+          <OkrCardsTree
+            orgOkrs={novaOrgOkrs}
+            searchFlatKrs={searchFlatKrs.filter(kr => !isKrHiddenInNova(kr))}
+            cycleOkrs={novaCycleOkrs}
+            cycleKrs={novaCycleKrs}
+            selectedKrIds={effectiveSelectedKrIds}
+            toggleKrSelection={toggleKrSelection}
+            isOkrVisible={isOkrVisible}
+            isKrVisible={isKrVisible}
+            isOkrHidden={isOkrHiddenInNova}
+            isOkrFading={isOkrFading}
+            isKrHidden={isKrHiddenInNova}
+            isKrFading={isKrFading}
+            hasActiveSearch={hasActiveSearch}
+            onEditOkr={handleEditOkr}
+            onDeleteOkr={setDeleteOkrTarget}
+            onCloseOkr={setCloseOkrTarget}
+            onEditKr={handleEditKr}
+            onDeleteKr={setDeleteKrTarget}
+            onCloseKr={setCloseKrTarget}
+            onEditChildKr={handleEditChildKr}
+            onDeleteChildKr={setDeleteKrTarget}
+            onCloseChildKr={setCloseKrTarget}
+            onCreateKrFromInline={handleCreateKrFromInline}
+            onCreateChildKrFromInline={handleCreateChildKrFromInline}
+            onCreateTeamOkrFromInline={handleCreateTeamOkrFromInline}
+            onOpenKrDetail={setDetailKr}
+            onOpenOkrDetail={setDetailOkr}
+            disabled={isCycleClosed}
+            onBlockedWrite={requestBlocked}
+          />
+        ) : isV4 ? (
           <>
             {/* V4 · Org OKRs section · tabela com headers de coluna */}
             <div className={`${hierarchyStyles.tableSectionV4} ${isCycleClosed ? hierarchyStyles.dimmed : ''}`.trim()}>
@@ -846,6 +1156,7 @@ export default function OkrsHierarchyTab({ onCycleCreated }: OkrsHierarchyTabPro
         }}
         okrId={krModalOkrId}
         editing={editingKr}
+        novaPresentation={isV7 && treeVariant === 'new'}
       />
       {childKrModalParent && (
         <ChildKrFormModal
@@ -866,6 +1177,7 @@ export default function OkrsHierarchyTab({ onCycleCreated }: OkrsHierarchyTabPro
           }}
           parentKr={childKrModalParent}
           editing={editingChildKr}
+          novaPresentation={isV7 && treeVariant === 'new'}
         />
       )}
       <ConfirmCloseCycleModal
@@ -890,24 +1202,29 @@ export default function OkrsHierarchyTab({ onCycleCreated }: OkrsHierarchyTabPro
         onClose={() => setDeleteOkrTarget(null)}
         okr={deleteOkrTarget}
         onConfirmed={() => showSuccessToast('OKR excluído com sucesso.')}
+        onLeaving={isV7 && treeVariant === 'new' ? handleKrLeaving : undefined}
       />
       <ConfirmDeleteKrModal
         open={deleteKrTarget !== null}
         onClose={() => setDeleteKrTarget(null)}
         kr={deleteKrTarget}
         onConfirmed={() => showSuccessToast('KR excluído com sucesso.')}
+        softDelete={isV7 && treeVariant === 'new'}
+        onExcluded={handleKrLeaving}
       />
       <ConfirmCloseOkrModal
         open={closeOkrTarget !== null}
         onClose={() => setCloseOkrTarget(null)}
         okr={closeOkrTarget}
         onConfirmed={() => showSuccessToast('OKR encerrado com sucesso.')}
+        onLeaving={isV7 && treeVariant === 'new' ? handleKrLeaving : undefined}
       />
       <ConfirmCloseKrModal
         open={closeKrTarget !== null}
         onClose={() => setCloseKrTarget(null)}
         kr={closeKrTarget}
         onConfirmed={() => showSuccessToast('KR encerrado com sucesso.')}
+        onClosed={isV7 && treeVariant === 'new' ? handleKrLeaving : undefined}
       />
 
       {/* V5 · detalhe e check-in via modal · criação acontece inline em OkrCard/KrRow */}
@@ -922,6 +1239,7 @@ export default function OkrsHierarchyTab({ onCycleCreated }: OkrsHierarchyTabPro
               krs={cycleKrs}
               onCheckIn={handleCheckInFromDetail}
               className={isCycleClosed ? hierarchyStyles.dimmedModal : undefined}
+              childKrPillLabel={treeVariant === 'new' ? 'sub-KR' : 'KR F'}
             />
           ) : (
             <KrDetailModalV5

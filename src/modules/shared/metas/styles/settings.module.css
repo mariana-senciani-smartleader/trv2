@@ -74,6 +74,13 @@
   margin: 0;
 }
 
+/* Título com HelpIcon ao lado · alinha o ícone à linha de base do texto. */
+.masterTitleWithHelp {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+}
+
 .masterHint {
   font-size: var(--sl-text-xs);
   color: var(--sl-text-quaternary);
@@ -98,72 +105,6 @@
 .hiddenControls > :first-child {
   flex: 1;
   min-width: 0;
-}
-
-/* Data simulada (auxílio de protótipo) · valor atual + atalhos de avanço */
-.simDateValue {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sl-spacing-xs);
-  margin-top: var(--sl-spacing-md);
-  font-size: var(--sl-text-sm);
-  font-weight: 600;
-  color: var(--sl-text-primary);
-}
-
-.simDateActions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sl-spacing-md);
-  margin-top: var(--sl-spacing-md);
-}
-
-/* Log de auditoria de ciclo · lista read-only de eventos */
-.auditList {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sl-spacing-sm);
-  margin-top: var(--sl-spacing-md);
-}
-
-.auditRow {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--sl-spacing-md);
-  padding: var(--sl-spacing-md);
-  border-radius: var(--sl-radius-md);
-  border: 1px solid var(--sl-border-secondary);
-  background-color: var(--sl-bg-primary);
-}
-
-.auditIcon {
-  color: var(--sl-text-quaternary);
-  flex-shrink: 0;
-  margin-top: 2px;
-}
-
-.auditBody {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.auditTitle {
-  font-size: var(--sl-text-sm);
-  font-weight: 500;
-  color: var(--sl-text-primary);
-}
-
-.auditMeta {
-  font-size: var(--sl-text-xs);
-  color: var(--sl-text-quaternary);
-}
-
-.auditEmpty {
-  font-size: var(--sl-text-sm);
-  color: var(--sl-text-quaternary);
-  margin: var(--sl-spacing-md) 0 0;
 }
 
 /* Frequency section */
@@ -256,11 +197,6 @@
 }
 
 /* Save area */
-.saveArea {
-  display: flex;
-  justify-content: flex-end;
-}
-
 /* Toast container (mirrors reports tab) */
 .toastWrap {
   position: fixed;
@@ -299,6 +235,8 @@
   display: flex;
   flex-direction: column;
   /* sem max-width · ocupa a largura disponível do MetasModuleContent */
+  /* Espaço pra barra de ações fixa não cobrir a última configuração. */
+  padding-bottom: var(--sl-spacing-8xl);
 }
 
 .introV5 {
@@ -307,6 +245,112 @@
   display: flex;
   flex-direction: column;
   gap: var(--sl-spacing-sm);
+}
+
+/* ── Barra de ações do rodapé ─────────────────────────────────────────────
+   Fixa no rodapé da JANELA e independente do scroll da tela · a decisão de salvar
+   não pode depender de rolar até o fim de uma tela longa.
+
+   `left`/`right` em 0 com o conteúdo alinhado à direita: a barra atravessa a
+   largura toda porque ela pertence à janela, não ao painel. O `padding-right`
+   maior que o esquerdo é o que traz o Salvar pra mesma margem visual do conteúdo.
+
+   ⚠️ O `.shellV5` ganha `padding-bottom` do tamanho da barra · sem ele a última
+   configuração fica escondida atrás dela, e é justamente a que a pessoa acabou de
+   mexer antes de salvar. */
+.footerBar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--sl-spacing-md);
+  padding: var(--sl-spacing-lg) var(--sl-spacing-4xl);
+  background-color: var(--sl-bg-primary);
+  border-top: 1px solid var(--sl-border-secondary);
+}
+
+/* ── Modelo de duas colunas (V5+) ──────────────────────────────────────────
+   Rótulo do grupo à ESQUERDA (título + descrição), controles à direita, com uma
+   divisória entre grupos. Mesmo modelo das Configurações de formulário do
+   Desempenho · é o padrão da casa pra tela de configuração longa.
+
+   Por que a coluna de rótulo e não o `<h2>` full-width que existia antes: com o
+   título ocupando a largura inteira, a pessoa que rola a tela perde de vista a que
+   grupo o controle pertence assim que o cabeçalho sai do topo. Na coluna ele
+   acompanha o grupo inteiro. A descrição existe pelo mesmo motivo do subtítulo dos
+   cards: "Ciclo" sozinho não diz o que está em jogo ali. */
+.groupV5 {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: var(--sl-spacing-7xl);
+  padding: var(--sl-spacing-4xl) 0;
+  border-bottom: 1px solid var(--sl-border-secondary);
+}
+
+/* O primeiro grupo não leva o respiro de cima · ele encosta no topo da aba. */
+.groupV5First {
+  padding-top: 0;
+}
+
+.groupLabel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xs);
+}
+
+.groupTitle {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  font-weight: 600;
+  color: var(--sl-text-primary);
+}
+
+.groupDesc {
+  margin: 0;
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-quaternary);
+  line-height: 1.5;
+}
+
+.groupContent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-3xl);
+  min-width: 0;
+}
+
+/* Linha de controle · o TOGGLE lidera, o texto vem depois.
+   Invertido em relação ao `.sectionRowV5` (que ancorava o toggle à direita num
+   `space-between`): com os controles agora numa coluna mais estreita, o toggle na
+   ponta direita ficava longe do rótulo que ele governa, e a distância variava com o
+   tamanho do texto. Liderando, a coluna de toggles fica alinhada e o olho desce por
+   ela lendo só os estados. */
+.settingRow {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sl-spacing-lg);
+}
+
+/* O toggle do DS tem 24px e a primeira linha de texto ~21px · sem o empurrão ele
+   fica alto em relação ao rótulo que acompanha. Regra geral do módulo: quem fica
+   lado a lado alinha pela altura do CONTROLE, não pelo topo da caixa. */
+.settingRowControl {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  min-height: 21px;
+}
+
+/* Controle que não é toggle (Select, MultiSelect) empilha embaixo do texto · na
+   linha ele competiria em largura com o rótulo e quebraria a coluna. */
+.settingRowStack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
 }
 
 .sectionRowV5 {
@@ -342,8 +386,39 @@
   font-weight: 600;
 }
 
-.saveAreaV5 {
+/* Semana do ciclo · seletor do dia de abertura + os dois desligáveis do fim de semana.
+   Quebra em coluna no estreito porque o Select precisa de largura pra caber o nome do
+   dia sem elipse ("quarta-feira" é o pior caso). */
+.weekControls {
   display: flex;
-  justify-content: flex-end;
-  padding: var(--sl-spacing-xl) 0 0;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--sl-spacing-xl);
+  margin-top: var(--sl-spacing-md);
+}
+
+.weekField {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xs);
+  min-width: 200px;
+}
+
+.weekFieldLabel {
+  font-size: var(--sl-text-xs);
+  font-weight: 500;
+  color: var(--sl-text-secondary);
+}
+
+/* Prévia da faixa resultante · a combinação de dia de abertura com fim de semana
+   desligado não se lê de cabeça, então a tela responde de volta. */
+.weekPreview {
+  margin: var(--sl-spacing-md) 0 0;
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+}
+
+.weekPreview strong {
+  color: var(--sl-text-primary);
+  font-weight: 600;
 }

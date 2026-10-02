@@ -28,8 +28,9 @@ import { MODULE_SLUGS, resolveUcStudioRoute } from './config/navigation/routes';
 import { useNavigation } from './hooks/useNavigation';
 
 /* Slugs com módulo próprio · não geram rota placeholder (têm <Route> explícito
-   abaixo · training/studio usam splat pras rotas internas). */
-const REAL_ROOTS = new Set(['home', 'goals', 'org-chart', 'onboarding', 'smartapps', 'training', 'studio']);
+   abaixo · training/studio usam splat pras rotas internas). `goals` serve Metas
+   (`/goals`, `/goals/:sub`) e OKR (`/goals/okrs`). */
+const REAL_ROOTS = new Set(['home', 'org-chart', 'onboarding', 'smartapps', 'training', 'studio', 'goals']);
 
 /* Todo item de menu sem módulo dedicado renderiza o Início (preserva o default
    antigo do ModuleRouter), mas com URL própria · deep link e highlight do menu
@@ -66,10 +67,6 @@ function ModuleRoutes() {
     <Routes>
       <Route path="/" element={<Navigate to="/home" replace />} />
       <Route path="/home" element={<InicioModule />} />
-      {/* Metas · OKR tem módulo próprio; as demais folhas (lista, ciclos,
-          pendências, plano) são abas do MetasModule. */}
-      <Route path="/goals/okrs" element={<OkrsModule />} />
-      <Route path="/goals/*" element={<MetasModule />} />
       <Route path="/org-chart" element={<HierarquiaModule />} />
       <Route path="/team/org-chart" element={<HierarquiaModule />} />
       <Route path="/team/recruitment" element={<RecrutamentoModule />} />
@@ -84,6 +81,11 @@ function ModuleRoutes() {
         element={<PdiModule relation={currentProfile === 'leader' ? 'leader' : 'self'} />}
       />
       <Route path="/gamification/marketplace" element={<MarketplaceRoute />} />
+      {/* Metas (goals) · OKR é sub estático (/goals/okrs) e vence o :sub dinâmico
+          das demais abas (list/cycles/pending), que o MetasModule resolve. */}
+      <Route path="/goals/okrs" element={<OkrsModule />} />
+      <Route path="/goals" element={<MetasModule />} />
+      <Route path="/goals/:sub" element={<MetasModule />} />
       {PLACEHOLDER_PATHS.map((path) => (
         <Route key={path} path={path} element={<InicioModule />} />
       ))}

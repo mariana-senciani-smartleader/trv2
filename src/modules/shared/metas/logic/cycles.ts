@@ -1,6 +1,10 @@
 import type { Cycle, CycleStatus } from '../types';
 
-/** Sobreposição máxima tolerada entre dois ciclos ativos (card OKR V2 · Criação de Ciclo). */
+/**
+ * Antecipação máxima do início de um ciclo em relação ao fim do anterior (card OKR V2 ·
+ * Criação de Ciclo). Limite de CRIAÇÃO · a janela de ajuste depois do fim é derivada por
+ * mês de calendário (ver `getAdjustmentDeadline`).
+ */
 export const CYCLE_TRANSITION_DAYS = 30;
 /** Máximo de ciclos ativos simultâneos. */
 export const MAX_ACTIVE_CYCLES = 2;
@@ -40,6 +44,20 @@ export function validateCycleDates(
     return 'A data de encerramento deve ser posterior à data de início.';
   }
 
+  // Meses redondos (regra de negócio · não numerada no card): o ciclo cobre meses
+  // INTEIROS, começando no dia 1 e terminando no último dia do mês. Independe da duração
+  // configurada pelo cliente · mensal, bimestral, trimestral, quadrimestral, semestral ou
+  // anual · e é o que sustenta as outras regras: a janela de ajuste é um mês de calendário
+  // (`getAdjustmentDeadline`), então ciclo que termina no meio do mês deixaria o ajuste do
+  // sucessor pela metade. Vale para create, copy e edit · é a forma do ciclo, não metadado.
+  const startDate = new Date(input.startDate);
+  const endDate = new Date(input.endDate);
+  if (startDate.getDate() !== 1 || !isLastDayOfMonth(endDate)) {
+    const suggestedStart = firstDayOfMonth(startDate);
+    const suggestedEnd = lastDayOfMonth(endDate);
+    return `O ciclo deve cobrir meses inteiros: início no dia 1 e fim no último dia do mês. Para o período escolhido, use ${formatDate(suggestedStart.getTime())} a ${formatDate(suggestedEnd.getTime())}.`;
+  }
+
   // Edição mexe só em metadados · não recai sobre máximo-ativos nem janela.
   if (mode === 'edit') return null;
 
@@ -56,22 +74,67 @@ export function validateCycleDates(
     return `Limite de ${MAX_ACTIVE_CYCLES} ciclos ativos simultâneos atingido. A nova configuração de datas faria ${MAX_ACTIVE_CYCLES + 1} ciclos coexistirem ao mesmo tempo.`;
   }
 
-  // 5.3 · janela de transição de 30 dias contra o ciclo de maior data de fim.
+  // 5.3 · janela de início contra o ciclo de maior data de fim.
+  // O teto é refEnd + 1 dia (ciclo CONTÍGUO), não refEnd: o sucessor natural começa no dia
+  // seguinte ao fim do anterior, seja o ciclo mensal, trimestral, semestral ou anual (ex.
+  // trimestral: fim 30/09 → sucessor 01/10). Sem esse +1 dia era impossível criar o ciclo
+  // seguinte · a regra só aceitava início com sobreposição de datas, e o usuário compensava
+  // esticando o ciclo na mão (o "trimestre" de 4 meses). A sobreposição de 1 mês da regra
+  // de negócio continua existindo, mas como janela de AJUSTE derivada (ver
+  // `getAdjustmentDeadline`), não como data.
+  // O piso de 30 dias antes segue valendo · quem quiser antecipar o início ainda pode.
   if (existingCycles.length > 0) {
     const ref = existingCycles.reduce((latest, c) =>
       new Date(c.endDate).getTime() > new Date(latest.endDate).getTime() ? c : latest,
     );
     const refEnd = new Date(ref.endDate).getTime();
     const windowStart = refEnd - CYCLE_TRANSITION_DAYS * DAY_MS;
-    if (start > refEnd) {
-      return 'O novo ciclo deve iniciar dentro do período de transição (até 30 dias antes do fim do ciclo anterior).';
-    }
-    if (start < windowStart) {
-      return `O período de transição máximo é de ${CYCLE_TRANSITION_DAYS} dias. O novo ciclo deve iniciar até ${CYCLE_TRANSITION_DAYS} dias antes do fim do ciclo anterior.`;
+    const windowEnd = refEnd + DAY_MS;
+    if (start > windowEnd || start < windowStart) {
+      return `O novo ciclo deve iniciar entre ${formatDate(windowStart)} e ${formatDate(windowEnd)}. O ciclo anterior (${ref.name}) termina em ${formatDate(refEnd)}, e o período de transição máximo é de ${CYCLE_TRANSITION_DAYS} dias.`;
     }
   }
 
   return null;
+}
+
+/** Data pt-BR a partir de um timestamp · usada nas mensagens de validação. */
+function formatDate(ms: number): string {
+  return new Date(ms).toLocaleDateString('pt-BR');
+}
+
+function firstDayOfMonth(date: Date): Date {
+  return new Date(date.getFullYear(), date.getMonth(), 1);
+}
+
+/** Dia 0 do mês seguinte = último dia do mês de `date` · cobre 28/29/30/31 sem tabela. */
+function lastDayOfMonth(date: Date): Date {
+  return new Date(date.getFullYear(), date.getMonth() + 1, 0);
+}
+
+function isLastDayOfMonth(date: Date): boolean {
+  return date.getDate() === lastDayOfMonth(date).getDate();
+}
+
+/**
+ * Fim da janela de AJUSTE que o ciclo sucessor abre para o anterior: o primeiro mês do
+ * sucessor é período de ajuste do ciclo que terminou (regra de negócio). Retorna o
+ * ÚLTIMO dia ajustável · o dia 0 do mês seguinte ao início do sucessor.
+ *
+ * Independe da duração do ciclo · o cliente configura mensal, bimestral, trimestral,
+ * quadrimestral, semestral ou anual e a janela é sempre o primeiro mês do sucessor:
+ * - trimestral · Q1 termina 31/03, Q2 começa 01/04 → Q1 ajustável até 30/04;
+ * - anual · 2026 termina 31/12, 2027 começa 01/01 → 2026 ajustável até 31/01/2027;
+ * - mensal · jul termina 31/07, ago começa 01/08 → jul ajustável até 31/08 (num ciclo
+ *   mensal o ajuste ocupa o sucessor inteiro · consequência direta da regra).
+ *
+ * Mês de calendário em vez de `CYCLE_TRANSITION_DAYS` fixo porque a regra é declarada em
+ * mês ("o primeiro mês do ciclo seguinte"), e mês tem 28-31 dias · 30 fixo cortaria
+ * 31/01 fora do ajuste. Os 30 dias continuam sendo só o limite de CRIAÇÃO (5.3).
+ */
+export function getAdjustmentDeadline(successorStartDate: string): Date {
+  const start = new Date(successorStartDate);
+  return new Date(start.getFullYear(), start.getMonth() + 1, 0);
 }
 
 /**
@@ -95,10 +158,15 @@ function maxConcurrent(intervals: { start: number; end: number }[]): number {
 }
 
 /**
- * Ids dos ciclos ANTERIORES auto-encerrados pela regra de sobreposição (card · Cen. 19):
- * a coexistência entre dois ciclos é tolerada por `CYCLE_TRANSITION_DAYS`; passado esse
- * prazo desde o início do ciclo mais novo sobreposto, o anterior encerra sozinho. No
- * backend isso é um job por data real · aqui derivamos da data simulada.
+ * Ids dos ciclos ANTERIORES auto-encerrados pelo fim da janela de ajuste (card · Cen. 19).
+ *
+ * Regra de negócio: o primeiro mês do ciclo sucessor é o período de ajuste do ciclo que
+ * terminou · durante ele os dois coexistem (o anterior segue ajustável, o novo já roda),
+ * e quando o mês vira o anterior encerra sozinho. Isso é o que antes obrigava o usuário a
+ * esticar o ciclo na mão pra ganhar a sobreposição (o "trimestre" de 4 meses) · agora é
+ * derivado e transparente, com o ciclo cadastrado em meses redondos, em qualquer duração.
+ *
+ * No backend isso é um job por data real · aqui derivamos da data simulada.
  */
 export function resolveAutoClosedCycleIds(
   cycles: Cycle[],
@@ -112,9 +180,13 @@ export function resolveAutoClosedCycleIds(
     for (const next of cycles) {
       if (next.id === prev.id || next.status === 'closed') continue;
       const nextStart = new Date(next.startDate).getTime();
-      // `next` começa durante o período de `prev` → `prev` é o anterior sobreposto.
-      if (nextStart > prevStart && nextStart <= prevEnd) {
-        if (simulatedTodayMs >= nextStart + CYCLE_TRANSITION_DAYS * DAY_MS) {
+      // `next` é sucessor de `prev` quando começa depois do início dele e até 1 dia após
+      // o fim · o `+ DAY_MS` inclui o caso normal (contíguo: Q2 começa 01/04, Q1 terminou
+      // 31/03). Sem ele, trimestre de calendário nunca encerrava o anterior.
+      if (nextStart > prevStart && nextStart <= prevEnd + DAY_MS) {
+        // Ajuste aberto até o fim do primeiro mês do sucessor · virando o mês, fecha.
+        const adjustmentEnd = getAdjustmentDeadline(next.startDate).getTime() + DAY_MS;
+        if (simulatedTodayMs >= adjustmentEnd) {
           result.add(prev.id);
           break;
         }

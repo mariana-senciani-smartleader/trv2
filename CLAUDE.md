@@ -71,6 +71,8 @@ npm run preview      # Preview production build
 
 # Sessão de dev (Nutshell + NutBook do sml-ui · zero token Claude na rotina)
 npm run nutshell:wake  # Sobe Nutshell (5173) + NutBook (6006) · idempotente, self-healing
+                       # Começa perguntando a branch: Enter = atual · nº = trocar · n = projeto novo
+                       # Escapes: NUTSHELL_BRANCH=<nome> (sem prompt) · NUTSHELL_NO_BRANCH_PICK=1 (pula)
 npm run nutshell:bye   # Derruba ambos · SIGTERM → SIGKILL fallback · despedida randômica
 ```
 

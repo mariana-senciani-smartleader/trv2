@@ -1,6 +1,8 @@
-import type { OKR, KeyResult } from '../types';
+import type { OKR, KeyResult, CheckIn, CheckInManagerComment } from '../types';
 import type { ProfileRole } from '../../../../contexts/ProfileContext';
 import type { MetasLeaderView } from '../../../../contexts/MetasLeaderViewContext';
+import { getManagerForKr } from './managers';
+import { collaboratorUnit } from './collaborators';
 
 /**
  * Visibilidade do módulo Metas por perfil de visualização.
@@ -12,7 +14,7 @@ import type { MetasLeaderView } from '../../../../contexts/MetasLeaderViewContex
  * Como o perfil não guarda identidade, fixamos uma persona por perfil (Opção B):
  *   - leader-org   → Roberta Souza (responsável do OKR de Org okr-2, com 2 OKRs de Time abaixo)
  *   - leader-team  → Mariana Costa (responsável do OKR de Time okr-3 · Marketing)
- *   - collaborator → Fernanda Alves (responsável do KR filho kr-7)
+ *   - collaborator → Fernanda Alves (responsável do sub-KR kr-7)
  *
  * Regras:
  *   - OKRs de Org são públicos: o BOX aparece pra todos. Mas os filhos (KRs e
@@ -22,9 +24,35 @@ import type { MetasLeaderView } from '../../../../contexts/MetasLeaderViewContex
  *   - Domínio: tudo abaixo do(s) OKR(s) que a persona é responsável (Líder), ou
  *     o time/contribuição da persona (Colaborador). Derivado da árvore.
  */
-export type MetasViewProfile = 'admin' | 'leader-org' | 'leader-team' | 'collaborator';
+export type MetasViewProfile =
+  | 'admin'
+  | 'admin-unit'
+  | 'leader-org'
+  | 'leader-team'
+  | 'collaborator';
+
+/**
+ * Papéis da config global "Quem pode editar KR" (Admin · Configurações). Granularidade
+ * de permissão, mais grossa que o `MetasViewProfile` (que separa Líder de Org/Time) ·
+ * ambos os líderes caem em `leader` (Gestor).
+ *
+ * `admin` é o Administrador da conta (acesso completo) e é FIXO · não sai da lista.
+ * `admin-unit` é o **Administrador comum**, cujo alcance é a própria unidade: ele entra
+ * marcado por padrão, mas pode ser desmarcado, porque é um papel de administração
+ * delegada e nem toda organização quer que ele mexa em KR.
+ */
+export const KR_EDIT_ROLES = ['admin', 'admin-unit', 'leader', 'collaborator'] as const;
+export type KrEditRole = (typeof KR_EDIT_ROLES)[number];
+
+export function isKrEditRole(value: string): value is KrEditRole {
+  return (KR_EDIT_ROLES as readonly string[]).includes(value);
+}
 
 const VIEW_PERSONA: Partial<Record<MetasViewProfile, string>> = {
+  /* Administrador comum · Curitiba · Batel (CS + Suporte). Escolhida por estar numa
+     unidade que NÃO tem Diretoria nem os OKRs de Organização · é o que faz o recorte
+     aparecer na tela em vez de coincidir com "tudo". */
+  'admin-unit': 'Tatiane Ramos',
   'leader-org': 'Roberta Souza',
   'leader-team': 'Mariana Costa',
   collaborator: 'Fernanda Alves',
@@ -34,6 +62,7 @@ const VIEW_PERSONA: Partial<Record<MetasViewProfile, string>> = {
 export function resolveViewProfile(profile: ProfileRole, leaderView: MetasLeaderView): MetasViewProfile {
   if (profile === 'leader') return leaderView === 'team' ? 'leader-team' : 'leader-org';
   if (profile === 'collaborator') return 'collaborator';
+  if (profile === 'admin-unit') return 'admin-unit';
   return 'admin'; // admin + superadmin
 }
 
@@ -109,6 +138,44 @@ export function canEditOkr(view: MetasViewProfile, okr: OKR): boolean {
   if (isAllAccessView(view)) return true;
   const persona = personaForViewProfile(view);
   return persona != null && okrResponsible(okr) === persona;
+}
+
+/**
+ * Pode editar este KR? Com "Bloquear edição" (editLocked) ativo, só o Admin e
+ * quem MARCOU o bloqueio (`editLockedBy`) editam · NÃO necessariamente quem criou
+ * nem o responsável (que pode ter sido reatribuído). Sem trava, a decisão fica com
+ * o gate de gestão do KR (canCloseKr) · este helper não restringe.
+ */
+export function canEditKr(view: MetasViewProfile, kr: KeyResult): boolean {
+  if (!kr.editLocked) return true;
+  if (isAllAccessView(view)) return true;
+  const persona = personaForViewProfile(view);
+  return persona != null && kr.editLockedBy === persona;
+}
+
+/** Mapeia o perfil de visualização (4 valores) no papel de permissão (3 papéis).
+ *  Líder de Org e de Time colapsam em `leader` (Gestor). */
+export function editRoleForViewProfile(view: MetasViewProfile): KrEditRole {
+  if (view === 'admin') return 'admin';
+  if (view === 'admin-unit') return 'admin-unit';
+  if (view === 'leader-org' || view === 'leader-team') return 'leader';
+  return 'collaborator';
+}
+
+/**
+ * Config global "Quem pode editar KR" (Admin · Configurações). O papel do viewer
+ * precisa estar na lista `editRoles` pra ele editar KR/sub-KR · fora dela, o item
+ * "Editar" some do menu e o checkbox "Bloquear edição" some dos modais (o viewer só
+ * visualiza). Gate ortogonal ao `editLocked` por-KR: vale mesmo sem trava individual.
+ */
+export function isKrEditBlockedForViewer(
+  view: MetasViewProfile,
+  editRoles: readonly KrEditRole[],
+): boolean {
+  const role = editRoleForViewProfile(view);
+  // Admin sempre edita · papel fixo, não desmarcável no MultiSelect de Configurações.
+  if (role === 'admin') return false;
+  return !editRoles.includes(role);
 }
 
 /** Há OKR de Time ou KR vinculado a este OKR (descendente direto, não deletado)? */
@@ -203,6 +270,29 @@ function domainOkrIds(view: MetasViewProfile, persona: string, okrs: OKR[], krs:
   return expandSubtree(roots, okrs);
 }
 
+/**
+ * KRs descendentes (qualquer profundidade) de algum KR cujo responsável é a
+ * persona. O dono do KR de origem gerencia toda a decomposição abaixo, então vê
+ * todos os sub-KRs · inclusive os marcados como Visibilidade restrita.
+ */
+function descendantsOfKrsOwnedBy(persona: string, krs: KeyResult[]): Set<string> {
+  const byId = new Map(krs.map(k => [k.id, k]));
+  const result = new Set<string>();
+  for (const kr of krs) {
+    let current = kr.parentKrId ? byId.get(kr.parentKrId) : undefined;
+    const seen = new Set<string>();
+    while (current && !seen.has(current.id)) {
+      seen.add(current.id);
+      if (current.responsible === persona) {
+        result.add(kr.id);
+        break;
+      }
+      current = current.parentKrId ? byId.get(current.parentKrId) : undefined;
+    }
+  }
+  return result;
+}
+
 export interface MetasVisibility {
   okrIds: Set<string>;
   krIds: Set<string>;
@@ -221,6 +311,38 @@ export function computeMetasVisibility(
   const persona = personaForViewProfile(view);
   if (!persona) return null;
 
+  /**
+   * Administrador comum · administra a PRÓPRIA UNIDADE.
+   *
+   * Recorta por unidade da PESSOA RESPONSÁVEL, e não por setor: setor é a área
+   * (Marketing, CS) e atravessa unidades; unidade é o endereço. Quem responde por um KR
+   * fora da unidade dele não aparece, mesmo que o setor coincida.
+   *
+   * ⚠️ Os OKRs de ORGANIZAÇÃO continuam visíveis, como para todos os outros perfis · são
+   * o compromisso da empresa inteira, e escondê-los deixaria o Admin comum sem a régua
+   * contra a qual a unidade dele se compara. O que ele NÃO vê é o KR de gente de outra
+   * unidade, que é o que a restrição pede.
+   */
+  if (view === 'admin-unit') {
+    const unit = collaboratorUnit(persona);
+    if (!unit) return null;
+    const inUnit = (name?: string) => !!name && collaboratorUnit(name) === unit;
+
+    const krIds = new Set<string>();
+    for (const kr of krs) {
+      if (inUnit(kr.responsible)) krIds.add(kr.id);
+    }
+    const okrIds = new Set<string>();
+    for (const o of okrs) {
+      // OKR de Org é público · e OKR de time entra se tem KR de alguém da unidade.
+      if (o.ownerType === 'organization' || inUnit(o.responsible ?? o.owner)) okrIds.add(o.id);
+    }
+    for (const kr of krs) {
+      if (krIds.has(kr.id)) okrIds.add(kr.okrId);
+    }
+    return { okrIds, krIds };
+  }
+
   const okrIds = new Set<string>();
   // Box dos OKRs de Org é público a todos.
   for (const o of okrs) {
@@ -234,8 +356,8 @@ export function computeMetasVisibility(
   if (view === 'collaborator') {
     // Colaborador NÃO vê todos os KRs do domínio · só:
     //  - os seus (responsável);
-    //  - o KR pai que ele desdobra (ele tem um KR filho abaixo dele);
-    //  - os KRs irmãos do mesmo desdobramento (mesmo pai), exceto se marcados
+    //  - o KR de origem que ele desdobra (ele tem um sub-KR abaixo dele);
+    //  - os KRs irmãos do mesmo desdobramento (mesmo KR de origem), exceto se marcados
     //    com Visibilidade restrita (`restricted`).
     const parentsHeDesdobra = new Set<string>();
     for (const kr of krs) {
@@ -245,7 +367,7 @@ export function computeMetasVisibility(
       if (kr.responsible === persona) {
         krIds.add(kr.id); // próprio
       } else if (parentsHeDesdobra.has(kr.id)) {
-        krIds.add(kr.id); // pai que ele desdobra
+        krIds.add(kr.id); // KR de origem que ele desdobra
       } else if (kr.parentKrId && parentsHeDesdobra.has(kr.parentKrId) && !kr.restricted) {
         krIds.add(kr.id); // irmão de desdobramento · só se não for restrito
       }
@@ -257,21 +379,87 @@ export function computeMetasVisibility(
     }
   }
 
+  // Dono do KR de origem · quem é responsável de um KR enxerga TODO o desdobramento
+  // abaixo dele (sub-KRs em qualquer profundidade), restrito ou não · é o gestor
+  // daquela decomposição. Vale pra líder e colaborador. Não anula o `restricted`
+  // entre irmãos-pares (quem só tem um sub-KR ao lado continua sem ver o restrito).
+  for (const id of descendantsOfKrsOwnedBy(persona, krs)) krIds.add(id);
+
   return { okrIds, krIds };
 }
 
 /**
  * Pode fazer check-in (atualizar o valor) deste KR?
- *   - Admin/Líder: comportamento atual (sem restrição extra aqui).
+ *   - Admin: sempre (inclusive em KR com "Bloquear check-in").
+ *   - KR com `checkInLocked`: EXCLUSIVO do Admin · Líder/Gestor e Colaborador não
+ *     veem o botão de check-in.
+ *   - Líder: comportamento padrão (sem restrição extra além do bloqueio acima).
  *   - Colaborador: EXCLUSIVO dos KRs em que é responsável. KRs de colega que ele
  *     só visualiza (desdobramento) não recebem check-in dele.
  */
 export function canCheckInKr(view: MetasViewProfile, kr: KeyResult): boolean {
   if (isAllAccessView(view)) return true;
+  // "Bloquear check-in" · Admin travou este KR · só ele faz check-in. O botão
+  // some para Colaborador e Líder/Gestor (Admin já retornou true acima).
+  if (kr.checkInLocked) return false;
   const persona = personaForViewProfile(view);
   if (!persona) return true;
   if (view === 'collaborator') return kr.responsible === persona;
   return true;
+}
+
+/**
+ * Pode editar a observação (`comment`) de um check-in já registrado?
+ * Só quem escreveu (responsável do check-in) ou Admin. Líder NÃO edita a
+ * observação de um liderado · ele comenta (análise) via canReviewCheckIn.
+ */
+export function canEditCheckInComment(view: MetasViewProfile, checkIn: CheckIn): boolean {
+  if (isAllAccessView(view)) return true;
+  return personaForViewProfile(view) === checkIn.responsible;
+}
+
+/**
+ * Pode comentar (deixar análise) e sinalizar "resultado não aceito" no histórico
+ * de um check-in? Qualquer LÍDER que gerencia o KR, ou Admin. Colaborador só lê o
+ * thread (não comenta nem rejeita).
+ *
+ * "Gerencia o KR" (mesma noção de canCloseKr, sem incluir o próprio responsável):
+ *   - é o gestor direto do KR (getManagerForKr), OU
+ *   - é líder e o KR está sob um OKR que ele criou (subtree), OU
+ *   - é líder e aparece na cadeia de KR de origem acima deste KR.
+ */
+export function canReviewCheckIn(
+  view: MetasViewProfile,
+  kr: KeyResult,
+  okrs: OKR[],
+  krs: KeyResult[],
+): boolean {
+  if (isAllAccessView(view)) return true;
+  const persona = personaForViewProfile(view);
+  if (!persona) return false;
+  // Só líderes analisam · colaborador não é reviewer (mesmo sendo responsável).
+  if (view !== 'leader-org' && view !== 'leader-team') return false;
+  if (getManagerForKr(kr, okrs, krs) === persona) return true;
+  // Líder acima do KR · KRs sob OKRs que criou + cadeia de KR de origem.
+  if (expandSubtree(ownedOkrIds(persona, okrs), okrs).has(kr.okrId)) return true;
+  let current: KeyResult | undefined = kr;
+  const seen = new Set<string>();
+  while (current?.parentKrId && !seen.has(current.id)) {
+    seen.add(current.id);
+    const parent = krs.find(k => k.id === current!.parentKrId);
+    if (parent?.responsible === persona) return true;
+    current = parent;
+  }
+  return false;
+}
+
+/** Pode editar/remover um comentário de análise? Só o autor do comentário ou Admin. */
+export function canEditManagerComment(
+  view: MetasViewProfile,
+  comment: CheckInManagerComment,
+): boolean {
+  if (isAllAccessView(view)) return true;
+  return personaForViewProfile(view) === comment.author;
 }
 
 /**
@@ -291,6 +479,18 @@ export function overviewVisibleKrIds(
   if (!persona) return null;
 
   const result = new Set<string>();
+  /* Administrador comum · a Overview dele é a da UNIDADE. Mesmo recorte do
+     `computeMetasVisibility` · duas regras para "o que ele enxerga" divergiriam na
+     primeira mudança, e a Overview é justamente onde o vazamento apareceria primeiro
+     (ela lista pessoas, não só KRs). */
+  if (view === 'admin-unit') {
+    const unit = collaboratorUnit(persona);
+    if (!unit) return null;
+    for (const kr of krs) {
+      if (collaboratorUnit(kr.responsible) === unit) result.add(kr.id);
+    }
+    return result;
+  }
   if (view === 'collaborator') {
     for (const kr of krs) {
       if (kr.responsible === persona) result.add(kr.id);
@@ -309,7 +509,7 @@ export function overviewVisibleKrIds(
  * Pode encerrar OU excluir um OKR/KR (mesma regra pros dois)?
  *   - Admin: qualquer um.
  *   - Líder (org/time): o que criou (responsável · proxy de "quem criou") + o que
- *     foi criado por liderados diretos/indiretos (subtree de OKR + cadeia de KR pai).
+ *     foi criado por liderados diretos/indiretos (subtree de OKR + cadeia de KR de origem).
  *   - Colaborador: estrito · só o que ele mesmo criou (responsable === persona).
  */
 export function canCloseOkr(view: MetasViewProfile, okr: OKR, okrs: OKR[]): boolean {
@@ -335,7 +535,7 @@ export function canCloseKr(
   if (!persona) return false;
   if (kr.responsible === persona) return true;
   if (view !== 'leader-org' && view !== 'leader-team') return false;
-  // Líder · KRs sob OKRs que ele criou + KRs sob KRs que ele criou (cadeia de pai).
+  // Líder · KRs sob OKRs que ele criou + KRs sob KRs que ele criou (cadeia de KR de origem).
   if (expandSubtree(ownedOkrIds(persona, okrs), okrs).has(kr.okrId)) return true;
   let current: KeyResult | undefined = kr;
   const seen = new Set<string>();
@@ -346,4 +546,65 @@ export function canCloseKr(
     current = parent;
   }
   return false;
+}
+
+/**
+ * Pode editar os CAMPOS deste KR (título, meta, responsável…)? Composição dos três
+ * gates que sempre andam juntos, na ordem em que se aplicam:
+ *   1. config global de papéis (`krEditRoles`) · fora da lista, nunca edita;
+ *   2. trava individual `editLocked` · só Admin e quem marcou;
+ *   3. sem trava, decide o gate de gestão do KR (`canCloseKr`).
+ *
+ * Existia repetida na linha do KR da árvore e no painel de distribuição de metas ·
+ * as três cópias tinham que concordar, então virou uma função.
+ */
+export function canEditKrFields(
+  view: MetasViewProfile,
+  kr: KeyResult,
+  okrs: OKR[],
+  krs: KeyResult[],
+  editRoles: readonly KrEditRole[],
+): boolean {
+  if (isKrEditBlockedForViewer(view, editRoles)) return false;
+  if (kr.editLocked) return canEditKr(view, kr);
+  return canCloseKr(view, kr, okrs, krs);
+}
+
+/** O KR ou algum descendente (sub-KR, qualquer profundidade via parentKrId) tem
+ *  check-in registrado? A exclusão é em cascata, então um sub-KR com resultado conta. */
+export function krSubtreeHasCheckIns(
+  kr: KeyResult,
+  checkIns: CheckIn[],
+  krs: KeyResult[],
+): boolean {
+  const ids = new Set<string>([kr.id]);
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const k of krs) {
+      if (k.parentKrId && ids.has(k.parentKrId) && !ids.has(k.id)) {
+        ids.add(k.id);
+        changed = true;
+      }
+    }
+  }
+  return checkIns.some(ci => ids.has(ci.krId));
+}
+
+/**
+ * Pode EXCLUIR este KR? Além do gate de gestão (canCloseKr, que também rege Encerrar),
+ * o Colaborador NÃO exclui KR que já tem check-in (resultado registrado) · nem se algum
+ * sub-KR tiver, porque a exclusão é em cascata e apagaria o resultado. Encerrar segue
+ * liberado (preserva o resultado). Admin/Gestor não são afetados por esta regra.
+ */
+export function canDeleteKr(
+  view: MetasViewProfile,
+  kr: KeyResult,
+  okrs: OKR[],
+  krs: KeyResult[],
+  checkIns: CheckIn[],
+): boolean {
+  if (!canCloseKr(view, kr, okrs, krs)) return false;
+  if (view === 'collaborator' && krSubtreeHasCheckIns(kr, checkIns, krs)) return false;
+  return true;
 }

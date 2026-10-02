@@ -13,7 +13,7 @@ function okrResponsible(okr: OKR): string {
 }
 
 /**
- * Responsáveis "acima" de um KR · sobe a cadeia de KR pai (parentKrId) e depois
+ * Responsáveis "acima" de um KR · sobe a cadeia de KR de origem (parentKrId) e depois
  * a cadeia de OKR pai (parentOkrId), coletando cada responsável. Quem aparece
  * aqui é responsável INDIRETO por esse KR.
  */

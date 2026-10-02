@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { Type } from 'lucide-react';
-import { Button, HelpIcon, Input, Modal } from '@smartleader/ui';
+import { Button, HelpIcon, Input, Modal, Select } from '@smartleader/ui';
 import type { OKR } from '../../types';
 import { SECTORS } from '../../logic/constants';
 import { validateOkrCreation } from '../../logic/okrs';
@@ -8,7 +8,6 @@ import { useMetas } from '../../../../../hooks/useMetas';
 import { useMetasOkrVersion } from '../../../../../hooks/useMetasOkrVersion';
 import { useMetasViewProfile } from '../../../../../hooks/useMetasViewProfile';
 import { currentUserName, isAllAccessView, okrHasLinkedItems } from '../../logic/visibility';
-import MetasSelect from '../MetasSelect';
 import ResponsibleSelect from '../ResponsibleSelect';
 import SiaTextarea from '../SiaTextarea';
 import formStyles from '../../styles/forms.module.css';
@@ -42,6 +41,8 @@ function OkrFormBody({
   const { version } = useMetasOkrVersion();
   const viewProfile = useMetasViewProfile();
   const isV5 = version === 'v5' || version === 'v6' || version === 'v7';
+  const sectorId = useId();
+  const parentId = useId();
   const [error, setError] = useState<string | null>(null);
   const [showConvertWarning, setShowConvertWarning] = useState(false);
   const [title, setTitle] = useState(editing?.title ?? '');
@@ -196,7 +197,9 @@ function OkrFormBody({
       {ownerType === 'team' && (
         <div className={formStyles.formField}>
           <span className={formStyles.formLabel}>Setor / Área *</span>
-          <MetasSelect
+          <Select
+            id={sectorId}
+            searchable={false}
             value={sector}
             onChange={next => {
               setSector(next);
@@ -211,7 +214,9 @@ function OkrFormBody({
       {ownerType === 'team' && (
         <div className={formStyles.formField}>
           <span className={formStyles.formLabel}>OKR de Organização (pai) *</span>
-          <MetasSelect
+          <Select
+            id={parentId}
+            searchable={false}
             value={parentOkrId}
             onChange={next => {
               setParentOkrId(next);
@@ -244,7 +249,7 @@ function OkrFormBody({
         />
       </div>
 
-      <div className={isV5 ? formStyles.formActionsSpread : formStyles.formActions}>
+      <div className={isV5 ? formStyles.formActionsRight : formStyles.formActions}>
         <Button variant="secondary" size="md" onClick={onClose}>
           Voltar
         </Button>

@@ -1,6 +1,7 @@
 import { Avatar } from '@smartleader/ui';
 import type { ConsolidatedEntry } from '../logic/consolidated';
 import { getAvatarUrl } from '../logic/avatars';
+import { getCollaboratorMeta } from '../logic/collaborators';
 import styles from '../styles/overview.module.css';
 
 interface ConsolidatedGoalsChartProps {
@@ -28,7 +29,9 @@ export default function ConsolidatedGoalsChart({ entries }: ConsolidatedGoalsCha
 
   return (
     <div className={styles.goalsList}>
-      {entries.map(({ name, percent, isSelf, directCount, indirectCount }, index) => (
+      {entries.map(({ name, percent, isSelf, directCount, indirectCount }, index) => {
+        const meta = getCollaboratorMeta(name);
+        return (
         <div key={name} className={styles.goalRow}>
           <Avatar
             size="sm"
@@ -40,6 +43,16 @@ export default function ConsolidatedGoalsChart({ entries }: ConsolidatedGoalsCha
             <p className={styles.goalName}>
               {name}
               {isSelf && <span className={styles.selfTag}> · Você</span>}
+              {/* Cargo e setor INLINE, na mesma linha do nome · aqui a linha de baixo é a
+                  barra de progresso, e empilhar o cargo entre nome e barra separaria os dois
+                  dados que se leem juntos (quem × quanto). Não usa o `PersonIdentity` por
+                  isso: lá o avatar é irmão do nome, e neste placar ele fica à esquerda das
+                  DUAS linhas. */}
+              {meta && (
+                <span className={styles.goalMeta}>
+                  {meta.role} · {meta.sector}
+                </span>
+              )}
             </p>
             <div className={styles.teamProgress}>
               <div className={`${styles.chartV7Tooltip} ${styles.rowTooltip}`} role="tooltip">
@@ -72,7 +85,8 @@ export default function ConsolidatedGoalsChart({ entries }: ConsolidatedGoalsCha
             </div>
           </div>
         </div>
-      ))}
+        );
+      })}
     </div>
   );
 }

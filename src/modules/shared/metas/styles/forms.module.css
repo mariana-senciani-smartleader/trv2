@@ -70,6 +70,12 @@
   color: var(--sl-brand-600);
 }
 
+.fieldHint {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+  margin-top: var(--sl-spacing-xxs);
+}
+
 .textarea {
   width: 100%;
   min-height: 80px;
@@ -93,28 +99,30 @@
   color: var(--sl-text-placeholder);
 }
 
-.checkboxRow {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--sl-spacing-md);
-  cursor: pointer;
-  user-select: none;
-}
-
-.checkboxText {
+/* Campo de checkbox · o controle É o `Checkbox` do DS (com o rótulo como children,
+   então tipografia e cor vêm dele) e o hint fica numa linha abaixo. O hint não entra
+   nos children porque o wrapper do DS centraliza verticalmente o box com o rótulo ·
+   com duas linhas o box sairia do lugar, e alinhá-lo daqui seria override de estilo
+   de componente do pacote (proibido · invariante 12). */
+.checkboxField {
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
 
-.checkboxTitle {
-  font-size: var(--sl-text-sm);
+/* Rótulo do checkbox com o MESMO peso dos labels de campo (`.formLabel`, 500) · o
+   wrapper do DS não define peso e herdava 400, o que fazia o texto parecer mais claro
+   que "Nome"/"Responsável" mesmo com o token de cor idêntico.
+   Só o peso: a COR fica com o wrapper do DS, que a troca pra quaternary quando o
+   checkbox está desabilitado · fixar aqui mataria esse esmaecimento. */
+.checkboxLabel {
   font-weight: 500;
-  color: var(--sl-text-primary);
-  margin: 0;
 }
 
+/* Recuo do hint = largura do box (20px no size md do DS) + gap do wrapper, pra ele
+   nascer alinhado com o rótulo. Offset de layout, não estilo do componente. */
 .checkboxHint {
+  padding-left: calc(20px + var(--sl-spacing-sm));
   font-size: var(--sl-text-xs);
   color: var(--sl-text-quaternary);
   margin: 0;
@@ -152,15 +160,26 @@
 /* V5 · footer · divider topo fullwidth (margem lateral negativa cancela o
    padding-3xl do Modal do sml-ui, padding lateral recoloca os botões alinhados).
    Padding-bottom default do modal mantém o footer simétrico ao header. */
-.formActionsSpread {
+.formActionsSpread,
+.formActionsRight {
   display: flex;
-  justify-content: space-between;
   gap: var(--sl-spacing-md);
   margin-top: var(--sl-spacing-xl);
   margin-left: calc(-1 * var(--sl-spacing-3xl));
   margin-right: calc(-1 * var(--sl-spacing-3xl));
   padding: var(--sl-spacing-xl) var(--sl-spacing-3xl) 0;
   border-top: 1px solid var(--sl-border-secondary);
+}
+
+/* Spread · Voltar/Cancelar numa ponta, CTA na outra. Baseline "Atual" (V5). */
+.formActionsSpread {
+  justify-content: space-between;
+}
+
+/* Right · Voltar/Cancelar + CTA juntos à direita. Padrão do DS
+   (ModalActions type="horizontalRight"). Apresentação "Nova" (V7). */
+.formActionsRight {
+  justify-content: flex-end;
 }
 
 /* V5 quick-add · input horizontal estilo ClickUp · só nome + Save/Cancel */
@@ -173,6 +192,17 @@
   border: 1px solid var(--sl-border-secondary);
   border-radius: var(--sl-radius-lg);
   margin: var(--sl-spacing-sm) var(--sl-spacing-xl);
+}
+
+/* Variante `plain` (apresentação Nova) · fundo branco em vez do cinza. */
+.quickAddRowPlain {
+  background-color: var(--sl-bg-primary);
+}
+
+/* `flush` · sem margem · o input preenche o container edge-to-edge (usado no
+   criar OKR de Time, dentro do wrap do card · casa a largura do card de time). */
+.quickAddRowFlush {
+  margin: 0;
 }
 
 .quickAddInput {
@@ -281,8 +311,10 @@
   margin: 0;
 }
 
-/* Banner de aviso NÃO bloqueante (âmbar) · ex.: soma dos KRs filhos não fecha a
-   meta do KR pai · o usuário ainda pode salvar (card OKR V2 · Decomposição). */
+/* Banner de aviso NÃO bloqueante (âmbar) · o usuário ainda pode salvar.
+   SEM CONSUMIDOR hoje: o caso original (soma dos sub-KRs não fecha a meta do KR de
+   origem) virou a linha de situação do painel de distribuição. Mantido por ser o par
+   do `.formErrorBanner` · o próximo aviso não bloqueante do módulo usa este. */
 .formWarningBanner {
   padding: var(--sl-spacing-md) var(--sl-spacing-lg);
   background-color: var(--sl-warning-50);
