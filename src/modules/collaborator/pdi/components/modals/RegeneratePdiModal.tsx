@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Button, Icon, Modal } from '@smartleader/ui';
 import { SIA_PROMPT_CHIPS } from '../../data/mock';
 import styles from './RegeneratePdiModal.module.css';
@@ -26,9 +26,13 @@ export function RegeneratePdiModal({
 }: RegeneratePdiModalProps) {
   const [selectedLabel, setSelectedLabel] = useState<string | null>(null);
 
-  useEffect(() => {
+  /* Limpa o chip escolhido quando o modal fecha · ajustado no render (quando o
+     open muda), não num effect, pra não renderizar duas vezes. */
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
     if (!open) setSelectedLabel(null);
-  }, [open]);
+  }
 
   const selectedChip = SIA_PROMPT_CHIPS.find((chip) => chip.label === selectedLabel) ?? null;
   const hasSelectedChip = selectedChip !== null;
