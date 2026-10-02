@@ -12,7 +12,9 @@
   width: 23px;
   height: 23px;
   cursor: default;
-  filter: drop-shadow(0 1px 3px rgb(21 112 239 / 0.38));
+  /* Sombra na própria cor de marca · `color-mix` em cima do token, pra ela
+     acompanhar o azul quando ele muda no dark. */
+  filter: drop-shadow(0 1px 3px color-mix(in srgb, var(--sl-brand-600) 38%, transparent));
 }
 
 /* Pulinho no hover · roda junto com a entrada do tooltip. */
@@ -86,9 +88,7 @@
   font-family: var(--sl-font-family-body);
   font-size: var(--sl-text-xs);
   line-height: 18px;
-  box-shadow:
-    0 12px 16px rgb(10 13 18 / 0.08),
-    0 4px 6px rgb(10 13 18 / 0.03);
+  box-shadow: var(--sl-shadow-lg);
   pointer-events: none;
   animation: tipPop 0.26s cubic-bezier(0.34, 1.56, 0.64, 1);
 }

@@ -41,14 +41,14 @@
      precisa de um escuro que também não acompanhe. `--sl-color-text-primary`
      (legacy-tokens do pacote) é fixo; `--sl-text-primary` e `--sl-gray-900`
      clareiam no dark e sumiriam no branco. */
-  background: rgb(255 255 255 / 0.85);
+  background: color-mix(in srgb, var(--sl-color-white) 85%, transparent);
   color: var(--sl-color-text-primary);
   cursor: pointer;
   transition: background-color 0.15s;
 }
 
 .close:hover {
-  background: rgb(255 255 255);
+  background: var(--sl-color-white);
 }
 
 /* Foto quadrada, sobreposta ao banner. */
