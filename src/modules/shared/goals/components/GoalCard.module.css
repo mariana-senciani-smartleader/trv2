@@ -109,7 +109,7 @@
 }
 
 .ringValue {
-  font-size: 10px;
+  font-size: var(--sl-text-xs);
   color: var(--sl-text-tertiary);
   font-variant-numeric: tabular-nums;
 }

@@ -56,22 +56,6 @@
   white-space: nowrap;
 }
 
-/* Bolinha de contagem por categoria · igual ao print (círculo colorido). */
-.categoryBadge {
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 5px;
-  border-radius: var(--sl-radius-full);
-  background: var(--sl-brand-600);
-  color: var(--sl-white, #fff);
-  font-size: 11px;
-  font-weight: var(--sl-font-semibold);
-}
-
 .categoryChevron {
   flex-shrink: 0;
   color: var(--sl-text-tertiary);

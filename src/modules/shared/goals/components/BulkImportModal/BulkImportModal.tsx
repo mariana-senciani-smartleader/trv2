@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import {
   Button,
   DropdownMenu,
+  FileBadge,
   Icon,
   Modal,
   ProgressBar,
@@ -405,7 +406,7 @@ export function BulkImportModal({ open, onClose, onImported }: BulkImportModalPr
           </span>
           <div className={styles.templateRow}>
             <span className={styles.templateName}>
-              <Icon name="file-05" size={16} aria-hidden="true" />
+              <FileBadge name={TEMPLATE_FILENAME} />
               <span>{TEMPLATE_FILENAME}</span>
             </span>
             <Button

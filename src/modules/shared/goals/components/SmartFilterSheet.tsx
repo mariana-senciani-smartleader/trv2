@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Button, Checkbox, Icon, Input, Sheet } from '@smartleader/ui';
+import { Badge, Button, Checkbox, Icon, Input, Sheet } from '@smartleader/ui';
 import {
   EMPTY_FILTERS,
   activeFilterCount,
@@ -115,7 +115,11 @@ export function SmartFilterSheet({
             <button type="button" className={styles.category} data-active>
               <Icon name="upload-01" size={16} className={styles.categoryIcon} />
               <span className={styles.categoryLabel}>Metas em massa</span>
-              {selectedCount > 0 && <span className={styles.categoryBadge}>{selectedCount}</span>}
+              {selectedCount > 0 && (
+                <Badge type="badge-color" color="brand" size="sm">
+                  {selectedCount}
+                </Badge>
+              )}
               <Icon name="chevron-right" size={16} className={styles.categoryChevron} />
             </button>
           )}
