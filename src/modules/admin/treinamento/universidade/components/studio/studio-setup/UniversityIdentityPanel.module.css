@@ -1,0 +1,242 @@
+/*
+ * Identidade flat · divisores hairline claros full-bleed (escapam o padding
+ * do SetupSection via margin negativo). Escuro-sobre-escuro sumia no rail.
+ */
+
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin-inline: -12px;
+}
+
+.hint {
+  margin: 0;
+  padding: 0 12px 16px;
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+  line-height: 1.4;
+}
+
+/* Barra entre Logo / Fundo / Textos / Paleta / Tipografia / Cantos · hairline. */
+.root > * + * {
+  border-top: 1px solid color-mix(in srgb, var(--sl-text-primary) 12%, transparent);
+  padding: 16px;
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.heading {
+  margin: 0;
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-semibold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--sl-text-tertiary);
+}
+
+.fieldLabel {
+  display: block;
+  margin: 0 0 6px;
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-secondary);
+}
+
+/* Mesmo padrão da descrição em AcademyPersonalizePanel. */
+.textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: var(--sl-spacing-sm) var(--sl-spacing-md);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-bg-primary);
+  color: var(--sl-text-primary);
+  font: inherit;
+  font-size: var(--sl-text-sm);
+  line-height: 1.4;
+  resize: vertical;
+  min-height: 4.5rem;
+}
+
+.textarea::placeholder {
+  color: var(--sl-text-tertiary);
+}
+
+.textarea:focus {
+  outline: none;
+  border-color: var(--sl-brand-500);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--sl-brand-500) 28%, transparent);
+}
+
+.logoRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logoPreview {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 48px;
+  padding: 8px 10px;
+  border-radius: var(--sl-radius-md);
+  border: 1px solid var(--sl-border-secondary);
+  overflow: hidden;
+}
+
+.logoPreviewDefault {
+  background: color-mix(in srgb, black 20%, var(--sl-bg-secondary));
+}
+
+.logoPreviewCustom {
+  background: var(--sl-bg-secondary);
+  border-color: var(--sl-brand-500);
+}
+
+.logoImg {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.logoBrand {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.logoBrandIcon {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.logoBrandText {
+  font-size: 11px;
+  font-weight: 300;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, white 70%, transparent);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.logoActions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex-shrink: 0;
+  min-width: 0;
+}
+
+.logoBtn,
+.logoBtnGhost {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: var(--sl-radius-sm);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-medium);
+  cursor: pointer;
+}
+
+.logoBtn {
+  border: none;
+  background: var(--sl-brand-500);
+  color: var(--sl-color-white);
+}
+
+.logoBtn:hover {
+  filter: brightness(1.05);
+}
+
+.logoBtnGhost {
+  border: 1px solid var(--sl-border-secondary);
+  background: transparent;
+  color: var(--sl-text-secondary);
+}
+
+.logoBtnGhost:hover {
+  color: var(--sl-text-primary);
+  border-color: var(--sl-border-primary);
+}
+
+.logoStatus {
+  font-size: 11px;
+  color: var(--sl-text-tertiary);
+  text-align: center;
+}
+
+.hiddenInput {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.select {
+  width: 100%;
+  box-sizing: border-box;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-bg-secondary);
+  color: var(--sl-text-primary);
+  font: inherit;
+  font-size: var(--sl-text-sm);
+}
+
+.select:focus {
+  outline: none;
+  border-color: var(--sl-brand-500);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--sl-brand-500) 28%, transparent);
+}
+
+.radiusRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.radiusSample {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border: 1px solid var(--sl-border-primary);
+  background: var(--sl-bg-secondary);
+}
+
+.radiusRange {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--sl-brand-500);
+}
+
+.radiusLabels {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+}
+
+.radiusPreview {
+  padding: 12px;
+  border: 1px solid var(--sl-border-secondary);
+  background: var(--sl-bg-secondary);
+  color: var(--sl-text-secondary);
+  font-size: var(--sl-text-xs);
+  text-align: center;
+}

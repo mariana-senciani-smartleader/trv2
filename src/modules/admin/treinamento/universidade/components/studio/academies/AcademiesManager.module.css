@@ -1,0 +1,62 @@
+/* Layout only · cores/estilo vêm dos tokens do DS. Sem Tailwind, sem hex. */
+
+.wrap {
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+.name {
+  font-weight: 600;
+  color: var(--sl-text-primary);
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--sl-spacing-xl);
+  margin-bottom: var(--sl-spacing-2xl);
+}
+
+.filters > :first-child { flex: 1; min-width: 200px; }
+.statusFilter { display: grid; gap: var(--sl-spacing-sm); font-size: var(--sl-text-sm); color: var(--sl-text-secondary); }
+.statusFilter select {
+  min-height: 40px;
+  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
+  border: 1px solid var(--sl-border-primary);
+  border-radius: var(--sl-radius-md);
+  color: var(--sl-text-primary);
+  background: var(--sl-bg-primary);
+}
+.statusFilter select:focus-visible { outline: 2px solid var(--sl-brand-500); outline-offset: 2px; }
+.academyCell { display: flex; align-items: center; gap: var(--sl-spacing-lg); }
+.academyCell img { width: 48px; height: 34px; object-fit: cover; border-radius: var(--sl-radius-sm); }
+
+.muted {
+  color: var(--sl-text-tertiary);
+}
+
+/* Botão trigger do kebab · só layout + tokens de cor/hover. */
+.kebab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: var(--sl-radius-md);
+  background: transparent;
+  color: var(--sl-text-tertiary);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.kebab:hover {
+  background: var(--sl-bg-secondary);
+  color: var(--sl-text-primary);
+}
+
+.kebab:focus-visible {
+  outline: 2px solid var(--sl-border-primary);
+  outline-offset: 1px;
+}

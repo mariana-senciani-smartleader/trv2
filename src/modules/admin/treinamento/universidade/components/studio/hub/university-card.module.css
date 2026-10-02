@@ -1,0 +1,54 @@
+.wrap {
+  position: relative;
+}
+
+.changeSummary {
+  margin: var(--sl-spacing-sm) 0;
+  color: var(--sl-text-secondary);
+  font-size: var(--sl-text-xs);
+}
+
+.popover {
+  position: absolute;
+  left: 20px;
+  bottom: 64px;
+  z-index: 40;
+  min-width: 200px;
+  padding: 4px;
+  border-radius: var(--sl-radius-md);
+  border: 1px solid var(--sl-border-secondary);
+  background: var(--sl-bg-secondary);
+  box-shadow: 0 12px 32px color-mix(in srgb, black 45%, transparent);
+}
+
+.popoverItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin: 0;
+  padding: 10px 12px;
+  border: none;
+  border-radius: var(--sl-radius-sm);
+  background: transparent;
+  color: var(--sl-text-primary);
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  transition: background-color 0.15s ease;
+}
+
+.popoverItem:hover {
+  background: color-mix(in srgb, var(--sl-brand-500) 14%, transparent);
+}
+
+.popoverIcon {
+  flex-shrink: 0;
+  color: var(--sl-brand-300);
+}
+
+.popoverLabel {
+  min-width: 0;
+}

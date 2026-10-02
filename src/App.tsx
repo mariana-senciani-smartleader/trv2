@@ -22,7 +22,8 @@ import { useDevMode } from './hooks/useDevMode';
 import { useProfile } from './hooks/useProfile';
 import { useOnboarding } from './hooks/useOnboarding';
 import { SmartBoarding } from './modules/shared/onboarding/SmartBoarding';
-import { MODULE_SLUGS } from './config/navigation/routes';
+import { MODULE_SLUGS, resolveUcStudioRoute } from './config/navigation/routes';
+import { useNavigation } from './hooks/useNavigation';
 
 /* Slugs com módulo próprio · não geram rota placeholder (têm <Route> explícito
    abaixo · training/studio usam splat pras rotas internas). */
@@ -44,6 +45,18 @@ function MarketplaceRoute() {
   return currentProfile === 'admin' ? <AdminMarketplaceModule /> : <MarketplaceModule />;
 }
 
+/* Treinamento · no admin virou a Universidade (Admin Studio): toda folha abre
+   no /studio, então um deep link antigo de /training/… redireciona pra lá.
+   Líder e colaborador seguem no módulo Treinamento. */
+function TrainingRoute() {
+  const { currentProfile } = useProfile();
+  const { activeSubNavId } = useNavigation();
+  if (currentProfile === 'admin') {
+    return <Navigate to={resolveUcStudioRoute(activeSubNavId)} replace />;
+  }
+  return <TreinamentoModule />;
+}
+
 /* Roteador de módulos · compartilhado pelo AppShell e pelo SuperAdminShell. */
 function ModuleRoutes() {
   const { currentProfile } = useProfile();
@@ -54,7 +67,7 @@ function ModuleRoutes() {
       <Route path="/org-chart" element={<HierarquiaModule />} />
       <Route path="/team/org-chart" element={<HierarquiaModule />} />
       <Route path="/team/recruitment" element={<RecrutamentoModule />} />
-      <Route path="/training/*" element={<TreinamentoModule />} />
+      <Route path="/training/*" element={<TrainingRoute />} />
       <Route path="/studio/*" element={<UniversidadeCorporativaModule />} />
       <Route path="/onboarding" element={<SmartboardingModule />} />
       <Route path="/smartapps" element={<SmartAppsModule />} />

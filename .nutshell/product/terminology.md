@@ -29,6 +29,8 @@ Glossário vivo de termos do produto e da iniciativa. Mantido conforme vocabulá
 - **R&S** · Recrutamento & Seleção. SmartApp de recrutamento ponta a ponta. Ver [../modules/rs.md](../modules/rs.md). "Onda/Wave" é termo interno de planejamento, nunca aparece na tela (régua = "Disponível agora" vs "Em breve").
 - **Tipos de Pesquisa** · 7 tipos canônicos. Ver [pesquisas-types.md](pesquisas-types.md).
 - **Distribuição externa** · modo de envio de pesquisa, não tipo.
+- **Academia** · unidade de conteúdo da Universidade Corporativa (ex: Academia de Liderança). Gerenciada no Studio admin (aba Academias). Em código: `Academy`/`AcademyDraft`, nunca `Academia`. Ver [../modules/universidade.md](../modules/universidade.md).
+- **Segmentação de público** · define QUEM vê uma academia, via Smart Filter organizacional (cargos, unidades, tempo de casa, etc.). Modelo `AcademyAudience` (`mode: all | segmented`). Distinto de Acesso & Permissões (quem gerencia).
 
 ## Conceitos visuais
 
