@@ -337,3 +337,12 @@
   font-weight: var(--sl-font-semibold);
   color: var(--sl-text-primary);
 }
+
+.activityKpiValue.isWarning {
+  color: var(--sl-warning-600);
+}
+
+.moreRow {
+  display: flex;
+  justify-content: center;
+}
