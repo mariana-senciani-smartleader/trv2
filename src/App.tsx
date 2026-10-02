@@ -1,5 +1,5 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
-import { Routes, Route, Navigate } from 'react-router';
+import { Routes, Route, Navigate, useLocation } from 'react-router';
 import AppShell from './components/layout/AppShellConnector';
 import SuperAdminShell from './components/layout/superadmin/SuperAdminShell';
 import InicioModule from './modules/shared/inicio';
@@ -10,6 +10,9 @@ import UniversidadeCorporativaModule from './modules/admin/universidade-corporat
 import RecrutamentoModule from './modules/admin/recrutamento';
 import SmartboardingModule from './modules/admin/smartboarding';
 import PdiModule from './modules/collaborator/pdi';
+import MarketplaceModule from './modules/collaborator/marketplace';
+import AdminMarketplaceModule from './modules/admin/marketplace';
+import { LoginPage } from './modules/shared/auth';
 import WhiteboardWelcomeModal from './components/devmode/WhiteboardWelcomeModal';
 import DevFloatingBar from './components/devmode/DevFloatingBar';
 import { Sia, AccountTransitionOverlay } from '@smartleader/ui';
@@ -34,6 +37,13 @@ const PLACEHOLDER_PATHS = Object.values(MODULE_SLUGS)
   .filter((slug) => !REAL_ROOTS.has(slug))
   .flatMap((slug) => [`/${slug}`, `/${slug}/:sub`]);
 
+/* Marketplace · o admin gerencia as unidades de retirada; os outros perfis veem
+   a loja. Rota estática, vence o `/gamification/:sub` do placeholder. */
+function MarketplaceRoute() {
+  const { currentProfile } = useProfile();
+  return currentProfile === 'admin' ? <AdminMarketplaceModule /> : <MarketplaceModule />;
+}
+
 /* Roteador de módulos · compartilhado pelo AppShell e pelo SuperAdminShell. */
 function ModuleRoutes() {
   const { currentProfile } = useProfile();
@@ -54,6 +64,7 @@ function ModuleRoutes() {
         path="/performance/evaluations"
         element={<PdiModule relation={currentProfile === 'leader' ? 'leader' : 'self'} />}
       />
+      <Route path="/gamification/marketplace" element={<MarketplaceRoute />} />
       {PLACEHOLDER_PATHS.map((path) => (
         <Route key={path} path={path} element={<InicioModule />} />
       ))}
@@ -63,6 +74,7 @@ function ModuleRoutes() {
 }
 
 export default function App() {
+  const location = useLocation();
   const { showWelcome, siaEnabled } = useDevMode();
   const { switchAccount } = useLinkedAccounts();
   const { currentProfile } = useProfile();
@@ -114,6 +126,17 @@ export default function App() {
   }, []);
 
   const isSuperadmin = currentProfile === 'superadmin';
+  const isLoginRoute = location.pathname === '/login';
+
+  /* Proposta de login · fullscreen fora do AppShell/Sia. */
+  if (isLoginRoute) {
+    return (
+      <>
+        <LoginPage />
+        <DevFloatingBar />
+      </>
+    );
+  }
 
   /* Smart Boarding assume a tela inteira · escapa do AppShell, da Sia e dos
      overlays de troca de conta. DevFloatingBar fica disponível pra trocar

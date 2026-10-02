@@ -1,0 +1,214 @@
+/* SIA · blocos abaixo dos cards de plano · tokens only, dark-safe */
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-7xl);
+  margin-top: var(--sl-spacing-3xl);
+}
+
+.footnote {
+  margin: 0 auto;
+  max-width: 720px;
+  text-align: center;
+  font-size: var(--sl-text-xs);
+  line-height: 18px;
+  color: var(--sl-text-tertiary);
+}
+
+.packs {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sl-spacing-2xl);
+  padding: var(--sl-spacing-3xl) var(--sl-spacing-2xl);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-2xl);
+  background-color: var(--sl-bg-primary);
+}
+
+.packsHead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xs);
+  text-align: center;
+}
+
+.packsTitle {
+  margin: 0;
+  font-family: var(--sl-font-family-display);
+  font-size: var(--sl-display-xs);
+  line-height: 32px;
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.packsSubtitle {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}
+
+.packList {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 200px));
+  justify-content: center;
+  gap: var(--sl-spacing-xl);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (max-width: 640px) {
+  .packList {
+    grid-template-columns: 1fr;
+  }
+}
+
+.packCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+  padding: var(--sl-spacing-xl);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-lg);
+  background-color: var(--sl-bg-secondary);
+  text-align: center;
+}
+
+.packIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin-bottom: var(--sl-spacing-xs);
+  border-radius: var(--sl-radius-lg);
+  background-color: var(--sl-brand-50);
+  color: var(--sl-brand-600);
+}
+
+.packCredits {
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.packPrice {
+  font-family: var(--sl-font-family-display);
+  font-size: var(--sl-display-xs);
+  font-weight: var(--sl-font-bold);
+  line-height: 32px;
+  font-variant-numeric: tabular-nums;
+  color: var(--sl-text-primary);
+}
+
+.packUnit {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+}
+
+.packsFooter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  text-align: center;
+}
+
+.packsNote {
+  margin: 0;
+  max-width: 560px;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}
+
+/* "Tudo isso em qualquer plano pago" · lista de recursos (centralizada como conjunto) */
+.included {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sl-spacing-2xl);
+  padding: var(--sl-spacing-3xl) var(--sl-spacing-2xl);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-2xl);
+  background-color: var(--sl-bg-primary);
+}
+
+.includedHead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xs);
+  text-align: center;
+}
+
+.includedTitle {
+  margin: 0;
+  font-family: var(--sl-font-family-display);
+  font-size: var(--sl-display-xs);
+  line-height: 32px;
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.includedSubtitle {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}
+
+.includedList {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 280px));
+  justify-content: center;
+  gap: var(--sl-spacing-md) var(--sl-spacing-3xl);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (max-width: 1000px) {
+  .includedList {
+    grid-template-columns: repeat(2, minmax(0, 300px));
+  }
+}
+
+@media (max-width: 640px) {
+  .includedList {
+    grid-template-columns: 1fr;
+  }
+}
+
+.includedItem {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sl-spacing-sm);
+  font-size: var(--sl-text-sm);
+  line-height: 20px;
+  color: var(--sl-text-secondary);
+}
+
+.includedIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  border-radius: var(--sl-radius-full);
+  background-color: var(--sl-success-50);
+  color: var(--sl-success-600);
+  flex-shrink: 0;
+}
+
+.includedBasic {
+  margin: 0;
+  max-width: 640px;
+  text-align: center;
+  font-size: var(--sl-text-xs);
+  line-height: 18px;
+  color: var(--sl-text-tertiary);
+}
