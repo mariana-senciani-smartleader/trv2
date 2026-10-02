@@ -44,13 +44,17 @@
      paravam nos 1440px, e a coluna não fechava. */
   max-width: var(--sl-container-max-width);
   margin: 0 auto;
-  padding: 0 var(--sl-spacing-4xl) var(--sl-spacing-3xl);
+  /* Rodapé em `5xl` · com `3xl` o bloco de identidade encostava na fileira
+     de abas e os dois liam como uma coisa só. */
+  padding: 0 var(--sl-spacing-4xl) var(--sl-spacing-5xl);
 }
 
 .identityGroup {
   display: flex;
   align-items: flex-end;
-  gap: var(--sl-spacing-3xl);
+  /* `xl` e não `3xl` · com 24px a coluna de texto flutuava longe da foto e
+     as duas liam como peças separadas em vez de uma identidade só. */
+  gap: var(--sl-spacing-xl);
   min-width: 0;
 }
 
@@ -59,7 +63,7 @@
   /* Precisa ser posicionado: `.cover` é `position: relative` (pro botão de
      trocar capa) e elemento posicionado pinta acima de conteúdo não
      posicionado · sem isso a capa cobre justamente a parte sobreposta do
-     avatar, anel branco incluso. */
+     avatar. */
   position: relative;
   z-index: 1;
   width: 160px;
@@ -69,17 +73,27 @@
      então essa sobreposição também define a folga entre nome/média e a borda
      da capa: sobram 112px de avatar abaixo dela. Mexer num, mexe no outro. */
   margin-top: -48px;
-  /* Anel de destaque · a sombra dá o recorte que o branco puro perde sobre
-     capas claras (o gradiente padrão é pastel). */
+  /* Anel branco em três lados, **sem o de baixo** e **sem sombra**.
+     Sem sombra, a única parte do anel que aparece é a que está sobre a capa ·
+     abaixo da linha da capa é branco sobre branco. A forma branca fica só na
+     metade de cima da foto, que é exatamente onde ela tem trabalho: recortar
+     a imagem do gradiente. A sombra desenhava uma silhueta em volta da foto
+     inteira, inclusive na parte que já está no fundo branco. */
   border: 5px solid var(--sl-bg-primary);
+  border-bottom: none;
   border-radius: var(--sl-radius-md);
-  box-shadow: var(--sl-shadow-sm);
   background: var(--sl-gray-100);
   object-fit: cover;
 }
 
 .identityText {
   min-width: 0;
+  /* Alinhamento ÓTICO com a base da foto. `align-items: flex-end` casa as
+     CAIXAS, e a caixa da última linha termina ~5px abaixo da tinta (meia
+     entrelinha + descendente da fonte) · na tela o texto lia flutuando acima
+     da borda da foto. A margem negativa desce o bloco por esses 5px, pondo a
+     linha de base do texto na borda de baixo da imagem. */
+  margin-bottom: -5px;
 }
 
 .nameRow {
@@ -102,11 +116,7 @@
 }
 
 .meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--sl-spacing-md);
-  margin: var(--sl-spacing-sm) 0 0;
+  margin: 2px 0 0;
   font-family: var(--sl-font-family-body);
   font-size: var(--sl-text-sm);
   font-weight: var(--sl-font-regular);
@@ -119,11 +129,7 @@
   color: var(--sl-text-secondary);
 }
 
-.divider {
-  width: 1px;
-  height: 14px;
-  background: var(--sl-border-primary);
-}
+
 
 .score {
   flex-shrink: 0;

@@ -80,14 +80,13 @@ export function ProfileHero({
               {isComplete && <ProfileCompleteBadge />}
             </div>
 
+            {/* Cargo e liderança em linhas próprias · lado a lado com um
+                divisor no meio, a identidade virava uma faixa larga e rala
+                embaixo do nome. Empilhadas, nome, cargo e líder leem como um
+                bloco de texto só. */}
+            <p className={styles.meta}>{profile.role}, {profile.area}</p>
             <p className={styles.meta}>
-              <span>
-                {profile.role}, {profile.area}
-              </span>
-              <span className={styles.divider} aria-hidden="true" />
-              <span>
-                <strong className={styles.metaStrong}>Líder Direto:</strong> {profile.managerName}
-              </span>
+              <strong className={styles.metaStrong}>Líder Direto:</strong> {profile.managerName}
             </p>
           </div>
         </div>

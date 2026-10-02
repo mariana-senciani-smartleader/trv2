@@ -108,13 +108,41 @@ em 64px · o header pede quadrado de 140px. Proposta de `shape` + tamanhos maior
 em `.sml-ui-pending/avatar-square-shape.md`.
 
 **Avatar sobrepondo a capa.** 160px, sobe 48px (30% da altura) pra dentro da
-capa, com anel de 5px em `--sl-bg-primary` e `--sl-shadow-sm`. O anel sozinho
-não dá conta: sobre a capa gradiente pastel, branco no branco não recorta · é a
-sombra que faz a foto ler como "em cima" da capa.
+capa, com anel branco de 5px em **três lados** (`border-bottom: none`) e
+**sem sombra**.
+
+Sem sombra, a única parte do anel que aparece é a que está sobre a capa (48px
+de altura) · abaixo da linha da capa é branco sobre branco. A forma branca
+fica só na metade de cima da foto, que é exatamente onde ela tem trabalho:
+recortar a imagem do gradiente. A sombra desenhava uma silhueta em volta da
+foto **inteira**, inclusive na metade que já está sobre fundo branco e não
+precisa de recorte nenhum.
+
+O lado de baixo do anel saiu pelo mesmo motivo de sempre ser invisível, com um
+efeito colateral ruim: ele empurrava a imagem 5px pra cima e desalinhava a
+base da foto da linha de base do texto ao lado.
 
 Precisa de `position: relative; z-index: 1`, senão a `.cover` (que é
 `position: relative` por causa do botão de trocar capa) pinta por cima e come
 justamente a parte sobreposta. Detalhe em `../conventions/css.md` (Gotchas).
+
+**Nome, cargo e líder são um bloco de texto empilhado.** Cargo e liderança
+ficavam lado a lado com um divisor vertical no meio, e a identidade virava uma
+faixa larga e rala embaixo do nome · as informações liam soltas. Em três
+linhas, elas leem como um bloco só, e como a faixa alinha pelo rodapé o bloco
+cresce **pra cima**, ocupando o vazio que sobrava ao lado da foto.
+
+A folga do bloco até a fileira de abas é `5xl` (40px). Com `3xl` o texto
+encostava nas abas e os dois liam como uma coisa só.
+
+**O bloco alinha pela linha de base, não pela caixa.** `align-items: flex-end`
+casa as **caixas**, e a caixa da última linha termina ~5px abaixo da tinta
+(meia entrelinha + descendente da fonte) · na tela o texto lia flutuando acima
+da borda da foto, mesmo com os dois `bottom` medindo o mesmo número.
+`margin-bottom: -5px` no `.identityText` desce o bloco por essa diferença.
+Confirmado com marcador de linha de base (um `inline-block` de altura zero em
+`vertical-align: baseline` senta com a borda de baixo na baseline): base do
+texto e base da foto nos mesmos 332px.
 
 **A folga entre capa e nome vem do alinhamento pelo rodapé.** A faixa de
 identidade usa `align-items: flex-end`, então quem controla a distância do nome
