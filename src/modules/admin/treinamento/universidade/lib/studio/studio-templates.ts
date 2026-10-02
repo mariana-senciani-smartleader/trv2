@@ -20,6 +20,37 @@ function bid() { return generateBlockId() }
 
 export const STUDIO_TEMPLATES: StudioTemplate[] = [
   {
+    id: "tpl-univ-iniciante",
+    name: "Início rápido",
+    description: "Composição enxuta pra começar: hero com busca, conteúdos em destaque, linhas de academias e uma trilha em destaque.",
+    category: "Universidade",
+    scope: "university",
+    tags: ["Recomendado", "Iniciante"],
+    thumbnail: "/images/university-hero-person.png",
+    suggestedThemeId: "smartleader-dark",
+    config: {
+      components: [],
+      themeId: "smartleader-dark",
+      landing: {
+        // Composição por seções reais da UniversityLanding (a busca vive dentro
+        // do hero). Ver lib/studio/landing-sections.ts · LANDING_SECTIONS.
+        sectionOrder: [
+          "hero",
+          "academy-destaques",
+          "category.comercial",
+          "featured-trail",
+          "category.tech-inovacao",
+        ],
+        sectionVisibility: {
+          "category.recomendada": false,
+          "uc-promo": false,
+          "academy-showcase": false,
+          "learning-trails": false,
+        },
+      },
+    },
+  },
+  {
     id: "tpl-universidade",
     name: "Padrão Smartleader",
     description: "Layout original da landing: hero com pessoa, Feita para você, Promo UC, Showcase e linhas de academias por categoria.",
@@ -156,6 +187,86 @@ export const STUDIO_TEMPLATES: StudioTemplate[] = [
           "comercial": "Conhecimentos aplicados de gestão comercial",
           "tech-inovacao": "Fundamentos e práticas para a transformação digital",
         },
+      },
+    },
+  },
+  {
+    id: "tpl-acad-iniciante",
+    name: "Academia essencial",
+    description: "Página de academia enxuta: banner, abas, destaques, linhas por categoria, trilha em destaque e favoritos.",
+    category: "Academia",
+    scope: "academy",
+    tags: ["Recomendado", "Iniciante"],
+    thumbnail: "/images/academy-lideranca.jpg",
+    suggestedThemeId: "bold-tech-light",
+    config: {
+      components: [],
+      themeId: "bold-tech-light",
+      // Composição por seções reais da página da academia (HeroSection).
+      // Ver lib/studio/academy-sections.ts · ACADEMY_SECTIONS.
+      academyContent: {
+        hero: {
+          backgroundImage: "/images/academy-lideranca.jpg",
+          showTopBadge: true,
+        },
+        sectionOrder: ["hero", "tabs", "destaques", "category-rows", "trilhas-featured", "favoritos"],
+        sectionVisibility: {
+          "continue-watching": false,
+          "trilhas-grid": false,
+        },
+      },
+    },
+  },
+  {
+    id: "tpl-acad-completa",
+    name: "Academia completa",
+    description:
+      "Layout completo com primary roxo: trilhas em destaque no topo, carrossel, continue assistindo, categorias, grade e favoritos.",
+    category: "Academia",
+    scope: "academy",
+    tags: ["Completo"],
+    thumbnail: "/images/academy-alta-performance.jpg",
+    suggestedThemeId: "amethyst-dark",
+    config: {
+      components: [],
+      themeId: "amethyst-dark",
+      academyContent: {
+        hero: {
+          backgroundImage: "/images/academy-alta-performance.jpg",
+          showTopBadge: true,
+          showSeriesBadge: true,
+          seriesLabel: "Series",
+          topBadgeText: "TOP 10",
+        },
+        tabs: {
+          conteudoLabel: "Todos",
+          conteudosLabel: "Conteúdos",
+          trilhasLabel: "Trilhas",
+          favoritosLabel: "Meus Favoritos",
+        },
+        textOverrides: {
+          "trilhas-featured.title": "Trilha em destaque",
+          "trilhas-featured.subtitle": "Comece pela jornada principal da academia",
+          "destaques.title": "Em alta agora",
+          "destaques.subtitle": "Carrossel com os conteúdos mais relevantes",
+          "row.continue-watching.title": "Continue de onde parou",
+          "row.continue-watching.subtitle": "Retome seus conteúdos em andamento",
+          "category-rows.title": "Explore por categoria",
+          "trilhas-grid.title": "Mais trilhas",
+          "favoritos.title": "Meus Favoritos",
+        },
+        // Ordem distinta da essencial · trilhas sobem pra cima do carrossel.
+        sectionOrder: [
+          "hero",
+          "tabs",
+          "trilhas-featured",
+          "trilhas-grid",
+          "destaques",
+          "continue-watching",
+          "category-rows",
+          "favoritos",
+        ],
+        sectionVisibility: {},
       },
     },
   },

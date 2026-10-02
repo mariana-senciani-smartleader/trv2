@@ -3,6 +3,7 @@ import { useEffect, useState } from "react"
 import { Calendar, Copy, Mail, Download } from "lucide-react"
 import type { VideoContent, Episode } from "@/lib/content-data"
 import { useFavorites } from "@/components/favorites-context"
+import { usePreviewActivity } from '@/hooks/use-preview-activity'
 import { RecommendModal } from "@/components/recommend-modal"
 import { getRecommendationsForContent } from "@/lib/recommendations-data"
 import { cn } from "@/lib/utils"
@@ -67,7 +68,7 @@ function buildModules(episodes: Episode[], progressPct: number) {
   for (let i = 0; i < episodes.length; i += perModule) {
     const chunk = episodes.slice(i, i + perModule)
     const moduleNum = modules.length + 1
-    const moduleComplete = chunk.every((_, j) => progressPct >= ((i + j) / episodes.length) * 100)
+    const moduleComplete = chunk.every((_, j) => progressPct >= ((i + j + 1) / episodes.length) * 100)
     modules.push({
       title: `Módulo ${moduleNum}${moduleComplete ? " - Completo" : ""}`,
       items: chunk.map((ep, j) => ({
@@ -251,6 +252,7 @@ const CONTENT_VERSIONS_ALUNO: ContentVersionBlock[] = [
 ]
 
 export function VideoDetailModal({ content, onClose, initialTab = "sobre", onPlayEpisode }: VideoDetailModalProps) {
+  const previewActivity = usePreviewActivity()
   const [activeTab, setActiveTab] = useState<"sobre" | "certificado" | "forum" | "versoes">(
     initialTab === "episodes" || initialTab === "learning" ? "sobre" : (initialTab ?? "sobre")
   )
@@ -282,7 +284,7 @@ export function VideoDetailModal({ content, onClose, initialTab = "sobre", onPla
 
   const episodes = content.episodes ?? []
   const tags = content.tags ?? []
-  const progress = content.progress ?? 70
+  const progress = previewActivity?.progressFor(content.id) ?? content.progress ?? 70
   const durationHours = Math.round((episodes.length * 18) / 60) || 15
   const rating = 4.5
   const creator = content.cast?.[0] ?? "David Wallace"
@@ -335,7 +337,7 @@ export function VideoDetailModal({ content, onClose, initialTab = "sobre", onPla
   }
 
   // Certificate: dynamic data (course = content; user/org from placeholders until wired)
-  const certificateRecipientName = "Nome do colaborador"
+  const certificateRecipientName = previewActivity?.personName ?? "Nome do colaborador"
   const certificateProgramName = content.title
   const certificateDate = typeof window !== "undefined" ? new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }) : "MONTH, DAY YEAR"
   const certificateSignatory = "Signatory Name, Signatory Title"
@@ -456,7 +458,11 @@ export function VideoDetailModal({ content, onClose, initialTab = "sobre", onPla
       <ContentProgressCard
         contentTitle={content.title}
         progress={progress}
-        onContinue={playFirstEpisode}
+        continueLabel={progress === 0 ? 'Iniciar conteúdo' : progress >= 100 ? 'Rever conteúdo' : 'Continuar de onde parou'}
+        onContinue={() => {
+          const next = progress >= 100 ? 0 : Math.min(episodes.length - 1, Math.floor(episodes.length * progress / 100))
+          if (episodes[next]) onPlayEpisode?.(episodes[next], content)
+        }}
       />
 
       <SidebarAccordionPanel
@@ -509,11 +515,11 @@ export function VideoDetailModal({ content, onClose, initialTab = "sobre", onPla
             isFavorite={isFavorite(content.id)}
             onFavoriteToggle={() => toggleFavorite(content.id)}
             shareActions={shareActions}
-            onRecommend={() => setRecommendOpen(true)}
+            onRecommend={previewActivity ? undefined : () => setRecommendOpen(true)}
           />
         </div>
 
-        {recs.length > 0 && (
+        {!previewActivity && recs.length > 0 && (
           <div className="mb-4">
             <RecommendationBanner
               recommenders={uniqueRecommenders}
@@ -591,7 +597,7 @@ export function VideoDetailModal({ content, onClose, initialTab = "sobre", onPla
                 onCommentTextChange={setCommentText}
                 onSend={handleSendComment}
                 onLike={handleLikeComment}
-                onModerate={() => {}}
+                onModerate={previewActivity ? undefined : () => {}}
                 className="mb-8"
               />
             </div>
@@ -600,6 +606,7 @@ export function VideoDetailModal({ content, onClose, initialTab = "sobre", onPla
           {activeTab === "certificado" && (
             <div className="space-y-6">
               <h2 className="text-foreground font-bold text-lg">Certificado</h2>
+              {previewActivity && progress < 100 ? <p>Conclua o conteúdo para liberar seu certificado. Nesta jornada demonstrativa, seu progresso é de {progress}%.</p> : <>
               <p className="text-muted-foreground text-sm">
                 Seu certificado está disponível para download e compartilhamento.
               </p>
@@ -612,8 +619,9 @@ export function VideoDetailModal({ content, onClose, initialTab = "sobre", onPla
               <CertificateActionsBar
                 onDownload={handleDownloadCertificate}
                 shareActions={shareActions}
-                onRecommend={() => setRecommendOpen(true)}
+                onRecommend={previewActivity ? undefined : () => setRecommendOpen(true)}
               />
+              </>}
             </div>
           )}
 
@@ -627,7 +635,7 @@ export function VideoDetailModal({ content, onClose, initialTab = "sobre", onPla
 
           {activeTab === "versoes" && (
             <div className="space-y-6">
-              <div className="flex flex-wrap items-center gap-2 border-b border-border pb-3">
+              {!previewActivity && <div className="flex flex-wrap items-center gap-2 border-b border-border pb-3">
                 <span className="text-sm font-medium text-muted-foreground mr-2">Visualização:</span>
                 <SegmentedControl
                   options={[
@@ -638,10 +646,10 @@ export function VideoDetailModal({ content, onClose, initialTab = "sobre", onPla
                   onChange={setVersoesView}
                   ariaLabel="Visualização das versões"
                 />
-              </div>
+              </div>}
               {versoesView === "usuario" ? (
                 <ContentVersionTimeline
-                  versions={CONTENT_VERSIONS_ALUNO.map((v) => ({ ...v, contentTitle: content.title || "Conteúdo" }))}
+                  versions={previewActivity ? [{ ...CONTENT_VERSIONS_ALUNO[0], contentTitle: content.title, progress, certificadoDisponivel: progress === 100 }] : CONTENT_VERSIONS_ALUNO.map((v) => ({ ...v, contentTitle: content.title || "Conteúdo" }))}
                   onDownloadCertificate={handleDownloadCertificateForVersion}
                   onViewCertificate={handleViewCertificateForVersion}
                 />

@@ -18,6 +18,7 @@ export type AcademySectionIconName =
   | "Play"
   | "BookOpen"
   | "Route"
+  | "LayoutGrid"
   | "Heart"
 
 export interface AcademySectionInfo {
@@ -47,13 +48,18 @@ export const ACADEMY_SECTIONS: AcademySectionInfo[] = [
   {
     id: "tabs",
     label: "Abas",
-    description: "Navegação entre Conteúdo, Trilhas e Meus Favoritos",
+    description: "Navegação entre Todos, Conteúdos, Trilhas e Meus Favoritos",
     iconName: "LayoutPanelLeft",
+    /**
+     * Ancorada sob o banner · a página da academia é tabbed; as abas não
+     * entram na reordenação vertical das seções de conteúdo.
+     */
+    pinned: true,
   },
   {
     id: "destaques",
     label: "Destaques (carrossel)",
-    description: "Carrossel horizontal com auto-scroll de conteúdos em destaque",
+    description: "Seleção editorial: adicionar, remover e ordenar conteúdos em destaque",
     iconName: "Star",
   },
   {
@@ -78,7 +84,7 @@ export const ACADEMY_SECTIONS: AcademySectionInfo[] = [
     id: "trilhas-grid",
     label: "Grid de trilhas",
     description: "Grade de cards com as demais trilhas disponíveis",
-    iconName: "Route",
+    iconName: "LayoutGrid",
   },
   {
     id: "favoritos",
@@ -90,4 +96,76 @@ export const ACADEMY_SECTIONS: AcademySectionInfo[] = [
 
 export function getAcademySectionInfo(id: string): AcademySectionInfo | undefined {
   return ACADEMY_SECTIONS.find((s) => s.id === id)
+}
+
+/**
+ * Campos de título/subtítulo editáveis no wizard (e espelhados na prévia via
+ * `academyContent.textOverrides`). Seções sem entrada (ex.: abas) mantêm o
+ * rótulo/descrição do catálogo — não há um único título na página.
+ */
+export interface AcademySectionCopyFields {
+  titleKey: string
+  subtitleKey: string
+  defaultTitle: string
+  defaultSubtitle: string
+}
+
+export const ACADEMY_SECTION_COPY: Partial<
+  Record<string, AcademySectionCopyFields>
+> = {
+  tabs: {
+    titleKey: "tabs.conteudo",
+    subtitleKey: "tabs.trilhas",
+    defaultTitle: "Todos",
+    defaultSubtitle: "Trilhas",
+  },
+  hero: {
+    titleKey: "hero.title",
+    subtitleKey: "hero.description",
+    defaultTitle: "",
+    defaultSubtitle: "",
+  },
+  destaques: {
+    titleKey: "destaques.title",
+    subtitleKey: "destaques.subtitle",
+    defaultTitle: "Destaques",
+    defaultSubtitle: "Conteúdos selecionados pela academia",
+  },
+  "continue-watching": {
+    titleKey: "row.continue-watching.title",
+    subtitleKey: "row.continue-watching.subtitle",
+    defaultTitle: "Continue sua Jornada",
+    defaultSubtitle: "Retome de onde parou",
+  },
+  "category-rows": {
+    titleKey: "category-rows.title",
+    subtitleKey: "category-rows.subtitle",
+    defaultTitle: "Explore por categoria",
+    defaultSubtitle: "Linhas horizontais agrupando conteúdos por categoria",
+  },
+  "trilhas-featured": {
+    titleKey: "trilhas-featured.title",
+    subtitleKey: "trilhas-featured.subtitle",
+    defaultTitle: "Trilha em destaque",
+    defaultSubtitle: "A principal jornada de aprendizado da academia",
+  },
+  "trilhas-grid": {
+    titleKey: "trilhas-grid.title",
+    subtitleKey: "trilhas-grid.subtitle",
+    defaultTitle: "Outras trilhas",
+    defaultSubtitle: "Explore as demais trilhas disponíveis",
+  },
+  favoritos: {
+    titleKey: "favoritos.title",
+    subtitleKey: "favoritos.subtitle",
+    defaultTitle: "Meus Favoritos",
+    defaultSubtitle:
+      "Conteúdos que você marcou com o coração aparecem aqui.",
+  },
+}
+
+export function getAcademySectionCopy(
+  id: string,
+): AcademySectionCopyFields | undefined {
+  return ACADEMY_SECTION_COPY[id]
 }
