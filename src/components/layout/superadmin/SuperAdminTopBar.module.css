@@ -111,6 +111,34 @@
   outline-offset: 2px;
 }
 
+/* Botão dev-only · reabre a DevFloatingBar quando fechada. Verde da identidade
+   de dev pra deixar claro que é controle de desenvolvedor. */
+.devReopen {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--sl-radius-sm, 8px);
+  background: transparent;
+  color: var(--sl-dev-grad-superadmin-to, var(--sl-text-tertiary));
+  cursor: pointer;
+  line-height: 0;
+  transition: background-color var(--sl-superadmin-motion), transform var(--sl-superadmin-motion);
+}
+
+.devReopen:hover {
+  background-color: var(--sl-bg-secondary);
+  transform: scale(1.05);
+}
+
+.devReopen:focus-visible {
+  outline: 2px solid var(--sl-brand-600);
+  outline-offset: 2px;
+}
+
 .dropdownAnchor {
   position: relative;
   display: inline-flex;

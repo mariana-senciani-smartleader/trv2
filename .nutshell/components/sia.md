@@ -15,7 +15,7 @@ Modal de chat conversacional + ecossistema de skills · disparado pelo `onSiaCli
 
 ## Visão geral
 
-A SIA é uma persona única (não multi-agent) que ativa **skills** plugáveis · um modelo VS Code Extensions / ChatGPT GPTs adaptado pra gestão de pessoas. Cliente Smartleader tem 5 skills nativas curadas (Pesquisas Pulse, PDI Builder, Clima Analyzer, Feedback Coach, NR-1 Compliance) e pode criar skills custom com base de conhecimento própria (arquivos, URLs, APIs).
+A SIA é uma persona única (não multi-agent) que ativa **skills** plugáveis · um modelo VS Code Extensions / ChatGPT GPTs adaptado pra gestão de pessoas. Cliente Smartleader tem 5 skills nativas curadas (PDI Builder, SmartCoach, Post Builder, FB Builder, Recognition Builder) e pode criar skills custom com base de conhecimento própria (arquivos, URLs, APIs).
 
 Cada mensagem usa um conjunto de skills decidido na hora · não há "skills ativas globais" persistentes. Skills entram na resposta via:
 

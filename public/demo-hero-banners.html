@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hero Banners por Cliente</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0f0f0f;
+      color: #fff;
+      padding: 24px;
+      margin: 0;
+    }
+    h1 { margin: 0 0 24px; font-size: 1.5rem; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 24px;
+    }
+    .card {
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid #333;
+    }
+    .card-img {
+      width: 100%;
+      aspect-ratio: 16/9;
+      object-fit: cover;
+      display: block;
+    }
+    .card-label {
+      padding: 12px 16px;
+      background: #1a1a1a;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .card-desc { font-size: 12px; color: #888; margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <h1>Hero Banners — Universidade Corporativa por Cliente</h1>
+  <p style="color: #888; margin-bottom: 24px;">Estas são as capas usadas quando você seleciona cada empresa no header da aplicação.</p>
+  <div class="grid">
+    <div class="card">
+      <img src="/images/university-hero-person.png" alt="Smartleader" class="card-img">
+      <div class="card-label">Smartleader <span class="card-desc">(tema default)</span></div>
+    </div>
+    <div class="card">
+      <img src="/images/vivara-hero.jpg" alt="Vivara" class="card-img">
+      <div class="card-label">Vivara</div>
+    </div>
+    <div class="card">
+      <img src="/images/torra-hero.jpg" alt="Torra Torra" class="card-img">
+      <div class="card-label">Torra Torra</div>
+    </div>
+    <div class="card">
+      <img src="/images/alife-hero.jpg" alt="Alife" class="card-img">
+      <div class="card-label">Alife</div>
+    </div>
+    <div class="card">
+      <img src="/images/estapar-hero.jpg" alt="Estapar" class="card-img">
+      <div class="card-label">Estapar</div>
+    </div>
+    <div class="card">
+      <img src="/images/consigaz-hero.jpg" alt="Consigaz" class="card-img">
+      <div class="card-label">Consigaz</div>
+    </div>
+    <div class="card">
+      <img src="/images/aviva-hero.jpg" alt="Aviva" class="card-img">
+      <div class="card-label">Aviva</div>
+    </div>
+    <div class="card">
+      <img src="/images/semparar-hero.jpg" alt="Sem Parar" class="card-img">
+      <div class="card-label">Sem Parar</div>
+    </div>
+    <div class="card">
+      <img src="/images/ancor-hero.jpg" alt="Amcor" class="card-img">
+      <div class="card-label">Amcor</div>
+    </div>
+    <div class="card">
+      <img src="/images/am-hero.jpg" alt="Alvarez & Marsal" class="card-img">
+      <div class="card-label">Alvarez & Marsal</div>
+    </div>
+    <div class="card">
+      <img src="/images/milkymoo-hero.jpg" alt="Milky Moo" class="card-img">
+      <div class="card-label">Milky Moo</div>
+    </div>
+    <div class="card">
+      <img src="/images/thyssen-hero.jpg" alt="thyssenkrupp" class="card-img">
+      <div class="card-label">thyssenkrupp</div>
+    </div>
+  </div>
+</body>
+</html>

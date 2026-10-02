@@ -1,0 +1,132 @@
+/* Painel da arte do login.
+
+   Cores fixas de propósito: o painel é uma fotografia, idêntica em light e dark
+   (dark-mode.md · item 5 · "elemento com cor fixa, hardcode justificado"). Em vez
+   de espalhar hex pelo arquivo, ficam em custom properties locais · mesmo padrão
+   da paleta da Jornada. Nada aqui é temável por definição.
+
+   A foto usa cover em TODA resolução: preenche o painel inteiro sem faixa vazia,
+   seja ele largo (monitor ultrawide) ou estreito e alto (tablet em retrato). O
+   recorte é centralizado, então a pessoa permanece enquadrada nos dois extremos. */
+.aside {
+  --auth-art-backdrop: #123b37;
+  --auth-art-ink: #ffffff;
+  --auth-art-ink-muted: rgb(255 255 255 / 85%);
+  --auth-art-scrim-diagonal-strong: rgb(5 33 31 / 38%);
+  --auth-art-scrim-diagonal-soft: rgb(5 33 31 / 10%);
+  --auth-art-scrim-bottom: rgb(7 31 35 / 32%);
+
+  position: relative;
+  display: none;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+  isolation: isolate;
+  background-color: var(--auth-art-backdrop);
+  font-family: var(--sl-font-family-body);
+}
+
+/* Mesmo limiar do app: abaixo de 768px a arte sai e sobra só o formulário. */
+@media (min-width: 768px) {
+  .aside {
+    display: block;
+  }
+}
+
+.art,
+.scrim {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.art {
+  object-fit: cover;
+  object-position: center;
+}
+
+.scrim {
+  pointer-events: none;
+  background:
+    linear-gradient(
+      115deg,
+      var(--auth-art-scrim-diagonal-strong) 0%,
+      var(--auth-art-scrim-diagonal-soft) 35%,
+      transparent 55%
+    ),
+    linear-gradient(0deg, var(--auth-art-scrim-bottom), transparent 27%);
+}
+
+.heroCopy {
+  position: absolute;
+  z-index: 1;
+  top: 8.2%;
+  left: 4.8%;
+  width: min(39%, 450px);
+  color: var(--auth-art-ink);
+}
+
+.heading {
+  margin: 0;
+  color: var(--auth-art-ink);
+  font-size: clamp(25px, 2.15vw, 34px);
+  font-weight: var(--sl-font-bold);
+  line-height: 1.22;
+  letter-spacing: -0.015em;
+}
+
+.heading span {
+  display: block;
+}
+
+.description {
+  max-width: 400px;
+  margin: var(--sl-spacing-2xl) 0 0;
+  color: var(--auth-art-ink-muted);
+  font-size: clamp(15px, 1.25vw, 20px);
+  font-weight: var(--sl-font-regular);
+  line-height: 1.4;
+}
+
+.insights {
+  position: absolute;
+  top: 48%;
+  right: 9%;
+  width: clamp(250px, 25%, 320px);
+}
+
+/* Painel estreito (768px a 1023px): o texto passa a ocupar a largura útil e o
+   carrossel sai · não há espaço horizontal pra ele sem cobrir a pessoa. */
+@media (max-width: 1023px) {
+  .heroCopy {
+    top: 6%;
+    width: min(78%, 420px);
+  }
+
+  .insights {
+    display: none;
+  }
+}
+
+/* Painel baixo: sobe o texto e recolhe o respiro pra nada encostar na borda. */
+@media (max-height: 700px) {
+  .heroCopy {
+    top: 5%;
+  }
+
+  .heading {
+    font-size: clamp(22px, 1.9vw, 27px);
+  }
+
+  .description {
+    margin-top: var(--sl-spacing-lg);
+    font-size: 15px;
+  }
+
+  .insights {
+    top: auto;
+    bottom: 8%;
+  }
+}

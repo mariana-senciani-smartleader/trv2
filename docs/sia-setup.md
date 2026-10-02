@@ -17,7 +17,7 @@ Desde 2026-05-10 (Fase 3 do sync com `@smartleader/ui`), a SIA está dividida em
 | Camada | Onde vive | O que é |
 |---|---|---|
 | **Infra de UI** | `@smartleader/ui/specials/Sia/` | `<Sia />`, `<SiaProvider>`, `createWhisperTranscriber`, hooks (`useSia`, `useSiaActions`), helpers genéricos (`lookupSkill`, `combineInstalledSkills`...), types públicos. Atualizar = bump da lib |
-| **Conteúdo de produto** | `src/config/siaSystemSkills.ts` | 5 skills Smartleader (Pulse, PDI, Clima, Feedback, NR-1) + `MODULE_TO_SUGGESTED_SKILLS` + `SUGGESTED_PROMPTS`. Refinar = editar arquivo + deploy do Nutshell |
+| **Conteúdo de produto** | `src/config/siaSystemSkills.ts` | 5 skills Smartleader (PDI Builder, SmartCoach, Post Builder, FB Builder, Recognition Builder) + `MODULE_TO_SUGGESTED_SKILLS` + `SUGGESTED_PROMPTS`. Refinar = editar arquivo + deploy do Nutshell |
 | **Bridge transcribe** | `src/config/siaTranscribe.ts` | Mock canned em dev · `createWhisperTranscriber({url, authToken})` quando `VITE_SIA_TRANSCRIBE_URL` setada |
 | **Bridge Navigation** | `src/contexts/SiaBridge.tsx` | Wraps `SiaProvider` lendo `activeModuleId` do NavigationContext pra contextualizar welcome chips |
 
@@ -30,7 +30,7 @@ Tudo abaixo já funciona com mocks · UI completa, persistência local, fluxos v
 | Domínio | Status | Onde |
 |---|---|---|
 | Modal SIA completo · header, sidebar, chat, welcome, manager, edit/detail de skill | ✅ | `@smartleader/ui/specials/Sia/` |
-| 5 system skills (Pulse, PDI, Clima, Feedback, NR-1) com markdown rico de detalhes | ✅ | `src/config/siaSystemSkills.ts` (Nutshell) |
+| 5 system skills (PDI Builder, SmartCoach, Post Builder, FB Builder, Recognition Builder) com markdown rico de detalhes | ✅ | `src/config/siaSystemSkills.ts` (Nutshell) |
 | Custom skills CRUD com KB (Arquivos, URLs, APIs · só metadata) | ✅ | pacote · `specials/Sia/components/skills/` |
 | Slash menu `/skill` inline · completa o slug, mantém texto, multi-skill por mensagem | ✅ | pacote · `specials/Sia/components/input/` |
 | Smart skill resolution · explicit + chat-history auto + decline persistido | ✅ | pacote · `specials/Sia/SiaProvider.tsx` |

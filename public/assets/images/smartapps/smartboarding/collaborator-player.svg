@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" font-family="Inter, system-ui, sans-serif">
+  <defs>
+    <linearGradient id="cpBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6f4ff"/><stop offset="1" stop-color="#fafafa"/></linearGradient>
+    <linearGradient id="cpBrand" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366f1"/><stop offset="1" stop-color="#0ea5e9"/></linearGradient>
+    <linearGradient id="cpBar" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6366f1"/><stop offset="1" stop-color="#0ea5e9"/></linearGradient>
+  </defs>
+  <rect width="960" height="540" fill="url(#cpBg)"/>
+  <text x="480" y="56" text-anchor="middle" font-size="20" font-weight="700" fill="#181d27">A experiência do novo colaborador</text>
+  <text x="480" y="78" text-anchor="middle" font-size="12" fill="#717680">Passo a passo guiado no celular, com o RH acompanhando em tempo real</text>
+
+  <!-- LEFT: steps -->
+  <rect x="56" y="124" width="250" height="360" rx="14" fill="white" stroke="#e9eaeb"/>
+  <text x="80" y="156" font-size="14" font-weight="700" fill="#181d27">Etapas</text>
+  <line x1="92" y1="190" x2="92" y2="418" stroke="#e9eaeb" stroke-width="2"/>
+  <circle cx="92" cy="190" r="8" fill="#17b26a"/><text x="92" y="194" text-anchor="middle" font-size="9" fill="white">✓</text>
+  <text x="112" y="194" font-size="11" fill="#181d27">Boas-vindas</text>
+  <circle cx="92" cy="226" r="8" fill="#17b26a"/><text x="92" y="230" text-anchor="middle" font-size="9" fill="white">✓</text>
+  <text x="112" y="230" font-size="11" fill="#181d27">Sua foto</text>
+  <circle cx="92" cy="262" r="8" fill="#17b26a"/><text x="92" y="266" text-anchor="middle" font-size="9" fill="white">✓</text>
+  <text x="112" y="266" font-size="11" fill="#181d27">O que nos move</text>
+  <circle cx="92" cy="298" r="8" fill="#17b26a"/><text x="92" y="302" text-anchor="middle" font-size="9" fill="white">✓</text>
+  <text x="112" y="302" font-size="11" fill="#181d27">Conheça o time</text>
+  <rect x="76" y="318" width="214" height="30" rx="8" fill="#eff8ff"/>
+  <circle cx="92" cy="333" r="8" fill="#1570ef"/><text x="92" y="337" text-anchor="middle" font-size="9" font-weight="700" fill="white">5</text>
+  <text x="112" y="337" font-size="11" font-weight="700" fill="#1570ef">Seus documentos</text>
+  <circle cx="92" cy="370" r="8" fill="#f2f4f7" stroke="#d0d5dd"/>
+  <text x="112" y="374" font-size="11" fill="#98a2b3">Sua assinatura</text>
+  <circle cx="92" cy="406" r="8" fill="#f2f4f7" stroke="#d0d5dd"/>
+  <text x="112" y="410" font-size="11" fill="#98a2b3">Termos de aceite</text>
+  <text x="112" y="440" font-size="10" fill="#98a2b3">+ 6 passos</text>
+
+  <!-- CENTER: phone -->
+  <rect x="340" y="96" width="280" height="420" rx="34" fill="white" stroke="#d0d5dd" stroke-width="4"/>
+  <rect x="450" y="106" width="60" height="6" rx="3" fill="#e4e7ec"/>
+  <circle cx="376" cy="138" r="11" fill="url(#cpBrand)"/>
+  <text x="394" y="142" font-size="11" font-weight="700" fill="#181d27">Onboarding</text>
+  <text x="362" y="172" font-size="9" font-weight="700" fill="#7a5af8">PASSO 5 DE 13</text>
+  <rect x="362" y="180" width="236" height="6" rx="3" fill="#f2f4f7"/>
+  <rect x="362" y="180" width="91" height="6" rx="3" fill="url(#cpBar)"/>
+  <text x="362" y="220" font-size="20" font-weight="700" font-family="Fraunces, Georgia, serif" fill="#181d27">Seus <tspan fill="#6366f1">documentos</tspan></text>
+  <text x="362" y="240" font-size="10" fill="#717680">Envie os arquivos para concluir a admissão</text>
+
+  <rect x="362" y="256" width="236" height="54" rx="12" fill="#ecfdf3" stroke="#abefc6"/>
+  <circle cx="386" cy="283" r="12" fill="#17b26a"/><text x="386" y="287" text-anchor="middle" font-size="11" fill="white">✓</text>
+  <text x="408" y="279" font-size="11" font-weight="600" fill="#181d27">Identidade (RG ou CNH)</text>
+  <text x="408" y="294" font-size="9" fill="#087443">Enviado · frente e verso</text>
+
+  <rect x="362" y="318" width="236" height="54" rx="12" fill="#ecfdf3" stroke="#abefc6"/>
+  <circle cx="386" cy="345" r="12" fill="#17b26a"/><text x="386" y="349" text-anchor="middle" font-size="11" fill="white">✓</text>
+  <text x="408" y="341" font-size="11" font-weight="600" fill="#181d27">Comprovante de residência</text>
+  <text x="408" y="356" font-size="9" fill="#087443">Enviado</text>
+
+  <rect x="362" y="380" width="236" height="54" rx="12" fill="#f4f3ff" stroke="#d9d6fe" stroke-dasharray="5 4"/>
+  <circle cx="386" cy="407" r="12" fill="#ebe9fe"/><text x="386" y="412" text-anchor="middle" font-size="13" fill="#6938ef">↑</text>
+  <text x="408" y="403" font-size="11" font-weight="600" fill="#181d27">Carteira de trabalho digital</text>
+  <text x="408" y="418" font-size="9" fill="#717680">PDF gerado no app gov.br</text>
+
+  <rect x="362" y="452" width="236" height="40" rx="20" fill="url(#cpBrand)"/>
+  <text x="480" y="477" text-anchor="middle" font-size="13" font-weight="700" fill="white">Continuar</text>
+
+  <!-- RIGHT: HR tracking -->
+  <rect x="654" y="124" width="250" height="360" rx="14" fill="white" stroke="#e9eaeb"/>
+  <text x="678" y="156" font-size="14" font-weight="700" fill="#181d27">Visão do RH</text>
+  <circle cx="696" cy="196" r="18" fill="url(#cpBrand)"/>
+  <text x="696" y="201" text-anchor="middle" font-size="12" font-weight="700" fill="white">JP</text>
+  <text x="724" y="192" font-size="12" font-weight="700" fill="#181d27">Juliana Prado</text>
+  <text x="724" y="208" font-size="9" fill="#717680">Vendedor · Comercial · CLT</text>
+  <rect x="678" y="232" width="110" height="22" rx="11" fill="#eff8ff"/>
+  <circle cx="692" cy="243" r="3" fill="#1570ef"/>
+  <text x="702" y="247" font-size="10" font-weight="700" fill="#1570ef">Em andamento</text>
+
+  <text x="678" y="288" font-size="10" font-weight="600" fill="#717680">PROGRESSO</text>
+  <text x="880" y="288" text-anchor="end" font-size="10" font-weight="700" fill="#181d27">5 de 13 passos</text>
+  <rect x="678" y="296" width="202" height="8" rx="4" fill="#f2f4f7"/>
+  <rect x="678" y="296" width="78" height="8" rx="4" fill="url(#cpBar)"/>
+
+  <rect x="678" y="324" width="202" height="34" rx="8" fill="#ecfdf3"/>
+  <text x="692" y="345" font-size="10" fill="#087443">✓ Foto e cultura concluídas</text>
+  <rect x="678" y="366" width="202" height="34" rx="8" fill="#fffaeb"/>
+  <text x="692" y="387" font-size="10" fill="#b54708">Documentos · 2 de 3 enviados</text>
+  <rect x="678" y="408" width="202" height="34" rx="8" fill="#f9fafb" stroke="#e9eaeb"/>
+  <text x="692" y="429" font-size="10" fill="#717680">Assinatura · pendente</text>
+  <text x="678" y="466" font-size="9" fill="#98a2b3">Atualizado agora há pouco</text>
+</svg>

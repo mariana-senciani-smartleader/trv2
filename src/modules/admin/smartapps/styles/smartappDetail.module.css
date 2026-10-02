@@ -156,7 +156,7 @@
 .heroTitle {
   font-family: var(--sl-font-family-display);
   font-size: var(--sl-display-sm);
-  font-weight: var(--sl-font-semibold);
+  font-weight: var(--sl-font-weight-title, var(--sl-font-semibold));
   line-height: 38px;
   color: var(--sl-text-primary);
   margin: 0;
@@ -372,7 +372,7 @@
 .contentTitle {
   font-family: var(--sl-font-family-display);
   font-size: var(--sl-text-xl);
-  font-weight: var(--sl-font-bold);
+  font-weight: var(--sl-font-weight-heading, var(--sl-font-bold));
   line-height: 30px;
   color: var(--sl-text-primary);
   margin: 0 0 var(--sl-spacing-xl);
@@ -381,7 +381,7 @@
 .contentHeading {
   font-family: var(--sl-font-family-body);
   font-size: var(--sl-text-sm);
-  font-weight: var(--sl-font-bold);
+  font-weight: var(--sl-font-weight-heading, var(--sl-font-bold));
   line-height: 20px;
   color: var(--sl-text-primary);
   margin: var(--sl-spacing-xl) 0 var(--sl-spacing-md);
@@ -532,7 +532,7 @@
 .overviewHighlightTitle {
   font-family: var(--sl-font-family-body);
   font-size: var(--sl-text-sm);
-  font-weight: var(--sl-font-semibold);
+  font-weight: var(--sl-font-weight-title, var(--sl-font-semibold));
   line-height: 20px;
   color: var(--sl-text-primary);
   margin: 0;
@@ -636,6 +636,52 @@
 
 [data-theme="dark"] .sectionBlockTinted {
   background-color: var(--sl-bg-secondary);
+}
+
+/* Mesh gradient animado (R&S roadmap) · aproxima o MeshGradient da Lattice.
+   Camada decorativa no ::before que deriva de posição + hue-rotate sutil,
+   dando o efeito de cor mudando. Cores de fundo hardcoded seguem o
+   precedente dos demais sectionBlock (glow/plain/callouts). */
+.sectionBlockMesh {
+  background-color: var(--sl-bg-secondary);
+}
+.sectionBlockMesh::before {
+  content: '';
+  position: absolute;
+  inset: -25%;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at 18% 22%, #fbecff 0%, rgba(251, 236, 255, 0) 45%),
+    radial-gradient(circle at 82% 14%, #bff1f5 0%, rgba(191, 241, 245, 0) 45%),
+    radial-gradient(circle at 72% 82%, #d9adff 0%, rgba(217, 173, 255, 0) 48%),
+    radial-gradient(circle at 14% 78%, #fde5ff 0%, rgba(253, 229, 255, 0) 45%),
+    radial-gradient(circle at 50% 48%, #e1e1fa 0%, rgba(225, 225, 250, 0) 55%);
+  background-size: 160% 160%;
+  background-position: 0% 0%;
+  opacity: 0.9;
+  animation: meshDrift 22s ease-in-out infinite alternate,
+             meshHue 26s ease-in-out infinite alternate;
+}
+[data-theme="dark"] .sectionBlockMesh::before {
+  background-image:
+    radial-gradient(circle at 18% 22%, rgba(168, 85, 247, 0.24) 0%, rgba(168, 85, 247, 0) 45%),
+    radial-gradient(circle at 82% 14%, rgba(45, 212, 191, 0.16) 0%, rgba(45, 212, 191, 0) 45%),
+    radial-gradient(circle at 72% 82%, rgba(139, 92, 246, 0.22) 0%, rgba(139, 92, 246, 0) 48%),
+    radial-gradient(circle at 14% 78%, rgba(236, 72, 153, 0.16) 0%, rgba(236, 72, 153, 0) 45%),
+    radial-gradient(circle at 50% 48%, rgba(99, 102, 241, 0.18) 0%, rgba(99, 102, 241, 0) 55%);
+  opacity: 1;
+}
+@keyframes meshDrift {
+  0%   { background-position: 0% 0%; }
+  50%  { background-position: 100% 60%; }
+  100% { background-position: 20% 100%; }
+}
+@keyframes meshHue {
+  to { filter: hue-rotate(28deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sectionBlockMesh::before { animation: none; }
 }
 
 /* Flush — section renders its child edge-to-edge (no outer padding,
@@ -766,7 +812,7 @@
   display: inline-block;
   font-family: var(--sl-font-family-display);
   font-size: var(--sl-display-sm);
-  font-weight: var(--sl-font-bold);
+  font-weight: var(--sl-font-weight-heading, var(--sl-font-bold));
   line-height: 38px;
   letter-spacing: -0.02em;
   color: var(--sl-text-primary);
@@ -1234,7 +1280,7 @@
 .featureTitle {
   font-family: var(--sl-font-family-body);
   font-size: var(--sl-text-sm);
-  font-weight: var(--sl-font-semibold);
+  font-weight: var(--sl-font-weight-title, var(--sl-font-semibold));
   line-height: 20px;
   color: var(--sl-text-primary);
   margin: 0;
@@ -1655,7 +1701,7 @@
 .voiceHeading {
   font-family: var(--sl-font-family-display);
   font-size: var(--sl-display-xs);
-  font-weight: var(--sl-font-bold);
+  font-weight: var(--sl-font-weight-heading, var(--sl-font-bold));
   line-height: 1.15;
   letter-spacing: -0.02em;
   color: var(--sl-text-primary);
@@ -1668,7 +1714,7 @@
           background-clip: text;
   color: transparent;
   font-style: italic;
-  font-weight: var(--sl-font-bold);
+  font-weight: var(--sl-font-weight-heading, var(--sl-font-bold));
 }
 
 [data-theme="dark"] .voiceHeadingAccent {
@@ -1824,7 +1870,7 @@
 .proCalloutTitle {
   font-family: var(--sl-font-family-display);
   font-size: var(--sl-text-md);
-  font-weight: var(--sl-font-semibold);
+  font-weight: var(--sl-font-weight-title, var(--sl-font-semibold));
   line-height: 24px;
   color: var(--sl-brand-700);
 }
@@ -2082,6 +2128,8 @@
   justify-content: space-between;
   gap: var(--sl-spacing-md);
   margin-bottom: var(--sl-spacing-xl);
+  /* Altura do selo (Mais popular) reservada em todos · cards alinhados com ou sem selo */
+  min-height: 22px;
 }
 
 .pricingPlanName {
@@ -2130,6 +2178,8 @@
   display: flex;
   align-items: baseline;
   gap: var(--sl-spacing-sm);
+  /* Mesma altura com preço, "Grátis" ou "Sob consulta" · alinha o bloco entre cards */
+  height: 38px;
 }
 
 .pricingPlanPrice {
@@ -2168,6 +2218,9 @@
   font-weight: var(--sl-font-regular);
   line-height: 18px;
   color: var(--sl-text-quaternary);
+  /* Quebra explícita (\n) e 2 linhas reservadas · stats começam na mesma altura em todos os cards */
+  white-space: pre-line;
+  min-height: 36px;
 }
 
 /* --- Tagline (short descriptive paragraph) --- */
@@ -2236,6 +2289,8 @@
 
 /* --- CTA (pill-shaped, full width) --- */
 .pricingCta {
+  /* Card sem lista "Inclui" · CTA continua alinhado ao pé do card */
+  margin-top: auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2539,7 +2594,7 @@
 .planModalSuccessTitle {
   font-family: var(--sl-font-family-display);
   font-size: var(--sl-text-xl);
-  font-weight: 700;
+  font-weight: var(--sl-font-weight-heading, var(--sl-font-bold));
   letter-spacing: -0.01em;
   color: var(--sl-text-primary);
   margin: 0;
@@ -2646,7 +2701,7 @@
 .planModalTitle {
   font-family: var(--sl-font-family-display);
   font-size: var(--sl-text-xl);
-  font-weight: 700;
+  font-weight: var(--sl-font-weight-heading, var(--sl-font-bold));
   color: var(--sl-text-primary);
   margin: 0;
   line-height: 28px;
@@ -2733,11 +2788,20 @@
   letter-spacing: -0.01em;
 }
 
+.planComparisonPrice small {
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  font-weight: 400;
+  color: var(--sl-text-tertiary);
+  letter-spacing: 0;
+}
+
 .planComparisonSecondary {
   font-family: var(--sl-font-family-body);
   font-size: var(--sl-text-xs);
   font-weight: 400;
   color: var(--sl-text-quaternary);
+  white-space: pre-line;
 }
 
 .planComparisonArrow {
@@ -3455,7 +3519,7 @@
 .contractReqTitle {
   font-family: var(--sl-font-family-display);
   font-size: var(--sl-text-xl);
-  font-weight: var(--sl-font-semibold);
+  font-weight: var(--sl-font-weight-title, var(--sl-font-semibold));
   line-height: 1.3;
   color: var(--sl-text-primary);
   margin: 0;
@@ -3723,7 +3787,7 @@
 .gameHeading {
   font-family: var(--sl-font-family-display);
   font-size: var(--sl-display-sm);
-  font-weight: var(--sl-font-bold);
+  font-weight: var(--sl-font-weight-heading, var(--sl-font-bold));
   line-height: 1.1;
   letter-spacing: -0.025em;
   color: var(--sl-text-primary);
@@ -3741,7 +3805,7 @@
   -webkit-background-clip: text;
           background-clip: text;
   color: transparent;
-  font-weight: var(--sl-font-bold);
+  font-weight: var(--sl-font-weight-heading, var(--sl-font-bold));
   font-style: italic;
   filter: drop-shadow(0 0 14px rgba(236, 72, 153, 0.3));
 }
@@ -4536,7 +4600,7 @@
 .cycleHeading {
   font-family: var(--sl-font-family-display);
   font-size: var(--sl-display-sm);
-  font-weight: var(--sl-font-bold);
+  font-weight: var(--sl-font-weight-heading, var(--sl-font-bold));
   line-height: 1.1;
   letter-spacing: -0.025em;
   color: var(--sl-text-primary);
@@ -4554,7 +4618,7 @@
   -webkit-background-clip: text;
           background-clip: text;
   color: transparent;
-  font-weight: var(--sl-font-bold);
+  font-weight: var(--sl-font-weight-heading, var(--sl-font-bold));
   font-style: italic;
   filter: drop-shadow(0 0 14px rgba(247, 144, 9, 0.3));
 }
@@ -5304,7 +5368,7 @@
 .siaHeading {
   font-family: var(--sl-font-family-display);
   font-size: var(--sl-display-sm);
-  font-weight: var(--sl-font-bold);
+  font-weight: var(--sl-font-weight-heading, var(--sl-font-bold));
   line-height: 1.1;
   letter-spacing: -0.025em;
   color: #ffffff;
@@ -5322,7 +5386,7 @@
   -webkit-background-clip: text;
           background-clip: text;
   color: transparent;
-  font-weight: var(--sl-font-bold);
+  font-weight: var(--sl-font-weight-heading, var(--sl-font-bold));
   font-style: italic;
   filter: drop-shadow(0 0 16px rgba(103, 232, 249, 0.5));
 }
@@ -5453,4 +5517,805 @@
   .siaChatPillBack { display: none; }
   .siaChatPillFront { font-size: 11px; padding: 6px 11px; }
   .siaChatPillMid { font-size: 9.5px; padding: 5px 10px; }
+}
+
+/* ================================================
+   ROADMAP / cobertura por tema (R&S)
+   Cards por tema · item disponível (check verde) ou
+   "Em breve" (relógio + pill neutra). Só tokens DS.
+   ================================================ */
+/* Constrangimento de largura do OptionLedger nesta seção · aplicado via
+   className no componente do DS (o próprio ledger é full-width por padrão). */
+.roadmapLedgerConstrain {
+  max-width: 75%;
+  margin: var(--sl-spacing-3xl) auto 0;
+}
+
+.ledgerPanelHeader {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+  margin-bottom: var(--sl-spacing-3xl);
+}
+.ledgerPanelHeadText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xs);
+  min-width: 0;
+}
+.ledgerPanelTitle {
+  margin: 0;
+  font-family: var(--sl-font-family-display);
+  font-size: var(--sl-display-xs);
+  font-weight: var(--sl-font-weight-heading, var(--sl-font-bold));
+  line-height: 30px;
+  letter-spacing: -0.02em;
+  color: var(--sl-ledger-strong);
+}
+.ledgerPanelRatio {
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-md);
+  color: var(--sl-ledger-fg);
+}
+.ledgerPanelRatio strong {
+  color: var(--sl-ledger-strong);
+  font-weight: var(--sl-font-bold);
+}
+
+.ledgerItemList {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.ledgerItem {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+  padding: var(--sl-spacing-xs) 0;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  line-height: 18px;
+  color: var(--sl-ledger-strong);
+}
+.ledgerItemSoon .ledgerItemLabel {
+  color: var(--sl-text-tertiary);
+}
+.ledgerItemLabel {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Título que separa os grupos (Disponível agora / Em breve) · label discreto */
+.ledgerGroupTitle {
+  margin-bottom: var(--sl-spacing-sm);
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-weight-heading, var(--sl-font-bold));
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--sl-text-quaternary);
+}
+.ledgerGroupTitleGap {
+  margin-top: var(--sl-spacing-2xl);
+  padding-top: var(--sl-spacing-lg);
+  border-top: 1px solid var(--sl-border-secondary);
+}
+
+.ledgerDotHave,
+.ledgerDotSoon {
+  width: 9px;
+  height: 9px;
+  border-radius: var(--sl-radius-full);
+  flex-shrink: 0;
+}
+.ledgerDotHave {
+  background-color: var(--sl-ledger-dot);
+}
+.ledgerDotSoon {
+  border: 1.5px solid var(--sl-gray-300);
+  background: transparent;
+}
+
+/* Mobile · o OptionLedger já vira acordeão sozinho · aqui só soltamos a
+   largura pra ocupar a coluna toda. */
+@media (max-width: 900px) {
+  .roadmapLedgerConstrain {
+    max-width: 100%;
+  }
+}
+
+/* ================================================
+   R&S · FEATURE VISUAL GRADIENTS + ANIMATIONS
+   Arte própria do R&S (não reusa visuais de outros apps).
+   ================================================ */
+.featureVisualRsJobAi {
+  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 55%, #a855f7 100%);
+}
+.featureVisualRsStages {
+  background: linear-gradient(135deg, #0d9488 0%, #14b8a6 55%, #2dd4bf 100%);
+}
+.featureVisualRsExam {
+  background: linear-gradient(135deg, #1849a9 0%, #1570ef 55%, #53b1fd 100%);
+}
+.featureVisualRsReview {
+  background: linear-gradient(135deg, #c4320a 0%, #f79009 55%, #fdb022 100%);
+}
+.featureVisualRsApply {
+  background: linear-gradient(135deg, #c11574 0%, #dd2590 55%, #f670c7 100%);
+}
+.featureVisualRsFunnel {
+  background: linear-gradient(135deg, #0e7490 0%, #0891b2 55%, #22d3ee 100%);
+}
+
+[data-theme="dark"] .featureVisualRsJobAi {
+  background: linear-gradient(135deg, #2e2565 0%, #4c2a87 55%, #5b3a9e 100%);
+}
+[data-theme="dark"] .featureVisualRsStages {
+  background: linear-gradient(135deg, #0a3f3a 0%, #0d5d54 55%, #12756a 100%);
+}
+[data-theme="dark"] .featureVisualRsExam {
+  background: linear-gradient(135deg, #10254f 0%, #143a75 55%, #1a4f9a 100%);
+}
+[data-theme="dark"] .featureVisualRsReview {
+  background: linear-gradient(135deg, #5a2408 0%, #8a4d0a 55%, #a35f0d 100%);
+}
+[data-theme="dark"] .featureVisualRsApply {
+  background: linear-gradient(135deg, #5a1240 0%, #8a1c60 55%, #a3236f 100%);
+}
+[data-theme="dark"] .featureVisualRsFunnel {
+  background: linear-gradient(135deg, #0a3949 0%, #0d5468 55%, #106985 100%);
+}
+
+/* rsJobAi · linhas "digitam" + sparkle pulsa */
+.artJobLine1, .artJobLine2, .artJobLine3 {
+  opacity: 0.25;
+  transform: translateX(-6px);
+  transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.2, 1.2, 0.4, 1);
+}
+.richFeatureCard:hover .artJobLine1 { opacity: 0.72; transform: translateX(0); transition-delay: 80ms; }
+.richFeatureCard:hover .artJobLine2 { opacity: 0.72; transform: translateX(0); transition-delay: 180ms; }
+.richFeatureCard:hover .artJobLine3 { opacity: 0.72; transform: translateX(0); transition-delay: 280ms; }
+.artJobSparkle { transform-box: fill-box; transform-origin: center; opacity: 0.7; }
+.richFeatureCard:hover .artJobSparkle { animation: rsSparkle 1.6s ease-in-out infinite; }
+@keyframes rsSparkle {
+  0%, 100% { opacity: 0.55; transform: scale(0.85) rotate(0deg); }
+  50%      { opacity: 1;    transform: scale(1.15) rotate(90deg); }
+}
+
+/* rsStages · chips encaixam de cima pra baixo */
+.artStage1, .artStage2, .artStage3, .artStage4 {
+  opacity: 0.3;
+  transform: translateY(7px);
+  transition: opacity 0.4s ease, transform 0.5s cubic-bezier(0.2, 1.2, 0.4, 1);
+}
+.richFeatureCard:hover .artStage1 { opacity: 1; transform: translateY(0); transition-delay: 0ms; }
+.richFeatureCard:hover .artStage2 { opacity: 1; transform: translateY(0); transition-delay: 90ms; }
+.richFeatureCard:hover .artStage3 { opacity: 1; transform: translateY(0); transition-delay: 180ms; }
+.richFeatureCard:hover .artStage4 { opacity: 1; transform: translateY(0); transition-delay: 270ms; }
+
+/* rsExam · checks aparecem em sequência */
+.artExamCheck1, .artExamCheck2, .artExamCheck3 {
+  opacity: 0;
+  transform: scale(0.4);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+.richFeatureCard:hover .artExamCheck1 { opacity: 1; transform: scale(1); transition-delay: 120ms; }
+.richFeatureCard:hover .artExamCheck2 { opacity: 1; transform: scale(1); transition-delay: 300ms; }
+.richFeatureCard:hover .artExamCheck3 { opacity: 1; transform: scale(1); transition-delay: 480ms; }
+
+/* rsReview · estrelas preenchem esquerda→direita */
+.artStar1, .artStar2, .artStar3, .artStar4, .artStar5 {
+  opacity: 0.25;
+  transform: scale(0.8);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+.richFeatureCard:hover .artStar1 { opacity: 1; transform: scale(1); transition-delay: 0ms; }
+.richFeatureCard:hover .artStar2 { opacity: 1; transform: scale(1); transition-delay: 90ms; }
+.richFeatureCard:hover .artStar3 { opacity: 1; transform: scale(1); transition-delay: 180ms; }
+.richFeatureCard:hover .artStar4 { opacity: 1; transform: scale(1); transition-delay: 270ms; }
+.richFeatureCard:hover .artStar5 { opacity: 1; transform: scale(1); transition-delay: 360ms; }
+
+/* rsApply · cursor clica + check confirma */
+.artApplyBtn { transform-box: fill-box; transform-origin: center; }
+.richFeatureCard:hover .artApplyBtn { animation: rsBtnPress 1.4s ease; }
+@keyframes rsBtnPress {
+  0%, 45% { transform: none; }
+  52%     { transform: scale(0.93); }
+  60%, 100% { transform: none; }
+}
+.artApplyCursor { opacity: 0; transform: translate(174px, 96px); }
+.richFeatureCard:hover .artApplyCursor { animation: rsCursor 1.4s ease forwards; }
+@keyframes rsCursor {
+  0%   { opacity: 0; transform: translate(174px, 96px); }
+  35%  { opacity: 1; transform: translate(150px, 78px); }
+  52%  { opacity: 1; transform: translate(150px, 78px) scale(0.85); }
+  62%  { opacity: 1; transform: translate(150px, 78px) scale(1); }
+  100% { opacity: 1; transform: translate(150px, 78px); }
+}
+.artApplyCheck {
+  opacity: 0;
+  transform: scale(0.3);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity 0.3s ease, transform 0.4s cubic-bezier(0.2, 1.5, 0.4, 1);
+}
+.richFeatureCard:hover .artApplyCheck { opacity: 1; transform: scale(1); transition-delay: 0.95s; }
+
+/* rsFunnel · faixas abrem + gota desce */
+.artFunnelBar1, .artFunnelBar2, .artFunnelBar3, .artFunnelBar4 {
+  transform: scaleX(0.4);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.richFeatureCard:hover .artFunnelBar1 { transform: scaleX(1); transition-delay: 0ms; }
+.richFeatureCard:hover .artFunnelBar2 { transform: scaleX(1); transition-delay: 90ms; }
+.richFeatureCard:hover .artFunnelBar3 { transform: scaleX(1); transition-delay: 180ms; }
+.richFeatureCard:hover .artFunnelBar4 { transform: scaleX(1); transition-delay: 270ms; }
+.artFunnelDrop { opacity: 0; }
+.richFeatureCard:hover .artFunnelDrop { animation: rsDrop 1.8s ease-in-out 0.4s infinite; }
+@keyframes rsDrop {
+  0%   { opacity: 0;    transform: translateY(0); }
+  15%  { opacity: 0.95; }
+  80%  { opacity: 0.95; transform: translateY(76px); }
+  100% { opacity: 0;    transform: translateY(76px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .artJobLine1, .artJobLine2, .artJobLine3, .artJobSparkle,
+  .artStage1, .artStage2, .artStage3, .artStage4,
+  .artExamCheck1, .artExamCheck2, .artExamCheck3,
+  .artStar1, .artStar2, .artStar3, .artStar4, .artStar5,
+  .artApplyBtn, .artApplyCursor, .artApplyCheck,
+  .artFunnelBar1, .artFunnelBar2, .artFunnelBar3, .artFunnelBar4, .artFunnelDrop {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+  /* cursor e gota não têm estado estático útil · escondê-los */
+  .artApplyCursor, .artFunnelDrop {
+    opacity: 0 !important;
+  }
+}
+
+/* ================================================
+   SmartBoarding · FEATURE VISUAL GRADIENTS + ANIMATIONS
+   Arte própria do SmartBoarding (admissão e onboarding digital).
+   Paleta: indigo #6366f1, sky #0ea5e9, violet #7a5af8, sucesso #17b26a.
+   ================================================ */
+.featureVisualSbDocs {
+  background: linear-gradient(135deg, #4338ca 0%, #6366f1 55%, #818cf8 100%);
+}
+.featureVisualSbSign {
+  background: linear-gradient(135deg, #5925dc 0%, #7a5af8 55%, #a48afb 100%);
+}
+.featureVisualSbEsocial {
+  background: linear-gradient(135deg, #0369a1 0%, #0ea5e9 55%, #38bdf8 100%);
+}
+.featureVisualSbChecklist {
+  background: linear-gradient(135deg, #3730a3 0%, #6366f1 55%, #0ea5e9 100%);
+}
+.featureVisualSbTrail {
+  background: linear-gradient(135deg, #0284c7 0%, #6366f1 55%, #7a5af8 100%);
+}
+.featureVisualSbFollowUp {
+  background: linear-gradient(135deg, #4338ca 0%, #0ea5e9 65%, #17b26a 100%);
+}
+
+[data-theme="dark"] .featureVisualSbDocs {
+  background: linear-gradient(135deg, #1e1b5e 0%, #2f2f8f 55%, #3d3fae 100%);
+}
+[data-theme="dark"] .featureVisualSbSign {
+  background: linear-gradient(135deg, #2c1466 0%, #45298f 55%, #5a3fb3 100%);
+}
+[data-theme="dark"] .featureVisualSbEsocial {
+  background: linear-gradient(135deg, #0a3552 0%, #0d5a86 55%, #1273a8 100%);
+}
+[data-theme="dark"] .featureVisualSbChecklist {
+  background: linear-gradient(135deg, #1c1a55 0%, #33378f 55%, #0d6994 100%);
+}
+[data-theme="dark"] .featureVisualSbTrail {
+  background: linear-gradient(135deg, #0a3d5e 0%, #33378f 55%, #45298f 100%);
+}
+[data-theme="dark"] .featureVisualSbFollowUp {
+  background: linear-gradient(135deg, #1e1b5e 0%, #0d5a86 65%, #146b48 100%);
+}
+
+/* sbDocs · documentos deslizam do celular, seta sobe e checks confirmam */
+.artSbDocsId, .artSbDocsProof {
+  opacity: 0.45;
+  transform: translateX(-10px);
+  transition: opacity 0.4s ease, transform 0.55s cubic-bezier(0.2, 1.2, 0.4, 1);
+}
+.richFeatureCard:hover .artSbDocsId    { opacity: 1; transform: translateX(0); transition-delay: 60ms; }
+.richFeatureCard:hover .artSbDocsProof { opacity: 1; transform: translateX(0); transition-delay: 240ms; }
+.artSbDocsCheck1, .artSbDocsCheck2 {
+  opacity: 0;
+  transform: scale(0.3);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity 0.3s ease, transform 0.4s cubic-bezier(0.2, 1.5, 0.4, 1);
+}
+.richFeatureCard:hover .artSbDocsCheck1 { opacity: 1; transform: scale(1); transition-delay: 0.5s; }
+.richFeatureCard:hover .artSbDocsCheck2 { opacity: 1; transform: scale(1); transition-delay: 0.75s; }
+.richFeatureCard:hover .artSbDocsArrow { animation: sbUploadArrow 1.2s ease-in-out infinite; }
+@keyframes sbUploadArrow {
+  0%, 100% { transform: translateY(2px); opacity: 0.7; }
+  50%      { transform: translateY(-4px); opacity: 1; }
+}
+
+/* sbSign · traço assina, OTP preenche, escudo valida */
+.artSbSignStroke {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0.55;
+  transition: stroke-dashoffset 0.9s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.richFeatureCard:hover .artSbSignStroke { stroke-dashoffset: 0; }
+.artSbSignOtp1, .artSbSignOtp2, .artSbSignOtp3, .artSbSignOtp4 {
+  opacity: 0;
+  transform: scale(0.3);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity 0.25s ease, transform 0.3s cubic-bezier(0.2, 1.5, 0.4, 1);
+}
+.richFeatureCard:hover .artSbSignOtp1 { opacity: 1; transform: scale(1); transition-delay: 0.2s; }
+.richFeatureCard:hover .artSbSignOtp2 { opacity: 1; transform: scale(1); transition-delay: 0.35s; }
+.richFeatureCard:hover .artSbSignOtp3 { opacity: 1; transform: scale(1); transition-delay: 0.5s; }
+.richFeatureCard:hover .artSbSignOtp4 { opacity: 1; transform: scale(1); transition-delay: 0.65s; }
+.artSbSignShield {
+  opacity: 0.75;
+  transform: scale(0.9);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.2, 1.5, 0.4, 1);
+}
+.richFeatureCard:hover .artSbSignShield { opacity: 1; transform: scale(1.06); transition-delay: 0.85s; }
+
+/* sbEsocial · linhas validam em sequência e o selo entra */
+.artSbEsocialOk1, .artSbEsocialOk2, .artSbEsocialOk3 {
+  opacity: 0;
+  transform: scale(0.3);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity 0.3s ease, transform 0.4s cubic-bezier(0.2, 1.5, 0.4, 1);
+}
+.richFeatureCard:hover .artSbEsocialOk1 { opacity: 1; transform: scale(1); transition-delay: 0.1s; }
+.richFeatureCard:hover .artSbEsocialOk2 { opacity: 1; transform: scale(1); transition-delay: 0.35s; }
+.richFeatureCard:hover .artSbEsocialOk3 { opacity: 1; transform: scale(1); transition-delay: 0.6s; }
+.artSbEsocialBadge {
+  opacity: 0.8;
+  transform: scale(0.92);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity 0.35s ease, transform 0.5s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+.richFeatureCard:hover .artSbEsocialBadge { opacity: 1; transform: scale(1); transition-delay: 0.8s; }
+.artSbEsocialRing {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.richFeatureCard:hover .artSbEsocialRing { animation: sbPulseRing 1.4s ease-out 1s infinite; }
+
+/* sbChecklist · tarefas marcam em sequência */
+.artSbTask1, .artSbTask2, .artSbTask3 {
+  opacity: 0;
+  transform: scale(0.4);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+.richFeatureCard:hover .artSbTask1 { opacity: 1; transform: scale(1); transition-delay: 120ms; }
+.richFeatureCard:hover .artSbTask2 { opacity: 1; transform: scale(1); transition-delay: 380ms; }
+.richFeatureCard:hover .artSbTask3 { opacity: 1; transform: scale(1); transition-delay: 640ms; }
+
+/* sbTrail · caminho avança até a meta de 30 dias */
+.artSbTrailProgress {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0.5;
+  transition: stroke-dashoffset 1.1s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.richFeatureCard:hover .artSbTrailProgress { stroke-dashoffset: 0; }
+.artSbTrailGoal {
+  opacity: 0;
+  transform: scale(0.4);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity 0.3s ease, transform 0.4s cubic-bezier(0.2, 1.5, 0.4, 1);
+}
+.richFeatureCard:hover .artSbTrailGoal { opacity: 1; transform: scale(1); transition-delay: 1s; }
+.artSbTrailPulse {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.richFeatureCard:hover .artSbTrailPulse { animation: sbPulseRing 1.2s ease-out infinite; }
+
+/* sbFollowUp · anel enche, status confirmam e o pendente pulsa */
+.artSbRing {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0.55;
+  transition: stroke-dashoffset 0.9s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.richFeatureCard:hover .artSbRing { stroke-dashoffset: 0.28; }
+.artSbStatus1, .artSbStatus2, .artSbStatus3 {
+  opacity: 0.4;
+  transform: scale(0.7);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity 0.3s ease, transform 0.4s cubic-bezier(0.2, 1.5, 0.4, 1);
+}
+.richFeatureCard:hover .artSbStatus1 { opacity: 1; transform: scale(1); transition-delay: 0.1s; }
+.richFeatureCard:hover .artSbStatus2 { opacity: 1; transform: scale(1); transition-delay: 0.3s; }
+.richFeatureCard:hover .artSbStatus3 { opacity: 1; transform: scale(1); transition-delay: 0.5s; }
+.artSbStatusPulse {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.richFeatureCard:hover .artSbStatusPulse { animation: sbPulseRing 1.2s ease-out 0.6s infinite; }
+
+/* anel de pulso compartilhado (eSocial, trilha, acompanhamento) */
+@keyframes sbPulseRing {
+  0%   { opacity: 0.7; transform: scale(1); }
+  100% { opacity: 0;   transform: scale(1.9); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .artSbDocsId, .artSbDocsProof, .artSbDocsCheck1, .artSbDocsCheck2, .artSbDocsArrow,
+  .artSbSignOtp1, .artSbSignOtp2, .artSbSignOtp3, .artSbSignOtp4, .artSbSignShield,
+  .artSbEsocialOk1, .artSbEsocialOk2, .artSbEsocialOk3, .artSbEsocialBadge,
+  .artSbTask1, .artSbTask2, .artSbTask3,
+  .artSbTrailGoal,
+  .artSbStatus1, .artSbStatus2, .artSbStatus3 {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+  /* strokes desenhados · estado final estático */
+  .artSbSignStroke, .artSbTrailProgress {
+    animation: none !important;
+    transition: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+  .artSbRing {
+    animation: none !important;
+    transition: none !important;
+    stroke-dashoffset: 0.28 !important;
+  }
+  /* anéis de pulso não têm estado estático útil · escondê-los */
+  .artSbEsocialRing, .artSbTrailPulse, .artSbStatusPulse {
+    animation: none !important;
+    transition: none !important;
+    opacity: 0 !important;
+  }
+}
+
+/* =====================================================
+   SmartBoarding · franquia anual (hero CTAs, trust strip,
+   card em destaque, "Não inclui", aceite de termos)
+   ===================================================== */
+
+.trustStrip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sl-spacing-md);
+  margin: var(--sl-spacing-3xl) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trustChip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  padding: var(--sl-spacing-sm) var(--sl-spacing-lg);
+  border-radius: var(--sl-radius-full);
+  border: 1px solid var(--sl-border-secondary);
+  background-color: var(--sl-bg-primary);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-secondary);
+}
+
+.trustChipIcon {
+  color: var(--sl-success-600);
+  flex-shrink: 0;
+}
+
+/* Âncora do "Fazer upgrade" · compensa o TopMenu fixo no scrollIntoView */
+.sectionBlockAnchor {
+  scroll-margin-top: var(--sl-spacing-6xl);
+}
+
+.pricingPlanCurrency {
+  font-size: var(--sl-text-lg);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-tertiary);
+  margin-right: var(--sl-spacing-xs);
+  letter-spacing: 0;
+}
+
+.pricingCardFeatured {
+  border: 2px solid var(--sl-brand-600);
+  padding: calc(var(--sl-spacing-4xl) - 1px) calc(var(--sl-spacing-3xl) - 1px);
+}
+
+.pricingCardFeatured:hover {
+  border-color: var(--sl-brand-700);
+}
+
+.pricingBadgeFeatured {
+  background-color: var(--sl-brand-600);
+  color: var(--sl-color-white);
+}
+
+[data-theme="dark"] .pricingBadgeFeatured {
+  background-color: var(--sl-brand-600);
+  color: var(--sl-color-white);
+}
+
+.pricingExcludes {
+  flex: 0 0 auto;
+  margin-top: calc(-1 * var(--sl-spacing-xl));
+}
+
+.pricingFeatureExcluded .pricingFeatureLabel {
+  color: var(--sl-text-quaternary);
+}
+
+.pricingFeatureExcluded .pricingFeatureIcon {
+  border-style: dashed;
+  color: var(--sl-text-quaternary);
+}
+
+.planModalTerms {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-lg);
+  margin-top: var(--sl-spacing-xl);
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-secondary);
+}
+
+.planModalTermsLink {
+  display: inline;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-brand-600);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.planModalTermsLink:hover {
+  color: var(--sl-brand-700);
+}
+
+.planModalTermsLink:focus-visible {
+  outline: 2px solid var(--sl-brand-500);
+  outline-offset: 2px;
+  border-radius: var(--sl-radius-xs);
+}
+
+/* Diálogo das condições · acima do planModal (z-index 1000) */
+.planTermsOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1001;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sl-spacing-xl);
+  background-color: rgba(10, 13, 18, 0.35);
+  animation: planModalFade 0.2s ease-out;
+}
+
+.planTermsDialog {
+  width: 100%;
+  max-width: 520px;
+  max-height: 85vh;
+  overflow-y: auto;
+  background-color: var(--sl-bg-primary);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+  animation: planModalSlide 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.planTermsHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-spacing-md);
+  padding: var(--sl-spacing-xl) var(--sl-spacing-2xl);
+  border-bottom: 1px solid var(--sl-border-secondary);
+}
+
+/* Reusa o X do planModal, mas no fluxo do header (sem absolute) */
+.planTermsHeader .planModalClose {
+  position: static;
+  flex-shrink: 0;
+}
+
+.planTermsTitle {
+  margin: 0;
+  font-size: var(--sl-text-lg);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.planTermsList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+  margin: 0;
+  padding: var(--sl-spacing-2xl) var(--sl-spacing-2xl) var(--sl-spacing-2xl) calc(var(--sl-spacing-2xl) + var(--sl-spacing-lg));
+  list-style: disc;
+  font-size: var(--sl-text-sm);
+  line-height: 20px;
+  color: var(--sl-text-secondary);
+}
+
+.planTermsList li::marker {
+  color: var(--sl-text-quaternary);
+}
+
+.planTermsFooter {
+  display: flex;
+  justify-content: flex-end;
+  padding: var(--sl-spacing-lg) var(--sl-spacing-2xl);
+  border-top: 1px solid var(--sl-border-secondary);
+}
+
+.planModalConfirm:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.planModalConfirm:disabled:hover {
+  background-color: var(--sl-brand-600);
+}
+
+/* Fluid · cards dividem a largura disponível; abaixo de 230px cada,
+   o overflow reativa o carrossel (mobile) */
+.pricingGridFluid {
+  padding-left: 0;
+  padding-right: 0;
+  scroll-padding-inline-start: 0;
+}
+
+.pricingGridFluid > .pricingCard {
+  flex: 1 1 0;
+  min-width: 230px;
+  padding-left: var(--sl-spacing-2xl);
+  padding-right: var(--sl-spacing-2xl);
+}
+
+.pricingGridFluid > .pricingCardFeatured {
+  padding-left: calc(var(--sl-spacing-2xl) - 1px);
+  padding-right: calc(var(--sl-spacing-2xl) - 1px);
+}
+
+.pricingGridFluid .pricingCardTop {
+  flex-wrap: wrap;
+  row-gap: var(--sl-spacing-sm);
+}
+
+.pricingGridFluid .pricingBadge {
+  white-space: nowrap;
+}
+
+.pricingGridFluid .pricingPriceRow {
+  flex-wrap: wrap;
+}
+
+/* =====================================================
+   SIA · planos de créditos (toolbar mensal/anual + ajuda,
+   números em destaque nos cards)
+   ===================================================== */
+
+.pricingToolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sl-spacing-lg) var(--sl-spacing-3xl);
+  margin: calc(-1 * var(--sl-spacing-3xl)) 0 var(--sl-spacing-3xl);
+}
+
+.pricingToolbarHelp {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  color: var(--sl-text-tertiary);
+}
+
+.pricingToolbarLink {
+  padding: 0;
+  border: none;
+  background: none;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-brand-600);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.pricingToolbarLink:hover {
+  color: var(--sl-brand-700);
+}
+
+.pricingToolbarLink:focus-visible {
+  outline: 2px solid var(--sl-brand-500);
+  outline-offset: 2px;
+  border-radius: var(--sl-radius-xs);
+}
+
+.pricingStats {
+  /* Um destaque por linha · número em cima, rótulo embaixo (igual nas duas linhas) */
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+  margin: 0 0 var(--sl-spacing-xl);
+  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
+  border-radius: var(--sl-radius-lg);
+  background-color: var(--sl-bg-secondary);
+}
+
+.pricingStat {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.pricingStatValue {
+  order: -1;
+  margin: 0;
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-bold);
+  font-variant-numeric: tabular-nums;
+  color: var(--sl-text-primary);
+}
+
+.pricingStatLabel {
+  font-size: var(--sl-text-sm);
+  line-height: 20px;
+  color: var(--sl-text-tertiary);
+}
+
+/* SIA · histórico de ações abaixo do painel de uso */
+.siaLedgerSpacer {
+  margin-top: var(--sl-spacing-3xl);
+}
+
+/* Espaço reservado do "a partir de" · mantém os preços dos cards na mesma altura */
+.pricingPlanPriceFromSpacer {
+  visibility: hidden;
+}
+
+/* 5+ cards (SIA) · preço um pouco menor pra valor + "/mês" caberem na mesma linha */
+.pricingGridDense .pricingPlanPrice {
+  font-size: var(--sl-display-xs);
+  line-height: 32px;
+}
+
+.pricingGridDense .pricingPriceRow {
+  flex-wrap: nowrap;
 }

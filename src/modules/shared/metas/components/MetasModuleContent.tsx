@@ -15,12 +15,11 @@ const TOP_TAB_LABEL: Record<TopTab, string> = {
 };
 
 const TOP_TAB_NAV_ID: Record<TopTab, string> = {
-  metas: 'metas',
+  metas: 'metas-lista',
   'plano-de-metas': 'plano-de-metas',
 };
 
 const NAV_ID_TO_TOP_TAB: Record<string, TopTab> = {
-  metas: 'metas',
   'metas-lista': 'metas',
   'metas-ciclos': 'metas',
   'metas-pendencias': 'metas',
@@ -46,24 +45,24 @@ const NAV_ID_TO_SUB_TAB: Record<string, SubTab> = {
   'metas-pendencias': 'pendencias',
 };
 
-function resolveTopTab(activeModuleId: string): TopTab {
-  return NAV_ID_TO_TOP_TAB[activeModuleId] ?? 'metas';
+function resolveTopTab(activeSubNavId: string | null): TopTab {
+  return (activeSubNavId && NAV_ID_TO_TOP_TAB[activeSubNavId]) || 'metas';
 }
 
-function resolveSubTab(activeModuleId: string): SubTab {
-  return NAV_ID_TO_SUB_TAB[activeModuleId] ?? 'lista';
+function resolveSubTab(activeSubNavId: string | null): SubTab {
+  return (activeSubNavId && NAV_ID_TO_SUB_TAB[activeSubNavId]) || 'lista';
 }
 
 export default function MetasModuleContent() {
-  const { activeModuleId, navigateTo } = useNavigation();
+  const { activeSubNavId, navigateToSub } = useNavigation();
   const { currentProfile } = useProfile();
-  const topTab = resolveTopTab(activeModuleId);
+  const topTab = resolveTopTab(activeSubNavId);
 
   // Colaborador não tem a sub-tab Ciclos (segue o nav por perfil).
   const subTabIds: SubTab[] =
     currentProfile === 'collaborator' ? ['lista', 'pendencias'] : ['lista', 'ciclos', 'pendencias'];
 
-  const resolvedSubTab = resolveSubTab(activeModuleId);
+  const resolvedSubTab = resolveSubTab(activeSubNavId);
   const subTab = subTabIds.includes(resolvedSubTab) ? resolvedSubTab : 'lista';
 
   const moduleTabs: ModuleHeaderTab[] = TOP_TAB_IDS.map(id => ({
@@ -73,7 +72,7 @@ export default function MetasModuleContent() {
 
   const handleTabChange = (label: string) => {
     const id = TOP_TAB_IDS.find(k => TOP_TAB_LABEL[k] === label);
-    if (id) navigateTo(TOP_TAB_NAV_ID[id]);
+    if (id) navigateToSub('metas', TOP_TAB_NAV_ID[id]);
   };
 
   return (
@@ -97,7 +96,7 @@ export default function MetasModuleContent() {
                   role="tab"
                   aria-selected={id === subTab}
                   className={`${styles.folderTab} ${id === subTab ? styles.folderTabActive : ''}`.trim()}
-                  onClick={() => navigateTo(SUB_TAB_NAV_ID[id])}
+                  onClick={() => navigateToSub('metas', SUB_TAB_NAV_ID[id])}
                 >
                   {SUB_TAB_LABEL[id]}
                 </button>
