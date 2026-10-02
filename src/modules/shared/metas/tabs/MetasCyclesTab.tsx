@@ -1,14 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
-import { Button, Icon, Input, Notification, Select } from '@smartleader/ui';
-import CycleConfigDrawer from '../components/cycleConfig/CycleConfigDrawer';
-import styles from '../components/cycleConfig/ciclos.module.css';
-import metaStyles from '../styles/metas.module.css';
-
-const TOAST_DURATION_MS = 3000;
+import { useState } from 'react';
+import { Button, Icon, Input, SegmentedControl, Select, type SegmentedOption } from '@smartleader/ui';
+import styles from '../styles/cycles.module.css';
 
 /* Sub-tab "Ciclos" do módulo Metas · replica a tela "Ciclo de Metas" (timeline/Gantt).
-   Entry point da Configuração do Ciclo de Metas (card 86agk3ba8): clicar num ciclo
-   ou em "Regras Padrões" abre o drawer. Dados mockados p/ o protótipo. */
+   Entry point da Configuração do Ciclo de Metas (card 86agk3ba8): o drawer vem do
+   módulo shared/goals (PR #76) e é ligado aqui quando ele entrar. Dados mockados p/ o protótipo. */
 
 const MONTHS = [
   'Janeiro',
@@ -58,24 +54,18 @@ const YEAR_OPTIONS = [
 
 type ViewMode = 'grid' | 'list';
 
+/* Ícone com `title` · vira o nome acessível da opção enquanto o SegmentedControl
+   não aceita aria-label por opção (.sml-ui-pending/2026-10-02-segmented-control-option-aria-label.md). */
+const VIEW_OPTIONS: SegmentedOption<ViewMode>[] = [
+  { value: 'grid', label: <Icon name="grid-01" variant="single" size={18} strokeWidth={1.67} title="Visualização em grade" /> },
+  { value: 'list', label: <Icon name="rows-01" variant="single" size={18} strokeWidth={1.67} title="Visualização em lista" /> },
+];
+
 export default function MetasCyclesTab() {
-  const [configOpen, setConfigOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState('ativos');
   const [year, setYear] = useState('2026');
   const [view, setView] = useState<ViewMode>('grid');
-  const [toast, setToast] = useState<{ id: number; message: string } | null>(null);
-  const toastTimer = useRef<number | null>(null);
-
-  // Auto-dismiss do toast (timer em handler, não setState direto no effect).
-  useEffect(() => {
-    if (!toast) return;
-    if (toastTimer.current) window.clearTimeout(toastTimer.current);
-    toastTimer.current = window.setTimeout(() => setToast(null), TOAST_DURATION_MS);
-    return () => {
-      if (toastTimer.current) window.clearTimeout(toastTimer.current);
-    };
-  }, [toast]);
 
   const visibleCycles = CYCLES.filter(c =>
     c.name.toLowerCase().includes(query.trim().toLowerCase()),
@@ -98,45 +88,37 @@ export default function MetasCyclesTab() {
           </div>
           <Select
             id="ciclos-status"
+            ariaLabel="Status do ciclo"
             options={STATUS_OPTIONS}
             value={status}
             onChange={setStatus}
           />
-          <Select id="ciclos-year" options={YEAR_OPTIONS} value={year} onChange={setYear} />
+          <Select
+            id="ciclos-year"
+            ariaLabel="Ano"
+            options={YEAR_OPTIONS}
+            value={year}
+            onChange={setYear}
+          />
         </div>
 
         <div className={styles.toolbarActions}>
-          <Button variant="secondary" size="md" onClick={() => setConfigOpen(true)}>
+          <Button variant="secondary" size="md">
             Regras Padrões
           </Button>
           <Button
             variant="primary"
             size="md"
             iconLeading={<Icon name="plus" variant="single" size={16} strokeWidth={2} />}
-            onClick={() => setConfigOpen(true)}
           >
             Novo Ciclo
           </Button>
-          <div className={styles.viewToggle} role="group" aria-label="Modo de visualização">
-            <button
-              type="button"
-              className={`${styles.viewButton} ${view === 'grid' ? styles.viewButtonActive : ''}`.trim()}
-              aria-pressed={view === 'grid'}
-              aria-label="Visualização em grade"
-              onClick={() => setView('grid')}
-            >
-              <Icon name="grid-01" variant="single" size={18} strokeWidth={1.67} />
-            </button>
-            <button
-              type="button"
-              className={`${styles.viewButton} ${view === 'list' ? styles.viewButtonActive : ''}`.trim()}
-              aria-pressed={view === 'list'}
-              aria-label="Visualização em lista"
-              onClick={() => setView('list')}
-            >
-              <Icon name="rows-01" variant="single" size={18} strokeWidth={1.67} />
-            </button>
-          </div>
+          <SegmentedControl
+            options={VIEW_OPTIONS}
+            value={view}
+            onChange={setView}
+            ariaLabel="Modo de visualização"
+          />
         </div>
       </div>
 
@@ -162,9 +144,8 @@ export default function MetasCyclesTab() {
               {visibleCycles.map(cycle => {
                 const span = cycle.endMonth - cycle.startMonth + 1;
                 return (
-                  <button
+                  <div
                     key={cycle.id}
-                    type="button"
                     className={`${styles.bar} ${cycle.tone === 'accent' ? styles.barAccent : styles.barNeutral}`.trim()}
                     style={{
                       left: `calc(${cycle.startMonth} * var(--gantt-col) + 6px)`,
@@ -172,10 +153,9 @@ export default function MetasCyclesTab() {
                       top: `calc(${cycle.row} * var(--gantt-row) + 8px)`,
                     }}
                     title={cycle.name}
-                    onClick={() => setConfigOpen(true)}
                   >
                     <span className={styles.barLabel}>{cycle.name}</span>
-                  </button>
+                  </div>
                 );
               })}
             </div>
@@ -185,33 +165,15 @@ export default function MetasCyclesTab() {
         <ul className={styles.list}>
           {visibleCycles.map(cycle => (
             <li key={cycle.id}>
-              <button type="button" className={styles.listRow} onClick={() => setConfigOpen(true)}>
+              <div className={styles.listRow}>
                 <span className={styles.listName}>{cycle.name}</span>
                 <span className={styles.listPeriod}>
                   {MONTHS[cycle.startMonth]} · {MONTHS[cycle.endMonth]} de {year}
                 </span>
-              </button>
+              </div>
             </li>
           ))}
         </ul>
-      )}
-
-      <CycleConfigDrawer
-        open={configOpen}
-        onClose={() => setConfigOpen(false)}
-        onSave={() => setToast({ id: Date.now(), message: 'Configurações do ciclo de metas salvas.' })}
-      />
-
-      {toast && (
-        <div className={metaStyles.toastWrap}>
-          <Notification
-            type="icon"
-            color="success"
-            title="Sucesso"
-            description={toast.message}
-            onClose={() => setToast(null)}
-          />
-        </div>
       )}
     </div>
   );

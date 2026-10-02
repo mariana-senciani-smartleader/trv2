@@ -1,5 +1,5 @@
 import { ListChecks, ClipboardList } from 'lucide-react';
-import { ModuleHeader, type ModuleHeaderTab } from '@smartleader/ui';
+import { EmptyState, FolderTabs, ModuleHeader, type ModuleHeaderTab } from '@smartleader/ui';
 import { useNavigation } from '../../../../hooks/useNavigation';
 import { useProfile } from '../../../../hooks/useProfile';
 import MetasEmptyTab from './MetasEmptyTab';
@@ -86,25 +86,17 @@ export default function MetasModuleContent() {
 
       <div className={styles.body}>
         {topTab === 'metas' && (
-          <div className={styles.tabbedSection}>
-            {/* Folder tabs · aba ativa branca conectada ao container abaixo. */}
-            <div className={styles.folderTabs} role="tablist" aria-label="Seções de Metas">
-              {subTabIds.map(id => (
-                <button
-                  key={id}
-                  type="button"
-                  role="tab"
-                  aria-selected={id === subTab}
-                  className={`${styles.folderTab} ${id === subTab ? styles.folderTabActive : ''}`.trim()}
-                  onClick={() => navigateToSub('metas', SUB_TAB_NAV_ID[id])}
-                >
-                  {SUB_TAB_LABEL[id]}
-                </button>
-              ))}
-            </div>
-
+          <FolderTabs
+            tabs={subTabIds.map(id => ({ id, label: SUB_TAB_LABEL[id] }))}
+            value={subTab}
+            onChange={id => {
+              const tab = subTabIds.find(k => k === id);
+              if (tab) navigateToSub('metas', SUB_TAB_NAV_ID[tab]);
+            }}
+            ariaLabel="Seções de Metas"
+          >
             {subTab === 'lista' && (
-              <MetasEmptyTab
+              <EmptyState
                 icon={<ListChecks size={48} strokeWidth={1.4} />}
                 title="Metas individuais e por equipe"
                 subtitle="Listagem de metas entra em fase futura."
@@ -114,13 +106,13 @@ export default function MetasModuleContent() {
             {subTab === 'ciclos' && <MetasCyclesTab />}
 
             {subTab === 'pendencias' && (
-              <MetasEmptyTab
+              <EmptyState
                 icon={<ClipboardList size={48} strokeWidth={1.4} />}
                 title="Pendências de metas"
                 subtitle="Fila de pendências de metas entra em fase futura."
               />
             )}
-          </div>
+          </FolderTabs>
         )}
 
         {topTab === 'plano-de-metas' && (

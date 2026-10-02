@@ -1,14 +1,9 @@
-/* Sub-tab "Ciclos" · tela "Ciclo de Metas" (timeline/Gantt) + launcher da
-   Configuração do Ciclo de Metas. Só tokens (--sl-*). */
+/* Sub-tab "Ciclos" · tela "Ciclo de Metas" (timeline/Gantt). Só tokens (--sl-*). */
 
 .panel {
   display: flex;
   flex-direction: column;
   gap: var(--sl-spacing-xl);
-  padding: var(--sl-spacing-2xl);
-  background: var(--sl-bg-primary);
-  border: 1px solid var(--sl-border-secondary);
-  border-radius: var(--sl-radius-2xl);
 }
 
 .title {
@@ -42,38 +37,6 @@
   display: flex;
   align-items: center;
   gap: var(--sl-spacing-md);
-}
-
-.viewToggle {
-  display: inline-flex;
-  border: 1px solid var(--sl-border-primary);
-  border-radius: var(--sl-radius-md);
-  overflow: hidden;
-}
-
-.viewButton {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border: none;
-  background: var(--sl-bg-primary);
-  color: var(--sl-text-tertiary);
-  cursor: pointer;
-}
-
-.viewButton + .viewButton {
-  border-left: 1px solid var(--sl-border-primary);
-}
-
-.viewButton:hover {
-  color: var(--sl-text-secondary);
-}
-
-.viewButtonActive {
-  background: var(--sl-bg-secondary);
-  color: var(--sl-text-primary);
 }
 
 /* ── Timeline (Gantt) ─────────────────────────────────────────────────── */
@@ -148,7 +111,6 @@
   border-radius: var(--sl-radius-md);
   font-size: var(--sl-text-sm);
   font-weight: 600;
-  cursor: pointer;
   z-index: 2;
 }
 
@@ -159,7 +121,7 @@
 
 .barAccent {
   background: var(--sl-brand-500);
-  color: var(--sl-text-white);
+  color: var(--sl-color-white);
 }
 
 .barLabel {
@@ -188,13 +150,6 @@
   border: 1px solid var(--sl-border-secondary);
   border-radius: var(--sl-radius-lg);
   background: var(--sl-bg-primary);
-  cursor: pointer;
-  text-align: left;
-}
-
-.listRow:hover {
-  border-color: var(--sl-brand-600);
-  background: var(--sl-bg-secondary);
 }
 
 .listName {
