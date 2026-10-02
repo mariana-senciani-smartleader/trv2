@@ -57,22 +57,12 @@ export const ManageMenu = forwardRef<HTMLDivElement, ManageMenuProps>(function M
     /* Starter point · os itens vizinhos entram DESABILITADOS (cinza) de
        propósito, pra destacar "Inserir metas em massa" como o único caminho
        ativo do protótipo. Não é o comportamento de produção · na tela real
-       esses itens funcionam.
-       O `disabled` do DropdownMenu dá o comportamento não-interativo (cursor
-       not-allowed, fora do foco por teclado), mas a COR cinza vem daqui: o DS
-       pinta o item disabled com `var(--sl-text-disabled)`, token que não existe
-       neste tema · sem valor, o item herda quase-preto. Então tingimos o nosso
-       próprio conteúdo (label + ícone) de cinza · sem override do pacote
-       (invariante #12). Registrado em
-       `.sml-ui-pending/2026-09-01-text-disabled-token-ausente.md`. */
+       esses itens funcionam. A cor cinza do item disabled vem do próprio DS
+       (`--sl-text-disabled`, token presente desde o @smartleader/ui 0.27). */
     const toItem = (entry: StaticEntry): DropdownMenuItem => ({
       id: entry.id,
-      label: <span className={styles.mutedItem}>{entry.label}</span>,
-      icon: (
-        <span className={styles.mutedItem}>
-          <Icon name={entry.icon} size={18} />
-        </span>
-      ),
+      label: entry.label,
+      icon: <Icon name={entry.icon} size={18} />,
       disabled: true,
     });
 

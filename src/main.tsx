@@ -7,10 +7,6 @@ import '@smartleader/ui/styles.css';
    (Checkbox, Toggle, Notification, etc.) que ainda usam o naming antigo. Sem
    isso o Checkbox renderiza invisível (border/background com vars undefined). */
 import '@smartleader/ui-tokens/legacy-tokens.css';
-/* Pontes temporárias pra bugs do DS · DEPOIS do CSS do pacote pra vencer o
-   cascade. Exceção documentada ao invariante #12 · ver o cabeçalho do arquivo
-   e `.sml-ui-pending/`. Remover quando os fixes entrarem no sml-ui. */
-import './styles/sml-ui-bridges.css';
 import { CompanyDefaultsProvider } from './contexts/CompanyDefaultsProvider';
 import { LanguageProvider } from './contexts/LanguageProvider';
 import { ThemeProvider } from './contexts/ThemeProvider';

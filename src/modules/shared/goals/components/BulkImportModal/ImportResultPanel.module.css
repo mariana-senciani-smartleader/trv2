@@ -5,16 +5,6 @@
   padding-top: var(--sl-spacing-md);
 }
 
-/* Alert do DS (size floating) tem `align-items: flex-start` hardcoded, deixando
-   o featured icon desalinhado do título de uma linha · a caixa fica alta e o
-   ícone "solto" no topo. Centralizamos, ESCOPADO só aos alerts deste painel:
-   o ícone alinha horizontalmente com o título e o card abraça a altura do
-   conteúdo. Mesma exceção autorizada do PR #53, registrada em
-   `.sml-ui-pending/2026-09-01-alert-floating-vertical-align.md`. */
-.wrapper > :global([class*='_alert_']) {
-  align-items: center;
-}
-
 /* --- Cards de contador ---------------------------------------------------- */
 
 .summary {

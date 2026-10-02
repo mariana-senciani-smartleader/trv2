@@ -7,16 +7,6 @@
   border-radius: var(--sl-radius-md);
 }
 
-/* Cinza dos itens desabilitados do menu · aplicado ao nosso conteúdo (label +
-   ícone) porque o token que o DS usa no `:disabled` não existe neste tema.
-   `--sl-text-placeholder` é o cinza de texto inativo do DS · lê como
-   desabilitado e fica mais claro que o item ativo (text-secondary). */
-.mutedItem {
-  display: inline-flex;
-  align-items: center;
-  color: var(--sl-text-placeholder);
-}
-
 /*
  * Destaque do starter point · sinaliza que a entrada do fluxo de importação
  * está dentro deste menu. É andaime de protótipo, não parte da tela real: quando
