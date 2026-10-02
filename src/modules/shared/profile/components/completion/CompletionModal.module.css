@@ -37,9 +37,12 @@
   padding: 0;
   border: none;
   border-radius: var(--sl-radius-full);
-  /* Fixo: fica sobre foto, que não muda com o tema. */
+  /* Pastilha branca fixa sobre a foto · não acompanha o tema, então o ícone
+     precisa de um escuro que também não acompanhe. `--sl-color-text-primary`
+     (legacy-tokens do pacote) é fixo; `--sl-text-primary` e `--sl-gray-900`
+     clareiam no dark e sumiriam no branco. */
   background: rgb(255 255 255 / 0.85);
-  color: #181d27;
+  color: var(--sl-color-text-primary);
   cursor: pointer;
   transition: background-color 0.15s;
 }

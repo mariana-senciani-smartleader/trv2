@@ -96,8 +96,13 @@ número mágico: se o shell mudar o padding, o hero acompanha.
 **Abas underline são locais.** O `UnderlineTabs` do pacote roda na paleta navy da
 Universidade Corporativa (`hsl(var(--uc-*))`) e o `Tabs` é pill · nenhum dos dois
 serve pra uma página clara com traço de marca. `ProfileTabs` faz isso com tokens
-`--sl-*`: barra full width, `--sl-brand-600` na ativa. Proposta de variante light
-no DS em `.sml-ui-pending/underline-tabs-light-variant.md`.
+`--sl-*`: barra full width, `--sl-brand-600` na ativa.
+
+**Isso é temporário.** A variante underline clara entrou no DS pela
+[sml-ui#73](https://github.com/Smartleader/sml-ui/pull/73) · quando a versão
+com ela estiver instalada, trocar o `ProfileTabs` pelo `Tabs` com
+`variant="underline"`, que também traz navegação por setas (o `ProfileTabs`
+não tem).
 
 O traço da aba ativa é `box-shadow: inset`, não `border-bottom` + margem
 negativa · o `overflow-x` da linha de abas cortava o pixel da margem. Detalhe em
@@ -445,14 +450,6 @@ continua clicável, e o destino é o próprio avatar do header, que pulsa via
 O estado de **falha no cálculo** (informe some por completo, blocos sobem) está
 mapeado na análise mas não tem entrada no seletor de estados, que a própria
 análise define com só três opções.
-
-## Limitação conhecida do `Input`
-
-O slot `iconTrailing` do `Input` é `pointer-events: none` no pacote, então o olho
-de mostrar/ocultar documento não pode morar lá. O contorno local é um botão
-próprio sobreposto ao campo (`ProfileFieldGrid.module.css` · `.reveal`), ancorado
-nos 40px de altura do `Input` md. Proposta de correção registrada em
-`.sml-ui-pending/input-interactive-trailing-slot.md`.
 
 ## Mock
 

@@ -25,8 +25,10 @@ import styles from './ProfileView.module.css';
 
 /** Aba que tem conteúdo no protótipo. */
 const PROFILE_TAB = 'Perfil';
-/** Onde a demo começa · a bolinha de pendência convida a clicar em "Perfil". */
-const INITIAL_TAB = 'Dashboard';
+/* A demo abre direto em "Perfil". Começava em "Dashboard" pra a bolinha de
+   pendência convidar o clique, mas a Dashboard está vazia no protótipo ·
+   quem abre cai num `EmptyState` antes de ver qualquer coisa da task. */
+const INITIAL_TAB = PROFILE_TAB;
 
 const CONFETTI_MS = 2600;
 /** Duração da animação de saída do float · casa com `.leaving` no CSS. */

@@ -169,6 +169,16 @@ trocar o número por "12" faria o protótipo mentir sobre a escala · 175 cards 
 o que torna a densidade do card um assunto de design. Com busca ativa a
 contagem passa a ser a real.
 
+## Pendências no DS
+
+`GaugeMeter` e `StarRating` são genéricos e não deviam viver aqui a longo
+prazo. Os dois estão registrados em `.sml-ui-pending/`:
+
+- **`2026-10-02-progress-circle-tier-1.md`** · promover o `ProgressCircle`
+  (hoje em `dist/legacy/`) a Tier 1 com cor por faixa, e aposentar tanto o
+  `GaugeMeter` quanto o `ProgressRing` do perfil.
+- **`2026-10-02-star-rating.md`** · `StarRating` como componente novo do DS.
+
 ## Armadilha de token
 
 `--sl-blue-*`, `--sl-success-400` e `--sl-warning-400` **não existem**. As

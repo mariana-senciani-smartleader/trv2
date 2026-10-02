@@ -238,8 +238,11 @@
 .markerNext {
   border-color: var(--sl-brand-600);
   background: var(--sl-brand-600);
-  /* Fixo: o número fica sempre sobre o azul de marca, que não muda com o tema. */
-  color: #ffffff;
+  /* `--sl-color-white` e não `--sl-text-primary`: o número fica sempre sobre
+     o azul de marca, então ele é branco nos dois temas. O `--sl-brand-600`
+     **muda** no dark (fica mais claro e menos saturado), mas continua escuro
+     o bastante pra sustentar texto branco. */
+  color: var(--sl-color-white);
 }
 
 .itemLabel {

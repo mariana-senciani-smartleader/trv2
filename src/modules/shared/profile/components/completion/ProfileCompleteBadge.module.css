@@ -54,8 +54,9 @@
 
 .check {
   position: relative;
-  /* Fixo: o check fica sempre sobre o azul de marca, que não muda com o tema. */
-  color: #ffffff;
+  /* `--sl-color-white`: o check fica sempre sobre o azul de marca, então é
+     branco nos dois temas. */
+  color: var(--sl-color-white);
 }
 
 /* Ancorado no selo · acompanha o trigger em qualquer scroll, por construção.
