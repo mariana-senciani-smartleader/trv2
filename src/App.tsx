@@ -9,6 +9,7 @@ import TreinamentoModule from './modules/admin/treinamento';
 import UniversidadeCorporativaModule from './modules/admin/universidade-corporativa';
 import RecrutamentoModule from './modules/admin/recrutamento';
 import SmartboardingModule from './modules/admin/smartboarding';
+import PdiModule from './modules/collaborator/pdi';
 import MarketplaceModule from './modules/collaborator/marketplace';
 import AdminMarketplaceModule from './modules/admin/marketplace';
 import { LoginPage } from './modules/shared/auth';
@@ -45,6 +46,7 @@ function MarketplaceRoute() {
 
 /* Roteador de módulos · compartilhado pelo AppShell e pelo SuperAdminShell. */
 function ModuleRoutes() {
+  const { currentProfile } = useProfile();
   return (
     <Routes>
       <Route path="/" element={<Navigate to="/home" replace />} />
@@ -56,6 +58,12 @@ function ModuleRoutes() {
       <Route path="/studio/*" element={<UniversidadeCorporativaModule />} />
       <Route path="/onboarding" element={<SmartboardingModule />} />
       <Route path="/smartapps" element={<SmartAppsModule />} />
+      {/* Avaliação Formal + PDI (Desempenho). Líder = fluxo do Gestor
+          (avaliando membro da equipe); colaborador = Autoavaliação. */}
+      <Route
+        path="/performance/evaluations"
+        element={<PdiModule relation={currentProfile === 'leader' ? 'leader' : 'self'} />}
+      />
       <Route path="/gamification/marketplace" element={<MarketplaceRoute />} />
       {PLACEHOLDER_PATHS.map((path) => (
         <Route key={path} path={path} element={<InicioModule />} />
@@ -67,7 +75,7 @@ function ModuleRoutes() {
 
 export default function App() {
   const location = useLocation();
-  const { showWelcome } = useDevMode();
+  const { showWelcome, siaEnabled } = useDevMode();
   const { switchAccount } = useLinkedAccounts();
   const { currentProfile } = useProfile();
   const { active: onboardingActive } = useOnboarding();
@@ -165,7 +173,7 @@ export default function App() {
         onSelect={() => {}}
       />
 
-      <Sia />
+      {siaEnabled && <Sia />}
 
       <DevFloatingBar />
 
