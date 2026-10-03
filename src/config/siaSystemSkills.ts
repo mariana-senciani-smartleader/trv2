@@ -240,6 +240,7 @@ export const MODULE_TO_SUGGESTED_SKILLS: Readonly<Record<string, readonly SiaSki
   inicio: [id('pdi'), id('fb'), id('recognition')],
   pesquisas: [id('post'), id('fb')],
   pdi: [id('pdi'), id('smartcoach')],
+  avaliacoes: [id('pdi'), id('smartcoach')],
   metas: [id('pdi'), id('fb')],
   feedback: [id('fb'), id('recognition'), id('pdi')],
   treinamento: [id('pdi'), id('post')],

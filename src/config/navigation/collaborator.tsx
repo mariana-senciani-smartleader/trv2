@@ -37,7 +37,6 @@ export const collaboratorNav: NavigationConfig = {
       subMenu: [
         { id: 'avaliacoes', label: 'Avaliações' },
         { id: 'avaliacoes-expressas', label: 'Av. Expressa' },
-        { id: 'pdi', label: 'PDI' },
       ],
     },
     {

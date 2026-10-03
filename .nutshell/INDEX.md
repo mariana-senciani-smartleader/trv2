@@ -58,15 +58,22 @@ Para entender como essa pasta funciona, leia [README.md](README.md). Para o prot
 - [Recrutamento](modules/recrutamento.md) · Admin · listagem de vagas · search + smartfilter + kebab + bulk panel · primeira tela
 - [Smart Connector](modules/smart-connector.md) · panels pós contratação + EndpointDetailModal interativo
 - [Smart Connector · cobrança](modules/smart-connector-billing.md) · modelo por registro · entidade de primeira classe × peso · auto-CAP configurável · base pra responder TI
+- [SmartBoarding · product page SmartApps](modules/smartboarding-smartapp.md) · franquia anual de admissões, 4 planos, simulador, excedente por pacote (modelo CAP)
+- [SIA · créditos, caps e billing](modules/sia-credits-billing.md) · planos de créditos mensais da SIA no SmartApps · regras de consumo, caps, alertas, Auto-CAP · seção "Onde vive" do frontend
 - [Pesquisas](modules/pesquisas.md) · product page + voice callout + 6 feature visuals
 - [Jornada](modules/jornada.md) · SmartApp gamificado, always dark, game callout + 6 feature visuals + paleta lilás/neon
 - [Smartboarding](modules/smartboarding.md) · onboarding fullscreen · player do colaborador (13 steps · Big Five + NR-1) + configurador admin com catálogo de items e processos por role/grupo
+- [Universidade Corporativa](modules/universidade.md) · Studio admin · aba Academias (lista + CRUD) + detalhe (Personalizar/Conteúdos/Segmentação) · só DS dentro do shell dark · Smart Filter organizacional compartilhado
+- [Login](modules/login.md) · proposta visual split · rota `/login`
 
 ## Product · regras de produto, copy, tom
 
 - [Mantras · 7 princípios pra questionar decisões](product/mantras.md) · filtro de UX/fluxo · time to value, fluxo > estética, UX invisível, botão único
 - [Tone of voice](product/tone-of-voice.md) · sem em dash, alternativas aceitas
 - [Pesquisas · 7 tipos canônicos](product/pesquisas-types.md) · Pulse, e-NPS, Clima, Preferência, Engajamento, Satisfação, Psicossocial NR-1
+- [SIA · pesquisa de precificação](product/sia-pricing-research.md) · estudo jan a set/2026 · definição do crédito, planos, recargas, pontos de upgrade, simulação da carteira
+- [SIA · catálogo de ações de IA](product/sia-ai-catalog.md) · custo em créditos e plano mínimo de cada ação, roadmap Em breve, o que cabe em cada plano
+- [SIA · validação do preço por usuário](product/sia-per-seat-pricing.md) · cota individual por usuário · recomendação R$ 7/18/42 (5/15/40 cr), mínimo 10 · receita depende da taxa de habilitação
 - [Terminology](product/terminology.md) · vocabulário consistente
 
 ## Conventions · regras operacionais de código

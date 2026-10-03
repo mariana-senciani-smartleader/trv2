@@ -4,6 +4,7 @@ import { BookOpen, Clock, Users } from "lucide-react"
 import type { LearningTrail, VideoContent } from "@/lib/content-data"
 import { videoContents } from "@/lib/content-data"
 import { useIsMobile } from "@/hooks/use-mobile"
+import { usePreviewActivity } from '@/hooks/use-preview-activity'
 import {
   ContentDetailOverlay,
   ContentDetailHero,
@@ -30,7 +31,7 @@ function buildTrailModules(episodes: EpisodeItem[], progressPct: number = 0) {
   for (let i = 0; i < episodes.length; i += perModule) {
     const chunk = episodes.slice(i, i + perModule)
     const moduleNum = modules.length + 1
-    const moduleComplete = chunk.every((_, j) => progressPct >= ((i + j) / episodes.length) * 100)
+    const moduleComplete = chunk.every((_, j) => progressPct >= ((i + j + 1) / episodes.length) * 100)
     modules.push({
       title: `Módulo ${moduleNum}${moduleComplete ? " - Completo" : ""}`,
       items: chunk.map((ep, j) => ({
@@ -72,6 +73,7 @@ function buildTrailEpisodes(trail: LearningTrail): EpisodeItem[] {
 }
 
 export function TrailDetailView({ trail, content, onClose }: TrailDetailViewProps) {
+  const previewActivity = usePreviewActivity()
   const [muted, setMuted] = useState(true)
   const [selectedModule, setSelectedModule] = useState(1)
   const [openModuleIds, setOpenModuleIds] = useState<string[]>(["module-1"])
@@ -96,7 +98,7 @@ export function TrailDetailView({ trail, content, onClose }: TrailDetailViewProp
       ? buildTrailEpisodes(trail)
       : []
 
-  const progressPct = 50
+  const progressPct = previewActivity?.progressFor(content?.id ?? trail?.id ?? '') ?? 50
   const modules = buildTrailModules(allEpisodes, progressPct)
   const totalModules = modules.length
   const displayTags = content ? content.tags : trail ? ["lideranca", "gestao"] : []

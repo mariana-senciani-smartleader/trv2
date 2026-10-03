@@ -94,7 +94,14 @@ export function buildLandingPageStyle(opts: {
   }
 
   s["--radius"] = `${customRadius}rem`
-  if (customFont) s.fontFamily = `"${customFont}", sans-serif`
+  for (const [token, factor] of Object.entries({ xs: 0.25, sm: 0.5, md: 1, lg: 1.5, xl: 2 })) {
+    s[`--sl-radius-${token}`] = `${customRadius * factor}rem`
+  }
+  if (customFont) {
+    s.fontFamily = `"${customFont}", sans-serif`
+    s["--sl-font-family-body"] = s.fontFamily
+    s["--sl-font-family-display"] = s.fontFamily
+  }
 
   return s as CSSProperties
 }

@@ -34,6 +34,13 @@ updates:
       smartleader-ui:
         patterns:
           - "@smartleader/*"
+      # Tiptap tem que subir em bloco · cada pacote @tiptap/* declara peer de
+      # @tiptap/core e @tiptap/pm em versão EXATA casada, então bumpar um sozinho
+      # quebra a resolução de todos os outros (foi o que o PR #61 fez ao subir só
+      # o extension-collaboration). Um PR por grupo mantém a versão única.
+      tiptap:
+        patterns:
+          - "@tiptap/*"
     # Mantém PRs limpos · só descrição padrão do dependabot, sem labels customizadas.
     commit-message:
       prefix: "chore(deps)"

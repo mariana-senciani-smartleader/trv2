@@ -1,0 +1,81 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-3xl);
+}
+
+/* Ritmo interno do formulário · espelha a tela do app (volumes/app · pages/login.vue):
+   24px entre os campos, 32px antes do CTA (lá são 31px, no .spaced-row) e 20px
+   entre o CTA e o bloco de OAuth (lá são 16px do botão + 4px do divisor).
+   Por isso não há gap uniforme: cada distância é própria. */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.form > * + * {
+  margin-top: var(--sl-spacing-3xl);
+}
+
+.submit {
+  width: 100%;
+  margin-top: var(--sl-spacing-4xl);
+}
+
+.oauth {
+  margin-top: var(--sl-spacing-2xl);
+}
+
+.optionsRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-spacing-lg);
+}
+
+.errorBanner {
+  border: 1px solid var(--sl-error-300);
+  border-radius: var(--sl-radius-lg);
+  background-color: var(--sl-error-50);
+  padding: var(--sl-spacing-lg) var(--sl-spacing-xl);
+  text-align: center;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-error-700);
+}
+
+.footerBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xl);
+}
+
+.signupPrompt {
+  margin: 0;
+  text-align: left;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}
+
+.signupLink,
+.termsLink {
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-brand-600);
+  text-decoration: none;
+}
+
+.signupLink:hover,
+.termsLink:hover {
+  text-decoration: underline;
+}
+
+.signupLink:focus-visible,
+.termsLink:focus-visible {
+  outline: 2px solid var(--sl-brand-600);
+  outline-offset: 2px;
+  border-radius: var(--sl-radius-sm);
+}
+
+.termsLink {
+  font-size: var(--sl-text-sm);
+}

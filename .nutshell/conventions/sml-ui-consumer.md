@@ -205,3 +205,44 @@ npm ci                                                # deploy / CI (install lim
 ```
 
 **Deploy**: como o guardrail roda em `prebuild`, qualquer deploy que use `npm run build` (Vercel/CI/etc) executa o check antes do build · se a versão/componentes estiverem fora de sync, o build **falha cedo** com mensagem acionável em vez de subir quebrado. Garantir que o pipeline de deploy use `npm run build` (não `vite build` direto, que pularia o `prebuild`). Um gate de CI dedicado (GitHub Actions rodando `npm ci && npm run build`) precisa do token do GitHub Packages como secret do repo.
+
+## Peer dependencies · por que o install já exigiu `--legacy-peer-deps` (2026-08-17)
+
+Durante meses o `npm install` do Nutshell só passava com `--legacy-peer-deps`, e o
+`npm run nutshell:wake` (que instala sem a flag) quebrava com uma mensagem que culpava o
+token. A flag não estava documentada em lugar nenhum · vivia num campo `comment:tiptap` do
+`package.json` e na memória de quem já tinha apanhado.
+
+**Causa** · o `@smartleader/ui` declarava os `@tiptap/*` misturando pin exato (`3.27.0` pra
+`core`, `extension-drag-handle`, `-drag-handle-react`, `-node-range`) com range aberto (`^3`
+pro resto). Todo pacote Tiptap v3 declara peer de `core`/`pm` em **versão exata casada**,
+então os `^3` resolviam pro latest e exigiam um `core` que o pin proibia. Somava-se a isso o
+`extension-drag-handle` exigir `extension-collaboration` e `@tiptap/y-tiptap` como peers
+**obrigatórios** sem ninguém declarar · com `--legacy-peer-deps` o npm não instala peers, e o
+Nutshell era obrigado a declarar na raiz 4 pacotes que não importava em lugar nenhum.
+
+O monorepo nunca sentiu nada disso: tem `auto-install-peers=true` no `.npmrc` e um
+`pnpm-lock.yaml` que congelava tudo numa versão. **Só o consumidor sangrava.**
+
+**Regras que ficam:**
+
+1. **Versão única por família.** Dependência que declara peers casados (Tiptap, ProseMirror,
+   Yjs) vai no `package.json` do `sml-ui` **numa versão exata só** · nunca misturar `^3` com
+   pin. Bumpar em bloco (o grupo `tiptap` do `.github/dependabot.yml` existe pra isso · foi um
+   bump solto do Dependabot, PR #61, que quebrou a uniformidade da última vez).
+2. **Peer obrigatório de dep transitiva se declara no pacote**, não no app. Se o
+   `extension-drag-handle` exige `extension-collaboration`, quem declara é o `sml-ui` · assim o
+   npm do consumidor instala sozinho e o app não precisa saber que a dep existe.
+3. **Componente que existe no `@smartleader/ui` não ganha cópia local.** Um diretório
+   `ui-local/` serve **só pro que o DS não tem**. Cópia local de componente do DS duplica a
+   árvore de deps, congela no tempo e faz a app rodar duas versões diferentes do mesmo
+   componente · foi exatamente o que aconteceu com o `SiaTextEditor` numa branch de feature
+   (um módulo consumia a do pacote, outro a cópia local, atrasada). Se o pacote instalado
+   ainda não exporta o componente, o caminho é **bumpar o pacote**, não copiar o código.
+4. **`ERESOLVE` não é problema de auth.** O `dev-wake.sh` distingue os dois desde então · se
+   aparecer conflito de peer, o conserto é no `package.json` de quem declarou o pin, e rodar
+   `npm run setup` não resolve nada.
+
+O único conflito de peer que **permanece** é o `@emoji-mart/react@1.1.1`, cujo peer trava em
+`react ^16.8 || ^17 || ^18` e não tem release nova · coberto pelo override
+`"@emoji-mart/react": { "react": "$react" }` no `package.json` do Nutshell. Não remover.

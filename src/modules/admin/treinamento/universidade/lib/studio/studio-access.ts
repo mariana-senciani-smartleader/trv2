@@ -73,6 +73,42 @@ export function loadMembers(): Member[] {
   return read<Member>(MEMBERS_KEY)
 }
 
+/** Público elegível ao publicar · membros ativos/convidados + convites pendentes. */
+export function getPublishAudiencePreview(limit = 5): {
+  total: number
+  people: Array<{
+    id: string
+    label: string
+    initials: string
+    avatarUrl?: string
+  }>
+} {
+  ensureOwnerExists()
+  const members = loadMembers().filter((m) => m.status !== "deactivated")
+  const pending = loadInvitations().filter((inv) => inv.status === "pending")
+  const memberEmails = new Set(members.map((m) => m.email.toLowerCase()))
+
+  const peopleFromMembers = members.map((m) => ({
+    id: m.id,
+    label: m.name?.trim() || m.email,
+    initials: m.initials ?? deriveInitials({ name: m.name, email: m.email }),
+  }))
+
+  const peopleFromInvites = pending
+    .filter((inv) => !memberEmails.has(inv.email.toLowerCase()))
+    .map((inv) => ({
+      id: inv.id,
+      label: inv.email,
+      initials: deriveInitials({ email: inv.email }),
+    }))
+
+  const all = [...peopleFromMembers, ...peopleFromInvites]
+  return {
+    total: all.length,
+    people: all.slice(0, limit),
+  }
+}
+
 export function saveMembers(members: Member[]): void {
   write(MEMBERS_KEY, members)
 }

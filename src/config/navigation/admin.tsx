@@ -65,7 +65,6 @@ export const adminNav: NavigationConfig = {
             { id: 'ae-configuracoes', label: 'Configurações' },
           ],
         },
-        { id: 'pdi', label: 'PDI' },
       ],
     },
     {
@@ -76,7 +75,7 @@ export const adminNav: NavigationConfig = {
       ],
     },
     {
-      id: 'treinamento', label: 'Treinamento', icon: <Icon name="graduation-hat-01" variant="single" strokeWidth={1.5} />,
+      id: 'treinamento', label: 'Universidade', icon: <Icon name="graduation-hat-01" variant="single" strokeWidth={1.5} />,
       subMenu: [
         {
           id: 'resultados-tr', label: 'Resultados',
@@ -85,12 +84,17 @@ export const adminNav: NavigationConfig = {
             { id: 'tr-relatorios', label: 'Relatórios' },
           ],
         },
-        { id: 'turmas', label: 'Turmas' },
+        { id: 'uc-academias', label: 'Academias' },
+        { id: 'turmas-group', label: 'Turmas', children: [
+          { id: 'turmas', label: 'Turmas' },
+          { id: 'tr-turmas-validacoes', label: 'Validações' },
+        ] },
         {
           id: 'conteudos-group', label: 'Conteúdos',
           children: [
             { id: 'tr-conteudos', label: 'Conteúdos' },
             { id: 'tr-validacoes', label: 'Validações' },
+            { id: 'tr-categorias', label: 'Categorias' },
           ],
         },
         { id: 'trilhas', label: 'Trilhas' },
@@ -102,15 +106,9 @@ export const adminNav: NavigationConfig = {
           ],
         },
         { id: 'facilitador', label: 'Facilitador', badge: 'Novo' },
-      ],
-    },
-    {
-      id: 'universidade-corporativa', label: 'Universidade', icon: <Icon name="book-open-01" variant="duo" />,
-      subMenu: [
-        { id: 'uc-academias', label: 'Academias' },
-        { id: 'uc-conteudos', label: 'Conteúdos' },
-        { id: 'uc-pessoas', label: 'Pessoas' },
-        { id: 'uc-acesso', label: 'Acesso & Permissões' },
+        { id: 'uc-universidade', label: 'Universidade' },
+        { id: 'uc-configuracoes', label: 'Configurações' },
+        { id: 'uc-acesso', label: 'Acesso à universidade' },
       ],
     },
     { id: 'pesquisas', label: 'Pesquisas', icon: <Icon name="clipboard-check" variant="single" strokeWidth={1.5} /> },

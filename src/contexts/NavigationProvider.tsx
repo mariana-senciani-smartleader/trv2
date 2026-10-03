@@ -45,16 +45,17 @@ export function NavigationProvider({ children }: { children: ReactNode }) {
       const item = [...config.mainNavItems, ...config.footerNavItems].find(
         (i) => i.id === moduleId,
       );
-      navigate(item ? pathForNavItem(item) : pathForModule(moduleId));
+      navigate(item ? pathForNavItem(item, currentProfile) : pathForModule(moduleId));
     },
     [navigate, currentProfile],
   );
 
   const navigateToSub = useCallback(
     (moduleId: string, subNavId: string) => {
-      navigate(pathForSub(moduleId, subNavId));
+      /* O perfil decide se a folha do Treinamento abre no Studio (admin). */
+      navigate(pathForSub(moduleId, subNavId, currentProfile));
     },
-    [navigate],
+    [navigate, currentProfile],
   );
 
   /* Troca de perfil reseta pro Início · efeito de navegação (não é setState em
