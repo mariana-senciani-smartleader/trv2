@@ -1,9 +1,12 @@
-import { Button, Modal, Tag } from '@smartleader/ui';
+import { Avatar, Button, Modal, Tag } from '@smartleader/ui';
 import { ChevronRight } from 'lucide-react';
 import type { KeyResult, OKR } from '../../types';
-import { calculateOKRProgress } from '../../logic/progress';
+import { calculateOKRProgress, okrTreeHasSurplus } from '../../logic/progress';
+import { getAvatarUrl } from '../../logic/avatars';
+import { getInitials } from '../../logic/format';
 import { getTeamLabel } from '../../logic/teams';
 import MiniProgress from '../MiniProgress';
+import SurplusBadge from '../SurplusBadge';
 import krStyles from '../../styles/kr.module.css';
 import formStyles from '../../styles/forms.module.css';
 
@@ -49,6 +52,30 @@ function buildOkrCrumbs(okr: OKR, okrs: OKR[]): Crumb[] {
   });
 }
 
+/**
+ * Título do modal · dados do OKR (título + subtítulo tipo·time) no lugar do antigo
+ * "Detalhe do OKR". O sinalizador "Contém superávit" fica inline com o subtítulo.
+ */
+function OkrDetailHeaderTitle({ okr, okrs, krs }: { okr: OKR; okrs: OKR[]; krs: KeyResult[] }) {
+  const isTeam = okr.ownerType === 'team';
+  const teamLabel = getTeamLabel(okr, okrs);
+  const subtitle = isTeam
+    ? `OKR de Time${teamLabel ? ` · ${teamLabel}` : ''}`
+    : 'OKR de Organização';
+  const hasSurplus = okrTreeHasSurplus(okr.id, okrs, krs);
+  return (
+    <div className={krStyles.detailKrTitleBlock}>
+      <h3 className={krStyles.detailKrTitle} title={okr.title}>
+        {okr.title}
+      </h3>
+      <div className={krStyles.detailKrSubtitleRow}>
+        <span className={krStyles.detailKrSubtitle}>{subtitle}</span>
+        {hasSurplus && <SurplusBadge variant="contains" />}
+      </div>
+    </div>
+  );
+}
+
 function OkrDetailModalV7Body({
   okr,
   okrs,
@@ -62,12 +89,7 @@ function OkrDetailModalV7Body({
 }) {
   const crumbs = buildOkrCrumbs(okr, okrs);
   const progress = calculateOKRProgress(okr.id, krs);
-  const isTeam = okr.ownerType === 'team';
   const responsible = okr.responsible ?? okr.owner;
-  const teamLabel = getTeamLabel(okr, okrs);
-  const subtitle = isTeam
-    ? `OKR de Time${teamLabel ? ` · ${teamLabel}` : ''}`
-    : 'OKR de Organização';
 
   return (
     <>
@@ -114,17 +136,18 @@ function OkrDetailModalV7Body({
 
         <hr className={krStyles.detailDivider} />
 
-        <div className={krStyles.detailKrTitleBlock}>
-          <h3 className={krStyles.detailKrTitle}>{okr.title}</h3>
-          <p className={krStyles.detailKrSubtitle}>{subtitle}</p>
-        </div>
-
-        <hr className={krStyles.detailDivider} />
-
         <div className={krStyles.detailGrid2}>
           <div>
             <p className={krStyles.detailFieldLabel}>Responsável</p>
-            <p className={krStyles.detailFieldValue}>{responsible}</p>
+            <div className={krStyles.detailFieldValueRow}>
+              <Avatar
+                size="sm"
+                src={getAvatarUrl(responsible)}
+                initials={getInitials(responsible)}
+                alt={responsible}
+              />
+              <p className={krStyles.detailFieldValue}>{responsible}</p>
+            </div>
           </div>
           <div>
             <p className={krStyles.detailFieldLabel}>Progresso</p>
@@ -132,7 +155,7 @@ function OkrDetailModalV7Body({
           </div>
         </div>
 
-        {/* Barra de progresso dentro do modal é sempre azul (brand). */}
+        {/* Barra sempre azul (brand) · a % vive na grade (campo Progresso), não no bar. */}
         <MiniProgress value={progress} hideLabel tone="brand" />
 
         {okr.description && (
@@ -143,7 +166,7 @@ function OkrDetailModalV7Body({
         )}
       </div>
 
-      <div className={formStyles.formActionsSpread}>
+      <div className={formStyles.formActionsRight}>
         <Button variant="secondary" size="md" onClick={onClose}>
           Voltar
         </Button>
@@ -158,7 +181,7 @@ export default function OkrDetailModalV7({ open, onClose, okr, okrs, krs, classN
       open={open}
       onClose={onClose}
       dismissible={false}
-      title="Detalhe do OKR"
+      title={okr ? <OkrDetailHeaderTitle okr={okr} okrs={okrs} krs={krs} /> : 'Detalhe do OKR'}
       size="xl"
       className={`${krStyles.modalLargeV5} ${className ?? ''}`.trim()}
     >

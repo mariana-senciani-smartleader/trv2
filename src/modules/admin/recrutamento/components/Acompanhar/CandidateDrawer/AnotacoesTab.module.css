@@ -1,0 +1,304 @@
+.anotacoes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xl);
+  padding: var(--sl-spacing-3xl);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-spacing-md);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+  line-height: 24px;
+}
+
+.headActions {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  flex-shrink: 0;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+}
+
+.searchWrap {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ─── Lista de cards ───────────────────────────────────────────────────────── */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-lg);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-lg);
+  width: 100%;
+  text-align: left;
+  padding: var(--sl-spacing-lg);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+  background: var(--sl-bg-primary);
+  cursor: pointer;
+  font-family: inherit;
+  transition: background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.card:hover {
+  background: var(--sl-bg-secondary);
+  border-color: var(--sl-border-primary);
+}
+
+.card:focus-visible {
+  outline: 2px solid var(--sl-brand-600);
+  outline-offset: 2px;
+}
+
+.cardHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sl-spacing-md);
+}
+
+.cardAuthor {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  min-width: 0;
+}
+
+.authorInfo {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.authorName {
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+  line-height: 20px;
+}
+
+.cardDate {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-quaternary);
+  line-height: 18px;
+}
+
+.kebab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--sl-text-quaternary);
+  border-radius: var(--sl-radius-md);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.kebab:hover,
+.kebab[data-active='true'] {
+  background: var(--sl-bg-tertiary, var(--sl-gray-100));
+  color: var(--sl-text-secondary);
+}
+
+.cardExcerpt {
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-secondary);
+  line-height: 20px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.stagePill {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  padding: var(--sl-spacing-xxs) var(--sl-spacing-md);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-full);
+  background: var(--sl-bg-secondary);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-secondary);
+}
+
+.emptyHint {
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-quaternary);
+  font-style: italic;
+  padding: var(--sl-spacing-2xl) 0;
+  text-align: center;
+}
+
+/* ─── Menu kebab (Excluir) · portalizado acima do drawer ───────────────────── */
+.menu {
+  position: fixed;
+  z-index: 8500;
+  min-width: 160px;
+  background: var(--sl-bg-primary);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+  box-shadow:
+    0 4px 6px -1px rgba(10, 13, 18, 0.1),
+    0 2px 4px -2px rgba(10, 13, 18, 0.06);
+  padding: var(--sl-spacing-md);
+  transform-origin: top right;
+  animation: anot-menu-in 150ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.menuItem {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  width: 100%;
+  padding: var(--sl-spacing-md);
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-error-600);
+  text-align: left;
+  border-radius: var(--sl-radius-md);
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.menuItem:hover {
+  background: var(--sl-error-50);
+  color: var(--sl-error-700);
+}
+
+@keyframes anot-menu-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ─── Popover de filtro por etapa · portalizado acima do drawer ────────────── */
+.filterPopover {
+  position: fixed;
+  z-index: 8500;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--sl-spacing-md);
+  background: var(--sl-bg-primary);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+  box-shadow:
+    0 4px 6px -1px rgba(10, 13, 18, 0.1),
+    0 2px 4px -2px rgba(10, 13, 18, 0.06);
+  transform-origin: top right;
+  animation: anot-menu-in 150ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.filterTitle {
+  padding: var(--sl-spacing-xs) var(--sl-spacing-md);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-quaternary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.filterRow {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  width: 100%;
+  padding: var(--sl-spacing-md);
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  text-align: left;
+  border-radius: var(--sl-radius-md);
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+.filterRow:hover {
+  background: var(--sl-bg-secondary);
+}
+
+.filterRow:focus-visible {
+  outline: 2px solid var(--sl-brand-600);
+  outline-offset: -2px;
+}
+
+/* Checkbox presentacional · o clique vive no botão da linha (evita duplo toggle). */
+.filterCheck {
+  display: inline-flex;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.filterRowLabel {
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-secondary);
+}
+
+.filterClear {
+  margin-top: var(--sl-spacing-xs);
+  padding: var(--sl-spacing-md);
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-brand-700);
+  text-align: left;
+  border-radius: var(--sl-radius-md);
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+.filterClear:hover {
+  background: var(--sl-bg-secondary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .kebab,
+  .filterRow,
+  .filterClear {
+    transition: none;
+  }
+  .menu,
+  .filterPopover {
+    animation-duration: 0ms;
+  }
+}

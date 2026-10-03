@@ -1,0 +1,94 @@
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-2xl);
+  padding: var(--sl-spacing-3xl);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+}
+
+.headIcon {
+  display: inline-flex;
+  color: var(--sl-text-quaternary);
+  flex-shrink: 0;
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+  line-height: 24px;
+}
+
+.editActions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  flex-shrink: 0;
+}
+
+/* ─── Variante card (perfil do candidato · Figma 228-28335) ─────────────────── */
+.card {
+  gap: var(--sl-spacing-xl);
+  padding: var(--sl-spacing-2xl);
+  background: var(--sl-bg-primary);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+}
+
+/* Botão de lápis 36×36 (secondary) no lugar do link "Editar". */
+.editIconBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  padding: 0;
+  border: 1px solid var(--sl-border-primary);
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-bg-primary);
+  color: var(--sl-text-quaternary);
+  cursor: pointer;
+  box-shadow: 0 1px 2px 0 rgba(10, 13, 18, 0.05);
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.editIconBtn:hover {
+  background: var(--sl-bg-secondary);
+  color: var(--sl-text-secondary);
+}
+
+.editIconBtn:focus-visible {
+  outline: 2px solid var(--sl-brand-500);
+  outline-offset: 2px;
+}
+
+/* Linha sob o header · inset pelo padding do card (é filha do flex). */
+.headerDivider {
+  height: 1px;
+  background: var(--sl-border-secondary);
+}
+
+/* Título + subtítulo empilhados (variant card · header tipo onboarding). */
+.headText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xxs);
+}
+
+.subtitle {
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-regular);
+  line-height: 20px;
+  color: var(--sl-text-tertiary);
+}

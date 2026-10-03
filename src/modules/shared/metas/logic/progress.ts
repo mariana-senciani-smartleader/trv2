@@ -4,18 +4,27 @@ const DAY_MS = 1000 * 60 * 60 * 24;
 const UPDATED_THRESHOLD_DAYS = 7;
 const LATE_THRESHOLD_DAYS = 14;
 
+/**
+ * Fração de progresso (0..∞, piso 0) SEM arredondar · base do % exibido e da
+ * consolidação ponderada do KR de origem. Resolve aumento (growth) e redução na mesma
+ * direção "distância percorrida ÷ distância planejada".
+ */
+export function krProgressFraction(kr: KeyResult): number {
+  if (kr.type === 'growth') {
+    const denominator = kr.targetValue - kr.initialValue;
+    if (denominator === 0) return 1;
+    return Math.max(0, (kr.currentValue - kr.initialValue) / denominator);
+  }
+  const denominator = kr.initialValue - kr.targetValue;
+  if (denominator === 0) return 1;
+  return Math.max(0, (kr.initialValue - kr.currentValue) / denominator);
+}
+
 export function calculateKRProgress(kr: KeyResult): number {
   // Progresso medido da linha de base (valor inicial · obrigatório) até a meta · PRD §10.
   // SEM teto de 100: superávit (passar da meta) aparece no número (ex.: 180%). Piso 0.
   // Quem desenha barra/anel é que trava o PREENCHIMENTO visual em 100%, não o número.
-  if (kr.type === 'growth') {
-    const denominator = kr.targetValue - kr.initialValue;
-    if (denominator === 0) return 100;
-    return Math.max(0, Math.round(((kr.currentValue - kr.initialValue) / denominator) * 100));
-  }
-  const denominator = kr.initialValue - kr.targetValue;
-  if (denominator === 0) return 100;
-  return Math.max(0, Math.round(((kr.initialValue - kr.currentValue) / denominator) * 100));
+  return Math.round(krProgressFraction(kr) * 100);
 }
 
 export function getKRUpdateStatus(kr: KeyResult, now: Date = new Date()): UpdateStatus {
@@ -43,7 +52,8 @@ export function krProgressCapped(kr: KeyResult): number {
 }
 
 export function calculateOKRProgress(okrId: string, krs: KeyResult[]): number {
-  const okrKrs = krs.filter(kr => kr.okrId === okrId && !kr.parentKrId);
+  // Encerrado segue contabilizado (card OKR V2); excluído (soft-delete) NÃO conta.
+  const okrKrs = krs.filter(kr => kr.okrId === okrId && !kr.parentKrId && !kr.deleted);
   if (okrKrs.length === 0) return 0;
   const sum = okrKrs.reduce((acc, kr) => acc + krProgressCapped(kr), 0);
   return Math.round(sum / okrKrs.length);
@@ -59,14 +69,15 @@ export function isKrSurplus(kr: KeyResult): boolean {
 }
 
 /**
- * KR que é superávit OU contém um descendente (KR filho) em superávit · o marcador
- * "nasce" na folha e PROPAGA subindo a árvore de KR. Um KR pai cujo número próprio não
- * passou de 100 ainda acende se um filho dele estourou a meta.
+ * KR que é superávit OU contém um descendente (sub-KR) em superávit · o marcador
+ * "nasce" na folha e PROPAGA subindo a árvore de KR. Um KR de origem cujo número próprio não
+ * passou de 100 ainda acende se um sub-KR dele estourou a meta.
  */
 export function krTreeHasSurplus(krId: string, krs: KeyResult[]): boolean {
   const self = krs.find(k => k.id === krId);
+  if (self?.deleted) return false; // excluído (soft-delete) não propaga superávit.
   if (self && isKrSurplus(self)) return true;
-  return krs.some(k => k.parentKrId === krId && krTreeHasSurplus(k.id, krs));
+  return krs.some(k => k.parentKrId === krId && !k.deleted && krTreeHasSurplus(k.id, krs));
 }
 
 /**
@@ -75,6 +86,6 @@ export function krTreeHasSurplus(krId: string, krs: KeyResult[]): boolean {
  * colaborador ficaria enterrado fundo na árvore. Progresso (média com teto) não muda.
  */
 export function okrTreeHasSurplus(okrId: string, okrs: OKR[], krs: KeyResult[]): boolean {
-  if (krs.some(kr => kr.okrId === okrId && isKrSurplus(kr))) return true;
+  if (krs.some(kr => kr.okrId === okrId && !kr.deleted && isKrSurplus(kr))) return true;
   return okrs.some(o => o.parentOkrId === okrId && okrTreeHasSurplus(o.id, okrs, krs));
 }

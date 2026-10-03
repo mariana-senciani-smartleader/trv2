@@ -3,7 +3,7 @@ import type { KeyResult, OKR } from '../types';
 export interface VisibilityMaps {
   visibleOkrIds: Set<string>;
   visibleKrIds: Set<string>;
-  /** KRs que casaram DIRETO com a busca (sem os pais/ancestrais agregados). */
+  /** KRs que casaram DIRETO com a busca (sem os KRs de origem/ancestrais agregados). */
   matchedKrIds: Set<string>;
   /** OKRs que devem virar CARD na busca · os que casaram direto + seus ancestrais
    *  OKR. NÃO inclui OKR que só aparece por ser container de um KR casado · esse KR

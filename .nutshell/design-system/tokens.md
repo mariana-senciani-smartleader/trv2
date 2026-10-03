@@ -57,6 +57,7 @@ Mais detalhes em [typography.md](typography.md).
 
 ```css
 --sl-spacing-xs: 4px → --sl-spacing-10xl: 128px
+--sl-spacing-3-5xl: 28px  (único degrau intermediário · entre 3xl 24px e 4xl 32px)
 ```
 
 ## Border Radius

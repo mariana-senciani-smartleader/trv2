@@ -1,15 +1,14 @@
 import { useState, useCallback, type ReactNode } from 'react';
 import { ProfileContext, ALL_PROFILES, type ProfileRole } from './ProfileContext';
 
+/* Valida contra o CATÁLOGO, não contra uma lista repetida à mão · a lista fixa que
+   existia aqui não conhecia perfis novos e os engolia silenciosamente, devolvendo
+   'admin' (foi o que aconteceu ao introduzir o Administrador comum). Derivando de
+   `ALL_PROFILES`, perfil novo passa a valer sem tocar nesta função. */
 function getStoredProfile(): ProfileRole {
   try {
     const stored = localStorage.getItem('sl-profile');
-    if (
-      stored === 'superadmin' ||
-      stored === 'admin' ||
-      stored === 'leader' ||
-      stored === 'collaborator'
-    ) return stored;
+    if (stored && ALL_PROFILES.some(p => p.id === stored)) return stored as ProfileRole;
   } catch { /* ignore */ }
   return 'admin';
 }

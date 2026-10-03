@@ -79,7 +79,7 @@
 .title {
   font-family: var(--sl-font-family-display);
   font-size: var(--sl-text-lg);
-  font-weight: var(--sl-font-semibold);
+  font-weight: var(--sl-font-weight-title, var(--sl-font-semibold));
   color: var(--sl-text-primary);
   margin: 0 0 4px 0;
 }
@@ -306,7 +306,7 @@
 .successTitle {
   font-family: var(--sl-font-family-display);
   font-size: var(--sl-text-xl);
-  font-weight: var(--sl-font-semibold);
+  font-weight: var(--sl-font-weight-title, var(--sl-font-semibold));
   color: var(--sl-text-primary);
   margin: 0;
 }
@@ -318,4 +318,50 @@
   color: var(--sl-text-tertiary);
   margin: 0 0 var(--sl-spacing-md) 0;
   max-width: 400px;
+}
+
+/* Aceite das condições (opcional) · link abre as condições no próprio modal */
+.terms {
+  margin-top: var(--sl-spacing-xl);
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-secondary);
+}
+
+.termsLink {
+  display: inline;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-brand-600);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.termsLink:hover {
+  color: var(--sl-brand-700);
+}
+
+.termsLink:focus-visible {
+  outline: 2px solid var(--sl-brand-500);
+  outline-offset: 2px;
+  border-radius: var(--sl-radius-xs);
+}
+
+.termsList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+  margin: 0;
+  padding-left: var(--sl-spacing-xl);
+  list-style: disc;
+  font-size: var(--sl-text-sm);
+  line-height: 20px;
+  color: var(--sl-text-secondary);
+}
+
+.termsList li::marker {
+  color: var(--sl-text-quaternary);
 }

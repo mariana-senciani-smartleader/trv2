@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Button, Input } from '@smartleader/ui';
+import { useId, useState } from 'react';
+import { Button, Input, Select } from '@smartleader/ui';
 import { KeyRound, Type } from 'lucide-react';
 import { useMetas } from '../../../../../hooks/useMetas';
 import { useMetasViewProfile } from '../../../../../hooks/useMetasViewProfile';
@@ -7,7 +7,6 @@ import { currentUserName, isAllAccessView } from '../../logic/visibility';
 import { collaboratorSector } from '../../logic/collaborators';
 import { selectOnFocus } from '../../logic/selectOnFocus';
 import { unitInputAddons } from '../../logic/unitInputAddons';
-import MetasSelect from '../MetasSelect';
 import ResponsibleField from '../ResponsibleField';
 import UnitSelect from '../UnitSelect';
 import formStyles from '../../styles/forms.module.css';
@@ -26,6 +25,7 @@ const TYPE_OPTIONS = [
 export default function InlineKrForm({ okrId, onClose }: InlineKrFormProps) {
   const { addKR } = useMetas();
   const viewProfile = useMetasViewProfile();
+  const typeId = useId();
   const [title, setTitle] = useState('');
   const [responsible, setResponsible] = useState(currentUserName(viewProfile));
   const [initialValue, setInitialValue] = useState('');
@@ -105,7 +105,9 @@ export default function InlineKrForm({ okrId, onClose }: InlineKrFormProps) {
         </div>
         <div className={formStyles.formField}>
           <span className={formStyles.formLabel}>Tipo</span>
-          <MetasSelect
+          <Select
+            id={typeId}
+            searchable={false}
             value={type}
             onChange={v => setType(v as KRType)}
             options={TYPE_OPTIONS.map(o => ({ value: o.value, label: o.label }))}

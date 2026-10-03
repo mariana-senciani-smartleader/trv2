@@ -6,7 +6,7 @@ type SurplusVariant = 'source' | 'contains';
 
 interface SurplusBadgeProps {
   /* 'source' · o KR que estourou a meta · a origem, mérito do colaborador (Award).
-     'contains' · ancestral (KR pai / OKR de Time / OKR de Org) que carrega um
+     'contains' · ancestral (KR de origem / OKR de Time / OKR de Org) que carrega um
      superávit mais embaixo na árvore (barras ascendentes · "tem destaque aqui dentro"). */
   variant: SurplusVariant;
   /* Espaçamento extra do contexto (ex.: meta row do KR). */

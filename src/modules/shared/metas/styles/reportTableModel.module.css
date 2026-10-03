@@ -109,25 +109,3 @@
 }
 
 /* Icon-button ao lado do CTA do card (abre o modal de visibilidade de colunas). */
-.iconBtn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  background-color: var(--sl-bg-primary);
-  border: 1px solid var(--sl-border-secondary);
-  border-radius: var(--sl-radius-md);
-  color: var(--sl-text-secondary);
-  cursor: pointer;
-  transition: background-color 0.15s ease;
-}
-
-.iconBtn:hover {
-  background-color: var(--sl-bg-secondary);
-}
-
-.iconBtn:focus-visible {
-  outline: 2px solid var(--sl-brand-500);
-  outline-offset: 1px;
-}

@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import MetasSelect, { type MetasSelectOption } from './MetasSelect';
+import { useId, useMemo, useState } from 'react';
+import { Select, type SelectOption } from '@smartleader/ui';
 import ConfirmDeleteUnitModal from './modals/ConfirmDeleteUnitModal';
 import { KR_UNITS } from '../logic/constants';
 import { useMetasCustomUnits } from '../../../../hooks/useMetasCustomUnits';
@@ -23,16 +23,17 @@ export default function UnitSelect({
   disabled,
   ariaLabel,
 }: UnitSelectProps) {
+  const unitSelectId = useId();
   const { customUnits, addCustomUnit, removeCustomUnit } = useMetasCustomUnits();
   const { currentProfile } = useProfile();
   const isAdmin = currentProfile === 'admin' || currentProfile === 'superadmin';
   const [unitToDelete, setUnitToDelete] = useState<string | null>(null);
 
-  const options = useMemo<MetasSelectOption[]>(() => {
-    const builtIn: MetasSelectOption[] = KR_UNITS.map(u => ({ value: u, label: u }));
+  const options = useMemo<SelectOption[]>(() => {
+    const builtIn: SelectOption[] = KR_UNITS.map(u => ({ value: u, label: u }));
     /* Unidades customizadas (criadas via "Criar") · só o Admin vê o X de excluir.
        Outros perfis ainda podem selecioná-las. */
-    const custom: MetasSelectOption[] = customUnits.map(u => ({
+    const custom: SelectOption[] = customUnits.map(u => ({
       value: u,
       label: u,
       onRemove: isAdmin ? () => setUnitToDelete(u) : undefined,
@@ -63,7 +64,8 @@ export default function UnitSelect({
 
   return (
     <>
-      <MetasSelect
+      <Select
+        id={unitSelectId}
         value={value}
         onChange={onChange}
         options={options}

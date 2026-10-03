@@ -211,6 +211,107 @@
   min-width: 64px;
 }
 
+/* Preview de check-in · barra dentro de barra. Base sólida (progresso que
+   permanece) + segmento do delta: verde quando aumenta, vermelho quando reduz.
+   Preenchimento trava em 100%; o label mostra o valor real (superávit visível). */
+.checkinPreview {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+  width: 100%;
+}
+
+.checkinPreviewTrack {
+  flex: 1;
+  /* `relative` pro bloco de PERDA, que é posicionado sobre a base (ver
+     `.checkinPreviewDeltaLoss`). O de ganho segue no fluxo do flex. */
+  position: relative;
+  display: flex;
+  height: 6px;
+  border-radius: var(--sl-radius-full);
+  background-color: var(--sl-gray-200);
+  overflow: hidden;
+}
+
+/* Preenchimento com a MESMA animação das barras da Overview (`teamFillV7`) · mesma
+   duração e mesma curva. São a mesma leitura ("quanto do KR está feito") em telas
+   diferentes, e com `0.3s ease` a barra do check-in chegava pronta enquanto a da Overview
+   enchia · duas gramáticas para o mesmo dado.
+
+   São dois mecanismos, de propósito:
+   - `animation` cobre a MONTAGEM · abrir o modal enche a barra a partir do zero, e o bloco
+     do delta (que só existe quando há avanço) entra enchendo em vez de aparecer inteiro.
+   - `transition` cobre a DIGITAÇÃO · aí o elemento já está montado e só muda de largura,
+     então a animação não se repete a cada tecla. */
+@keyframes checkinFill {
+  from {
+    width: 0;
+  }
+}
+
+.checkinPreviewBase {
+  height: 100%;
+  flex-shrink: 0;
+  background-color: var(--sl-brand-500);
+  animation: checkinFill 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.checkinPreviewDelta {
+  height: 100%;
+  flex-shrink: 0;
+  animation: checkinFill 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.checkinPreviewDeltaGain {
+  background-color: var(--sl-success-600);
+}
+
+/* Perda · o bloco vermelho é o pedaço que o check-in DEVOLVE, e ele nasce encostado no
+   valor antigo (à direita) terminando no valor novo. Por isso ele preenche da DIREITA para
+   a ESQUERDA, ao contrário do ganho: a borda direita fica parada no que já estava, e a
+   esquerda avança para trás · o movimento conta a redução em vez de só pintá-la de vermelho.
+
+   `transform: scaleX` com origem à direita, e não `width`, porque a largura é o que posiciona
+   o bloco dentro do track flex · animar largura aqui empurraria a barra azul junto. Vem
+   depois de `.checkinPreviewDelta` no arquivo de propósito: mesma especificidade, então esta
+   `animation` substitui a de crescimento. */
+@keyframes checkinShrink {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.checkinPreviewDeltaLoss {
+  background-color: var(--sl-error-600);
+  /* SOBREPOSTO à base · o `left` vem inline (valor projetado) e a direita termina no valor
+     atual. Assim o azul não recua: ele fica inteiro embaixo e o vermelho o cobre. */
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  height: 100%;
+  transform-origin: right center;
+  animation: checkinShrink 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+/* Ponta que lidera o preenchimento · arredonda só a extremidade direita (a
+   esquerda é clipada pelo track; a junção base↔delta fica reta). */
+.checkinPreviewLead {
+  border-top-right-radius: var(--sl-radius-full);
+  border-bottom-right-radius: var(--sl-radius-full);
+}
+
+.checkinPreviewLabel {
+  font-size: var(--sl-text-sm);
+  font-weight: 500;
+  color: var(--sl-text-secondary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-align: right;
+  min-width: 64px;
+}
+
 /* KR expanded panel */
 .krExpandedWrapper {
   padding: var(--sl-spacing-md) var(--sl-spacing-xl);
@@ -385,6 +486,16 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Origem do check-in no histórico consolidado (nome do KR filho). */
+.historySource {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--sl-text-secondary);
+  font-weight: 500;
+}
+
 .historyComment {
   color: var(--sl-text-quaternary);
   white-space: nowrap;
@@ -431,6 +542,328 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* Pill de evidência (V7) · área de download (esquerda) + X de excluir (direita).
+   Container em vez de <a> único · o X é um <button> irmão (HTML válido). */
+.evidencePill {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  border-radius: var(--sl-radius-sm);
+  border: 1px solid var(--sl-border-secondary);
+  background-color: var(--sl-bg-secondary);
+  transition: border-color 0.1s ease;
+}
+
+.evidencePill:hover {
+  border-color: var(--sl-brand-500);
+}
+
+.evidenceDownload {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+  min-width: 0;
+  padding: 2px var(--sl-spacing-sm);
+  color: var(--sl-text-secondary);
+  text-decoration: none;
+  transition: color 0.1s ease;
+}
+
+.evidenceDownload:hover {
+  color: var(--sl-brand-700);
+}
+
+.evidenceName {
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.evidenceRemove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 2px;
+  margin-right: 2px;
+  background: transparent;
+  border: 0;
+  border-radius: var(--sl-radius-sm);
+  color: var(--sl-text-quaternary);
+  cursor: pointer;
+  transition: color 0.1s ease, background-color 0.1s ease;
+}
+
+.evidenceRemove:hover {
+  color: var(--sl-error-600);
+  background-color: var(--sl-error-50);
+}
+
+/* ─── Item de histórico rico (V7) · observação editável + thread de análise ───
+   Layout em coluna (o .historyItem compacto continua servindo v1-v4). */
+.historyItemRich {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-sm);
+  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
+  border-radius: var(--sl-radius-sm);
+  border: 1px solid var(--sl-border-secondary);
+  background-color: var(--sl-bg-primary);
+  font-size: var(--sl-text-xs);
+}
+
+/* Linha colapsada do check-in (toggle) · data · indicadores · delta · chevron. */
+.historyItemToggle {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  width: 100%;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  font-size: var(--sl-text-xs);
+  text-align: left;
+}
+
+.historyItemChevron {
+  flex-shrink: 0;
+  color: var(--sl-text-quaternary);
+  transition: transform 0.15s ease;
+}
+
+.historyItemOpen .historyItemChevron {
+  transform: rotate(180deg);
+}
+
+.historyItemMeta {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  color: var(--sl-text-quaternary);
+}
+
+.historyMetaChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.historyMetaWarn {
+  display: inline-flex;
+  align-items: center;
+  color: var(--sl-warning-600);
+}
+
+/* Indicador de comentário não lido · azul (tem precedência sobre o âmbar). */
+.historyMetaUnread {
+  color: var(--sl-brand-600);
+  font-weight: 600;
+}
+
+/* Conteúdo expandido do check-in · grupos rotulados (Resultado, Observação,
+   Evidências, Análise) com espaçamento maior ENTRE grupos que dentro deles. */
+.historyItemBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-lg);
+  margin-top: var(--sl-spacing-sm);
+}
+
+/* Grupo rotulado · eyebrow + conteúdo (gap interno curto). */
+.historyField {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xs);
+}
+
+.historyFieldLabel {
+  font-size: var(--sl-text-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--sl-text-quaternary);
+}
+
+/* Resultado · elemento primário do corpo (valor em destaque). */
+.historyResultRow {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sl-spacing-sm);
+}
+
+.historyResultValue {
+  font-size: var(--sl-text-sm);
+  font-weight: 600;
+  color: var(--sl-text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Zona de análise do gestor (não-aceite + thread) · separada por divisória. */
+.historyAnalysis {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-sm);
+  padding-top: var(--sl-spacing-sm);
+  border-top: 1px dashed var(--sl-border-secondary);
+}
+
+/* Check-in cujo resultado o líder/gestor não aceitou · borda âmbar em todo o item. */
+.historyItemRejected {
+  border-color: var(--sl-warning-500);
+}
+
+/* Check-in com comentário de análise não lido · borda azul (precede o âmbar). */
+.historyItemUnread {
+  border-color: var(--sl-brand-500);
+}
+
+.historyRejectRow {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+}
+
+.historyRejectBy {
+  color: var(--sl-text-quaternary);
+  font-style: italic;
+}
+
+.historyObs {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sl-spacing-sm);
+}
+
+.historyObsText {
+  flex: 1;
+  min-width: 0;
+  color: var(--sl-text-secondary);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.historyObsEmpty {
+  color: var(--sl-text-quaternary);
+  font-style: italic;
+}
+
+.editedMark {
+  color: var(--sl-text-quaternary);
+  font-style: italic;
+}
+
+/* Botão-ícone discreto (editar/excluir) reutilizado na observação e no thread. */
+.iconBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 2px;
+  background: transparent;
+  border: 0;
+  border-radius: var(--sl-radius-sm);
+  color: var(--sl-text-quaternary);
+  cursor: pointer;
+  transition: color 0.1s ease, background-color 0.1s ease;
+}
+
+.iconBtn:hover {
+  color: var(--sl-text-primary);
+  background-color: var(--sl-bg-secondary);
+}
+
+.editorBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-sm);
+}
+
+.editorActions {
+  display: flex;
+  gap: var(--sl-spacing-sm);
+  justify-content: flex-end;
+}
+
+/* Ações do editor da observação · Anexar à esquerda, Cancelar/Salvar à direita. */
+.editorActionsSplit {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-spacing-sm);
+}
+
+.editorActionsRight {
+  display: flex;
+  gap: var(--sl-spacing-sm);
+}
+
+/* Thread de análise do gestor/Admin · abaixo da observação, separada por linha. */
+.reviewThread {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-sm);
+}
+
+.reviewComment {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--sl-spacing-sm) var(--sl-spacing-md);
+  border-radius: var(--sl-radius-sm);
+  background-color: var(--sl-bg-secondary);
+}
+
+.reviewHead {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+}
+
+.reviewAuthor {
+  font-weight: 600;
+  color: var(--sl-text-primary);
+}
+
+.reviewDate {
+  color: var(--sl-text-quaternary);
+  font-variant-numeric: tabular-nums;
+}
+
+.reviewActions {
+  margin-left: auto;
+  display: inline-flex;
+  gap: 2px;
+}
+
+.reviewText {
+  color: var(--sl-text-secondary);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.reviewAddBtn {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font-size: var(--sl-text-xs);
+  font-weight: 500;
+  color: var(--sl-brand-600);
+  cursor: pointer;
+  transition: color 0.1s ease;
+}
+
+.reviewAddBtn:hover {
+  color: var(--sl-brand-700);
 }
 
 /* OrgOkr pill */
@@ -651,6 +1084,14 @@
   margin: 0;
 }
 
+/* Subtítulo + sinalizador (Contém superávit) na mesma linha, no título do modal. */
+.detailKrSubtitleRow {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  flex-wrap: wrap;
+}
+
 .detailGrid2 {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -673,8 +1114,31 @@
   margin: 0;
 }
 
+/* Nome do Responsável/Gestor com o avatar à esquerda. */
+.detailFieldValueRow {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+}
+
+/* Divisória usada DENTRO do `.detailGrid2` · atravessa as duas colunas. */
+.detailDividerRow {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
 .detailDivider {
   border: 0;
   border-top: 1px solid var(--sl-border-secondary);
   margin: 0;
+}
+
+/* Mesma cortesia da Overview · quem pediu menos movimento recebe a barra já preenchida. */
+@media (prefers-reduced-motion: reduce) {
+  .checkinPreviewBase,
+  .checkinPreviewDelta,
+  .checkinPreviewDeltaLoss {
+    animation: none;
+    transition: none;
+  }
 }

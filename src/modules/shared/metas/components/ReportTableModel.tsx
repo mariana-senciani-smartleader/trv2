@@ -1,7 +1,6 @@
 import { useMemo, useState, type CSSProperties } from 'react';
 import {
   AvatarLabelGroup,
-  Button,
   Pagination,
   Table,
   TableCardHeader,
@@ -10,7 +9,6 @@ import {
   type SortDirection,
   type TableColumn,
 } from '@smartleader/ui';
-import { Download, SlidersHorizontal } from 'lucide-react';
 import { useMetas } from '../../../../hooks/useMetas';
 import { useMetasViewProfile } from '../../../../hooks/useMetasViewProfile';
 import { computeCollaboratorReportRows, type CollaboratorReportRow } from '../logic/reports';
@@ -119,14 +117,11 @@ interface ReportTableModelProps {
   pageSize?: number;
   /** Filtro de busca (nome). Vazio = sem filtro. */
   search?: string;
-  /** Abre o modal de visibilidade das colunas · botão à direita do CTA do card. */
-  onOpenColumns?: () => void;
 }
 
 export default function ReportTableModel({
   pageSize = 5,
   search = '',
-  onOpenColumns,
 }: ReportTableModelProps) {
   const { activeCycle, okrs, krs, deletedOkrIds } = useMetas();
   const viewProfile = useMetasViewProfile();
@@ -199,23 +194,6 @@ export default function ReportTableModel({
           title="Colaboradores"
           badge={`${totalRecords} pessoas`}
           subtitle="Meta consolidada por colaborador no ciclo."
-          actions={
-            <>
-              <Button size="sm" iconLeading={<Download size={16} strokeWidth={2} />}>
-                Baixar Relatório
-              </Button>
-              {onOpenColumns && (
-                <button
-                  type="button"
-                  className={styles.iconBtn}
-                  aria-label="Visibilidade das colunas"
-                  onClick={onOpenColumns}
-                >
-                  <SlidersHorizontal size={18} strokeWidth={2} />
-                </button>
-              )}
-            </>
-          }
         />
       }
       pagination={

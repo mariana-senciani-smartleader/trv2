@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
-import { BarChart3, ShoppingBag, Gamepad2, Sparkles, Plug } from 'lucide-react';
-import { ModuleHeader, SmartAppCard } from '@smartleader/ui';
+import { BarChart3, ShoppingBag, Gamepad2, Sparkles, Plug, UserRoundSearch } from 'lucide-react';
+import { Icon, ModuleHeader, SmartAppCard } from '@smartleader/ui';
 import SmartAppDetail from './SmartAppDetail';
 import { SMART_APPS } from './data';
 import type { SmartAppProduct } from './data';
@@ -18,6 +18,9 @@ const ICON_MAP: Record<string, React.ReactNode> = {
   jornada: <Gamepad2 />,
   sia: <Sparkles />,
   connector: <Plug />,
+  rs: <UserRoundSearch />,
+  /* Mesmo ícone do item Onboarding no SideMenu (config/navigation/admin.tsx). */
+  smartboarding: <Icon name="heart-hand" variant="duo" />,
 };
 
 export default function SmartAppsModule() {

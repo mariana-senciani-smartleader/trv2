@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react';
 import {
-  Button,
   Pagination,
   Table,
   TableCardHeader,
@@ -9,7 +8,6 @@ import {
   type SortDirection,
   type TableColumn,
 } from '@smartleader/ui';
-import { Download, SlidersHorizontal } from 'lucide-react';
 import { useMetas } from '../../../../hooks/useMetas';
 import { computeTeamReportRows, type TeamReportRow } from '../logic/reports';
 import { ProgressCell } from './ReportTableModel';
@@ -68,13 +66,11 @@ const TEAM_BASE_COLUMNS: TableColumn<TeamReportRow>[] = [
 interface ReportTeamTableModelProps {
   pageSize?: number;
   search?: string;
-  onOpenColumns?: () => void;
 }
 
 export default function ReportTeamTableModel({
   pageSize = 5,
   search = '',
-  onOpenColumns,
 }: ReportTeamTableModelProps) {
   const { activeCycle, okrs, krs, deletedOkrIds } = useMetas();
   const [page, setPage] = useState(1);
@@ -146,23 +142,6 @@ export default function ReportTeamTableModel({
           title="Times"
           badge={`${totalRecords} times`}
           subtitle="Resultado dos times no ciclo."
-          actions={
-            <>
-              <Button size="sm" iconLeading={<Download size={16} strokeWidth={2} />}>
-                Baixar Relatório
-              </Button>
-              {onOpenColumns && (
-                <button
-                  type="button"
-                  className={styles.iconBtn}
-                  aria-label="Visibilidade das colunas"
-                  onClick={onOpenColumns}
-                >
-                  <SlidersHorizontal size={18} strokeWidth={2} />
-                </button>
-              )}
-            </>
-          }
         />
       }
       pagination={

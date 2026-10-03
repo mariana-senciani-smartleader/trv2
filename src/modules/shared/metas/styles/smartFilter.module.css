@@ -1,0 +1,207 @@
+/* Filtro Smart do módulo de OKR · o que fica DENTRO do container do DS
+   (`.sl-smart-filter`, que já traz fundo, borda, raio e o rodapé).
+   Aqui mora só a navegação em dois níveis. Ver `components/OkrSmartFilterPanel.tsx`. */
+
+/* Largura fixa: o painel abre em popover, e conteúdo elástico faria a caixa mudar de
+   tamanho ao trocar de dimensão (nomes de pessoa são bem mais largos que "Folha").
+   Altura com teto pra lista longa rolar dentro, sem empurrar o rodapé pra fora da tela. */
+.panel {
+  width: 340px;
+  max-height: 520px;
+}
+
+/* ── Nível 1 · lista de dimensões ─────────────────────────────────────────── */
+
+.dimensions {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xs);
+}
+
+.dimension {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  padding: var(--sl-spacing-md);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--sl-radius-md);
+  cursor: pointer;
+  text-align: left;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-primary);
+}
+
+.dimension:hover {
+  background: var(--sl-bg-secondary);
+  border-color: var(--sl-border-secondary);
+}
+
+.dimension:focus-visible {
+  outline: 2px solid var(--sl-brand-500);
+  outline-offset: 1px;
+}
+
+.dimensionLabel {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Contagem de valores marcados NAQUELA dimensão · badge, não texto solto: ela
+   compete com o rótulo por atenção e precisa ser lida como estado, não como parte
+   do nome. */
+.count {
+  flex-shrink: 0;
+  min-width: 20px;
+  padding: 0 var(--sl-spacing-xs);
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-brand-50);
+  color: var(--sl-brand-700);
+  font-size: var(--sl-text-xs);
+  font-weight: 600;
+  text-align: center;
+}
+
+.chevron {
+  flex-shrink: 0;
+  color: var(--sl-text-quaternary);
+}
+
+/* ── Nível 2 · valores de uma dimensão ────────────────────────────────────── */
+
+.level2 {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+  min-height: 0;
+}
+
+.back {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+  padding: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-xs);
+  font-weight: 500;
+  color: var(--sl-brand-700);
+}
+
+.back:hover {
+  text-decoration: underline;
+}
+
+.back:focus-visible {
+  outline: 2px solid var(--sl-brand-500);
+  outline-offset: 2px;
+  border-radius: var(--sl-radius-md);
+}
+
+/* A lista rola, não o painel · o rodapé com o resumo e os botões tem que ficar
+   visível enquanto se marca, senão o número que justifica o Aplicar sai de vista. */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xs);
+  max-height: 240px;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.empty {
+  margin: 0;
+  padding: var(--sl-spacing-md) 0;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-quaternary);
+}
+
+.selectAll,
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  padding: var(--sl-spacing-xs) 0;
+  cursor: pointer;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-primary);
+}
+
+/* Divisória depois do "Selecionar todos" · ele age sobre a lista abaixo, e sem a
+   linha lia como só mais um item dela. */
+.selectAll {
+  padding-bottom: var(--sl-spacing-md);
+  border-bottom: 1px solid var(--sl-border-secondary);
+  margin-bottom: var(--sl-spacing-xs);
+}
+
+.selectAllLabel {
+  font-weight: 500;
+  color: var(--sl-text-secondary);
+}
+
+.itemLabel {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Alcance do valor · quantos KRs ele traz. Tabular pra que a coluna de números
+   fique alinhada mesmo com larguras diferentes. */
+.reach,
+.reachEmpty {
+  flex-shrink: 0;
+  font-size: var(--sl-text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.reach {
+  color: var(--sl-text-tertiary);
+}
+
+/* Zero em cinza mais fraco · continua visível (esconder faria a lista mudar de
+   tamanho conforme o recorte) mas não convida ao clique. */
+.reachEmpty {
+  color: var(--sl-text-quaternary);
+}
+
+/* ── Rodapé ───────────────────────────────────────────────────────────────── */
+
+/* Sobrescreve o rodapé do DS, que é `flex-direction: row` com os botões à direita ·
+   aqui o resumo fica numa linha própria acima deles. */
+.footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+  width: 100%;
+}
+
+.summary {
+  margin: 0;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+}
+
+.summaryNumber {
+  color: var(--sl-text-primary);
+  font-weight: 600;
+}
+
+.footerActions {
+  display: flex;
+  gap: var(--sl-spacing-sm);
+  justify-content: flex-end;
+}

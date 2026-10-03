@@ -13,9 +13,15 @@ description: Desperta o Nutshell · roda script shell, só aciona Claude se falh
 
 ## Modo de operação
 
-1. **Rode o script primeiro**: `bash scripts/dev-wake.sh` em foreground.
-2. **Se exit code = 0**: tudo subiu, reporta o output do script ao usuário em texto curto e encerra.
-3. **Se exit code != 0**: aciona o modo recovery abaixo.
+1. **Escolha a branch antes de rodar o script.** O script tem um seletor de branch, mas ele só é interativo com TTY · rodando por aqui não tem, então **quem pergunta é você**:
+   - Liste as branches locais mais recentes: `git for-each-ref --sort=-committerdate refs/heads --format='%(refname:short) · %(committerdate:relative) · %(contents:subject)' | head -12` (marque a atual).
+   - Pergunte ao usuário (AskUserQuestion) onde ele vai trabalhar: seguir na branch atual, trocar por uma da lista, ou **iniciar projeto novo** (branch nova a partir de `origin/main`).
+   - Rode o script com a escolha: `NUTSHELL_BRANCH=<nome> bash scripts/dev-wake.sh` · o script troca ou cria a branch (nome sem prefixo assume `feat/`) e só então faz o merge de `origin/main`.
+   - Se o usuário quer seguir na branch atual, rode o script normal (sem TTY ele já segue na atual).
+   - Detalhes do seletor: `.nutshell/conventions/slash-commands.md`.
+2. **Rode o script**: `bash scripts/dev-wake.sh` em foreground.
+3. **Se exit code = 0**: tudo subiu, reporta o output do script ao usuário em texto curto (incluindo em qual branch a sessão subiu) e encerra.
+4. **Se exit code != 0**: aciona o modo recovery abaixo.
 
 ### Exit codes do script
 

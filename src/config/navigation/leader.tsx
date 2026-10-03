@@ -16,7 +16,7 @@ export const leaderNav: NavigationConfig = {
             { id: 'metas-pendencias', label: 'Pendências' },
           ],
         },
-        { id: 'okr', label: 'OKR' },
+        { id: 'okrs', label: 'OKR' },
       ],
     },
     {
@@ -53,7 +53,6 @@ export const leaderNav: NavigationConfig = {
       subMenu: [
         { id: 'avaliacoes', label: 'Avaliações' },
         { id: 'avaliacoes-expressas', label: 'Av. Expressa' },
-        { id: 'pdi', label: 'PDI' },
       ],
     },
     {

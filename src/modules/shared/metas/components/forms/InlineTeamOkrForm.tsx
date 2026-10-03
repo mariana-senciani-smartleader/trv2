@@ -1,11 +1,10 @@
-import { useState } from 'react';
-import { Button, Input } from '@smartleader/ui';
+import { useId, useState } from 'react';
+import { Button, Input, Select } from '@smartleader/ui';
 import { Target, Type } from 'lucide-react';
 import { SECTORS } from '../../logic/constants';
 import { useMetas } from '../../../../../hooks/useMetas';
 import { useMetasViewProfile } from '../../../../../hooks/useMetasViewProfile';
 import { currentUserName } from '../../logic/visibility';
-import MetasSelect from '../MetasSelect';
 import ResponsibleSelect from '../ResponsibleSelect';
 import SiaTextarea from '../SiaTextarea';
 import formStyles from '../../styles/forms.module.css';
@@ -23,6 +22,7 @@ export default function InlineTeamOkrForm({
 }: InlineTeamOkrFormProps) {
   const { addOKR } = useMetas();
   const viewProfile = useMetasViewProfile();
+  const sectorId = useId();
   const [title, setTitle] = useState('');
   const [owner, setOwner] = useState(currentUserName(viewProfile));
   const [sector, setSector] = useState('');
@@ -72,7 +72,9 @@ export default function InlineTeamOkrForm({
 
       <div className={formStyles.formField}>
         <span className={formStyles.formLabel}>Setor / Área</span>
-        <MetasSelect
+        <Select
+          id={sectorId}
+          searchable={false}
           value={sector}
           onChange={setSector}
           options={SECTORS.map(s => ({ value: s, label: s }))}
