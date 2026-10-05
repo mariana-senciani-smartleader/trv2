@@ -1,0 +1,466 @@
+/* Layout only · cores/estilo vêm dos tokens do DS. Sem Tailwind, sem hex. */
+
+.workspace {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+  color: var(--sl-text-primary);
+}
+
+.navigation,
+.inspector {
+  flex-shrink: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--sl-bg-primary);
+  display: flex;
+  flex-direction: column;
+}
+
+.navigation {
+  width: 280px;
+  border-right: 1px solid var(--sl-border-secondary);
+  position: relative;
+}
+
+.navigationBody {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.canvas {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+}
+
+.pageActions {
+  display: flex;
+  gap: var(--sl-spacing-md);
+  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--sl-border-secondary);
+  background: var(--sl-bg-primary);
+}
+
+.inspector {
+  width: 360px;
+  border-left: 1px solid var(--sl-border-secondary);
+  position: relative;
+}
+
+.inspectorBody {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+}
+
+.inspectorHeader {
+  display: block;
+  padding: var(--sl-spacing-lg) var(--sl-spacing-2xl);
+  padding-right: calc(var(--sl-spacing-2xl) + 40px);
+  border-bottom: 1px solid var(--sl-border-secondary);
+}
+
+.inspectorTabs {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+  padding: 3px;
+  border-radius: var(--sl-radius-lg);
+  background: var(--sl-bg-secondary);
+}
+
+.inspectorTabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 var(--sl-spacing-md);
+  border: 0;
+  border-radius: var(--sl-radius-md);
+  background: transparent;
+  color: var(--sl-text-tertiary);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-medium);
+  cursor: pointer;
+}
+
+.inspectorTabs button:hover { color: var(--sl-text-primary); }
+
+.inspectorTabs .inspectorTabActive {
+  color: var(--sl-text-primary);
+  background: color-mix(in srgb, var(--sl-text-primary) 7%, var(--sl-bg-secondary));
+  box-shadow: var(--sl-shadow-xs);
+}
+
+.inspectorHeader p {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+  margin: var(--sl-spacing-lg) 0 0;
+  overflow-wrap: anywhere;
+}
+
+.agentContent { overflow: hidden; }
+
+.agentCanvasPulse {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  overflow: hidden;
+  pointer-events: none;
+  border: 1px solid var(--sl-brand-500);
+  background: color-mix(in srgb, var(--sl-brand-500) 5%, transparent);
+  box-shadow: inset 0 0 90px color-mix(in srgb, var(--sl-brand-500) 18%, transparent);
+  animation: agentCanvasFlash 6500ms ease-out both;
+}
+
+.agentCanvasPulse span {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 1px;
+  background: var(--sl-brand-400);
+  box-shadow: 0 0 4px var(--sl-brand-400), 0 0 12px var(--sl-brand-500);
+  animation: agentSquareGlow 6100ms ease-in-out both;
+}
+
+.navigationToggle,
+.inspectorToggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  color: var(--sl-text-secondary);
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+  transition: color 140ms ease, background 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.navigationToggle,
+.inspectorToggle {
+  position: absolute;
+  top: var(--sl-spacing-md);
+  right: var(--sl-spacing-md);
+  z-index: 4;
+}
+
+.navigationToggle {
+  top: 6px;
+}
+
+.workspace[data-navigation-collapsed="true"] .navigation,
+.workspace[data-inspector-collapsed="true"] .inspector {
+  width: 48px;
+}
+
+.workspace[data-navigation-collapsed="true"] .navigationBody,
+.workspace[data-inspector-collapsed="true"] .inspectorBody {
+  display: none;
+}
+
+.workspace[data-navigation-collapsed="true"] .navigationToggle,
+.workspace[data-inspector-collapsed="true"] .inspectorToggle {
+  inset: var(--sl-spacing-sm) auto auto var(--sl-spacing-sm);
+}
+
+.settingsButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sl-spacing-sm);
+  padding: var(--sl-spacing-lg) var(--sl-spacing-md);
+  border: none;
+  border-top: 1px solid var(--sl-border-secondary);
+  background: var(--sl-bg-primary);
+  color: var(--sl-text-secondary);
+  font-size: var(--sl-text-xs);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.settingsButton:hover,
+.settingsButton[aria-pressed="true"],
+.navigationToggle:hover,
+.inspectorToggle:hover {
+  background: var(--sl-bg-secondary);
+  color: var(--sl-text-primary);
+}
+
+.navigationToggle:hover,
+.inspectorToggle:hover { border-color: var(--sl-border-secondary); }
+
+.navigationToggle:active,
+.inspectorToggle:active { background: color-mix(in srgb, var(--sl-text-primary) 10%, var(--sl-bg-secondary)); }
+
+.navigationToggle:focus-visible,
+.inspectorToggle:focus-visible {
+  outline: 2px solid var(--sl-brand-400);
+  outline-offset: 1px;
+  color: var(--sl-text-primary);
+  background: var(--sl-bg-secondary);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--sl-brand-400) 15%, transparent);
+}
+
+.workspace button:focus-visible {
+  outline: 2px solid var(--sl-brand-400);
+  outline-offset: -2px;
+}
+
+.emptyInspector {
+  padding: var(--sl-spacing-3xl) var(--sl-spacing-lg);
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  text-align: center;
+  gap: var(--sl-spacing-md);
+  color: var(--sl-text-tertiary);
+}
+
+.emptyInspector h3 {
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-secondary);
+  font-weight: var(--sl-font-medium);
+  margin: 0;
+}
+
+.emptyInspector p {
+  font-size: var(--sl-text-xs);
+  line-height: 1.6;
+  margin: 0;
+}
+
+.emptyInspector .settingsButton {
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-md);
+}
+
+@media (max-width: 1200px) {
+  .navigation { width: 248px; }
+  .inspector { width: 336px; }
+}
+
+@media (max-width: 1000px) {
+  .navigation { width: 224px; }
+  .inspector { width: 300px; }
+}
+
+@media (max-width: 760px) {
+  .workspace[data-inspector-open="true"] .inspector {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: min(336px, calc(100% - 48px));
+    z-index: 20;
+    box-shadow: var(--sl-shadow-lg);
+  }
+
+  .workspace[data-inspector-collapsed="true"] .inspector {
+    width: 48px;
+  }
+}
+
+.tablist {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--sl-spacing-xs);
+  padding: var(--sl-spacing-md) 48px var(--sl-spacing-md) var(--sl-spacing-md);
+  border-bottom: 1px solid var(--sl-border-secondary);
+}
+
+.tab {
+  padding: var(--sl-spacing-sm) var(--sl-spacing-md);
+  border: none;
+  border-radius: var(--sl-radius-md);
+  background: transparent;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  text-align: center;
+  cursor: pointer;
+  color: var(--sl-text-tertiary);
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.tab:hover {
+  color: var(--sl-text-primary);
+}
+
+.tabActive {
+  color: var(--sl-text-primary);
+  background: color-mix(in srgb, var(--sl-text-primary) 8%, var(--sl-bg-primary));
+}
+
+.content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.setupSection { padding-inline: var(--sl-spacing-2xl); }
+
+@keyframes agentCanvasFlash {
+  0% { opacity: 0; }
+  16% { opacity: 1; }
+  72% { opacity: .75; }
+  100% { opacity: 0; }
+}
+
+@keyframes agentSquareGlow {
+  0% { opacity: 0; transform: scale(.4); }
+  35% { opacity: 1; transform: scale(1.25); }
+  100% { opacity: 0; transform: scale(.65); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agentCanvasPulse,
+  .agentCanvasPulse span { animation-duration: 120ms; }
+}
+
+/*
+ * Divisor entre sessões · hairline clara full-bleed (1px).
+ * Escuro-sobre-escuro (4px black mix) sumia no rail · linha clara lê como divisão.
+ */
+.section {
+  padding: 16px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--sl-text-primary) 12%, transparent);
+}
+
+.section:last-child {
+  border-bottom: none;
+}
+
+/* LandingSectionsPanel já traz padding próprio · só a borda full-bleed. */
+.sectionFlush {
+  padding: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--sl-text-primary) 12%, transparent);
+}
+
+.sectionFlush:last-child {
+  border-bottom: none;
+}
+
+.sectionTitle {
+  margin: 0 0 12px;
+  padding-inline: 12px;
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-semibold);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--sl-text-tertiary);
+}
+
+.sectionHint {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+  margin: 0 0 12px;
+  padding-inline: 12px;
+  line-height: 1.4;
+}
+
+.sectionBody {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-inline: 12px;
+}
+
+.toggleRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px;
+  border-radius: var(--sl-radius-md);
+  border: 1px solid var(--sl-border-secondary);
+  background: var(--sl-bg-secondary);
+  cursor: pointer;
+}
+
+.toggleText {
+  flex: 1;
+  min-width: 0;
+}
+
+.toggleLabel {
+  display: block;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-primary);
+}
+
+.toggleDesc {
+  display: block;
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+  margin-top: 4px;
+  line-height: 1.4;
+}
+
+.switch {
+  position: relative;
+  display: inline-flex;
+  height: 20px;
+  width: 36px;
+  flex-shrink: 0;
+  align-items: center;
+  border-radius: 999px;
+  margin-top: 2px;
+  transition: background-color 0.15s ease;
+}
+
+.switchOn {
+  background-color: var(--sl-brand-500);
+}
+
+.switchOff {
+  background-color: var(--sl-bg-tertiary, var(--sl-bg-primary));
+}
+
+.switchInput {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.switchThumb {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background-color: var(--sl-color-white);
+  box-shadow: 0 1px 2px color-mix(in srgb, black 25%, transparent);
+  transition: transform 0.15s ease;
+}
+
+.switchThumbOn {
+  transform: translateX(18px);
+}
+
+.switchThumbOff {
+  transform: translateX(2px);
+}

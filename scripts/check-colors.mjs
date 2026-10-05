@@ -62,6 +62,27 @@ const CEILING = {
      continuar valendo: eles não podem piorar, e quem mexer na tela baixa. */
   'modules/shared/auth/components/LoginInsightCarousel.module.css': 19,
   'modules/shared/auth/components/AuthAside.module.css': 6,
+  /* Chegaram no merge com a main de 05/10/2026 (Studio da Universidade, PRs #73
+     e #49, e PDI do colaborador, PR #54) · 557 cores em 16 arquivos. Dívida
+     herdada, mesma regra do login: entram com o número que têm. */
+  'modules/admin/treinamento/universidade/components/studio/create-wizard/steps/steps.module.css': 331,
+  'modules/admin/treinamento/universidade/components/studio/publish/PublishModalView.module.css': 64,
+  'modules/admin/treinamento/universidade/components/studio/admin/UniversityDiscovery.module.css': 49,
+  'modules/admin/treinamento/universidade/components/compat/LibraryToolbar.module.css': 23,
+  'modules/admin/treinamento/universidade/components/studio/create-wizard/UniversityCreateShell.module.css': 17,
+  'modules/admin/treinamento/universidade/components/studio/create-wizard/CreateWizardPreview.module.css': 14,
+  'modules/admin/treinamento/universidade/components/studio/create-wizard/WizardIntroSheet.module.css': 5,
+  'modules/admin/treinamento/universidade/components/studio/admin/UniversityAdmin.module.css': 5,
+  'modules/admin/treinamento/universidade/components/studio/academies/academy-detail.module.css': 2,
+  'modules/collaborator/pdi/components/ProfilePanel/ProfilePanel.module.css': 5,
+  'modules/collaborator/pdi/views/KanbanView.module.css': 4,
+  'modules/collaborator/pdi/components/PdiComboCard/PdiComboCard.module.css': 3,
+  'modules/collaborator/pdi/components/PdiActionForm/PdiActionForm.module.css': 3,
+  'modules/collaborator/pdi/components/StepperBar/StepperBar.module.css': 2,
+  'modules/collaborator/pdi/views/SelfEvaluationFormView.module.css': 1,
+  /* Código de terceiro vendorizado (toolbar do editor do Studio) · não é tela
+     nossa pra tokenizar; o teto só impede que alguém edite cor ali dentro. */
+  'vendor/studio-editor-toolbar/style.css': 29,
   /* 295 na medição de 07/09 · subiu pra 335 no merge com a main de 01/10, quando
      o SmartBoarding e os planos de crédito da SIA entraram (eda1402b, c1ea7665,
      02c1963d). Dívida herdada, como a do login: entra com o número que tem. */

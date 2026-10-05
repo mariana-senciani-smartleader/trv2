@@ -1,0 +1,366 @@
+/* Wizard split-pane · direção visual do onboarding wb-updated
+   (rail claro + canvas tintado), em CSS Modules pro Nutshell. */
+
+.shell {
+  --ucw-rail-width: min(480px, 38%);
+  --ucw-accent: #266df0;
+  --ucw-accent-quiet: #e8f0fe;
+  --ucw-ink: #0a0a0a;
+  --ucw-muted: #6b7280;
+  --ucw-hairline: #e5e7eb;
+  --ucw-canvas-tint: #e5eeff;
+  --ucw-radius: 10px;
+
+  /* Full view · cobre TopMenu + SideMenu do AppShell (mesmo espírito do
+     onboarding Smart Boarding / wb-updated). */
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: #fff;
+  color: var(--ucw-ink);
+  font-family: var(--sl-font-family-body);
+}
+
+@media (min-width: 992px) {
+  .shell {
+    flex-direction: row;
+  }
+}
+
+/* ── Form rail ── */
+.rail {
+  position: relative;
+  order: 2;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  background: #fff;
+}
+
+@media (min-width: 992px) {
+  .rail {
+    order: 1;
+    flex: none;
+    width: var(--ucw-rail-width);
+  }
+}
+
+.progressTrack {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  background: #f3f4f6;
+}
+
+.progressFill {
+  height: 1px;
+  background: var(--ucw-ink);
+  transition: width 0.35s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  padding: 28px 32px 8px;
+}
+
+@media (min-width: 992px) {
+  .header {
+    padding-left: 48px;
+    padding-right: 48px;
+  }
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+}
+
+.brandLogo {
+  display: block;
+  width: auto;
+  height: 22px;
+  object-fit: contain;
+}
+
+.headerMeta {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.introTrigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--ucw-hairline);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ucw-muted);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.introTrigger:hover {
+  color: var(--ucw-accent);
+  border-color: var(--ucw-accent-quiet);
+  background: var(--ucw-accent-quiet);
+}
+
+.introTrigger:focus-visible {
+  outline: 2px solid var(--ucw-accent);
+  outline-offset: 2px;
+}
+
+.introTriggerIcon {
+  width: 14px;
+  height: 14px;
+}
+
+.progressCaption {
+  font-size: 12px;
+  color: var(--ucw-muted);
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  padding: 0;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  animation: ucw-enter 0.3s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 24px 32px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+@media (min-width: 992px) {
+  .scroll {
+    padding: 32px 48px 20px;
+  }
+}
+
+.scrollInner {
+  width: 100%;
+  max-width: 416px;
+  margin: 0 auto;
+}
+
+.notice {
+  margin: 0 0 16px;
+  padding: 10px 12px;
+  border-radius: var(--ucw-radius);
+  border: 1px solid #fde68a;
+  background: #fffbeb;
+  color: #92400e;
+  font-size: 13px;
+  line-height: 1.45;
+  font-weight: 500;
+}
+
+@keyframes ucw-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.72px;
+  text-transform: uppercase;
+  color: var(--ucw-muted);
+}
+
+.title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.48px;
+  line-height: 1.25;
+  color: var(--ucw-ink);
+}
+
+.description {
+  margin: 10px 0 0;
+  max-width: 38ch;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ucw-muted);
+}
+
+.body {
+  margin-top: 28px;
+}
+
+.footer {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: 12px;
+  width: 100%;
+  margin-top: 0;
+  padding: 16px 32px 24px;
+  border-top: 1px solid var(--ucw-hairline);
+  background: #fff;
+  /* Eleva o rodapé fixo sobre o conteúdo que rola atrás. */
+  box-shadow: 0 -8px 24px rgba(10, 10, 15, 0.06);
+  position: relative;
+  z-index: 2;
+}
+
+@media (min-width: 992px) {
+  .footer {
+    padding: 16px 48px 28px;
+  }
+}
+
+@media (max-width: 991px) {
+  .footer {
+    /* Keep wizard actions above the application's floating prototype tools. */
+    padding-bottom: max(84px, env(safe-area-inset-bottom));
+  }
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btnGhost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  padding: 0 12px;
+  border: none;
+  border-radius: var(--ucw-radius);
+  background: transparent;
+  color: var(--ucw-ink);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.btnGhost:hover {
+  background: #f3f4f6;
+}
+
+.btnPrimary {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  border: none;
+  border-radius: var(--ucw-radius);
+  background: var(--ucw-accent);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.btnPrimary:hover:not(:disabled) {
+  background: #1d5bd1;
+}
+
+.btnPrimary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.cancelLink {
+  align-self: center;
+  padding: 0 10px;
+  border: none;
+  background: transparent;
+  color: var(--ucw-muted);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.cancelLink:hover {
+  color: var(--ucw-ink);
+}
+
+/* ── Preview canvas ── */
+.canvas {
+  order: 1;
+  flex-shrink: 0;
+  height: 160px;
+  border-bottom: 1px solid var(--ucw-hairline);
+  background:
+    linear-gradient(180deg, rgba(229, 238, 255, 0.9), rgba(229, 238, 255, 0.55)),
+    repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 23px,
+      rgba(37, 99, 235, 0.06) 23px,
+      rgba(37, 99, 235, 0.06) 24px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      transparent,
+      transparent 23px,
+      rgba(37, 99, 235, 0.06) 23px,
+      rgba(37, 99, 235, 0.06) 24px
+    ),
+    var(--ucw-canvas-tint);
+  overflow: hidden;
+}
+
+@media (min-width: 992px) {
+  .canvas {
+    order: 2;
+    height: auto;
+    min-height: 0;
+    flex: 1;
+    border-bottom: none;
+    border-left: 1px solid var(--ucw-hairline);
+  }
+}
+
+.canvasInner {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}

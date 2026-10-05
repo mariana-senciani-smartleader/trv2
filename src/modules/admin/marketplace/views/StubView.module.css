@@ -1,0 +1,6 @@
+.wrap {
+  background-color: var(--sl-bg-primary);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-2xl);
+  padding: var(--sl-spacing-7xl) var(--sl-spacing-3xl);
+}

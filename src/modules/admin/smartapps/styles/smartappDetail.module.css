@@ -2128,6 +2128,8 @@
   justify-content: space-between;
   gap: var(--sl-spacing-md);
   margin-bottom: var(--sl-spacing-xl);
+  /* Altura do selo (Mais popular) reservada em todos · cards alinhados com ou sem selo */
+  min-height: 22px;
 }
 
 .pricingPlanName {
@@ -2176,6 +2178,8 @@
   display: flex;
   align-items: baseline;
   gap: var(--sl-spacing-sm);
+  /* Mesma altura com preço, "Grátis" ou "Sob consulta" · alinha o bloco entre cards */
+  height: 38px;
 }
 
 .pricingPlanPrice {
@@ -2214,6 +2218,9 @@
   font-weight: var(--sl-font-regular);
   line-height: 18px;
   color: var(--sl-text-quaternary);
+  /* Quebra explícita (\n) e 2 linhas reservadas · stats começam na mesma altura em todos os cards */
+  white-space: pre-line;
+  min-height: 36px;
 }
 
 /* --- Tagline (short descriptive paragraph) --- */
@@ -2781,11 +2788,20 @@
   letter-spacing: -0.01em;
 }
 
+.planComparisonPrice small {
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  font-weight: 400;
+  color: var(--sl-text-tertiary);
+  letter-spacing: 0;
+}
+
 .planComparisonSecondary {
   font-family: var(--sl-font-family-body);
   font-size: var(--sl-text-xs);
   font-weight: 400;
   color: var(--sl-text-quaternary);
+  white-space: pre-line;
 }
 
 .planComparisonArrow {

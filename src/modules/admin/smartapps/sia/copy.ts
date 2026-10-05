@@ -3,9 +3,11 @@ import { formatBRL, formatNumber } from '../format';
 import {
   SIA_ACTIONS,
   SIA_ALERT_THRESHOLDS,
-  SIA_ANNUAL_MONTHS_CHARGED,
+  SIA_ANNUAL_DISCOUNT_LABEL,
   SIA_CREDIT_PACKS,
+  SIA_MIN_SEATS_TEXT,
   SIA_PLANS,
+  SIA_SEAT_TIERS,
   findSiaAction,
 } from './plans';
 
@@ -16,9 +18,9 @@ import {
 
 const basic = SIA_PLANS[0];
 const enterprise = SIA_PLANS[SIA_PLANS.length - 1];
-const firstAccessForAll = SIA_PLANS.find((p) => p.caps.accessForAll);
-const paidNames = SIA_PLANS.filter((p) => p.monthlyPrice > 0).map((p) => p.name);
-const paidList = `${paidNames.slice(0, -1).join(', ')} e ${paidNames[paidNames.length - 1]}`;
+const tiers = SIA_SEAT_TIERS;
+const tierList = `${tiers.slice(0, -1).map((p) => p.name).join(', ')} e ${tiers[tiers.length - 1].name}`;
+const tierLadder = tiers.map((p) => `${p.name} ${formatNumber(p.creditsPerSeat ?? 0)} por ${formatBRL(p.pricePerSeat ?? 0)}`).join(', ');
 const validity = SIA_CREDIT_PACKS[0].validityMonths;
 
 function cost(id: Parameters<typeof findSiaAction>[0]): string {
@@ -29,16 +31,16 @@ function cost(id: Parameters<typeof findSiaAction>[0]): string {
 /** Quantidade de ações de IA disponíveis hoje (stat do callout). */
 export const SIA_ACTION_COUNT = SIA_ACTIONS.length;
 
-export const SIA_OVERVIEW_INTRO = `Facilite sua rotina de liderança com Inteligência Artificial especializada em gestão de pessoas · em poucos passos, a SIA passa a ser seu copiloto no dia a dia. Comece grátis no ${basic.name}, com ${formatNumber(basic.credits)} créditos por mês, e cresça com planos de créditos do tamanho do seu uso.`;
+export const SIA_OVERVIEW_INTRO = `Facilite sua rotina de liderança com Inteligência Artificial especializada em gestão de pessoas · em poucos passos, a SIA passa a ser seu copiloto no dia a dia. Comece grátis no ${basic.name} e cresça pagando por usuário, no nível de uso que cada pessoa precisa.`;
 
 export const SIA_OVERVIEW_KNOWLEDGE = `Em qualquer plano pago, suba a base de conhecimento da sua empresa · políticas internas, manuais, históricos, decisões e documentos próprios · e a SIA cria assistentes personalizados que pensam com o DNA da sua organização. Vira atendimento 24/7 pra qualquer colaborador tirar dúvida · de regras de férias a dilema de liderança · com a voz, a cultura e o tom da sua marca.`;
 
 export const SIA_ASSISTANT_FEATURE = `Em qualquer plano pago, a SIA Assistente é parametrizada com o contexto específico da sua organização · políticas, valores, estrutura, ciclos internos. Respostas passam a refletir a linguagem e as práticas da empresa, não recomendações genéricas. Liderança consultiva no DNA da sua marca.`;
 
 export const SIA_STEPS = [
-  `A SIA já vem ativa no ${basic.name} · ${formatNumber(basic.credits)} créditos por mês grátis pra testar com seu time`,
+  `A SIA já vem ativa no ${basic.name} · grátis pra até ${basic.maxSeats ?? 0} usuários testarem com o time`,
   'Use nas tarefas reais do dia a dia · feedback, 1:1, PDI, avaliações e pesquisas',
-  'Escolha o plano de créditos do tamanho do seu uso e recarregue quando precisar',
+  'Escolha o nível de uso por usuário e pague só pelos usuários habilitados',
 ];
 
 export const SIA_FAQ: FaqItem[] = [
@@ -59,28 +61,36 @@ export const SIA_FAQ: FaqItem[] = [
     answer: 'Não. Ver de novo um relatório já gerado é grátis · só gerar ou gerar de novo consome créditos. E se a IA falhar, a ação não consome.',
   },
   {
+    question: 'Como a SIA é cobrada?',
+    answer: `Por usuário habilitado na SIA, por mês, com mínimo de usuários cobrados (${SIA_MIN_SEATS_TEXT}). O admin escolhe quem usa a SIA e o plano define quantos créditos cada pessoa tem por mês: ${tierLadder} por usuário. No plano anual você tem ${SIA_ANNUAL_DISCOUNT_LABEL}.`,
+  },
+  {
+    question: 'Os créditos são de cada usuário ou da empresa?',
+    answer: 'De cada usuário. Cada pessoa tem a própria cota do mês, então quem usa mais não consome os créditos dos colegas. Créditos não usados não passam para outro usuário.',
+  },
+  {
     question: `O ${basic.name} é grátis mesmo?`,
-    answer: `Sim. O ${basic.name} tem ${formatNumber(basic.credits)} créditos por mês e até ${formatNumber(typeof basic.seats === 'number' ? basic.seats : 0)} usuários habilitados, sem cartão de crédito e sem prazo. Ele não tem recarga: quando precisar de mais créditos, é só escolher um plano pago.`,
+    answer: `Sim. O ${basic.name} é para até ${basic.maxSeats ?? 0} usuários, com ${formatNumber(basic.creditsPerSeat ?? 0)} créditos por usuário por mês, sem cartão de crédito e sem prazo. Ele não tem recarga: quando precisar de mais, é só escolher um plano pago.`,
   },
   {
     question: 'O que muda entre os planos?',
-    answer: `Só a quantidade de créditos por mês e de usuários habilitados. Os planos ${paidList} têm todos os recursos de IA da SIA, recarga e recarga automática, assistentes personalizados e base de conhecimento. O ${basic.name} é grátis e inclui perguntas no chat, o editor IA e a ajuda para escrever feedbacks.`,
+    answer: `Só o nível de uso de cada usuário, ou seja, quantos créditos cada pessoa tem por mês. Os planos ${tierList} têm todos os recursos de IA da SIA, recarga e recarga automática, assistentes personalizados e base de conhecimento.`,
   },
   {
     question: 'Qual plano escolher?',
-    answer: `O plano é escolhido pelo maior entre dois números: quantos créditos sua empresa usa por mês e quantos usuários vão usar a SIA. Use o simulador na seção de planos pra ver o plano ideal. No plano anual você paga ${SIA_ANNUAL_MONTHS_CHARGED} meses e usa 12.`,
+    answer: 'Pense no uso típico de cada pessoa. Quem tira dúvidas, melhora textos e prepara 1:1 cabe no Essencial; quem gera relatórios e PDIs, no Profissional ou no Business. Use a calculadora na seção de planos para comparar.',
   },
   {
-    question: 'O que acontece quando o saldo acaba?',
-    answer: `A ação fica bloqueada até uma recarga ou a renovação do plano · nunca cobramos parcial. Nos planos pagos, compre uma recarga a qualquer momento (${SIA_CREDIT_PACKS.map((p) => `${formatNumber(p.credits)} créditos por ${formatBRL(p.price)}`).join(', ')}). Nos planos pagos, a recarga automática (Auto-CAP) compra créditos sozinha, até o teto mensal definido pelo admin. O admin recebe alertas quando a empresa usa ${SIA_ALERT_THRESHOLDS.slice(0, -1).map((t) => `${t}%`).join(', ')} e ${SIA_ALERT_THRESHOLDS[SIA_ALERT_THRESHOLDS.length - 1]}% do saldo.`,
+    question: 'O que acontece quando a cota de um usuário acaba?',
+    answer: `Ele passa a usar a reserva de recargas da empresa, se houver. Sem reserva, a ação fica bloqueada só para essa pessoa até a renovação, um upgrade ou uma recarga · nunca cobramos parcial. As recargas são ${SIA_CREDIT_PACKS.map((p) => `${formatNumber(p.credits)} créditos por ${formatBRL(p.price)}`).join(', ')}, e a recarga automática (Auto-CAP) compra créditos sozinha até o teto mensal definido pelo admin. O admin recebe alertas quando um usuário chega a ${SIA_ALERT_THRESHOLDS.slice(0, -1).map((t) => `${t}%`).join(', ')} e ${SIA_ALERT_THRESHOLDS[SIA_ALERT_THRESHOLDS.length - 1]}% da cota.`,
   },
   {
     question: 'Os créditos acumulam de um mês pro outro?',
-    answer: `Os créditos do plano renovam todo mês, no dia de aniversário da contratação, e não acumulam. Os créditos de recarga valem ${validity} meses e são usados depois do saldo do plano.`,
+    answer: `As cotas renovam todo mês, no dia de aniversário da contratação, e não acumulam. Os créditos de recarga valem ${validity} meses e ficam na reserva da empresa.`,
   },
   {
     question: 'Quem da empresa pode usar a SIA?',
-    answer: `O saldo é da empresa e é compartilhado por todos os usuários habilitados na SIA · o admin liga e desliga cada usuário. A partir do ${firstAccessForAll?.name ?? 'Business'}, dá pra liberar o acesso para todos, sem habilitação individual. No ${enterprise.name}, os usuários são ilimitados.`,
+    answer: `Quem o admin habilitar · ele liga e desliga cada usuário, e a cobrança acompanha os usuários habilitados (com o mínimo de cada plano: ${SIA_MIN_SEATS_TEXT}). No ${enterprise.name}, as cotas são definidas sob medida por área ou perfil.`,
   },
   {
     question: 'O que é a SIA Assistente?',
@@ -92,6 +102,6 @@ export const SIA_FAQ: FaqItem[] = [
   },
   {
     question: 'Como contratar ou trocar de plano?',
-    answer: `O ${basic.name} já vem ativo. Pra um plano pago, clique em "Contratar" no card do plano · o upgrade libera os créditos do plano novo na hora, com cobrança proporcional, e o downgrade vale a partir do próximo ciclo. No ${enterprise.name}, clique em "Falar com consultor".`,
+    answer: `O ${basic.name} já vem ativo. Pra um plano pago, clique em "Contratar" no card do plano · o upgrade libera a nova cota de cada usuário na hora, com cobrança proporcional, e o downgrade vale a partir do próximo ciclo. No ${enterprise.name}, clique em "Falar com consultor".`,
   },
 ];

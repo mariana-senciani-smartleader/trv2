@@ -15,7 +15,10 @@ import {
   Icon,
   NewsPop,
   PreferencesModal,
+  TopMenu,
 } from '@smartleader/ui';
+import immersiveStyles from './AppShellImmersive.module.css';
+import { usePathname } from '../../modules/admin/treinamento/universidade/lib/next-navigation-shim';
 import type { CommunicationHubItem } from '@smartleader/ui';
 import BR from 'country-flag-icons/react/3x2/BR';
 import ES from 'country-flag-icons/react/3x2/ES';
@@ -23,6 +26,7 @@ import US from 'country-flag-icons/react/3x2/US';
 import DE from 'country-flag-icons/react/3x2/DE';
 import type { LinkedAccount } from '../../contexts/LinkedAccountsContext';
 import { useCompanyDefaults } from '../../hooks/useCompanyDefaults';
+import { useDevMode } from '../../hooks/useDevMode';
 import { useFontFamily } from '../../hooks/useFontFamily';
 import type { FontFamily } from '../../contexts/FontFamilyContext';
 import { useLanguage } from '../../hooks/useLanguage';
@@ -88,6 +92,10 @@ export default function AppShellConnector({
   const { activeAccount, otherAccounts, isAdmin, removeAccount } = useLinkedAccounts();
   const { activeModuleId, navigateTo, navigateToSub } = useNavigation();
   const { mainNavItems, footerNavItems } = useNavigationItems();
+  /* Studio UC é fullscreen no conteúdo · o SideMenu global some pra não
+     competir com o painel Design | Páginas do editor. */
+  const pathname = usePathname();
+  const hideSideMenu = /^\/studio\/(create(?:-academy)?|preview\/[^/]+|academy\/[^/]+)\/?$/.test(pathname);
   const { open: openSia } = useSiaActions();
   const { currentProfile } = useProfile();
   const { language, setLanguage } = useLanguage();
@@ -97,6 +105,7 @@ export default function AppShellConnector({
     setLanguageDefault,
     setSidebarVariantDefault,
   } = useCompanyDefaults();
+  const { siaEnabled } = useDevMode();
 
   const communicationItems: CommunicationHubItem[] = [
     {
@@ -204,69 +213,85 @@ export default function AppShellConnector({
     ? `Gerenciar contas (${otherAccounts.length + 1})`
     : 'Gerenciar conta';
 
+  const topMenuProps = {
+    logoUrl: '/assets/logos/smartleader-logo.svg',
+    user: { name: 'Bruno Delorence', avatarUrl: '/assets/avatar-default.jpg' },
+    avatarPrimaryItems,
+    avatarSecondaryItems,
+    avatarAccount: {
+      label: `${activeAccount.company.name} · ${ROLE_LABELS[activeAccount.role]}`,
+      actionLabel: accountActionLabel,
+      onClick: () => setAccountModalOpen(true),
+    },
+    onSiaClick: siaEnabled ? openSia : undefined,
+    /* O gatilho do seletor de componente NÃO mora aqui.
+
+       Morou: era o `leftAction` do TopMenu. O backdrop de qualquer modal
+       se pinta por cima do header (`elementFromPoint` sobre o botão
+       devolve o overlay da modal), então com uma modal aberta · que é
+       justo quando se quer apontar um componente dela · o botão ficava
+       inalcançável. Subir o z-index dele exigiria mexer no CSS do
+       `@smartleader/ui` (invariante 12).
+
+       O gatilho virou uma aba própria, em `devmode/ComponentPicker.tsx`,
+       colada na borda esquerda acima da aba da barra de dev e acima de
+       qualquer camada da UI. */
+    avisosOpen: newsOpen,
+    avisosSlot: (
+      <NewsPop
+        variant={newsVariant}
+        browserControlsUrl="/assets/news/browser-controls.svg"
+        iphoneMockupUrl="/assets/news/iphone-mockup.svg"
+        onClose={dismissNews}
+      />
+    ),
+    /* Sem SideMenu · Ajuda fica no TopMenu mesmo no variant Modern. */
+    hideHelp: isModern && !hideSideMenu,
+    onHelpClick: () => setHelpOpen(true),
+    helpIcon: <Icon name="messages-square" variant="single" size={20} strokeWidth={1.67} />,
+  };
+
+  const shell = hideSideMenu ? (
+    <div className={immersiveStyles.shell}>
+      <TopMenu {...topMenuProps} />
+      <div className={immersiveStyles.body}>
+        <div className={immersiveStyles.main}>
+          <div className={immersiveStyles.content}>{children}</div>
+        </div>
+      </div>
+    </div>
+  ) : (
+    <AppShell
+      topMenu={topMenuProps}
+      sideMenu={{
+        variant: sidebarVariant,
+        mainNavItems,
+        footerNavItems,
+        activeId: activeModuleId,
+        onSelect: navigateTo,
+        onSubMenuSelect: navigateToSub,
+        isCollapsed,
+        onToggleCollapsed: toggleCollapsed,
+        supportSlot: (
+          <CommunicationHub
+            items={communicationItems}
+            role={currentProfile}
+            userName={userFirstName}
+            headerIcon={<Icon name="messages-square" variant="single" size={24} strokeWidth={1.67} />}
+            triggerIcon={<Icon name="messages-square" variant="single" size={20} strokeWidth={1.67} />}
+            compact
+          />
+        ),
+      }}
+      subHeader={{ variant: subHeaderVariant, tabs }}
+    >
+      {children}
+    </AppShell>
+  );
+
   return (
     <>
-      <AppShell
-        topMenu={{
-          logoUrl: '/assets/logos/smartleader-logo.svg',
-          user: { name: 'Bruno Delorence', avatarUrl: '/assets/avatar-default.jpg' },
-          avatarPrimaryItems,
-          avatarSecondaryItems,
-          avatarAccount: {
-            label: `${activeAccount.company.name} · ${ROLE_LABELS[activeAccount.role]}`,
-            actionLabel: accountActionLabel,
-            onClick: () => setAccountModalOpen(true),
-          },
-          onSiaClick: openSia,
-          /* O gatilho do seletor de componente NÃO mora aqui.
-
-             Morou: era o `leftAction` do TopMenu. O backdrop de qualquer modal
-             se pinta por cima do header (`elementFromPoint` sobre o botão
-             devolve o overlay da modal), então com uma modal aberta · que é
-             justo quando se quer apontar um componente dela · o botão ficava
-             inalcançável. Subir o z-index dele exigiria mexer no CSS do
-             `@smartleader/ui` (invariante 12).
-
-             O gatilho virou uma aba própria, em `devmode/ComponentPicker.tsx`,
-             colada na borda esquerda acima da aba da barra de dev e acima de
-             qualquer camada da UI. */
-          avisosOpen: newsOpen,
-          avisosSlot: (
-            <NewsPop
-              variant={newsVariant}
-              browserControlsUrl="/assets/news/browser-controls.svg"
-              iphoneMockupUrl="/assets/news/iphone-mockup.svg"
-              onClose={dismissNews}
-            />
-          ),
-          hideHelp: isModern,
-          onHelpClick: () => setHelpOpen(true),
-          helpIcon: <Icon name="messages-square" variant="single" size={20} strokeWidth={1.67} />,
-        }}
-        sideMenu={{
-          variant: sidebarVariant,
-          mainNavItems,
-          footerNavItems,
-          activeId: activeModuleId,
-          onSelect: navigateTo,
-          onSubMenuSelect: navigateToSub,
-          isCollapsed,
-          onToggleCollapsed: toggleCollapsed,
-          supportSlot: (
-            <CommunicationHub
-              items={communicationItems}
-              role={currentProfile}
-              userName={userFirstName}
-              headerIcon={<Icon name="messages-square" variant="single" size={24} strokeWidth={1.67} />}
-              triggerIcon={<Icon name="messages-square" variant="single" size={20} strokeWidth={1.67} />}
-              compact
-            />
-          ),
-        }}
-        subHeader={{ variant: subHeaderVariant, tabs }}
-      >
-        {children}
-      </AppShell>
+      {shell}
 
       {/* Preferências · pessoal pra todos os roles (admin igual aos demais). */}
       <PreferencesModal
@@ -333,11 +358,10 @@ export default function AppShellConnector({
         onRemove={removeAccount}
       />
 
-      {/* Fale conosco · no menu Classic não há card de suporte na sidebar,
-          então o ícone Ajuda do TopMenu abre a mesma modal (controlado,
-          sem trigger próprio). No Modern, o CommunicationHub vive no
-          supportSlot da sidebar. */}
-      {!isModern && (
+      {/* Fale conosco · Classic (ou qualquer shell sem SideMenu) abre pelo
+          ícone Ajuda do TopMenu. No Modern com sidebar, o Hub vive no
+          supportSlot. */}
+      {(!isModern || hideSideMenu) && (
         <CommunicationHub
           items={communicationItems}
           role={currentProfile}

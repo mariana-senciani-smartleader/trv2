@@ -1,0 +1,297 @@
+.single {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: var(--sl-spacing-3xl) var(--sl-spacing-4xl) var(--sl-spacing-6xl);
+}
+
+/* Drawer docado à direita · mesma dinâmica do painel esquerdo (ProfilePanel):
+   coluna irmã, altura cheia, só borda, sem sombra/raio, redimensionável. */
+.drawer {
+  position: relative;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--sl-bg-primary);
+  border-left: 1px solid var(--sl-border-secondary);
+}
+
+/* Scroll do drawer nas fases loading/list · sugestões fluem juntas. */
+.drawerScroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-2xl);
+  padding: var(--sl-spacing-xl);
+}
+
+/* Fase edit · corpo rola, ações ficam fixas no rodapé do drawer. */
+.editPane {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.editHead {
+  flex-shrink: 0;
+  padding: var(--sl-spacing-lg) var(--sl-spacing-xl) 0;
+}
+
+.drawerResize {
+  position: absolute;
+  top: 0;
+  left: -4px;
+  bottom: 0;
+  width: 10px;
+  z-index: 6;
+  cursor: col-resize;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+}
+
+.drawerGrip {
+  width: 2px;
+  height: 100%;
+  background: transparent;
+  transition: background 120ms ease;
+}
+
+.drawerResize:hover .drawerGrip,
+.drawerResize:focus-visible .drawerGrip {
+  background: var(--sl-brand-600);
+}
+
+.drawerResize:focus-visible {
+  outline: 2px solid var(--sl-brand-600);
+  outline-offset: -2px;
+  border-radius: var(--sl-radius-sm);
+}
+
+.groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-2xl);
+}
+
+.catGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+}
+
+.catHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  padding-bottom: var(--sl-spacing-xs);
+  border-bottom: 1px solid var(--sl-border-secondary);
+}
+
+.catDot {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--sl-radius-full);
+  flex-shrink: 0;
+}
+
+.catName {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.catCount {
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-bold);
+  color: var(--sl-text-tertiary);
+  background: var(--sl-gray-100);
+  border-radius: var(--sl-radius-full);
+  padding: 1px var(--sl-spacing-md);
+}
+
+.catCards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+}
+
+.suggestionsTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.footerHint {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  margin-right: auto;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}
+
+.footerHint svg {
+  color: var(--sl-success-600);
+}
+
+.footerEditing {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  margin-right: auto;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-brand-600);
+}
+
+.footerEditing svg {
+  color: var(--sl-brand-600);
+}
+
+/* --- Estado de loading (SIA processando) --- */
+.loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--sl-spacing-sm);
+  padding: var(--sl-spacing-4xl) var(--sl-spacing-md) var(--sl-spacing-2xl);
+}
+
+.spinner {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--sl-radius-full);
+  border: 3px solid var(--sl-border-secondary);
+  border-top-color: var(--sl-brand-600);
+  animation: pdi-spin 0.8s linear infinite;
+  margin-bottom: var(--sl-spacing-md);
+}
+
+.loadingTitle {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.loadingSub {
+  margin: 0;
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+  max-width: 320px;
+}
+
+.skeletonList {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+  margin-top: var(--sl-spacing-xl);
+}
+
+.skeletonCard {
+  height: 96px;
+  border-radius: var(--sl-radius-lg);
+  background: linear-gradient(
+    90deg,
+    var(--sl-bg-secondary) 25%,
+    var(--sl-gray-100) 37%,
+    var(--sl-bg-secondary) 63%
+  );
+  background-size: 400% 100%;
+  animation: pdi-shimmer 1.4s ease infinite;
+}
+
+@keyframes pdi-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pdi-shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 1.6s;
+  }
+  .skeletonCard {
+    animation: none;
+  }
+}
+
+/* --- Empty state (sem dados pra sugerir) --- */
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--sl-spacing-sm);
+  padding: var(--sl-spacing-4xl) var(--sl-spacing-md);
+}
+
+.emptyIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--sl-radius-full);
+  background: color-mix(in srgb, var(--sl-brand-600) 12%, transparent);
+  color: var(--sl-brand-600);
+  margin-bottom: var(--sl-spacing-sm);
+}
+
+.emptyTitle {
+  margin: 0;
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.emptySub {
+  margin: 0 0 var(--sl-spacing-md);
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+  max-width: 320px;
+}
+
+/* --- Criar do zero / voltar --- */
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  align-self: flex-start;
+  padding: var(--sl-spacing-sm) 0;
+  border: none;
+  background: transparent;
+  color: var(--sl-text-tertiary);
+  font-family: inherit;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  cursor: pointer;
+}
+
+.backLink:hover {
+  text-decoration: underline;
+}
+

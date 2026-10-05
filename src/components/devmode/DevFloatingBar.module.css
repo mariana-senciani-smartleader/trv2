@@ -72,11 +72,10 @@
 }
 
 /* Elemento único · pílula colapsada que morfa na barra completa.
-   A largura expandida é DERIVADA dos controles (não medida à mão): ao
-   adicionar ou remover um botão/separador, atualize apenas --dev-bar-items
-   ou --dev-bar-separators abaixo · o cálculo acompanha. As mesmas variáveis
-   alimentam o tamanho do botão, o gap e o separador, então a conta não tem
-   como divergir do layout real. */
+   Largura reativa ao conteúdo: `width: max-content` mede os controles e o
+   `max-width` faz o morph · colapsado clampa em 56px (pílula), expandido libera
+   um teto folgado, então a barra acompanha a quantidade de controles sem cortar
+   (não precisa mais atualizar número mágico ao adicionar/remover botões). */
 .bar {
   --dev-bar-items: 6;
   --dev-bar-separators: 3;
@@ -96,7 +95,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 56px;
+  width: max-content;
+  max-width: 56px;
   height: 16px;
   padding: 0;
   border-radius: var(--sl-radius-full, 999px);
@@ -111,7 +111,7 @@
   cursor: pointer;
   /* colapsando · caixa encolhe logo após o conteúdo sumir */
   transition:
-    width 0.3s cubic-bezier(0.16, 1, 0.3, 1) 0.04s,
+    max-width 0.3s cubic-bezier(0.16, 1, 0.3, 1) 0.04s,
     height 0.3s cubic-bezier(0.16, 1, 0.3, 1) 0.04s,
     padding 0.3s cubic-bezier(0.16, 1, 0.3, 1) 0.04s,
     border-radius 0.3s cubic-bezier(0.16, 1, 0.3, 1) 0.04s;
@@ -122,14 +122,14 @@
 /* Saindo, a barra mantém a largura expandida · encolher e deslizar ao mesmo
    tempo lê como dois movimentos disputando. */
 .dockClosing .bar {
-  width: var(--dev-bar-expanded-width);
+  max-width: 480px;
   height: 48px;
   padding: 6px var(--dev-bar-padding-x);
   border-radius: var(--sl-radius-full, 999px);
   cursor: default;
   /* expandindo · caixa cresce imediatamente */
   transition:
-    width 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+    max-width 0.32s cubic-bezier(0.16, 1, 0.3, 1),
     height 0.32s cubic-bezier(0.16, 1, 0.3, 1),
     padding 0.32s cubic-bezier(0.16, 1, 0.3, 1),
     border-radius 0.32s cubic-bezier(0.16, 1, 0.3, 1);

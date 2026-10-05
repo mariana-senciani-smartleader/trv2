@@ -1,0 +1,32 @@
+/* Shell sem SideMenu · usado pelo Studio UC (módulo universidade-corporativa).
+   Espelha a estrutura do AppShell do DS, sem sobrescrever classes do pacote. */
+
+.shell {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  padding-top: var(--sl-topmenu-height);
+  min-height: 0;
+}
+
+.main {
+  flex: 1;
+  margin-left: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  background-color: var(--sl-gray-100);
+}
+
+.content {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--sl-spacing-4xl);
+  min-height: 0;
+}

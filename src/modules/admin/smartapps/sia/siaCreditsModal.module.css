@@ -109,19 +109,12 @@
 .oneCredit {
   display: flex;
   flex-direction: column;
-  gap: var(--sl-spacing-xs);
-}
-
-.oneCreditLabel {
-  font-size: var(--sl-text-sm);
-  font-weight: var(--sl-font-semibold);
-  color: var(--sl-brand-600);
 }
 
 .oneCreditText {
   margin: 0;
   font-size: var(--sl-text-sm);
-  line-height: 20px;
+  line-height: 22px;
   color: var(--sl-text-secondary);
 }
 

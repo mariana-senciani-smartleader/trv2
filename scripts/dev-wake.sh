@@ -241,7 +241,13 @@ else
   elif grep -q "EJSONPARSE" "$install_log"; then
     err "npm install falhou porque um JSON do projeto está inválido · veja o caminho no erro acima"
   elif grep -q "ERESOLVE" "$install_log"; then
-    err "npm install falhou em conflito de peer dependency · veja o bloco ERESOLVE acima"
+    # ERESOLVE não é falta de auth · o conserto é no package.json de quem declarou
+    # o pin incompatível (tipicamente o @smartleader/ui), não no setup.
+    err "npm install falhou por conflito de peer dependency (ERESOLVE) · NÃO é auth"
+    err "Veja no output acima qual pacote colide · o conserto é no package.json"
+    err "de quem declara o pin. Detalhes em .nutshell/conventions/sml-ui-consumer.md"
+    rm -f "$install_log"
+    exit 13
   else
     err "npm install falhou (exit $rc) · a causa está no erro acima"
   fi

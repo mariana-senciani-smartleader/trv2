@@ -27,112 +27,84 @@ export const SIA_CREDIT_DEFINITION = {
   short: 'Cada ação da SIA consome créditos a partir de um valor mínimo.',
 };
 
-/** Alertas ao admin (% do saldo usado) · e-mail + notificação. */
+/** Alertas ao admin (% da cota de cada usuário) · e-mail + notificação. */
 export const SIA_ALERT_THRESHOLDS = [50, 80, 100] as const;
 
-/** Plano anual: paga 10 meses, usa 12 (2 meses grátis). */
-export const SIA_ANNUAL_MONTHS_CHARGED = 10;
+/** Plano anual: 10% de desconto sobre 12 mensalidades (Allan, 2026-10-02). */
+export const SIA_ANNUAL_DISCOUNT = 0.1;
+export const SIA_ANNUAL_DISCOUNT_LABEL = `${Math.round(SIA_ANNUAL_DISCOUNT * 100)}% de desconto`;
 
-/* Créditos por plano · +50% sobre o estudo nos planos pagos (Allan, 2026-10-01): mais
-   capacidade de uso para o cliente, aceitando margem menor (pior caso >= 71%, típico ~78%).
-   Básico segue com os 20 créditos do estudo. */
+/** Total de um ano a partir da mensalidade, já com o desconto do anual. */
+export function annualTotal(monthly: number): number {
+  return monthly * 12 * (1 - SIA_ANNUAL_DISCOUNT);
+}
+
+/* Tiers por usuário (Allan, 2026-10-02 · validação em .nutshell/product/sia-per-seat-pricing.md):
+   preço por usuário habilitado/mês e cota INDIVIDUAL de créditos por usuário. O tier define
+   o nível de uso de cada usuário; recursos são iguais em todos os pagos. Mínimo de usuários por plano: Essencial 3,
+   Profissional 5, Business 5 (Allan, 2026-10-02); Enterprise negocia (10 no mock). */
+
 export const SIA_PLANS: SiaCreditPlan[] = [
   {
     id: 'basic',
     name: 'Básico',
-    monthlyPrice: 0,
-    credits: 20,
-    seats: 3,
+    pricePerSeat: 0,
+    creditsPerSeat: 20,
+    minSeats: 0,
+    maxSeats: 3,
     tagline: 'Para conhecer a SIA no dia a dia, sem custo e sem cartão de crédito.',
-    caps: {
-      seatTolerance: null,
-      accessForAll: false,
-      autoCap: false,
-      customAssistants: false,
-      knowledgeBase: false,
-      overagePerCredit: null,
-      perUserLimit: 'none',
-      canBuyPacks: false,
-    },
+    caps: { autoCap: false, customAssistants: false, knowledgeBase: false, overagePerCredit: null, canBuyPacks: false },
   },
   {
     id: 'essential',
     name: 'Essencial',
-    monthlyPrice: 99,
-    credits: 120,
-    seats: 20,
-    tagline: 'Para times pequenos que usam a SIA na rotina de feedback, 1:1 e avaliação.',
-    caps: {
-      seatTolerance: 0.1,
-      accessForAll: false,
-      autoCap: true,
-      customAssistants: true,
-      knowledgeBase: true,
-      overagePerCredit: null,
-      perUserLimit: 'optional',
-      canBuyPacks: true,
-    },
+    pricePerSeat: 52,
+    creditsPerSeat: 50,
+    minSeats: 3,
+    maxSeats: null,
+    tagline: 'Para quem usa a SIA na rotina de feedback, 1:1 e avaliação.',
+    caps: { autoCap: true, customAssistants: true, knowledgeBase: true, overagePerCredit: null, canBuyPacks: true },
   },
   {
     id: 'professional',
     name: 'Profissional',
-    monthlyPrice: 390,
-    credits: 525,
-    seats: 100,
+    pricePerSeat: 155,
+    creditsPerSeat: 150,
+    minSeats: 5,
+    maxSeats: null,
     recommended: true,
-    tagline: 'Para a liderança usar a SIA todo dia em avaliações, PDIs e pesquisas de clima.',
-    caps: {
-      seatTolerance: 0.1,
-      accessForAll: false,
-      autoCap: true,
-      customAssistants: true,
-      knowledgeBase: true,
-      overagePerCredit: null,
-      perUserLimit: 'optional',
-      canBuyPacks: true,
-    },
+    tagline: 'Para líderes que usam a SIA todo dia em avaliações, PDIs e pesquisas.',
+    caps: { autoCap: true, customAssistants: true, knowledgeBase: true, overagePerCredit: null, canBuyPacks: true },
   },
   {
     id: 'business',
     name: 'Business',
-    monthlyPrice: 990,
-    credits: 1350,
-    seats: 400,
-    tagline: 'Para levar a SIA para toda a empresa, com acesso para todos os colaboradores.',
-    caps: {
-      seatTolerance: 0.1,
-      accessForAll: true,
-      autoCap: true,
-      customAssistants: true,
-      knowledgeBase: true,
-      overagePerCredit: null,
-      perUserLimit: 'optional',
-      canBuyPacks: true,
-    },
+    pricePerSeat: 415,
+    creditsPerSeat: 400,
+    minSeats: 5,
+    maxSeats: null,
+    tagline: 'Para usuários intensos: relatórios consolidados, PDI Builder e cursos.',
+    caps: { autoCap: true, customAssistants: true, knowledgeBase: true, overagePerCredit: null, canBuyPacks: true },
   },
   {
     id: 'enterprise',
     name: 'Enterprise',
-    monthlyPrice: 2690,
-    priceFrom: true,
-    credits: 3750,
-    seats: 'unlimited',
+    pricePerSeat: null,
+    creditsPerSeat: null,
+    minSeats: 10,
+    maxSeats: null,
     contact: true,
-    tagline: 'Para grandes operações, com volume de créditos e condições sob medida.',
-    caps: {
-      seatTolerance: null,
-      accessForAll: true,
-      autoCap: true,
-      customAssistants: true,
-      knowledgeBase: true,
-      overagePerCredit: 1.05,
-      perUserLimit: 'optional',
-      canBuyPacks: true,
-    },
+    tagline: 'Para grandes operações, com cotas, volume e condições sob medida.',
+    caps: { autoCap: true, customAssistants: true, knowledgeBase: true, overagePerCredit: 1.05, canBuyPacks: true },
   },
 ];
 
-/** Recargas · qualquer plano pago, validade de 6 meses, consumidas depois do saldo do plano. */
+/** Mínimos dos planos por usuário, em texto · "3 no Essencial, 5 no Profissional e 5 no Business". */
+const SEAT_PLANS = SIA_PLANS.filter((p) => (p.pricePerSeat ?? 0) > 0);
+export const SIA_MIN_SEATS_TEXT = SEAT_PLANS.map((p, i) => `${i === SEAT_PLANS.length - 1 && i > 0 ? 'e ' : ''}${p.minSeats} no ${p.name}`)
+  .join(', ').replace(', e ', ' e ');
+
+/** Recargas · qualquer plano pago, validade de 6 meses, formam a reserva da empresa, usada por quem esgota a cota. */
 export const SIA_CREDIT_PACKS: SiaCreditPack[] = [
   { id: 'sia-pack-100', credits: 100, price: 180, validityMonths: 6 },
   { id: 'sia-pack-300', credits: 300, price: 480, validityMonths: 6 },
@@ -217,32 +189,35 @@ export const SIA_ROADMAP: { action: string; module: string; credits: string }[] 
   { action: 'Classificar categoria e prioridade de relato', module: 'SafeTalk', credits: '1' },
 ];
 
-/** "O que cabe no seu plano" · mês típico como mistura de ações (um OU outro, ou uma mistura). */
+/** "O que cabe na cota" · mês típico de UM usuário, como mistura de ações. */
 export const SIA_PLAN_EXAMPLES: Record<SiaPlanId, { actionId: SiaActionId; qty: number; label: string }[] | string> = {
-  basic: [{ actionId: 'chat', qty: 20, label: 'perguntas no chat ou melhorias de texto' }],
+  basic: [
+    { actionId: 'chat', qty: 12, label: 'perguntas no chat' },
+    { actionId: 'text-edit', qty: 8, label: 'melhorias de texto' },
+  ],
   essential: [
-    { actionId: 'text-edit', qty: 40, label: 'melhorias de texto' },
-    { actionId: 'individual-report', qty: 5, label: 'relatórios individuais' },
-    { actionId: 'one-on-one-agenda', qty: 10, label: 'pautas de 1:1' },
-    { actionId: 'pdi-free', qty: 2, label: 'PDIs' },
+    { actionId: 'chat', qty: 30, label: 'perguntas no chat ou textos' },
+    { actionId: 'one-on-one-agenda', qty: 8, label: 'pautas de 1:1' },
+    { actionId: 'individual-report', qty: 3, label: 'relatórios individuais' },
   ],
   professional: [
-    { actionId: 'text-edit', qty: 100, label: 'ações de texto e chat' },
+    { actionId: 'chat', qty: 70, label: 'perguntas no chat ou textos' },
     { actionId: 'individual-report', qty: 10, label: 'relatórios individuais' },
-    { actionId: 'consolidated-report', qty: 5, label: 'relatórios consolidados' },
+    { actionId: 'consolidated-report', qty: 3, label: 'relatórios consolidados' },
     { actionId: 'climate-analysis', qty: 3, label: 'análises de clima' },
-    { actionId: 'pdi-builder', qty: 2, label: 'PDIs com o PDI Builder' },
   ],
   business: [
-    { actionId: 'text-edit', qty: 250, label: 'ações de texto e chat' },
-    { actionId: 'individual-report', qty: 30, label: 'relatórios individuais' },
-    { actionId: 'consolidated-report', qty: 15, label: 'relatórios consolidados' },
-    { actionId: 'climate-analysis', qty: 10, label: 'análises de clima' },
-    { actionId: 'pdi-builder', qty: 5, label: 'PDIs com o PDI Builder' },
-    { actionId: 'full-course', qty: 1, label: 'curso completo' },
+    { actionId: 'chat', qty: 150, label: 'perguntas no chat ou textos' },
+    { actionId: 'individual-report', qty: 25, label: 'relatórios individuais' },
+    { actionId: 'consolidated-report', qty: 5, label: 'relatórios consolidados' },
+    { actionId: 'climate-analysis', qty: 5, label: 'análises de clima' },
+    { actionId: 'pdi-builder', qty: 2, label: 'PDIs com o PDI Builder' },
   ],
-  enterprise: 'Um ciclo de avaliação inteiro de empresa grande (100 relatórios consolidados) e o uso diário da SIA por toda a liderança.',
+  enterprise: 'Cotas sob medida por área ou perfil, para ciclos de avaliação inteiros e uso diário da liderança.',
 };
+
+/** Ações do dia a dia que usam em média 1 crédito · frase didática do modal de créditos. */
+export const SIA_EVERYDAY_TEXT = 'A maioria das ações do dia a dia usa em média 1 crédito. Por exemplo: tirar uma dúvida no chat da SIA, melhorar ou traduzir um texto, pedir ajuda para escrever um feedback, gerar a descrição de uma vaga, ditar um texto por voz, preparar a pauta de uma 1:1 ou fazer uma pergunta ao assistente da empresa.';
 
 /** Exemplos de quantidade no modal de créditos (no lugar da tabela do catálogo).
     Referência: o que cabe em N créditos (tamanho da menor recarga). */
@@ -256,9 +231,9 @@ export const SIA_CREDIT_EXAMPLES: { actionId: SiaActionId; label: string }[] = [
   { actionId: 'pdi-builder', label: 'PDIs com o PDI Builder' },
 ];
 
-/** Equivalências rápidas (uma ação só) · calculadas pelos créditos do catálogo. */
+/** Equivalências por usuário (uma ação só, cota de um mês). */
 export const SIA_EQUIVALENCE_ACTIONS: { actionId: SiaActionId; label: string }[] = [
-  { actionId: 'text-edit', label: 'Melhorias de texto' },
+  { actionId: 'chat', label: 'Perguntas no chat ou melhorias de texto' },
   { actionId: 'individual-report', label: 'Relatórios individuais' },
   { actionId: 'consolidated-report', label: 'Relatórios consolidados' },
   { actionId: 'climate-analysis', label: 'Análises de clima' },
@@ -271,12 +246,13 @@ export const SIA_EQUIVALENCE_PLANS: SiaPlanId[] = ['essential', 'professional', 
 export const SIA_CONTRACT_TERMS = {
   title: 'Condições de contratação da SIA',
   items: [
-    'Os créditos do plano renovam todo mês, no dia de aniversário da contratação, e não acumulam para o mês seguinte.',
-    'O saldo é da empresa e é compartilhado por todos os usuários habilitados na SIA.',
-    'Ação sem saldo suficiente fica bloqueada até uma recarga ou upgrade. Nunca cobramos parcial.',
-    'Upgrade no meio do ciclo libera os créditos do plano novo na hora, com cobrança proporcional.',
+    `O plano é cobrado por usuário habilitado na SIA, por mês, com mínimo de usuários cobrados: ${SIA_MIN_SEATS_TEXT}.`,
+    'Cada usuário tem a própria cota de créditos do mês. Quem usa mais não consome os créditos dos colegas.',
+    'As cotas renovam todo mês, no dia de aniversário da contratação. Créditos não usados não acumulam nem passam para outro usuário.',
+    'Quem esgota a cota usa a reserva de recargas da empresa, se houver. Sem reserva, a ação fica bloqueada para essa pessoa até a renovação. Nunca cobramos parcial.',
+    'Usuários habilitados no meio do ciclo são cobrados proporcionalmente. Upgrade libera a nova cota na hora, com cobrança proporcional.',
     'Downgrade vale a partir do próximo ciclo. Recargas compradas continuam válidas.',
-    `Plano anual: o mesmo saldo mensal, pagando ${SIA_ANNUAL_MONTHS_CHARGED} meses por ano.`,
+    `Plano anual: a mesma cota mensal, com ${SIA_ANNUAL_DISCOUNT_LABEL} sobre o valor de 12 meses.`,
   ],
   acceptLead: 'Li e concordo com as',
   linkLabel: 'condições de contratação',
@@ -286,8 +262,8 @@ export const SIA_PACK_TERMS = {
   title: 'Condições da recarga de créditos',
   items: [
     `Os créditos da recarga valem por ${SIA_CREDIT_PACKS[0].validityMonths} meses a partir da compra.`,
-    'A recarga é consumida depois do saldo do plano, da mais antiga para a mais nova.',
-    'O saldo é da empresa e é compartilhado por todos os usuários habilitados na SIA.',
+    'A recarga vai para a reserva da empresa e é usada pelos usuários que esgotarem a própria cota do mês.',
+    'A reserva é consumida da recarga mais antiga para a mais nova.',
     'A cobrança aparece na próxima fatura.',
   ],
   acceptLead: 'Li e concordo com as',
@@ -297,7 +273,7 @@ export const SIA_PACK_TERMS = {
 /** Copy do modal de recarga (CapContractModal). */
 export const SIA_PACK_MODAL_COPY = {
   title: 'Comprar recarga de créditos',
-  subtitle: `Créditos extras para o saldo da empresa, válidos por ${SIA_CREDIT_PACKS[0].validityMonths} meses. A recarga entra na hora e é usada depois do saldo do plano.`,
+  subtitle: `Créditos extras para a reserva da empresa, válidos por ${SIA_CREDIT_PACKS[0].validityMonths} meses. Quem esgotar a cota do mês continua usando a SIA com a reserva.`,
   unitLabel: 'créditos',
   confirmLabel: 'Comprar recarga',
 };
@@ -320,22 +296,34 @@ export function findSiaAction(id: SiaActionId): SiaAction {
   return action;
 }
 
+/** Próximo plano: saindo do grátis, o recomendado (o ganho são os recursos, não a cota);
+    nos pagos, o próximo que dá MAIS créditos por usuário. */
 export function nextSiaPlan(id: SiaPlanId): SiaCreditPlan | undefined {
-  const next = PLAN_ORDER[siaPlanRank(id) + 1];
-  return next ? findSiaPlan(next) : undefined;
+  const current = findSiaPlan(id);
+  if (current?.pricePerSeat === 0) return SIA_PLANS.find((p) => p.recommended);
+  const quota = current?.creditsPerSeat ?? 0;
+  return PLAN_ORDER.slice(siaPlanRank(id) + 1)
+    .map((p) => findSiaPlan(p))
+    .find((p) => p !== undefined && (p.creditsPerSeat === null || p.creditsPerSeat > quota));
 }
 
-export function formatSeats(seats: number | 'unlimited'): string {
-  return seats === 'unlimited' ? 'Ilimitados' : `até ${formatNumber(seats)}`;
+/** Planos com preço por usuário (exclui Básico grátis e Enterprise sob consulta). */
+export const SIA_SEAT_TIERS: SiaCreditPlan[] = SEAT_PLANS;
+
+/** Usuários cobrados: habilitados, respeitando o mínimo do plano. */
+export function seatsCharged(plan: SiaCreditPlan, seats: number): number {
+  return Math.max(seats, plan.minSeats);
 }
 
-export function annualPrice(plan: SiaCreditPlan): number {
-  return plan.monthlyPrice * SIA_ANNUAL_MONTHS_CHARGED;
+/** Preço por usuário/mês exibido (anual = 10 meses ÷ 12). */
+export function seatPrice(plan: SiaCreditPlan, period: SiaBillingPeriod = 'monthly'): number {
+  const price = plan.pricePerSeat ?? 0;
+  return period === 'annual' ? price * (1 - SIA_ANNUAL_DISCOUNT) : price;
 }
 
-/** Preço por mês exibido no card (anual = anual ÷ 12). */
-export function displayMonthlyPrice(plan: SiaCreditPlan, period: SiaBillingPeriod): number {
-  return period === 'annual' ? annualPrice(plan) / 12 : plan.monthlyPrice;
+/** Mensalidade da empresa: usuários cobrados × preço por usuário. */
+export function planMonthlyTotal(plan: SiaCreditPlan, seats: number, period: SiaBillingPeriod = 'monthly'): number {
+  return seatsCharged(plan, seats) * seatPrice(plan, period);
 }
 
 /** Linhas de recurso únicas do catálogo (opcionalmente só as de um plano mínimo). */
@@ -355,14 +343,6 @@ function paidCapLines(plan: SiaCreditPlan): string[] {
   return lines;
 }
 
-/** Diferenças do plano que não são recurso (eixo de usuários ou comercial). */
-function planSpecificLines(plan: SiaCreditPlan): string[] {
-  const lines: string[] = [];
-  if (plan.caps.accessForAll) lines.push('Acesso para todos, sem habilitação individual');
-  if (plan.contact) lines.push('Volume e condições sob medida');
-  return lines;
-}
-
 /** Lista completa de recursos dos planos pagos (bloco "Tudo isso em qualquer plano pago"). */
 export function siaPaidFeatureList(): string[] {
   const paid = SIA_PLANS.find((p) => p.caps.canBuyPacks);
@@ -374,26 +354,29 @@ export function siaBasicFeatureList(): string[] {
   return featureLines('basic');
 }
 
-/** Cards do PricingSection para o período · ids estáveis (plano ativo segue marcado).
-    Planos pagos têm os mesmos recursos · o card mostra só o que muda (créditos e
-    usuários nos stats, acesso para todos, sob medida). O que é comum a todos os
-    pagos vive no bloco "Tudo isso em qualquer plano pago" (Allan, 2026-10-01). */
+/** Cards do PricingSection · preço por usuário/mês e cota individual nos stats.
+    Recursos são iguais nos pagos (bloco "Tudo isso em qualquer plano pago"). */
 export function toSiaPricingPlans(period: SiaBillingPeriod): PricingPlan[] {
   return SIA_PLANS.map((plan) => {
-    const isFree = plan.monthlyPrice === 0;
+    const isFree = plan.pricePerSeat === 0;
+    const isCustom = plan.pricePerSeat === null;
+    const price = seatPrice(plan, period);
+    const minTotal = planMonthlyTotal(plan, 0, period);
     const features = isFree
-      ? [...siaBasicFeatureList(), 'Sem recarga · faça upgrade para ter mais créditos']
-      : planSpecificLines(plan);
+      ? [...siaBasicFeatureList(), 'Sem recarga · nos planos pagos, quem esgota a cota usa a reserva']
+      : isCustom ? ['Cotas por área ou perfil', 'Volume e condições sob medida'] : [];
     const priceSecondary = isFree
       ? 'sem cartão de crédito'
-      : period === 'annual'
-        ? `${plan.priceFrom ? 'a partir de ' : ''}${formatBRL(annualPrice(plan))} por ano · 2 meses grátis`
-        : 'cobrança mensal';
+      : isCustom
+        ? 'para grandes operações'
+        : period === 'annual'
+          ? `mínimo de ${plan.minSeats} usuários\n${formatBRL(minTotal * 12)}/ano · -${Math.round(SIA_ANNUAL_DISCOUNT * 100)}%`
+          : `mínimo de ${plan.minSeats} usuários\n${formatBRL(minTotal)}/mês`;
     return {
       id: plan.id,
       name: plan.name,
-      monthlyPrice: isFree ? 'Grátis' : formatBRL(displayMonthlyPrice(plan, period)),
-      priceFrom: plan.priceFrom,
+      monthlyPrice: isFree ? 'Grátis' : isCustom ? 'Sob consulta' : formatBRL(price),
+      priceSuffix: '/usuário/mês',
       priceSecondary,
       recommended: plan.recommended,
       /* Sem borda de destaque: competiria com o card do plano ativo · fica só a tag. */
@@ -402,8 +385,14 @@ export function toSiaPricingPlans(period: SiaBillingPeriod): PricingPlan[] {
       ctaVariant: isFree ? 'success' : plan.recommended ? 'primary' : 'outline',
       tagline: plan.tagline,
       stats: [
-        { value: `${plan.priceFrom ? 'a partir de ' : ''}${formatNumber(plan.credits)}`, label: 'créditos/mês' },
-        { value: formatSeats(plan.seats), label: 'usuários habilitados' },
+        {
+          value: plan.creditsPerSeat === null ? 'Sob medida' : formatNumber(plan.creditsPerSeat),
+          label: 'créditos por usuário/mês',
+        },
+        {
+          value: plan.maxSeats !== null ? `até ${plan.maxSeats}` : isCustom ? 'Ilimitados' : `a partir de ${plan.minSeats}`,
+          label: 'usuários',
+        },
       ],
       features,
     };
@@ -454,36 +443,39 @@ export function packCostFor(deficit: number): PackCombo {
 
 export interface SiaPlanEstimate {
   plan: SiaCreditPlan;
-  /** Custo mensal estimado (plano mensal + recargas ou excedente). */
+  /** Usuários cobrados (habilitados ou o mínimo). */
+  charged: number;
+  /** Mensalidade (usuários cobrados × preço por usuário). */
+  subscription: number;
+  /** Custo mensal estimado (mensalidade + recargas para quem passar da cota). */
   monthlyCost: number;
-  /** Recarga necessária no mês (planos pagos) · null quando o plano cobre. */
+  /** Créditos acima da cota (soma dos usuários) · coberto pela reserva de recargas. */
+  overflowCredits: number;
+  /** Recarga necessária no mês · null quando a cota cobre. */
   packs: PackCombo | null;
-  /** Excedente Enterprise em créditos. */
-  overageCredits: number;
 }
 
-/** Custo do mês para um plano cobrir `credits` · null quando o plano não comporta. */
-export function estimateForPlan(plan: SiaCreditPlan, credits: number, seats: number, minPlan: SiaPlanId): SiaPlanEstimate | null {
+/** Custo do mês para `seats` usuários usando, em média, `perUserNeed` créditos cada.
+    Cota individual: o que passa da cota de um usuário vira recarga (não usa a sobra de outro).
+    Null quando o plano não comporta (Básico acima de 3 usuários ou sem recarga). */
+export function estimateForPlan(plan: SiaCreditPlan, seats: number, perUserNeed: number, minPlan: SiaPlanId = 'basic'): SiaPlanEstimate | null {
+  if (plan.contact || plan.creditsPerSeat === null || plan.pricePerSeat === null) return null;
   if (siaPlanRank(plan.id) < siaPlanRank(minPlan)) return null;
-  if (plan.seats !== 'unlimited') {
-    const tolerance = plan.caps.seatTolerance ?? 0;
-    if (seats > Math.floor(plan.seats * (1 + tolerance))) return null;
-  }
-  const deficit = Math.max(0, credits - plan.credits);
-  if (deficit === 0) return { plan, monthlyCost: plan.monthlyPrice, packs: null, overageCredits: 0 };
-  if (plan.caps.overagePerCredit !== null) {
-    return { plan, monthlyCost: plan.monthlyPrice + deficit * plan.caps.overagePerCredit, packs: null, overageCredits: deficit };
-  }
-  if (!plan.caps.canBuyPacks) return null;
-  const packs = packCostFor(deficit);
-  return { plan, monthlyCost: plan.monthlyPrice + packs.cost, packs, overageCredits: 0 };
+  if (plan.maxSeats !== null && seats > plan.maxSeats) return null;
+  const charged = seatsCharged(plan, seats);
+  const subscription = charged * plan.pricePerSeat;
+  const overflowCredits = Math.max(0, perUserNeed - plan.creditsPerSeat) * seats;
+  if (overflowCredits > 0 && !plan.caps.canBuyPacks) return null;
+  const packs = overflowCredits > 0 ? packCostFor(overflowCredits) : null;
+  return { plan, charged, subscription, overflowCredits, packs, monthlyCost: subscription + (packs?.cost ?? 0) };
 }
 
-/** Plano de menor custo para o volume · empate fica com o plano maior (mais folga). */
-export function recommendSiaPlan(credits: number, seats: number, minPlan: SiaPlanId): SiaPlanEstimate {
-  const estimates = SIA_PLANS.map((p) => estimateForPlan(p, credits, seats, minPlan)).filter((e): e is SiaPlanEstimate => e !== null);
-  const enterprise = estimateForPlan(SIA_PLANS[SIA_PLANS.length - 1], credits, seats, minPlan);
-  if (estimates.length === 0 && enterprise) return enterprise;
+/** Tier de menor custo para o uso por usuário · empate fica com o tier maior (mais folga). */
+export function recommendSiaPlan(seats: number, perUserNeed: number, minPlan: SiaPlanId = 'basic'): SiaPlanEstimate | null {
+  const estimates = SIA_PLANS
+    .map((p) => estimateForPlan(p, seats, perUserNeed, minPlan))
+    .filter((e): e is SiaPlanEstimate => e !== null);
+  if (estimates.length === 0) return null;
   return estimates.reduce((best, e) => (e.monthlyCost <= best.monthlyCost ? e : best));
 }
 
@@ -492,13 +484,14 @@ export interface SiaUpgradeSuggestion {
   reason: 'spend' | 'consumption';
 }
 
-/** Regra do estudo: plano + recargas do mês acima do preço do plano de cima,
-    ou consumo acima de 100% do plano em 2 meses seguidos. */
+/** Gasto com recarga no mês passa do que custaria o tier de cima no mesmo número de usuários,
+    ou 25%+ dos usuários esgotaram a cota em 2 meses seguidos. */
 export function upgradeSuggestion(plan: SiaCreditPlan, usage: SiaUsageData): SiaUpgradeSuggestion | null {
   const next = nextSiaPlan(plan.id);
-  if (!next) return null;
-  if (plan.monthlyPrice + usage.packSpendThisCycle > next.monthlyPrice) return { next, reason: 'spend' };
+  if (!next || next.pricePerSeat === null) return null;
+  const extra = planMonthlyTotal(next, usage.seatsEnabled) - planMonthlyTotal(plan, usage.seatsEnabled);
+  if (usage.packSpendThisCycle > 0 && usage.packSpendThisCycle >= extra) return { next, reason: 'spend' };
   const lastTwo = usage.previousMonths.slice(-2);
-  if (lastTwo.length === 2 && lastTwo.every((m) => m.credits >= plan.credits)) return { next, reason: 'consumption' };
+  if (lastTwo.length === 2 && lastTwo.every((m) => m.exhaustedShare >= 0.25)) return { next, reason: 'consumption' };
   return null;
 }

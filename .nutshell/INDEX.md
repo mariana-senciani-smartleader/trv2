@@ -62,6 +62,7 @@ Para entender como essa pasta funciona, leia [README.md](README.md). Para o prot
 - [Pesquisas](modules/pesquisas.md) · product page + voice callout + 6 feature visuals
 - [Jornada](modules/jornada.md) · SmartApp gamificado, always dark, game callout + 6 feature visuals + paleta lilás/neon
 - [Smartboarding](modules/smartboarding.md) · onboarding fullscreen · player do colaborador (13 steps · Big Five + NR-1) + configurador admin com catálogo de items e processos por role/grupo
+- [Universidade Corporativa](modules/universidade.md) · Studio admin · aba Academias (lista + CRUD) + detalhe (Personalizar/Conteúdos/Segmentação) · só DS dentro do shell dark · Smart Filter organizacional compartilhado
 - [Login](modules/login.md) · proposta visual split · rota `/login`
 
 ## Product · regras de produto, copy, tom
@@ -71,6 +72,7 @@ Para entender como essa pasta funciona, leia [README.md](README.md). Para o prot
 - [Pesquisas · 7 tipos canônicos](product/pesquisas-types.md) · Pulse, e-NPS, Clima, Preferência, Engajamento, Satisfação, Psicossocial NR-1
 - [SIA · pesquisa de precificação](product/sia-pricing-research.md) · estudo jan a set/2026 · definição do crédito, planos, recargas, pontos de upgrade, simulação da carteira
 - [SIA · catálogo de ações de IA](product/sia-ai-catalog.md) · custo em créditos e plano mínimo de cada ação, roadmap Em breve, o que cabe em cada plano
+- [SIA · validação do preço por usuário](product/sia-per-seat-pricing.md) · cota individual por usuário · recomendação R$ 7/18/42 (5/15/40 cr), mínimo 10 · receita depende da taxa de habilitação
 - [Terminology](product/terminology.md) · vocabulário consistente
 
 ## Conventions · regras operacionais de código

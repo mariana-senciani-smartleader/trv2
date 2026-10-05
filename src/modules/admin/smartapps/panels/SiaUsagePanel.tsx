@@ -11,14 +11,11 @@ import {
   ProgressBar,
   SegmentedControl,
   Select,
-  SemicircleGauge,
-  StackedProgressBar,
   Table,
 } from '@smartleader/ui';
-import type { SiaCreditPlan, SiaLedgerEntry, SiaUsageData } from '../data';
+import type { SiaCreditPlan, SiaLedgerEntry, SiaUsageData, SiaUserUsage } from '../data';
 import { formatBRL, formatNumber } from '../format';
-import { SIA_ACTIONS, SIA_ALERT_THRESHOLDS, SIA_CREDIT_PACKS, formatSeats, upgradeSuggestion } from '../sia/plans';
-import { SIA_MOCK_TODAY } from '../sia/mock';
+import { SIA_ACTIONS, SIA_CREDIT_PACKS, planMonthlyTotal, upgradeSuggestion } from '../sia/plans';
 import sharedStyles from './usagePanel.module.css';
 import styles from './siaUsagePanel.module.css';
 
@@ -40,8 +37,6 @@ interface SiaUsagePanelProps {
   onBuyPacks: () => void;
   onUpgrade: () => void;
 }
-
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
@@ -84,23 +79,19 @@ function summarize(ledger: SiaLedgerEntry[]) {
 
 export default function SiaUsagePanel({ plan, usage, ledger, onUsageChange, onBuyPacks, onUpgrade }: SiaUsagePanelProps) {
   const [period, setPeriod] = useState<ActivityPeriod>('cycle');
-  const [now] = useState(() => new Date(SIA_MOCK_TODAY).getTime());
+  const [showAllUsers, setShowAllUsers] = useState(false);
 
-  const total = usage.planCredits + usage.packCredits;
-  const used = usage.usedFromPlan + usage.usedFromPack;
-  const remaining = Math.max(0, total - used);
-  const pct = total > 0 ? Math.min(100, (used / total) * 100) : 0;
-  const reached = SIA_ALERT_THRESHOLDS.filter((t) => pct >= t);
-  const highest = reached[reached.length - 1];
+  /* Cota individual · cada usuário tem a própria cota; quem esgota usa a reserva de recargas. */
+  const quota = plan.creditsPerSeat;
+  const users = [...usage.perUser].sort((a, b) => (b.used + b.fromPack) - (a.used + a.fromPack));
+  const exhausted = users.filter((u) => u.used >= u.quota && u.quota > 0);
+  const near = users.filter((u) => u.quota > 0 && u.used / u.quota >= 0.8 && u.used < u.quota);
+  const packLeft = Math.max(0, usage.packCredits - usage.packUsed);
+  const onPack = exhausted.filter((u) => u.fromPack > 0).length;
+  const monthly = planMonthlyTotal(plan, usage.seatsEnabled);
   const suggestion = upgradeSuggestion(plan, usage);
-
-  /* Previsão de fim de saldo · média diária do ciclo. */
-  const elapsedDays = Math.max(1, usage.dailyHistory.length);
-  const perDay = used / elapsedDays;
-  const daysLeft = perDay > 0 ? remaining / perDay : Infinity;
-  const endsAt = Number.isFinite(daysLeft) ? new Date(now + daysLeft * DAY_MS) : null;
-  const renewsAt = new Date(usage.renewsAt);
-  const lastsUntilRenewal = !endsAt || endsAt >= renewsAt;
+  const nextExtra = suggestion ? planMonthlyTotal(suggestion.next, usage.seatsEnabled) - monthly : 0;
+  const visibleUsers = showAllUsers ? users : users.slice(0, 8);
 
   const activity = summarize(ledger);
   const periodSeries = period === 'cycle'
@@ -120,25 +111,34 @@ export default function SiaUsagePanel({ plan, usage, ledger, onUsageChange, onBu
           size="floating"
           title={`O ${suggestion.next.name} vale mais a pena para o seu uso`}
           description={suggestion.reason === 'spend'
-            ? `Plano e recargas deste mês já passam do valor do ${suggestion.next.name} (${formatBRL(suggestion.next.monthlyPrice)} por mês), que inclui ${formatNumber(suggestion.next.credits)} créditos.`
-            : `Sua empresa usou todo o saldo do ${plan.name} nos últimos 2 meses. O ${suggestion.next.name} inclui ${formatNumber(suggestion.next.credits)} créditos por mês.`}
+            ? `As recargas deste mês já passam do que custaria o ${suggestion.next.name} para ${formatNumber(usage.seatsEnabled)} usuários (mais ${formatBRL(nextExtra)} por mês), com ${formatNumber(suggestion.next.creditsPerSeat ?? 0)} créditos por usuário.`
+            : plan.pricePerSeat === 0
+              ? `Muitos usuários esgotaram a cota do ${plan.name} nos últimos 2 meses. No ${suggestion.next.name}, quem esgotar a cota continua com a reserva de recargas, e o time ganha todos os recursos de IA da SIA (${formatBRL(nextExtra)} por mês para ${formatNumber(usage.seatsEnabled)} usuários).`
+              : `Muitos usuários esgotaram a cota do ${plan.name} nos últimos 2 meses. No ${suggestion.next.name}, cada usuário tem ${formatNumber(suggestion.next.creditsPerSeat ?? 0)} ${suggestion.next.creditsPerSeat === 1 ? 'crédito' : 'créditos'} por mês (mais ${formatBRL(nextExtra)} por mês para ${formatNumber(usage.seatsEnabled)} usuários).`}
           actions={<Button size="sm" variant="primary" onClick={onUpgrade}>Ver o {suggestion.next.name}</Button>}
         />
       )}
 
-      {highest !== undefined && (
+      {exhausted.length > 0 ? (
         <Alert
-          color={highest === 100 ? 'error' : highest === 80 ? 'warning' : 'gray'}
+          color={packLeft > 0 ? 'warning' : 'error'}
           size="floating"
-          title={highest === 100 ? 'Saldo de créditos esgotado' : `Sua empresa já usou ${highest}% do saldo`}
-          description={highest === 100
-            ? (plan.caps.canBuyPacks
-              ? 'As ações da SIA ficam bloqueadas até uma recarga ou a renovação do plano.'
-              : 'As ações da SIA ficam bloqueadas até a renovação do plano. Faça upgrade para ter mais créditos.')
-            : `Restam ${formatNumber(remaining)} créditos até ${formatDate(usage.renewsAt)}. O admin recebe este aviso por e-mail e notificação.`}
+          title={`${formatNumber(exhausted.length)} ${exhausted.length === 1 ? 'usuário esgotou' : 'usuários esgotaram'} a cota do mês`}
+          description={packLeft > 0
+            ? `Eles continuam usando a SIA com a reserva de recargas da empresa (restam ${formatNumber(packLeft)} créditos). Os demais usuários não são afetados.`
+            : plan.caps.canBuyPacks
+              ? 'Sem reserva de recargas, as ações ficam bloqueadas só para essas pessoas até a renovação. Os demais usuários não são afetados.'
+              : 'As ações ficam bloqueadas só para essas pessoas até a renovação. Nos planos pagos, quem esgota a cota usa a reserva de recargas.'}
           actions={plan.caps.canBuyPacks
             ? <Button size="sm" variant="secondary" onClick={onBuyPacks}>Comprar recarga</Button>
             : <Button size="sm" variant="secondary" onClick={onUpgrade}>Fazer upgrade</Button>}
+        />
+      ) : near.length > 0 && (
+        <Alert
+          color="gray"
+          size="floating"
+          title={`${formatNumber(near.length)} ${near.length === 1 ? 'usuário já usou' : 'usuários já usaram'} 80% da cota`}
+          description="O admin recebe este aviso por e-mail e notificação. Cada usuário tem a própria cota, então os demais não são afetados."
         />
       )}
 
@@ -150,8 +150,9 @@ export default function SiaUsagePanel({ plan, usage, ledger, onUsageChange, onBu
         <div className={styles.planText}>
           <span className={styles.planName}>Plano {plan.name}</span>
           <span className={styles.planMeta}>
-            {formatNumber(plan.credits)} créditos por mês · renova em {formatDate(usage.renewsAt)} ·{' '}
-            {formatNumber(usage.seatsEnabled)} de {formatSeats(plan.seats).replace('até ', '')} usuários habilitados
+            {quota === null ? 'cota sob medida' : `${formatNumber(quota)} créditos por usuário/mês`} ·{' '}
+            {formatNumber(usage.seatsEnabled)} usuários habilitados
+            {plan.pricePerSeat ? ` · ${formatBRL(monthly)}/mês` : ''} · renova em {formatDate(usage.renewsAt)}
           </span>
         </div>
         <div className={styles.planActions}>
@@ -168,62 +169,86 @@ export default function SiaUsagePanel({ plan, usage, ledger, onUsageChange, onBu
         </div>
       </div>
 
-      {/* Saldo · gauge + composição plano x recarga + previsão */}
-      <div className={styles.balanceGrid}>
-        <section className={sharedStyles.kpiCard}>
-          <span className={sharedStyles.kpiLabel}>Saldo do ciclo</span>
-          <SemicircleGauge
-            value={pct}
-            size={220}
-            strokeWidth={22}
-            trackColor="var(--sl-bg-secondary)"
-            thresholds={[
-              { from: 0, to: 80, color: 'var(--sl-brand-500)' },
-              { from: 80, to: 100, color: 'var(--sl-warning-500)' },
-              { from: 100, to: 101, color: 'var(--sl-error-500)' },
-            ]}
-            centerValue={formatNumber(remaining)}
-            subtitle={`${remaining === 1 ? 'crédito disponível' : 'créditos disponíveis'} de ${formatNumber(total)}`}
-            fillLabel="Usado"
-            trackLabel="Disponível"
-            formatHoverValue={(v) => `${Math.round(v)}%`}
-            ariaLabel={`${Math.round(pct)}% do saldo usado`}
-          />
-        </section>
-
-        <section className={`${sharedStyles.kpiCard} ${styles.balanceDetail}`}>
-          <span className={sharedStyles.kpiLabel}>Plano e recarga</span>
-          <StackedProgressBar
-            height={12}
-            formatValue={formatNumber}
-            ariaLabel="Composição do saldo"
-            segments={[
-              { name: 'Plano usado', value: usage.usedFromPlan, color: 'var(--sl-brand-600)' },
-              { name: 'Recarga usada', value: usage.usedFromPack, color: 'var(--sl-brand-300)' },
-              { name: 'Plano disponível', value: Math.max(0, usage.planCredits - usage.usedFromPlan), color: 'var(--sl-gray-200)' },
-              { name: 'Recarga disponível', value: Math.max(0, usage.packCredits - usage.usedFromPack), color: 'var(--sl-gray-300)' },
-            ]}
-          />
-          <dl className={styles.balanceFacts}>
-            <div><dt>Plano</dt><dd>{formatNumber(usage.usedFromPlan)} de {formatNumber(usage.planCredits)}</dd></div>
-            <div><dt>Recarga</dt><dd>{formatNumber(usage.usedFromPack)} de {formatNumber(usage.packCredits)}</dd></div>
-            <div><dt>Média por dia</dt><dd>{formatNumber(Math.round(perDay * 10) / 10)} {Math.round(perDay * 10) / 10 === 1 ? 'crédito' : 'créditos'}</dd></div>
-          </dl>
-          <p className={styles.forecast}>
-            {lastsUntilRenewal
-              ? `No ritmo atual, o saldo dura até a renovação em ${formatDate(usage.renewsAt)}.`
-              : `No ritmo atual, o saldo acaba por volta de ${formatDate(endsAt.toISOString())}, ${Math.ceil((renewsAt.getTime() - endsAt.getTime()) / DAY_MS)} dias antes da renovação.`}
-          </p>
-          <div className={styles.alertBadges} aria-label="Alertas ao admin">
-            <span className={styles.alertBadgesLabel}>Alertas ao admin</span>
-            {SIA_ALERT_THRESHOLDS.map((t) => (
-              <Badge key={t} size="sm" color={reached.includes(t) ? (t === 100 ? 'error' : t === 80 ? 'warning' : 'brand') : 'gray'}>
-                {t}%
-              </Badge>
-            ))}
+      {/* Cota por usuário · KPIs + tabela */}
+      <section className={styles.activity} aria-labelledby="sia-quota-title">
+        <header className={styles.activityHead}>
+          <div>
+            <h3 id="sia-quota-title" className={styles.activityTitle}>Cota por usuário</h3>
+            <p className={styles.activitySubtitle}>
+              Cada usuário tem a própria cota do mês. Quem usa mais não consome os créditos dos colegas.
+            </p>
           </div>
-        </section>
-      </div>
+        </header>
+
+        <div className={styles.activityKpis}>
+          <div className={styles.activityKpi}>
+            <span className={styles.activityKpiLabel}>Usuários habilitados</span>
+            <strong className={styles.activityKpiValue}>{formatNumber(usage.seatsEnabled)}</strong>
+            <span className={styles.activityKpiSub}>
+              {plan.minSeats > usage.seatsEnabled ? `cobrados ${plan.minSeats} (mínimo)` : 'cobrados por usuário'}
+            </span>
+          </div>
+          <div className={styles.activityKpi}>
+            <span className={styles.activityKpiLabel}>Perto do limite</span>
+            <strong className={styles.activityKpiValue}>{formatNumber(near.length)}</strong>
+            <span className={styles.activityKpiSub}>usaram 80% ou mais da cota</span>
+          </div>
+          <div className={styles.activityKpi}>
+            <span className={styles.activityKpiLabel}>Cota esgotada</span>
+            <strong className={`${styles.activityKpiValue} ${exhausted.length > 0 ? styles.isWarning : ''}`}>{formatNumber(exhausted.length)}</strong>
+            <span className={styles.activityKpiSub}>{packLeft > 0 ? `${formatNumber(onPack)} usando a reserva de recargas` : 'sem reserva disponível'}</span>
+          </div>
+          <div className={styles.activityKpi}>
+            <span className={styles.activityKpiLabel}>Reserva de recargas</span>
+            <strong className={`${styles.activityKpiValue} ${styles.isBrand}`}>{formatNumber(packLeft)}</strong>
+            <span className={styles.activityKpiSub}>
+              {plan.caps.canBuyPacks ? `créditos restantes de ${formatNumber(usage.packCredits)}` : 'disponível nos planos pagos'}
+            </span>
+          </div>
+        </div>
+
+        <Table<SiaUserUsage>
+          rowKey="userName"
+          data={visibleUsers}
+          columns={[
+            { key: 'user', header: 'Usuário', render: (u) => <strong className={styles.userName}>{u.userName}</strong> },
+            {
+              key: 'quota',
+              header: 'Cota do mês',
+              width: '40%',
+              render: (u) => (
+                <span className={styles.share}>
+                  <ProgressBar size="sm" value={u.used} max={Math.max(1, u.quota)} label={`${u.used} de ${u.quota} créditos`} className={styles.shareBar} />
+                  <span className={styles.shareValue}>{formatNumber(u.used)} de {formatNumber(u.quota)}</span>
+                </span>
+              ),
+            },
+            { key: 'pack', header: 'Da reserva', align: 'right', render: (u) => (u.fromPack > 0 ? `${formatNumber(u.fromPack)} créditos` : '0') },
+            {
+              key: 'status',
+              header: 'Status',
+              render: (u) => {
+                if (u.quota > 0 && u.used >= u.quota) {
+                  if (u.fromPack > 0) return <Badge size="sm" color="warning">Usando a reserva</Badge>;
+                  return packLeft > 0
+                    ? <Badge size="sm" color="warning">Cota completa</Badge>
+                    : <Badge size="sm" color="error">Cota esgotada</Badge>;
+                }
+                if (u.quota > 0 && u.used / u.quota >= 0.8) return <Badge size="sm" color="warning">Perto do limite</Badge>;
+                if (u.used === 0) return <Badge size="sm" color="gray">Sem uso</Badge>;
+                return <Badge size="sm" color="success">Dentro da cota</Badge>;
+              },
+            },
+          ]}
+        />
+        {users.length > 8 && (
+          <div className={styles.moreRow}>
+            <Button size="sm" variant="secondary" onClick={() => setShowAllUsers((v) => !v)}>
+              {showAllUsers ? 'Ver menos' : `Ver todos os ${formatNumber(users.length)} usuários`}
+            </Button>
+          </div>
+        )}
+      </section>
 
       {/* Auto-CAP */}
       <section className={styles.autoCap}>
@@ -236,7 +261,7 @@ export default function SiaUsagePanel({ plan, usage, ledger, onUsageChange, onBu
             >
               <span className={styles.autoCapTitle}>Recarga automática (Auto-CAP)</span>
               <span className={styles.autoCapText}>
-                Quando o saldo acabar, a SIA compra uma recarga sozinha, até o teto do mês. O admin é avisado a cada recarga e ao bater o teto.
+                Quando a reserva de recargas acabar, a SIA compra uma recarga sozinha, até o teto do mês. O admin é avisado a cada recarga e ao bater o teto.
               </span>
             </Checkbox>
             {usage.autoCap.enabled && (
@@ -291,7 +316,7 @@ export default function SiaUsagePanel({ plan, usage, ledger, onUsageChange, onBu
           <div className={styles.activityKpi}>
             <span className={styles.activityKpiLabel}>Créditos usados</span>
             <strong className={`${styles.activityKpiValue} ${styles.isBrand}`}>{formatNumber(activity.credits)}</strong>
-            <span className={styles.activityKpiSub}>{Math.round(pct)}% do saldo do ciclo</span>
+            <span className={styles.activityKpiSub}>somando cotas e reserva de recargas</span>
           </div>
           <div className={styles.activityKpi}>
             <span className={styles.activityKpiLabel}>Média por ação</span>

@@ -3,6 +3,7 @@ import { FileDown, FileText, Plus, Receipt } from 'lucide-react';
 import { Badge, Button, EmptyState, Modal, Table } from '@smartleader/ui';
 import type { BillingEntry, BillingStatus, SiaCreditPlan, SiaUsageData } from '../data';
 import { formatBRL } from '../format';
+import { planMonthlyTotal, seatsCharged } from '../sia/plans';
 import styles from './siaBillingPanel.module.css';
 
 interface SiaBillingPanelProps {
@@ -66,7 +67,11 @@ export default function SiaBillingPanel({ plan, usage, statement, onBuyPacks, on
   const open = months.filter((m) => m.status !== 'paid').reduce((s, m) => s + m.total, 0);
   const paid12 = months.slice(0, 12).filter((m) => m.status === 'paid').reduce((s, m) => s + m.total, 0);
 
-  if (plan.monthlyPrice === 0) {
+  const charged = seatsCharged(plan, usage.seatsEnabled);
+  const lastSubscription = statement.find((e) => e.type === 'subscription')?.amount ?? 0;
+  const nextInvoice = plan.pricePerSeat === null ? lastSubscription : planMonthlyTotal(plan, usage.seatsEnabled);
+
+  if (plan.pricePerSeat === 0) {
     return (
       <div className={styles.panel}>
         <EmptyState
@@ -84,8 +89,12 @@ export default function SiaBillingPanel({ plan, usage, statement, onBuyPacks, on
       <div className={styles.kpis}>
         <div className={styles.kpi}>
           <span className={styles.kpiLabel}>Próxima fatura</span>
-          <strong className={styles.kpiValue}>{formatBRL(plan.monthlyPrice)}</strong>
-          <span className={styles.kpiSub}>mensalidade {plan.name} em {formatDate(usage.renewsAt)}</span>
+          <strong className={styles.kpiValue}>{formatBRL(nextInvoice)}</strong>
+          <span className={styles.kpiSub}>
+            {plan.pricePerSeat === null
+              ? `mensalidade ${plan.name} em ${formatDate(usage.renewsAt)}`
+              : `${charged} usuários × ${formatBRL(plan.pricePerSeat)} em ${formatDate(usage.renewsAt)}`}
+          </span>
         </div>
         <div className={styles.kpi}>
           <span className={styles.kpiLabel}>Em aberto</span>
