@@ -8,27 +8,7 @@
   gap: var(--sl-spacing-4xl);
 }
 
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sl-spacing-md);
-}
-
-/* Pergunta + switch · o switch respira mais que um campo de texto. */
-.toggleRow {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--sl-spacing-lg);
-}
-
-.fieldset {
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
+/* Opções abaixo do SectionLabel do grupo. */
 .optionList {
   display: flex;
   flex-direction: column;
@@ -37,42 +17,11 @@
   margin-top: var(--sl-spacing-lg);
 }
 
-/* Mesma escala do label nativo do Select/Input do DS · mantém as perguntas
-   visualmente idênticas, venham de um campo ou de um grupo. */
-.question {
-  display: block;
-  padding: 0;
-  font-size: var(--sl-text-sm);
-  font-weight: var(--sl-font-medium);
-  color: var(--sl-text-secondary);
-  line-height: 20px;
-}
-
-.sectionTitle {
-  display: block;
-  padding: 0;
-  font-size: var(--sl-text-sm);
-  font-weight: var(--sl-font-semibold);
-  color: var(--sl-text-secondary);
-  line-height: 20px;
-}
-
-.hint {
-  margin: 0;
-  font-size: var(--sl-text-sm);
-  font-weight: var(--sl-font-regular);
-  color: var(--sl-text-tertiary);
-  line-height: 20px;
-}
-
-.hintStrong {
-  font-weight: var(--sl-font-semibold);
-  color: var(--sl-text-secondary);
-}
-
+/* Cap mais largo que o select precisaria · o hint do fuso vive dentro do campo
+   agora (o Select do DS renderiza `hint` abaixo), e a 200px ele viraria uma
+   coluna estreita de texto. */
 .timeField {
-  max-width: 200px;
-  margin-top: var(--sl-spacing-xs);
+  max-width: 420px;
 }
 
 .footer {

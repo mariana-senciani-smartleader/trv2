@@ -11,30 +11,6 @@
   gap: var(--sl-spacing-3xl);
 }
 
-/* Mesma escala de título de seção dentro de card usada no SectionCard
-   (recrutamento) · 16px heading + apoio de 14px. */
-.heading {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sl-spacing-xs);
-}
-
-.headingTitle {
-  margin: 0;
-  font-size: var(--sl-text-md);
-  font-weight: var(--sl-font-weight-heading, var(--sl-font-bold));
-  color: var(--sl-text-primary);
-  line-height: 24px;
-}
-
-.headingDescription {
-  margin: 0;
-  font-size: var(--sl-text-sm);
-  font-weight: var(--sl-font-regular);
-  color: var(--sl-text-tertiary);
-  line-height: 20px;
-}
-
 /* 50/50 · as duas colunas dividem a largura do container em partes iguais.
    `minmax(0, 1fr)` nas duas (e não `1fr`) porque `1fr` tem mínimo `auto`: o
    conteúdo largo de um lado (URL comprida no preview, toolbar do editor)

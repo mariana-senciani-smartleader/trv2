@@ -4,6 +4,7 @@ import {
   ContentContainer,
   InternalContainer,
   Radio,
+  SectionLabel,
   Select,
   Toggle,
 } from '@smartleader/ui';
@@ -20,6 +21,14 @@ import styles from './BirthdayAlertsSettingsView.module.css';
 
 const TIME_FIELD_ID = 'birthday-alerts-time';
 const AUDIENCE_GROUP = 'birthday-alerts-audience';
+
+/* Ids dos rótulos · o SectionLabel é um <div>, então os grupos se nomeiam por
+   `aria-labelledby` em vez de <fieldset>/<legend> (div não é conteúdo válido
+   dentro de legend). */
+const CHANNELS_LABEL = 'birthday-alerts-channels-label';
+const AUDIENCE_LABEL = 'birthday-alerts-audience-label';
+const TYPES_LABEL = 'birthday-alerts-types-label';
+const MESSAGES_LABEL = 'birthday-alerts-messages-label';
 
 export interface BirthdayAlertsSettingsViewProps {
   form: BirthdayAlertsForm;
@@ -39,39 +48,31 @@ export default function BirthdayAlertsSettingsView({ form }: BirthdayAlertsSetti
             markSaved();
           }}
         >
-          <div className={styles.field}>
+          <Select
+            id="birthday-alerts-enabled"
+            label="Ativar aviso sobre aniversariantes?"
+            options={ENABLED_OPTIONS}
+            value={settings.enabled}
+            onChange={(value) => patch({ enabled: value })}
+          />
+
+          <div className={styles.timeField}>
             <Select
-              id="birthday-alerts-enabled"
-              label="Ativar aviso sobre aniversariantes?"
-              options={ENABLED_OPTIONS}
-              value={settings.enabled}
-              onChange={(value) => patch({ enabled: value })}
+              id={TIME_FIELD_ID}
+              label="Qual o melhor horário para emitir as notificações?"
+              hint={`O horário é o do fuso da empresa, hoje ${COMPANY_TIMEZONE}.`}
+              options={TIME_OPTIONS}
+              value={settings.time}
+              onChange={(value) => patch({ time: value })}
             />
           </div>
 
-          <div className={styles.field}>
-            <label className={styles.question} htmlFor={TIME_FIELD_ID}>
-              Qual o melhor horário para emitir as notificações?
-            </label>
-            <p className={styles.hint}>
-              Lembrando que o horário escolhido para o alerta será baseado no fuso horário da
-              empresa.
-            </p>
-            <p className={styles.hint}>
-              Fuso horário atual: <strong className={styles.hintStrong}>{COMPANY_TIMEZONE}</strong>
-            </p>
-            <div className={styles.timeField}>
-              <Select
-                id={TIME_FIELD_ID}
-                options={TIME_OPTIONS}
-                value={settings.time}
-                onChange={(value) => patch({ time: value })}
-              />
-            </div>
-          </div>
-
-          <fieldset className={styles.fieldset}>
-            <legend className={styles.question}>Quais meios de comunicação deverão ser usados?</legend>
+          <div role="group" aria-labelledby={CHANNELS_LABEL}>
+            <SectionLabel
+              id={CHANNELS_LABEL}
+              size="sm"
+              title="Quais meios de comunicação deverão ser usados?"
+            />
             <div className={styles.optionList}>
               {CHANNEL_FIELDS.map((channel) => (
                 <Checkbox
@@ -83,23 +84,20 @@ export default function BirthdayAlertsSettingsView({ form }: BirthdayAlertsSetti
                 </Checkbox>
               ))}
             </div>
-          </fieldset>
-
-          <div className={styles.toggleRow}>
-            {/* Texto fora de <label> de propósito · o Toggle do sml-ui já é um
-                label, e aninhar faz o clique ligar e desligar no mesmo evento. */}
-            <span className={styles.question}>Destacar as publicações no mural automaticamente?</span>
-            <Toggle
-              checked={settings.highlightOnWall}
-              onChange={(checked) => patch({ highlightOnWall: checked })}
-              aria-label="Destacar as publicações no mural automaticamente"
-            />
           </div>
 
-          <fieldset className={styles.fieldset}>
-            <legend className={styles.question}>
-              E quem deve ser avisado sobre os aniversariantes do dia?
-            </legend>
+          <Toggle
+            checked={settings.highlightOnWall}
+            label="Destacar as publicações no mural automaticamente"
+            onChange={(checked) => patch({ highlightOnWall: checked })}
+          />
+
+          <div role="radiogroup" aria-labelledby={AUDIENCE_LABEL}>
+            <SectionLabel
+              id={AUDIENCE_LABEL}
+              size="sm"
+              title="E quem deve ser avisado sobre os aniversariantes do dia?"
+            />
             <div className={styles.optionList}>
               {AUDIENCE_OPTIONS.map((option) => (
                 <Radio
@@ -113,32 +111,32 @@ export default function BirthdayAlertsSettingsView({ form }: BirthdayAlertsSetti
                 </Radio>
               ))}
             </div>
-          </fieldset>
+          </div>
 
-          <fieldset className={styles.fieldset}>
-            <legend className={styles.sectionTitle}>Tipos de Aniversário</legend>
+          <div role="group" aria-labelledby={TYPES_LABEL}>
+            <SectionLabel id={TYPES_LABEL} title="Tipos de Aniversário" />
             <div className={styles.optionList}>
               {ANNIVERSARY_TYPE_FIELDS.map((type) => (
                 <Toggle
                   key={type.key}
                   checked={settings.types[type.key]}
-                  supportingText={type.label}
+                  label={type.label}
                   onChange={(checked) => setAnniversaryType(type.key, checked)}
                 />
               ))}
             </div>
-          </fieldset>
+          </div>
 
-          <fieldset className={styles.fieldset}>
-            <legend className={styles.sectionTitle}>Mensagens Personalizadas</legend>
+          <div role="group" aria-labelledby={MESSAGES_LABEL}>
+            <SectionLabel id={MESSAGES_LABEL} title="Mensagens Personalizadas" />
             <div className={styles.optionList}>
               <Toggle
                 checked={settings.customMessages}
-                supportingText="Habilitar mensagens personalizadas"
+                label="Habilitar mensagens personalizadas"
                 onChange={(checked) => patch({ customMessages: checked })}
               />
             </div>
-          </fieldset>
+          </div>
 
           <div className={styles.footer}>
             <Button type="submit">Salvar</Button>

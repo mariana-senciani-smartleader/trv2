@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Button, SubHeader } from '@smartleader/ui';
+import { Button, SectionLabel, SubHeader } from '@smartleader/ui';
 import { EmailPreview, VariableText, prepareEmailHtml } from '../../../../components/shared/EmailPreview';
 import { ANNIVERSARY_TYPE_FIELDS, type AnniversaryTypeKey } from '../data/settings';
 import { EMAIL_HEADINGS, EMAIL_VARIABLES } from '../data/email-messages';
@@ -52,10 +52,7 @@ export default function BirthdayAlertsEmailView({ form }: BirthdayAlertsEmailVie
         <div className={styles.panelBody}>
           {/* Título do painel · a aba já diz o tipo, então aqui vale o que ela
               não conta: o que se edita e quando o e-mail dispara. */}
-          <header className={styles.heading}>
-            <h2 className={styles.headingTitle}>{heading.title}</h2>
-            <p className={styles.headingDescription}>{heading.description}</p>
-          </header>
+          <SectionLabel title={heading.title} supportingText={heading.description} />
 
           <div className={styles.twoColumn}>
             <div className={styles.editorCol}>
