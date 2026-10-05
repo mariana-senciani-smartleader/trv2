@@ -1,6 +1,6 @@
 ---
 title: SIA · regras de créditos, caps e billing
-updated: 2026-10-02
+updated: 2026-10-05
 author: Allan Mineiro (estudo Inspector Gadget)
 tags: [module, sia, billing, credits, caps, smartapps]
 related: [../product/sia-per-seat-pricing.md, ../product/sia-pricing-research.md, ../product/sia-ai-catalog.md, ./smart-connector-billing.md, ../patterns/smartapp-product-pages.md]
@@ -9,6 +9,40 @@ related: [../product/sia-per-seat-pricing.md, ../product/sia-pricing-research.md
 # SIA · regras de créditos, caps e billing
 
 Regras de medição, consumo, recarga e limites dos planos da SIA, e o que muda na página do SmartApps. Preços e planos em [sia-pricing-research](../product/sia-pricing-research.md); custo de cada ação em [sia-ai-catalog](../product/sia-ai-catalog.md).
+
+## Modelo vigente · créditos da empresa (Allan, 2026-10-05)
+
+> Substitui o preço por usuário com cota individual (2026-10-02, ver seções abaixo e
+> [sia-per-seat-pricing](../product/sia-per-seat-pricing.md), que ficam como histórico).
+
+- **Básico** grátis: 100 créditos por mês para a empresa toda, piloto automático, sem recarga.
+- **Pro**: assinatura mensal de N créditos com desconto por volume · faixas 100, 300, 500 (R$ 1,20/crédito),
+  1.000, 2.000 (R$ 1,00), 3.000, 5.000 (R$ 0,85) e 10.000 (R$ 0,77). Mensalidade de R$ 120 a R$ 7.700. Anual com 10% de desconto.
+  Margem no pior caso (todos os créditos usados, custo R$ 0,206): 83% / 79% / 76% / 73% (anual 81% / 77% / 73% / 70%).
+  A faixa de 10.000 tem piso de 70% de margem no anual (Allan, 2026-10-05).
+- **Mensal x anual** (Allan, 2026-10-05): no **mensal**, os créditos renovam todo mês e não acumulam. No **anual**, a empresa
+  recebe de uma vez o total do ano (12 × a faixa) e usa como quiser até a renovação, inclusive tudo num mês de ciclo de
+  avaliação; o que sobra no fim do ano não acumula. Paga 12 parcelas com 10% de desconto. Na aba Uso o saldo é "no ano",
+  a previsão usa o ritmo do ciclo inteiro e a regra de upgrade por esgotamento só vale no mensal
+  (`SiaUsageData.period`, `siaMonthlyCredits`, `siaUsagePrice`, `buildSiaUsage(plan, credits, period)`).
+- **Enterprise**: sob consulta, acima de 10.000 créditos por mês.
+- **Recargas** (Pro): 100/300/1.000 créditos por R$ 180/480/1.390, valem 6 meses, usadas depois dos créditos do plano.
+- **Distribuição** (Pro): o admin escolhe **piloto automático** (todos usam o saldo) ou **controle por usuário**
+  (habilita quem usa + limite padrão por pessoa + limite próprio por usuário). O limite é teto por pessoa; o saldo
+  da empresa continua valendo. Básico fica sempre no piloto automático. Limite por pessoa nunca passa do saldo do ciclo.
+  Tabela com busca e paginação (10 por página, `Pagination` do DS, variante mobile abaixo de 640px). No controle por
+  usuário: "Adicionar pessoas" (`panels/PeoplePickerModal.tsx`, genérico: busca, checkbox, paginação; diretório mock
+  `SIA_COMPANY_PEOPLE`) e remover por linha (o consumo do ciclo continua no saldo). **[pendente]** promover o
+  `PeoplePickerModal` ao `@smartleader/ui` (regra de componentes isolados).
+- Calculadora: pessoas × uso de uma pessoa típica = créditos por mês → menor faixa que cobre (ou Enterprise).
+- Upgrade: recargas do mês ≥ diferença para a faixa de cima, ou saldo esgotado 2 meses seguidos. Do Básico, sugere a
+  faixa que cobre o pico recente.
+
+**Onde vive:** `sia/plans.ts` (`SIA_PLANS`, `SIA_VOLUME_TIERS`, `SIA_CREDIT_STEPS`, `stepForNeed`, `siaMonthlyPrice`,
+`estimateSiaCredits`, `upgradeSuggestion`, `siaStepsAsCapPackages`), `sia/mock.ts` (`buildSiaUsage(plan, credits)`),
+`SiaUsagePanel` (saldo com gauge + seção "Distribuição dos créditos"), `SiaPricingExtras` (tabela de faixas, recargas,
+calculadora), `SmartAppDetail` (`onPlanCta` no PricingSection abre a escolha da faixa via `CapContractModal`,
+que ganhou `initialPackageId`, `priceSuffix`, `columns`, `showUnitLine`, `successTitle`).
 
 ## Princípio
 
@@ -20,8 +54,8 @@ reserva da empresa = recargas válidas (usada por quem esgota a própria cota)
 
 > **Modelo por usuário com cota individual** (Allan, 2026-10-02 · substitui o pool por empresa).
 > Cobrança por usuário habilitado/mês, mínimo de usuários por plano (Essencial 3, Profissional 5, Business 5). Cada plano define **X créditos por
-> usuário/mês**: Básico grátis 20 (até 3 usuários) · Essencial R$ 52 / 50 ·
-> Profissional R$ 155 / 150 (Mais popular) · Business R$ 415 / 400 · Enterprise sob consulta (cotas sob
+> usuário/mês**: Básico grátis 20 (até 3 usuários) · Essencial R$ 60 / 50 ·
+> Profissional R$ 150 / 150 (Mais popular) · Business R$ 340 / 400 (crédito 17% e 29% mais barato que no Essencial) · Enterprise sob consulta (cotas sob
 > medida, excedente R$ 1,05). Um usuário mais ativo **não consome** a cota dos colegas; sobra não passa
 > para outro nem acumula. Validação em [sia-per-seat-pricing](../product/sia-per-seat-pricing.md).
 

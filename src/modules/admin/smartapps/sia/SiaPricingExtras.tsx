@@ -7,8 +7,9 @@ import SiaCreditSimulator from './SiaCreditSimulator';
 import PackSuccess from './PackSuccess';
 import {
   SIA_ANNUAL_DISCOUNT_LABEL,
+  SIA_BASIC_CREDITS,
   SIA_CREDIT_PACKS,
-  SIA_MIN_SEATS_TEXT,
+  SIA_CREDIT_STEPS,
   SIA_PACK_MODAL_COPY,
   SIA_PACK_TERMS,
   SIA_PLANS,
@@ -21,20 +22,24 @@ import styles from './siaPricingExtras.module.css';
 
 interface SiaPricingExtrasProps {
   activePlanId: string | null;
-  /** Abre o fluxo de contratação do PricingSection para o plano. */
+  /** Créditos contratados hoje no Pro · null fora do Pro. */
+  activeCredits: number | null;
+  /** Abre o fluxo de contratação do PricingSection para o plano (Enterprise). */
   onRequestPlan: (planId: string) => void;
+  /** Abre a contratação do Pro com a faixa pré-selecionada. */
+  onChooseCredits: (credits: number) => void;
   onPackPurchased: (packId: string) => void;
 }
 
 const PACKAGES = siaPacksAsCapPackages();
+const PRO = SIA_PLANS[1];
 const ENTERPRISE = SIA_PLANS[SIA_PLANS.length - 1];
-const FIRST_PAID = SIA_PLANS.find((p) => p.caps.canBuyPacks);
 const BASIC = SIA_PLANS[0];
 const PAID_FEATURES = siaPaidFeatureList();
 const BASIC_FEATURES = siaBasicFeatureList();
 
-/* Abaixo dos cards da SIA · rodapé, recargas e simulador. */
-export default function SiaPricingExtras({ activePlanId, onRequestPlan, onPackPurchased }: SiaPricingExtrasProps) {
+/* Abaixo dos cards da SIA · faixas de créditos do Pro, recursos, recargas e calculadora. */
+export default function SiaPricingExtras({ activePlanId, activeCredits, onRequestPlan, onChooseCredits, onPackPurchased }: SiaPricingExtrasProps) {
   const [packModalOpen, setPackModalOpen] = useState(false);
   const activePlan = findSiaPlan(activePlanId);
   const canBuy = Boolean(activePlan?.caps.canBuyPacks);
@@ -43,16 +48,21 @@ export default function SiaPricingExtras({ activePlanId, onRequestPlan, onPackPu
   return (
     <div className={styles.stack}>
       <p className={styles.footnote}>
-        Valores por usuário habilitado, por mês, com mínimo de usuários cobrados ({SIA_MIN_SEATS_TEXT}). No plano anual
-        você tem {SIA_ANNUAL_DISCOUNT_LABEL}. A cota de cada usuário renova todo mês e não acumula. Recargas
-        valem {validity} meses e formam a reserva da empresa, usada por quem esgota a própria cota.
+        Os créditos são da empresa toda. No plano mensal, renovam todo mês e não acumulam. No anual, o total do ano fica
+        {' '}disponível de uma vez, para usar como quiser até a renovação, com {SIA_ANNUAL_DISCOUNT_LABEL}.
+        {' '}Recargas valem {validity} meses e são usadas depois dos créditos do plano.
+        {' '}Precisa de mais de {formatNumber(SIA_CREDIT_STEPS[SIA_CREDIT_STEPS.length - 1].credits)} créditos por mês?{' '}
+        <button type="button" className={styles.inlineLink} onClick={() => onRequestPlan(ENTERPRISE.id)}>
+          Fale com um consultor sobre o {ENTERPRISE.name}
+        </button>
+        .
       </p>
 
       <section className={styles.included} aria-labelledby="sia-included-title">
         <div className={styles.includedHead}>
-          <h3 id="sia-included-title" className={styles.includedTitle}>Tudo isso em qualquer plano pago</h3>
+          <h3 id="sia-included-title" className={styles.includedTitle}>Tudo isso no {PRO.name}, em qualquer faixa</h3>
           <p className={styles.includedSubtitle}>
-            Todos os recursos de IA da SIA nos planos pagos. O que muda é só quantos créditos cada usuário tem por mês.
+            Todos os recursos de IA da SIA. O que muda entre as faixas é só a quantidade de créditos.
           </p>
         </div>
         <ul className={styles.includedList}>
@@ -66,15 +76,15 @@ export default function SiaPricingExtras({ activePlanId, onRequestPlan, onPackPu
           ))}
         </ul>
         <p className={styles.includedBasic}>
-          No {BASIC.name}, grátis: {BASIC_FEATURES.map((f) => f.charAt(0).toLowerCase() + f.slice(1)).join(', ')}.
+          No {BASIC.name}, grátis com {formatNumber(SIA_BASIC_CREDITS)} créditos por mês: {BASIC_FEATURES.map((f) => f.charAt(0).toLowerCase() + f.slice(1)).join(', ')}.
         </p>
       </section>
 
       <section className={styles.packs} aria-labelledby="sia-packs-title">
         <div className={styles.packsHead}>
-          <h3 id="sia-packs-title" className={styles.packsTitle}>Precisa de mais créditos?</h3>
+          <h3 id="sia-packs-title" className={styles.packsTitle}>Os créditos acabaram antes do fim do mês?</h3>
           <p className={styles.packsSubtitle}>
-            Quando um usuário esgota a cota do mês, ele usa a reserva de recargas da empresa. Recarregue a qualquer momento, em qualquer plano pago. Os créditos valem por {validity} meses.
+            Compre uma recarga a qualquer momento no {PRO.name}. Os créditos valem por {validity} meses e são usados depois dos créditos do plano.
           </p>
         </div>
         <ul className={styles.packList}>
@@ -93,26 +103,18 @@ export default function SiaPricingExtras({ activePlanId, onRequestPlan, onPackPu
           {canBuy ? (
             <Button variant="primary" onClick={() => setPackModalOpen(true)}>Comprar recarga</Button>
           ) : (
-            <>
-              <p className={styles.packsNote}>
-                As recargas estão disponíveis em qualquer plano pago. No {activePlan?.name ?? 'plano atual'}, faça upgrade para comprar recargas para a reserva da empresa.
-              </p>
-              {FIRST_PAID && (
-                <Button variant="secondary" onClick={() => onRequestPlan(FIRST_PAID.id)}>
-                  Conhecer o {FIRST_PAID.name}
-                </Button>
-              )}
-            </>
-          )}
-          {ENTERPRISE.caps.overagePerCredit !== null && (
             <p className={styles.packsNote}>
-              No {ENTERPRISE.name}, o excedente é contratado a {formatBRL(ENTERPRISE.caps.overagePerCredit)} por crédito.
+              As recargas estão disponíveis no {PRO.name}. Se a empresa recarrega todo mês, uma faixa maior sai mais barata.
             </p>
           )}
         </div>
       </section>
 
-      <SiaCreditSimulator activePlanId={activePlanId} onRequestPlan={onRequestPlan} />
+      <SiaCreditSimulator
+        activeCredits={activeCredits}
+        onChooseCredits={onChooseCredits}
+        onRequestEnterprise={() => onRequestPlan(ENTERPRISE.id)}
+      />
 
       <CapContractModal
         open={packModalOpen}
