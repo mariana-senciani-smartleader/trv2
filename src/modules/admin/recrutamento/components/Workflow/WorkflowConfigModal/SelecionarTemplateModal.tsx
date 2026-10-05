@@ -5,7 +5,7 @@ import {
   NOTIFICATION_TEMPLATES,
   type NotificationTemplate,
 } from '../../../data/notification-templates';
-import { EmailPreview } from '../../../../../../components/shared/EmailPreview';
+import { EmailPreview } from './EmailPreview';
 import styles from './SelecionarTemplateModal.module.css';
 
 export interface SelecionarTemplateModalProps {
@@ -191,10 +191,7 @@ export function SelecionarTemplateModal({
                 </Button>
               </div>
               <div className={styles.previewScroll}>
-                <EmailPreview
-                  subject={displayTemplate.email.subject}
-                  body={displayTemplate.email.body}
-                />
+                <EmailPreview template={displayTemplate} />
               </div>
             </div>
           </div>

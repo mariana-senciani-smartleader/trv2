@@ -45,7 +45,6 @@ Para entender como essa pasta funciona, leia [README.md](README.md). Para o prot
 - [TopMenu](components/top-menu.md) · header fixo, ícones DS 4.0, SIA button
 - [SideMenu](components/side-menu.md) · Classic e Modern, submenus, overflow Mais
 - [ModuleHeader](components/module-header.md) · hero + tabs card
-- [EmailPreview](components/email-preview.md) · cartão de e-mail shared · corpo em texto ou HTML · cores literais (não flipa no dark)
 - [ContentContainer](components/content-container.md) · card wrapper sobre fundo cinza
 - [AvatarDropdown](components/avatar-dropdown.md) · user menu + preferências
 - [AccountSwitch](components/account-switch.md) · modal + transition overlay

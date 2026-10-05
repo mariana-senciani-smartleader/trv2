@@ -3,7 +3,7 @@ title: Alerta para Aniversariantes
 updated: 2026-09-02
 author: claude
 tags: [modules, setup, birthday-alerts, forms, toggle, rich-text]
-related: [../conventions/routing.md, ../conventions/forms.md, inicio.md, ../components/module-header.md, ../components/email-preview.md, ../patterns/editor-preview.md]
+related: [../conventions/routing.md, ../conventions/forms.md, inicio.md, ../components/module-header.md, ../patterns/editor-preview.md]
 ---
 
 # Alerta para Aniversariantes · Setup · Configurações Gerais
@@ -21,9 +21,12 @@ src/modules/admin/birthday-alerts/
 ├── data/
 │   ├── settings.ts                        · tipos, defaults, options e copy fixa (mock)
 │   └── email-messages.ts                  · mensagens por tipo + catálogo de variáveis
+├── lib/prepareEmailHtml.ts                · poda o HTML e embrulha token solto em chip
 ├── components/
+│   ├── BirthdayEmailPreview.tsx           · corpo do e-mail dentro do EmailShell
 │   ├── EmailTemplateEditor.tsx            · assunto + chips + SiaTextEditor
-│   └── VariableChips.tsx                  · chips clicáveis que inserem variável
+│   ├── VariableChips.tsx                  · chips clicáveis que inserem variável
+│   └── VariableText.tsx                   · destaca {token} no assunto (texto puro)
 ├── views/
 │   ├── BirthdayAlertsSettingsView.tsx     · aba Configuração
 │   └── BirthdayAlertsEmailView.tsx        · aba E-mail (SubHeader + duas colunas)
@@ -92,8 +95,12 @@ Um detalhe da API: `onTabClick` devolve o **label**, não uma chave · a view vo
 `AnniversaryTypeKey` procurando o label em `ANNIVERSARY_TYPE_FIELDS` (as labels são únicas).
 
 Layout de duas colunas 50/50 com sticky na esquerda · ver
-[`../patterns/editor-preview.md`](../patterns/editor-preview.md). Preview pelo
-[`EmailPreview` shared](../components/email-preview.md).
+[`../patterns/editor-preview.md`](../patterns/editor-preview.md).
+
+O preview reusa o **`EmailShell`** (`src/components/email/`), a casca compartilhada do template
+de e-mail (header com o esquilo e a wordmark, footer com contato e endereço) · o módulo injeta só
+o corpo, via `BirthdayEmailPreview`. Header e footer **não** se reescrevem aqui: quem precisar de
+um e-mail novo envolve o corpo no `EmailShell`.
 
 ### Variáveis
 

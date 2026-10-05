@@ -1,8 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Button, SectionLabel, SubHeader } from '@smartleader/ui';
-import { EmailPreview, VariableText, prepareEmailHtml } from '../../../../components/shared/EmailPreview';
 import { ANNIVERSARY_TYPE_FIELDS, type AnniversaryTypeKey } from '../data/settings';
 import { EMAIL_HEADINGS, EMAIL_VARIABLES } from '../data/email-messages';
+import { BirthdayEmailPreview } from '../components/BirthdayEmailPreview';
 import { EmailTemplateEditor } from '../components/EmailTemplateEditor';
 import type { BirthdayAlertsForm } from '../hooks/useBirthdayAlertsSettings';
 import styles from './BirthdayAlertsEmailView.module.css';
@@ -21,7 +21,6 @@ export default function BirthdayAlertsEmailView({ form }: BirthdayAlertsEmailVie
   const message = messages[activeType];
   const heading = EMAIL_HEADINGS[activeType];
 
-  const preview = useMemo(() => prepareEmailHtml(message.body), [message.body]);
 
   return (
     <form
@@ -72,13 +71,7 @@ export default function BirthdayAlertsEmailView({ form }: BirthdayAlertsEmailVie
 
             <div className={styles.previewCol}>
               <span className={styles.previewLabel}>Preview</span>
-              <EmailPreview
-                subject={
-                  message.subject.trim() ? <VariableText text={message.subject} /> : 'Sem assunto'
-                }
-                bodyHtml={preview.isEmpty ? undefined : preview.html}
-                bodyFallback="O corpo do e-mail aparece aqui conforme você escreve."
-              />
+              <BirthdayEmailPreview subject={message.subject} body={message.body} />
             </div>
           </div>
 

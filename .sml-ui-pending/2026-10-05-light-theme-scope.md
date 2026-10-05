@@ -11,7 +11,8 @@ Hoje os tokens `--sl-*` resolvem pro tema **ativo**. Não existe jeito de dizer
 
 A consequência prática: toda superfície que não acompanha o tema do app precisa
 abandonar o token e cravar o literal. É o caso do cartão de e-mail
-(`src/components/shared/EmailPreview/` no Nutshell): um e-mail é sempre claro,
+(`src/components/email/EmailShell.tsx` e o corpo em
+`src/modules/admin/birthday-alerts/components/BirthdayEmailPreview.module.css`, no Nutshell): um e-mail é sempre claro,
 então corpo, assunto, footer, divisor e o chip de variável estão em hex fixo,
 com comentário explicando. Funciona, mas é CSS que não acompanha mudança de
 paleta e que um guardrail de cor vai acusar.
@@ -37,8 +38,7 @@ atributo (`ae2976b` colocou a paleta clara no `:root` e escopou a escura em
 ## Onde apareceu
 
 Revisão de DS da PR #82 do Nutshell (card ClickUp 86akrnb6z): as cores fixas do
-`EmailPreview` foram aceitas, com o pedido de registrar aqui o que falta no DS.
+preview de e-mail foram aceitas, com o pedido de registrar aqui o que falta no DS.
 
-**Quando o `check:colors` entrar** (Nutshell PR #90), este arquivo do
-`EmailPreview` precisa de linha no teto do guardrail enquanto o escopo claro não
-existir.
+**Quando o `check:colors` entrar** (Nutshell PR #90), o `EmailShell` e o CSS do
+corpo precisam de linha no teto do guardrail enquanto o escopo claro não existir.

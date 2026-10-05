@@ -1,4 +1,4 @@
-import { splitVariableText } from './prepareEmailHtml';
+import { splitVariableText } from '../lib/prepareEmailHtml';
 
 export interface VariableTextProps {
   text: string;
