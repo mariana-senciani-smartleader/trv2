@@ -106,16 +106,19 @@
   color: #181d27;
 }
 
+/* Tamanhos pela escala do DS · o h1 era 22px, que não existe na escala, e desceu
+   pro topo dela (--sl-text-xl, 20px). Só a cor continua literal, pelo motivo do
+   topo do arquivo. */
 .prose h1 {
-  font-size: 22px;
+  font-size: var(--sl-text-xl);
 }
 
 .prose h2 {
-  font-size: 18px;
+  font-size: var(--sl-text-lg);
 }
 
 .prose h3 {
-  font-size: 16px;
+  font-size: var(--sl-text-md);
 }
 
 /* O reset global do app zera list-style em ul/ol · re-declarar aqui, senão as
