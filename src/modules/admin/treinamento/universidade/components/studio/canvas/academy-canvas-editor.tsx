@@ -1,17 +1,13 @@
 
-import { useCallback, useMemo } from "react"
+import { useCallback, useMemo, memo } from "react"
 import { HeroSection } from "@/components/hero-section"
 import { FavoritesProvider } from "@/components/favorites-context"
 import { academies } from "@/lib/academy-data"
 import type { Academy } from "@/lib/academy-data"
 import { themePresets } from "@/lib/theme-presets"
 import type { AcademyContentState, PageConfig } from "@/lib/studio/studio-types"
-
-const VIEWPORT_WIDTH: Record<string, string> = {
-  desktop: "max-w-[1440px]",
-  tablet: "max-w-[768px]",
-  mobile: "max-w-[375px]",
-}
+import type { LocateSectionRequest } from "@/components/studio/create-wizard/CreateWizardPreview"
+import { FixedPreview } from "./FixedPreview"
 
 interface AcademyCanvasEditorProps {
   /** ID da academia (slug do catálogo, ex: "lideranca", "joias"). */
@@ -20,6 +16,20 @@ interface AcademyCanvasEditorProps {
   /** Atualiza o config inteiro. O parent persiste/registra undo. */
   onUpdate: (next: PageConfig) => void
   viewport: string
+  zoomControlsTarget?: HTMLElement | null
+  /** Nome do rascunho · usado pra sintetizar a academia quando o id não está no
+   *  catálogo (academia criada pelo admin). */
+  fallbackName?: string
+  /** Thumbnail do rascunho · idem. */
+  fallbackThumbnail?: string
+  /** Descrição do rascunho · alimenta o texto do hero na prévia. */
+  fallbackDescription?: string
+  /** Clique no painel Design · troca aba se preciso, rola e pulsa. */
+  locateRequest?: LocateSectionRequest | null
+  /** Bloco aberto no editor do rail · anel de seleção no canvas. */
+  selectedSectionId?: string | null
+  onEditSection?: (sectionId: string) => void
+  onLocateSection?: (sectionId: string) => void
 }
 
 /**
@@ -31,17 +41,73 @@ interface AcademyCanvasEditorProps {
  * elemento (textos, imagens, visibilidade/ordem das seções) seja editável
  * inline com persistência em `config.academyContent`.
  */
-export function AcademyCanvasEditor({
+export const AcademyCanvasEditor = memo(function AcademyCanvasEditor({
   academyId,
   config,
   onUpdate,
   viewport,
+  zoomControlsTarget,
+  fallbackName,
+  fallbackThumbnail,
+  fallbackDescription,
+  locateRequest = null,
+  selectedSectionId = null,
+  onEditSection,
+  onLocateSection,
 }: AcademyCanvasEditorProps) {
-  const academy: Academy | undefined = academies.find(
+  const catalogAcademy: Academy | undefined = academies.find(
     (a) => a.slug === academyId || a.id === academyId,
   )
 
+  /* Academia criada pelo admin (fora do catálogo): sintetiza um Academy mínimo
+     a partir do rascunho. Quando há rascunho (nome/descrição/thumb), sobrescreve
+     também academias do catálogo pra prévia honrar o painel Dados. */
+  const academy: Academy = useMemo(() => {
+    const base: Academy =
+      catalogAcademy ?? {
+        id: academyId,
+        slug: academyId,
+        name: fallbackName ?? "Nova academia",
+        shortDescription: "",
+        description: "",
+        thumbnail: fallbackThumbnail ?? "",
+        courseCount: 0,
+        totalHours: 0,
+        enrolledCount: 0,
+        color: "var(--sl-brand-600)",
+        icon: "graduation-hat-01",
+        tags: [],
+        category: "recomendada",
+      }
+    return {
+      ...base,
+      name: fallbackName ?? base.name,
+      description: fallbackDescription ?? base.description,
+      thumbnail: fallbackThumbnail ?? base.thumbnail,
+    }
+  }, [
+    catalogAcademy,
+    academyId,
+    fallbackName,
+    fallbackThumbnail,
+    fallbackDescription,
+  ])
+
   const ac = useMemo(() => config.academyContent ?? {}, [config.academyContent])
+
+  /* The editor and learner preview use only explicit academy links.
+     An unconfigured academy is empty, never the entire global catalog. */
+  const academyContentIds = useMemo(() => {
+    const links = config.academyContents
+    if (!links) return []
+    return links.filter((l) => l.visible).map((l) => l.contentId)
+  }, [config.academyContents])
+
+  const academyTrailIds = useMemo(() => {
+    const links = config.academyTrails
+    if (!links) return []
+    return links.filter((l) => l.visible).map((l) => l.trailId)
+  }, [config.academyTrails])
 
   const handleHeroChange = useCallback(
     (next: AcademyContentState["hero"]) => {
@@ -104,32 +170,12 @@ export function AcademyCanvasEditor({
 
   const theme = config.themeId ? themePresets.find((t) => t.id === config.themeId) : null
   const themeStyle = theme?.vars as React.CSSProperties | undefined
-  const widthClass = VIEWPORT_WIDTH[viewport] ?? VIEWPORT_WIDTH.desktop
-
-  if (!academy) {
-    return (
-      <div className="flex-1 min-h-0 flex items-center justify-center bg-muted/30 text-muted-foreground">
-        <div className="text-center max-w-sm px-6">
-          <p className="text-sm font-medium text-foreground mb-1">
-            Academia não encontrada no catálogo
-          </p>
-          <p className="text-xs">
-            O id <code className="font-mono">{academyId}</code> não corresponde a
-            nenhuma academia em <code className="font-mono">lib/academy-data.ts</code>.
-          </p>
-        </div>
-      </div>
-    )
-  }
 
   return (
-    <div className="flex-1 min-h-0 overflow-y-auto bg-muted/30">
-      <div
-        className="mx-auto transition-all duration-300 ease-in-out min-h-full"
-        style={themeStyle}
-      >
+    <FixedPreview viewport={viewport} locateRequest={locateRequest} controlsTarget={zoomControlsTarget}>
+      <div className="mx-auto min-h-full" style={themeStyle}>
         <div
-          className={`mx-auto min-h-full ${widthClass} ${
+          className={`mx-auto min-h-full ${
             themeStyle ? "bg-background text-foreground" : ""
           }`}
         >
@@ -137,7 +183,9 @@ export function AcademyCanvasEditor({
             <div className="uc-page-wrapper relative w-full">
               <HeroSection
                 academy={academy}
+                controlledCollections={ac}
                 studioEditMode
+                reorderOnlyMode
                 controlledHero={ac.hero}
                 onHeroChange={handleHeroChange}
                 controlledTabs={ac.tabs}
@@ -146,6 +194,7 @@ export function AcademyCanvasEditor({
                 onFavoritesEmptyChange={handleFavoritesEmptyChange}
                 controlledTextOverrides={ac.textOverrides}
                 onTextOverridesChange={handleTextOverridesChange}
+                controlledHiddenTextKeys={ac.hiddenTextKeys}
                 controlledContentImageOverrides={ac.contentImageOverrides}
                 onContentImageOverridesChange={handleContentImageOverridesChange}
                 controlledSectionVisibility={ac.sectionVisibility}
@@ -154,11 +203,19 @@ export function AcademyCanvasEditor({
                 onSectionOrderChange={handleSectionOrderChange}
                 controlledRowOrders={ac.rowOrders}
                 onRowOrdersChange={handleRowOrdersChange}
+                controlledCategoryRowOrder={ac.categoryRowOrder}
+                controlledCategoryRowVisibility={ac.categoryRowVisibility}
+                academyContentIds={academyContentIds}
+                academyTrailIds={academyTrailIds}
+                locateSignal={locateRequest}
+                selectedSectionId={selectedSectionId}
+                onEditSection={onEditSection}
+                onLocateSection={onLocateSection}
               />
             </div>
           </FavoritesProvider>
         </div>
       </div>
-    </div>
+    </FixedPreview>
   )
-}
+})

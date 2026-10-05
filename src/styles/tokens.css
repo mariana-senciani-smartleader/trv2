@@ -1,4 +1,19 @@
 :root {
+  /* Escala violeta do @smartleader/ui-tokens (espelhada) · tom de IA (SIA) */
+  --sl-violet-25: #fbfaff;
+  --sl-violet-50: #f5f3ff;
+  --sl-violet-100: #ece9fe;
+  --sl-violet-300: #c3b5fd;
+  --sl-violet-500: #875bf7;
+  --sl-violet-600: #7839ee;
+  --sl-violet-700: #6927da;
+
+  /* Texto sobre fundo tingido (Badge success/warning/error do @smartleader/ui) ·
+     espelha @smartleader/ui-tokens · sem isso o texto herda cinza e perde contraste */
+  --sl-success-on-tint: var(--sl-success-700);
+  --sl-warning-on-tint: var(--sl-warning-700);
+  --sl-error-on-tint: var(--sl-error-700);
+
   /* ========================================
      SMARTLEADER NUTSHELL — Design Tokens
      Source of truth: Figma Design System 4.0
@@ -200,6 +215,10 @@
   --sl-spacing-xl: 16px;
   --sl-spacing-2xl: 20px;
   --sl-spacing-3xl: 24px;
+  /* Degrau intermediário · única metade da escala. Criado para o ritmo do
+     login (28px). Espelha @smartleader/ui-tokens · pendente de criação no
+     Figma DS 4.0, que ainda pula de 24 para 32. */
+  --sl-spacing-3-5xl: 28px;
   --sl-spacing-4xl: 32px;
   --sl-spacing-5xl: 40px;
   --sl-spacing-6xl: 48px;
@@ -273,6 +292,61 @@
 }
 
 /* ========================================
+   LIGHT MODE ISLAND
+   Force light tokens on a subtree even when <html data-theme="dark">.
+   Used by modals do wizard (ex.: catálogo de conteúdos) que devem
+   ficar brancos sobre o Studio dark.
+   ======================================== */
+[data-theme="light"] {
+  color-scheme: light;
+
+  --sl-bg-primary: #ffffff;
+  --sl-bg-secondary: #fafafa;
+
+  --sl-text-primary: #181d27;
+  --sl-text-secondary: #414651;
+  --sl-text-tertiary: #535862;
+  --sl-text-quaternary: #717680;
+  --sl-text-placeholder: #98a2b3;
+
+  --sl-border-primary: #d5d7da;
+  --sl-border-secondary: #e9eaeb;
+
+  --sl-brand-25: #f5faff;
+  --sl-brand-50: #eff8ff;
+  --sl-brand-100: #d1e9ff;
+  --sl-brand-200: #b2ddff;
+  --sl-brand-600: #1570ef;
+  --sl-brand-700: #175cd3;
+
+  --sl-error-25: #fffbfa;
+  --sl-error-50: #fef3f2;
+  --sl-error-100: #fee4e2;
+  --sl-error-500: #f04438;
+
+  --sl-warning-25: #fffcf5;
+  --sl-warning-50: #fffaeb;
+  --sl-warning-100: #fef0c7;
+
+  --sl-success-25: #f6fef9;
+  --sl-success-50: #ecfdf3;
+  --sl-success-100: #dcfae6;
+
+  --sl-gray-25: #fdfdfd;
+  --sl-gray-50: #fafafa;
+  --sl-gray-100: #f5f5f5;
+  --sl-gray-200: #e9eaeb;
+  --sl-gray-300: #d5d7da;
+  --sl-gray-400: #a4a7ae;
+  --sl-gray-500: #717680;
+  --sl-gray-600: #535862;
+  --sl-gray-700: #414651;
+  --sl-gray-800: #252b37;
+  --sl-gray-900: #181d27;
+  --sl-gray-950: #0a0d12;
+}
+
+/* ========================================
    DARK MODE OVERRIDES
    Applied via data-theme="dark" on <html>
 
@@ -281,6 +355,16 @@
    Each layer is ~5-8 hex points lighter than the previous.
    ======================================== */
 [data-theme="dark"] {
+  --sl-violet-25: #16131f;
+  --sl-violet-50: #1d1830;
+  --sl-violet-100: #2c2447;
+  --sl-violet-500: #a48afb;
+  --sl-violet-700: #c3b5fd;
+
+  --sl-success-on-tint: #75e0a7;
+  --sl-warning-on-tint: #fec84b;
+  --sl-error-on-tint: #fda29b;
+
   /* Render UA controls (number-input spinners, native select chevrons,
      scrollbars, date picker) in dark style — without this, native widgets
      stay light even when the page is dark. */

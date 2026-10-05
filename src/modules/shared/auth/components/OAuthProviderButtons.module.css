@@ -1,0 +1,28 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xl);
+}
+
+.dividerText {
+  margin: 0;
+  text-align: center;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-quaternary);
+}
+
+.buttonsStack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-lg);
+}
+
+.buttonsRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sl-spacing-lg);
+}
+
+.providerBtn {
+  width: 100%;
+}

@@ -207,15 +207,35 @@ fi
 # Timeout · install não devia passar de 120s · se passar, store/lockfile inconsistente.
 # Sem --silent · com output, dá pra ver se trava em network/registry/peer resolution.
 step "Dependências do Nutshell"
-if timeout 120 npm install --no-audit --no-fund; then
+# Output vai pra tela E pro log · o log é o que deixa distinguir ERESOLVE (peer
+# dependency) de 401 (auth). Sem isso o script culpava o token pra qualquer
+# falha, e o dev ia rodar `npm run setup` atrás de um problema que é de pin.
+INSTALL_LOG="$(mktemp -t nutshell-install-XXXXXX.log)"
+# rc vem de PIPESTATUS[0] (o npm), não do pipeline · `| tee` sempre sai 0, então
+# testar o `if` direto no pipe engoliria a falha. Explícito aqui pra não depender
+# do `set -o pipefail` do topo do arquivo.
+timeout 120 npm install --no-audit --no-fund 2>&1 | tee "$INSTALL_LOG"
+rc=${PIPESTATUS[0]}
+if [ "$rc" -eq 0 ]; then
   ok "deps Nutshell ok"
+  rm -f "$INSTALL_LOG"
 else
-  rc=$?
-  if [ $rc -eq 124 ]; then
+  if [ "$rc" -eq 124 ]; then
     err "npm install excedeu 120s · ambiente inconsistente"
     err "Tenta limpar: rm -rf node_modules package-lock.json && npm install"
+    rm -f "$INSTALL_LOG"
     exit 12
   fi
+  # ERESOLVE não é falta de auth · o conserto é no package.json de quem declarou
+  # o pin incompatível (tipicamente o @smartleader/ui), não no setup.
+  if grep -q "ERESOLVE" "$INSTALL_LOG" 2>/dev/null; then
+    err "npm install falhou por conflito de peer dependency (ERESOLVE) · NÃO é auth"
+    err "Veja no output acima qual pacote colide · o conserto é no package.json"
+    err "de quem declara o pin. Detalhes em .nutshell/conventions/sml-ui-consumer.md"
+    rm -f "$INSTALL_LOG"
+    exit 13
+  fi
+  rm -f "$INSTALL_LOG"
   err "npm install falhou (exit $rc) · token expirou? Rode 'npm run setup'"
   exit 12
 fi

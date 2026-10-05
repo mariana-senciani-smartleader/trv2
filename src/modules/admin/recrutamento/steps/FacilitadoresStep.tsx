@@ -52,7 +52,8 @@ export function FacilitadoresStep({
       { id: 'diretoria', label: 'Diretorias', singular: 'diretoria', options: domains.diretoria },
       { id: 'celula', label: 'Células', singular: 'célula', options: domains.celula },
       { id: 'turno', label: 'Turnos', singular: 'turno', options: domains.turno },
-      { id: 'tempoCasa', label: 'Tempo de casa', singular: 'tempo', options: domains.tempoCasa },
+      { id: 'tempoCasa', label: 'Tempo de casa', singular: 'tempo de casa', options: domains.tempoCasa },
+      { id: 'tempoCargo', label: 'Tempo de cargo', singular: 'tempo de cargo', options: domains.tempoCargo },
     ];
   }, []);
 

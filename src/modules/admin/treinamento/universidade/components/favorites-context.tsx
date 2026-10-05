@@ -1,6 +1,7 @@
 /* eslint-disable react-refresh/only-export-components -- arquivo de contexto: exporta Provider + hook useFavorites juntos (mover o hook quebraria os imports dos consumidores) */
-import { createContext, useCallback, useContext, useEffect, useState } from "react"
+import { createContext, useCallback, useContext, useState } from "react"
 import { getFavorites, toggleFavorite as toggleFavoriteStorage } from "@/lib/favorites"
+import { getPreviewFavorites, togglePreviewFavorite } from '@/lib/studio/preview-viewer'
 
 type FavoritesContextValue = {
   favoriteIds: Set<string>
@@ -10,18 +11,13 @@ type FavoritesContextValue = {
 
 const FavoritesContext = createContext<FavoritesContextValue | null>(null)
 
-export function FavoritesProvider({ children }: { children: React.ReactNode }) {
-  const [favoriteIds, setFavoriteIds] = useState<Set<string>>(() => new Set(getFavorites()))
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- ressincroniza favoritos do storage apos a montagem (padrao de hidratacao); alterar mudaria o comportamento de sync
-    setFavoriteIds(new Set(getFavorites()))
-  }, [])
+export function FavoritesProvider({ children, previewSessionKey }: { children: React.ReactNode; previewSessionKey?: string }) {
+  const [favoriteIds, setFavoriteIds] = useState<Set<string>>(() => new Set(previewSessionKey ? getPreviewFavorites(previewSessionKey) : getFavorites()))
 
   const toggleFavorite = useCallback((id: string) => {
-    const next = toggleFavoriteStorage(id)
+    const next = previewSessionKey ? togglePreviewFavorite(previewSessionKey, id) : toggleFavoriteStorage(id)
     setFavoriteIds(new Set(next))
-  }, [])
+  }, [previewSessionKey])
 
   const isFavorite = useCallback(
     (id: string) => favoriteIds.has(id),
