@@ -39,7 +39,7 @@ encostado nas extremidades da área de conteúdo. Os cards começam abaixo dele.
 | Peça | Arquivo | Componentes do DS |
 |---|---|---|
 | Capa + identidade + abas | `components/ProfileHero.tsx` | `Button`, `HelpIcon`, `Icon` |
-| Abas underline | `components/ProfileTabs.tsx` | local · ver abaixo |
+| Abas underline | `components/ProfileHero.tsx` | `Tabs` (`variant="underline"`) |
 | Card de seção (título + ações + colapso) | `components/SectionCard.tsx` | `Icon` |
 | Campos em leitura | `components/ProfileFieldGrid.tsx` | local · `<dl>` em texto |
 | Formações | `components/EducationList.tsx` | `Icon` |
@@ -57,12 +57,9 @@ enquanto os cards paravam nos 1440px, e em tela larga a foto, a média e a
 primeira aba não fechavam coluna com nada. Agora avatar e card esquerdo
 começam no mesmo x; média e card direito terminam no mesmo x.
 
-**As abas ficam centradas** dentro desse container (`justify-content: safe
-center`), não alinhadas à esquerda como a identidade. O `safe` é obrigatório:
-o `.inner` tem `overflow-x: auto`, e centralizar dentro de um container que
-rola manda o transbordo pros DOIS lados · o começo da fileira fica
-inalcançável pelo scroll quando as abas não cabem. Onde `safe` não existe, a
-declaração cai e vale o `center` simples.
+**As abas ficam centradas** dentro desse container, não alinhadas à esquerda
+como a identidade. Quem rola quando elas não cabem é o próprio `Tabs`, que
+tem scroller interno com chevrons nas pontas.
 
 **Campos de cadastro são texto, não formulário.** `ProfileFieldGrid` era o
 `Input` do DS em `readOnly`, e a caixa com borda promete edição: a pessoa
@@ -93,20 +90,28 @@ impuro (`react-hooks/purity`).
 `margin: calc(-1 * var(--sl-spacing-4xl))` nos lados e no topo. É token, não
 número mágico: se o shell mudar o padding, o hero acompanha.
 
-**Abas underline são locais.** O `UnderlineTabs` do pacote roda na paleta navy da
-Universidade Corporativa (`hsl(var(--uc-*))`) e o `Tabs` é pill · nenhum dos dois
-serve pra uma página clara com traço de marca. `ProfileTabs` faz isso com tokens
-`--sl-*`: barra full width, `--sl-brand-600` na ativa.
+**As abas são o `Tabs` do DS em `variant="underline"`** (sml-ui 0.26+, via
+[sml-ui#73](https://github.com/Smartleader/sml-ui/pull/73)). Antes era um
+`ProfileTabs` local, porque o `UnderlineTabs` do pacote roda na paleta navy da
+Universidade Corporativa e o `Tabs` só tinha pill · nenhum dos dois servia pra
+uma página clara com traço de marca. Com a variante no DS, o local saiu.
 
-**Isso é temporário.** A variante underline clara entrou no DS pela
-[sml-ui#73](https://github.com/Smartleader/sml-ui/pull/73) · quando a versão
-com ela estiver instalada, trocar o `ProfileTabs` pelo `Tabs` com
-`variant="underline"`, que também traz navegação por setas (o `ProfileTabs`
-não tem).
+**A barra continua local**, e só ela: o `Tabs` desenha a própria hairline, mas
+na largura da **lista**, e o header pede ela atravessando a tela. `.tabsBar`
+faz o full bleed e `.tabsInner` centra a fileira nos mesmos 1440px do
+conteúdo. As duas linhas caem no mesmo y.
 
-O traço da aba ativa é `box-shadow: inset`, não `border-bottom` + margem
-negativa · o `overflow-x` da linha de abas cortava o pixel da margem. Detalhe em
-`../conventions/css.md` (Gotchas).
+**O ponto de pendência virou contagem.** O local desenhava uma bolinha
+piscando na aba Perfil; o `Tabs` tem `badge?: number` nativo e não tem dot.
+Trocar a bolinha pelo número de itens que faltam diz mais pelo mesmo espaço
+("Perfil 4" em vez de "Perfil •"), e evita estilo local em cima de componente
+do pacote (invariante 12).
+
+**O que a troca NÃO trouxe:** navegação por setas. Verificado com teclado real
+na 0.27.1 · o tablist do `Tabs` não tem `onKeyDown`, as setas não movem o
+foco. Nada regrediu (o `ProfileTabs` também não tinha), mas a expectativa da
+revisão do PR não se confirma. Lacuna registrada em
+`.sml-ui-pending/2026-10-04-tabs-arrow-navigation.md`.
 
 **Avatar quadrado é `<img>` cru.** O `Avatar` do pacote é sempre circular e para
 em 64px · o header pede quadrado de 140px. Proposta de `shape` + tamanhos maiores

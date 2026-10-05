@@ -218,3 +218,35 @@
     box-shadow: 0 0 0 5px var(--sl-brand-100);
   }
 }
+
+/* ===== Faixa das abas =====
+   O `Tabs` do DS desenha a própria hairline, mas só na largura da lista. O
+   header pede ela **atravessando a tela**, então a faixa de fundo fica aqui e
+   as duas linhas caem no mesmo y. */
+.tabsBar {
+  position: relative;
+  display: flex;
+  background: var(--sl-bg-primary);
+}
+
+.tabsBar::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 1px;
+  background: var(--sl-border-secondary);
+}
+
+/* Mesmo container do conteúdo, com as abas centradas dentro dele. */
+.tabsInner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  max-width: var(--sl-container-max-width);
+  margin: 0 auto;
+  padding: 0 var(--sl-spacing-4xl);
+}

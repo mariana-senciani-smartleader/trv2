@@ -1,8 +1,10 @@
 import type { ReactNode } from 'react';
-import { Button, Icon } from '@smartleader/ui';
+import { Button, Icon, Tabs } from '@smartleader/ui';
 import type { EmployeeProfile } from '../data/mockProfile';
 import { PROFILE_TABS } from '../data/mockProfile';
-import ProfileTabs from './ProfileTabs';
+
+/** Aba que recebe a contagem de pendências. */
+const PENDING_TAB = 'Perfil';
 import CompletionConfetti from './completion/CompletionConfetti';
 import ProfileCompleteBadge from './completion/ProfileCompleteBadge';
 import styles from './ProfileHero.module.css';
@@ -13,8 +15,8 @@ export interface ProfileHeroProps {
   onTabChange: (label: string) => void;
   /** Aos 100% o selo entra ao lado do nome. */
   isComplete: boolean;
-  /** Há pendência · liga o ponto na aba Perfil. */
-  hasPending: boolean;
+  /** Quantos itens faltam · vira a contagem na aba Perfil. Zero esconde. */
+  pendingCount: number;
   celebrating: boolean;
   /** Pulso temporário na foto · destino do item "Foto de perfil". */
   photoPulsing?: boolean;
@@ -36,7 +38,7 @@ export function ProfileHero({
   activeTab,
   onTabChange,
   isComplete,
-  hasPending,
+  pendingCount,
   celebrating,
   photoPulsing = false,
   onClose,
@@ -109,13 +111,28 @@ export function ProfileHero({
         </div>
       </div>
 
-      <ProfileTabs
-        tabs={PROFILE_TABS}
-        value={activeTab}
-        onChange={onTabChange}
-        ariaLabel="Seções do colaborador"
-        pendingDotOn={hasPending ? 'Perfil' : undefined}
-      />
+      {/* `Tabs` do DS em `variant="underline"` (sml-ui 0.26+) no lugar do
+          `ProfileTabs` local · traz o indicador que desliza entre as abas e a
+          navegação por setas, que a versão local não tinha.
+
+          A `.bar` continua local porque ela é a hairline **full bleed**: a
+          linha do DS acompanha a largura da própria lista, e o header precisa
+          dela atravessando a tela inteira. As duas caem no mesmo y. */}
+      <div className={styles.tabsBar}>
+        <div className={styles.tabsInner}>
+          <Tabs
+            variant="underline"
+            items={PROFILE_TABS.map((tab) =>
+              tab.label === PENDING_TAB && pendingCount > 0
+                ? { label: tab.label, badge: pendingCount }
+                : { label: tab.label },
+            )}
+            value={activeTab}
+            onChange={onTabChange}
+            aria-label="Seções do colaborador"
+          />
+        </div>
+      </div>
     </section>
   );
 }

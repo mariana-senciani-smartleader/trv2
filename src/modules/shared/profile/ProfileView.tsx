@@ -180,7 +180,7 @@ export function ProfileView() {
         activeTab={activeTab}
         onTabChange={setActiveTab}
         isComplete={completion.isComplete}
-        hasPending={showIndicator}
+        pendingCount={completion.pending.length}
         celebrating={celebrating}
         photoPulsing={pulsingId === 'profile-photo'}
         onClose={() => navigate('/home')}
