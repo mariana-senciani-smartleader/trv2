@@ -1,9 +1,9 @@
 ---
 title: SIA · regras de créditos, caps e billing
-updated: 2026-10-01
+updated: 2026-10-02
 author: Allan Mineiro (estudo Inspector Gadget)
 tags: [module, sia, billing, credits, caps, smartapps]
-related: [../product/sia-pricing-research.md, ../product/sia-ai-catalog.md, ./smart-connector-billing.md, ../patterns/smartapp-product-pages.md]
+related: [../product/sia-per-seat-pricing.md, ../product/sia-pricing-research.md, ../product/sia-ai-catalog.md, ./smart-connector-billing.md, ../patterns/smartapp-product-pages.md]
 ---
 
 # SIA · regras de créditos, caps e billing
@@ -14,10 +14,18 @@ Regras de medição, consumo, recarga e limites dos planos da SIA, e o que muda 
 
 ```
 créditos da ação = ceil((tokens_entrada + 5 x (tokens_saida + tokens_raciocinio)) / 10.000)   // mínimo 1
-saldo = créditos do plano (mês corrente) + recargas válidas
+cota do usuário = créditos por usuário do plano (mês corrente)
+reserva da empresa = recargas válidas (usada por quem esgota a própria cota)
 ```
 
-- O saldo é **da empresa** (pool), não do usuário. Todos os habilitados consomem do mesmo saldo.
+> **Modelo por usuário com cota individual** (Allan, 2026-10-02 · substitui o pool por empresa).
+> Cobrança por usuário habilitado/mês, mínimo de usuários por plano (Essencial 3, Profissional 5, Business 5). Cada plano define **X créditos por
+> usuário/mês**: Básico grátis 20 (até 3 usuários) · Essencial R$ 52 / 50 ·
+> Profissional R$ 155 / 150 (Mais popular) · Business R$ 415 / 400 · Enterprise sob consulta (cotas sob
+> medida, excedente R$ 1,05). Um usuário mais ativo **não consome** a cota dos colegas; sobra não passa
+> para outro nem acumula. Validação em [sia-per-seat-pricing](../product/sia-per-seat-pricing.md).
+
+- A cota é **de cada usuário**. Recargas formam a reserva da empresa, liberada para todos por padrão (**[decisão pendente]** admin escolher quem usa).
 - Cada ação tem preço fixo no catálogo; o backend registra o custo real em tokens para auditoria e recalibração trimestral.
 - Leitura de relatório já gerado (cache) é grátis. Regenerar consome de novo.
 - Falha da IA não consome (hoje relatórios descontam mesmo quando falham: corrigir).
@@ -32,14 +40,14 @@ saldo = créditos do plano (mês corrente) + recargas válidas
 | Caso | Conta |
 |---|---|
 | Créditos do plano | renovam no dia de aniversário; não acumulam para o mês seguinte |
-| Plano anual | pool mensal igual; 2 meses grátis no preço |
-| Recarga | validade de 6 meses; consumida depois do saldo do plano |
-| Ordem de consumo | plano do mês, depois recarga mais antiga |
-| Saldo insuficiente para a ação | ação bloqueada com CTA de recarga; nunca cobra parcial |
+| Plano anual | mesma cota mensal por usuário; 10% de desconto (`SIA_ANNUAL_DISCOUNT`), card mostra o preço por usuário já com desconto e o total anual do mínimo |
+| Recarga | validade de 6 meses; reserva da empresa, usada por quem esgota a cota |
+| Ordem de consumo | cota do usuário no mês, depois recarga mais antiga da reserva |
+| Cota esgotada e sem reserva | ação bloqueada só para aquele usuário, com CTA de recarga/upgrade; nunca cobra parcial |
 | Ação automática (resumo de 1:1 concluída) | não consome |
-| Upgrade no meio do ciclo | créditos do plano novo liberados na hora, cobrança pró-rata |
+| Upgrade no meio do ciclo | cota nova de cada usuário liberada na hora, cobrança pró-rata pelos usuários |
 | Downgrade | vale no próximo ciclo; recargas continuam válidas |
-| Grátis | 20 créditos/mês, 3 habilitados, sem recarga (upgrade para comprar) |
+| Grátis (Básico) | 20 créditos por usuário/mês, até 3 usuários, sem recarga (upgrade para comprar) |
 
 ## Caps e controles
 
@@ -109,7 +117,7 @@ type SiaLedgerEntry = { at: string; userId: number; action: string; module: stri
 Página `/smartapps` → SIA. Tudo mock (sem backend de créditos); trocar pela API = substituir `sia/mock.ts`.
 
 - `src/modules/admin/smartapps/sia/plans.ts` · **fonte única**: `SIA_PLANS` (Básico, Essencial, Profissional, Business, Enterprise, com `caps`), `SIA_CREDIT_PACKS`, catálogo `SIA_ACTIONS` (créditos + plano mínimo + linha do card), `SIA_ROADMAP` (Em breve), `SIA_PLAN_EXAMPLES`, equivalências, `SIA_ALERT_THRESHOLDS`, condições (`SIA_CONTRACT_TERMS`, `SIA_PACK_TERMS`). Helpers:
-  - `toSiaPricingPlans(period)` · cards mensal/anual (anual = 10× mensal, exibido ÷ 12). Básico lista os recursos dele; cards pagos mostram **só o que muda** (créditos e usuários nos stats, "acesso para todos" no Business/Enterprise, "sob medida" no Enterprise). Tudo que é comum aos pagos (recursos, Auto-CAP, assistentes, base de conhecimento) fica no bloco "Tudo isso em qualquer plano pago" (`siaPaidFeatureList`), sem repetir nos cards. Sem linha de crédito extra no card (Allan, 2026-10-01) · preço da recarga e excedente Enterprise ficam no bloco de recargas.
+  - `toSiaPricingPlans(period)` · cards mensal/anual (anual = 12 × mensal com 10% de desconto, Allan 2026-10-02). Básico lista os recursos dele; cards pagos mostram **só o que muda** (créditos e usuários nos stats, "acesso para todos" no Business/Enterprise, "sob medida" no Enterprise). Tudo que é comum aos pagos (recursos, Auto-CAP, assistentes, base de conhecimento) fica no bloco "Tudo isso em qualquer plano pago" (`siaPaidFeatureList`), sem repetir nos cards. Sem linha de crédito extra no card (Allan, 2026-10-01) · preço da recarga e excedente Enterprise ficam no bloco de recargas.
   - `packCostFor(deficit)` · menor combinação de recargas.
   - `recommendSiaPlan(créditos, habilitados, planoMínimo)` · menor custo entre plano + recargas (ou excedente Enterprise); reproduz os pontos de virada ~190, ~660, ~2.010.
   - `upgradeSuggestion(plano, uso)` · regra do estudo (plano + recargas > plano de cima, ou consumo ≥ 100% em 2 meses).
@@ -123,3 +131,14 @@ Página `/smartapps` → SIA. Tudo mock (sem backend de créditos); trocar pela 
 - `SmartAppDetail.tsx` · `PricingSection` ganhou `toolbar` (toggle `SegmentedControl` + `HelpIcon` + link do modal) e `stats` nos cards; abas da SIA: Sobre · Uso · Extrato (financeiro). Produto marcado com `creditPricing`.
 
 Decisões de produto (Allan, 2026-10-01): o plano gratuito se chama **Básico** (preço "Grátis"); não existem mais Plano Básico/PRO antigos; textos e FAQ reescritos para créditos; abas de uso já no Básico; `HelpIcon` só mostra tooltip (o DS não tem clique), o modal abre pelo link ao lado.
+
+## Onde vive · modelo por usuário (2026-10-02)
+
+Atualiza a seção acima para a cota individual:
+
+- `data.ts` · `SiaCreditPlan { pricePerSeat, creditsPerSeat, minSeats, maxSeats }` (null = sob consulta); `SiaUsageData.perUser: SiaUserUsage[]` (`quota`, `used`, `fromPack`) + `packCredits/packUsed` (reserva) + `previousMonths.exhaustedShare`. Sem saldo único.
+- `sia/plans.ts` · `SIA_SEAT_TIERS`, `SIA_MIN_SEATS_TEXT`, `minSeats` por plano, `seatsCharged`, `seatPrice`, `planMonthlyTotal(plano, usuários, período)`, `estimateForPlan` / `recommendSiaPlan(usuários, uso por pessoa)`. `nextSiaPlan`: saindo do Básico, sugere o recomendado (Profissional, o ganho são recursos e recargas); nos pagos, o próximo com cota maior. `upgradeSuggestion`: recargas do mês ≥ diferença de mensalidade no mesmo nº de usuários, ou ≥ 25% dos usuários esgotando a cota em 2 meses.
+- Cards: preço com `priceSuffix: '/usuário/mês'` (também no modal de upgrade), "mínimo de N usuários · R$ X/mês" (mínimo por plano: 3 / 5 / 5), stats "N créditos por usuário/mês" (valor exato, sem "até", Allan 2026-10-02).
+- `SiaCreditSimulator` · usuários + nível (`SegmentedControl` dos tiers) → mensalidade, cobrados × preço, anual; bloco opcional "uso de uma pessoa típica" recomenda o nível e estima recarga.
+- `SiaUsagePanel` · seção **Cota por usuário** (KPIs: habilitados, perto do limite ≥ 80%, esgotados, reserva restante + `Table` com `ProgressBar` e `Badge` de status), alertas por usuário esgotado. Gauge/StackedProgressBar removidos. Auto-CAP passa a recarregar a reserva.
+- `SiaBillingPanel` · próxima fatura = usuários cobrados × preço.

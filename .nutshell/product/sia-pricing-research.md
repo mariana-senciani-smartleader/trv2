@@ -10,6 +10,10 @@ related: [../modules/sia-credits-billing.md, ./sia-ai-catalog.md, ../patterns/sm
 
 Estudo base para os novos planos da SIA no SmartApps. Troca o modelo atual (Básico grátis com 200 prompts no total, PRO "sob consulta" cobrado como percentual do contrato) por **planos com créditos mensais**, recarga a qualquer momento e margem alta garantida por construção. Dados reais de produção de jan a set/2026.
 
+> **Atualização (Allan, 2026-10-02):** os planos fixos por empresa abaixo foram substituídos por **preço por
+> usuário/mês com cota individual** (Essencial R$ 52 · Profissional R$ 155 · Business R$ 415, 50 / 150 / 400 créditos por usuário).
+> Validação e números em [sia-per-seat-pricing](./sia-per-seat-pricing.md). Este doc fica como base do estudo.
+
 ## Achado central
 
 - A SIA fatura **R$ 50.196,71/mês** (136 clientes, SIA Assistente + SIA PRO) e o custo de IA dos clientes pagantes foi **~R$ 383 em set/2026**: margem ~99% hoje.

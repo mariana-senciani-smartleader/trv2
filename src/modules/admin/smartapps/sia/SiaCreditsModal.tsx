@@ -2,10 +2,10 @@ import { Coins } from 'lucide-react';
 import { Badge, Button, Modal, Table } from '@smartleader/ui';
 import { formatNumber } from '../format';
 import {
-  SIA_ACTIONS,
   SIA_CREDIT_DEFINITION,
   SIA_CREDIT_EXAMPLE_BASE,
   SIA_CREDIT_EXAMPLES,
+  SIA_EVERYDAY_TEXT,
   SIA_EQUIVALENCE_ACTIONS,
   SIA_EQUIVALENCE_PLANS,
   SIA_PLANS,
@@ -16,6 +16,7 @@ import {
   siaPlanRank,
   type SiaAction,
 } from './plans';
+import SiaCreditsAnimation from './SiaCreditsAnimation';
 import styles from './siaCreditsModal.module.css';
 
 interface SiaCreditsModalProps {
@@ -34,10 +35,6 @@ function planName(id: SiaAction['minPlan']): string {
 }
 
 
-/* Ações de 1 crédito · frase do dia a dia, sem repetir as que já aparecem nos exemplos. */
-const ONE_CREDIT_ACTIONS = SIA_ACTIONS
-  .filter((a) => a.credits === 1 && !a.creditsLabel)
-  .map((a, i) => (i === 0 ? a.action : a.action.charAt(0).toLowerCase() + a.action.slice(1)));
 
 const EQUIVALENCE_ROWS: EquivalenceRow[] = SIA_EQUIVALENCE_ACTIONS.map(({ actionId, label }) => {
   const action = findSiaAction(actionId);
@@ -46,7 +43,8 @@ const EQUIVALENCE_ROWS: EquivalenceRow[] = SIA_EQUIVALENCE_ACTIONS.map(({ action
     values: SIA_EQUIVALENCE_PLANS.map((planId) => {
       const plan = findSiaPlan(planId);
       if (!plan || siaPlanRank(planId) < siaPlanRank(action.minPlan)) return 'Não incluso';
-      return `até ${formatNumber(Math.floor(plan.credits / action.credits))}`;
+      const n = Math.floor((plan.creditsPerSeat ?? 0) / action.credits);
+      return n > 0 ? `até ${formatNumber(n)}` : 'Não cabe';
     }),
   };
 });
@@ -70,11 +68,9 @@ export default function SiaCreditsModal({ open, onClose }: SiaCreditsModalProps)
         <section className={styles.section} aria-labelledby="sia-credit-catalog">
           <h3 id="sia-credit-catalog" className={styles.sectionTitle}>O que dá para fazer com os créditos</h3>
           <div className={styles.oneCredit}>
-            <span className={styles.oneCreditLabel}>A partir de 1 crédito</span>
-            <p className={styles.oneCreditText}>
-              {ONE_CREDIT_ACTIONS.join(', ')}.
-            </p>
+            <p className={styles.oneCreditText}>{SIA_EVERYDAY_TEXT}</p>
           </div>
+          <SiaCreditsAnimation />
           <p className={styles.sectionHint}>
             Ações maiores usam mais créditos. Veja até quanto rende uma recarga de {formatNumber(SIA_CREDIT_EXAMPLE_BASE)} créditos:
           </p>
@@ -85,7 +81,7 @@ export default function SiaCreditsModal({ open, onClose }: SiaCreditsModalProps)
                 <li key={actionId} className={styles.amount}>
                   <span className={styles.amountQty}>até {formatNumber(Math.floor(SIA_CREDIT_EXAMPLE_BASE / action.credits))}</span>
                   <span className={styles.amountLabel}>{label}</span>
-                  <span className={styles.amountCost}>a partir de {formatNumber(action.credits)} créditos cada</span>
+                  <span className={styles.amountCost}>em média {formatNumber(action.credits)} créditos cada</span>
                 </li>
               );
             })}
@@ -96,8 +92,8 @@ export default function SiaCreditsModal({ open, onClose }: SiaCreditsModalProps)
         </section>
 
         <section className={styles.section} aria-labelledby="sia-credit-fit">
-          <h3 id="sia-credit-fit" className={styles.sectionTitle}>O que cabe no seu plano</h3>
-          <p className={styles.sectionHint}>Exemplos de um mês típico. Vale uma ação ou outra, ou qualquer mistura delas.</p>
+          <h3 id="sia-credit-fit" className={styles.sectionTitle}>O que cabe na cota de cada usuário</h3>
+          <p className={styles.sectionHint}>Cada usuário tem a própria cota do mês. Exemplos de um mês típico de uma pessoa: vale uma ação ou outra, ou qualquer mistura delas.</p>
           <ul className={styles.examples}>
             {SIA_PLANS.map((plan) => {
               const example = SIA_PLAN_EXAMPLES[plan.id];
@@ -109,7 +105,7 @@ export default function SiaCreditsModal({ open, onClose }: SiaCreditsModalProps)
                   <div className={styles.exampleHead}>
                     <span className={styles.exampleName}>{plan.name}</span>
                     <span className={styles.exampleCredits}>
-                      {plan.priceFrom ? 'a partir de ' : ''}{formatNumber(plan.credits)} créditos/mês
+                      {plan.creditsPerSeat === null ? 'cota sob medida' : `${formatNumber(plan.creditsPerSeat)} créditos por usuário/mês`}
                     </span>
                   </div>
                   {typeof example === 'string' ? (
@@ -125,7 +121,7 @@ export default function SiaCreditsModal({ open, onClose }: SiaCreditsModalProps)
                       </ul>
                       {total !== null && (
                         <span className={styles.exampleTotal}>
-                          no mínimo {formatNumber(total)} de {formatNumber(plan.credits)} créditos
+                          no mínimo {formatNumber(total)} de {formatNumber(plan.creditsPerSeat ?? 0)} créditos
                         </span>
                       )}
                     </>
@@ -135,7 +131,7 @@ export default function SiaCreditsModal({ open, onClose }: SiaCreditsModalProps)
             })}
           </ul>
 
-          <h4 className={styles.subTitle}>Equivalências rápidas (uma ação só)</h4>
+          <h4 className={styles.subTitle}>Equivalências por usuário no mês (uma ação só)</h4>
           <Table<EquivalenceRow>
             size="sm"
             rowKey="label"
@@ -144,7 +140,7 @@ export default function SiaCreditsModal({ open, onClose }: SiaCreditsModalProps)
               { key: 'label', header: 'Ação', render: (r) => r.label },
               ...SIA_EQUIVALENCE_PLANS.map((planId, i) => ({
                 key: planId,
-                header: `${planName(planId)} (${formatNumber(findSiaPlan(planId)?.credits ?? 0)})`,
+                header: `${planName(planId)} (${formatNumber(findSiaPlan(planId)?.creditsPerSeat ?? 0)})`,
                 align: 'right' as const,
                 render: (r: EquivalenceRow) => r.values[i],
               })),

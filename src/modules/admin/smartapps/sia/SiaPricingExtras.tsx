@@ -6,8 +6,9 @@ import { formatBRL, formatNumber } from '../format';
 import SiaCreditSimulator from './SiaCreditSimulator';
 import PackSuccess from './PackSuccess';
 import {
-  SIA_ANNUAL_MONTHS_CHARGED,
+  SIA_ANNUAL_DISCOUNT_LABEL,
   SIA_CREDIT_PACKS,
+  SIA_MIN_SEATS_TEXT,
   SIA_PACK_MODAL_COPY,
   SIA_PACK_TERMS,
   SIA_PLANS,
@@ -42,15 +43,16 @@ export default function SiaPricingExtras({ activePlanId, onRequestPlan, onPackPu
   return (
     <div className={styles.stack}>
       <p className={styles.footnote}>
-        Valores mensais. No plano anual você paga {SIA_ANNUAL_MONTHS_CHARGED} meses e usa 12. Os créditos do plano
-        renovam todo mês e não acumulam. Recargas valem {validity} meses e são usadas depois do saldo do plano.
+        Valores por usuário habilitado, por mês, com mínimo de usuários cobrados ({SIA_MIN_SEATS_TEXT}). No plano anual
+        você tem {SIA_ANNUAL_DISCOUNT_LABEL}. A cota de cada usuário renova todo mês e não acumula. Recargas
+        valem {validity} meses e formam a reserva da empresa, usada por quem esgota a própria cota.
       </p>
 
       <section className={styles.included} aria-labelledby="sia-included-title">
         <div className={styles.includedHead}>
           <h3 id="sia-included-title" className={styles.includedTitle}>Tudo isso em qualquer plano pago</h3>
           <p className={styles.includedSubtitle}>
-            Todos os recursos de IA da SIA nos planos pagos. O que muda é só a quantidade de créditos e de usuários.
+            Todos os recursos de IA da SIA nos planos pagos. O que muda é só quantos créditos cada usuário tem por mês.
           </p>
         </div>
         <ul className={styles.includedList}>
@@ -72,7 +74,7 @@ export default function SiaPricingExtras({ activePlanId, onRequestPlan, onPackPu
         <div className={styles.packsHead}>
           <h3 id="sia-packs-title" className={styles.packsTitle}>Precisa de mais créditos?</h3>
           <p className={styles.packsSubtitle}>
-            Recarregue a qualquer momento, em qualquer plano pago. Os créditos valem por {validity} meses.
+            Quando um usuário esgota a cota do mês, ele usa a reserva de recargas da empresa. Recarregue a qualquer momento, em qualquer plano pago. Os créditos valem por {validity} meses.
           </p>
         </div>
         <ul className={styles.packList}>
@@ -93,7 +95,7 @@ export default function SiaPricingExtras({ activePlanId, onRequestPlan, onPackPu
           ) : (
             <>
               <p className={styles.packsNote}>
-                As recargas estão disponíveis em qualquer plano pago. No {activePlan?.name ?? 'plano atual'}, faça upgrade para ter mais créditos.
+                As recargas estão disponíveis em qualquer plano pago. No {activePlan?.name ?? 'plano atual'}, faça upgrade para comprar recargas para a reserva da empresa.
               </p>
               {FIRST_PAID && (
                 <Button variant="secondary" onClick={() => onRequestPlan(FIRST_PAID.id)}>

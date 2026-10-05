@@ -57,12 +57,14 @@ import SiaPricingExtras from './sia/SiaPricingExtras';
 import PackSuccess from './sia/PackSuccess';
 import { SIA_ACTION_COUNT } from './sia/copy';
 import {
+  SIA_ANNUAL_DISCOUNT_LABEL,
   SIA_CONTRACT_TERMS,
   SIA_CREDIT_DEFINITION,
   SIA_CREDIT_PACKS,
   SIA_PACK_MODAL_COPY,
   SIA_PACK_TERMS,
   findSiaPlan,
+  planMonthlyTotal,
   siaPacksAsCapPackages,
   toSiaPricingPlans,
 } from './sia/plans';
@@ -2307,7 +2309,7 @@ function PricingSection({
                     <PlanPrice value={plan.monthlyPrice} />
                   </span>
                   {showSuffix && (
-                    <span className={styles.pricingPlanPriceSuffix}>/mês</span>
+                    <span className={styles.pricingPlanPriceSuffix}>{plan.priceSuffix ?? '/mês'}</span>
                   )}
                 </div>
                 {plan.priceSecondary && (
@@ -2490,7 +2492,7 @@ function PricingSection({
                           <div className={`${styles.planComparisonCard} ${styles.planComparisonFrom}`}>
                             <span className={styles.planComparisonLabel}>Plano atual</span>
                             <strong className={styles.planComparisonName}>{activePlan.name}</strong>
-                            <span className={styles.planComparisonPrice}>{activePlan.monthlyPrice}</span>
+                            <span className={styles.planComparisonPrice}>{activePlan.monthlyPrice}{activePlan.priceSuffix && <small> {activePlan.priceSuffix}</small>}</span>
                             {activePlan.priceSecondary && (
                               <span className={styles.planComparisonSecondary}>{activePlan.priceSecondary}</span>
                             )}
@@ -2501,7 +2503,7 @@ function PricingSection({
                           <div className={`${styles.planComparisonCard} ${styles.planComparisonTo}`}>
                             <span className={styles.planComparisonLabel}>Novo plano</span>
                             <strong className={styles.planComparisonName}>{pendingPlan.name}</strong>
-                            <span className={styles.planComparisonPrice}>{pendingPlan.monthlyPrice}</span>
+                            <span className={styles.planComparisonPrice}>{pendingPlan.monthlyPrice}{pendingPlan.priceSuffix && <small> {pendingPlan.priceSuffix}</small>}</span>
                             {pendingPlan.priceSecondary && (
                               <span className={styles.planComparisonSecondary}>{pendingPlan.priceSecondary}</span>
                             )}
@@ -2511,7 +2513,7 @@ function PricingSection({
                         <div className={`${styles.planComparisonCard} ${styles.planComparisonTo}`}>
                           <span className={styles.planComparisonLabel}>Plano selecionado</span>
                           <strong className={styles.planComparisonName}>{pendingPlan.name}</strong>
-                          <span className={styles.planComparisonPrice}>{pendingPlan.monthlyPrice}</span>
+                          <span className={styles.planComparisonPrice}>{pendingPlan.monthlyPrice}{pendingPlan.priceSuffix && <small> {pendingPlan.priceSuffix}</small>}</span>
                           {pendingPlan.priceSecondary && (
                             <span className={styles.planComparisonSecondary}>{pendingPlan.priceSecondary}</span>
                           )}
@@ -2780,11 +2782,14 @@ export default function SmartAppDetail({ product, icon, onBack }: SmartAppDetail
   });
   const [siaLedger] = useState<SiaLedgerEntry[]>(() => {
     const plan = product.creditPricing ? findSiaPlan(activePlanId) : undefined;
-    return plan ? buildSiaLedger(plan, buildSiaUsage(plan).usedFromPlan) : [];
+    if (!plan) return [];
+    const usage = buildSiaUsage(plan);
+    const active = usage.perUser.filter((u) => u.used + u.fromPack > 0);
+    return buildSiaLedger(plan, active.reduce((sum, u) => sum + u.used + u.fromPack, 0), active.map((u) => u.userName));
   });
   const [siaBilling, setSiaBilling] = useState<BillingData | null>(() => {
     const plan = product.creditPricing ? findSiaPlan(activePlanId) : undefined;
-    return plan ? { statement: buildSiaStatement(plan), capPackages: siaPacksAsCapPackages() } : null;
+    return plan ? { statement: buildSiaStatement(plan, buildSiaUsage(plan).seatsEnabled), capPackages: siaPacksAsCapPackages() } : null;
   });
   const pricingRef = useRef<HTMLElement>(null);
 
@@ -2837,12 +2842,15 @@ export default function SmartAppDetail({ product, icon, onBack }: SmartAppDetail
     const prevSiaPlan = product.creditPricing ? findSiaPlan(activePlanId) : undefined;
     const nextSiaPlan = product.creditPricing ? findSiaPlan(nextId) : undefined;
     if (nextSiaPlan) {
-      /* Upgrade libera os créditos do plano novo na hora (cobrança proporcional · mock). */
-      setSiaUsage((prev) => (prev ? { ...prev, planCredits: nextSiaPlan.credits } : buildSiaUsage(nextSiaPlan)));
+      /* Upgrade libera a nova cota por usuário na hora (cobrança proporcional · mock).
+         Saindo do Básico, a empresa habilita mais usuários · o mock recria o uso. */
+      const nextUsage = buildSiaUsage(nextSiaPlan);
+      setSiaUsage((prev) => (prev ? { ...nextUsage, packCredits: prev.packCredits + nextUsage.packCredits } : nextUsage));
       setSiaBilling((prev) => {
         /* Upgrade no meio do ciclo · cobra a diferença proporcional aos dias até a
            renovação. Saindo do Básico não existe histórico pago: o extrato começa aqui. */
-        const diff = nextSiaPlan.monthlyPrice - (prevSiaPlan?.monthlyPrice ?? 0);
+        const seats = nextUsage.seatsEnabled;
+        const diff = planMonthlyTotal(nextSiaPlan, seats) - (prevSiaPlan ? planMonthlyTotal(prevSiaPlan, seats) : 0);
         const renewsAt = new Date(siaUsage?.renewsAt ?? SIA_MOCK_TODAY).getTime();
         const remaining = Math.min(1, Math.max(0, (renewsAt - new Date(SIA_MOCK_TODAY).getTime()) / (30 * 24 * 60 * 60 * 1000)));
         const prorata: BillingEntry[] = diff > 0
@@ -2850,7 +2858,7 @@ export default function SmartAppDetail({ product, icon, onBack }: SmartAppDetail
               id: `sia-upgrade-${Date.now()}`,
               date: SIA_MOCK_TODAY,
               type: 'subscription',
-              description: `Upgrade para o ${nextSiaPlan.name} · cobrança proporcional`,
+              description: `Upgrade para o ${nextSiaPlan.name} · ${seats} usuários · cobrança proporcional`,
               amount: Math.round(diff * remaining * 100) / 100,
               addedBy: 'Ana Silva',
               status: 'pending',
@@ -3401,7 +3409,7 @@ export default function SmartAppDetail({ product, icon, onBack }: SmartAppDetail
                           onChange={setSiaPeriod}
                           options={[
                             { value: 'monthly', label: 'Mensal' },
-                            { value: 'annual', label: 'Anual · 2 meses grátis' },
+                            { value: 'annual', label: `Anual · ${SIA_ANNUAL_DISCOUNT_LABEL}` },
                           ]}
                         />
                         <span className={styles.pricingToolbarHelp}>
@@ -3419,7 +3427,7 @@ export default function SmartAppDetail({ product, icon, onBack }: SmartAppDetail
                         onPackPurchased={handleSiaPackPurchased}
                       />
                     ),
-                    successText: 'Plano ativo. Vamos levar você para a gestão de uso, com o saldo de créditos do mês.',
+                    successText: 'Plano ativo. Vamos levar você para a gestão de uso, com a cota de cada usuário no mês.',
                     terms: SIA_CONTRACT_TERMS,
                     fluid: true,
                   })}
@@ -3516,7 +3524,7 @@ export default function SmartAppDetail({ product, icon, onBack }: SmartAppDetail
             />
           )}
 
-          {/* SIA · uso do saldo de créditos */}
+          {/* SIA · uso das cotas por usuário */}
           {showTabs && activeTab === 'usage' && activeSiaPlan && siaUsage && (
             <SiaUsagePanel
               plan={activeSiaPlan}
