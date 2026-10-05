@@ -66,27 +66,36 @@ export interface EmailMessage {
 
 export type EmailMessages = Record<AnniversaryTypeKey, EmailMessage>;
 
-/* Os placeholders dos defaults vão como texto (`{name}`), não como chip. O
-   editor destaca só o que virou nó, mas o preview embrulha token solto no mesmo
-   span (ver prepareEmailHtml) · e digitar `{` em cima do texto substitui pelo
-   chip de verdade. */
+/**
+ * Variável no formato que o `SiaTextEditor` reconhece como chip.
+ *
+ * O corpo padrão **precisa** vir assim: token escrito como texto puro entra no
+ * editor como texto comum, e a tela acabava mostrando dois visuais pra mesma
+ * coisa (texto cru no padrão, chip no que o usuário insere). O `parseHTML` do nó
+ * casa por `span[data-sia-variable]`, então este é o contrato.
+ */
+const chip = (key: EmailVariableKey): string =>
+  `<span data-sia-variable="${key}">{${key}}</span>`;
+
+/* O assunto segue com token em texto puro · é um Input, não rich text, e quem
+   destaca ali é o preview (VariableText). */
 export const DEFAULT_EMAIL_MESSAGES: EmailMessages = {
   birthday: {
     subject: 'Hoje é aniversário de {name}!',
     body:
-      '<p>A equipe {team} deseja um feliz aniversário para {name}.</p>' +
+      `<p>A equipe ${chip('team')} deseja um feliz aniversário para ${chip('name')}.</p>` +
       '<p>Passe lá para dar os parabéns.</p>',
   },
   company: {
     subject: '{name} completa {company_tenure} de casa hoje',
     body:
-      '<p>Hoje {name} completa {company_tenure} de Smartleader.</p>' +
-      '<p>A equipe {team} agradece a caminhada até aqui.</p>',
+      `<p>Hoje ${chip('name')} completa ${chip('company_tenure')} de Smartleader.</p>` +
+      `<p>A equipe ${chip('team')} agradece a caminhada até aqui.</p>`,
   },
   role: {
     subject: '{name} comemora {job_role_tenure} como {job_role}',
     body:
-      '<p>Hoje {name} completa {job_role_tenure} no cargo de {job_role}.</p>' +
-      '<p>Parabéns da equipe {team}.</p>',
+      `<p>Hoje ${chip('name')} completa ${chip('job_role_tenure')} no cargo de ${chip('job_role')}.</p>` +
+      `<p>Parabéns da equipe ${chip('team')}.</p>`,
   },
 };
