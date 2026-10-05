@@ -1,5 +1,6 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { BrowserRouter } from 'react-router';
 import './styles/global.css';
 import '@smartleader/ui/styles.css';
 /* Tokens legacy do sml-ui · `--sl-color-*` exigidos pelos componentes legacy
@@ -20,11 +21,13 @@ import { NewsPopProvider } from './contexts/NewsPopProvider';
 import { NotificationCentralProvider } from './contexts/NotificationCentralProvider';
 import { OnboardingProvider } from './contexts/OnboardingProvider';
 import { SiaBridge } from './contexts/SiaBridge';
+import { VisibilityFlagsProvider } from './modules/shared/hierarquia/context/VisibilityFlagsProvider';
 import App from './App.tsx';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <CompanyDefaultsProvider>
+    <BrowserRouter>
+      <CompanyDefaultsProvider>
       <LanguageProvider>
         <ThemeProvider>
           <FontFamilyProvider>
@@ -37,9 +40,14 @@ createRoot(document.getElementById('root')!).render(
                         <NewsPopProvider>
                           <NotificationCentralProvider>
                             <OnboardingProvider>
-                              <SiaBridge>
-                                <App />
-                              </SiaBridge>
+                              {/* Hoisted acima do SiaBridge · a navegação (useNavigationItems)
+                                  lê as flags pra esconder o Organograma do menu do colaborador
+                                  quando o módulo está OFF. Persiste em localStorage. */}
+                              <VisibilityFlagsProvider>
+                                <SiaBridge>
+                                  <App />
+                                </SiaBridge>
+                              </VisibilityFlagsProvider>
                             </OnboardingProvider>
                           </NotificationCentralProvider>
                         </NewsPopProvider>
@@ -52,6 +60,7 @@ createRoot(document.getElementById('root')!).render(
           </FontFamilyProvider>
         </ThemeProvider>
       </LanguageProvider>
-    </CompanyDefaultsProvider>
+      </CompanyDefaultsProvider>
+    </BrowserRouter>
   </StrictMode>,
 );

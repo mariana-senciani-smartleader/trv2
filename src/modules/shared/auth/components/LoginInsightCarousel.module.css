@@ -1,0 +1,57 @@
+.carousel {
+  position: relative;
+  width: 100%;
+  height: 232px;
+  color: #273a3c;
+  pointer-events: auto;
+  isolation: isolate;
+}
+
+.stack { position: absolute; inset: 0; }
+
+.card {
+  position: absolute;
+  inset: 0;
+  padding: 18px;
+  border: 1px solid rgb(255 255 255 / 88%);
+  border-radius: 16px;
+  background: #fffffff5;
+  box-shadow: 0 12px 32px rgb(9 34 31 / 14%);
+  transform-origin: center bottom;
+  transition: transform 650ms cubic-bezier(.22, 1, .36, 1), opacity 450ms ease;
+}
+
+:is(.card, .stepButton)[data-theme='plan'] { --accent: #4a78d6; --tint: #edf2fc; }
+:is(.card, .stepButton)[data-theme='do'] { --accent: #bf6519; --tint: #fff3e5; }
+:is(.card, .stepButton)[data-theme='check'] { --accent: #267963; --tint: #eaf6f1; }
+:is(.card, .stepButton)[data-theme='act'] { --accent: #7d58b5; --tint: #f3edfc; }
+.card[data-depth='0'] { z-index: 4; transform: none; opacity: 1; }
+.card[data-depth='1'] { z-index: 3; transform: translate(6px, -22px) scale(.96) rotate(1deg); opacity: .8; }
+.card[data-depth='2'] { z-index: 2; transform: translate(-5px, -43px) scale(.92) rotate(-1deg); opacity: .55; }
+.card[data-depth='3'] { z-index: 1; transform: translate(3px, -64px) scale(.88) rotate(.5deg); opacity: .35; }
+.cardContent { transition: opacity 200ms ease; }
+.card:not([data-depth='0']) .cardContent { opacity: 0; visibility: hidden; }
+.card[data-depth='0'] .cardContent { opacity: 1; visibility: visible; transition-delay: 120ms; }
+
+.cardHeading { display: flex; align-items: center; gap: 8px; }
+.cardHeading h3 { margin: 0; font-size: 13px; font-weight: 700; line-height: 1.4; }
+.phase { display: block; color: var(--accent); font-size: 9px; font-weight: 700; line-height: 1.4; text-transform: uppercase; letter-spacing: .12em; }
+.stepNumber { margin-left: auto; color: #899294; font-size: 9px; white-space: nowrap; }
+.icon { display: grid; place-items: center; width: 32px; height: 32px; flex-shrink: 0; border-radius: 9px; color: var(--accent); background: var(--tint); }
+.metric { margin: 14px 0 0; font-size: 38px; font-weight: 700; line-height: 1.05; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+.metric > span { margin-left: 4px; font-size: 23px; font-weight: 600; }
+.card[data-theme='act'] .metric { font-size: 32px; line-height: 1.25; }
+.description { min-height: 36px; margin: 8px 0 0; color: #68777b; font-size: 12px; line-height: 1.5; }
+.example { display: inline-block; margin-top: 9px; padding: 3px 7px; border-radius: 5px; color: var(--accent); background: var(--tint); font-size: 9px; line-height: 1.4; }
+
+.controls { position: absolute; z-index: 5; right: 16px; bottom: 13px; left: 18px; display: flex; align-items: center; gap: 7px; border-top: 1px solid #eef1f0; padding-top: 8px; }
+.note { margin-right: auto; color: #899294; font-size: 9px; line-height: 1.4; white-space: nowrap; }
+.steps { display: flex; align-items: center; gap: 1px; }
+.stepButton, .playback { display: grid; place-items: center; flex-shrink: 0; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #71817e; font-size: 10px; font-weight: 700; cursor: pointer; }
+.stepButton[aria-pressed='true'] { color: var(--accent); background: var(--tint); }
+.stepButton:hover, .playback:hover { background: #eff4f2; }
+.stepButton:focus-visible, .playback:focus-visible { outline: 2px solid #397adb; outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .card, .cardContent { transition: none; }
+}

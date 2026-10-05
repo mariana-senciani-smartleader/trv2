@@ -1,0 +1,101 @@
+/* ================================================
+   Admission Usage Panel (SmartBoarding) · card do
+   plano/ciclo · o resto reusa usagePanel.module.css
+   ================================================ */
+
+.planCard {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-xl);
+  padding: var(--sl-spacing-xl);
+  background-color: var(--sl-bg-primary);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-lg);
+}
+
+@media (max-width: 900px) {
+  .planCard {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+.planIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--sl-radius-md);
+  background-color: var(--sl-brand-50);
+  color: var(--sl-brand-600);
+  flex-shrink: 0;
+}
+
+.planText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.planName {
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.planMeta {
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+  line-height: 20px;
+}
+
+.planActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sl-spacing-md);
+}
+
+.actionSecondary,
+.actionPrimary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  padding: var(--sl-spacing-sm) var(--sl-spacing-lg);
+  border-radius: var(--sl-radius-md);
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+.actionSecondary {
+  background-color: var(--sl-bg-primary);
+  color: var(--sl-text-secondary);
+  border: 1px solid var(--sl-border-primary);
+}
+
+.actionSecondary:hover {
+  background-color: var(--sl-bg-secondary);
+}
+
+.actionPrimary {
+  background-color: var(--sl-brand-600);
+  color: var(--sl-color-white);
+  border: 1px solid var(--sl-brand-600);
+}
+
+.actionPrimary:hover {
+  background-color: var(--sl-brand-700);
+  border-color: var(--sl-brand-700);
+}
+
+.actionSecondary:focus-visible,
+.actionPrimary:focus-visible {
+  outline: 2px solid var(--sl-brand-500);
+  outline-offset: 2px;
+}

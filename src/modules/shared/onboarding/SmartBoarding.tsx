@@ -43,14 +43,14 @@ export function SmartBoarding() {
           </div>
           <div className={styles.placeholderBadge}>Fase 2 · em breve</div>
           <h1 className={styles.placeholderTitle}>
-            Smart Boarding pra <em className={styles.placeholderAccent}>quem lidera a empresa</em>
+            Onboarding pra <em className={styles.placeholderAccent}>quem lidera a empresa</em>
           </h1>
           <p className={styles.placeholderBody}>
             O fluxo de admin tem outra cara · coleta dados básicos da empresa, configura preferências
             iniciais e dá um tour rápido pela ferramenta. Ainda estamos desenhando essa parte com calma.
           </p>
           <p className={styles.placeholderBody}>
-            Por enquanto, o Smart Boarding está disponível pros perfis Líder e Colaborador. Troque o
+            Por enquanto, o Onboarding está disponível pros perfis Líder e Colaborador. Troque o
             profile pela DevFloatingBar pra ver o fluxo do colaborador novo.
           </p>
           <button type="button" className={styles.btnPrimary} onClick={exit}>

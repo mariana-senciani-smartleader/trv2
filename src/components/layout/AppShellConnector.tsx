@@ -3,10 +3,10 @@ import {
   Compass,
   Key,
   LogOut,
-  Network,
   Settings,
   SlidersHorizontal,
   User,
+  Wrench,
 } from 'lucide-react';
 import {
   AppShell,
@@ -16,7 +16,10 @@ import {
   Icon,
   NewsPop,
   PreferencesModal,
+  TopMenu,
 } from '@smartleader/ui';
+import immersiveStyles from './AppShellImmersive.module.css';
+import { usePathname } from '../../modules/admin/treinamento/universidade/lib/next-navigation-shim';
 import type { CommunicationHubItem } from '@smartleader/ui';
 import BR from 'country-flag-icons/react/3x2/BR';
 import ES from 'country-flag-icons/react/3x2/ES';
@@ -25,7 +28,9 @@ import DE from 'country-flag-icons/react/3x2/DE';
 import type { LinkedAccount } from '../../contexts/LinkedAccountsContext';
 import { NotificationCentralModal } from '../../modules/admin/notification-central';
 import { useCompanyDefaults } from '../../hooks/useCompanyDefaults';
+import { useDevMode } from '../../hooks/useDevMode';
 import { useFontFamily } from '../../hooks/useFontFamily';
+import type { FontFamily } from '../../contexts/FontFamilyContext';
 import { useLanguage } from '../../hooks/useLanguage';
 import { useLinkedAccounts } from '../../hooks/useLinkedAccounts';
 import { useNavigation } from '../../hooks/useNavigation';
@@ -52,6 +57,7 @@ const ROLE_LABELS = {
 const FONT_OPTIONS = [
   { id: 'inter', name: 'Inter', family: "'Inter', sans-serif", preview: 'A tipografia define a personalidade.' },
   { id: 'nunito-sans', name: 'Nunito Sans', family: "'Nunito Sans', sans-serif", preview: 'A tipografia define a personalidade.' },
+  { id: 'matter', name: 'Matter', family: "'Matter', 'Hanken Grotesk', sans-serif", preview: 'A tipografia define a personalidade.' },
 ];
 
 const FLAG_STYLE: CSSProperties = { width: 21, height: 14, borderRadius: 3, display: 'block' };
@@ -87,8 +93,12 @@ export default function AppShellConnector({
   const { variant: sidebarVariant, setVariant: setSidebarVariant, isModern, isCollapsed, toggleCollapsed } = useSidebarVariant();
   const { isOpen: newsOpen, variant: newsVariant, dismiss: dismissNews } = useNewsPop();
   const { activeAccount, otherAccounts, isAdmin, removeAccount } = useLinkedAccounts();
-  const { activeModuleId, navigateTo } = useNavigation();
+  const { activeModuleId, navigateTo, navigateToSub } = useNavigation();
   const { mainNavItems, footerNavItems } = useNavigationItems();
+  /* Studio UC é fullscreen no conteúdo · o SideMenu global some pra não
+     competir com o painel Design | Páginas do editor. */
+  const pathname = usePathname();
+  const hideSideMenu = /^\/studio\/(create(?:-academy)?|preview\/[^/]+|academy\/[^/]+)\/?$/.test(pathname);
   const { open: openSia } = useSiaActions();
   const { currentProfile } = useProfile();
   const { isOpen: notifOpen, close: closeNotif } = useNotificationCentral();
@@ -99,6 +109,7 @@ export default function AppShellConnector({
     setLanguageDefault,
     setSidebarVariantDefault,
   } = useCompanyDefaults();
+  const { isDevMode, barOpen, openBar, siaEnabled } = useDevMode();
 
   const communicationItems: CommunicationHubItem[] = [
     {
@@ -128,6 +139,14 @@ export default function AppShellConnector({
       ),
       iconColor: 'var(--sl-sia-tone-orange)',
       href: 'https://wa.me/5511963033550',
+      external: true,
+    },
+    {
+      id: 'central-ajuda',
+      label: 'Central de Ajuda',
+      icon: <Icon name="life-buoy-01" variant="duo" size={20} />,
+      iconColor: 'var(--sl-sia-tone-gray)',
+      href: 'https://help.smartleader.com.br/',
       external: true,
     },
     {
@@ -198,65 +217,82 @@ export default function AppShellConnector({
     ? `Gerenciar contas (${otherAccounts.length + 1})`
     : 'Gerenciar conta';
 
+  const topMenuProps = {
+    logoUrl: '/assets/logos/smartleader-logo.svg',
+    user: { name: 'Bruno Delorence', avatarUrl: '/assets/avatar-default.jpg' },
+    avatarPrimaryItems,
+    avatarSecondaryItems,
+    avatarAccount: {
+      label: `${activeAccount.company.name} · ${ROLE_LABELS[activeAccount.role]}`,
+      actionLabel: accountActionLabel,
+      onClick: () => setAccountModalOpen(true),
+    },
+    onSiaClick: siaEnabled ? openSia : undefined,
+    /* Dev-only · reabre a DevFloatingBar quando ela foi fechada. Some
+       assim que a barra volta. leftAction fica livre fora do dev mode. */
+    leftAction: isDevMode && !barOpen
+      ? {
+          icon: <Wrench size={20} strokeWidth={2} />,
+          ariaLabel: 'Reabrir barra de desenvolvedor',
+          onClick: openBar,
+        }
+      : undefined,
+    avisosOpen: newsOpen,
+    avisosSlot: (
+      <NewsPop
+        variant={newsVariant}
+        browserControlsUrl="/assets/news/browser-controls.svg"
+        iphoneMockupUrl="/assets/news/iphone-mockup.svg"
+        onClose={dismissNews}
+      />
+    ),
+    /* Sem SideMenu · Ajuda fica no TopMenu mesmo no variant Modern. */
+    hideHelp: isModern && !hideSideMenu,
+    onHelpClick: () => setHelpOpen(true),
+    helpIcon: <Icon name="messages-square" variant="single" size={20} strokeWidth={1.67} />,
+  };
+
+  const shell = hideSideMenu ? (
+    <div className={immersiveStyles.shell}>
+      <TopMenu {...topMenuProps} />
+      <div className={immersiveStyles.body}>
+        <div className={immersiveStyles.main}>
+          <div className={immersiveStyles.content}>{children}</div>
+        </div>
+      </div>
+    </div>
+  ) : (
+    <AppShell
+      topMenu={topMenuProps}
+      sideMenu={{
+        variant: sidebarVariant,
+        mainNavItems,
+        footerNavItems,
+        activeId: activeModuleId,
+        onSelect: navigateTo,
+        onSubMenuSelect: navigateToSub,
+        isCollapsed,
+        onToggleCollapsed: toggleCollapsed,
+        supportSlot: (
+          <CommunicationHub
+            items={communicationItems}
+            role={currentProfile}
+            userName={userFirstName}
+            headerIcon={<Icon name="messages-square" variant="single" size={24} strokeWidth={1.67} />}
+            triggerIcon={<Icon name="messages-square" variant="single" size={20} strokeWidth={1.67} />}
+            compact
+          />
+        ),
+      }}
+      subHeader={{ variant: subHeaderVariant, tabs }}
+    >
+      {children}
+    </AppShell>
+  );
+
   return (
     <>
-      <AppShell
-        topMenu={{
-          logoUrl: '/assets/logos/smartleader-logo.svg',
-          user: { name: 'Bruno Delorence', avatarUrl: '/assets/avatar-default.jpg' },
-          avatarPrimaryItems,
-          avatarSecondaryItems,
-          avatarAccount: {
-            label: `${activeAccount.company.name} · ${ROLE_LABELS[activeAccount.role]}`,
-            actionLabel: accountActionLabel,
-            onClick: () => setAccountModalOpen(true),
-          },
-          /* Colaborador acessa o organograma direto pelo header · saiu do
-             sidemenu pra não ocupar espaço de menu lateral. */
-          leftAction: currentProfile === 'collaborator'
-            ? {
-                icon: <Network size={22} color="#F9FAFB" strokeWidth={1.5} />,
-                ariaLabel: 'Organograma',
-                onClick: () => navigateTo('hierarquia'),
-              }
-            : undefined,
-          onSiaClick: openSia,
-          avisosOpen: newsOpen,
-          avisosSlot: (
-            <NewsPop
-              variant={newsVariant}
-              browserControlsUrl="/assets/news/browser-controls.svg"
-              iphoneMockupUrl="/assets/news/iphone-mockup.svg"
-              onClose={dismissNews}
-            />
-          ),
-          hideHelp: isModern,
-          onHelpClick: () => setHelpOpen(true),
-          helpIcon: <Icon name="messages-square" variant="single" size={20} strokeWidth={1.67} />,
-        }}
-        sideMenu={{
-          variant: sidebarVariant,
-          mainNavItems,
-          footerNavItems,
-          activeId: activeModuleId,
-          onSelect: navigateTo,
-          isCollapsed,
-          onToggleCollapsed: toggleCollapsed,
-          supportSlot: (
-            <CommunicationHub
-              items={communicationItems}
-              role={currentProfile}
-              userName={userFirstName}
-              headerIcon={<Icon name="messages-square" variant="single" size={24} strokeWidth={1.67} />}
-              triggerIcon={<Icon name="messages-square" variant="single" size={20} strokeWidth={1.67} />}
-              compact
-            />
-          ),
-        }}
-        subHeader={{ variant: subHeaderVariant, tabs }}
-      >
-        {children}
-      </AppShell>
+      {shell}
 
       {/* Preferências · pessoal pra todos os roles (admin igual aos demais). */}
       <PreferencesModal
@@ -296,7 +332,7 @@ export default function AppShellConnector({
             onHeaderColorsChange: setHeaderColors,
             fontOptions: FONT_OPTIONS,
             fontFamily,
-            onFontFamilyChange: (id: string) => setFontFamily(id as 'inter' | 'nunito-sans'),
+            onFontFamilyChange: (id: string) => setFontFamily(id as FontFamily),
           }}
           defaults={{
             themeDefault: companyDefaults.theme,
@@ -323,11 +359,10 @@ export default function AppShellConnector({
         onRemove={removeAccount}
       />
 
-      {/* Fale conosco · no menu Classic não há card de suporte na sidebar,
-          então o ícone Ajuda do TopMenu abre a mesma modal (controlado,
-          sem trigger próprio). No Modern, o CommunicationHub vive no
-          supportSlot da sidebar. */}
-      {!isModern && (
+      {/* Fale conosco · Classic (ou qualquer shell sem SideMenu) abre pelo
+          ícone Ajuda do TopMenu. No Modern com sidebar, o Hub vive no
+          supportSlot. */}
+      {(!isModern || hideSideMenu) && (
         <CommunicationHub
           items={communicationItems}
           role={currentProfile}

@@ -1,0 +1,164 @@
+/* SIA · modal "Como funcionam os créditos" · tokens only, dark-safe */
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-4xl);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-lg);
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.subTitle {
+  margin: var(--sl-spacing-lg) 0 0;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.sectionHint {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}
+
+.credits {
+  font-weight: var(--sl-font-semibold);
+  font-variant-numeric: tabular-nums;
+  color: var(--sl-text-primary);
+  white-space: nowrap;
+}
+
+.examples {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--sl-spacing-lg);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.example {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+  padding: var(--sl-spacing-lg) var(--sl-spacing-xl);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-lg);
+  background-color: var(--sl-bg-primary);
+}
+
+.exampleHead {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.exampleName {
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.exampleCredits {
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-brand-600);
+}
+
+.exampleList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-secondary);
+}
+
+.exampleList strong {
+  font-variant-numeric: tabular-nums;
+  color: var(--sl-text-primary);
+}
+
+.exampleText {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  line-height: 20px;
+  color: var(--sl-text-secondary);
+}
+
+.exampleTotal {
+  margin-top: auto;
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-quaternary);
+}
+
+/* "O que dá para fazer" · 1 crédito em frase + quantidades por recarga */
+.oneCredit {
+  display: flex;
+  flex-direction: column;
+}
+
+.oneCreditText {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  line-height: 22px;
+  color: var(--sl-text-secondary);
+}
+
+.amounts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sl-spacing-lg);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (max-width: 800px) {
+  .amounts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.amount {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--sl-spacing-lg) var(--sl-spacing-xl);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-lg);
+}
+
+.amountQty {
+  font-family: var(--sl-font-family-display);
+  font-size: var(--sl-display-xs);
+  font-weight: var(--sl-font-bold);
+  line-height: 32px;
+  font-variant-numeric: tabular-nums;
+  color: var(--sl-text-primary);
+}
+
+.amountLabel {
+  font-size: var(--sl-text-sm);
+  line-height: 20px;
+  color: var(--sl-text-secondary);
+}
+
+.amountCost {
+  margin-top: var(--sl-spacing-xs);
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-quaternary);
+}

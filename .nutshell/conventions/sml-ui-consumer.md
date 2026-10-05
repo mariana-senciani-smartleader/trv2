@@ -175,3 +175,74 @@ Feito e homologado (8/8 do CI verdes). Dois pega-ratão do pnpm 10/11 que **não
 - **pnpm 10+ bloqueia postinstall de deps** por segurança (`ERR_PNPM_IGNORED_BUILDS`). O `esbuild` (usado pelo Vite) precisa rodar build · aprovar via `allowBuilds: { esbuild: true }` no `pnpm-workspace.yaml` (o pnpm scaffolda o bloco sozinho no primeiro install).
 - Em ambiente sem TTY (scripts), o primeiro install pós-bump pede confirmação pra purgar `node_modules` do formato antigo · usar `--config.confirmModulesPurge=false`.
 - `lockfileVersion` continuou `'9.0'` (pnpm 11 não mudou o formato) · diff de lockfile foi mínimo.
+
+## Guardrail · sincronia de componentes (evita crash na inicialização)
+
+**Problema**: o Nutshell consome `@smartleader/ui` via yalc (`file:.yalc`). Se um componente novo é adicionado no sml-ui mas o pacote do Nutshell não é atualizado (dist do yalc stale, ou versão publicada antiga), o `import { NovoComponente }` resolve `undefined` e a app/SIA quebra na inicialização com erro críptico.
+
+**Guardrail** (`scripts/check-sml-ui-exports.mjs` · `npm run check:sml-ui`):
+- Lê os exports de runtime de `node_modules/@smartleader/ui/dist/index.js` (símlink do `.yalc` no modo local · pacote publicado no modo registry · vale nos 2 modos).
+- Varre `src/**/*.{ts,tsx}` e coleta todo **import de valor** de `@smartleader/ui` (ignora `import type` · tipos são pegos pelo tsc, não causam crash de init).
+- Falha (exit 1) com mensagem acionável se algum import não existe no pacote instalado.
+- Roda automático em **`predev`** e **`prebuild`** · então `npm run dev` / `npm run build` / `nutshell:wake` falham cedo, antes do erro de inicialização.
+
+**Quando o guardrail acusar**: o sml-ui foi atualizado e o Nutshell ficou pra trás.
+- Modo local (`../sml-ui`): `npm run sml-ui:push` (rebuild + yalc push + restart do Vite). Ou o ciclo manual: `pnpm --dir ../sml-ui build:components` → `rsync -a --delete ../sml-ui/packages/components/dist/ .yalc/@smartleader/ui/dist/` → limpar `.vite`.
+- Modo publicado: bumpar a versão de `@smartleader/ui` (changeset → publish) e instalar a versão que já tem o componente.
+
+> Regra geral (invariante 14 do CLAUDE.md): **componente novo do DS usado no Nutshell ⇒ sincronizar o pacote na mesma leva**.
+
+### Versão stale no deploy (relato do Lucas, 2026-06-26)
+
+Sintoma: bumpar `@smartleader/ui` no `package.json` mas o `node_modules` continuar com a versão velha (o npm cacheia o pacote e não re-baixa só com `npm install`). Resultado: componente novo some → crash de init. O Lucas teve que **deletar o `sml-ui`** pra forçar o download da versão nova.
+
+O guardrail (`check-sml-ui-exports.mjs`) agora também compara a versão **requerida** (`package.json`) com a **instalada** (`node_modules/@smartleader/ui/package.json`) e falha se a instalada não satisfaz o range (modo registry · `^x.y.z`/`~x.y.z`/exato). No modo yalc (`file:.yalc`) essa parte é pulada (não há semver).
+
+**Fix quando acusar versão stale:**
+```bash
+rm -rf node_modules/@smartleader/ui && npm install   # local
+npm ci                                                # deploy / CI (install limpo)
+```
+
+**Deploy**: como o guardrail roda em `prebuild`, qualquer deploy que use `npm run build` (Vercel/CI/etc) executa o check antes do build · se a versão/componentes estiverem fora de sync, o build **falha cedo** com mensagem acionável em vez de subir quebrado. Garantir que o pipeline de deploy use `npm run build` (não `vite build` direto, que pularia o `prebuild`). Um gate de CI dedicado (GitHub Actions rodando `npm ci && npm run build`) precisa do token do GitHub Packages como secret do repo.
+
+## Peer dependencies · por que o install já exigiu `--legacy-peer-deps` (2026-08-17)
+
+Durante meses o `npm install` do Nutshell só passava com `--legacy-peer-deps`, e o
+`npm run nutshell:wake` (que instala sem a flag) quebrava com uma mensagem que culpava o
+token. A flag não estava documentada em lugar nenhum · vivia num campo `comment:tiptap` do
+`package.json` e na memória de quem já tinha apanhado.
+
+**Causa** · o `@smartleader/ui` declarava os `@tiptap/*` misturando pin exato (`3.27.0` pra
+`core`, `extension-drag-handle`, `-drag-handle-react`, `-node-range`) com range aberto (`^3`
+pro resto). Todo pacote Tiptap v3 declara peer de `core`/`pm` em **versão exata casada**,
+então os `^3` resolviam pro latest e exigiam um `core` que o pin proibia. Somava-se a isso o
+`extension-drag-handle` exigir `extension-collaboration` e `@tiptap/y-tiptap` como peers
+**obrigatórios** sem ninguém declarar · com `--legacy-peer-deps` o npm não instala peers, e o
+Nutshell era obrigado a declarar na raiz 4 pacotes que não importava em lugar nenhum.
+
+O monorepo nunca sentiu nada disso: tem `auto-install-peers=true` no `.npmrc` e um
+`pnpm-lock.yaml` que congelava tudo numa versão. **Só o consumidor sangrava.**
+
+**Regras que ficam:**
+
+1. **Versão única por família.** Dependência que declara peers casados (Tiptap, ProseMirror,
+   Yjs) vai no `package.json` do `sml-ui` **numa versão exata só** · nunca misturar `^3` com
+   pin. Bumpar em bloco (o grupo `tiptap` do `.github/dependabot.yml` existe pra isso · foi um
+   bump solto do Dependabot, PR #61, que quebrou a uniformidade da última vez).
+2. **Peer obrigatório de dep transitiva se declara no pacote**, não no app. Se o
+   `extension-drag-handle` exige `extension-collaboration`, quem declara é o `sml-ui` · assim o
+   npm do consumidor instala sozinho e o app não precisa saber que a dep existe.
+3. **Componente que existe no `@smartleader/ui` não ganha cópia local.** Um diretório
+   `ui-local/` serve **só pro que o DS não tem**. Cópia local de componente do DS duplica a
+   árvore de deps, congela no tempo e faz a app rodar duas versões diferentes do mesmo
+   componente · foi exatamente o que aconteceu com o `SiaTextEditor` numa branch de feature
+   (um módulo consumia a do pacote, outro a cópia local, atrasada). Se o pacote instalado
+   ainda não exporta o componente, o caminho é **bumpar o pacote**, não copiar o código.
+4. **`ERESOLVE` não é problema de auth.** O `dev-wake.sh` distingue os dois desde então · se
+   aparecer conflito de peer, o conserto é no `package.json` de quem declarou o pin, e rodar
+   `npm run setup` não resolve nada.
+
+O único conflito de peer que **permanece** é o `@emoji-mart/react@1.1.1`, cujo peer trava em
+`react ^16.8 || ^17 || ^18` e não tem release nova · coberto pelo override
+`"@emoji-mart/react": { "react": "$react" }` no `package.json` do Nutshell. Não remover.

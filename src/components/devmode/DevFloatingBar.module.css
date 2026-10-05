@@ -1,25 +1,16 @@
-/* === Floating toolbar · Figma-style · ícones only com tooltip custom ===
-   Sempre visível (sem collapse hover) · compacta, prática. */
-.bar {
+/* === Floating dev dock · collapse expansível ao hover/focus ===
+   A própria barra é um elemento único que morfa: colapsada vira uma pílula
+   vazia; ao passar o mouse (ou focar via teclado) cresce, ancorada no bottom,
+   e revela os controles. Sem cross-fade de dois elementos. */
+.dock {
   position: fixed;
   bottom: 24px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 400;
   display: flex;
-  align-items: center;
-  gap: 4px;
-  height: 48px;
-  padding: 6px 8px;
-  border-radius: 12px;
-  background: var(--sl-dev-bar-bg);
-  backdrop-filter: blur(var(--sl-dev-bar-blur)) saturate(1.4);
-  -webkit-backdrop-filter: blur(var(--sl-dev-bar-blur)) saturate(1.4);
-  border: 1px solid var(--sl-dev-bar-border);
-  box-shadow:
-    0px 0px 0px 1px rgba(13, 188, 121, 0.08),
-    0px 8px 32px -4px rgba(0, 0, 0, 0.5),
-    0px 0px 16px -4px rgba(13, 188, 121, 0.2);
+  justify-content: center;
+  align-items: flex-end;
   animation: devBarIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
   transition: opacity 0.2s ease;
 }
@@ -29,13 +20,100 @@
   pointer-events: none;
 }
 
+/* Elemento único · pílula colapsada que morfa na barra completa.
+   Largura reativa ao conteúdo: `width: max-content` mede os controles e o
+   `max-width` faz o morph · colapsado clampa em 56px (pílula), expandido libera
+   um teto folgado, então a barra acompanha a quantidade de controles sem cortar
+   (não precisa mais atualizar número mágico ao adicionar/remover botões). */
+.bar {
+  --dev-bar-items: 6;
+  --dev-bar-separators: 3;
+  --dev-bar-item-size: 36px;
+  --dev-bar-gap: 4px;
+  --dev-bar-sep-line: 1px;
+  --dev-bar-sep-margin: 2px;
+  --dev-bar-padding-x: 8px;
+  --dev-bar-sep-space: calc(var(--dev-bar-sep-line) + var(--dev-bar-sep-margin) * 2);
+  --dev-bar-expanded-width: calc(
+    var(--dev-bar-items) * var(--dev-bar-item-size) +
+    var(--dev-bar-separators) * var(--dev-bar-sep-space) +
+    (var(--dev-bar-items) + var(--dev-bar-separators) - 1) * var(--dev-bar-gap) +
+    var(--dev-bar-padding-x) * 2
+  );
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: max-content;
+  max-width: 56px;
+  height: 16px;
+  padding: 0;
+  border-radius: var(--sl-radius-full, 999px);
+  background: var(--sl-dev-bar-bg);
+  backdrop-filter: blur(var(--sl-dev-bar-blur)) saturate(1.4);
+  -webkit-backdrop-filter: blur(var(--sl-dev-bar-blur)) saturate(1.4);
+  border: 1px solid var(--sl-dev-bar-border);
+  box-shadow:
+    0px 0px 0px 1px rgba(13, 188, 121, 0.08),
+    0px 8px 32px -4px rgba(0, 0, 0, 0.5),
+    0px 0px 16px -4px rgba(13, 188, 121, 0.2);
+  cursor: pointer;
+  /* colapsando · caixa encolhe logo após o conteúdo sumir */
+  transition:
+    max-width 0.3s cubic-bezier(0.16, 1, 0.3, 1) 0.04s,
+    height 0.3s cubic-bezier(0.16, 1, 0.3, 1) 0.04s,
+    padding 0.3s cubic-bezier(0.16, 1, 0.3, 1) 0.04s,
+    border-radius 0.3s cubic-bezier(0.16, 1, 0.3, 1) 0.04s;
+}
+
+.dock:hover .bar,
+.dock:focus-within .bar {
+  max-width: 480px;
+  height: 48px;
+  padding: 6px var(--dev-bar-padding-x);
+  border-radius: var(--sl-radius-full, 999px);
+  cursor: default;
+  /* expandindo · caixa cresce imediatamente */
+  transition:
+    max-width 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+    height 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+    padding 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+    border-radius 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Conteúdo (controles) · invisível e sem hit-area quando colapsado.
+   flex-shrink:0 nos filhos mantém a largura natural mesmo dentro da pílula. */
+.content {
+  display: flex;
+  align-items: center;
+  gap: var(--dev-bar-gap);
+  opacity: 0;
+  transform: scale(0.9);
+  pointer-events: none;
+  /* colapsando · some rápido antes da caixa encolher */
+  transition:
+    opacity 0.14s ease,
+    transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.dock:hover .content,
+.dock:focus-within .content {
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: auto;
+  /* expandindo · aparece logo depois da caixa começar a crescer */
+  transition:
+    opacity 0.2s ease 0.08s,
+    transform 0.28s cubic-bezier(0.16, 1, 0.3, 1) 0.08s;
+}
+
 /* Separator vertical entre grupos */
 .separator {
-  width: 1px;
+  width: var(--dev-bar-sep-line);
   height: 22px;
   background-color: var(--sl-dev-border-default);
   flex-shrink: 0;
-  margin: 0 2px;
+  margin: 0 var(--dev-bar-sep-margin);
 }
 
 /* === Toolbar buttons · Figma-style 36x36 com tooltip === */
@@ -44,8 +122,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: var(--dev-bar-item-size);
+  height: var(--dev-bar-item-size);
   padding: 0;
   border: none;
   border-radius: 8px;
@@ -53,6 +131,7 @@
   color: var(--sl-dev-text-secondary);
   cursor: pointer;
   flex-shrink: 0;
+  text-decoration: none;
   transition: background 0.15s ease, color 0.15s ease, transform 0.12s ease;
 }
 
@@ -145,6 +224,16 @@
 
 .toolBtnPurple:disabled:hover {
   background: transparent;
+}
+
+/* Variante fechar · muted por padrão, tom de dismiss no hover. */
+.toolBtnClose {
+  color: var(--sl-dev-text-secondary);
+}
+
+.toolBtnClose:hover {
+  background: rgba(240, 68, 56, 0.16);
+  color: #fda29b;
 }
 
 /* === Tooltip custom · estilo Figma · escuro com seta pra baixo === */

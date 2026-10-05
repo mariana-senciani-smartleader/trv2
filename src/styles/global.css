@@ -1,6 +1,45 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Nunito+Sans:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Nunito+Sans:wght@400;500;600;700&family=Hanken+Grotesk:wght@400;500;600;700&display=swap');
 @import './tokens.css';
 @import './typography.css';
+
+/* ========================================
+   Matter (fonte comercial · opção "Matter" nas preferências)
+   Arquivos licenciados NÃO versionados. Drop os .woff2 em
+   public/fonts/matter/ (ver README.md lá) e a fonte passa a renderizar.
+   Enquanto não existem, a stack cai em 'Hanken Grotesk' (fallback livre).
+   ======================================== */
+@font-face {
+  font-family: 'Matter';
+  src: url('/fonts/matter/Matter-Regular.woff2') format('woff2'),
+       url('/fonts/matter/Matter-Regular.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Matter';
+  src: url('/fonts/matter/Matter-Medium.woff2') format('woff2'),
+       url('/fonts/matter/Matter-Medium.otf') format('opentype');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Matter';
+  src: url('/fonts/matter/Matter-SemiBold.woff2') format('woff2'),
+       url('/fonts/matter/Matter-SemiBold.otf') format('opentype');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Matter';
+  src: url('/fonts/matter/Matter-Bold.woff2') format('woff2'),
+       url('/fonts/matter/Matter-Bold.otf') format('opentype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
 
 /* ========================================
    Global Reset & Base Styles

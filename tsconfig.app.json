@@ -10,16 +10,35 @@
     /* Bundler mode */
     "moduleResolution": "bundler",
     "allowImportingTsExtensions": true,
-    "verbatimModuleSyntax": true,
     "moduleDetection": "force",
     "noEmit": true,
     "jsx": "react-jsx",
 
-    /* Linting */
-    "noUnusedLocals": true,
-    "noUnusedParameters": true,
+    /* Linting · regras de estilo desligadas porque o modulo Universidade
+       Corporativa (migrado do sml_uc) tem ~100 arquivos com imports nao usados
+       e mistura `import` vs `import type`. Reativar dentro de um projeto
+       composite separado quando o modulo for refatorado. ESLint do Nutshell
+       continua aplicando regras mais estritas no codigo core. */
+    "noUnusedLocals": false,
+    "noUnusedParameters": false,
     "erasableSyntaxOnly": true,
-    "noFallthroughCasesInSwitch": true
+    "noFallthroughCasesInSwitch": true,
+    "verbatimModuleSyntax": false,
+
+    /* Path alias herdado do projeto sml_uc · escopado ao subdir da Universidade
+       (nada fora desse modulo usa '@/'). Mantemos pra evitar reescrever 100+
+       arquivos de imports. TS 6+ resolve paths relativo ao tsconfig sem
+       precisar de baseUrl (que ficou deprecated).
+
+       next/* mapeados pros shims em universidade/lib · Vite resolve via alias
+       no vite.config.ts; aqui precisamos do mesmo mapping pro TS encontrar
+       os tipos sem precisar de @types/next. */
+    "paths": {
+      "@/*": ["./src/modules/admin/treinamento/universidade/*"],
+      "next/image": ["./src/modules/admin/treinamento/universidade/lib/next-image-shim.tsx"],
+      "next/link": ["./src/modules/admin/treinamento/universidade/lib/next-link-shim.tsx"],
+      "next/navigation": ["./src/modules/admin/treinamento/universidade/lib/next-navigation-shim.ts"]
+    }
   },
   "include": ["src"]
 }

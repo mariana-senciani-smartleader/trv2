@@ -7,6 +7,8 @@ export interface RowActionsMenuProps {
   open: boolean;
   anchorRef: RefObject<HTMLElement | null>;
   onClose: () => void;
+  /** Vaga já esteve ativa (status !== rascunho) · mostra "Acompanhar vaga". Default true. */
+  watchable?: boolean;
   onWatch: () => void;
   onEdit: () => void;
   onCopyExternal: () => void;
@@ -30,6 +32,7 @@ export function RowActionsMenu({
   open,
   anchorRef,
   onClose,
+  watchable = true,
   onWatch,
   onEdit,
   onCopyExternal,
@@ -80,17 +83,19 @@ export function RowActionsMenu({
       role="menu"
     >
       <div className={styles.options}>
-        <button
-          type="button"
-          className={styles.option}
-          role="menuitem"
-          onClick={withClose(onWatch)}
-        >
-          <span className={styles.optionIcon} aria-hidden="true">
-            <Icon name="briefcase-01" size={18} />
-          </span>
-          Acompanhar vaga
-        </button>
+        {watchable && (
+          <button
+            type="button"
+            className={styles.option}
+            role="menuitem"
+            onClick={withClose(onWatch)}
+          >
+            <span className={styles.optionIcon} aria-hidden="true">
+              <Icon name="briefcase-01" size={18} />
+            </span>
+            Acompanhar vaga
+          </button>
+        )}
         <button
           type="button"
           className={styles.option}

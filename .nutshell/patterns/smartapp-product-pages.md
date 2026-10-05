@@ -1,6 +1,6 @@
 ---
 title: SmartApp product pages · shared patterns
-updated: 2026-04-18
+updated: 2026-09-30
 author: allan
 tags: [patterns, smartapps, product-page]
 related: [../modules/smart-connector.md, ../modules/pesquisas.md]
@@ -28,6 +28,8 @@ Cada feature em `SmartAppFeature` pode ter `title` + `description` + `visual`. O
 
 - **Smart Connector**: `bi`, `code`, `realtime`, `monitor`, `security`, `sync`
 - **Pesquisas**: `builder`, `formats`, `live`, `emojis`, `actionflow`, `anon`
+- **R&S**: `rsJobAi`, `rsStages`, `rsExam`, `rsReview`, `rsApply`, `rsFunnel` (arte própria · não reusa a de outros apps)
+- **SmartBoarding**: `sbDocs`, `sbSign`, `sbEsocial`, `sbChecklist`, `sbTrail`, `sbFollowUp` (arte própria)
 - Mapeamentos soltos: `insight`, `game`, `assistant`, `shop` reaproveitam gradients/animações existentes
 
 ### Para adicionar um visual novo
@@ -53,6 +55,37 @@ Um produto pode substituir isso por um callout único via check `product.id === 
 
 - `featuresTitle?` e `featuresSubtitle?` · sobrescrevem o cabeçalho da features section (fallback: strings genéricas do Smart Connector)
 
+## Roadmap / cobertura por tema ("Em breve") · R&S
+
+Padrão novo (2026-06-30) para produtos apresentados por **capacidade** e não por preço.
+Data-driven, opcional, sem impacto nos produtos existentes:
+
+- `SmartAppProduct.roadmap?: RoadmapGroup[]` · grupos por tema, cada `RoadmapItem` tem `soon?`
+  (`true` → selo "Em breve", ausente → "disponível agora" com check verde).
+- `SmartAppProduct.trust?: TrustItem[]` · faixa compacta de robustez/segurança (chips).
+- Render: `RoadmapSection` + `TrustStrip` (locais em `SmartAppDetail.tsx`), gated por **presença**
+  dos campos (não por `id`), em `sectionBlockTinted`, entre features e pricing.
+- `RoadmapGroup.icon` é chave string mapeada em `ROADMAP_THEME_ICONS` (Lucide) no `SmartAppDetail.tsx`.
+- **"Em breve" nunca leva data** · é só selo (decisão de produto, evita promessa de prazo).
+- CSS `.roadmap*` / `.trust*` em `smartappDetail.module.css` · só tokens, dark + reduced-motion.
+
+Ver [../modules/rs.md](../modules/rs.md).
+
+`iconName` atual: `pesquisas | marketplace | jornada | sia | connector | rs | smartboarding`.
+
+## Planos de créditos mensais · SIA
+
+Produto com `creditPricing`: cards vêm de `toSiaPricingPlans(period)` (toggle mensal/anual no `toolbar` do `PricingSection`, números em destaque via `PricingPlan.stats`), recargas + simulador no `renderExtra`, e abas Uso · Extrato · Cobrança. Ver [../modules/sia-credits-billing.md](../modules/sia-credits-billing.md).
+
+## Franquia anual + pacotes extras · SmartBoarding
+
+Produtos com franquia (admissões/ano) usam `admissionPricing` + config numérica central
+(`smartboarding/plans.ts`), `PricingSection.renderExtra` pro bloco "incluso em todos" + simulador e
+`AdmissionUsagePanel` + `BillingPanel` (copy parametrizada) no estado contratado.
+Ver [../modules/smartboarding-smartapp.md](../modules/smartboarding-smartapp.md).
+
 ## Produtos com conteúdo específico documentado em memória
 
 - **Pesquisas**: ver [../product/pesquisas-types.md](../product/pesquisas-types.md) pros 7 tipos canônicos.
+- **R&S**: ver [../modules/rs.md](../modules/rs.md) · vitrine + roadmap "Em breve" + planos.
+- **SmartBoarding**: ver [../modules/smartboarding-smartapp.md](../modules/smartboarding-smartapp.md) · franquia anual, simulador, pacotes extras.

@@ -1,0 +1,144 @@
+/* SIA · extrato financeiro mensal · tokens only, dark-safe */
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-2xl);
+}
+
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sl-spacing-xl);
+}
+
+@media (max-width: 900px) {
+  .kpis {
+    grid-template-columns: 1fr;
+  }
+}
+
+.kpi {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xs);
+  padding: var(--sl-spacing-xl);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-lg);
+  background-color: var(--sl-bg-primary);
+}
+
+.kpiLabel {
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-semibold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--sl-text-quaternary);
+}
+
+.kpiValue {
+  font-family: var(--sl-font-family-display);
+  font-size: var(--sl-display-xs);
+  font-weight: var(--sl-font-bold);
+  line-height: 32px;
+  font-variant-numeric: tabular-nums;
+  color: var(--sl-text-primary);
+}
+
+.kpiSub {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--sl-spacing-lg);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.subtitle {
+  margin: var(--sl-spacing-xs) 0 0;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}
+
+.month {
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.total {
+  font-variant-numeric: tabular-nums;
+  color: var(--sl-text-primary);
+}
+
+.muted {
+  color: var(--sl-text-quaternary);
+}
+
+.receipt {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-lg);
+}
+
+.receiptRows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.receiptRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sl-spacing-lg);
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-secondary);
+}
+
+.receiptLabel {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.receiptDate {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-quaternary);
+}
+
+.receiptValue {
+  font-weight: var(--sl-font-semibold);
+  font-variant-numeric: tabular-nums;
+  color: var(--sl-text-primary);
+  white-space: nowrap;
+}
+
+.receiptTotal {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: var(--sl-spacing-lg);
+  border-top: 1px solid var(--sl-border-secondary);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.receiptTotal strong {
+  font-size: var(--sl-text-lg);
+  font-variant-numeric: tabular-nums;
+}

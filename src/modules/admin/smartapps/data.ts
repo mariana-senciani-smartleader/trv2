@@ -1,4 +1,7 @@
 import type { SmartAppPlan as PlanType, SmartAppStatus as ProductStatus } from '@smartleader/ui';
+import { toPricingPlans } from './smartboarding/plans';
+import { toSiaPricingPlans } from './sia/plans';
+import { SIA_ASSISTANT_FEATURE, SIA_FAQ, SIA_OVERVIEW_INTRO, SIA_OVERVIEW_KNOWLEDGE, SIA_STEPS } from './sia/copy';
 
 export interface MediaItem {
   type: 'image' | 'video' | 'youtube';
@@ -12,12 +15,26 @@ export interface PricingPlan {
   id: string;
   name: string;
   monthlyPrice: string;
+  /** Mostra "a partir de" acima do valor (planos com valor mínimo/faixa). */
+  priceFrom?: boolean;
   priceSecondary?: string;
   recommended?: boolean;
   ctaLabel: string;
   ctaVariant: PricingCtaVariant;
   tagline: string;
   features: string[];
+  /** Selo do card · substitui o "Mais popular" padrão (ex: "Para começar"). */
+  badge?: string;
+  /** Lista "Não inclui" abaixo dos itens incluídos. */
+  excludes?: string[];
+  /** Destaque visual forte (borda de marca + tag sólida) · além do `recommended`. */
+  featured?: boolean;
+  /** Sufixo do preço · default "/mês" (ex: "/usuário/mês"). */
+  priceSuffix?: string;
+  /** Só a tag sólida, sem a borda de marca (ex: SIA, onde a borda brigaria com o plano ativo). */
+  badgeStrong?: boolean;
+  /** Números em destaque abaixo do preço (ex: "350" créditos/mês, "até 100" usuários). */
+  stats?: { value: string; label: string }[];
 }
 
 export type FeatureVisual =
@@ -30,7 +47,11 @@ export type FeatureVisual =
   /* Marketplace-specific visuals */
   | 'catalog' | 'coin' | 'redemption' | 'credits' | 'approval'
   /* SIA-specific visuals */
-  | 'prompt' | 'brain';
+  | 'prompt' | 'brain'
+  /* R&S-specific visuals */
+  | 'rsJobAi' | 'rsStages' | 'rsExam' | 'rsReview' | 'rsApply' | 'rsFunnel'
+  /* SmartBoarding-specific visuals */
+  | 'sbDocs' | 'sbSign' | 'sbEsocial' | 'sbChecklist' | 'sbTrail' | 'sbFollowUp';
 
 export interface SmartAppFeature {
   label: string;
@@ -38,6 +59,31 @@ export interface SmartAppFeature {
   title?: string;
   description?: string;
   visual?: FeatureVisual;
+}
+
+/* ===================================================================
+   Roadmap / cobertura por tema (R&S e futuros produtos por capacidade)
+   Renderiza um mapa de capacidades agrupadas por tema. Cada item é
+   "disponível agora" (check) ou "Em breve" (pill · soon=true). Sem data.
+   =================================================================== */
+
+export interface RoadmapItem {
+  label: string;
+  description?: string;
+  /** true → capacidade ainda não disponível (selo "Em breve"). */
+  soon?: boolean;
+}
+
+export interface RoadmapGroup {
+  theme: string;
+  /** Ícone do tema · nome de ícone Lucide (via LucideIcon map local). */
+  icon: string;
+  items: RoadmapItem[];
+}
+
+/** Item da faixa compacta de robustez/segurança (SSO, LGPD, uptime, etc). */
+export interface TrustItem {
+  label: string;
 }
 
 export interface FaqItem {
@@ -143,6 +189,182 @@ export interface BillingData {
   capPackages: CapPackage[];
 }
 
+/* --- Pesquisas · pay-as-you-go por convites -------------------------------
+   Não há diferença de features entre faixas · o que muda é o volume de
+   convites do mês, que define o preço por convite (ou um fixo no Enterprise).
+   Cobrança é mensal (recibo), no modelo "paga pelo que usou". */
+export interface InviteTier {
+  id: string;
+  name: string;
+  minInvites: number;
+  /** Teto da faixa · null = sem teto (Enterprise). */
+  maxInvites: number | null;
+  /** Preço por convite · null quando a faixa é valor fixo mensal. */
+  pricePerInvite: number | null;
+  /** Valor fixo/mês (Enterprise ilimitado). */
+  flatMonthly?: number;
+}
+
+export interface InviteMonthUsage {
+  month: string;
+  invites: number;
+  amount: number;
+}
+
+export interface InviteUsage {
+  monthLabel: string;
+  invitesThisMonth: number;
+  currentTierId: string;
+  /** Cobrança projetada do mês corrente. */
+  projectedAmount: number;
+  monthlyHistory: InviteMonthUsage[];
+}
+
+export interface InviteBillingEntry {
+  id: string;
+  monthLabel: string;
+  invites: number;
+  tierName: string;
+  pricePerInvite: number | null;
+  amount: number;
+  status: BillingStatus;
+  issuedAt: string;
+}
+
+export interface InvitePricingData {
+  tiers: InviteTier[];
+  usage: InviteUsage;
+  statement: InviteBillingEntry[];
+}
+
+/* --- SmartBoarding · franquia anual de admissões ---------------------------
+   O plano dá N admissões por ciclo de 12 meses, de uso livre. Acabou a
+   franquia, o cliente contrata pacotes de admissões extras (modelo CAP do
+   Connector). Franquia e valor do extra vêm do plano ativo (smartboarding/plans.ts). */
+export interface AdmissionMonthUsage {
+  /** Rótulo curto do mês (ex: "Out/25"). */
+  month: string;
+  admissions: number;
+}
+
+export interface AdmissionUsageData {
+  cycleStart: string;
+  cycleEnd: string;
+  /** Admissões concluídas no ciclo. */
+  used: number;
+  /** Admissões em andamento (ainda não contam na franquia). */
+  inProgress: number;
+  /** Admissões extras contratadas via pacote no ciclo. */
+  extraAdmissions: number;
+  /** Quadro ativo · base do teto anual do Ilimitado (100%/ano). */
+  activeHeadcount: number;
+  monthlyHistory: AdmissionMonthUsage[];
+}
+
+/* --- SIA · planos de créditos mensais --------------------------------------
+   1 crédito = 10 mil tokens ponderados (saída conta 5x). Cada ação tem preço
+   fixo em créditos (catálogo em sia/plans.ts). Cobrança por usuário
+   habilitado/mês; cada usuário tem a própria cota (não é pool). Recarga vale
+   6 meses e forma a reserva da empresa, usada por quem esgota a cota. Valores e regras: sia/plans.ts. */
+export type SiaPlanId = 'basic' | 'essential' | 'professional' | 'business' | 'enterprise';
+export type SiaBillingPeriod = 'monthly' | 'annual';
+
+export interface SiaPlanCaps {
+  /** Recarga automática da reserva com teto mensal (Auto-CAP). */
+  autoCap: boolean;
+  /** Assistentes / skills personalizadas. */
+  customAssistants: boolean;
+  /** Base de conhecimento própria. */
+  knowledgeBase: boolean;
+  /** Excedente pós-pago por crédito (Enterprise). */
+  overagePerCredit: number | null;
+  /** Pode comprar recarga (reserva da empresa). */
+  canBuyPacks: boolean;
+}
+
+/* Modelo por usuário (Allan, 2026-10-02): preço por usuário habilitado/mês e cota
+   INDIVIDUAL de créditos por usuário · um usuário mais ativo não consome a cota dos
+   outros. O tier define o nível de uso de cada usuário. */
+export interface SiaCreditPlan {
+  id: SiaPlanId;
+  name: string;
+  /** Preço por usuário/mês no plano mensal · 0 = grátis · null = sob consulta. */
+  pricePerSeat: number | null;
+  /** Créditos de cada usuário por mês (cota individual) · null = sob medida. */
+  creditsPerSeat: number | null;
+  /** Usuários cobrados no mínimo (planos pagos). */
+  minSeats: number;
+  /** Máximo de usuários habilitados · null = sem limite. */
+  maxSeats: number | null;
+  /** "a partir de" (Enterprise). */
+  priceFrom?: boolean;
+  recommended?: boolean;
+  /** Plano negociado com consultor (fluxo de contato). */
+  contact?: boolean;
+  tagline: string;
+  caps: SiaPlanCaps;
+}
+
+export interface SiaCreditPack {
+  id: string;
+  credits: number;
+  price: number;
+  validityMonths: number;
+}
+
+export interface SiaDailyUsage {
+  date: string;
+  credits: number;
+}
+
+export interface SiaAutoCapConfig {
+  enabled: boolean;
+  /** Pacote usado na recarga automática. */
+  packId: string;
+  /** Teto mensal em R$ para recargas automáticas. */
+  monthlyCeiling: number;
+}
+
+/** Consumo de um usuário no ciclo · cota individual + o que veio da reserva de recargas. */
+export interface SiaUserUsage {
+  userName: string;
+  quota: number;
+  used: number;
+  fromPack: number;
+}
+
+export interface SiaUsageData {
+  cycleStart: string;
+  renewsAt: string;
+  /** Usuários habilitados (cobrados: max(habilitados, mínimo do plano)). */
+  seatsEnabled: number;
+  /** Cota individual de cada usuário no ciclo. */
+  perUser: SiaUserUsage[];
+  /** Reserva de recargas da empresa (créditos válidos) e quanto já foi usado. */
+  packCredits: number;
+  packUsed: number;
+  /** Meses anteriores (regra de upgrade): usuários que esgotaram a cota e gasto com recarga. */
+  previousMonths: { month: string; exhaustedShare: number; packSpend: number }[];
+  /** Gasto com recarga no ciclo atual (R$) · regra de upgrade. */
+  packSpendThisCycle: number;
+  dailyHistory: SiaDailyUsage[];
+  /** Créditos usados por mês nos últimos 12 meses (o último é o ciclo atual). */
+  monthlyHistory: { month: string; credits: number }[];
+  /** Ações que falharam no ciclo · não consomem créditos. */
+  failedActions: number;
+  autoCap: SiaAutoCapConfig;
+}
+
+export interface SiaLedgerEntry {
+  id: string;
+  at: string;
+  userName: string;
+  action: string;
+  module: string;
+  credits: number;
+  source: 'plan' | 'pack';
+}
+
 export interface SmartAppProduct {
   id: string;
   name: string;
@@ -154,7 +376,7 @@ export interface SmartAppProduct {
   accentColor?: string;
   gradientFrom: string;
   gradientTo: string;
-  iconName: 'pesquisas' | 'marketplace' | 'jornada' | 'sia' | 'connector';
+  iconName: 'pesquisas' | 'marketplace' | 'jornada' | 'sia' | 'connector' | 'rs' | 'smartboarding';
   tagline: string;
   contentTitle: string;
   contentSubtitle?: string;
@@ -165,10 +387,27 @@ export interface SmartAppProduct {
   mediaItems?: MediaItem[];
   steps: string[];
   pricingPlans?: PricingPlan[];
+  /** Copy da seção de planos · sobrescreve o default genérico do PricingSection
+      (o default fala em grátis/Básico/PRO · produtos com outro modelo, ex R&S
+      Essencial/Profissional/Enterprise, definem a própria). */
+  pricingTitle?: string;
+  pricingSubtitle?: string;
   faq?: FaqItem[];
   apiConfig?: ApiConfig;
   usageData?: UsageData;
   billingData?: BillingData;
+  /** Pesquisas · pay-as-you-go por convites (faixas + uso + extrato mensal). */
+  invitePricing?: InvitePricingData;
+  /** R&S · mapa de capacidades por tema (disponível agora + Em breve). */
+  roadmap?: RoadmapGroup[];
+  /** R&S · faixa compacta de robustez/segurança (SSO, LGPD, OWASP, uptime). */
+  trust?: TrustItem[];
+  /** SIA · planos de créditos mensais · liga toggle mensal/anual, modal de créditos,
+      recargas, simulador e gestão de uso/extrato quando ativo. Dados em sia/plans.ts. */
+  creditPricing?: boolean;
+  /** SmartBoarding · franquia anual de admissões · liga tabela comparativa,
+      simulador e explicação da franquia na página, e a gestão de uso quando ativo. */
+  admissionPricing?: boolean;
 }
 
 /* Deterministic seed for the Smart Connector daily usage history — keeps
@@ -220,20 +459,24 @@ export const SMART_APPS: SmartAppProduct[] = [
     iconName: 'pesquisas',
     tagline: 'Descubra como seus colaboradores estão se sentindo e tome decisões baseadas em dados.',
     contentTitle: 'Experimente o Básico, Alcance o Pro!',
+    contentSubtitle:
+      'Pesquisas ilimitadas com modelos prontos pra rodar em minutos. Da criação ao plano de ação, transforme o que sua equipe responde em decisões que movem o engajamento.',
     featuresTitle: 'Tudo que você precisa pra ouvir sua equipe',
     featuresSubtitle: 'Da criação ao plano de ação. Transforme respostas em decisões que movem o engajamento.',
     contentBlocks: [
       { text: 'Você já deu o primeiro passo, mas por que parar por aqui? Com o Plano Pro, você desbloqueia pesquisas ilimitadas para entender o que realmente move sua equipe.' },
       { text: 'Descubra como eles estão se sentindo hoje, amanhã e sempre que precisar!' },
       { text: 'Enquanto o Plano Básico oferece uma amostra valiosa, o Plano Pro vai muito além:' },
-      { heading: '7 tipos de pesquisa em uma plataforma' },
-      { text: 'Clima, Pulse/Sentimentos, e-NPS/NPS, Preferência, Engajamento, Satisfação e Psicossocial (NR-1). Todas com modelos prontos e prontas para rodar em minutos.' },
+      { heading: '8 tipos de pesquisa em uma plataforma' },
+      { text: 'Clima, Pulse/Sentimentos, e-NPS/NPS, Preferência, Engajamento, Satisfação, Psicossocial (NR-1) e Entrevista de Desligamento. Todas com modelos prontos e prontas para rodar em minutos.' },
       { heading: 'Pesquisa Psicossocial conforme a NR-1' },
       { text: 'Identifique riscos psicossociais no trabalho com um questionário atualizado conforme a Norma Regulamentadora 1, vigente desde 25 de maio de 2025.' },
       { heading: 'Planos de ação' },
       { text: 'Desenvolva estratégias personalizadas com base nos resultados das pesquisas e melhore a performance da sua equipe.' },
-      { heading: 'Distribuição externa' },
-      { text: 'Convide pessoas de fora da sua equipe via link compartilhável e amplie o alcance das suas pesquisas.' },
+      { heading: 'Pesquisa externa' },
+      { text: 'Centralize no Smartleader a escuta de quem não acessa a plataforma no dia a dia: ex-colaboradores, candidatos, fornecedores, clientes, parceiros ou participantes de projetos específicos. Crie a pesquisa, envie convites automáticos e acompanhe os resultados na plataforma, sem formulários soltos, planilhas manuais ou controles paralelos.' },
+      { heading: 'Pesquisa de desligamento (offboarding)' },
+      { text: 'O uso mais comum é a pesquisa de desligamento (offboarding): entenda os motivos de saída e identifique padrões de gestão, clima, liderança, carreira e cultura, gerando insumos para reduzir turnover e melhorar a experiência dos colaboradores.' },
     ],
     features: [
       {
@@ -243,9 +486,9 @@ export const SMART_APPS: SmartAppProduct[] = [
         visual: 'builder',
       },
       {
-        label: '7 formatos: Clima, Pulse, e-NPS, Preferência, Engajamento, Satisfação, Psicossocial',
-        title: '7 formatos de pesquisa',
-        description: 'Clima, Pulse/Sentimentos, e-NPS/NPS, Preferência, Engajamento, Satisfação e Psicossocial (NR-1). Tudo em uma única plataforma, sem troca de ferramenta.',
+        label: '8 formatos: Clima, Pulse, e-NPS, Preferência, Engajamento, Satisfação, Psicossocial, Entrevista de Desligamento',
+        title: '8 formatos de pesquisa',
+        description: 'Clima, Pulse/Sentimentos, e-NPS/NPS, Preferência, Engajamento, Satisfação, Psicossocial (NR-1) e Entrevista de Desligamento. Tudo em uma única plataforma, sem troca de ferramenta.',
         visual: 'formats',
       },
       {
@@ -310,6 +553,88 @@ export const SMART_APPS: SmartAppProduct[] = [
       'Convide seus colaboradores para participar',
       'Analise os resultados e crie planos de ação',
     ],
+    pricingPlans: [
+      {
+        id: 'basic',
+        name: 'Basic',
+        monthlyPrice: 'R$ 240',
+        priceFrom: true,
+        priceSecondary: 'mínimo · até 99 convites/mês · R$ 8,00 por convite',
+        ctaLabel: 'Ativar',
+        ctaVariant: 'outline',
+        tagline: 'Para começar a ouvir o time · você paga no mínimo o valor de 30 convites, mesmo usando menos.',
+        features: [],
+      },
+      {
+        id: 'starter',
+        name: 'Starter',
+        monthlyPrice: 'R$ 792',
+        priceFrom: true,
+        priceSecondary: 'mínimo · 100 a 300 convites/mês · R$ 7,92 por convite',
+        ctaLabel: 'Ativar',
+        ctaVariant: 'outline',
+        tagline: 'Para escutas recorrentes · mínimo de 100 convites, com preço por convite menor.',
+        features: [],
+      },
+      {
+        id: 'growth',
+        name: 'Growth',
+        monthlyPrice: 'R$ 2.350,81',
+        priceFrom: true,
+        priceSecondary: 'mínimo · 301 a 1.000 convites/mês · R$ 7,81 por convite',
+        recommended: true,
+        ctaLabel: 'Ativar',
+        ctaVariant: 'primary',
+        tagline: 'Para operações com escuta em volume · melhor preço por convite, mínimo de 301.',
+        features: [],
+      },
+      {
+        id: 'enterprise',
+        name: 'Enterprise',
+        monthlyPrice: 'R$ 9.500',
+        priceSecondary: 'convites ilimitados · valor fixo mensal',
+        ctaLabel: 'Falar com consultor',
+        ctaVariant: 'outline',
+        tagline: 'Para grandes volumes · convites ilimitados por um valor fixo, acima de 1.000/mês.',
+        features: [],
+      },
+    ],
+    invitePricing: {
+      tiers: [
+        { id: 'basic', name: 'Basic', minInvites: 1, maxInvites: 99, pricePerInvite: 8.0 },
+        { id: 'starter', name: 'Starter', minInvites: 100, maxInvites: 300, pricePerInvite: 7.92 },
+        { id: 'growth', name: 'Growth', minInvites: 301, maxInvites: 1000, pricePerInvite: 7.81 },
+        {
+          id: 'enterprise',
+          name: 'Enterprise ilimitado',
+          minInvites: 1001,
+          maxInvites: null,
+          pricePerInvite: null,
+          flatMonthly: 9500,
+        },
+      ],
+      usage: {
+        monthLabel: 'Junho de 2026',
+        invitesThisMonth: 342,
+        currentTierId: 'growth',
+        projectedAmount: 2671.02,
+        monthlyHistory: [
+          { month: 'Jan/26', invites: 80, amount: 640.0 },
+          { month: 'Fev/26', invites: 150, amount: 1188.0 },
+          { month: 'Mar/26', invites: 95, amount: 760.0 },
+          { month: 'Abr/26', invites: 420, amount: 3280.2 },
+          { month: 'Mai/26', invites: 310, amount: 2421.1 },
+          { month: 'Jun/26', invites: 342, amount: 2671.02 },
+        ],
+      },
+      statement: [
+        { id: 'inv-2026-05', monthLabel: 'Maio de 2026', invites: 310, tierName: 'Growth', pricePerInvite: 7.81, amount: 2421.1, status: 'pending', issuedAt: '2026-06-01' },
+        { id: 'inv-2026-04', monthLabel: 'Abril de 2026', invites: 420, tierName: 'Growth', pricePerInvite: 7.81, amount: 3280.2, status: 'paid', issuedAt: '2026-05-01' },
+        { id: 'inv-2026-03', monthLabel: 'Março de 2026', invites: 95, tierName: 'Basic', pricePerInvite: 8.0, amount: 760.0, status: 'paid', issuedAt: '2026-04-01' },
+        { id: 'inv-2026-02', monthLabel: 'Fevereiro de 2026', invites: 150, tierName: 'Starter', pricePerInvite: 7.92, amount: 1188.0, status: 'paid', issuedAt: '2026-03-01' },
+        { id: 'inv-2026-01', monthLabel: 'Janeiro de 2026', invites: 80, tierName: 'Basic', pricePerInvite: 8.0, amount: 640.0, status: 'paid', issuedAt: '2026-02-01' },
+      ],
+    },
     faq: [
       {
         question: 'Como funciona a contratação?',
@@ -321,11 +646,15 @@ export const SMART_APPS: SmartAppProduct[] = [
       },
       {
         question: 'Quais tipos de pesquisa eu posso criar?',
-        answer: '7 tipos prontos: Clima, Pulse/Sentimentos, e-NPS/NPS, Preferência, Engajamento, Satisfação e Psicossocial (baseada na NR-1). Todas com modelos exclusivos Smartleader, editáveis ou usados como estão. Qualquer uma pode ser distribuída internamente ou via link externo.',
+        answer: '8 tipos prontos: Clima, Pulse/Sentimentos, e-NPS/NPS, Preferência, Engajamento, Satisfação, Psicossocial (baseada na NR-1) e Entrevista de Desligamento. Todas com modelos exclusivos Smartleader, editáveis ou usados como estão. Qualquer uma pode ser distribuída internamente ou via link externo.',
       },
       {
         question: 'Posso enviar pesquisas para pessoas fora da empresa?',
-        answer: 'Sim. Qualquer um dos 7 tipos pode ser distribuído via link externo com proteção anti-duplicação. Útil para fornecedores, clientes internos, candidatos em processo seletivo ou benchmarks com empresas parceiras.',
+        answer: 'Sim. Qualquer um dos 8 tipos pode ser distribuído via link externo com proteção anti-duplicação. Centraliza a escuta de quem não acessa a plataforma no dia a dia: ex-colaboradores, candidatos, fornecedores, clientes internos e parceiros, sem depender de formulários soltos ou planilhas.',
+      },
+      {
+        question: 'Dá para fazer pesquisa de desligamento (offboarding)?',
+        answer: 'Sim, é um dos principais usos da pesquisa externa. A Entrevista de Desligamento ajuda a entender os motivos de saída e a identificar padrões de gestão, clima, liderança, carreira e cultura, gerando insumos para reduzir turnover. Além do offboarding, dá para usar com candidatos, satisfação de clientes internos, feedback de treinamentos e diagnósticos com públicos externos.',
       },
       {
         question: 'Como os planos de ação são criados?',
@@ -333,11 +662,11 @@ export const SMART_APPS: SmartAppProduct[] = [
       },
       {
         question: 'Tem limite de pesquisas por mês?',
-        answer: 'O Plano Básico inclui uma amostra inicial para conhecer a plataforma. O Plano Pro desbloqueia pesquisas ilimitadas em todos os 7 formatos (Clima, Pulse, e-NPS, Preferência, Engajamento, Satisfação e Psicossocial), sem teto mensal.',
+        answer: 'O Plano Básico inclui uma amostra inicial para conhecer a plataforma. O Plano Pro desbloqueia pesquisas ilimitadas em todos os 8 formatos (Clima, Pulse, e-NPS, Preferência, Engajamento, Satisfação, Psicossocial e Entrevista de Desligamento), sem teto mensal.',
       },
       {
         question: 'Posso personalizar as perguntas?',
-        answer: 'Sim. Você cria perguntas do zero com múltipla escolha, escalas numéricas, escalas com emojis, texto livre e lógica condicional (mostrar pergunta só se a anterior tiver X resposta). Templates prontos de todos os 7 tipos (Clima, Pulse, e-NPS, Preferência, Engajamento, Satisfação e Psicossocial) aceleram a criação.',
+        answer: 'Sim. Você cria perguntas do zero com múltipla escolha, escalas numéricas, escalas com emojis, texto livre e lógica condicional (mostrar pergunta só se a anterior tiver X resposta). Templates prontos de todos os 8 tipos (Clima, Pulse, e-NPS, Preferência, Engajamento, Satisfação, Psicossocial e Entrevista de Desligamento) aceleram a criação.',
       },
       {
         question: 'Os resultados aparecem em tempo real?',
@@ -717,7 +1046,7 @@ export const SMART_APPS: SmartAppProduct[] = [
     id: 'sia',
     name: 'SIA',
     description: 'Desbloqueie todo o potencial e economize tempo. Potencialize sua rotina com o Smartleader IA!',
-    plan: 'pro',
+    plan: 'basic',
     status: 'default',
     iconGradientFrom: '#202939',
     iconGradientTo: '#59729f',
@@ -731,7 +1060,7 @@ export const SMART_APPS: SmartAppProduct[] = [
     featuresTitle: 'Tudo que você precisa de um copiloto de gestão',
     featuresSubtitle: 'Do apoio na criação de Feedbacks e PDIs à SIA Assistente personalizado · inteligência especializada no contexto da sua equipe, disponível sempre que você precisar.',
     contentBlocks: [
-      { text: 'Facilite sua rotina de liderança com Inteligência Artificial especializada em gestão de pessoas · em poucos passos, a SIA passa a ser seu copiloto no dia a dia. Comece grátis no Plano Básico ou fale com um especialista pra liberar a experiência completa no PRO.' },
+      { text: SIA_OVERVIEW_INTRO },
 
       { heading: 'Copiloto especializado em Gestão' },
       { text: 'A SIA não é uma IA genérica · é treinada no contexto de gestão de pessoas. Apoia na criação de Feedbacks e PDIs com sugestões personalizadas, analisa relatórios de Avaliação trazendo pontos relevantes e sugerindo planos de ação, oferece conselhos práticos pra problemas complexos e dicas de gestão aplicáveis no mesmo dia.' },
@@ -740,7 +1069,7 @@ export const SMART_APPS: SmartAppProduct[] = [
       { text: 'Tire qualquer dúvida sobre gestão em segundos · desde como estruturar uma conversa de feedback difícil até como abordar uma queda de performance. A SIA está disponível sempre que você precisar, sem agenda, sem espera.' },
 
       { heading: 'Segundo cérebro da sua empresa' },
-      { text: 'No Plano PRO, suba a base de conhecimento da sua empresa · políticas internas, manuais, históricos, decisões e documentos próprios · e a SIA cria agentes personalizados que pensam com o DNA da sua organização. Vira atendimento 24/7 pra qualquer colaborador tirar dúvida · de regras de férias a dilema de liderança · com a voz, a cultura e o tom da sua marca.' },
+      { text: SIA_OVERVIEW_KNOWLEDGE },
     ],
     features: [
       {
@@ -764,15 +1093,9 @@ export const SMART_APPS: SmartAppProduct[] = [
       {
         label: 'SIA Assistente · bot inteligente treinado com a sua empresa',
         title: 'Assistente personalizado com a cultura da sua empresa',
-        description: 'No Plano PRO, a SIA Assistente é parametrizado com o contexto específico da sua organização · políticas, valores, estrutura, ciclos internos. Respostas passam a refletir a linguagem e as práticas da empresa, não recomendações genéricas. Liderança consultiva no DNA da sua marca.',
+        description: SIA_ASSISTANT_FEATURE,
         visual: 'security',
-        proOnly: true,
       },
-      { label: 'Sem limite de prompts (perguntas)', proOnly: true },
-      { label: 'Utilize por tempo indeterminado', proOnly: true },
-      { label: 'Usuários ilimitados', proOnly: true },
-      { label: 'Parametrizações customizadas pra demandas da sua empresa', proOnly: true },
-      { label: 'Novas funcionalidades do módulo sem custo adicional', proOnly: true },
     ],
     mediaItems: [
       { type: 'youtube', src: 'https://www.youtube.com/watch?v=A8H5WyFUXxk', alt: 'SIA · Smartleader IA' },
@@ -789,88 +1112,17 @@ export const SMART_APPS: SmartAppProduct[] = [
       {
         type: 'image',
         src: '/assets/images/smartapps/sia/sia-personalized-agent.svg',
-        alt: 'SIA Assistente PRO · base de conhecimento da empresa conectada ao hub central · respostas com a voz e cultura da marca',
+        alt: 'SIA Assistente · base de conhecimento da empresa conectada ao hub central · respostas com a voz e cultura da marca',
       },
     ],
-    steps: [
-      'Ative a SIA pelo Plano Básico · 200 prompts grátis pra testar com seu time',
-      'Faça perguntas reais do seu dia a dia · feedback, PDI, conflitos, desempenho',
-      'Escale pro Plano PRO quando quiser ilimitado + a SIA Assistente personalizado',
-    ],
-    faq: [
-      {
-        question: 'O que é a SIA?',
-        answer: 'É uma Inteligência Artificial especializada em gestão de pessoas, integrada ao Smartleader. Funciona como copiloto de liderança · apoia a criação de Feedbacks e PDIs, analisa relatórios de Avaliação trazendo pontos relevantes e planos de ação, responde perguntas sobre gestão, orienta em problemas complexos e traz dicas práticas pro dia a dia do líder. Não é uma IA genérica · é treinada pra o contexto de liderança corporativa.',
-      },
-      {
-        question: 'Como a SIA ajuda em Feedbacks, PDIs e Avaliações?',
-        answer: 'Em Feedbacks e PDIs · ao criar no Smartleader, a SIA sugere estrutura, tópicos relevantes e fraseado apropriado ao contexto (quem é o colaborador, qual o histórico, qual o objetivo). Você edita, ajusta e publica · mas começa com uma base sólida em vez de cabeça em branco. Em Avaliações · você sobe o relatório de Avaliação no Smartleader, e a SIA analisa, identifica pontos críticos e padrões, e sugere planos de ação concretos pro líder agir já no próximo ciclo.',
-      },
-      {
-        question: 'Quantos prompts estão inclusos no Plano Básico?',
-        answer: 'O Básico gratuito inclui 200 prompts (perguntas) no total, com até 5 usuários ativos. É o suficiente pra que a liderança teste a SIA em cenários reais do dia a dia antes de escalar pro PRO. Os 200 prompts são do pacote total · não é mensal.',
-      },
-      {
-        question: 'O que muda no Plano PRO?',
-        answer: 'O PRO libera prompts ilimitados (sem teto de perguntas), usuários ilimitados (a empresa inteira pode consultar), uso por tempo indeterminado, parametrizações customizadas pro contexto da sua empresa (valores, políticas, estrutura) e a SIA Assistente · bot inteligente treinado com respostas personalizadas pra sua marca. Todas as novas funcionalidades do módulo entram sem custo adicional.',
-      },
-      {
-        question: 'O que é a SIA Assistente (PRO)?',
-        answer: 'É uma instância da SIA parametrizada especificamente com o contexto da sua empresa · políticas internas, valores, estrutura organizacional, ciclos de avaliação, linguagem da marca. As respostas passam a refletir a cultura da sua organização, não recomendações genéricas. É o salto de "IA genérica de gestão" pra "copiloto que pensa como a sua empresa pensa".',
-      },
-      {
-        question: 'Preciso contratar o PRO pra testar a SIA?',
-        answer: 'Não. O Plano Básico é 100% gratuito, sem cartão de crédito, sem período de teste · é grátis permanente dentro dos limites (200 prompts, 5 usuários). Quando quiser escalar, fale com um consultor pro PRO ser ajustado ao tamanho da sua operação.',
-      },
-      {
-        question: 'As minhas perguntas e dados ficam privados?',
-        answer: 'Sim. A SIA opera dentro da infraestrutura do Smartleader · perguntas e respostas não treinam modelos externos, não são compartilhadas com outras empresas, não são expostas publicamente. No PRO, a parametrização é isolada por tenant · cada empresa tem o próprio contexto fechado.',
-      },
-      {
-        question: 'Como ativar a SIA?',
-        answer: 'O Plano Básico fica disponível com um clique em "Ativar" · não precisa setup, não precisa cartão. Pra o PRO, clique em "Solicitar contato" e um consultor da Smartleader retorna pra entender o tamanho da operação e ajustar a parametrização personalizada.',
-      },
-    ],
-    pricingPlans: [
-      {
-        id: 'basic',
-        name: 'Plano Básico',
-        monthlyPrice: 'Grátis',
-        priceSecondary: 'sem cartão de crédito',
-        ctaLabel: 'Plano ativo',
-        ctaVariant: 'success',
-        tagline: 'Teste a SIA em cenários reais do seu dia a dia · 200 prompts pra sentir o valor antes de escalar.',
-        features: [
-          'Até 200 prompts (perguntas)',
-          'Até 5 usuários ativos',
-          'Apoio na criação de Feedbacks e PDIs',
-          'Análise de relatórios de Avaliação · pontos críticos e plano de ação',
-          'Conselhos práticos para líderes',
-          'Orientação para resolver problemas complexos',
-          'Dicas sobre gestão de pessoas e desempenho',
-          'Respostas instantâneas para qualquer dúvida',
-        ],
-      },
-      {
-        id: 'pro',
-        name: 'Plano PRO',
-        monthlyPrice: 'Sob consulta',
-        priceSecondary: 'preço ajustado ao tamanho da operação',
-        recommended: true,
-        ctaLabel: 'Falar com consultor',
-        ctaVariant: 'primary',
-        tagline: 'Libere a SIA em potência total · ilimitado, personalizado e com a SIA Assistente treinado na sua empresa.',
-        features: [
-          'Inclui tudo do Básico, e mais:',
-          'Sem limite de prompts (perguntas)',
-          'Usuários ilimitados',
-          'Utilize por tempo indeterminado',
-          'Parametrizações customizadas pra sua empresa',
-          'SIA Assistente · bot inteligente com respostas personalizadas',
-          'Novas funcionalidades do módulo sem custo adicional',
-        ],
-      },
-    ],
+    steps: SIA_STEPS,
+    faq: SIA_FAQ,
+    /* Planos de créditos · fonte única em sia/plans.ts (mensal aqui · a página
+       alterna mensal/anual via toSiaPricingPlans). */
+    pricingTitle: 'Planos por usuário, no nível de uso de cada pessoa',
+    pricingSubtitle: 'Você paga por usuário habilitado e cada plano define quantos créditos cada pessoa tem por mês. Comece grátis no Básico e mude de plano quando precisar.',
+    pricingPlans: toSiaPricingPlans('monthly'),
+    creditPricing: true,
   },
   {
     id: 'connector',
@@ -1469,5 +1721,494 @@ export const SMART_APPS: SmartAppProduct[] = [
         { id: 'cap-200k', name: 'CAP +200.000', additionalCalls: 200000, price: 599.00, tagline: 'Para operações de alto volume por período' },
       ],
     },
+  },
+  {
+    id: 'rs',
+    name: 'R&S',
+    description: 'Recrutamento e seleção de ponta a ponta, com IA em cada etapa do processo.',
+    plan: 'basic',
+    status: 'new',
+    iconGradientFrom: '#14b8a6',
+    iconGradientTo: '#10b981',
+    gradientFrom: '#0d9488',
+    gradientTo: '#047857',
+    accentColor: '#10b981',
+    iconName: 'rs',
+    tagline: 'Do anúncio da vaga à contratação, tudo num só lugar. Recrute melhor e mais rápido.',
+    contentTitle: 'Recrutamento e seleção com inteligência',
+    contentSubtitle:
+      'Crie vagas e processos com apoio da IA, receba candidaturas num microsite próprio e conduza triagem, provas e avaliações sem trocar de ferramenta. Tudo com a robustez de quem aguenta 300 mil candidaturas por ano.',
+    featuresTitle: 'O que já move o seu recrutamento',
+    featuresSubtitle: 'Recursos disponíveis agora para acelerar cada etapa do processo seletivo.',
+    mediaItems: [
+      { type: 'image', src: '/assets/images/smartapps/rs/job-builder.svg', alt: 'Montagem de vaga e etapas do processo com apoio da IA' },
+      { type: 'image', src: '/assets/images/smartapps/rs/candidate-apply.svg', alt: 'Candidato se candidatando a uma vaga pelo microsite' },
+      { type: 'image', src: '/assets/images/smartapps/rs/selection-funnel.svg', alt: 'Funil do processo seletivo com conversão por etapa' },
+      { type: 'image', src: '/assets/images/smartapps/rs/results-dashboard.svg', alt: 'Dashboard de resultados e métricas de recrutamento' },
+    ],
+    contentBlocks: [
+      { heading: 'IA em cada etapa' },
+      { text: 'Da criação da descrição da vaga à geração de perguntas de prova, a inteligência da Smartleader acelera o trabalho do time de R&S.' },
+      { heading: 'Experiência do candidato' },
+      { text: 'Microsite, portal e comunicação que tornam a candidatura simples e o acompanhamento transparente do início ao fim.' },
+      { heading: 'Decisão com dados' },
+      { text: 'Funil, efetividade e dashboards mostram onde o processo trava e onde dá pra acelerar a contratação.' },
+      { heading: 'Robusto e seguro' },
+      { text: 'SSO, LGPD e infraestrutura preparada para 300 mil candidaturas por ano e milhares de processos simultâneos, sem travar.' },
+    ],
+    features: [
+      {
+        label: 'IA na jornada de contratação',
+        title: 'IA na jornada de contratação',
+        description: 'Sugestão de cargos e descrição de vaga a partir de palavras-chave, com autocorretor integrado para uma comunicação impecável.',
+        visual: 'rsJobAi',
+      },
+      {
+        label: 'Montagem de vagas e processos em minutos',
+        title: 'Vagas e processos em minutos',
+        description: 'Modelos de processo reutilizáveis e etapas em ordem livre, arrastar e soltar. Configure uma vez, replique sempre.',
+        visual: 'rsStages',
+      },
+      {
+        label: 'Provas e avaliações ilimitadas',
+        title: 'Avaliações ilimitadas',
+        description: 'Aplique provas, testes e entrevistas sem limite de quantidade, com etapas de avaliação configuráveis por template.',
+        visual: 'rsExam',
+      },
+      {
+        label: 'Pareceres e feedback estruturado',
+        title: 'Pareceres estruturados',
+        description: 'Lance notas, pareceres e feedback dos avaliadores direto no sistema, com histórico e rastreabilidade em cada etapa.',
+        visual: 'rsReview',
+      },
+      {
+        label: 'Candidatura sem atrito',
+        title: 'Candidatura sem atrito',
+        description: 'Fluxo de inscrição simplificado no microsite: o candidato preenche o currículo e participa das etapas sem burocracia.',
+        visual: 'rsApply',
+      },
+      {
+        label: 'Visão do funil e efetividade',
+        title: 'Funil e efetividade',
+        description: 'Indicador de efetividade do processo seletivo e visão do funil para entender onde os candidatos avançam ou param.',
+        visual: 'rsFunnel',
+      },
+    ],
+    /* Cobertura completa por tema · itens sem `soon` = disponível agora,
+       `soon: true` = "Em breve". "Onda" é termo interno, não aparece na tela. */
+    roadmap: [
+      {
+        theme: 'Criação de vagas e processos',
+        icon: 'wand',
+        items: [
+          { label: 'Descrição de vaga com IA e autocorretor' },
+          { label: 'Editor com formatação e destaques' },
+          { label: 'Modelos de processo reutilizáveis' },
+          { label: 'Sequenciamento de etapas arrastar e soltar' },
+          { label: 'Criação de etapas personalizadas', soon: true },
+          { label: 'Campos de vaga personalizáveis', soon: true },
+          { label: 'Cronograma detalhado por etapa', soon: true },
+          { label: 'Edição de vaga no ar: descrição, etapas e provas', soon: true },
+          { label: 'Fluxos flexíveis: contínuo, reserva técnica, subprocessos', soon: true },
+          { label: 'Processo 100% digital com workflow de aprovação', soon: true },
+          { label: 'Atributos por etapa: duração, peso e envio automático', soon: true },
+        ],
+      },
+      {
+        theme: 'Provas e avaliações',
+        icon: 'clipboard',
+        items: [
+          { label: 'Provas, testes e entrevistas ilimitados' },
+          { label: 'Etapas de avaliação configuráveis por template' },
+          { label: 'Notas, pareceres e feedback dos avaliadores' },
+          { label: 'Perguntas de prova geradas por IA', soon: true },
+          { label: 'Provas randomizadas com correção automática', soon: true },
+          { label: 'Banco de cases e questões com gabarito', soon: true },
+          { label: 'Perguntas eliminatórias na inscrição', soon: true },
+          { label: 'Testes psicométricos e DISC', soon: true },
+          { label: 'Agendamento flexível de avaliações', soon: true },
+        ],
+      },
+      {
+        theme: 'Triagem e inteligência',
+        icon: 'brain',
+        items: [
+          { label: 'Triagem automática com IA e score', soon: true },
+          { label: 'Busca avançada por múltiplos filtros', soon: true },
+          { label: 'Análise preditiva e ranqueamento por ML', soon: true },
+          { label: 'Sugestão de candidatos do banco de talentos por IA', soon: true },
+          { label: 'Banco de talentos e repescagem', soon: true },
+          { label: 'Análise de gaps de competências', soon: true },
+          { label: 'Previsão de tempo de contratação', soon: true },
+        ],
+      },
+      {
+        theme: 'Integridade e antifraude',
+        icon: 'shield',
+        items: [
+          { label: 'Bloqueio de atalhos e múltiplas abas nas provas', soon: true },
+          { label: 'Detecção de IA e plágio nas respostas', soon: true },
+          { label: 'Entrevista às cegas: omissão de imagem e voz', soon: true },
+          { label: 'Entrevistas com análise de vídeo e voz por IA', soon: true },
+          { label: 'Monitoramento de prova com webcam e tela', soon: true },
+          { label: 'Triagem comportamental por chatbot, vídeo ou voz', soon: true },
+          { label: 'Leitura e validação de documentos por OCR', soon: true },
+        ],
+      },
+      {
+        theme: 'Portal e microsite do candidato',
+        icon: 'globe',
+        items: [
+          { label: 'Candidatura otimizada e simplificada' },
+          { label: 'Microsite com filtros por local, área, cargo e cronograma', soon: true },
+          { label: 'Conteúdo institucional e vídeos no portal', soon: true },
+          { label: 'CMS administrativo de banners e conteúdo', soon: true },
+          { label: 'Portal do candidato aprimorado: status, documentos, benefícios', soon: true },
+          { label: 'Acesso multi-dispositivo, mobile responsivo', soon: true },
+          { label: 'Acessibilidade universal para PCD', soon: true },
+        ],
+      },
+      {
+        theme: 'Comunicação e jornada',
+        icon: 'message',
+        items: [
+          { label: 'E-mails personalizados com IA por etapa', soon: true },
+          { label: 'Status por e-mail, SMS e WhatsApp', soon: true },
+          { label: 'Notificações automáticas de prazos', soon: true },
+          { label: 'Acompanhamento de status em tempo real', soon: true },
+          { label: 'Envio e checklist de documentos por etapa', soon: true },
+          { label: 'Atualização de currículo sem impactar processos em andamento', soon: true },
+          { label: 'Compartilhamento facilitado de currículos', soon: true },
+          { label: 'Chatbot para candidatos e chat da equipe', soon: true },
+          { label: 'Pesquisas de satisfação na jornada, CX', soon: true },
+        ],
+      },
+      {
+        theme: 'Dashboards e analytics',
+        icon: 'chart',
+        items: [
+          { label: 'Indicador de efetividade do processo seletivo' },
+          { label: 'Dashboard em tempo real de métricas de R&S', soon: true },
+          { label: 'Funil com conversão por etapa', soon: true },
+          { label: 'Dashboards por regional com acesso por perfil', soon: true },
+          { label: 'Banco de candidatos aprovados com exportação', soon: true },
+          { label: 'Dashboards personalizáveis com visão D+1', soon: true },
+          { label: 'Taxa de retrabalho: etapas refeitas', soon: true },
+        ],
+      },
+      {
+        theme: 'Base de currículos e candidatos',
+        icon: 'database',
+        items: [
+          { label: 'Banco centralizado de currículos com busca', soon: true },
+          { label: 'Parsing semântico de currículos com alta acurácia', soon: true },
+          { label: 'Armazenamento por 10+ anos com controle de acesso', soon: true },
+          { label: 'Gestão de candidaturas por processo com comunicação automática', soon: true },
+          { label: 'Recebimento centralizado multicanal com deduplicação', soon: true },
+        ],
+      },
+      {
+        theme: 'Governança, regras e integrações',
+        icon: 'plug',
+        items: [
+          { label: 'Perfis e permissões granulares, RBAC', soon: true },
+          { label: 'Regras de corte e classificação por etapa', soon: true },
+          { label: 'Transições automáticas entre etapas por regra', soon: true },
+          { label: 'Divulgação de resultados com fórmulas de nota final', soon: true },
+          { label: 'Divulgação de cronogramas e erratas', soon: true },
+          { label: 'Publicação automática em LinkedIn e job boards', soon: true },
+          { label: 'Integração com sistemas via API', soon: true },
+          { label: 'Identificação por CPF: colaborador ativo ou ex', soon: true },
+          { label: 'Exportação de dados via API REST', soon: true },
+          { label: 'Agendamento inteligente conciliando agendas', soon: true },
+          { label: 'Gestão de erros de integração, dead-letter', soon: true },
+        ],
+      },
+    ],
+    trust: [
+      { label: 'SSO: SAML, LDAP e AD' },
+      { label: 'Conformidade com a LGPD' },
+      { label: 'Criptografia de ponta a ponta' },
+      { label: 'Proteção contra OWASP Top 10' },
+      { label: 'Uptime de 99,5%' },
+      { label: '300 mil candidaturas por ano' },
+      { label: '2.500+ processos simultâneos' },
+      { label: 'Alta performance e baixa latência' },
+      { label: 'Auditoria e logs completos' },
+      { label: 'Atualização contínua em SaaS' },
+    ],
+    /* Planos · valores placeholder a confirmar com o comercial (a planilha
+       de entrega não traz preço). Ativar funciona via activePlanId. */
+    /* Copy da seção de planos · o R&S não tem plano grátis nem modelo Básico/PRO
+       (é Essencial/Profissional/Enterprise, pagos), então sobrescreve o default
+       genérico do PricingSection. */
+    pricingTitle: 'Planos que crescem com a sua operação',
+    pricingSubtitle: 'Escolha a faixa do tamanho da sua operação · Essencial para começar, Profissional para escalar a triagem e o volume, Enterprise sob medida para alto volume.',
+    /* Faixas derivadas do estudo de mercado (.nutshell/product/rs-pricing-research.md).
+       Valores em R$ = estimativa de posicionamento competitivo (undercut da Abler, único
+       preço público confirmado no BR: Essencial R$ 500/mês). Reconfirmar com o comercial. */
+    pricingPlans: [
+      {
+        id: 'essencial',
+        name: 'Essencial',
+        monthlyPrice: 'R$ 299',
+        priceFrom: true,
+        priceSecondary: 'por mês · até 5 vagas ativas · 1 recrutador',
+        ctaLabel: 'Ativar',
+        ctaVariant: 'outline',
+        tagline: 'Para começar a estruturar seu recrutamento com vagas, processos e avaliações.',
+        features: [],
+      },
+      {
+        id: 'profissional',
+        name: 'Profissional',
+        recommended: true,
+        monthlyPrice: 'R$ 899',
+        priceFrom: true,
+        priceSecondary: 'por mês · vagas ilimitadas · até 5 recrutadores · IA de triagem',
+        ctaLabel: 'Ativar',
+        ctaVariant: 'primary',
+        tagline: 'Recrutamento completo com IA, microsite, dashboards e comunicação com o candidato.',
+        features: [],
+      },
+      {
+        id: 'enterprise',
+        name: 'Enterprise',
+        monthlyPrice: 'Sob consulta',
+        priceSecondary: 'recrutadores e vagas ilimitados · alto volume',
+        ctaLabel: 'Falar com consultor',
+        ctaVariant: 'outline',
+        tagline: 'Recrutadores e processos ilimitados, API aberta, multicanal e RBAC granular para operações de alto volume.',
+        features: [],
+      },
+    ],
+    steps: [
+      'Crie a vaga e o processo com apoio da IA',
+      'Divulgue no microsite e receba candidaturas',
+      'Conduza triagem, avaliações e contratação num só lugar',
+    ],
+    faq: [
+      {
+        question: 'O R&S dá conta de alto volume de candidaturas?',
+        answer: 'Sim. A plataforma foi dimensionada para 300 mil candidaturas por ano e mais de 2.500 processos seletivos simultâneos, com uptime de 99,5%.',
+      },
+      {
+        question: 'Como a IA ajuda no processo seletivo?',
+        answer: 'A IA sugere cargos e descrições de vaga, ajuda a gerar perguntas de prova e, nas próximas entregas, apoia a triagem com score e ranqueamento dos candidatos.',
+      },
+      {
+        question: 'E a conformidade com a LGPD?',
+        answer: 'O R&S é compatível com a LGPD, com criptografia de ponta a ponta, controle de acesso a dados sensíveis e trilha de auditoria completa.',
+      },
+      {
+        question: 'O que já está disponível e o que vem por aí?',
+        answer: 'Criação de vagas e processos, avaliações ilimitadas, pareceres e a candidatura no microsite já estão no ar. Dashboards, triagem por IA, portal do candidato e integrações estão marcados como Em breve.',
+      },
+      {
+        question: 'O R&S substitui a ferramenta de recrutamento que já uso?',
+        answer: 'Sim. Ele cobre o processo de ponta a ponta: criação de vagas com apoio da IA, etapas e provas configuráveis, candidatura no microsite e registro de pareceres, num só lugar. Dashboards, triagem por IA e portal do candidato estão marcados como Em breve.',
+      },
+      {
+        question: 'Quais tipos de avaliação posso aplicar?',
+        answer: 'Provas, testes e entrevistas ilimitados, com etapas configuráveis por template. Em breve: provas randomizadas com correção automática, banco de cases e questões com gabarito, perguntas eliminatórias na inscrição e testes psicométricos e DISC.',
+      },
+      {
+        question: 'Consigo personalizar a página de vagas?',
+        answer: 'A candidatura otimizada já está disponível. Em breve: microsite com filtros por local, área, cargo e cronograma, conteúdo institucional e vídeos, e um CMS para gerenciar banners e conteúdos.',
+      },
+      {
+        question: 'O R&S integra com os meus sistemas?',
+        answer: 'No roadmap (Em breve): integração com sistemas via API, exportação de dados via API REST, publicação automática em LinkedIn e job boards, e recebimento centralizado multicanal com deduplicação.',
+      },
+      {
+        question: 'Por onde o candidato se candidata?',
+        answer: 'Pelo microsite de vagas da empresa: ele encontra a vaga, anexa o currículo e participa das etapas sem burocracia e sem login corporativo. A candidatura otimizada já está disponível. Em breve: portal do candidato aprimorado (status, documentos e benefícios), acesso multi-dispositivo (mobile) e acessibilidade para PCD.',
+      },
+      {
+        question: 'Por quais canais o candidato recebe as comunicações?',
+        answer: 'No roadmap (Em breve): e-mails personalizados por etapa, notificações automáticas de prazos, atualização de status por e-mail, SMS e WhatsApp, e acompanhamento em tempo real. Também previstos chatbot para dúvidas do candidato e pesquisas de satisfação ao longo da jornada (CX).',
+      },
+      {
+        question: 'Como funciona o acesso da equipe de recrutamento?',
+        answer: 'O acesso da equipe de RH (recrutadores e gestores) é via SSO, que o Smartleader já oferece por padrão. Perfis e permissões granulares (RBAC) por função e dashboards com acesso por regional estão marcados como Em breve. Candidatos não precisam de login corporativo: se inscrevem direto no microsite.',
+      },
+    ],
+  },
+  {
+    id: 'smartboarding',
+    name: 'SmartBoarding',
+    description: 'Admissão 100% digital e onboarding que engaja, conectados à gestão de pessoas.',
+    plan: 'basic',
+    status: 'new',
+    iconGradientFrom: '#6366f1',
+    iconGradientTo: '#0ea5e9',
+    gradientFrom: '#4f46e5',
+    gradientTo: '#0369a1',
+    accentColor: '#6366f1',
+    iconName: 'smartboarding',
+    tagline: 'Admissão digital & onboarding · do aceite da proposta ao primeiro dia produtivo, sem papel.',
+    contentTitle: 'Admissão 100% digital e onboarding que engaja, em uma só plataforma',
+    contentSubtitle:
+      'Admita novos colaboradores sem papel, com assinatura eletrônica e qualificação cadastral no eSocial, e integre cada pessoa com trilhas de onboarding conectadas à gestão de desempenho, metas e desenvolvimento da Smartleader.',
+    featuresTitle: 'Tudo o que a admissão e o onboarding precisam',
+    mediaItems: [
+      { type: 'image', src: '/assets/images/smartapps/smartboarding/admissions-pipeline.svg', alt: 'Lista de admissões com status Aguardando, Em andamento e Concluído, processo aplicado a cada pessoa e progresso nos passos' },
+      { type: 'image', src: '/assets/images/smartapps/smartboarding/onboarding-process-builder.svg', alt: 'Editor de processos por cargo e vínculo com itens ordenados: documentos, campos pessoais, assinatura, termos, checklist e treinamento' },
+      { type: 'image', src: '/assets/images/smartapps/smartboarding/digital-signature-evidence.svg', alt: 'Assinatura digital com código de verificação por e-mail, CPF confirmado e trilha de auditoria com data, IP e hash do envelope' },
+      { type: 'image', src: '/assets/images/smartapps/smartboarding/collaborator-player.svg', alt: 'Experiência do novo colaborador no celular, no passo 5 de 13, com a lista de etapas e o acompanhamento do RH' },
+    ],
+    featuresSubtitle: 'Do envio dos documentos ao acompanhamento das primeiras semanas, num fluxo só.',
+    contentBlocks: [
+      { heading: 'Sem papel, sem retrabalho' },
+      { text: 'O candidato envia documentos e dados pelo celular. O DP recebe tudo organizado, validado e pronto para o cadastro.' },
+      { heading: 'Assinatura com validade jurídica' },
+      { text: 'Contrato e termos assinados eletronicamente, com trilha de evidências (CPF, código por e-mail ou SMS, data e IP).' },
+      { heading: 'eSocial sem surpresa' },
+      { text: 'Qualificação cadastral antes do envio evita rejeição de evento e retrabalho na folha.' },
+      { heading: 'Onboarding que engaja' },
+      { text: 'Trilhas e checklists conectados a desempenho, metas e PDI fazem o novo colaborador render desde a primeira semana.' },
+    ],
+    features: [
+      {
+        label: 'Coleta digital de documentos',
+        title: 'Coleta digital de documentos',
+        description: 'Formulário e upload guiados pelo celular, com campos pessoais configuráveis e validação automática.',
+        visual: 'sbDocs',
+      },
+      {
+        label: 'Assinatura eletrônica',
+        title: 'Assinatura eletrônica',
+        description: 'Contrato, políticas e termos assinados em minutos, com evidências completas para auditoria.',
+        visual: 'sbSign',
+      },
+      {
+        label: 'Qualificação cadastral eSocial',
+        title: 'Qualificação cadastral eSocial',
+        description: 'CPF, NIS e dados cadastrais conferidos antes da admissão, sem evento rejeitado.',
+        visual: 'sbEsocial',
+      },
+      {
+        label: 'Checklist de onboarding',
+        title: 'Checklist de onboarding',
+        description: 'Tarefas do RH, do gestor e do novo colaborador num só lugar, com prazo e responsável.',
+        visual: 'sbChecklist',
+      },
+      {
+        label: 'Trilhas de onboarding',
+        title: 'Trilhas de onboarding',
+        description: 'Treinamentos, vídeos e marcos por cargo ou área, integrados à universidade corporativa.',
+        visual: 'sbTrail',
+      },
+      {
+        label: 'Acompanhamento do novo colaborador',
+        title: 'Acompanhamento do novo colaborador',
+        description: 'Visão por pessoa do que já foi feito e do que está atrasado, para agir antes do problema.',
+        visual: 'sbFollowUp',
+      },
+    ],
+    roadmap: [
+      {
+        theme: 'Admissão digital',
+        icon: 'clipboard',
+        items: [
+          { label: 'Coleta de documentos pelo celular' },
+          { label: 'Campos pessoais configuráveis por processo' },
+          { label: 'Assinatura eletrônica com trilha de evidências' },
+          { label: 'Processos de admissão por grupo e cargo' },
+          { label: 'Leitura automática de documentos com IA', soon: true },
+        ],
+      },
+      {
+        theme: 'Onboarding',
+        icon: 'wand',
+        items: [
+          { label: 'Checklist de onboarding com responsáveis' },
+          { label: 'Trilhas de onboarding por cargo ou área' },
+          { label: 'Acompanhamento do novo colaborador' },
+          { label: 'Pesquisa de experiência de 30, 60 e 90 dias', soon: true },
+        ],
+      },
+      {
+        theme: 'Conformidade',
+        icon: 'shield',
+        items: [
+          { label: 'Qualificação cadastral eSocial' },
+          { label: 'Armazenamento seguro de documentos' },
+          { label: 'Conformidade com a LGPD' },
+        ],
+      },
+      {
+        theme: 'Integrações',
+        icon: 'plug',
+        items: [
+          { label: 'Conectado a desempenho, metas e PDI da Smartleader' },
+          { label: 'Integração com o R&S (candidato aprovado vira admissão)', soon: true },
+          { label: 'Envio para a folha via Smart Connector', soon: true },
+        ],
+      },
+    ],
+    trust: [
+      { label: 'Implantação grátis em todos os planos' },
+      { label: 'Franquia anual de uso livre' },
+      { label: '100% sem papel' },
+      { label: 'Conformidade com a LGPD' },
+      { label: 'Assinatura com validade jurídica' },
+      { label: 'Qualificação cadastral eSocial' },
+    ],
+    pricingTitle: 'Escolha o plano do tamanho das suas contratações',
+    pricingSubtitle: 'Contrato anual com pagamento mensal · a franquia é anual e de uso livre, e a implantação é grátis em todos os planos.',
+    pricingPlans: toPricingPlans(),
+    admissionPricing: true,
+    steps: [
+      'Escolha o plano pela quantidade de admissões por ano',
+      'Configure processos, documentos e trilhas com o nosso time',
+      'Envie o link e admita sem papel',
+    ],
+    faq: [
+      {
+        question: 'Como funciona a franquia anual?',
+        answer: 'Cada plano traz um número de admissões por ciclo de 12 meses, para usar no seu ritmo: todas num mês de pico ou distribuídas ao longo do ano. O saldo não utilizado é zerado ao fim do ciclo e a franquia renova inteira no ciclo seguinte. Consumiu tudo antes? Contrate um pacote de admissões extras na gestão de uso, pelo valor de excedente do seu plano.',
+      },
+      {
+        question: 'O que muda entre os planos?',
+        answer: 'Só o volume. Todos os planos têm o SmartBoarding completo: coleta digital de documentos, assinatura eletrônica, qualificação cadastral eSocial, armazenamento, checklist, trilhas e acompanhamento do novo colaborador. O que muda é a quantidade de admissões por ano e o valor da admissão extra.',
+      },
+      {
+        question: 'O que conta como uma admissão?',
+        answer: 'Um processo de admissão digital concluído. Processos em andamento ou cancelados não consomem a franquia.',
+      },
+      {
+        question: 'Posso usar toda a franquia de uma vez?',
+        answer: 'Sim. A franquia é anual e de uso livre: use tudo num mês de pico ou distribua ao longo do ano.',
+      },
+      {
+        question: 'O que acontece com as admissões que eu não usar?',
+        answer: 'São zeradas ao fim de cada ciclo de 12 meses, e a franquia renova inteira no ciclo seguinte.',
+      },
+      {
+        question: 'E se a franquia acabar antes do fim do ciclo?',
+        answer: 'Você contrata um pacote de admissões extras direto na gestão de uso, pelo valor de excedente do seu plano. O pacote entra na hora e aparece na próxima fatura.',
+      },
+      {
+        question: 'Como funciona o plano Ilimitado?',
+        answer: 'Admissões sem franquia até o equivalente a 100% do quadro ativo da empresa por ano, para os CNPJs do próprio cliente (não inclui admissões feitas para terceiros).',
+      },
+      {
+        question: 'Tem custo de implantação?',
+        answer: 'Não. A implantação é grátis em todos os planos.',
+      },
+      {
+        question: 'Qual o prazo de contrato?',
+        answer: 'Contrato anual com pagamento mensal e renovação automática. O preço é revisado anualmente.',
+      },
+      {
+        question: 'Posso cancelar antes de 12 meses?',
+        answer: 'Sim. Nesse caso, as admissões utilizadas acima da proporção do período pago são cobradas pelo valor de excedente do plano.',
+      },
+      {
+        question: 'Posso trocar de plano?',
+        answer: 'Sim, o upgrade pode ser feito a qualquer momento. As admissões já usadas são descontadas da nova franquia e o valor é ajustado proporcionalmente.',
+      },
+    ],
   },
 ];
