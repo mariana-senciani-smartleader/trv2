@@ -1,0 +1,92 @@
+.header {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-lg);
+  padding: var(--sl-spacing-lg) var(--sl-spacing-xl) var(--sl-spacing-xl);
+  background: var(--sl-bg-secondary);
+  border-bottom: 1px solid var(--sl-border-secondary);
+}
+
+.backPill {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+  padding: var(--sl-spacing-sm) var(--sl-spacing-lg) var(--sl-spacing-sm) var(--sl-spacing-md);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-full);
+  background: var(--sl-bg-primary);
+  color: var(--sl-text-secondary);
+  font-family: inherit;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(10, 13, 18, 0.06);
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.backPill:hover {
+  background: var(--sl-gray-100);
+  color: var(--sl-text-primary);
+}
+
+.backPill:focus-visible {
+  outline: 2px solid var(--sl-brand-600);
+  outline-offset: 2px;
+}
+
+.profile {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+}
+
+.profileText {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.profileName {
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.profileRole {
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.metaRow {
+  display: flex;
+  align-items: center;
+}
+
+.counter {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+  padding: var(--sl-spacing-xs) var(--sl-spacing-md);
+  border-radius: var(--sl-radius-full);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-semibold);
+  background: var(--sl-bg-primary);
+  border: 1px solid var(--sl-border-secondary);
+  color: var(--sl-text-tertiary);
+}
+
+.counter[data-has='true'] {
+  color: var(--sl-success-600);
+  background: color-mix(in srgb, var(--sl-success-500) 12%, var(--sl-bg-primary));
+  border-color: color-mix(in srgb, var(--sl-success-500) 30%, transparent);
+}

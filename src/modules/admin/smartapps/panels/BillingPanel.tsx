@@ -1,13 +1,22 @@
 import { useState } from 'react';
 import { Plus, Search, TrendingUp, Zap, RefreshCw } from 'lucide-react';
+import type { ComponentProps } from 'react';
 import type { BillingData, BillingEntry, BillingEntryType } from '../data';
 import CapContractModal from './CapContractModal';
 import BillingEntryDetailModal from './BillingEntryDetailModal';
 import styles from './billingPanel.module.css';
 
+type PackageModalCopy = Pick<ComponentProps<typeof CapContractModal>, 'title' | 'subtitle' | 'unitLabel' | 'confirmLabel' | 'terms' | 'renderSuccess'>;
+
 interface BillingPanelProps {
   billing: BillingData;
   onCapContracted: (packageId: string) => void;
+  /** Rótulo do tipo `cap-purchase` e do botão · defaults = CAP do Connector. */
+  packageTypeLabel?: string;
+  packageCtaLabel?: string;
+  /** Oculta o botão de pacote (ex: plano sem excedente). */
+  hidePackageCta?: boolean;
+  packageModalCopy?: PackageModalCopy;
 }
 
 function formatDate(iso: string) {
@@ -42,7 +51,14 @@ const STATUS_LABEL = {
   failed: 'Falhou',
 };
 
-export default function BillingPanel({ billing, onCapContracted }: BillingPanelProps) {
+export default function BillingPanel({
+  billing,
+  onCapContracted,
+  packageTypeLabel = TYPE_LABEL['cap-purchase'],
+  packageCtaLabel = 'Contratar CAP',
+  hidePackageCta = false,
+  packageModalCopy,
+}: BillingPanelProps) {
   const [query, setQuery] = useState('');
   const [capModalOpen, setCapModalOpen] = useState(false);
   const [selectedEntry, setSelectedEntry] = useState<BillingEntry | null>(null);
@@ -93,14 +109,16 @@ export default function BillingPanel({ billing, onCapContracted }: BillingPanelP
               aria-label="Buscar no extrato"
             />
           </div>
-          <button
-            type="button"
-            className={styles.capButton}
-            onClick={() => setCapModalOpen(true)}
-          >
-            <Plus size={16} strokeWidth={2.25} />
-            Contratar CAP
-          </button>
+          {!hidePackageCta && (
+            <button
+              type="button"
+              className={styles.capButton}
+              onClick={() => setCapModalOpen(true)}
+            >
+              <Plus size={16} strokeWidth={2.25} />
+              {packageCtaLabel}
+            </button>
+          )}
         </div>
 
         {/* Statement table */}
@@ -134,7 +152,7 @@ export default function BillingPanel({ billing, onCapContracted }: BillingPanelP
                     <td>
                       <span className={`${styles.typeBadge} ${TYPE_CLASS[entry.type]}`}>
                         <TypeIcon type={entry.type} />
-                        {TYPE_LABEL[entry.type]}
+                        {entry.type === 'cap-purchase' ? packageTypeLabel : TYPE_LABEL[entry.type]}
                       </span>
                     </td>
                     <td className={styles.descriptionCell}>{entry.description}</td>
@@ -158,6 +176,7 @@ export default function BillingPanel({ billing, onCapContracted }: BillingPanelP
         packages={billing.capPackages}
         onClose={() => setCapModalOpen(false)}
         onContracted={onCapContracted}
+        {...packageModalCopy}
       />
 
       <BillingEntryDetailModal

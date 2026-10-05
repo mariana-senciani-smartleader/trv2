@@ -1,0 +1,2 @@
+.root { display: flex; flex-direction: column; gap: 0; }
+.hint { margin: 0; font-size: var(--sl-text-xs); line-height: 1.5; color: var(--sl-text-tertiary); }

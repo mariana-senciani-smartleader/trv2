@@ -1,0 +1,82 @@
+.header {
+  background-color: var(--sl-bg-primary);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-2xl);
+  padding: var(--sl-spacing-3xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-3xl);
+}
+
+.topRow {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sl-spacing-xl);
+}
+
+/* Avatar do marketplace · quadrado arredondado (o Avatar do DS e sempre
+   circular, por isso sobrescrevemos o border-radius). */
+.avatarSquare {
+  border-radius: var(--sl-radius-xl) !important;
+}
+
+.greeting {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xs);
+}
+
+.title {
+  font-family: var(--sl-font-family-display);
+  font-size: var(--sl-text-xl);
+  font-weight: var(--sl-font-semibold);
+  line-height: 30px;
+  color: var(--sl-text-primary);
+  margin: 0;
+}
+
+.subtitle {
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-regular);
+  line-height: 20px;
+  color: var(--sl-text-tertiary);
+  margin: 0;
+}
+
+.balance {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  margin-top: var(--sl-spacing-md);
+  padding: var(--sl-spacing-sm) var(--sl-spacing-lg);
+  border-radius: var(--sl-radius-full);
+  background-color: var(--sl-success-50);
+  color: var(--sl-success-700);
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  line-height: 20px;
+  align-self: flex-start;
+}
+
+.tabLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+}
+
+.tabBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: var(--sl-radius-full);
+  background-color: var(--sl-gray-200);
+  color: var(--sl-text-secondary);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-semibold);
+  line-height: 1;
+}

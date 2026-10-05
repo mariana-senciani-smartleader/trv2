@@ -24,7 +24,7 @@
 
   <!-- Header -->
   <rect x="430" y="32" width="100" height="32" rx="16" fill="url(#proGold)"/>
-  <text x="480" y="52" text-anchor="middle" font-size="12" font-weight="700" fill="white" letter-spacing="0.14">SIA PRO</text>
+  <text x="480" y="52" text-anchor="middle" font-size="12" font-weight="700" fill="white" letter-spacing="0.14">SIA Assistente</text>
 
   <text x="480" y="92" text-anchor="middle" font-size="20" font-weight="700" fill="#181d27">Segundo cérebro da sua empresa</text>
   <text x="480" y="114" text-anchor="middle" font-size="12" fill="#717680">A SIA aprende com a sua base · responde com a voz, a cultura e o tom da sua marca</text>

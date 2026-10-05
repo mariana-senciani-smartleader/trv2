@@ -1,4 +1,7 @@
 import type { SmartAppPlan as PlanType, SmartAppStatus as ProductStatus } from '@smartleader/ui';
+import { toPricingPlans } from './smartboarding/plans';
+import { toSiaPricingPlans } from './sia/plans';
+import { SIA_ASSISTANT_FEATURE, SIA_FAQ, SIA_OVERVIEW_INTRO, SIA_OVERVIEW_KNOWLEDGE, SIA_STEPS } from './sia/copy';
 
 export interface MediaItem {
   type: 'image' | 'video' | 'youtube';
@@ -20,6 +23,18 @@ export interface PricingPlan {
   ctaVariant: PricingCtaVariant;
   tagline: string;
   features: string[];
+  /** Selo do card · substitui o "Mais popular" padrão (ex: "Para começar"). */
+  badge?: string;
+  /** Lista "Não inclui" abaixo dos itens incluídos. */
+  excludes?: string[];
+  /** Destaque visual forte (borda de marca + tag sólida) · além do `recommended`. */
+  featured?: boolean;
+  /** Sufixo do preço · default "/mês" (ex: "/usuário/mês"). */
+  priceSuffix?: string;
+  /** Só a tag sólida, sem a borda de marca (ex: SIA, onde a borda brigaria com o plano ativo). */
+  badgeStrong?: boolean;
+  /** Números em destaque abaixo do preço (ex: "350" créditos/mês, "até 100" usuários). */
+  stats?: { value: string; label: string }[];
 }
 
 export type FeatureVisual =
@@ -34,7 +49,9 @@ export type FeatureVisual =
   /* SIA-specific visuals */
   | 'prompt' | 'brain'
   /* R&S-specific visuals */
-  | 'rsJobAi' | 'rsStages' | 'rsExam' | 'rsReview' | 'rsApply' | 'rsFunnel';
+  | 'rsJobAi' | 'rsStages' | 'rsExam' | 'rsReview' | 'rsApply' | 'rsFunnel'
+  /* SmartBoarding-specific visuals */
+  | 'sbDocs' | 'sbSign' | 'sbEsocial' | 'sbChecklist' | 'sbTrail' | 'sbFollowUp';
 
 export interface SmartAppFeature {
   label: string;
@@ -220,6 +237,134 @@ export interface InvitePricingData {
   statement: InviteBillingEntry[];
 }
 
+/* --- SmartBoarding · franquia anual de admissões ---------------------------
+   O plano dá N admissões por ciclo de 12 meses, de uso livre. Acabou a
+   franquia, o cliente contrata pacotes de admissões extras (modelo CAP do
+   Connector). Franquia e valor do extra vêm do plano ativo (smartboarding/plans.ts). */
+export interface AdmissionMonthUsage {
+  /** Rótulo curto do mês (ex: "Out/25"). */
+  month: string;
+  admissions: number;
+}
+
+export interface AdmissionUsageData {
+  cycleStart: string;
+  cycleEnd: string;
+  /** Admissões concluídas no ciclo. */
+  used: number;
+  /** Admissões em andamento (ainda não contam na franquia). */
+  inProgress: number;
+  /** Admissões extras contratadas via pacote no ciclo. */
+  extraAdmissions: number;
+  /** Quadro ativo · base do teto anual do Ilimitado (100%/ano). */
+  activeHeadcount: number;
+  monthlyHistory: AdmissionMonthUsage[];
+}
+
+/* --- SIA · planos de créditos mensais --------------------------------------
+   1 crédito = 10 mil tokens ponderados (saída conta 5x). Cada ação tem preço
+   fixo em créditos (catálogo em sia/plans.ts). Cobrança por usuário
+   habilitado/mês; cada usuário tem a própria cota (não é pool). Recarga vale
+   6 meses e forma a reserva da empresa, usada por quem esgota a cota. Valores e regras: sia/plans.ts. */
+export type SiaPlanId = 'basic' | 'essential' | 'professional' | 'business' | 'enterprise';
+export type SiaBillingPeriod = 'monthly' | 'annual';
+
+export interface SiaPlanCaps {
+  /** Recarga automática da reserva com teto mensal (Auto-CAP). */
+  autoCap: boolean;
+  /** Assistentes / skills personalizadas. */
+  customAssistants: boolean;
+  /** Base de conhecimento própria. */
+  knowledgeBase: boolean;
+  /** Excedente pós-pago por crédito (Enterprise). */
+  overagePerCredit: number | null;
+  /** Pode comprar recarga (reserva da empresa). */
+  canBuyPacks: boolean;
+}
+
+/* Modelo por usuário (Allan, 2026-10-02): preço por usuário habilitado/mês e cota
+   INDIVIDUAL de créditos por usuário · um usuário mais ativo não consome a cota dos
+   outros. O tier define o nível de uso de cada usuário. */
+export interface SiaCreditPlan {
+  id: SiaPlanId;
+  name: string;
+  /** Preço por usuário/mês no plano mensal · 0 = grátis · null = sob consulta. */
+  pricePerSeat: number | null;
+  /** Créditos de cada usuário por mês (cota individual) · null = sob medida. */
+  creditsPerSeat: number | null;
+  /** Usuários cobrados no mínimo (planos pagos). */
+  minSeats: number;
+  /** Máximo de usuários habilitados · null = sem limite. */
+  maxSeats: number | null;
+  /** "a partir de" (Enterprise). */
+  priceFrom?: boolean;
+  recommended?: boolean;
+  /** Plano negociado com consultor (fluxo de contato). */
+  contact?: boolean;
+  tagline: string;
+  caps: SiaPlanCaps;
+}
+
+export interface SiaCreditPack {
+  id: string;
+  credits: number;
+  price: number;
+  validityMonths: number;
+}
+
+export interface SiaDailyUsage {
+  date: string;
+  credits: number;
+}
+
+export interface SiaAutoCapConfig {
+  enabled: boolean;
+  /** Pacote usado na recarga automática. */
+  packId: string;
+  /** Teto mensal em R$ para recargas automáticas. */
+  monthlyCeiling: number;
+}
+
+/** Consumo de um usuário no ciclo · cota individual + o que veio da reserva de recargas. */
+export interface SiaUserUsage {
+  userName: string;
+  quota: number;
+  used: number;
+  fromPack: number;
+}
+
+export interface SiaUsageData {
+  cycleStart: string;
+  renewsAt: string;
+  /** Usuários habilitados (cobrados: max(habilitados, mínimo do plano)). */
+  seatsEnabled: number;
+  /** Cota individual de cada usuário no ciclo. */
+  perUser: SiaUserUsage[];
+  /** Reserva de recargas da empresa (créditos válidos) e quanto já foi usado. */
+  packCredits: number;
+  packUsed: number;
+  /** Meses anteriores (regra de upgrade): usuários que esgotaram a cota e gasto com recarga. */
+  previousMonths: { month: string; exhaustedShare: number; packSpend: number }[];
+  /** Gasto com recarga no ciclo atual (R$) · regra de upgrade. */
+  packSpendThisCycle: number;
+  dailyHistory: SiaDailyUsage[];
+  /** Créditos usados por mês nos últimos 12 meses (o último é o ciclo atual). */
+  monthlyHistory: { month: string; credits: number }[];
+  /** Ações que falharam no ciclo · não consomem créditos. */
+  failedActions: number;
+  autoCap: SiaAutoCapConfig;
+}
+
+export interface SiaLedgerEntry {
+  id: string;
+  at: string;
+  userName: string;
+  action: string;
+  module: string;
+  credits: number;
+  source: 'plan' | 'pack';
+}
+
 export interface SmartAppProduct {
   id: string;
   name: string;
@@ -231,7 +376,7 @@ export interface SmartAppProduct {
   accentColor?: string;
   gradientFrom: string;
   gradientTo: string;
-  iconName: 'pesquisas' | 'marketplace' | 'jornada' | 'sia' | 'connector' | 'rs';
+  iconName: 'pesquisas' | 'marketplace' | 'jornada' | 'sia' | 'connector' | 'rs' | 'smartboarding';
   tagline: string;
   contentTitle: string;
   contentSubtitle?: string;
@@ -257,6 +402,12 @@ export interface SmartAppProduct {
   roadmap?: RoadmapGroup[];
   /** R&S · faixa compacta de robustez/segurança (SSO, LGPD, OWASP, uptime). */
   trust?: TrustItem[];
+  /** SIA · planos de créditos mensais · liga toggle mensal/anual, modal de créditos,
+      recargas, simulador e gestão de uso/extrato quando ativo. Dados em sia/plans.ts. */
+  creditPricing?: boolean;
+  /** SmartBoarding · franquia anual de admissões · liga tabela comparativa,
+      simulador e explicação da franquia na página, e a gestão de uso quando ativo. */
+  admissionPricing?: boolean;
 }
 
 /* Deterministic seed for the Smart Connector daily usage history — keeps
@@ -895,7 +1046,7 @@ export const SMART_APPS: SmartAppProduct[] = [
     id: 'sia',
     name: 'SIA',
     description: 'Desbloqueie todo o potencial e economize tempo. Potencialize sua rotina com o Smartleader IA!',
-    plan: 'pro',
+    plan: 'basic',
     status: 'default',
     iconGradientFrom: '#202939',
     iconGradientTo: '#59729f',
@@ -909,7 +1060,7 @@ export const SMART_APPS: SmartAppProduct[] = [
     featuresTitle: 'Tudo que você precisa de um copiloto de gestão',
     featuresSubtitle: 'Do apoio na criação de Feedbacks e PDIs à SIA Assistente personalizado · inteligência especializada no contexto da sua equipe, disponível sempre que você precisar.',
     contentBlocks: [
-      { text: 'Facilite sua rotina de liderança com Inteligência Artificial especializada em gestão de pessoas · em poucos passos, a SIA passa a ser seu copiloto no dia a dia. Comece grátis no Plano Básico ou fale com um especialista pra liberar a experiência completa no PRO.' },
+      { text: SIA_OVERVIEW_INTRO },
 
       { heading: 'Copiloto especializado em Gestão' },
       { text: 'A SIA não é uma IA genérica · é treinada no contexto de gestão de pessoas. Apoia na criação de Feedbacks e PDIs com sugestões personalizadas, analisa relatórios de Avaliação trazendo pontos relevantes e sugerindo planos de ação, oferece conselhos práticos pra problemas complexos e dicas de gestão aplicáveis no mesmo dia.' },
@@ -918,7 +1069,7 @@ export const SMART_APPS: SmartAppProduct[] = [
       { text: 'Tire qualquer dúvida sobre gestão em segundos · desde como estruturar uma conversa de feedback difícil até como abordar uma queda de performance. A SIA está disponível sempre que você precisar, sem agenda, sem espera.' },
 
       { heading: 'Segundo cérebro da sua empresa' },
-      { text: 'No Plano PRO, suba a base de conhecimento da sua empresa · políticas internas, manuais, históricos, decisões e documentos próprios · e a SIA cria agentes personalizados que pensam com o DNA da sua organização. Vira atendimento 24/7 pra qualquer colaborador tirar dúvida · de regras de férias a dilema de liderança · com a voz, a cultura e o tom da sua marca.' },
+      { text: SIA_OVERVIEW_KNOWLEDGE },
     ],
     features: [
       {
@@ -942,15 +1093,9 @@ export const SMART_APPS: SmartAppProduct[] = [
       {
         label: 'SIA Assistente · bot inteligente treinado com a sua empresa',
         title: 'Assistente personalizado com a cultura da sua empresa',
-        description: 'No Plano PRO, a SIA Assistente é parametrizado com o contexto específico da sua organização · políticas, valores, estrutura, ciclos internos. Respostas passam a refletir a linguagem e as práticas da empresa, não recomendações genéricas. Liderança consultiva no DNA da sua marca.',
+        description: SIA_ASSISTANT_FEATURE,
         visual: 'security',
-        proOnly: true,
       },
-      { label: 'Sem limite de prompts (perguntas)', proOnly: true },
-      { label: 'Utilize por tempo indeterminado', proOnly: true },
-      { label: 'Usuários ilimitados', proOnly: true },
-      { label: 'Parametrizações customizadas pra demandas da sua empresa', proOnly: true },
-      { label: 'Novas funcionalidades do módulo sem custo adicional', proOnly: true },
     ],
     mediaItems: [
       { type: 'youtube', src: 'https://www.youtube.com/watch?v=A8H5WyFUXxk', alt: 'SIA · Smartleader IA' },
@@ -967,88 +1112,17 @@ export const SMART_APPS: SmartAppProduct[] = [
       {
         type: 'image',
         src: '/assets/images/smartapps/sia/sia-personalized-agent.svg',
-        alt: 'SIA Assistente PRO · base de conhecimento da empresa conectada ao hub central · respostas com a voz e cultura da marca',
+        alt: 'SIA Assistente · base de conhecimento da empresa conectada ao hub central · respostas com a voz e cultura da marca',
       },
     ],
-    steps: [
-      'Ative a SIA pelo Plano Básico · 200 prompts grátis pra testar com seu time',
-      'Faça perguntas reais do seu dia a dia · feedback, PDI, conflitos, desempenho',
-      'Escale pro Plano PRO quando quiser ilimitado + a SIA Assistente personalizado',
-    ],
-    faq: [
-      {
-        question: 'O que é a SIA?',
-        answer: 'É uma Inteligência Artificial especializada em gestão de pessoas, integrada ao Smartleader. Funciona como copiloto de liderança · apoia a criação de Feedbacks e PDIs, analisa relatórios de Avaliação trazendo pontos relevantes e planos de ação, responde perguntas sobre gestão, orienta em problemas complexos e traz dicas práticas pro dia a dia do líder. Não é uma IA genérica · é treinada pra o contexto de liderança corporativa.',
-      },
-      {
-        question: 'Como a SIA ajuda em Feedbacks, PDIs e Avaliações?',
-        answer: 'Em Feedbacks e PDIs · ao criar no Smartleader, a SIA sugere estrutura, tópicos relevantes e fraseado apropriado ao contexto (quem é o colaborador, qual o histórico, qual o objetivo). Você edita, ajusta e publica · mas começa com uma base sólida em vez de cabeça em branco. Em Avaliações · você sobe o relatório de Avaliação no Smartleader, e a SIA analisa, identifica pontos críticos e padrões, e sugere planos de ação concretos pro líder agir já no próximo ciclo.',
-      },
-      {
-        question: 'Quantos prompts estão inclusos no Plano Básico?',
-        answer: 'O Básico gratuito inclui 200 prompts (perguntas) no total, com até 5 usuários ativos. É o suficiente pra que a liderança teste a SIA em cenários reais do dia a dia antes de escalar pro PRO. Os 200 prompts são do pacote total · não é mensal.',
-      },
-      {
-        question: 'O que muda no Plano PRO?',
-        answer: 'O PRO libera prompts ilimitados (sem teto de perguntas), usuários ilimitados (a empresa inteira pode consultar), uso por tempo indeterminado, parametrizações customizadas pro contexto da sua empresa (valores, políticas, estrutura) e a SIA Assistente · bot inteligente treinado com respostas personalizadas pra sua marca. Todas as novas funcionalidades do módulo entram sem custo adicional.',
-      },
-      {
-        question: 'O que é a SIA Assistente (PRO)?',
-        answer: 'É uma instância da SIA parametrizada especificamente com o contexto da sua empresa · políticas internas, valores, estrutura organizacional, ciclos de avaliação, linguagem da marca. As respostas passam a refletir a cultura da sua organização, não recomendações genéricas. É o salto de "IA genérica de gestão" pra "copiloto que pensa como a sua empresa pensa".',
-      },
-      {
-        question: 'Preciso contratar o PRO pra testar a SIA?',
-        answer: 'Não. O Plano Básico é 100% gratuito, sem cartão de crédito, sem período de teste · é grátis permanente dentro dos limites (200 prompts, 5 usuários). Quando quiser escalar, fale com um consultor pro PRO ser ajustado ao tamanho da sua operação.',
-      },
-      {
-        question: 'As minhas perguntas e dados ficam privados?',
-        answer: 'Sim. A SIA opera dentro da infraestrutura do Smartleader · perguntas e respostas não treinam modelos externos, não são compartilhadas com outras empresas, não são expostas publicamente. No PRO, a parametrização é isolada por tenant · cada empresa tem o próprio contexto fechado.',
-      },
-      {
-        question: 'Como ativar a SIA?',
-        answer: 'O Plano Básico fica disponível com um clique em "Ativar" · não precisa setup, não precisa cartão. Pra o PRO, clique em "Solicitar contato" e um consultor da Smartleader retorna pra entender o tamanho da operação e ajustar a parametrização personalizada.',
-      },
-    ],
-    pricingPlans: [
-      {
-        id: 'basic',
-        name: 'Plano Básico',
-        monthlyPrice: 'Grátis',
-        priceSecondary: 'sem cartão de crédito',
-        ctaLabel: 'Plano ativo',
-        ctaVariant: 'success',
-        tagline: 'Teste a SIA em cenários reais do seu dia a dia · 200 prompts pra sentir o valor antes de escalar.',
-        features: [
-          'Até 200 prompts (perguntas)',
-          'Até 5 usuários ativos',
-          'Apoio na criação de Feedbacks e PDIs',
-          'Análise de relatórios de Avaliação · pontos críticos e plano de ação',
-          'Conselhos práticos para líderes',
-          'Orientação para resolver problemas complexos',
-          'Dicas sobre gestão de pessoas e desempenho',
-          'Respostas instantâneas para qualquer dúvida',
-        ],
-      },
-      {
-        id: 'pro',
-        name: 'Plano PRO',
-        monthlyPrice: 'Sob consulta',
-        priceSecondary: 'preço ajustado ao tamanho da operação',
-        recommended: true,
-        ctaLabel: 'Falar com consultor',
-        ctaVariant: 'primary',
-        tagline: 'Libere a SIA em potência total · ilimitado, personalizado e com a SIA Assistente treinado na sua empresa.',
-        features: [
-          'Inclui tudo do Básico, e mais:',
-          'Sem limite de prompts (perguntas)',
-          'Usuários ilimitados',
-          'Utilize por tempo indeterminado',
-          'Parametrizações customizadas pra sua empresa',
-          'SIA Assistente · bot inteligente com respostas personalizadas',
-          'Novas funcionalidades do módulo sem custo adicional',
-        ],
-      },
-    ],
+    steps: SIA_STEPS,
+    faq: SIA_FAQ,
+    /* Planos de créditos · fonte única em sia/plans.ts (mensal aqui · a página
+       alterna mensal/anual via toSiaPricingPlans). */
+    pricingTitle: 'Planos por usuário, no nível de uso de cada pessoa',
+    pricingSubtitle: 'Você paga por usuário habilitado e cada plano define quantos créditos cada pessoa tem por mês. Comece grátis no Básico e mude de plano quando precisar.',
+    pricingPlans: toSiaPricingPlans('monthly'),
+    creditPricing: true,
   },
   {
     id: 'connector',
@@ -1957,6 +2031,183 @@ export const SMART_APPS: SmartAppProduct[] = [
       {
         question: 'Como funciona o acesso da equipe de recrutamento?',
         answer: 'O acesso da equipe de RH (recrutadores e gestores) é via SSO, que o Smartleader já oferece por padrão. Perfis e permissões granulares (RBAC) por função e dashboards com acesso por regional estão marcados como Em breve. Candidatos não precisam de login corporativo: se inscrevem direto no microsite.',
+      },
+    ],
+  },
+  {
+    id: 'smartboarding',
+    name: 'SmartBoarding',
+    description: 'Admissão 100% digital e onboarding que engaja, conectados à gestão de pessoas.',
+    plan: 'basic',
+    status: 'new',
+    iconGradientFrom: '#6366f1',
+    iconGradientTo: '#0ea5e9',
+    gradientFrom: '#4f46e5',
+    gradientTo: '#0369a1',
+    accentColor: '#6366f1',
+    iconName: 'smartboarding',
+    tagline: 'Admissão digital & onboarding · do aceite da proposta ao primeiro dia produtivo, sem papel.',
+    contentTitle: 'Admissão 100% digital e onboarding que engaja, em uma só plataforma',
+    contentSubtitle:
+      'Admita novos colaboradores sem papel, com assinatura eletrônica e qualificação cadastral no eSocial, e integre cada pessoa com trilhas de onboarding conectadas à gestão de desempenho, metas e desenvolvimento da Smartleader.',
+    featuresTitle: 'Tudo o que a admissão e o onboarding precisam',
+    mediaItems: [
+      { type: 'image', src: '/assets/images/smartapps/smartboarding/admissions-pipeline.svg', alt: 'Lista de admissões com status Aguardando, Em andamento e Concluído, processo aplicado a cada pessoa e progresso nos passos' },
+      { type: 'image', src: '/assets/images/smartapps/smartboarding/onboarding-process-builder.svg', alt: 'Editor de processos por cargo e vínculo com itens ordenados: documentos, campos pessoais, assinatura, termos, checklist e treinamento' },
+      { type: 'image', src: '/assets/images/smartapps/smartboarding/digital-signature-evidence.svg', alt: 'Assinatura digital com código de verificação por e-mail, CPF confirmado e trilha de auditoria com data, IP e hash do envelope' },
+      { type: 'image', src: '/assets/images/smartapps/smartboarding/collaborator-player.svg', alt: 'Experiência do novo colaborador no celular, no passo 5 de 13, com a lista de etapas e o acompanhamento do RH' },
+    ],
+    featuresSubtitle: 'Do envio dos documentos ao acompanhamento das primeiras semanas, num fluxo só.',
+    contentBlocks: [
+      { heading: 'Sem papel, sem retrabalho' },
+      { text: 'O candidato envia documentos e dados pelo celular. O DP recebe tudo organizado, validado e pronto para o cadastro.' },
+      { heading: 'Assinatura com validade jurídica' },
+      { text: 'Contrato e termos assinados eletronicamente, com trilha de evidências (CPF, código por e-mail ou SMS, data e IP).' },
+      { heading: 'eSocial sem surpresa' },
+      { text: 'Qualificação cadastral antes do envio evita rejeição de evento e retrabalho na folha.' },
+      { heading: 'Onboarding que engaja' },
+      { text: 'Trilhas e checklists conectados a desempenho, metas e PDI fazem o novo colaborador render desde a primeira semana.' },
+    ],
+    features: [
+      {
+        label: 'Coleta digital de documentos',
+        title: 'Coleta digital de documentos',
+        description: 'Formulário e upload guiados pelo celular, com campos pessoais configuráveis e validação automática.',
+        visual: 'sbDocs',
+      },
+      {
+        label: 'Assinatura eletrônica',
+        title: 'Assinatura eletrônica',
+        description: 'Contrato, políticas e termos assinados em minutos, com evidências completas para auditoria.',
+        visual: 'sbSign',
+      },
+      {
+        label: 'Qualificação cadastral eSocial',
+        title: 'Qualificação cadastral eSocial',
+        description: 'CPF, NIS e dados cadastrais conferidos antes da admissão, sem evento rejeitado.',
+        visual: 'sbEsocial',
+      },
+      {
+        label: 'Checklist de onboarding',
+        title: 'Checklist de onboarding',
+        description: 'Tarefas do RH, do gestor e do novo colaborador num só lugar, com prazo e responsável.',
+        visual: 'sbChecklist',
+      },
+      {
+        label: 'Trilhas de onboarding',
+        title: 'Trilhas de onboarding',
+        description: 'Treinamentos, vídeos e marcos por cargo ou área, integrados à universidade corporativa.',
+        visual: 'sbTrail',
+      },
+      {
+        label: 'Acompanhamento do novo colaborador',
+        title: 'Acompanhamento do novo colaborador',
+        description: 'Visão por pessoa do que já foi feito e do que está atrasado, para agir antes do problema.',
+        visual: 'sbFollowUp',
+      },
+    ],
+    roadmap: [
+      {
+        theme: 'Admissão digital',
+        icon: 'clipboard',
+        items: [
+          { label: 'Coleta de documentos pelo celular' },
+          { label: 'Campos pessoais configuráveis por processo' },
+          { label: 'Assinatura eletrônica com trilha de evidências' },
+          { label: 'Processos de admissão por grupo e cargo' },
+          { label: 'Leitura automática de documentos com IA', soon: true },
+        ],
+      },
+      {
+        theme: 'Onboarding',
+        icon: 'wand',
+        items: [
+          { label: 'Checklist de onboarding com responsáveis' },
+          { label: 'Trilhas de onboarding por cargo ou área' },
+          { label: 'Acompanhamento do novo colaborador' },
+          { label: 'Pesquisa de experiência de 30, 60 e 90 dias', soon: true },
+        ],
+      },
+      {
+        theme: 'Conformidade',
+        icon: 'shield',
+        items: [
+          { label: 'Qualificação cadastral eSocial' },
+          { label: 'Armazenamento seguro de documentos' },
+          { label: 'Conformidade com a LGPD' },
+        ],
+      },
+      {
+        theme: 'Integrações',
+        icon: 'plug',
+        items: [
+          { label: 'Conectado a desempenho, metas e PDI da Smartleader' },
+          { label: 'Integração com o R&S (candidato aprovado vira admissão)', soon: true },
+          { label: 'Envio para a folha via Smart Connector', soon: true },
+        ],
+      },
+    ],
+    trust: [
+      { label: 'Implantação grátis em todos os planos' },
+      { label: 'Franquia anual de uso livre' },
+      { label: '100% sem papel' },
+      { label: 'Conformidade com a LGPD' },
+      { label: 'Assinatura com validade jurídica' },
+      { label: 'Qualificação cadastral eSocial' },
+    ],
+    pricingTitle: 'Escolha o plano do tamanho das suas contratações',
+    pricingSubtitle: 'Contrato anual com pagamento mensal · a franquia é anual e de uso livre, e a implantação é grátis em todos os planos.',
+    pricingPlans: toPricingPlans(),
+    admissionPricing: true,
+    steps: [
+      'Escolha o plano pela quantidade de admissões por ano',
+      'Configure processos, documentos e trilhas com o nosso time',
+      'Envie o link e admita sem papel',
+    ],
+    faq: [
+      {
+        question: 'Como funciona a franquia anual?',
+        answer: 'Cada plano traz um número de admissões por ciclo de 12 meses, para usar no seu ritmo: todas num mês de pico ou distribuídas ao longo do ano. O saldo não utilizado é zerado ao fim do ciclo e a franquia renova inteira no ciclo seguinte. Consumiu tudo antes? Contrate um pacote de admissões extras na gestão de uso, pelo valor de excedente do seu plano.',
+      },
+      {
+        question: 'O que muda entre os planos?',
+        answer: 'Só o volume. Todos os planos têm o SmartBoarding completo: coleta digital de documentos, assinatura eletrônica, qualificação cadastral eSocial, armazenamento, checklist, trilhas e acompanhamento do novo colaborador. O que muda é a quantidade de admissões por ano e o valor da admissão extra.',
+      },
+      {
+        question: 'O que conta como uma admissão?',
+        answer: 'Um processo de admissão digital concluído. Processos em andamento ou cancelados não consomem a franquia.',
+      },
+      {
+        question: 'Posso usar toda a franquia de uma vez?',
+        answer: 'Sim. A franquia é anual e de uso livre: use tudo num mês de pico ou distribua ao longo do ano.',
+      },
+      {
+        question: 'O que acontece com as admissões que eu não usar?',
+        answer: 'São zeradas ao fim de cada ciclo de 12 meses, e a franquia renova inteira no ciclo seguinte.',
+      },
+      {
+        question: 'E se a franquia acabar antes do fim do ciclo?',
+        answer: 'Você contrata um pacote de admissões extras direto na gestão de uso, pelo valor de excedente do seu plano. O pacote entra na hora e aparece na próxima fatura.',
+      },
+      {
+        question: 'Como funciona o plano Ilimitado?',
+        answer: 'Admissões sem franquia até o equivalente a 100% do quadro ativo da empresa por ano, para os CNPJs do próprio cliente (não inclui admissões feitas para terceiros).',
+      },
+      {
+        question: 'Tem custo de implantação?',
+        answer: 'Não. A implantação é grátis em todos os planos.',
+      },
+      {
+        question: 'Qual o prazo de contrato?',
+        answer: 'Contrato anual com pagamento mensal e renovação automática. O preço é revisado anualmente.',
+      },
+      {
+        question: 'Posso cancelar antes de 12 meses?',
+        answer: 'Sim. Nesse caso, as admissões utilizadas acima da proporção do período pago são cobradas pelo valor de excedente do plano.',
+      },
+      {
+        question: 'Posso trocar de plano?',
+        answer: 'Sim, o upgrade pode ser feito a qualquer momento. As admissões já usadas são descontadas da nova franquia e o valor é ajustado proporcionalmente.',
       },
     ],
   },
