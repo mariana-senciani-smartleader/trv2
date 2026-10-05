@@ -4,6 +4,7 @@ import { Crown, Shield, Users, User, Sparkles, Sun, Moon, X, LogIn } from 'lucid
 import { Icon } from '@smartleader/ui';
 import { useProfile } from '../../hooks/useProfile';
 import { useDevMode } from '../../hooks/useDevMode';
+import { useNotificationCentral } from '../../hooks/useNotificationCentral';
 import { useOnboarding } from '../../hooks/useOnboarding';
 import { useTheme } from '../../hooks/useTheme';
 import ProfileSwitchModal from '../layout/ProfileSwitchModal';
@@ -30,6 +31,7 @@ export default function DevFloatingBar() {
   const { currentProfile } = useProfile();
   const { start: startOnboarding, active: onboardingActive } = useOnboarding();
   const { isDark, toggleTheme } = useTheme();
+  const { open: openNotificationCentral } = useNotificationCentral();
   const [switchOpen, setSwitchOpen] = useState(false);
 
   /* Fechada pelo próprio bar · reabre pelo botão no TopMenu (leftAction). */
@@ -85,6 +87,20 @@ export default function DevFloatingBar() {
         >
           <Sparkles size={18} strokeWidth={2} />
         </a>
+
+        {/* Central de Notificação · ainda sem ponto de entrada definitivo, então
+            o acesso fica só aqui (modo dev) e apenas no perfil admin. */}
+        {currentProfile === 'admin' && (
+          <button
+            type="button"
+            className={`${styles.toolBtn} ${styles.tooltipHost}`}
+            onClick={openNotificationCentral}
+            data-tooltip="Central de Notificação · enviar (teste)"
+            aria-label="Abrir Central de Notificação"
+          >
+            <Icon name="announcement-01" variant="single" size={18} />
+          </button>
+        )}
 
         <div className={styles.separator} />
 
