@@ -50,7 +50,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: var(--sl-font-size-sm, 13px);
+  font-size: var(--sl-text-sm, 13px);
   font-weight: 500;
   line-height: 1.4;
   white-space: nowrap;
@@ -61,17 +61,17 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: var(--sl-font-size-sm, 13px);
+  font-size: var(--sl-text-sm, 13px);
   font-weight: 500;
   line-height: 1.4;
-  color: var(--sl-color-text-secondary, #535862);
+  color: var(--sl-text-secondary, #535862);
   white-space: nowrap;
   /* Aparece suave quando o rascunho é salvo/recuperado. */
   animation: draftStatusIn 220ms ease both;
 }
 
 .draftStatus svg {
-  color: var(--sl-color-foreground-quaternary, #a4a7ae);
+  color: var(--sl-text-quaternary, #a4a7ae);
   flex-shrink: 0;
 }
 
@@ -119,7 +119,7 @@
   margin-bottom: var(--sl-spacing-sm, 6px);
   border-radius: 999px;
   color: #fff;
-  background: var(--sl-color-background-success-solid, var(--sl-success-600, #079455));
+  background: var(--sl-success-600, #079455);
   animation: successPop 360ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 
@@ -128,24 +128,24 @@
   position: absolute;
   inset: 0;
   border-radius: 999px;
-  background: var(--sl-color-background-success-solid, var(--sl-success-600, #079455));
+  background: var(--sl-success-600, #079455);
   opacity: 0.35;
   animation: successRing 900ms ease-out 120ms both;
 }
 
 .successTitle {
   margin: 0;
-  font-size: var(--sl-font-size-xl, 20px);
+  font-size: var(--sl-text-xl, 20px);
   font-weight: 600;
-  color: var(--sl-color-text-primary, #181d27);
+  color: var(--sl-text-primary, #181d27);
 }
 
 .successSubtitle {
   margin: 0;
   max-width: 40ch;
-  font-size: var(--sl-font-size-md, 14px);
+  font-size: var(--sl-text-md, 14px);
   line-height: 1.5;
-  color: var(--sl-color-text-secondary, #535862);
+  color: var(--sl-text-secondary, #535862);
 }
 
 @keyframes successPop {

@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { Modal, Button } from '@smartleader/ui';
-import { Send, Check, FileClock } from 'lucide-react';
+import { Modal, Button, Icon } from '@smartleader/ui';
 import { NotificationComposer } from './NotificationComposer';
 import { NotificationPreviewPane } from './NotificationPreviewPane';
 import styles from './NotificationCentralModal.module.css';
@@ -240,14 +239,14 @@ export function NotificationCentralModal({ open, onClose, adminName }: Notificat
           title={
             hasDraftBadge
               ? draftRestored
-                ? 'Encontramos o que você estava escrevendo antes de fechar. Nenhuma palavra foi perdida — pode continuar de onde parou.'
+                ? 'Encontramos o que você estava escrevendo antes de fechar. Nenhuma palavra foi perdida · pode continuar de onde parou.'
                 : 'Seu texto está salvo automaticamente. Pode fechar à vontade, nada vai ser perdido.'
               : undefined
           }
         >
-          <FileClock size={15} aria-hidden />
+          <Icon name="clock-refresh" size={15} />
           {draftRestored
-            ? 'Rascunho recuperado — pode continuar de onde parou'
+            ? 'Rascunho recuperado · pode continuar de onde parou'
             : `Tudo salvo ${formatSavedAgo(draftSavedAt as number, now)} · nada será perdido`}
         </span>
       }
@@ -266,7 +265,7 @@ export function NotificationCentralModal({ open, onClose, adminName }: Notificat
               onClick={handleSend}
               loading={isSending}
               disabled={!title.trim() || !showPreview}
-              iconTrailing={isSending ? undefined : <Send size={20} />}
+              iconTrailing={isSending ? undefined : <Icon name="send-01" size={20} />}
             >
               {isSending ? 'Enviando…' : 'Enviar'}
             </Button>
@@ -277,7 +276,7 @@ export function NotificationCentralModal({ open, onClose, adminName }: Notificat
       {isSuccess ? (
         <div className={styles.successView} role="status" aria-live="polite">
           <div className={styles.successIcon}>
-            <Check size={36} strokeWidth={3} />
+            <Icon name="check" size={36} strokeWidth={3} />
           </div>
           <h3 className={styles.successTitle}>Notificação enviada!</h3>
           <p className={styles.successSubtitle}>

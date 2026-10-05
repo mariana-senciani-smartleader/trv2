@@ -59,6 +59,5 @@ As classes seguem o padrão `{categoria}-{tamanho}` aplicado sobre elementos sem
 | Helvetica / Courier | `onboarding/signature/SampleContractDoc.tsx`, `smartapps/panels/Receipt.tsx` | react-pdf só suporta fontes built-in do PDF |
 | Mono stacks | `smartboarding/shared/ItemPreview.module.css`, `smartapps/panels/{apiPanel,endpointDetailModal,billingEntryDetailModal}.module.css` | Blocos de código / API · monoespaçado intencional |
 | Google Font por empresa | Universidade `lib/landing-customizer.ts` | Customizador de landing (admin escolhe fonte por empresa) |
-| Inter (template de e-mail) | `modules/admin/notification-central/EmailPreview.module.css` | Preview de e-mail · template usa fonte/cores fixas (cliente de email não herda os tokens do app) |
 
 **Precisa de uma exceção nova?** Registre a linha aqui **e** adicione o arquivo à `ALLOWLIST` de `scripts/check-fonts.mjs` (os dois juntos). Caso contrário, use o token.

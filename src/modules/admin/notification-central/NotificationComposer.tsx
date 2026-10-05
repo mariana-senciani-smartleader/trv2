@@ -1,4 +1,4 @@
-import { SiaTextEditor } from '@smartleader/ui';
+import { Input, SiaTextEditor, Toggle } from '@smartleader/ui';
 import styles from './NotificationComposer.module.css';
 
 export interface NotificationComposerProps {
@@ -16,30 +16,6 @@ export interface NotificationComposerProps {
 
 const RECOMMENDATIONS: readonly string[] = ['Boas-vindas', 'Comunicado', 'Convite'];
 
-interface ToggleProps {
-  checked: boolean;
-  onChange: (value: boolean) => void;
-  label: string;
-}
-
-function Toggle({ checked, onChange, label }: ToggleProps) {
-  return (
-    <div className={styles.toggleRow}>
-      <button
-        type="button"
-        role="switch"
-        aria-checked={checked}
-        aria-label={label}
-        className={checked ? `${styles.switch} ${styles.switchOn}` : styles.switch}
-        onClick={() => onChange(!checked)}
-      >
-        <span className={styles.knob} />
-      </button>
-      <span className={styles.toggleLabel}>{label}</span>
-    </div>
-  );
-}
-
 export function NotificationComposer({
   title,
   onTitleChange,
@@ -52,18 +28,13 @@ export function NotificationComposer({
 }: NotificationComposerProps) {
   return (
     <div className={styles.composer}>
-      <label className={styles.field}>
-        <span className={styles.label}>
-          Título <span className={styles.required}>*</span>
-        </span>
-        <input
-          className={styles.input}
-          type="text"
-          value={title}
-          placeholder="Boas vindas ao Smartleader"
-          onChange={(event) => onTitleChange(event.target.value)}
-        />
-      </label>
+      <Input
+        label="Título"
+        required
+        value={title}
+        placeholder="Boas vindas ao Smartleader"
+        onChange={(event) => onTitleChange(event.target.value)}
+      />
 
       <SiaTextEditor
         className={styles.editor}

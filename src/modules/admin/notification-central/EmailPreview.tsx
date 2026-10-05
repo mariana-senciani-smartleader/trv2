@@ -44,13 +44,13 @@ export function EmailPreview({ title, bodyHtml, adminName }: EmailPreviewProps) 
 
         <div className={styles.footer}>
           <p>
-            Dúvidas ou perguntas? Contact us at{' '}
+            Dúvidas ou perguntas? Fale com a gente em{' '}
             <a className={styles.link} href="mailto:contato@smartleader.com">
               contato@smartleader.com
             </a>
             . Não quer mais receber esse tipo de email?{' '}
             <a className={styles.link} href="#">
-              Unsubscribe
+              Cancelar inscrição
             </a>
             .
           </p>
