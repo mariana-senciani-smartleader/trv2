@@ -46,6 +46,8 @@ const ALLOWLIST = [
   { path: 'modules/admin/treinamento/universidade/components/video-detail-modal.tsx', why: 'print/certificado' },
   // Customizador de landing · admin escolhe Google Font por empresa
   { path: 'modules/admin/treinamento/universidade/lib/landing-customizer.ts', why: 'landing por empresa' },
+  // Preview de e-mail · template renderiza com fonte/cores fixas (cliente de email não herda os tokens do app)
+  { path: 'modules/admin/notification-central/EmailPreview.module.css', why: 'preview de e-mail · fonte fixa do template' },
   // Monoespaçado · blocos de código / API
   { path: 'modules/admin/smartapps/panels/apiPanel.module.css', why: 'mono · código/API' },
   { path: 'modules/admin/smartapps/panels/endpointDetailModal.module.css', why: 'mono · código/API' },
