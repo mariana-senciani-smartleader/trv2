@@ -1,3 +1,4 @@
+import { EmailShell } from '../../../components/email/EmailShell';
 import styles from './EmailPreview.module.css';
 
 export interface EmailPreviewProps {
@@ -7,57 +8,25 @@ export interface EmailPreviewProps {
 }
 
 /**
- * Template de e-mail Smartleader · cores BRAND-FIXAS (não usam tokens de tema,
- * sem dark mode · o e-mail é sempre navy + branco + laranja). Espelha título e
- * corpo em tempo real conforme o admin digita.
+ * Preview do e-mail da Central de Notificação · usa a casca compartilhada
+ * (EmailShell) e injeta o corpo: título, o HTML do editor e a assinatura.
  */
 export function EmailPreview({ title, bodyHtml, adminName }: EmailPreviewProps) {
   return (
-    <div className={styles.email}>
-      <header className={styles.header}>
-        <img
-          className={styles.squirrel}
-          src="/assets/logos/smartleader-squirrel.svg"
-          alt=""
-          aria-hidden="true"
-        />
-        {/* Wordmark como texto branco · o SVG do wordmark é preto hard-coded. */}
-        <span className={styles.wordmark}>Smartleader</span>
-      </header>
+    <EmailShell>
+      <h1 className={styles.title}>{title || 'Boas vindas ao Smartleader'}</h1>
 
-      <div className={styles.body}>
-        <h1 className={styles.title}>{title || 'Boas vindas ao Smartleader'}</h1>
+      {/* Preview-only · conteúdo do admin (confiável) sem sanitizer no repo.
+          Sanitizar com DOMPurify no caminho de ENVIO real. */}
+      <div className={styles.richText} dangerouslySetInnerHTML={{ __html: bodyHtml }} />
 
-        {/* Preview-only · conteúdo do admin (confiável) sem sanitizer no repo.
-            Sanitizar com DOMPurify no caminho de ENVIO real. */}
-        <div className={styles.content} dangerouslySetInnerHTML={{ __html: bodyHtml }} />
-
-        <div className={styles.signature}>
-          Atenciosamente,
-          <br />
-          {adminName}
-          <br />
-          Smartleader
-        </div>
-
-        <hr className={styles.divider} />
-
-        <div className={styles.footer}>
-          <p>
-            Dúvidas ou perguntas? Fale com a gente em{' '}
-            <a className={styles.link} href="mailto:contato@smartleader.com">
-              contato@smartleader.com
-            </a>
-            . Não quer mais receber esse tipo de email?{' '}
-            <a className={styles.link} href="#">
-              Cancelar inscrição
-            </a>
-            .
-          </p>
-          <p>Al. Rio Negro, 503 - Alphaville, Barueri - SP, 06454-000</p>
-          <p>© 2025 Smartleader</p>
-        </div>
+      <div className={styles.signature}>
+        Atenciosamente,
+        <br />
+        {adminName}
+        <br />
+        Smartleader
       </div>
-    </div>
+    </EmailShell>
   );
 }

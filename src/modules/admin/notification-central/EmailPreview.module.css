@@ -1,54 +1,19 @@
-/* Cores BRAND-FIXAS (hex literal · não tokens, sem dark mode). */
-.email {
-  --email-navy: #0d1b3a;
-  --email-orange: #ec661f;
-  --email-link: #2e90fa;
-  background: #ffffff;
-  border-radius: var(--sl-radius-lg, 12px);
-  overflow: hidden;
-  box-shadow: 0 1px 3px rgba(10, 13, 18, 0.1), 0 1px 2px rgba(10, 13, 18, 0.06);
-  font-family: var(--sl-font-family-body);
-}
-
-.header {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 75px;
-  padding: 16px 24px;
-  background: var(--email-navy);
-  border-bottom: 3px solid var(--email-orange);
-}
-
-.squirrel {
-  height: 34px;
-  width: auto;
-  display: block;
-}
-
-.wordmark {
-  color: #ffffff;
-  font-size: 22px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-}
-
-.body {
-  padding: 32px 24px 24px;
-}
-
+/* Corpo do e-mail da Central · a casca (header/footer) vive em EmailShell.
+   Cores são literais de brand de e-mail (não tokens · sempre claro). */
 .title {
-  margin: 0 0 16px;
-  font-size: 20px;
-  font-weight: 600;
+  margin: 0;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-xl, 20px);
+  font-weight: var(--sl-font-semibold, 600);
   line-height: 30px;
   color: #181d27;
   overflow-wrap: break-word;
   word-break: break-word;
 }
 
-.content {
-  font-size: 14px;
+.richText {
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm, 14px);
   line-height: 22px;
   color: #535862;
   /* Quebra palavras longas sem espaço (ex: string colada) em vez de estourar
@@ -58,73 +23,53 @@
 }
 
 /* O reset global (styles/global.css) zera list-style e tira underline de links ·
-   reassertamos aqui pra o preview espelhar o editor (SiaTextEditor emite p/h/ul/ol/strong/a/img). */
-.content p {
+   reassertamos aqui pra o preview espelhar o editor (SiaTextEditor emite
+   p/h/ul/ol/strong/a/img). */
+.richText p {
   margin: 0 0 12px;
 }
 
-.content ul {
+.richText ul {
   list-style: disc;
   padding-left: 20px;
   margin: 0 0 12px;
 }
 
-.content ol {
+.richText ol {
   list-style: decimal;
   padding-left: 20px;
   margin: 0 0 12px;
 }
 
-.content li {
+.richText li {
   margin: 2px 0;
 }
 
-.content a {
-  color: var(--email-link);
+.richText a {
+  color: #1570ef;
   text-decoration: underline;
 }
 
-.content h1,
-.content h2,
-.content h3 {
+.richText h1,
+.richText h2,
+.richText h3 {
   color: #181d27;
   font-weight: 600;
   margin: 12px 0 6px;
 }
 
-.content strong {
+.richText strong {
   font-weight: 700;
 }
 
-.content img {
+.richText img {
   max-width: 100%;
   border-radius: 8px;
 }
 
 .signature {
-  margin-top: 24px;
-  font-size: 14px;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm, 14px);
   line-height: 22px;
   color: #535862;
-}
-
-.divider {
-  margin: 24px 0;
-  border: none;
-  border-top: 1px solid #eaecf0;
-}
-
-.footer {
-  font-size: 13px;
-  line-height: 20px;
-  color: #344054;
-}
-
-.footer p {
-  margin: 0 0 10px;
-}
-
-.link {
-  color: var(--email-link);
-  text-decoration: underline;
 }
