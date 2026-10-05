@@ -27,9 +27,9 @@ export default function BirthdayAlertsModule() {
       label: EMAIL_TAB,
       active: activeTab === EMAIL_TAB,
       disabled: !emailTabEnabled,
-      /* Aba desabilitada sem motivo é beco sem saída · o tooltip diz onde
+      /* Aba desabilitada sem motivo é beco sem saída · o hint diz onde
          destravar. Só existe enquanto está desabilitada. */
-      tooltip: emailTabEnabled
+      hint: emailTabEnabled
         ? undefined
         : 'Ligue "Habilitar mensagens personalizadas" na aba Configuração para editar o e-mail',
     },
