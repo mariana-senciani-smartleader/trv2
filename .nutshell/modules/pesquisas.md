@@ -1,12 +1,32 @@
 ---
 title: Pesquisas · product page
-updated: 2026-04-18
+updated: 2026-10-06
 author: allan
-tags: [modules, pesquisas, product-page]
-related: [../patterns/smartapp-product-pages.md, ../product/pesquisas-types.md]
+tags: [modules, pesquisas, product-page, enps, report]
+related: [../patterns/smartapp-product-pages.md, ../product/pesquisas-types.md, ../conventions/port-handoff.md]
 ---
 
-# Pesquisas · product page
+# Pesquisas
+
+Duas coisas distintas vivem com esse nome: a **product page** do SmartApp (marketing, abaixo) e o **módulo** em `src/modules/shared/surveys/`, que hoje tem a tela da pesquisa (Resultados > Relatórios) e o relatório e-NPS "Resultados com comentários".
+
+## Módulo · tela da pesquisa + relatório "Resultados com comentários"
+
+Task 86ajjk90g (Teknisa): nota e comentário da e-NPS na mesma linha, com filtro por pergunta, busca no comentário e export XLSX.
+
+- **Tela da pesquisa** (`/surveys/:id/results/reports`) · recriação fiel do Smartleader atual com componentes do DS: voltar, título + selo, 5 ações, linha Status/Cadência/Pulsos/Perguntas (`Tag`, com dropdown nos dois últimos), abas de topo (`Tabs`) e abas de pasta (`SubHeader`, o único com a aba ativa em curva e o painel colado como no legado). "Resultados com comentários" é o primeiro item da lista e abre `/surveys/:id/results/reports/enps-comments`.
+- **Relatório abre DENTRO da aba**, como no legado (print do relatório "Resultado de eNPS por Líder"): o cabeçalho "Relatórios + Filtro Smart" fica, entra "← Voltar" e o card é o `Table` do DS · título e controles no slot `header`, `Pagination` do DS (variante padrão) no slot `pagination`. Não é página própria.
+- Aba, sub-aba e relatório vêm da URL; o que não foi migrado abre aviso. Não existe lista de pesquisas: `/surveys` abre a pesquisa padrão do mock.
+- Paginação: sempre a `Pagination` do DS (pedido do Victor · a do legado vaza do card). O `Table` + `Pagination` hoje desenham borda dupla de 2px · registrado em `.sml-ui-pending/2026-10-06-table-pagination-border-and-header-icon.md`, sem override local.
+- O hero é **espelho local do `ModuleHeader`** porque o componente não tem slot pra linha de metadados · proposta em `.sml-ui-pending/2026-10-06-module-header-meta-slot.md`.
+- Ícones com o desenho do legado (quadrado com barras, alvo com seta, quadro de apresentação) só existem em `variant="duo"`; o `single` troca por Lucide e colapsa nomes (`bar-chart-*` → `ChartBar`). Compartilhar = `share-02`.
+- Regras em `rules/` (acesso, linhas, filtro, colunas do export) · tela e export passam pelas mesmas funções. A aba Relatórios usa a mesma regra de acesso do relatório (cenário 3).
+- Decisões, mapa pra API e riscos de anonimato no [PORT.md do módulo](../../src/modules/shared/surveys/PORT.md). Ler antes de mexer.
+- Limiar mínimo de respondentes vale **só pro Gestor**; Admin sempre vê (decisão de 06/10/2026).
+- Export XLSX sem dependência (`lib/xlsx.ts`, cópia adaptada da `feat/smart-tasks`).
+- Mock com 3 pesquisas, uma por cenário do card (com pulsos; sem pulsos e abaixo do mínimo; visibilidade não liberada). Comentários fictícios: a extração real da Teknisa não entra no repo.
+
+## Product page
 
 Product page em `src/modules/admin/smartapps/` seguindo o padrão `SmartAppDetail.tsx` (ver [../patterns/smartapp-product-pages.md](../patterns/smartapp-product-pages.md)).
 

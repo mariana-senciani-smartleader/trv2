@@ -1,0 +1,82 @@
+/* Cabeçalho do card (slot `header` do Table). O recuo lateral é o mesmo das
+   células do Table (3xl), então o ícone alinha com a primeira coluna, como no
+   Smartleader atual. Sem borda embaixo: o cabeçalho da tabela já muda de fundo. */
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+  padding: var(--sl-spacing-xl) var(--sl-spacing-3xl);
+  background: var(--sl-bg-primary);
+}
+
+.headerIcon {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--sl-text-quaternary);
+}
+
+/* Título inteiro numa linha · sem espaço, quem desce pra linha de baixo são os
+   controles (o `.header` quebra), não o título em duas linhas. */
+.title {
+  flex: 1 1 auto;
+  margin: 0;
+  white-space: nowrap;
+  font-family: var(--sl-font-family-body);
+  /* Um degrau acima do legado (text-sm) · pedido do Victor em 06/10/2026. */
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-regular);
+  line-height: 24px;
+  color: var(--sl-text-quaternary);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+  margin-left: auto;
+}
+
+/* 220px e 280px = larguras do seletor e da busca no Smartleader atual (medidas no
+   print, descontado o zoom de 125%). */
+.questionFilter {
+  position: relative; /* âncora do label oculto */
+  width: 220px;
+}
+
+.search {
+  width: 280px;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.questionCell {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-secondary);
+}
+
+.score {
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.commentCell {
+  color: var(--sl-text-primary);
+}

@@ -6,6 +6,7 @@ import InicioModule from './modules/shared/inicio';
 import HierarquiaModule from './modules/shared/hierarquia';
 import ProfileModule from './modules/shared/profile';
 import TeamModule from './modules/shared/team';
+import SurveysModule from './modules/shared/surveys';
 import SmartAppsModule from './modules/admin/smartapps';
 import TreinamentoModule from './modules/admin/treinamento';
 import UniversidadeCorporativaModule from './modules/admin/universidade-corporativa';
@@ -30,7 +31,7 @@ import { useNavigation } from './hooks/useNavigation';
 
 /* Slugs com módulo próprio · não geram rota placeholder (têm <Route> explícito
    abaixo · training/studio usam splat pras rotas internas). */
-const REAL_ROOTS = new Set(['home', 'org-chart', 'onboarding', 'smartapps', 'training', 'studio']);
+const REAL_ROOTS = new Set(['home', 'org-chart', 'onboarding', 'smartapps', 'training', 'studio', 'surveys']);
 
 /* Todo item de menu sem módulo dedicado renderiza o Início (preserva o default
    antigo do ModuleRouter), mas com URL própria · deep link e highlight do menu
@@ -74,6 +75,8 @@ function ModuleRoutes() {
       <Route path="/training/*" element={<TrainingRoute />} />
       <Route path="/studio/*" element={<UniversidadeCorporativaModule />} />
       <Route path="/onboarding" element={<SmartboardingModule />} />
+      {/* Pesquisas · só o relatório e-NPS "Resultados com comentários" por ora. */}
+      <Route path="/surveys/*" element={<SurveysModule />} />
       <Route path="/smartapps" element={<SmartAppsModule />} />
       {/* Avaliação Formal + PDI (Desempenho). Líder = fluxo do Gestor
           (avaliando membro da equipe); colaborador = Autoavaliação. */}

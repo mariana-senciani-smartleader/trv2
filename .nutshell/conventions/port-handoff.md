@@ -142,6 +142,10 @@ arquivos, 9 consumidores e 11 imports de valor · a menor fronteira absoluta
 entre os módulos com dado próprio, e a que já tem o mapa da API pronto. É o
 candidato natural a piloto de contrato de serviço.
 
+Depois do baseline: `shared/surveys` (06/10/2026, relatório e-NPS) nasceu com
+`rules/` e `PORT.md`, mas **sem** `api-contract.ts` · o backend não foi lido, e o
+PORT.md diz isso em vez de inventar nome de coluna.
+
 ## O que NÃO vai no PORT.md
 
 - Repetição do que o código já diz com clareza · o doc é pro que não está lá.
