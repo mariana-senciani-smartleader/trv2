@@ -41,24 +41,11 @@
 /* 220px e 280px = larguras do seletor e da busca no Smartleader atual (medidas no
    print, descontado o zoom de 125%). */
 .questionFilter {
-  position: relative; /* âncora do label oculto */
   width: 220px;
 }
 
 .search {
   width: 280px;
-}
-
-.srOnly {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-  border: 0;
 }
 
 .questionCell {

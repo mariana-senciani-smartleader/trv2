@@ -4,7 +4,6 @@ import {
   EmptyState,
   Icon,
   Input,
-  MultiSelect,
   Pagination,
   Table,
   type TableColumn,
@@ -34,9 +33,9 @@ import type {
   SurveySummary,
 } from '../types';
 import styles from './NpsCommentsReport.module.css';
+import { QuestionFilter } from './QuestionFilter';
 
-const PAGE_SIZE = 20;
-const QUESTIONS_FILTER_ID = 'enps-comments-questions';
+const PAGE_SIZE = 10;
 
 /* Larguras das colunas curtas · Pergunta e Comentário quebram linha, e o
    Comentário fica com o que sobrar. Número à direita, como nos relatórios do
@@ -112,6 +111,7 @@ function ReportTable({ report, profile }: { report: NpsCommentsReportData; profi
   const currentPage = Math.min(page, totalPages);
   const firstIndex = (currentPage - 1) * PAGE_SIZE;
   const pageRows = filtered.slice(firstIndex, firstIndex + PAGE_SIZE);
+  const resultsLabel = `${firstIndex + 1}-${firstIndex + pageRows.length} de ${filtered.length}`;
 
   const columns = useMemo(
     () => commentReportColumnKeys(withPulse).map((key) => COLUMNS[key]),
@@ -170,19 +170,11 @@ function ReportTable({ report, profile }: { report: NpsCommentsReportData; profi
           <h3 className={styles.title}>Resultados com comentários</h3>
           <div className={styles.actions}>
             <div className={styles.questionFilter}>
-              {/* O print não mostra rótulo · o nome acessível vem deste label oculto,
-                  ligado ao campo de busca interno do MultiSelect pelo `id`. */}
-              <label htmlFor={QUESTIONS_FILTER_ID} className={styles.srOnly}>
-                Filtrar por pergunta
-              </label>
-              <MultiSelect
-                id={QUESTIONS_FILTER_ID}
-                placeholder="Todas as perguntas"
+              <QuestionFilter
+                id="enps-comments-questions"
                 options={questionOptions}
                 value={questionIds}
                 onChange={changeQuestions}
-                chipOverflow="inline"
-                selectAll
               />
             </div>
             <div className={styles.search}>
@@ -213,7 +205,13 @@ function ReportTable({ report, profile }: { report: NpsCommentsReportData; profi
       size="sm"
       pagination={
         filtered.length > 0 ? (
-          <Pagination page={currentPage} totalPages={totalPages} onPageChange={setPage} />
+          <Pagination
+            page={currentPage}
+            totalPages={totalPages}
+            onPageChange={setPage}
+            variant="aligned-right"
+            resultsLabel={resultsLabel}
+          />
         ) : undefined
       }
       empty={

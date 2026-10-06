@@ -40,8 +40,11 @@ aba padrão deve ser Overview · aqui é Relatórios porque é onde está o card
 relatórios do Smartleader atual: o cabeçalho "Relatórios + Filtro Smart" continua,
 entra "← Voltar" (volta pra lista) e, abaixo, o card do relatório · o `Table` do DS,
 com título e controles (filtro de pergunta, busca, "Baixar relatório") no slot
-`header` e a `Pagination` do DS (variante padrão: Anterior, números, Próximo) no slot
-`pagination`.
+`header` e a `Pagination` do DS no slot `pagination` · variante `aligned-right`, com
+"1-10 de N" à esquerda e **10 linhas por página** (pedido do Victor).
+
+O filtro de pergunta mostra **uma badge com a contagem** ("1 selecionado", "2
+selecionados"), nunca o texto da pergunta · `components/QuestionFilter.tsx`.
 
 Busca, filtro de pergunta e página do relatório, e pulso/perguntas do cabeçalho são
 **estado de componente**, não URL.
@@ -155,8 +158,12 @@ export pela mesma regra.
 
 - Nenhuma dependência nova. Usa `@smartleader/ui` `^0.27`: `Tabs`, `SubHeader`
   (aba de pasta com o canto em curva e o painel colado), `Tag` com
-  `action="dropdown"`, `Badge`, `Button`, `Table` com `wrap`, `MultiSelect` com
-  `chipOverflow` e `selectAll`, `Pagination` `aligned-right`, `EmptyState`.
+  `action="dropdown"`, `Badge`, `Button`, `Table` com `wrap`, `Pagination`
+  `aligned-right`, `Popover`, `Checkbox`, `EmptyState`.
+- **O filtro de pergunta não é o `MultiSelect` do DS**: ele desenha um chip por item
+  com o texto inteiro e a pergunta longa estoura o campo. `QuestionFilter` compõe
+  `Popover` + `Checkbox` + `Tag` com um gatilho que copia a cara do campo · proposta
+  do modo de contagem em `.sml-ui-pending/2026-10-06-multiselect-count-summary.md`.
 - **O cabeçalho da pesquisa não é o `ModuleHeader` do DS**, é um espelho dele em
   `components/SurveyHero.module.css` (mesmos tokens e medidas). O componente não tem
   onde pôr a linha Status/Cadência/Pulsos/Perguntas. Proposta do slot em
