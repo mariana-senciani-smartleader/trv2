@@ -1,7 +1,10 @@
 import { useState } from 'react';
-import { ContentContainer, ModuleHeader } from '@smartleader/ui';
+import { Bell } from 'lucide-react';
+import { Button, ContentContainer, ModuleHeader } from '@smartleader/ui';
 import AgendaEmptyState from '../components/AgendaEmptyState';
 import CalendarSyncModal from '../components/CalendarSyncModal';
+import { useDevMode } from '../../../../hooks/useDevMode';
+import { useNotificationCentral } from '../../../../hooks/useNotificationCentral';
 import styles from '../styles/inicio.module.css';
 
 const TABS = [
@@ -13,6 +16,8 @@ const TABS = [
 export default function AdminInicio() {
   const [tabs, setTabs] = useState(TABS);
   const [syncModalOpen, setSyncModalOpen] = useState(false);
+  const { isDevMode } = useDevMode();
+  const { open: openNotificationCentral } = useNotificationCentral();
 
   function handleTabChange(label: string) {
     setTabs(tabs.map((tab) => ({ ...tab, active: tab.label === label })));
@@ -36,6 +41,17 @@ export default function AdminInicio() {
         ) : (
           <ContentContainer>
             <p className={styles.placeholder}>Conteúdo do módulo Início · visão Admin</p>
+            {/* Botão de teste · só no modo dev, até existir o ponto de entrada
+                definitivo da Central de Notificação. */}
+            {isDevMode && (
+              <Button
+                variant="secondary"
+                iconLeading={<Bell size={16} />}
+                onClick={openNotificationCentral}
+              >
+                Abrir Central de Notificação (teste)
+              </Button>
+            )}
           </ContentContainer>
         )}
       </div>

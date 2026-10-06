@@ -25,6 +25,7 @@ import ES from 'country-flag-icons/react/3x2/ES';
 import US from 'country-flag-icons/react/3x2/US';
 import DE from 'country-flag-icons/react/3x2/DE';
 import type { LinkedAccount } from '../../contexts/LinkedAccountsContext';
+import { NotificationCentralModal } from '../../modules/admin/notification-central';
 import { useCompanyDefaults } from '../../hooks/useCompanyDefaults';
 import { useDevMode } from '../../hooks/useDevMode';
 import { useFontFamily } from '../../hooks/useFontFamily';
@@ -34,6 +35,7 @@ import { useLinkedAccounts } from '../../hooks/useLinkedAccounts';
 import { useNavigation } from '../../hooks/useNavigation';
 import { useNavigationItems } from '../../hooks/useNavigationItems';
 import { useNewsPop } from '../../hooks/useNewsPop';
+import { useNotificationCentral } from '../../hooks/useNotificationCentral';
 import { useProfile } from '../../hooks/useProfile';
 import { useSiaActions } from '@smartleader/ui';
 import { useSidebarVariant } from '../../hooks/useSidebarVariant';
@@ -98,6 +100,7 @@ export default function AppShellConnector({
   const hideSideMenu = /^\/studio\/(create(?:-academy)?|preview\/[^/]+|academy\/[^/]+)\/?$/.test(pathname);
   const { open: openSia } = useSiaActions();
   const { currentProfile } = useProfile();
+  const { isOpen: notifOpen, close: closeNotif } = useNotificationCentral();
   const { language, setLanguage } = useLanguage();
   const {
     defaults: companyDefaults,
@@ -372,6 +375,12 @@ export default function AppShellConnector({
           hideTrigger
         />
       )}
+
+      <NotificationCentralModal
+        open={notifOpen && currentProfile === 'admin'}
+        onClose={closeNotif}
+        adminName={activeAccount.name ?? 'Admin'}
+      />
     </>
   );
 }
