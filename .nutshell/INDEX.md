@@ -60,6 +60,8 @@ Para entender como essa pasta funciona, leia [README.md](README.md). Para o prot
 - [SmartBoarding · product page SmartApps](modules/smartboarding-smartapp.md) · franquia anual de admissões, 4 planos, simulador, excedente por pacote (modelo CAP)
 - [SIA · créditos, caps e billing](modules/sia-credits-billing.md) · planos de créditos mensais da SIA no SmartApps · regras de consumo, caps, alertas, Auto-CAP · seção "Onde vive" do frontend
 - [Pesquisas](modules/pesquisas.md) · product page + voice callout + 6 feature visuals
+- [Perfil do colaborador](modules/perfil-colaborador.md) · tela cheia fora do `AppShell` · header full bleed · informe de completude em card, float e recolhido (task 86agmc1xx) · rotas `/profile` e `/profile/:employeeId`, entrada por "Meu Perfil"
+- [Equipe · Colaboradores](modules/equipe-colaboradores.md) · grade de cards do time sobre o DS 4.0 · `ModuleHeader` do pacote + `EmployeeCard`, `GaugeMeter` e `StarRating` locais · rota `/team/employees`
 - [Jornada](modules/jornada.md) · SmartApp gamificado, always dark, game callout + 6 feature visuals + paleta lilás/neon
 - [Smartboarding](modules/smartboarding.md) · onboarding fullscreen · player do colaborador (13 steps · Big Five + NR-1) + configurador admin com catálogo de items e processos por role/grupo
 - [Universidade Corporativa](modules/universidade.md) · Studio admin · aba Academias (lista + CRUD) + detalhe (Personalizar/Conteúdos/Segmentação) · só DS dentro do shell dark · Smart Filter organizacional compartilhado

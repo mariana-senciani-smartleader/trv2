@@ -24,7 +24,9 @@ import BR from 'country-flag-icons/react/3x2/BR';
 import ES from 'country-flag-icons/react/3x2/ES';
 import US from 'country-flag-icons/react/3x2/US';
 import DE from 'country-flag-icons/react/3x2/DE';
+import { useNavigate } from 'react-router';
 import type { LinkedAccount } from '../../contexts/LinkedAccountsContext';
+import { EMPLOYEE_PROFILE } from '../../modules/shared/profile/data/mockProfile';
 import { NotificationCentralModal } from '../../modules/admin/notification-central';
 import { useCompanyDefaults } from '../../hooks/useCompanyDefaults';
 import { useDevMode } from '../../hooks/useDevMode';
@@ -100,6 +102,7 @@ export default function AppShellConnector({
   const hideSideMenu = /^\/studio\/(create(?:-academy)?|preview\/[^/]+|academy\/[^/]+)\/?$/.test(pathname);
   const { open: openSia } = useSiaActions();
   const { currentProfile } = useProfile();
+  const navigate = useNavigate();
   const { isOpen: notifOpen, close: closeNotif } = useNotificationCentral();
   const { language, setLanguage } = useLanguage();
   const {
@@ -193,7 +196,10 @@ export default function AppShellConnector({
   }
 
   const avatarPrimaryItems = [
-    { label: 'Meu Perfil', icon: <User /> },
+    /* Porta de entrada do perfil em tela cheia · é por aqui que se chega nele,
+       não por URL direta. A rota vive fora do AppShell, então não tem slug no
+       registry de navegação e o `navigateTo` não serve. */
+    { label: 'Meu Perfil', icon: <User />, onClick: () => navigate('/profile') },
     { label: 'Minha Carreira', icon: <Compass /> },
     { label: 'Estratégia', icon: <Settings /> },
     { label: 'Alterar senha', icon: <Key /> },
@@ -218,7 +224,10 @@ export default function AppShellConnector({
 
   const topMenuProps = {
     logoUrl: '/assets/logos/smartleader-logo.svg',
-    user: { name: 'Bruno Delorence', avatarUrl: '/assets/avatar-default.jpg' },
+    /* Mesma pessoa do perfil em tela cheia · quem clica em "Meu Perfil"
+       tem que encontrar lá a cara e o nome que viu aqui. Vem do mock do
+       módulo pra os dois não desencontrarem. */
+    user: { name: EMPLOYEE_PROFILE.name, avatarUrl: EMPLOYEE_PROFILE.avatarUrl },
     avatarPrimaryItems,
     avatarSecondaryItems,
     avatarAccount: {

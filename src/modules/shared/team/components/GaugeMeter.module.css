@@ -1,0 +1,74 @@
+.gauge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+  min-width: 0;
+}
+
+/* O número mora dentro do vão do arco · a caixa do SVG é a referência. */
+.arcWrap {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.arc {
+  display: block;
+  width: 70px;
+  height: 40px;
+}
+
+.track {
+  stroke: var(--sl-gray-200);
+}
+
+.value {
+  /* `stroke-dashoffset` anima de graça quando o valor mudar. */
+  transition: stroke-dashoffset 0.4s ease-out;
+}
+
+.number {
+  position: absolute;
+  bottom: 0;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-semibold);
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-regular);
+  line-height: 16px;
+  color: var(--sl-text-quaternary);
+  text-align: center;
+}
+
+/* ===== Semáforo ===== */
+.error {
+  stroke: var(--sl-error-500);
+  color: var(--sl-error-600);
+}
+
+.warning {
+  stroke: var(--sl-warning-500);
+  color: var(--sl-warning-600);
+}
+
+.success {
+  stroke: var(--sl-success-500);
+  color: var(--sl-success-600);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .value {
+    transition: none;
+  }
+}
