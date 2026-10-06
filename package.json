@@ -8,10 +8,14 @@
     "setup:clean": "node scripts/setup-clean.cjs",
     "check:sml-ui": "node scripts/check-sml-ui-exports.mjs",
     "check:fonts": "node scripts/check-fonts.mjs",
+    "check:colors": "node scripts/check-colors.mjs",
     "check:routes": "node scripts/check-routes.mjs",
-    "predev": "node scripts/check-sml-ui-exports.mjs && node scripts/check-fonts.mjs && node scripts/check-routes.mjs",
+    "check:assets": "node scripts/check-assets.mjs",
+    "check:asset-refs": "node scripts/check-asset-refs.mjs",
+    "measure:surface": "node scripts/measure-change-surface.mjs",
+    "predev": "node scripts/check-sml-ui-exports.mjs && node scripts/check-fonts.mjs && node scripts/check-colors.mjs && node scripts/check-routes.mjs && node scripts/check-assets.mjs && node scripts/check-asset-refs.mjs",
     "dev": "vite",
-    "prebuild": "node scripts/check-sml-ui-exports.mjs && node scripts/check-fonts.mjs && node scripts/check-routes.mjs",
+    "prebuild": "node scripts/check-sml-ui-exports.mjs && node scripts/check-fonts.mjs && node scripts/check-colors.mjs && node scripts/check-routes.mjs && node scripts/check-assets.mjs && node scripts/check-asset-refs.mjs",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
@@ -55,6 +59,7 @@
     "typescript-eslint": "^8.63.0",
     "vite": "^8.1.3"
   },
+  "comment:tiptap": "Nada de @tiptap/* aqui, de proposito. Da 0.25 em diante o @smartleader/ui declara a arvore @tiptap inteira como dependencia PROPRIA · o consumidor nao precisa saber que ela existe. Ate a 0.24 ele pedia como PEER, e com --legacy-peer-deps o npm nao instala peer, entao o Nutshell declarava 4 pacotes na raiz que nao importava em lugar nenhum. Se o build reclamar \"failed to resolve @tiptap/...\", NAO declare nada aqui: e node_modules em estado inconsistente (tipico depois de alternar yalc/registry na mao). rm -rf node_modules && npm install --legacy-peer-deps resolve.",
   "overrides": {
     "@babel/core": "^7.29.1",
     "@emoji-mart/react": {

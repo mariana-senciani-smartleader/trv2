@@ -6,7 +6,6 @@ import {
   Settings,
   SlidersHorizontal,
   User,
-  Wrench,
 } from 'lucide-react';
 import {
   AppShell,
@@ -106,7 +105,7 @@ export default function AppShellConnector({
     setLanguageDefault,
     setSidebarVariantDefault,
   } = useCompanyDefaults();
-  const { isDevMode, barOpen, openBar, siaEnabled } = useDevMode();
+  const { siaEnabled } = useDevMode();
 
   const communicationItems: CommunicationHubItem[] = [
     {
@@ -225,15 +224,18 @@ export default function AppShellConnector({
       onClick: () => setAccountModalOpen(true),
     },
     onSiaClick: siaEnabled ? openSia : undefined,
-    /* Dev-only · reabre a DevFloatingBar quando ela foi fechada. Some
-       assim que a barra volta. leftAction fica livre fora do dev mode. */
-    leftAction: isDevMode && !barOpen
-      ? {
-          icon: <Wrench size={20} strokeWidth={2} />,
-          ariaLabel: 'Reabrir barra de desenvolvedor',
-          onClick: openBar,
-        }
-      : undefined,
+    /* O gatilho do seletor de componente NÃO mora aqui.
+
+       Morou: era o `leftAction` do TopMenu. O backdrop de qualquer modal
+       se pinta por cima do header (`elementFromPoint` sobre o botão
+       devolve o overlay da modal), então com uma modal aberta · que é
+       justo quando se quer apontar um componente dela · o botão ficava
+       inalcançável. Subir o z-index dele exigiria mexer no CSS do
+       `@smartleader/ui` (invariante 12).
+
+       O gatilho virou uma aba própria, em `devmode/ComponentPicker.tsx`,
+       colada na borda esquerda acima da aba da barra de dev e acima de
+       qualquer camada da UI. */
     avisosOpen: newsOpen,
     avisosSlot: (
       <NewsPop
