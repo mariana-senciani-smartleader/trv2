@@ -182,6 +182,10 @@ export interface CapPackage {
   additionalCalls: number;
   price: number;
   tagline: string;
+  /** Selo curto ao lado do tagline (ex: desconto "-17%") · só na variante tabela. */
+  badge?: string;
+  /** Texto pequeno ao lado do nome (ex: "2.000 por mês") · só na variante tabela. */
+  hint?: string;
 }
 
 export interface BillingData {
@@ -261,48 +265,49 @@ export interface AdmissionUsageData {
   monthlyHistory: AdmissionMonthUsage[];
 }
 
-/* --- SIA · planos de créditos mensais --------------------------------------
-   1 crédito = 10 mil tokens ponderados (saída conta 5x). Cada ação tem preço
-   fixo em créditos (catálogo em sia/plans.ts). Cobrança por usuário
-   habilitado/mês; cada usuário tem a própria cota (não é pool). Recarga vale
-   6 meses e forma a reserva da empresa, usada por quem esgota a cota. Valores e regras: sia/plans.ts. */
-export type SiaPlanId = 'basic' | 'essential' | 'professional' | 'business' | 'enterprise';
+/* --- SIA · créditos da empresa --------------------------------------------
+   1 crédito = 10 mil tokens ponderados (saída conta 5x). Cada ação tem custo
+   médio em créditos (catálogo em sia/plans.ts). Modelo (Allan, 2026-10-05):
+   saldo da EMPRESA · Básico grátis (créditos fixos para experimentar) e Pro,
+   assinatura mensal de N créditos com desconto por volume. O admin escolhe a
+   distribuição: piloto automático (todos usam o saldo) ou controle por usuário
+   (habilita quem usa e define limite mensal). Valores e regras: sia/plans.ts. */
+export type SiaPlanId = 'basic' | 'pro' | 'enterprise';
 export type SiaBillingPeriod = 'monthly' | 'annual';
 
 export interface SiaPlanCaps {
-  /** Recarga automática da reserva com teto mensal (Auto-CAP). */
+  /** Recarga automática com teto mensal (Auto-CAP). */
   autoCap: boolean;
   /** Assistentes / skills personalizadas. */
   customAssistants: boolean;
   /** Base de conhecimento própria. */
   knowledgeBase: boolean;
-  /** Excedente pós-pago por crédito (Enterprise). */
-  overagePerCredit: number | null;
-  /** Pode comprar recarga (reserva da empresa). */
+  /** Pode comprar créditos extras no mês (recarga). */
   canBuyPacks: boolean;
 }
 
-/* Modelo por usuário (Allan, 2026-10-02): preço por usuário habilitado/mês e cota
-   INDIVIDUAL de créditos por usuário · um usuário mais ativo não consome a cota dos
-   outros. O tier define o nível de uso de cada usuário. */
 export interface SiaCreditPlan {
   id: SiaPlanId;
   name: string;
-  /** Preço por usuário/mês no plano mensal · 0 = grátis · null = sob consulta. */
-  pricePerSeat: number | null;
-  /** Créditos de cada usuário por mês (cota individual) · null = sob medida. */
-  creditsPerSeat: number | null;
-  /** Usuários cobrados no mínimo (planos pagos). */
-  minSeats: number;
-  /** Máximo de usuários habilitados · null = sem limite. */
-  maxSeats: number | null;
-  /** "a partir de" (Enterprise). */
-  priceFrom?: boolean;
+  /** Créditos da empresa por mês · null = escolhido na contratação (Pro) ou sob medida (Enterprise). */
+  monthlyCredits: number | null;
+  /** Mensalidade fixa · 0 = grátis · null = depende dos créditos escolhidos (Pro) ou sob consulta. */
+  monthlyPrice: number | null;
   recommended?: boolean;
   /** Plano negociado com consultor (fluxo de contato). */
   contact?: boolean;
   tagline: string;
   caps: SiaPlanCaps;
+}
+
+/** Faixa de créditos da assinatura Pro · preço mensal com desconto por volume. */
+export interface SiaCreditStep {
+  id: string;
+  credits: number;
+  /** R$ por crédito na faixa. */
+  perCredit: number;
+  /** Mensalidade (plano mensal). */
+  price: number;
 }
 
 export interface SiaCreditPack {
@@ -325,26 +330,35 @@ export interface SiaAutoCapConfig {
   monthlyCeiling: number;
 }
 
-/** Consumo de um usuário no ciclo · cota individual + o que veio da reserva de recargas. */
+export type SiaDistributionMode = 'auto' | 'per-user';
+
+/** Consumo de um usuário no ciclo · no controle por usuário, o admin habilita e limita. */
 export interface SiaUserUsage {
   userName: string;
-  quota: number;
   used: number;
-  fromPack: number;
+  /** Habilitado a usar a SIA (só vale no controle por usuário). */
+  enabled: boolean;
+  /** Limite mensal próprio · null = usa o limite padrão. */
+  limit: number | null;
 }
 
 export interface SiaUsageData {
+  /** Mensal: créditos renovam todo mês e não acumulam · anual: o total do ano fica
+      disponível de uma vez, para usar como quiser até a renovação (Allan, 2026-10-05). */
+  period: SiaBillingPeriod;
   cycleStart: string;
   renewsAt: string;
-  /** Usuários habilitados (cobrados: max(habilitados, mínimo do plano)). */
-  seatsEnabled: number;
-  /** Cota individual de cada usuário no ciclo. */
-  perUser: SiaUserUsage[];
-  /** Reserva de recargas da empresa (créditos válidos) e quanto já foi usado. */
+  /** Créditos do plano no ciclo (mês, ou ano inteiro no anual) e quanto já foi usado. */
+  planCredits: number;
+  usedFromPlan: number;
+  /** Créditos extras (recargas válidas) e quanto já foi usado. */
   packCredits: number;
-  packUsed: number;
-  /** Meses anteriores (regra de upgrade): usuários que esgotaram a cota e gasto com recarga. */
-  previousMonths: { month: string; exhaustedShare: number; packSpend: number }[];
+  usedFromPack: number;
+  /** Como o saldo é distribuído entre os usuários. */
+  distribution: { mode: SiaDistributionMode; defaultLimit: number };
+  perUser: SiaUserUsage[];
+  /** Meses anteriores (regra de upgrade): % do plano usado e gasto com recarga. */
+  previousMonths: { month: string; usedShare: number; packSpend: number }[];
   /** Gasto com recarga no ciclo atual (R$) · regra de upgrade. */
   packSpendThisCycle: number;
   dailyHistory: SiaDailyUsage[];
@@ -1119,8 +1133,8 @@ export const SMART_APPS: SmartAppProduct[] = [
     faq: SIA_FAQ,
     /* Planos de créditos · fonte única em sia/plans.ts (mensal aqui · a página
        alterna mensal/anual via toSiaPricingPlans). */
-    pricingTitle: 'Planos por usuário, no nível de uso de cada pessoa',
-    pricingSubtitle: 'Você paga por usuário habilitado e cada plano define quantos créditos cada pessoa tem por mês. Comece grátis no Básico e mude de plano quando precisar.',
+    pricingTitle: 'Créditos de IA para a empresa toda',
+    pricingSubtitle: 'Experimente grátis no Básico. No Pro, você escolhe quantos créditos a empresa usa por mês e decide como distribuir entre as pessoas.',
     pricingPlans: toSiaPricingPlans('monthly'),
     creditPricing: true,
   },

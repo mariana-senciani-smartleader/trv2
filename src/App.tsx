@@ -17,6 +17,7 @@ import AdminMarketplaceModule from './modules/admin/marketplace';
 import { LoginPage } from './modules/shared/auth';
 import WhiteboardWelcomeModal from './components/devmode/WhiteboardWelcomeModal';
 import DevFloatingBar from './components/devmode/DevFloatingBar';
+import { ComponentPicker } from './components/devmode/ComponentPicker';
 import { Sia, AccountTransitionOverlay } from '@smartleader/ui';
 import type { LinkedAccount } from './contexts/LinkedAccountsContext';
 import { useLinkedAccounts } from './hooks/useLinkedAccounts';
@@ -186,6 +187,9 @@ export default function App() {
       {/* `siaEnabled` veio da main · a SIA agora respeita o flag global. */}
       {siaEnabled && <Sia />}
       <DevFloatingBar />
+
+      <ComponentPicker />
+
       <AccountTransitionOverlay
         departing={departing}
         targetAvatarUrl={switchTarget?.avatarUrl ?? '/assets/avatar-default.jpg'}
