@@ -118,7 +118,7 @@
   height: 72px;
   margin-bottom: var(--sl-spacing-sm, 6px);
   border-radius: 999px;
-  color: #fff;
+  color: var(--sl-color-white);
   background: var(--sl-success-600, #079455);
   animation: successPop 360ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
