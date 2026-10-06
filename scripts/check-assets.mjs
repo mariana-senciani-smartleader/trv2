@@ -24,7 +24,7 @@
  * e dimensão · sem dependência, como os outros guardrails.
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { join, relative, extname } from 'node:path';
+import { join, relative, extname, sep } from 'node:path';
 
 const ROOT = 'public';
 const MAX_BYTES = 1024 * 1024;
@@ -98,7 +98,8 @@ for (const file of walk(ROOT)) {
   const ext = extname(file).toLowerCase();
   if (!(ext in EXPECTED) && ext !== '.svg') continue;
 
-  const rel = relative(process.cwd(), file);
+  /* A ALLOWLIST usa `/` · no Windows o `relative` devolve `\` e nenhuma exceção casaria. */
+  const rel = relative(process.cwd(), file).split(sep).join('/');
   const size = statSync(file).size;
   const exempt = ALLOWLIST[rel] !== undefined;
   checked += 1;
