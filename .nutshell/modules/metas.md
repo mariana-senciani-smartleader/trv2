@@ -142,9 +142,9 @@ problemas **do pacote**, não do módulo:
 Registrados em `.sml-ui-pending/2026-08-23-badge-contraste-dark.md`. Nada foi
 restilizado localmente (invariante 12).
 
-Também pendente: `.sml-ui-pending/2026-08-23-fileupload-item-percent-opcional.md`
-· o variant `compact` do `FileUploadItem` mostra `100%` num arquivo apenas
-escolhido, porque o percentual tem fallback pra 100 quando o status é `complete`.
+Resolvido no `@smartleader/ui` 0.27: o variant `compact` do `FileUploadItem`
+mostrava `100%` num arquivo apenas escolhido (fallback do percentual pra 100 no
+status `complete`). O percentual virou opcional e o pendente local foi apagado.
 
 ## Reaproveitamento do PR #53
 
