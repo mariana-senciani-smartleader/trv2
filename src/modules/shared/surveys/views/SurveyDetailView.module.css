@@ -1,0 +1,12 @@
+/* Abaixo do cartão de abas, na mesma largura máxima do hero (container do DS).
+   O respiro de 12px + a faixa de 48px do SubHeader põem a aba de pasta a ~20px do
+   cartão, como no Smartleader atual. */
+.body {
+  max-width: var(--sl-container-max-width);
+  margin: var(--sl-spacing-lg) auto 0;
+}
+
+.blocked {
+  max-width: var(--sl-container-max-width);
+  margin: 0 auto;
+}

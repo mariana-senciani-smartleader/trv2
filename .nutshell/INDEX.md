@@ -59,7 +59,7 @@ Para entender como essa pasta funciona, leia [README.md](README.md). Para o prot
 - [Smart Connector · cobrança](modules/smart-connector-billing.md) · modelo por registro · entidade de primeira classe × peso · auto-CAP configurável · base pra responder TI
 - [SmartBoarding · product page SmartApps](modules/smartboarding-smartapp.md) · franquia anual de admissões, 4 planos, simulador, excedente por pacote (modelo CAP)
 - [SIA · créditos, caps e billing](modules/sia-credits-billing.md) · planos de créditos mensais da SIA no SmartApps · regras de consumo, caps, alertas, Auto-CAP · seção "Onde vive" do frontend
-- [Pesquisas](modules/pesquisas.md) · product page + voice callout + 6 feature visuals
+- [Pesquisas](modules/pesquisas.md) · product page + voice callout + 6 feature visuals · módulo `shared/surveys`: tela da pesquisa (Resultados > Relatórios, fiel ao legado com DS) + relatório e-NPS "Resultados com comentários" (task 86ajjk90g) · `rules/` + `PORT.md`
 - [Perfil do colaborador](modules/perfil-colaborador.md) · tela cheia fora do `AppShell` · header full bleed · informe de completude em card, float e recolhido (task 86agmc1xx) · rotas `/profile` e `/profile/:employeeId`, entrada por "Meu Perfil"
 - [Equipe · Colaboradores](modules/equipe-colaboradores.md) · grade de cards do time sobre o DS 4.0 · `ModuleHeader` do pacote + `EmployeeCard`, `GaugeMeter` e `StarRating` locais · rota `/team/employees`
 - [Jornada](modules/jornada.md) · SmartApp gamificado, always dark, game callout + 6 feature visuals + paleta lilás/neon
