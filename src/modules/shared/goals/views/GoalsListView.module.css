@@ -1,5 +1,8 @@
 .body {
-  padding: 0 var(--sl-spacing-3xl) var(--sl-spacing-3xl);
+  max-width: var(--sl-container-max-width);
+  margin: 0 auto;
+  padding-top: var(--sl-spacing-xl);
+  padding-bottom: var(--sl-spacing-5xl);
 }
 
 /* Conteúdo do painel da aba Lista · toolbar + lista empilhados, com um respiro
@@ -50,10 +53,6 @@
 }
 
 @media (max-width: 768px) {
-  .body {
-    padding: 0 var(--sl-spacing-lg) var(--sl-spacing-lg);
-  }
-
   .panel {
     padding: var(--sl-spacing-lg);
   }
