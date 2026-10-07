@@ -1,0 +1,103 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--sl-bg-primary);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+  padding: var(--sl-spacing-3xl);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-spacing-xl);
+  min-height: 32px;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--sl-font-family-display);
+  font-size: var(--sl-text-lg);
+  font-weight: var(--sl-font-semibold);
+  line-height: 28px;
+  color: var(--sl-text-primary);
+}
+
+.collapseTrigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  color: var(--sl-text-primary);
+}
+
+.chevron {
+  flex-shrink: 0;
+  color: var(--sl-text-quaternary);
+}
+
+.headerRight {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+  flex-shrink: 0;
+}
+
+/* Diz se o bloco entra no calculo de completude · 4 blocos sao opcionais
+   porque quem acabou de entrar pode nao ter projeto, artigo ou anexo. */
+.tagCounts,
+.tagOptional {
+  padding: 2px var(--sl-spacing-md);
+  border-radius: var(--sl-radius-full);
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-medium);
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+.tagCounts {
+  background: var(--sl-brand-50);
+  color: var(--sl-brand-700);
+}
+
+.tagOptional {
+  background: var(--sl-bg-secondary);
+  color: var(--sl-text-quaternary);
+}
+
+.body {
+  flex: 1;
+  margin-top: var(--sl-spacing-2xl);
+}
+
+/* Pulso de chegada · contorno reforcado com halo, 2 ciclos. */
+.pulsing {
+  animation: sectionPulse 0.8s ease-in-out 2;
+}
+
+@keyframes sectionPulse {
+  0%,
+  100% {
+    border-color: var(--sl-border-secondary);
+    box-shadow: 0 0 0 0 transparent;
+  }
+  50% {
+    border-color: var(--sl-brand-500);
+    box-shadow: 0 0 0 4px var(--sl-brand-100);
+  }
+}
+
+/* Sem animacao · destaque estatico por alguns segundos no lugar. */
+@media (prefers-reduced-motion: reduce) {
+  .pulsing {
+    animation: none;
+    border-color: var(--sl-brand-500);
+    box-shadow: 0 0 0 4px var(--sl-brand-100);
+  }
+}

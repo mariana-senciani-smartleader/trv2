@@ -455,7 +455,7 @@ export interface Company {
 export const companies: Company[] = [
   { id: "smartleader", name: "Smartleader", theme: "default", logoText: "Smartleader", logoStyle: "font-bold text-foreground" },
   { id: "alife", name: "Alife", theme: "alife", heroImage: "/images/alife-hero.jpg", logoText: "ALIFE NINO", logoStyle: "font-light tracking-[0.15em] uppercase text-[#C9A96E]" },
-  { id: "vivara", name: "Vivara", theme: "vivara", heroImage: "/images/vivara-hero.jpg", logoText: "VIVARA", logoStyle: "font-light tracking-[0.2em] uppercase text-foreground" },
+  { id: "vivara", name: "Vivara", theme: "vivara", heroImage: "/images/vivara-hero.png", logoText: "VIVARA", logoStyle: "font-light tracking-[0.2em] uppercase text-foreground" },
   { id: "estapar", name: "Estapar", theme: "estapar", heroImage: "/images/estapar-hero.jpg", logoText: "ESTAPAR", logoStyle: "font-bold tracking-[0.15em] uppercase text-[#1A1A1A]", logoImage: "/images/estapar-logo.png" },
   { id: "consigaz", name: "Consigaz", theme: "consigaz", heroImage: "/images/consigaz-hero.jpg", logoText: "CONSIGAZ", logoStyle: "font-bold tracking-[0.08em] uppercase text-[#001B69]", logoImage: "/images/consigaz-logo.png" },
   { id: "aviva", name: "Aviva", theme: "aviva", heroImage: "/images/aviva-hero.jpg", logoText: "Aviva", logoStyle: "font-bold text-[#1E464D]", logoImage: "/images/aviva-logo.svg" },

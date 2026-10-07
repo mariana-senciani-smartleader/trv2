@@ -1,0 +1,75 @@
+/* Corpo do e-mail da Central · a casca (header/footer) vive em EmailShell.
+   Cores são literais de brand de e-mail (não tokens · sempre claro). */
+.title {
+  margin: 0;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-xl, 20px);
+  font-weight: var(--sl-font-semibold, 600);
+  line-height: 30px;
+  color: #181d27;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.richText {
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm, 14px);
+  line-height: 22px;
+  color: #535862;
+  /* Quebra palavras longas sem espaço (ex: string colada) em vez de estourar
+     a largura do card. overflow-wrap/word-break são herdados pelos filhos. */
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* O reset global (styles/global.css) zera list-style e tira underline de links ·
+   reassertamos aqui pra o preview espelhar o editor (SiaTextEditor emite
+   p/h/ul/ol/strong/a/img). */
+.richText p {
+  margin: 0 0 12px;
+}
+
+.richText ul {
+  list-style: disc;
+  padding-left: 20px;
+  margin: 0 0 12px;
+}
+
+.richText ol {
+  list-style: decimal;
+  padding-left: 20px;
+  margin: 0 0 12px;
+}
+
+.richText li {
+  margin: 2px 0;
+}
+
+.richText a {
+  color: #1570ef;
+  text-decoration: underline;
+}
+
+.richText h1,
+.richText h2,
+.richText h3 {
+  color: #181d27;
+  font-weight: 600;
+  margin: 12px 0 6px;
+}
+
+.richText strong {
+  font-weight: 700;
+}
+
+.richText img {
+  max-width: 100%;
+  border-radius: 8px;
+}
+
+.signature {
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm, 14px);
+  line-height: 22px;
+  color: #535862;
+}

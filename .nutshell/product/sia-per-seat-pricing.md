@@ -8,6 +8,10 @@ related: [./sia-pricing-research.md, ./sia-ai-catalog.md, ../modules/sia-credits
 
 # SIA · validação do preço por usuário/mês
 
+> **Descontinuado (Allan, 2026-10-05):** a SIA voltou para créditos da empresa (Básico 100 grátis + Pro com
+> assinatura de N créditos e desconto por volume + Enterprise). Detalhes em `.nutshell/modules/sia-credits-billing.md`.
+> Este doc fica como histórico da validação.
+
 Teste da troca dos planos fixos por empresa (Essencial R$ 99, Profissional R$ 390, Business R$ 990) por
 **preço por usuário habilitado/mês**, em que cada plano define **quantos créditos cada usuário tem por mês**.
 Base: carteira real (136 clientes, jan a set/2026). Script: `scripts/per_seat.py`. Planilha: abas "Por usuario".
@@ -103,6 +107,21 @@ Cotas por usuário 10x maiores e preço calculado para **80% de margem mesmo com
 
 Anual com 10% de desconto (R$ 46,80 / R$ 139,50 / R$ 373,50 por usuário), o que leva a margem pior caso a ~78% no anual. Substitui a recomendação R$ 7 / 18 / 42 acima. Mínimo de usuários cobrados por plano: Essencial 3 (R$ 156/mês), Profissional 5 (R$ 775/mês), Business 5 (R$ 2.075/mês). Atenção: a receita da carteira muda bastante ; **[decisão pendente]** rodar de novo a simulação da carteira com estes
 números antes de publicar.
+
+## Degrau de preço por crédito (Allan, 2026-10-05 · opção A, vigente)
+
+Com R$ 52 / 155 / 415 o crédito saía ~R$ 1,04 em todos os planos, sem vantagem em subir. Mesmos créditos,
+preço com degrau (custo conservador R$ 0,206/crédito, cota 100% usada):
+
+| Plano | Créditos/usuário | Preço/usuário | R$/crédito | vs Essencial | Margem pior caso | Anual (-10%) |
+|---|---|---|---|---|---|---|
+| Essencial | 50 | R$ 60 | 1,20 | · | 82,8% | 80,9% |
+| Profissional | 150 | R$ 150 | 1,00 | -17% | 79,4% | 77,1% |
+| Business | 400 | R$ 340 | 0,85 | -29% | 75,7% | 73,0% |
+
+Mínimos: Essencial 3 (R$ 180/mês), Profissional 5 (R$ 750/mês), Business 5 (R$ 1.700/mês). Recargas seguem
+mais caras por crédito (R$ 1,80 / 1,60 / 1,39) e empurram para o plano de cima. Com o uso real (2 a 3
+créditos/usuário) a margem fica acima de 95% em qualquer plano.
 
 ## Decisões pendentes
 

@@ -124,7 +124,6 @@ for (const file of files) {
       const imported = spec.split(/\s+as\s+/)[0].trim();
       if (!/^[A-Za-z_$][\w$]*$/.test(imported)) continue;
       if (!exportNames.has(imported) && !missing.has(imported)) {
-        /* POSIX relativo · replace de `ROOT + '/'` não casa no Windows. */
         missing.set(imported, relative(ROOT, file).split(sep).join('/'));
       }
     }

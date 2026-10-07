@@ -86,12 +86,18 @@
   word-break: break-all;
 }
 
-/* Gatilho · aba discreta colada na borda direita.
+/* Gatilho · aba discreta colada na borda esquerda.
 
-   Fica logo ACIMA da aba da barra de dev, que ocupa a faixa de 16px a 48px da
-   base (`.reopenHandle` em DevFloatingBar.module.css): 48 + 6 de respiro = 54.
-   Mesma linguagem visual da vizinha · `right: 0`, sem borda do lado direito,
-   raio só nos cantos esquerdos. Encostado na borda lê como afordância da
+   Alinhada com a FAIXA DO ÍCONE do "Onboarding", acima do título dele · a aba
+   da barra de dev faz o mesmo com o "SmartApps", logo abaixo. Medido em
+   10/09/2026 a partir da base: o ícone do Onboarding vai de 90px a 108px
+   (centro em 99) e o rótulo de 71px a 86px. Uma aba de 32px centrada no ícone
+   começa em 99 - 16 = 83.
+
+   Os dois números vêm do rodapé do SideMenu · se ele mudar de altura, as abas
+   descolam dos ícones e é aqui que se corrige.
+   Mesma linguagem visual da vizinha · `left: 0`, sem borda do lado esquerdo,
+   raio só nos cantos direitos. Encostado na borda lê como afordância da
    janela; com folga lateral leria como conteúdo da página.
 
    O z-index é o do overlay menos 100. Precisa vencer QUALQUER camada da UI
@@ -100,8 +106,9 @@
    do destaque e do rótulo do próprio seletor, que são a camada de cima. */
 .toggleTab {
   position: fixed;
-  right: 0;
-  bottom: 54px;
+  left: 0;
+  overflow: hidden;
+  bottom: 83px;
   z-index: 2147482900;
   display: grid;
   place-items: center;
@@ -109,13 +116,57 @@
   height: 32px;
   padding: 0;
   border: 1px solid var(--sl-border-secondary);
-  border-right: 0;
-  border-radius: var(--sl-radius-md) 0 0 var(--sl-radius-md);
+  border-left: 0;
+  border-radius: 0 var(--sl-radius-md) var(--sl-radius-md) 0;
   background: var(--sl-bg-primary);
   color: var(--sl-text-quaternary);
   cursor: pointer;
   opacity: 0.7;
-  transition: opacity 0.15s ease, color 0.15s ease, width 0.15s ease;
+  transition: opacity 0.15s ease, color 0.15s ease,
+    width 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Recolhida · ponteiro fora da coluna do menu e a aba encolhe numa microaba.
+
+   **Encolhe, não some.** Sobram 4px colados na borda, sem ícone · o suficiente
+   pra dizer "tem algo aqui" e nada além disso. Sumir por completo apagava a
+   pista: quem não sabe que a ferramenta existe nunca vai levar o mouse até a
+   coluna pra descobrir.
+
+   Os 4px são geometria desta peça, não espaço do sistema · por isso número cru e
+   não `--sl-spacing-xs`, que por acaso vale o mesmo (invariante 18).
+
+   O ícone sai por opacidade e a aba tem `overflow: hidden`, senão ele vazaria
+   pra fora dos 4px enquanto a largura anima.
+
+   **`:hover` e `:focus-visible` devolvem a aba inteira**, por especificidade:
+   mirar nos 4px é o gesto de chamá-la de volta. */
+.toggleTabTucked {
+  width: 4px;
+  /* A microaba precisa CONTRASTAR com o menu, senão ela não existe: clara sobre
+     o SideMenu branco dava razão de contraste 1.00 · literalmente invisível.
+
+     `--sl-text-primary` é o único token que inverte com o tema (escuro no claro,
+     claro no escuro) · o DS não tem um token de superfície invertida, e usar um
+     token de texto como fundo é o mais próximo disso.
+
+     A opacidade calibra o quanto ela pesa. 0.35 dá um cinza claro contra o menu:
+     o vinco aparece pra quem passa o olho pela borda e não puxa atenção de quem
+     está lendo a tela. É o mínimo sustentável · abaixo disso volta a virar a
+     ausência que a microaba existe pra evitar. */
+  background: var(--sl-text-primary);
+  border-color: transparent;
+  opacity: 0.35;
+}
+
+.toggleTabTucked > * {
+  opacity: 0;
+}
+
+/* O ícone acompanha a largura · transição própria e mais curta, pra ele sumir
+   antes de a aba terminar de encolher e não parecer espremido. */
+.toggleTab > * {
+  transition: opacity 0.12s ease;
 }
 
 .toggleTab:hover,
@@ -135,4 +186,14 @@
   background: var(--sl-brand-500);
   color: var(--sl-color-white, #fff);
   opacity: 1;
+}
+
+/* Quem pediu menos movimento continua tendo a aba recolhida · o que sai é o
+   deslize. Recolher só com opacidade deixaria um alvo invisível clicável na
+   borda, então o `translateX` fica e perde a transição. */
+@media (prefers-reduced-motion: reduce) {
+  .toggleTab,
+  .toggleTabTucked {
+    transition: none;
+  }
 }

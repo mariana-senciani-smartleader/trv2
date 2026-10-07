@@ -2,7 +2,7 @@
 export default function PackSuccess({ name }: { name: string }) {
   return (
     <>
-      <strong>{name}</strong> entraram na reserva da empresa e já podem ser usados por quem esgotar a cota do mês. A compra aparece na aba Cobrança.
+      <strong>{name}</strong> entraram no saldo da empresa e já podem ser usados. A compra aparece na aba Extrato.
     </>
   );
 }

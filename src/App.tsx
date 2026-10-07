@@ -5,6 +5,8 @@ import SuperAdminShell from './components/layout/superadmin/SuperAdminShell';
 import InicioModule from './modules/shared/inicio';
 import HierarquiaModule from './modules/shared/hierarquia';
 import GoalsModule from './modules/shared/goals';
+import ProfileModule from './modules/shared/profile';
+import TeamModule from './modules/shared/team';
 import SmartAppsModule from './modules/admin/smartapps';
 import TreinamentoModule from './modules/admin/treinamento';
 import UniversidadeCorporativaModule from './modules/admin/universidade-corporativa';
@@ -71,6 +73,7 @@ function ModuleRoutes() {
           (list/cycles/pending/okrs) caem todas no mesmo modulo por ora. */}
       <Route path="/goals" element={<GoalsModule />} />
       <Route path="/goals/:sub" element={<GoalsModule />} />
+      <Route path="/team/employees" element={<TeamModule />} />
       <Route path="/team/org-chart" element={<HierarquiaModule />} />
       <Route path="/team/recruitment" element={<RecrutamentoModule />} />
       <Route path="/training/*" element={<TrainingRoute />} />
@@ -171,29 +174,23 @@ export default function App() {
 
   return (
     <>
-      {isSuperadmin ? (
-        <SuperAdminShell>
-          {/* id usado pela SIA pra capturar o contexto da tela (screenContextProvider). */}
-          <div id="sl-module-content" data-module-content>
-            <ModuleRoutes />
-          </div>
-        </SuperAdminShell>
-      ) : (
-        <AppShell subHeaderVariant="none" onSwitchStart={handleSwitchStart}>
-          {/* id usado pela SIA pra capturar o contexto da tela (screenContextProvider). */}
-          <div id="sl-module-content" data-module-content>
-            <ModuleRoutes />
-          </div>
-        </AppShell>
-      )}
+      <Routes>
+        {/*
+          Perfil do colaborador · **tela cheia**, fora do AppShell: sem menu
+          lateral e sem header do sistema, funcionando como um modal de tela
+          inteira com o × como única saída (análise 86agmc1xx, rev 2).
+          A porta de entrada é "Meu Perfil", no dropdown do avatar · a app
+          continua abrindo normal na home.
+        */}
+        <Route path="/profile" element={<ProfileModule />} />
+        <Route path="/profile/:employeeId" element={<ProfileModule />} />
+        <Route path="*" element={<AppRoutes isSuperadmin={isSuperadmin} onSwitchStart={handleSwitchStart} />} />
+      </Routes>
 
-      <WhiteboardWelcomeModal
-        open={showWelcome}
-        onSelect={() => {}}
-      />
+      <WhiteboardWelcomeModal open={showWelcome} onSelect={() => {}} />
 
+      {/* `siaEnabled` veio da main · a SIA agora respeita o flag global. */}
       {siaEnabled && <Sia />}
-
       <DevFloatingBar />
 
       <ComponentPicker />
@@ -219,6 +216,35 @@ export default function App() {
           pointerEvents: 'none',
         }}
       />
+    </>
+  );
+}
+
+/* Shell normal do app · tudo que não é a tela cheia do perfil. */
+function AppRoutes({
+  isSuperadmin,
+  onSwitchStart,
+}: {
+  isSuperadmin: boolean;
+  onSwitchStart: (account: LinkedAccount) => void;
+}) {
+  return (
+    <>
+      {isSuperadmin ? (
+        <SuperAdminShell>
+          {/* id usado pela SIA pra capturar o contexto da tela (screenContextProvider). */}
+          <div id="sl-module-content" data-module-content>
+            <ModuleRoutes />
+          </div>
+        </SuperAdminShell>
+      ) : (
+        <AppShell subHeaderVariant="none" onSwitchStart={onSwitchStart}>
+          {/* id usado pela SIA pra capturar o contexto da tela (screenContextProvider). */}
+          <div id="sl-module-content" data-module-content>
+            <ModuleRoutes />
+          </div>
+        </AppShell>
+      )}
     </>
   );
 }

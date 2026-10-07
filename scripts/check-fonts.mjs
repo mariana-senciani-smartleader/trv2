@@ -79,10 +79,8 @@ const files = [];
 const violations = []; // { rel, line, snippet }
 
 for (const file of files) {
-  /* Path relativo em POSIX · o walk usa join(), que no Windows devolve `\`.
-     Um replace de `ROOT + '/'` nunca casava lá, o rel ficava absoluto e a
-     ALLOWLIST (comparada por substring POSIX) nunca batia · toda exceção
-     autorizada virava violação e o guardrail travava dev/build no Windows. */
+  /* Path relativo sempre em POSIX · no Windows `join` usa `\`, e sem normalizar
+     a ALLOWLIST (escrita com `/`) nunca casa e o guardrail acusa falso positivo. */
   const rel = relative(ROOT, file).split(sep).join('/');
   if (isAllowlisted(rel)) continue;
   const src = readFileSync(file, 'utf8');

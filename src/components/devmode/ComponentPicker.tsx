@@ -3,12 +3,16 @@ import { useLocation } from 'react-router';
 import { Icon } from '@smartleader/ui';
 
 import { useComponentPicker } from '../../hooks/useComponentPicker';
+import { useDevMode } from '../../hooks/useDevMode';
+import { usePointerInMenuColumn } from './usePointerInMenuColumn';
+import { useLingerAfterClose } from './useLingerAfterClose';
 import {
   PICKER_TOGGLE_LABEL_OFF,
   PICKER_TOGGLE_LABEL_ON,
   PICKER_TOGGLE_SELECTOR,
   describeElement,
   formatDescription,
+  primeSourceMap,
   type ElementDescription,
 } from './componentSource';
 import styles from './ComponentPicker.module.css';
@@ -44,7 +48,20 @@ function PickerOverlay({ onCopy }: { onCopy: (payload: string) => void }) {
       setHovered(null);
       return;
     }
-    setHovered({ rect: el.getBoundingClientRect(), description: describeElement(el) });
+    const description = describeElement(el);
+    setHovered({ rect: el.getBoundingClientRect(), description });
+
+    /* A posição da pilha é a do módulo transformado · sem o sourcemap ela erra
+       por dezenas de linhas no fim de um arquivo grande. Busca o mapa (uma vez
+       por arquivo, depois é cache) e redesenha com a linha real. Até lá o
+       rótulo mostra só o caminho, que é honesto. */
+    const { source } = description;
+    if (source && !source.mapped) {
+      void primeSourceMap(source.url).then(() => {
+        if (!el.isConnected) return;
+        setHovered({ rect: el.getBoundingClientRect(), description: describeElement(el) });
+      });
+    }
   }, []);
 
   const handleClick = useCallback(
@@ -190,7 +207,7 @@ function PickerOverlay({ onCopy }: { onCopy: (payload: string) => void }) {
               <>
                 <br />
                 <span className={styles.labelSource}>
-                  {source.file}:{source.line}
+                  {source.mapped ? `${source.file}:${source.line}` : source.file}
                 </span>
               </>
             )}
@@ -212,6 +229,24 @@ function PickerOverlay({ onCopy }: { onCopy: (payload: string) => void }) {
    desenvolvimento · em produção o componente não renderiza nada. */
 export function ComponentPicker() {
   const { active, toggle } = useComponentPicker();
+  const { barOpen } = useDevMode();
+
+  const pointerInMenu = usePointerInMenuColumn();
+
+  /* A aba fica recolhida fora da coluna do menu, com duas exceções.
+
+     **Barra de dev aberta.** A barra aberta é a declaração de que há uma sessão
+     de desenvolvimento em curso · nela as ferramentas ficam à vista, e recolher
+     só uma das duas deixaria o par desemparelhado. Fechada a barra, tudo se
+     recolhe junto, que é o estado de quem está olhando o produto e não a
+     ferramenta.
+
+     **Modo de seleção ligado.** Ali a aba é o X de saída e o indicador de que a
+     seleção está ativa · esconder isso faria o modo parecer desligado. */
+  /* Mesma carência da aba vizinha ao fechar a barra · as duas encolhem juntas,
+     500ms depois, em vez de uma sumir enquanto a outra ainda se apresenta. */
+  const lingering = useLingerAfterClose(barOpen);
+  const tucked = !pointerInMenu && !active && !barOpen && !lingering;
   const [copied, setCopied] = useState<string | null>(null);
   const timer = useRef<number | null>(null);
 
@@ -232,14 +267,20 @@ export function ComponentPicker() {
 
   return (
     <>
-      {/* Gatilho · aba colada na borda direita, logo acima da aba da barra de
+      {/* Gatilho · aba colada na borda esquerda, logo acima da aba da barra de
           dev. Fica aqui, e não no TopMenu, porque o header fica atrás do
           backdrop de qualquer modal · e é com modal aberta que mais se quer
           apontar um componente. Empilhamento no topo de tudo, pelo CSS. */}
       <button
         type="button"
         data-picker-toggle=""
-        className={`${styles.toggleTab} ${active ? styles.toggleTabActive : ''}`.trim()}
+        className={[
+          styles.toggleTab,
+          active ? styles.toggleTabActive : '',
+          tucked ? styles.toggleTabTucked : '',
+        ]
+          .filter(Boolean)
+          .join(' ')}
         onClick={toggle}
         aria-pressed={active}
         aria-label={active ? PICKER_TOGGLE_LABEL_ON : PICKER_TOGGLE_LABEL_OFF}

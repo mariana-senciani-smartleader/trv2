@@ -3,7 +3,7 @@ import { FileDown, FileText, Plus, Receipt } from 'lucide-react';
 import { Badge, Button, EmptyState, Modal, Table } from '@smartleader/ui';
 import type { BillingEntry, BillingStatus, SiaCreditPlan, SiaUsageData } from '../data';
 import { formatBRL } from '../format';
-import { planMonthlyTotal, seatsCharged } from '../sia/plans';
+import { siaUsagePrice } from '../sia/plans';
 import styles from './siaBillingPanel.module.css';
 
 interface SiaBillingPanelProps {
@@ -67,18 +67,17 @@ export default function SiaBillingPanel({ plan, usage, statement, onBuyPacks, on
   const open = months.filter((m) => m.status !== 'paid').reduce((s, m) => s + m.total, 0);
   const paid12 = months.slice(0, 12).filter((m) => m.status === 'paid').reduce((s, m) => s + m.total, 0);
 
-  const charged = seatsCharged(plan, usage.seatsEnabled);
   const lastSubscription = statement.find((e) => e.type === 'subscription')?.amount ?? 0;
-  const nextInvoice = plan.pricePerSeat === null ? lastSubscription : planMonthlyTotal(plan, usage.seatsEnabled);
+  const nextInvoice = siaUsagePrice(plan, usage) ?? lastSubscription;
 
-  if (plan.pricePerSeat === 0) {
+  if (plan.monthlyPrice === 0) {
     return (
       <div className={styles.panel}>
         <EmptyState
           icon={<Receipt size={24} strokeWidth={1.75} />}
           title={`O ${plan.name} é grátis`}
-          subtitle="Não há cobrança no seu plano atual. Quando você contratar um plano pago, as mensalidades e as recargas aparecem aqui, mês a mês, com recibo."
-          action={{ label: 'Ver planos pagos', onClick: onUpgrade }}
+          subtitle="Não há cobrança no seu plano atual. Quando você contratar o Pro, as mensalidades e as recargas aparecem aqui, mês a mês, com recibo."
+          action={{ label: 'Conhecer o Pro', onClick: onUpgrade }}
         />
       </div>
     );
@@ -91,9 +90,9 @@ export default function SiaBillingPanel({ plan, usage, statement, onBuyPacks, on
           <span className={styles.kpiLabel}>Próxima fatura</span>
           <strong className={styles.kpiValue}>{formatBRL(nextInvoice)}</strong>
           <span className={styles.kpiSub}>
-            {plan.pricePerSeat === null
-              ? `mensalidade ${plan.name} em ${formatDate(usage.renewsAt)}`
-              : `${charged} usuários × ${formatBRL(plan.pricePerSeat)} em ${formatDate(usage.renewsAt)}`}
+            {usage.period === 'annual'
+              ? `parcela mensal do plano anual · ${usage.planCredits.toLocaleString('pt-BR')} créditos no ano`
+              : `${usage.planCredits.toLocaleString('pt-BR')} créditos por mês em ${formatDate(usage.renewsAt)}`}
           </span>
         </div>
         <div className={styles.kpi}>

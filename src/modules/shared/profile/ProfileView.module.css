@@ -1,0 +1,72 @@
+/* Tela cheia · o perfil funciona como um grande modal, sem menu lateral e sem
+   header do sistema. */
+.page {
+  min-height: 100vh;
+  background: var(--sl-gray-100);
+}
+
+/* Conteúdo abaixo do header, com o recuo lateral do container. */
+.body {
+  max-width: var(--sl-container-max-width);
+  margin: 0 auto;
+  padding: var(--sl-spacing-3xl) var(--sl-spacing-4xl) var(--sl-spacing-6xl);
+}
+
+/* Informe · entre as abas e os blocos. Sem animação de entrada: só os floats
+   se movem, o card é conteúdo de página. */
+.completionSlot {
+  margin-bottom: var(--sl-spacing-3xl);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* Cards da mesma linha crescem juntos · par sempre alinhado. */
+  align-items: stretch;
+  gap: var(--sl-spacing-2xl);
+}
+
+.fullWidth {
+  grid-column: 1 / -1;
+}
+
+.about {
+  margin: 0;
+  max-width: var(--sl-paragraph-max-width);
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-regular);
+  line-height: 22px;
+  color: var(--sl-text-tertiary);
+}
+
+.iconAction {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: var(--sl-radius-sm);
+  background: none;
+  color: var(--sl-text-quaternary);
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.iconAction:hover {
+  background: var(--sl-gray-50);
+  color: var(--sl-text-secondary);
+}
+
+.placeholder {
+  background: var(--sl-bg-primary);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+}
+
+@media (max-width: 1024px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

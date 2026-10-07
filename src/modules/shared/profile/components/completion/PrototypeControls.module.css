@@ -1,0 +1,36 @@
+.panel {
+  position: absolute;
+  top: var(--sl-spacing-xl);
+  /* Lado esquerdo · o canto superior direito e do alerta de conclusao. */
+  left: var(--sl-spacing-4xl);
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-lg);
+  background: var(--sl-bg-primary);
+  box-shadow: var(--sl-shadow-sm);
+}
+
+.tag {
+  padding: 2px var(--sl-spacing-md);
+  border-radius: var(--sl-radius-full);
+  background: var(--sl-bg-secondary);
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-semibold);
+  line-height: 18px;
+  color: var(--sl-text-quaternary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* Reserva a coluna do check nos itens nao selecionados · lista nao "pula". */
+.iconSpacer {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+}
