@@ -268,16 +268,20 @@ export function canConfigureDashboard(profile: ProfileRole): boolean {
 /** Evento de produto ao salvar (DoD do card) · leva ids de bloco, nunca dado pessoal. */
 export interface DashboardVisibilitySavedEvent {
   name: 'performance.dashboard_visibility.saved';
+  /** A configuração é de cada avaliação. */
+  evaluationId: string;
   changedProfiles: DashboardProfile[];
   hiddenBlockIds: Record<DashboardProfile, string[]>;
 }
 
 export function buildSavedEvent(
+  evaluationId: string,
   saved: DashboardVisibilityConfig,
   draft: DashboardVisibilityConfig,
 ): DashboardVisibilitySavedEvent {
   return {
     name: 'performance.dashboard_visibility.saved',
+    evaluationId,
     changedProfiles: changedProfiles(saved, draft),
     hiddenBlockIds: {
       admin: hiddenBlockIds(draft, 'admin'),

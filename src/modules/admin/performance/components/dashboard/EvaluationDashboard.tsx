@@ -39,6 +39,8 @@ interface EvaluationDashboardProps {
   data: EvaluationDashboardData;
   /** Hoje em ISO · injetado pra manter as regras puras. */
   today: string;
+  /** Abre o controle de visualização desta avaliação · ausente pra quem não configura. */
+  onConfigure?: () => void;
 }
 
 /**
@@ -46,7 +48,7 @@ interface EvaluationDashboardProps {
  * legado. Cada bloco só renderiza se a configuração de visibilidade do perfil
  * permitir (task 86ac49jh7); bloco oculto sai do fluxo, sem deixar buraco.
  */
-export function EvaluationDashboard({ viewer, config, data, today }: EvaluationDashboardProps) {
+export function EvaluationDashboard({ viewer, config, data, today, onConfigure }: EvaluationDashboardProps) {
   const [grouping, setGrouping] = useState<ProgressGrouping>('evaluator');
   const [status, setStatus] = useState<StatusFilter>('all');
   /* Seletor do topo do gestor e o recorte local de Progresso detalhado (legado:
@@ -185,6 +187,16 @@ export function EvaluationDashboard({ viewer, config, data, today }: EvaluationD
           {isAdmin && (
             <Button size="sm" variant="secondary" iconLeading={<Icon name="presentation-chart-01" size={16} />}>
               Apresentar
+            </Button>
+          )}
+          {onConfigure && (
+            <Button
+              size="sm"
+              variant="secondary"
+              iconLeading={<Icon name="settings-01" size={16} />}
+              onClick={onConfigure}
+            >
+              Configurações
             </Button>
           )}
         </div>

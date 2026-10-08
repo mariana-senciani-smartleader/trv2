@@ -1,7 +1,8 @@
 /**
  * Persistência mock da visibilidade da dashboard · DESCARTA no port (vira a
- * chamada de API). Fica em memória do módulo, então vale pela sessão inteira,
- * inclusive saindo e voltando da tela.
+ * chamada de API). Uma configuração por avaliação (cada ciclo tem a sua). Fica
+ * em memória do módulo, então vale pela sessão inteira, inclusive saindo e
+ * voltando da tela.
  */
 import {
   DEFAULT_DASHBOARD_VISIBILITY,
@@ -9,14 +10,15 @@ import {
   type DashboardVisibilitySavedEvent,
 } from '../rules/dashboard-visibility';
 
-let saved: DashboardVisibilityConfig = DEFAULT_DASHBOARD_VISIBILITY;
+const saved = new Map<string, DashboardVisibilityConfig>();
 
-export function loadDashboardVisibility(): DashboardVisibilityConfig {
-  return saved;
+/** Avaliação sem configuração salva = todo perfil vê tudo. */
+export function loadDashboardVisibility(evaluationId: string): DashboardVisibilityConfig {
+  return saved.get(evaluationId) ?? DEFAULT_DASHBOARD_VISIBILITY;
 }
 
-export function saveDashboardVisibility(config: DashboardVisibilityConfig): void {
-  saved = config;
+export function saveDashboardVisibility(evaluationId: string, config: DashboardVisibilityConfig): void {
+  saved.set(evaluationId, config);
 }
 
 const recorded: DashboardVisibilitySavedEvent[] = [];

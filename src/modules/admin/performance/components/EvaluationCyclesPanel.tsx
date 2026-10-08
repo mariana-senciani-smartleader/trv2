@@ -10,23 +10,11 @@ import {
   Select,
   Table,
   Toggle,
-  type DropdownMenuItem,
   type SortChange,
   type TableColumn,
 } from '@smartleader/ui';
-import { useProfile } from '../../../../hooks/useProfile';
-import {
-  loadDashboardVisibility,
-  recordDashboardVisibilityEvent,
-  saveDashboardVisibility,
-} from '../data/dashboard-visibility';
 import { EVALUATIONS, type Evaluation } from '../data/evaluations';
 import { evaluationResultsPath } from '../paths';
-import {
-  buildSavedEvent,
-  canConfigureDashboard,
-  type DashboardVisibilityConfig,
-} from '../rules/dashboard-visibility';
 import {
   STATUS_FILTER_LABELS,
   filterEvaluations,
@@ -38,7 +26,6 @@ import {
   type EvaluationSortKey,
   type EvaluationStatusFilter,
 } from '../rules/evaluation-list';
-import { DashboardVisibilitySheet } from './DashboardVisibilitySheet';
 import styles from './EvaluationCyclesPanel.module.css';
 
 const PAGE_SIZE = 10;
@@ -61,20 +48,18 @@ function stopRowClick(event: MouseEvent<HTMLElement>) {
 
 /**
  * Painel da aba Ciclo avaliativo · cabeçalho com as ações, busca + filtro de status
- * e a tabela dos ciclos. Configurações > Controle de visualização da dashboard
- * abre o painel de blocos por perfil; a linha (e Ver dashboard) abre a dashboard. Geral, Nova Avaliação e os outros itens do menu ainda são só visuais. Os toggles de liberação mudam o estado local do mock.
+ * e a tabela dos ciclos. A linha (e Ver dashboard) abre a dashboard da avaliação,
+ * que é onde fica a configuração de visibilidade, uma por avaliação. Configurações,
+ * Nova Avaliação e os outros itens do menu de ações ainda são só visuais; os
+ * toggles de liberação mudam o estado local do mock.
  */
 export function EvaluationCyclesPanel() {
-  const { currentProfile } = useProfile();
   const navigate = useNavigate();
   const [evaluations, setEvaluations] = useState<Evaluation[]>(EVALUATIONS);
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState<EvaluationStatusFilter>('active');
   const [sort, setSort] = useState<{ key: EvaluationSortKey; direction: 'asc' | 'desc' } | null>(null);
   const [page, setPage] = useState(1);
-  const [visibility, setVisibility] = useState<DashboardVisibilityConfig>(loadDashboardVisibility);
-  const [visibilityDraft, setVisibilityDraft] = useState<DashboardVisibilityConfig>(visibility);
-  const [visibilityOpen, setVisibilityOpen] = useState(false);
 
   const visible = useMemo(
     () => sortEvaluations(filterEvaluations(evaluations, { query, status }), sort),
@@ -103,34 +88,6 @@ export function EvaluationCyclesPanel() {
     const sortKey = parseSortKey(key);
     setSort(sortKey && direction ? { key: sortKey, direction } : null);
   }
-
-  /* O rascunho nasce do salvo a cada abertura · fechar sem salvar descarta. */
-  function openVisibilitySheet() {
-    setVisibilityDraft(visibility);
-    setVisibilityOpen(true);
-  }
-
-  function saveVisibility() {
-    recordDashboardVisibilityEvent(buildSavedEvent(visibility, visibilityDraft));
-    saveDashboardVisibility(visibilityDraft);
-    setVisibility(visibilityDraft);
-    setVisibilityOpen(false);
-  }
-
-  /* Cenário 3 do card: a opção de visibilidade só existe pra quem pode configurar. */
-  const settingsItems: DropdownMenuItem[] = [
-    { id: 'general', label: 'Geral', icon: <Icon name="settings-01" size={16} /> },
-    ...(canConfigureDashboard(currentProfile)
-      ? [
-          {
-            id: 'dashboard-visibility',
-            label: 'Controle de visualização da dashboard',
-            icon: <Icon name="eye" size={16} />,
-            onSelect: openVisibilitySheet,
-          },
-        ]
-      : []),
-  ];
 
   function toggleRelease(id: string, field: ReleaseField, checked: boolean) {
     setEvaluations((current) =>
@@ -234,14 +191,11 @@ export function EvaluationCyclesPanel() {
           <p className={styles.subtitle}>Crie, configure e acompanhe os ciclos avaliativos da empresa.</p>
         </div>
         <div className={styles.actions}>
-          <DropdownMenu
-            items={settingsItems}
-            trigger={
-              <Button variant="secondary" size="sm" iconLeading={<Icon name="settings-01" size={20} />}>
-                Configurações
-              </Button>
-            }
-          />
+          {/* Só visual por enquanto · a configuração de visibilidade mora na
+              dashboard de cada avaliação. */}
+          <Button variant="secondary" size="sm" iconLeading={<Icon name="settings-01" size={20} />}>
+            Configurações
+          </Button>
           <Button variant="primary" size="sm" iconLeading={<Icon name="plus" size={20} />}>
             Nova Avaliação
           </Button>
@@ -300,14 +254,6 @@ export function EvaluationCyclesPanel() {
         }
       />
 
-      <DashboardVisibilitySheet
-        open={visibilityOpen}
-        saved={visibility}
-        draft={visibilityDraft}
-        onDraftChange={setVisibilityDraft}
-        onSave={saveVisibility}
-        onClose={() => setVisibilityOpen(false)}
-      />
     </section>
   );
 }

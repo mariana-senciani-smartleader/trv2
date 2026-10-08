@@ -20,6 +20,8 @@ const PROFILE_OPTIONS = DASHBOARD_PROFILES.map((profile) => ({
 
 export interface DashboardVisibilitySheetProps {
   open: boolean;
+  /** Perfil selecionado ao montar · o que está em "Visualizar como" na dashboard. */
+  defaultProfile?: DashboardProfile;
   /** Configuração salva · referência pra saber se o rascunho mudou algo. */
   saved: DashboardVisibilityConfig;
   /** Rascunho dos três perfis · o pai o recria a partir do salvo a cada abertura. */
@@ -32,18 +34,19 @@ export interface DashboardVisibilitySheetProps {
 /**
  * Controle de visualização da dashboard (task 86ac49jh7) · estrutura do painel
  * "Configurações" dos relatórios do Smartleader atual (seletor de perfil + blocos
- * com sub-itens) sobre o `Sheet` do DS. O rascunho vale para os três perfis e
- * só vira configuração no Salvar; fechar descarta.
+ * com sub-itens) sobre o `Sheet` do DS. A configuração é da avaliação aberta. O
+ * rascunho vale para os três perfis e só vira configuração no Salvar; fechar descarta.
  */
 export function DashboardVisibilitySheet({
   open,
+  defaultProfile = 'admin',
   saved,
   draft,
   onDraftChange,
   onSave,
   onClose,
 }: DashboardVisibilitySheetProps) {
-  const [profile, setProfile] = useState<DashboardProfile>('admin');
+  const [profile, setProfile] = useState<DashboardProfile>(defaultProfile);
   const visibility = draft[profile];
   const dirty = changedProfiles(saved, draft).length > 0;
 
@@ -62,7 +65,7 @@ export function DashboardVisibilitySheet({
       onClose={onClose}
       size="lg"
       title="Controle de visualização da dashboard"
-      description="Escolha quais blocos cada perfil vê ao abrir uma avaliação."
+      description="Escolha quais blocos cada perfil vê na dashboard desta avaliação."
       actions={
         <>
           <Button variant="secondary" onClick={onClose}>

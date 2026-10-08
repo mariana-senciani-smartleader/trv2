@@ -1,10 +1,16 @@
 import { useState } from 'react';
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router';
 import { Button, ContentContainer, Icon, ModuleHeader, Select, SubHeader } from '@smartleader/ui';
+import { useProfile } from '../../../../hooks/useProfile';
+import { DashboardVisibilitySheet } from '../components/DashboardVisibilitySheet';
 import { NotMigrated } from '../components/NotMigrated';
 import { EvaluationDashboard } from '../components/dashboard/EvaluationDashboard';
 import { getEvaluationDashboard } from '../data/dashboard';
-import { loadDashboardVisibility } from '../data/dashboard-visibility';
+import {
+  loadDashboardVisibility,
+  recordDashboardVisibilityEvent,
+  saveDashboardVisibility,
+} from '../data/dashboard-visibility';
 import { EVALUATIONS } from '../data/evaluations';
 import {
   EVALUATION_SECTIONS,
@@ -21,8 +27,11 @@ import { todayIso } from '../rules/dashboard';
 import {
   DASHBOARD_PROFILES,
   DASHBOARD_PROFILE_LABELS,
+  buildSavedEvent,
+  canConfigureDashboard,
   parseDashboardProfile,
   type DashboardProfile,
+  type DashboardVisibilityConfig,
 } from '../rules/dashboard-visibility';
 import styles from '../PerformanceModule.module.css';
 
@@ -32,6 +41,65 @@ const VIEWER_OPTIONS = DASHBOARD_PROFILES.map((profile) => ({
   value: profile,
   label: DASHBOARD_PROFILE_LABELS[profile],
 }));
+
+interface OverviewTabProps {
+  evaluationId: string;
+  viewer: DashboardProfile;
+  today: string;
+  canConfigure: boolean;
+}
+
+/**
+ * Resultados > Overview com a configuração de visibilidade DESTA avaliação (cada
+ * ciclo tem a sua). O botão Configurações da dashboard abre o painel direto; o
+ * rascunho nasce do salvo a cada abertura e o salvo vale na hora pra dashboard.
+ */
+function OverviewTab({ evaluationId, viewer, today, canConfigure }: OverviewTabProps) {
+  const [visibility, setVisibility] = useState<DashboardVisibilityConfig>(() => loadDashboardVisibility(evaluationId));
+  const [draft, setDraft] = useState<DashboardVisibilityConfig>(visibility);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+
+  function openSettings() {
+    setDraft(visibility);
+    setSettingsOpen(true);
+  }
+
+  function saveSettings() {
+    recordDashboardVisibilityEvent(buildSavedEvent(evaluationId, visibility, draft));
+    saveDashboardVisibility(evaluationId, draft);
+    setVisibility(draft);
+    setSettingsOpen(false);
+  }
+
+  return (
+    <>
+      {/* `key` zera filtros e agrupamento ao trocar de perfil · prefixada porque o
+          painel abaixo é irmão e também troca com o perfil (keys iguais entre
+          irmãos deixam a dashboard antiga no DOM). */}
+      <EvaluationDashboard
+        key={`dashboard-${viewer}`}
+        viewer={viewer}
+        config={visibility}
+        data={getEvaluationDashboard()}
+        today={today}
+        onConfigure={canConfigure ? openSettings : undefined}
+      />
+      {canConfigure && (
+        /* Abre no perfil que está em "Visualizar como". */
+        <DashboardVisibilitySheet
+          key={`settings-${viewer}`}
+          defaultProfile={viewer}
+          open={settingsOpen}
+          saved={visibility}
+          draft={draft}
+          onDraftChange={setDraft}
+          onSave={saveSettings}
+          onClose={() => setSettingsOpen(false)}
+        />
+      )}
+    </>
+  );
+}
 
 /**
  * Página da avaliação ("Relatórios: {nome}") · `DashboardPage.vue` do legado.
@@ -46,6 +114,7 @@ export default function EvaluationDetailView({ viewer: fixedViewer }: { viewer?:
   const { evaluationId = '', '*': rest = '' } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
+  const { currentProfile } = useProfile();
   const [today] = useState(() => todayIso(new Date()));
 
   const evaluation = EVALUATIONS.find((item) => item.id === evaluationId);
@@ -117,13 +186,13 @@ export default function EvaluationDetailView({ viewer: fixedViewer }: { viewer?:
             }}
           >
             {tab === 'overview' ? (
-              /* `key` zera filtros e agrupamento ao trocar de perfil. */
-              <EvaluationDashboard
-                key={viewer}
+              /* `key` por avaliação · a configuração e o rascunho são de cada ciclo. */
+              <OverviewTab
+                key={evaluation.id}
+                evaluationId={evaluation.id}
                 viewer={viewer}
-                config={loadDashboardVisibility()}
-                data={getEvaluationDashboard()}
                 today={today}
+                canConfigure={canConfigureDashboard(currentProfile)}
               />
             ) : (
               <NotMigrated name={RESULTS_TAB_LABELS[tab]} />
