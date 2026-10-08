@@ -234,6 +234,17 @@ Regras (em `rules/`):
 - **Quem vê o botão Pré-visualizar** é quem edita a pesquisa (`canEditSurvey`). No
   protótipo, o Admin; o Gestor abre o construtor sem o botão. No produto decide a
   permissão de editar pesquisas do perfil, e o backend recusa a prévia de quem não pode.
+- **"Pré-visualizar" x "Testar pesquisa"** (08/10/2026: o Victor clicava em Testar achando
+  que era a prévia). Separados pela consequência: "Pré-visualizar" só mostra · botão
+  secundário com olho, sozinho à esquerda de um divisor (o divisor separa; o Victor
+  preferiu manter secundário em vez de terciário); "Testar pesquisa" envia a pessoas ·
+  secundário com a proveta do legado, ao lado de "Ativar" (o Victor testou avião de papel
+  e preferiu manter a proveta: o divisor já resolve a separação). Dica no hover dos dois dizendo o efeito. Testar pede confirmação
+  (`TestSurveyModal`, copiado do `testResearch` do legado, com "testaram" corrigido
+  pra "testarem"); ao confirmar, o legado põe a pesquisa em teste e abre a escolha de quem
+  testa (`AddTestersModal`) · fora do protótipo, aqui vira um aviso (`Notification`)
+  embaixo à direita. No legado, Testar é exclusivo do Plano PRO (fora dele, tooltip) ·
+  não reproduzido.
 - **Log de abertura** (`SURVEY_PREVIEW_EVENTS.opened`): quem e qual pesquisa vão no
   evento, o horário é carimbado por quem grava. Disparado no clique, não em efeito.
 - **Filtros e ordenação da lista** (`filterSurveyList`, `sortSurveyList`): busca sem

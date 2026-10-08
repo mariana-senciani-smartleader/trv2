@@ -1,11 +1,21 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
-import { Button, ContentContainer, EmptyState, Icon, Tag, type IconName } from '@smartleader/ui';
+import {
+  Button,
+  ContentContainer,
+  EmptyState,
+  Icon,
+  Notification,
+  Tag,
+  Tooltip,
+  type IconName,
+} from '@smartleader/ui';
 import { useNavigation } from '../../../../hooks/useNavigation';
 import { useProfile } from '../../../../hooks/useProfile';
 import { SurveyHeader, SurveyMetaItem, SurveyTagMenu } from '../components/SurveyHeader';
 import { SurveyPreviewModal } from '../components/SurveyPreviewModal';
 import { SurveyUnavailable } from '../components/SurveyUnavailable';
+import { TestSurveyModal } from '../components/TestSurveyModal';
 import { STATUS_TAGS } from '../components/statusTags';
 import { getSurveyDraft } from '../data/drafts';
 import { recordSurveyEvent } from '../data/telemetry';
@@ -50,6 +60,9 @@ function pulseLabel(draft: SurveyDraft): string {
   return draft.period.endsAt ? formatSurveyPeriod(draft.period) : formatOpenPeriod(draft.period.startsAt);
 }
 
+/** Quanto tempo o aviso de "pesquisa em teste" fica na tela antes de sumir sozinho. */
+const TOAST_MS = 6000;
+
 /**
  * Construtor de uma pesquisa em construção · cabeçalho do Smartleader atual
  * (Testar pesquisa, Ativar pesquisa, Status/Cadência/Pulsos) mais o botão
@@ -63,6 +76,11 @@ export default function SurveyBuilderView() {
   const navigate = useNavigate();
   const [previewOpen, setPreviewOpen] = useState(false);
   const [pulseMenuOpen, setPulseMenuOpen] = useState(false);
+  const [testConfirmOpen, setTestConfirmOpen] = useState(false);
+  const [testToastOpen, setTestToastOpen] = useState(false);
+  const toastTimer = useRef<number | undefined>(undefined);
+  /* Só limpa o timer do aviso se a tela sair antes de ele sumir. */
+  useEffect(() => () => window.clearTimeout(toastTimer.current), []);
   const result = useMemo(() => getSurveyDraft(surveyId, currentProfile), [surveyId, currentProfile]);
 
   if (result.status !== 'ok') return <SurveyUnavailable reason={result.status} />;
@@ -86,6 +104,15 @@ export default function SurveyBuilderView() {
     setPreviewOpen(true);
   };
 
+  /* No Smartleader atual, confirmar põe a pesquisa em teste e abre a escolha de quem
+     testa (`AddTestersModal`) · fora do protótipo; aqui fica o aviso do próximo passo. */
+  const confirmTest = () => {
+    setTestConfirmOpen(false);
+    setTestToastOpen(true);
+    window.clearTimeout(toastTimer.current);
+    toastTimer.current = window.setTimeout(() => setTestToastOpen(false), TOAST_MS);
+  };
+
   return (
     <>
       <SurveyHeader
@@ -98,16 +125,34 @@ export default function SurveyBuilderView() {
         }))}
         activeTab={BUILDER_SECTION_LABELS[section]}
         onTabChange={changeTab}
+        /* Ações separadas pela consequência: "Pré-visualizar" só mostra (sozinho, olho);
+           depois do divisor, o que mexe no ciclo da pesquisa e chega em pessoas · "Testar"
+           envia (pede confirmação), "Ativar" publica. Os dois primeiros são secundários
+           e o Testar mantém a proveta: o divisor já separa (decisão do Victor, 08/10/2026). */
         actions={
           <>
             {canPreview && (
-              <Button variant="secondary" iconLeading={<Icon name="eye" size={20} />} onClick={openPreview}>
-                Pré-visualizar
-              </Button>
+              <>
+                <Tooltip text="Pré-visualizar" supportingText="Veja como o colaborador vai responder. Nada é enviado nem registrado.">
+                  <Button variant="secondary" iconLeading={<Icon name="eye" size={20} />} onClick={openPreview}>
+                    Pré-visualizar
+                  </Button>
+                </Tooltip>
+                <span className={styles.actionsDivider} aria-hidden="true" />
+              </>
             )}
-            <Button variant="secondary" iconLeading={<Icon name="beaker-02" size={20} />}>
-              Testar pesquisa
-            </Button>
+            <Tooltip
+              text="Testar pesquisa"
+              supportingText="Envia a pesquisa para os participantes escolhidos para a fase de teste."
+            >
+              <Button
+                variant="secondary"
+                iconLeading={<Icon name="beaker-02" size={20} />}
+                onClick={() => setTestConfirmOpen(true)}
+              >
+                Testar pesquisa
+              </Button>
+            </Tooltip>
             <Button variant="primary" iconLeading={<Icon name="play-circle" size={20} />}>
               Ativar pesquisa
             </Button>
@@ -157,6 +202,21 @@ export default function SurveyBuilderView() {
       </div>
 
       {canPreview && <SurveyPreviewModal open={previewOpen} draft={draft} onClose={() => setPreviewOpen(false)} />}
+
+      <TestSurveyModal open={testConfirmOpen} onCancel={() => setTestConfirmOpen(false)} onConfirm={confirmTest} />
+
+      {testToastOpen && (
+        <div className={styles.toast} role="status">
+          <Notification
+            type="icon"
+            color="success"
+            icon={<Icon name="beaker-02" size={20} />}
+            title="Pesquisa em teste"
+            description="Agora escolha quem participa do teste. Só essas pessoas recebem a notificação."
+            onClose={() => setTestToastOpen(false)}
+          />
+        </div>
+      )}
     </>
   );
 }
