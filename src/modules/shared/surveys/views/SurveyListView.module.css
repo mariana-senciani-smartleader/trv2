@@ -1,0 +1,97 @@
+/*
+ * Lista de pesquisas.
+ *
+ * O cartão de filtros ESPELHA o `.tabsCard` do `ModuleHeader` (mesmos tokens e a
+ * mesma subida de 24px sobre o hero): o componente só tem a linha de busca com
+ * ações à direita, e a tela do Smartleader atual põe os filtros colados na busca,
+ * à esquerda. Proposta em `.sml-ui-pending/2026-10-07-module-header-toolbar-slot.md`.
+ * Nada aqui mexe em classe de componente do pacote (invariante 12).
+ */
+
+.toolbarCard {
+  max-width: var(--sl-container-max-width);
+  margin: calc(var(--sl-spacing-3xl) * -1) auto 0;
+}
+
+.toolbarCardInner {
+  background-color: var(--sl-bg-primary);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+  padding: var(--sl-spacing-lg);
+  /* Mesma sombra do cartão do ModuleHeader (o DS não tem token de sombra). */
+  box-shadow: 0px 1px 2px 0px rgba(10, 13, 18, 0.05);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+}
+
+/* Larguras dos campos medidas no Smartleader atual (busca 248, tipo 220,
+   status 200) · são geometria da barra, não escala do DS. */
+.search {
+  width: 248px;
+}
+
+.typeFilter {
+  width: 220px;
+}
+
+.statusFilter {
+  width: 200px;
+}
+
+.toolbarTrailing {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  margin-left: auto;
+}
+
+.periodPanel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-lg);
+  padding: var(--sl-spacing-xs);
+}
+
+.periodActions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* 16px abaixo do cartão de filtros, como no Smartleader atual. */
+.section {
+  max-width: var(--sl-container-max-width);
+  margin: var(--sl-spacing-xl) auto 0;
+}
+
+.nameCell {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.name {
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  line-height: 20px;
+  color: var(--sl-text-primary);
+}
+
+.type {
+  font-size: var(--sl-text-xs);
+  line-height: 18px;
+  color: var(--sl-text-tertiary);
+}
+
+.typeLabel {
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-secondary);
+}
+
+.actionsCell {
+  display: inline-flex;
+}

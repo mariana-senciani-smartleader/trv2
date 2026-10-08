@@ -1,24 +1,10 @@
 import { useState } from 'react';
-import { Badge, Button, Icon, Tabs, Tag } from '@smartleader/ui';
-import { formatOpenPeriod, formatPulsePeriod } from '../rules';
+import { Button, Icon, Tag } from '@smartleader/ui';
+import { SURVEY_CADENCE_LABELS, SURVEY_STATUS_LABELS, formatOpenPeriod, formatPulsePeriod } from '../rules';
 import { SURVEY_SECTIONS, SURVEY_SECTION_LABELS, type SurveySection } from '../paths';
-import type { SurveyCadence, SurveyDetail, SurveyStatus } from '../types';
-import styles from './SurveyHero.module.css';
-
-/* `TagColor` existe no pacote mas o barrel não exporta · subconjunto redeclarado. */
-type StatusTone = 'success' | 'warning' | 'gray';
-
-const STATUS_TAGS: Record<SurveyStatus, { label: string; color: StatusTone; dot: boolean }> = {
-  active: { label: 'Ativa', color: 'success', dot: true },
-  paused: { label: 'Pausada', color: 'warning', dot: false },
-  finished: { label: 'Finalizada', color: 'gray', dot: false },
-};
-
-const CADENCE_LABELS: Record<SurveyCadence, string> = {
-  once: 'Única',
-  monthly: 'Mensal',
-  quarterly: 'Trimestral',
-};
+import type { SurveyDetail } from '../types';
+import { SurveyHeader, SurveyMetaItem, SurveyTagMenu } from './SurveyHeader';
+import { STATUS_TAGS } from './statusTags';
 
 const ALL_PULSES = 'all';
 
@@ -35,9 +21,8 @@ interface SurveyHeroProps {
 }
 
 /**
- * Cabeçalho da pesquisa · hero branco com voltar, título, ações e metadados, mais o
- * cartão de abas de primeiro nível. Ver o comentário do CSS sobre por que não é o
- * `ModuleHeader` do DS direto.
+ * Cabeçalho da pesquisa ativa · ações de pesquisa em andamento e metadados de
+ * Resultados (pulso e perguntas) sobre a casca `SurveyHeader`.
  *
  * Pulso e perguntas selecionados são estado local: o protótipo mostra o seletor,
  * mas nenhum resultado é filtrado por ele ainda (PORT.md §7).
@@ -55,6 +40,7 @@ export function SurveyHero({ detail, section, onSectionChange, onBack }: SurveyH
       .map((pulse) => ({ id: pulse.id, label: formatPulsePeriod(pulse) })),
   ];
   const pulseLabel = pulseOptions.find((option) => option.id === pulseId)?.label ?? pulseOptions[0].label;
+  const questionOptions = detail.questions.map((question) => ({ id: question.id, label: question.title }));
 
   const toggleQuestion = (id: string) =>
     setQuestionIds((current) =>
@@ -65,163 +51,85 @@ export function SurveyHero({ detail, section, onSectionChange, onBack }: SurveyH
     setPulseMenuOpen(false);
   };
 
-  const tabItems = SURVEY_SECTIONS.map((item) => ({
-    label: SURVEY_SECTION_LABELS[item],
-    badge: item === 'questions' ? detail.questions.length : undefined,
-  }));
   const changeTab = (label: string) => {
     const next = SURVEY_SECTIONS.find((item) => SURVEY_SECTION_LABELS[item] === label);
     if (next) onSectionChange(next);
   };
 
   return (
-    <>
-      <div className={styles.hero}>
-        <div className={styles.heroContent}>
-          <div className={styles.leading}>
-            <Button
-              variant="link-gray"
+    <SurveyHeader
+      title={detail.survey.name}
+      typeLabel="e-NPS/NPS"
+      onBack={onBack}
+      tabs={SURVEY_SECTIONS.map((item) => ({
+        label: SURVEY_SECTION_LABELS[item],
+        badge: item === 'questions' ? detail.questions.length : undefined,
+      }))}
+      activeTab={SURVEY_SECTION_LABELS[section]}
+      onTabChange={changeTab}
+      actions={
+        <>
+          <Button variant="secondary" size="sm" iconOnly aria-label="Compartilhar pesquisa">
+            <Icon name="share-02" size={20} />
+          </Button>
+          <Button variant="secondary" size="sm" iconOnly aria-label="QR Code da pesquisa">
+            <Icon name="qr-code-02" size={20} />
+          </Button>
+          <Button variant="secondary" size="sm">
+            Pausar pesquisa
+          </Button>
+          <Button variant="secondary" size="sm">
+            Finalizar pesquisa
+          </Button>
+          <Button variant="secondary" size="sm">
+            Exportar participantes
+          </Button>
+        </>
+      }
+      meta={
+        <>
+          <SurveyMetaItem label="Status">
+            <Tag size="sm" color={status.color} icon={status.dot ? 'dot' : 'false'}>
+              {SURVEY_STATUS_LABELS[detail.status]}
+            </Tag>
+          </SurveyMetaItem>
+
+          <SurveyMetaItem label="Cadência da pesquisa">
+            <Tag size="sm" color="purple" leadingIcon={<Icon name="clock" size={12} />}>
+              {SURVEY_CADENCE_LABELS[detail.cadence]}
+            </Tag>
+          </SurveyMetaItem>
+
+          {detail.pulses.length > 0 && (
+            <SurveyMetaItem label="Pulsos da pesquisa">
+              <Tag
+                size="sm"
+                color="warning"
+                leadingIcon={<Icon name="calendar" size={12} />}
+                action="dropdown"
+                open={pulseMenuOpen}
+                onOpenChange={setPulseMenuOpen}
+                dropdownContent={<SurveyTagMenu options={pulseOptions} selectedIds={[pulseId]} onSelect={selectPulse} />}
+              >
+                {pulseLabel}
+              </Tag>
+            </SurveyMetaItem>
+          )}
+
+          <SurveyMetaItem label="Selecione perguntas">
+            <Tag
               size="sm"
-              underline="hover"
-              iconLeading={<Icon name="chevron-left" size={16} />}
-              onClick={onBack}
+              leadingIcon={<Icon name="message-text-square-01" size={12} />}
+              action="dropdown"
+              dropdownContent={
+                <SurveyTagMenu options={questionOptions} selectedIds={questionIds} onSelect={toggleQuestion} />
+              }
             >
-              Voltar para a lista de Pesquisas
-            </Button>
-          </div>
-
-          <div className={styles.titleRow}>
-            <h1 className={styles.title}>{detail.survey.name}</h1>
-            <Badge type="pill-color" color="gray-blue" size="sm">
-              e-NPS/NPS
-            </Badge>
-            <div className={styles.actions}>
-              <Button variant="secondary" size="sm" iconOnly aria-label="Compartilhar pesquisa">
-                <Icon name="share-02" size={20} />
-              </Button>
-              <Button variant="secondary" size="sm" iconOnly aria-label="QR Code da pesquisa">
-                <Icon name="qr-code-02" size={20} />
-              </Button>
-              <Button variant="secondary" size="sm">
-                Pausar pesquisa
-              </Button>
-              <Button variant="secondary" size="sm">
-                Finalizar pesquisa
-              </Button>
-              <Button variant="secondary" size="sm">
-                Exportar participantes
-              </Button>
-            </div>
-          </div>
-
-          <dl className={styles.meta}>
-            <div className={styles.metaItem}>
-              <dt className={styles.metaLabel}>Status</dt>
-              <dd className={styles.metaValue}>
-                <Tag size="sm" color={status.color} icon={status.dot ? 'dot' : 'false'}>
-                  {status.label}
-                </Tag>
-              </dd>
-            </div>
-
-            <div className={styles.metaItem}>
-              <dt className={styles.metaLabel}>Cadência da pesquisa</dt>
-              <dd className={styles.metaValue}>
-                <Tag size="sm" color="purple" leadingIcon={<Icon name="clock" size={12} />}>
-                  {CADENCE_LABELS[detail.cadence]}
-                </Tag>
-              </dd>
-            </div>
-
-            {detail.pulses.length > 0 && (
-              <div className={styles.metaItem}>
-                <dt className={styles.metaLabel}>Pulsos da pesquisa</dt>
-                <dd className={styles.metaValue}>
-                  <Tag
-                    size="sm"
-                    color="warning"
-                    leadingIcon={<Icon name="calendar" size={12} />}
-                    action="dropdown"
-                    open={pulseMenuOpen}
-                    onOpenChange={setPulseMenuOpen}
-                    dropdownContent={
-                      <div className={styles.menu}>
-                        {pulseOptions.map((option) => (
-                          <button
-                            key={option.id}
-                            type="button"
-                            role="option"
-                            aria-selected={option.id === pulseId}
-                            className={styles.menuOption}
-                            onClick={() => selectPulse(option.id)}
-                          >
-                            {option.label}
-                            {option.id === pulseId && (
-                              <span className={styles.menuCheck} aria-hidden="true">
-                                <Icon name="check" size={16} />
-                              </span>
-                            )}
-                          </button>
-                        ))}
-                      </div>
-                    }
-                  >
-                    {pulseLabel}
-                  </Tag>
-                </dd>
-              </div>
-            )}
-
-            <div className={styles.metaItem}>
-              <dt className={styles.metaLabel}>Selecione perguntas</dt>
-              <dd className={styles.metaValue}>
-                <Tag
-                  size="sm"
-                  leadingIcon={<Icon name="message-text-square-01" size={12} />}
-                  action="dropdown"
-                  dropdownContent={
-                    <div className={styles.menu}>
-                      {detail.questions.map((question) => {
-                        const selected = questionIds.includes(question.id);
-                        return (
-                          <button
-                            key={question.id}
-                            type="button"
-                            role="option"
-                            aria-selected={selected}
-                            className={styles.menuOption}
-                            onClick={() => toggleQuestion(question.id)}
-                          >
-                            {question.title}
-                            {selected && (
-                              <span className={styles.menuCheck} aria-hidden="true">
-                                <Icon name="check" size={16} />
-                              </span>
-                            )}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  }
-                >
-                  {questionsLabel(questionIds.length)}
-                </Tag>
-              </dd>
-            </div>
-          </dl>
-        </div>
-      </div>
-
-      <div className={styles.tabsCard}>
-        <div className={styles.tabsCardInner}>
-          <Tabs
-            items={tabItems}
-            value={SURVEY_SECTION_LABELS[section]}
-            onChange={changeTab}
-            aria-label="Seções da pesquisa"
-          />
-        </div>
-      </div>
-    </>
+              {questionsLabel(questionIds.length)}
+            </Tag>
+          </SurveyMetaItem>
+        </>
+      }
+    />
   );
 }

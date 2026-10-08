@@ -27,8 +27,6 @@ import type {
   SurveySummary,
 } from '../types';
 
-export const DEFAULT_SURVEY_ID = 'enps-2026';
-
 type TeamId = 'team-cs' | 'team-tech' | 'team-ops' | 'team-sales';
 
 const TEAMS: TeamId[] = ['team-cs', 'team-tech', 'team-ops', 'team-sales'];

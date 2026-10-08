@@ -1,9 +1,12 @@
-# Pesquisas · tela da pesquisa e relatório "Resultados com comentários" · o que este protótipo decidiu
+# Pesquisas · lista, construtor com pré-visualização e relatório "Resultados com comentários" · o que este protótipo decidiu
 
 Documento de handoff. Existe para que quem implementar de verdade não precise
 deduzir regra lendo JSX.
 
-Card: [Relatório de pesquisa e-NPS traga pelo menos a nota vinculada ao comentário](https://app.clickup.com/t/86ajjk90g) (cliente Teknisa).
+Cards:
+
+- [Relatório de pesquisa e-NPS traga pelo menos a nota vinculada ao comentário](https://app.clickup.com/t/86ajjk90g) (cliente Teknisa) · §2 a §8.
+- [Possibilidade de visualização da pesquisa como colaborador durante a construção](https://app.clickup.com/t/86ajbnkmd) (cliente Vivara) · lista de pesquisas, construtor e pré-visualização · §9.
 
 ## 1 · O que se copia e o que se reescreve
 
@@ -24,10 +27,16 @@ o cabeçalho da pesquisa (`ModuleHeader`) e o do card do relatório (`TableCardH
 
 | Rota | Tela |
 | --- | --- |
+| `/surveys` | `SurveyListView` · lista de pesquisas (§9) |
+| `/surveys/:surveyId/:section` de pesquisa em construção | `SurveyBuilderView` · construtor com Configurações, Questão e Participantes (§9) |
 | `/surveys/:surveyId/results/:tab` | `SurveyDetailView` · cabeçalho da pesquisa + abas de pasta de Resultados |
-| `/surveys/:surveyId/:section` | `SurveyDetailView` · Questões, Participantes, Configurações (aviso de não migrado) |
+| `/surveys/:surveyId/:section` de pesquisa ativa | `SurveyDetailView` · Questões, Participantes, Configurações (aviso de não migrado) |
 | `/surveys/:surveyId/results/reports/:reportId` | `SurveyDetailView` · relatório aberto **dentro** da aba Relatórios (hoje só `enps-comments`) |
-| `/surveys`, `/surveys/:surveyId` e caminho inválido | redireciona pra `results/reports` (não existe lista de pesquisas no Nutshell) |
+| `/surveys/:surveyId` | construtor em Configurações (em construção) ou `results/reports` (ativa) |
+| caminho inválido | volta pra lista |
+
+Quem decide entre construtor e tela da pesquisa ativa é o id (`isDraftSurvey`, em
+`index.tsx`). No produto é o status da pesquisa que decide.
 | relatório com id desconhecido ou fora de Resultados > Relatórios | volta pra lista de relatórios |
 
 Aba (`results`, `questions`, `participants`, `settings`) e sub-aba (`overview`,
@@ -140,8 +149,8 @@ export pela mesma regra.
 
 ## 7 · O que o protótipo NÃO resolve
 
-- Lista de pesquisas · "Voltar para a lista de Pesquisas" leva a `/surveys`, que
-  hoje reabre a pesquisa padrão.
+- As pesquisas e-NPS deste relatório não aparecem na lista de pesquisas (§9), que
+  só tem as pesquisas em construção · abrem pelo endereço direto.
 - Overview, Comentários gerais, Respostas, Plano de ação, Questões, Participantes e
   Configurações · só a estrutura (aviso de não migrado).
 - Os outros relatórios da lista, o Filtro Smart e os botões do cabeçalho
@@ -165,7 +174,8 @@ export pela mesma regra.
   `Popover` + `Checkbox` + `Tag` com um gatilho que copia a cara do campo · proposta
   do modo de contagem em `.sml-ui-pending/2026-10-06-multiselect-count-summary.md`.
 - **O cabeçalho da pesquisa não é o `ModuleHeader` do DS**, é um espelho dele em
-  `components/SurveyHero.module.css` (mesmos tokens e medidas). O componente não tem
+  `components/SurveyHeader.module.css` (mesmos tokens e medidas), usado pela
+  pesquisa ativa (`SurveyHero`) e pelo construtor (`SurveyBuilderView`). O componente não tem
   onde pôr a linha Status/Cadência/Pulsos/Perguntas. Proposta do slot em
   `.sml-ui-pending/2026-10-06-module-header-meta-slot.md` · com ela publicada, o
   espelho sai e entra `<ModuleHeader meta={…} />`.
@@ -186,3 +196,172 @@ export pela mesma regra.
 - `scripts/check-assets.mjs` e `scripts/check-asset-refs.mjs` comparavam caminho
   com `\` no Windows e falhavam o `npm run build` local (na CI Linux passa).
   Corrigidos nesta branch, mesmo bug já corrigido no `check-fonts.mjs`.
+
+## 9 · Lista de pesquisas, construtor e pré-visualização (card 86ajbnkmd)
+
+HU no próprio card (abaixo do pedido do CS). Telas a partir dos prints do
+Smartleader atual, refeitas com componentes do DS mantendo posições e espaçamentos.
+
+| Tela | O que tem | Componentes |
+| --- | --- | --- |
+| Lista (`/surveys`) | busca, filtros Tipo/Status/Período, Ordenação de pesquisas, Nova pesquisa; tabela com seleção, ordenação por coluna, menu da linha e paginação | `ModuleHeader`, `Input`, `Select`, `Popover` + `DatePicker`, `Button`, `Table` com as opções padrão (sem zebra) dentro de `ContentContainer`, `Tag`, `DropdownMenu`, `Pagination` `aligned-right` |
+| Construtor (`/surveys/:id/settings`) | voltar, título + selo do tipo, Pré-visualizar · Testar pesquisa · Ativar pesquisa, Status/Cadência/Pulsos, abas Configurações · Questão (contador) · Participantes | `SurveyHeader` (espelho do `ModuleHeader`), `Tag`, `Tabs`, `EmptyState` |
+| Pré-visualização | tela cheia sobre o construtor, faixa "Pré-visualização · as respostas não são registradas", Reiniciar e Sair (Esc e o X também saem); no palco, o modal de resposta do colaborador | `Modal size="full"` com um palco no corpo |
+| Tela inteira (Psicossocial, Clima, Satisfação e Engajamento) | sensibilização (título, imagem opcional, descrição, Começar), uma questão por vez (selo da pesquisa, pergunta, opções, Voltar/Próximo, "Questão 01 / 03"), rodapé com anonimato e setas, conclusão "Obrigado por responder essa pesquisa" | `SurveyPlayer` no palco: `Badge`, `Button`, `Toggle`, `Textarea`, `EmptyState`; `ScaleOptions layout="compact"` (emoji, o mesmo seletor do Sentimentos) ou `RadioGroup` do DS `type="card"` vertical (alternativas em texto, um cartão por linha), "Comente" e resposta aberta com `Textarea` + `MinLengthCounter`, `ProgressBar` no rodapé |
+| Modal de resposta (e-NPS, Pulse/Sentimentos e Preferência) | título da pesquisa, pergunta, escala (números ou emoji + rótulo), comentário, anonimato (selo "Pesquisa Anônima" ou chave "Enviar Anonimamente"), Cancelar e Enviar | `Modal` com `container` = palco (o overlay fica dentro da prévia), `Textarea`, `Toggle`, `Button`; escala local `ScaleOptions` |
+
+A prévia desenha o **mesmo modal** que o colaborador abre (960px, como o
+`ResearchModal` do ng-app), dentro do palco da tela cheia. Fechar o modal do colaborador (X,
+Cancelar, Esc ou clique fora) sai da prévia, como o colaborador saindo da pesquisa.
+Enviar troca o palco por "Pesquisa respondida com sucesso" (o aviso que o colaborador
+recebe no legado), avisando que nada foi gravado, com "Responder de novo". Reiniciar
+zera as respostas.
+
+**Fonte das regras do modal de resposta**: o Smartleader atual, lido no GitHub em
+07/10/2026 · `ng-app/components/research/research/user/components/ResearchPulse/components/ResearchModal/index.vue`
+(tela e validação) e `api-smartleader/database/seeders/ResearchScaleSeeder.php`
+(escalas padrão de cada tipo, com rótulos e emojis). A tela inteira é o
+`ResearchPlayer` do mesmo diretório (`StartSlide`, `QuestionSlide`, `ConclusionSlide`,
+`ContainerHeader`, `ContainerFooter`), usado pelos tipos 1, 3, 6 e 7 (Clima,
+Engajamento, Psicossocial, Satisfação) · Sentimentos e e-NPS usam o modal. As perguntas
+dos modelos estão em `api-smartleader/database/seeders/ResearchTemplateSeeder.php`. As
+escalas que faltam já estão lá:
+Clima (4 opções, sem emoji), Engajamento (5, sem emoji), Psicossocial e Satisfação
+(5, com emoji), e-NPS (0 a 10, sem emoji).
+
+Regras (em `rules/`):
+
+- **Quem vê o botão Pré-visualizar** é quem edita a pesquisa (`canEditSurvey`). No
+  protótipo, o Admin; o Gestor abre o construtor sem o botão. No produto decide a
+  permissão de editar pesquisas do perfil, e o backend recusa a prévia de quem não pode.
+- **Log de abertura** (`SURVEY_PREVIEW_EVENTS.opened`): quem e qual pesquisa vão no
+  evento, o horário é carimbado por quem grava. Disparado no clique, não em efeito.
+- **Filtros e ordenação da lista** (`filterSurveyList`, `sortSurveyList`): busca sem
+  acento e sem caixa; Período pega a pesquisa cujo período cruza o intervalo (sem data
+  de fim vale até sempre); sem ordenação escolhida, mais recente primeiro; Ordenação
+  vazia vai pro fim nos dois sentidos.
+- **Coluna Período**: com fim, "DD/MM/AAAA a DD/MM/AAAA"; sem fim, "A partir de
+  DD/MM/AAAA". O legado escreve "à"; aqui é "a", como no relatório.
+- **Enviar libera com uma opção escolhida em cada pergunta** (`canSubmitAnswers`,
+  o `:disabled="!option_id"` do legado). O **comentário obrigatório** é configuração
+  da pergunta (`flag_is_required_comment`) e só é cobrado no clique
+  (`missingRequiredComments`), com "O campo comentário é obrigatório" no campo · o
+  erro some ao escrever. No mock, o e-NPS cobra (a extração da Teknisa, §3, não tem
+  resposta sem comentário) e o Pulse não.
+- **Tela inteira, uma questão por vez** (`SurveyPlayer`, regras do `ResearchPlayer`):
+  Próximo só libera com a opção escolhida e, se houver, o comentário obrigatório
+  preenchido (`isAnswerComplete` · aqui o comentário TRAVA o botão, no modal é cobrado
+  no clique); é o Próximo que grava a resposta. Voltar aparece a partir do 2º slide (a 1ª
+  questão volta pra sensibilização). No rodapé: seta pra cima volta, seta pra baixo só
+  avança por questão já gravada, seta dupla pula pra próxima sem resposta (ou a
+  conclusão); as setas somem na sensibilização enquanto nada foi respondido, e o rodapé
+  some na conclusão. "Fechar Pesquisa" sai da prévia. Na prévia a tela inteira ocupa o corpo de ponta a
+  ponta e **sem o X do cabeçalho** do colaborador (`closable={false}`), porque a prévia
+  já tem o X e o "Sair" logo acima (pedido do Victor, 07/10/2026). Na Psicossocial as opções
+  vêm na ordem do print (Concordo Totalmente primeiro), o inverso da posição no seeder.
+- **Três motores de resposta na tela inteira** (Satisfação): escala de sentimento com
+  emoji, alternativas em texto (as duas com "Comente" opcional, rótulo padrão do legado) e
+  **resposta aberta** (`kind: 'text'`, sem escala, campo sem rótulo nomeado pela pergunta).
+- **Mínimo de caracteres** (`minCharacters`, a `min_characters` da conta no legado; 5
+  no mock): texto escrito abaixo do mínimo trava o Próximo **mesmo em campo opcional**; o
+  contador "N/M caracteres mínimos" só aparece em campo obrigatório, à direita embaixo,
+  vermelho vazio, amarelo abaixo, verde ao atingir (`minLengthStatus`,
+  `showsMinLengthCounter`). O `CharCounter` do DS conta pra máximo, por isso o contador
+  é local. Na tela inteira o mínimo vale; no modal, não (o `ResearchModal` não aplica).
+- **Barra de progresso** no rodapé, colada embaixo: questões respondidas sobre o total,
+  só nas telas de questão (`ProgressBar` do DS, `size="sm"`).
+- **Conclusão com check animado** (`SurveyCompletion` + `SuccessCheck`), nas duas
+  telas de sucesso (modal e tela inteira): o check se forma (disco, contorno, traço) e,
+  ao fechar, pulsa e solta halo e faíscas, como recompensa por terminar (pedido do
+  Victor, 08/10/2026). Coreografia em `.nutshell/patterns/animations.md`. Substitui o
+  `EmptyState`, cujo ícone é estático. Puramente visual · no port, a mesma tela.
+- **Troca de tela animada** (`SurveyPlayer`, `ResearchSlide` do legado com animate.css e
+  `mode="out-in"`): avançando, a tela sai subindo e esmaecendo e a próxima entra de baixo
+  pra cima; voltando, o inverso. **200ms cada etapa** (pedido do Victor, 08/10/2026 · o
+  legado usa 500ms + 1s). Vale pra sensibilização, questões e
+  conclusão, e pra todos os caminhos (Começar, Próximo, Voltar, setas do rodapé). Cliques
+  de navegação durante a troca são ignorados; com "reduzir movimento" a troca é
+  imediata. Durações em `LEAVE_MS`/`ENTER_MS`, passadas inline pro CSS.
+- **Anonimato** é da pesquisa: inteira anônima mostra o selo "Pesquisa Anônima" à
+  esquerda dos botões; "colaborador escolhe" mostra a chave "Enviar Anonimamente"
+  colada nos botões. Nunca os dois.
+
+Decisões do Victor (07/10/2026):
+
+- "Perfil do colaborador" no pedido do CS = a **perspectiva** do colaborador. O botão
+  fica no construtor.
+- A prévia mostra o **estado atual do construtor, mesmo sem salvar** · por isso é
+  tela cheia sobre o construtor, e não uma rota própria.
+- Prévia como **colaborador genérico**.
+- **A pesquisa de hoje não tem lógica entre perguntas nem conteúdo que muda por
+  respondente** · os cenários disso saíram da HU. Não simular essas coisas na prévia.
+
+Ainda não feito:
+
+- **Preferência no modal, escolha única**: opções só de texto, comentário opcional e
+  "Enviar Anonimamente". Única como no legado (`flag_is_multiple: 0`, e o `ResearchModal`
+  guarda uma opção só), apesar da pergunta no plural do print. As opções do print eram
+  texto de teste · no mock, benefícios plausíveis.
+- **Engajamento sem print**: conteúdo definido pelo Victor (08/10/2026) · sensibilização +
+  3 alternativas sem emoji, de "Concordo Totalmente" a "Discordo Totalmente", com os
+  rótulos intermediários da escala de Engajamento do seeder.
+- **Satisfação: 2ª e 3ª questões são texto nosso**: o modelo de Satisfação do seeder vem
+  sem questões e as do print são texto de teste ("Vejo fantasmas"). A 1ª é do banco de
+  modelos.
+- **Clima com 5 opções (com "Neutro")**, como no print · a escala padrão do Clima no
+  seeder tem 4 (Discordo Totalmente, Discordo Parcialmente, Concordo Parcialmente,
+  Concordo Totalmente, sem Neutro). A pesquisa do print foi configurada com outra
+  escala; confirmar qual vale como padrão.
+- Barra de progresso do rodapé da tela inteira (`a-progress` no legado) · não aparece
+  nos prints (0% na 1ª questão), ficou de fora. Até
+  lá, a prévia deles mostra "Visão do colaborador ainda não montada"
+  (`respondentView: null` em `data/drafts.ts`).
+- Conteúdo das abas do construtor · `EmptyState`. Cada pesquisa finge estar
+  configurada (`data/drafts.ts`, com o total de questões do contador).
+- Testar pesquisa, Ativar pesquisa, Ordenação de pesquisas e Nova pesquisa · visuais.
+- Botão Pré-visualizar desabilitado sem perguntas (HU, cenário 8) · nenhuma pesquisa
+  do mock está sem pergunta.
+
+Armadilhas:
+
+- **O cartão de filtros da lista não é o `ModuleHeader`**: o componente só tem a busca
+  com ações à direita, e a tela põe os filtros colados na busca. Espelho do `.tabsCard`
+  em `views/SurveyListView.module.css` · proposta em
+  `.sml-ui-pending/2026-10-07-module-header-toolbar-slot.md`.
+- **Alternativas usam o `RadioGroup` do DS** (Clima, Engajamento, 2ª da Satisfação ·
+  pedido do Victor, 08/10/2026): `type="card"`, vertical, um cartão por linha na largura
+  toda, com a bolinha do rádio à direita (o legado não tem bolinha) e 58px de altura (o
+  respiro do cartão do DS; o legado tem 42px). Controlado com `value=""` enquanto nada foi
+  escolhido. As caixas de emoji e número seguem no `ScaleOptions` (o cartão do DS põe o
+  ícone numa caixinha de 32px à esquerda, com bolinha · não é o seletor do Sentimentos).
+- **Um seletor de emoji só, em todas as pesquisas** (pedido do Victor, 08/10/2026, pra
+  padronizar): o do Sentimentos (`layout="compact"`: caixas brancas com borda, emoji de
+  50px e rótulo). **Todas as caixas de uma questão têm a mesma largura e altura** (a linha
+  é dividida em partes iguais; rótulo longo quebra em duas linhas) · no legado elas
+  crescem conforme o rótulo. No legado a tela inteira usa cartões cinza
+  com emoji de 80px (Psicossocial, Satisfação) · aqui não, de propósito.
+- **Palco de ponta a ponta com margem negativa**: o corpo do `Modal` tem 16px em cima e
+  embaixo e 24px dos lados, sem prop pra tirar; o palco da tela inteira devolve esses
+  tokens. Proposta de `bodyPadding="none"` em
+  `.sml-ui-pending/2026-10-07-modal-body-padding-none.md`.
+- **Logo do cabeçalho troca com o tema**: `logo-lg-black.svg` no claro,
+  `smartleader-logo.svg` (texto branco) no escuro, via `[data-theme='dark']`.
+- **Imagem da sensibilização** reaproveita `/images/trail-bemestar.jpg` (trilha de
+  bem-estar da Universidade) · nenhum asset novo.
+- **A escala não é do DS** (não existe escala de opções no pacote): `ScaleOptions`
+  é um `radiogroup` local com tokens (setas, Home e End mudam a opção), com as medidas
+  do legado (caixas crescendo pra ocupar a linha, 12px entre elas, 80px de altura
+  mínima). Selecionada ganha fundo e borda da marca (o legado só troca a borda). O título e o
+  "Enviar" desabilitado seguem o `Modal`/`Button` do DS, não o legado (título 20px
+  regular e "Enviar" azul-claro no print).
+- **Emojis animados fora do DS**: são os GIFs do legado
+  (`ng-app/static/img/research/emojis/<nome>.gif`, 256px e 1,4 a 1,6 MB), trazidos com
+  o ok do Victor e reduzidos com ffmpeg pra 100px (4 a 320 KB) em
+  `public/assets/surveys/emojis/`, com o 1º quadro em PNG pra quem usa "reduzir
+  movimento". `expressionless` já é parado no legado. Proposta de componente em
+  `.sml-ui-pending/2026-10-07-animated-emoji.md`.
+- O ícone de "Ordenação de pesquisas" é `switch-vertical-01` em `variant="duo"`: no
+  `single` ele vira o `StretchVertical` do Lucide, que não são as setas ⇅ do legado.
+- O menu da linha usa um `Button` terciário com `dots-vertical` como gatilho (o padrão
+  do `DropdownMenu` é reticências na horizontal; o legado é vertical). O clique no menu
+  para a propagação, senão o portal borbulha até a linha e abre a pesquisa.

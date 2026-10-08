@@ -14,6 +14,16 @@ export function canOpenSurveyAdmin(profile: ProfileRole): boolean {
 }
 
 /**
+ * Quem edita a pesquisa em construção · e, por isso, quem pode pré-visualizá-la
+ * (HU do card 86ajbnkmd: "só quem pode editar a pesquisa vê o botão e abre a
+ * prévia"). No protótipo é o Admin; o Gestor abre o construtor sem o botão.
+ * No produto, a permissão de editar pesquisas do perfil decide.
+ */
+export function canEditSurvey(profile: ProfileRole): boolean {
+  return profile === 'admin';
+}
+
+/**
  * O card tem duas leituras pro limiar. O fluxo (passo 2) esconde a aba abaixo do
  * mínimo pra todo mundo, mas a tabela de acesso diz que o Admin acessa
  * "independente de limiar" e o único cenário de limiar (3) é de Gestor.

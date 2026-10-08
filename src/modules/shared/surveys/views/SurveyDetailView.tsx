@@ -5,6 +5,7 @@ import { useNavigation } from '../../../../hooks/useNavigation';
 import { useProfile } from '../../../../hooks/useProfile';
 import { ReportsPanel } from '../components/ReportsPanel';
 import { SurveyHero } from '../components/SurveyHero';
+import { SurveyUnavailable } from '../components/SurveyUnavailable';
 import { getSurveyDetail } from '../data/surveys';
 import {
   RESULTS_TABS,
@@ -43,24 +44,7 @@ export default function SurveyDetailView() {
   const navigate = useNavigate();
   const result = useMemo(() => getSurveyDetail(surveyId, currentProfile), [surveyId, currentProfile]);
 
-  if (result.status !== 'ok') {
-    const notFound = result.status === 'not-found';
-    return (
-      <div className={styles.blocked}>
-        <ContentContainer>
-          <EmptyState
-            icon={<Icon name={notFound ? 'file-search-02' : 'lock-01'} size={24} />}
-            title={notFound ? 'Pesquisa não encontrada' : 'Pesquisa indisponível para o seu perfil'}
-            subtitle={
-              notFound
-                ? 'Confira o endereço ou volte para a lista de pesquisas.'
-                : 'A gestão de pesquisas fica disponível para administradores e gestores.'
-            }
-          />
-        </ContentContainer>
-      </div>
-    );
-  }
+  if (result.status !== 'ok') return <SurveyUnavailable reason={result.status} />;
 
   const { detail, reportsAccess } = result;
   /* Cenário 3 do card: sem acesso ao relatório, o Gestor não vê a aba Relatórios. */

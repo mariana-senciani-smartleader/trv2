@@ -1,0 +1,6 @@
+/* Abaixo do cartão de abas, na mesma largura máxima do hero (container do DS).
+   16px até o primeiro cartão, como no construtor do Smartleader atual. */
+.body {
+  max-width: var(--sl-container-max-width);
+  margin: var(--sl-spacing-xl) auto 0;
+}

@@ -1,15 +1,18 @@
 /**
  * Telemetria mock · DESCARTA no port (o produto troca pelo cliente de analytics).
- * Só guarda os eventos em memória, na ordem em que dispararam.
+ * Só guarda os eventos em memória, na ordem em que dispararam, com o horário de
+ * registro carimbado aqui (o "quando" do log de pré-visualização).
  */
-import type { CommentsReportEvent } from '../rules';
+import type { SurveyEvent } from '../rules';
 
-const recorded: CommentsReportEvent[] = [];
+export type RecordedSurveyEvent = SurveyEvent & { recordedAt: string };
 
-export function recordReportEvent(event: CommentsReportEvent): void {
-  recorded.push(event);
+const recorded: RecordedSurveyEvent[] = [];
+
+export function recordSurveyEvent(event: SurveyEvent): void {
+  recorded.push({ ...event, recordedAt: new Date().toISOString() });
 }
 
-export function recordedReportEvents(): readonly CommentsReportEvent[] {
+export function recordedSurveyEvents(): readonly RecordedSurveyEvent[] {
   return recorded;
 }

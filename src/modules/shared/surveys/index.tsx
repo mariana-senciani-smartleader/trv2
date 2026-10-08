@@ -1,26 +1,37 @@
 import { Navigate, Route, Routes, useParams } from 'react-router';
-import { DEFAULT_SURVEY_ID } from './data/surveys';
-import { surveyResultsPath } from './paths';
+import { isDraftSurvey } from './data/drafts';
+import { surveyResultsPath, surveySectionPath, surveysRootPath } from './paths';
+import SurveyBuilderView from './views/SurveyBuilderView';
 import SurveyDetailView from './views/SurveyDetailView';
+import SurveyListView from './views/SurveyListView';
 
-/** `/surveys/:id` sem aba · cai em Resultados (a view decide a sub-aba padrão). */
+/** `/surveys/:id` sem aba · em construção abre Configurações, ativa abre Resultados. */
 function SurveyIndexRedirect() {
-  const { surveyId = DEFAULT_SURVEY_ID } = useParams();
-  return <Navigate to={surveyResultsPath(surveyId, 'reports')} replace />;
+  const { surveyId = '' } = useParams();
+  const target = isDraftSurvey(surveyId)
+    ? surveySectionPath(surveyId, 'settings')
+    : surveyResultsPath(surveyId, 'reports');
+  return <Navigate to={target} replace />;
+}
+
+/** Pesquisa em construção abre o construtor; as outras, a tela da pesquisa ativa. */
+function SurveyRoute() {
+  const { surveyId = '' } = useParams();
+  return isDraftSurvey(surveyId) ? <SurveyBuilderView /> : <SurveyDetailView />;
 }
 
 /**
- * Pesquisas · tela da pesquisa (Resultados > Relatórios) com o relatório
- * "Resultados com comentários" (card 86ajjk90g) aberto dentro da aba, como no
- * Smartleader atual. A lista de pesquisas não foi portada, então `/surveys` abre a
- * pesquisa padrão do mock.
+ * Pesquisas · lista (`/surveys`), construtor das pesquisas em construção com a
+ * pré-visualização (card 86ajbnkmd) e tela da pesquisa ativa com o relatório
+ * "Resultados com comentários" (card 86ajjk90g) aberto dentro da aba Relatórios.
  */
 export default function SurveysModule() {
   return (
     <Routes>
-      <Route path=":surveyId/:section/:tab?/:reportId?" element={<SurveyDetailView />} />
+      <Route index element={<SurveyListView />} />
+      <Route path=":surveyId/:section/:tab?/:reportId?" element={<SurveyRoute />} />
       <Route path=":surveyId" element={<SurveyIndexRedirect />} />
-      <Route path="*" element={<Navigate to={surveyResultsPath(DEFAULT_SURVEY_ID, 'reports')} replace />} />
+      <Route path="*" element={<Navigate to={surveysRootPath()} replace />} />
     </Routes>
   );
 }
