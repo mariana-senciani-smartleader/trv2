@@ -132,7 +132,7 @@ terceira (o backend recusando os quatro endpoints pela mesma regra).
 ## 8 · Armadilha de ambiente
 
 **O `BarChart` com `showValues` ainda não está publicado.** A mudança vive no
-branch `feat/barchart-value-labels` do `sml-ui` (worktree local em
+branch `feat/grafico-comparativo-status-colaboradores` do `sml-ui` (worktree local em
 `C:\Projetos-SML\sml-ui-barchart`, sem push), com changeset `minor`. No worktree
 do Nutshell o `dist` do pacote foi sobrescrito por esse build (versão continua
 0.27.2, então o `check:sml-ui` passa). Um `npm install` cru desfaz o override e o
