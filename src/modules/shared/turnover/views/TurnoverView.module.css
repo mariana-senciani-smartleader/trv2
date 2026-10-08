@@ -1,0 +1,33 @@
+/* Mesmo respiro da tela Equipe · Colaboradores (`TeamView`). */
+.body {
+  padding: var(--sl-spacing-3xl) var(--sl-spacing-4xl) var(--sl-spacing-6xl);
+}
+
+.sections {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-3xl);
+}
+
+/* Dois cartões lado a lado na proporção do legado (~5:6), e um embaixo do
+   outro quando a soma das larguras mínimas não cabe · sem media query. */
+.chartsRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: var(--sl-spacing-3xl);
+}
+
+.chartsRow > :first-child {
+  flex: 5 1 380px;
+}
+
+.chartsRow > :last-child {
+  flex: 6 1 460px;
+}
+
+.divider {
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--sl-border-secondary);
+}

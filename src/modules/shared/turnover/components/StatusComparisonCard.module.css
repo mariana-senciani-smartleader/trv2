@@ -1,0 +1,13 @@
+/* Larguras pelo texto mais longo de cada seletor · "Agrupamento: Tempo de
+   casa", "Ver por: Mês", "Ano de início: 2021" · com ícone e chevron. */
+.grouping {
+  width: 264px;
+}
+
+.granularity {
+  width: 176px;
+}
+
+.startYear {
+  width: 196px;
+}
