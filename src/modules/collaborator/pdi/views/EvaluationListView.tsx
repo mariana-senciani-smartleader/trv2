@@ -1,5 +1,7 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router';
 import { Badge, ContentContainer, Icon, ModuleHeader, Select } from '@smartleader/ui';
+import { evaluationResultsPath } from '../../../admin/performance/paths';
 import { EVALUATIONS } from '../data/mock';
 import { useFlow } from '../hooks/useFlow';
 import styles from './EvaluationListView.module.css';
@@ -12,7 +14,8 @@ const TABS = [
 ];
 
 export function EvaluationListView() {
-  const { goToKanban } = useFlow();
+  const { goToKanban, relation } = useFlow();
+  const navigate = useNavigate();
   const [search, setSearch] = useState('');
   const [scope, setScope] = useState('minhas');
   const [status, setStatus] = useState('ativas');
@@ -97,11 +100,17 @@ export function EvaluationListView() {
                 </span>
                 <span className={`${styles.center} ${styles.muted}`}>- - -</span>
                 <span className={styles.center}>
+                  {/* Gestor acompanha o ciclo pela dashboard da avaliação (Resultados >
+                      Overview, na visão dele) · o colaborador não tem dashboard, como no
+                      Smartleader atual. */}
                   <button
                     type="button"
                     className={styles.iconAction}
                     aria-label="Acompanhar"
-                    onClick={(e) => e.stopPropagation()}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (relation === 'leader') navigate(evaluationResultsPath(ev.id));
+                    }}
                   >
                     <Icon name="file-05" size={18} />
                   </button>
