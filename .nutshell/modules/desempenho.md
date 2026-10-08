@@ -59,9 +59,20 @@ Dentro do módulo (admin):
 
 ## Controle de visualização da dashboard (task 86ac49jh7)
 
-Configurações (botão do painel) abre um `DropdownMenu` com **Geral** (ainda sem
-ação) e **Controle de visualização da dashboard**, que abre o
-`DashboardVisibilitySheet` (`Sheet size="lg"` do DS).
+**A configuração é por avaliação** (decisão do Victor em 08/10/2026): cada ciclo
+tem a sua. O botão **Configurações** fica no topo da dashboard da avaliação
+(Overview, ao lado de Filtros e Apresentar) e abre o `DashboardVisibilitySheet`
+(`Sheet size="lg"` do DS) direto, já no perfil que está em "Visualizar como". Só
+quem pode configurar vê o botão (`canConfigureDashboard`), então o gestor não vê.
+O botão Configurações da lista de ciclos ficou só visual (não abre nada).
+
+- Estado em `OverviewTab` (`views/EvaluationDetailView.tsx`), montado com
+  `key={evaluation.id}`: salvo + rascunho + aberto. Salvar grava no store por
+  avaliação (`saveDashboardVisibility(evaluationId, …)`), registra o evento com
+  `evaluationId` e a dashboard reflete na hora.
+- **Gotcha:** dashboard e painel são irmãos e os dois trocam com o perfil · usar
+  keys distintas (`dashboard-${viewer}` / `settings-${viewer}`). Com a mesma key,
+  o React deixava a dashboard antiga no DOM (duas dashboards na tela).
 
 - Estrutura copiada do painel "Configurações" do relatório consolidado do legado
   (`ng-app/components/development/review/reports/consolidated/ConsolidatedReportView.vue`):
@@ -109,8 +120,8 @@ ação) e **Controle de visualização da dashboard**, que abre o
   sub-item visível só com o bloco pai visível (`isBlockVisible`); Salvar só
   habilita quando a dashboard de algum perfil muda (`changedProfiles`); só admin
   configura (`canConfigureDashboard`, cenário 3).
-- Rascunho dos três perfis vive no `EvaluationCyclesPanel` e é recriado do salvo a
-  cada abertura (no clique, sem effect); Cancelar/X/Esc descarta. O `Sheet` fica
+- Rascunho dos três perfis é recriado do salvo a cada abertura (no clique, sem
+  effect) e sobrevive à troca de perfil no seletor; Cancelar/X/Esc descarta. O `Sheet` fica
   montado pra manter a animação · remontar com `key` abriria sem slide.
 - Persistência mock em memória do módulo (`data/dashboard-visibility.ts`) e
   telemetria `performance.dashboard_visibility.saved` com perfis alterados e ids
