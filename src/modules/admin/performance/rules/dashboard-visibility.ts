@@ -1,0 +1,292 @@
+/**
+ * Controle de visualização da dashboard de avaliações (task 86ac49jh7) ·
+ * TypeScript puro, zero React (invariante 17).
+ *
+ * O admin decide, por perfil, quais blocos da dashboard (a tela que abre ao
+ * clicar numa avaliação) cada perfil vê. Mesma lógica da configuração por perfil
+ * dos relatórios de avaliações do Smartleader atual: bloco com sub-itens, e
+ * sub-item só aparece se o bloco estiver visível.
+ */
+import type { ProfileRole } from '../../../../contexts/ProfileContext';
+
+/** Perfis configuráveis · os três do card (administrador, gestor, colaborador). */
+export type DashboardProfile = 'admin' | 'leader' | 'collaborator';
+
+export const DASHBOARD_PROFILES: readonly DashboardProfile[] = ['admin', 'leader', 'collaborator'];
+
+export const DASHBOARD_PROFILE_LABELS: Record<DashboardProfile, string> = {
+  admin: 'Administrador',
+  leader: 'Gestor',
+  collaborator: 'Colaborador',
+};
+
+export function parseDashboardProfile(value: string): DashboardProfile | undefined {
+  return DASHBOARD_PROFILES.find((profile) => profile === value);
+}
+
+/** Como o bloco aparece na dashboard de um perfil. */
+export interface BlockView {
+  label: string;
+  description: string;
+}
+
+/** Visões do bloco por perfil · perfil ausente = o bloco não existe na dashboard dele. */
+export type BlockViews = Partial<Record<DashboardProfile, BlockView>>;
+
+export interface DashboardBlockItem {
+  id: string;
+  views: BlockViews;
+}
+
+export interface DashboardBlock extends DashboardBlockItem {
+  items?: readonly DashboardBlockItem[];
+  /**
+   * Sem chave própria: o bloco é só o agrupador e cada item se liga sozinho. O
+   * bloco aparece enquanto algum item estiver visível · com todos desligados, sai
+   * da dashboard. Para blocos de peças independentes (cartões de indicadores, a
+   * linha do Andamento), onde "ocultar tudo de uma vez" não é a escolha que o
+   * admin quer fazer.
+   */
+  itemsOnly?: boolean;
+}
+
+/** Bloco igual nas três visões. */
+function sameForAll(label: string, description: string): BlockViews {
+  return {
+    admin: { label, description },
+    leader: { label, description },
+    collaborator: { label, description },
+  };
+}
+
+const GROUP_HINT = 'Escolha quais aparecem; com todos desligados, o bloco some.';
+
+/**
+ * Blocos da dashboard, na ordem da tela, com o recorte de cada perfil (ref.:
+ * `DashboardTab.vue` do ng-app). O admin vê o ciclo inteiro, o gestor vê a
+ * equipe dele e o colaborador vê só o que é dele. Ritmo do ciclo, Calibração e
+ * Desligados no ciclo são só do admin; Pendências no ciclo é de quem não é admin;
+ * o Progresso detalhado vira "Meu progresso" na visão do colaborador.
+ */
+export const DASHBOARD_BLOCKS: readonly DashboardBlock[] = [
+  {
+    id: 'indicators',
+    itemsOnly: true,
+    views: {
+      admin: { label: 'Indicadores', description: `Cartões do topo da dashboard, com os números do ciclo inteiro. ${GROUP_HINT}` },
+      leader: { label: 'Indicadores', description: `Cartões do topo da dashboard, com os números da equipe do gestor. ${GROUP_HINT}` },
+      collaborator: { label: 'Indicadores', description: `Cartões do topo da dashboard, com os números das avaliações do colaborador. ${GROUP_HINT}` },
+    },
+    items: [
+      {
+        id: 'indicators.evaluated',
+        views: {
+          admin: { label: 'Total de avaliados', description: 'Exibe quantas pessoas são avaliadas no ciclo' },
+          leader: { label: 'Total de avaliados', description: 'Exibe quantas pessoas da equipe são avaliadas no ciclo' },
+          collaborator: { label: 'Total de avaliados', description: 'Exibe quantas pessoas o colaborador avalia no ciclo' },
+        },
+      },
+      {
+        id: 'indicators.finished',
+        views: {
+          admin: { label: 'Avaliações finalizadas', description: 'Exibe quanto do ciclo já foi concluído' },
+          leader: { label: 'Avaliações finalizadas', description: 'Exibe quanto das avaliações da equipe já foi concluído' },
+          collaborator: { label: 'Avaliações finalizadas', description: 'Exibe quanto das avaliações dele o colaborador já concluiu' },
+        },
+      },
+      {
+        id: 'indicators.pending',
+        views: {
+          admin: { label: 'Pendentes', description: 'Exibe as avaliações que ainda não chegaram à etapa final do ciclo' },
+          leader: { label: 'Pendentes', description: 'Exibe as avaliações da equipe que ainda precisam ser concluídas' },
+          collaborator: { label: 'Pendentes', description: 'Exibe as avaliações que ainda dependem do colaborador' },
+        },
+      },
+      {
+        id: 'indicators.days-remaining',
+        views: sameForAll('Dias restantes', 'Exibe quanto tempo falta para o encerramento do ciclo'),
+      },
+      {
+        id: 'indicators.average',
+        views: {
+          admin: { label: 'Percentual médio', description: 'Exibe a média dos resultados finais consolidados do ciclo' },
+          leader: { label: 'Percentual médio', description: 'Exibe a média dos resultados finais consolidados da equipe' },
+          collaborator: { label: 'Percentual médio', description: 'Exibe a média dos resultados finais já consolidados que o colaborador pode ver' },
+        },
+      },
+    ],
+  },
+  {
+    id: 'cycle-progress',
+    itemsOnly: true,
+    views: {
+      admin: { label: 'Andamento do ciclo', description: `Linha com o gráfico das avaliações e o ritmo do prazo. ${GROUP_HINT}` },
+      leader: { label: 'Andamento do ciclo', description: `Linha com o gráfico das avaliações e as pendências no ciclo. ${GROUP_HINT}` },
+      collaborator: { label: 'Andamento do ciclo', description: `Linha com o gráfico das avaliações e as pendências no ciclo. ${GROUP_HINT}` },
+    },
+    items: [
+      {
+        id: 'cycle-progress.status',
+        views: {
+          admin: { label: 'Avaliações do ciclo', description: 'Exibe o gráfico de avaliações finalizadas, em progresso e não iniciadas do ciclo' },
+          leader: { label: 'Avaliações do ciclo', description: 'Exibe o gráfico de avaliações finalizadas, em progresso e não iniciadas da equipe' },
+          collaborator: { label: 'Avaliações do ciclo', description: 'Exibe o gráfico de avaliações finalizadas, em progresso e não iniciadas do colaborador' },
+        },
+      },
+      {
+        id: 'cycle-progress.pace',
+        views: { admin: { label: 'Ritmo do ciclo', description: 'Compara o prazo decorrido com as avaliações finalizadas' } },
+      },
+      {
+        id: 'cycle-progress.pending-actions',
+        views: {
+          leader: { label: 'Pendências no ciclo', description: 'Lista as avaliações que o gestor e a equipe ainda precisam concluir' },
+          collaborator: { label: 'Pendências no ciclo', description: 'Lista as avaliações que o colaborador ainda precisa concluir' },
+        },
+      },
+    ],
+  },
+  {
+    id: 'step-progress',
+    views: sameForAll('Progresso por etapa', 'Exibe o progresso das avaliações em cada etapa do ciclo'),
+  },
+  {
+    id: 'detailed-progress',
+    views: {
+      admin: { label: 'Progresso detalhado', description: 'Exibe a tabela de progresso por avaliador, cargo, área e demais recortes' },
+      leader: { label: 'Progresso detalhado', description: 'Exibe a tabela de progresso do gestor e da equipe dele' },
+      collaborator: { label: 'Meu progresso', description: 'Exibe a tabela de progresso das avaliações do colaborador' },
+    },
+  },
+  {
+    id: 'calibration',
+    views: { admin: { label: 'Mapa de notas por avaliador', description: 'Exibe a distribuição das notas dadas por cada avaliador, comparada à média do ciclo' } },
+  },
+  {
+    id: 'terminated',
+    views: { admin: { label: 'Desligados no ciclo', description: 'Exibe as pessoas desligadas que ainda constam no ciclo' } },
+  },
+];
+
+/** Visibilidade por id (bloco ou sub-item) · ausente = visível. */
+export type BlockVisibility = Readonly<Record<string, boolean>>;
+
+export type DashboardVisibilityConfig = Readonly<Record<DashboardProfile, BlockVisibility>>;
+
+/** Sem configuração salva, todo perfil vê tudo · é o comportamento de hoje. */
+export const DEFAULT_DASHBOARD_VISIBILITY: DashboardVisibilityConfig = {
+  admin: {},
+  leader: {},
+  collaborator: {},
+};
+
+function availableTo(item: DashboardBlockItem, profile: DashboardProfile): boolean {
+  return item.views[profile] !== undefined;
+}
+
+/** Item resolvido na visão de um perfil · o que a configuração desse perfil lista. */
+export interface ProfileBlockItem extends BlockView {
+  id: string;
+}
+
+export interface ProfileBlock extends ProfileBlockItem {
+  items: ProfileBlockItem[];
+  itemsOnly: boolean;
+}
+
+function resolve(item: DashboardBlockItem, profile: DashboardProfile): ProfileBlockItem[] {
+  const view = item.views[profile];
+  return view ? [{ id: item.id, ...view }] : [];
+}
+
+/** Blocos (e sub-itens) que existem na dashboard do perfil, com o rótulo da visão dele. */
+export function blocksForProfile(profile: DashboardProfile): ProfileBlock[] {
+  return DASHBOARD_BLOCKS.flatMap((block) =>
+    resolve(block, profile).map((resolved) => ({
+      ...resolved,
+      items: (block.items ?? []).flatMap((item) => resolve(item, profile)),
+      itemsOnly: block.itemsOnly ?? false,
+    })),
+  );
+}
+
+/** Chave ligada na configuração · sem olhar o bloco pai. */
+export function isToggledOn(visibility: BlockVisibility, id: string): boolean {
+  return visibility[id] ?? true;
+}
+
+/**
+ * O bloco (ou sub-item) aparece na dashboard do perfil? Sub-item depende do bloco
+ * pai: com o bloco oculto, nenhum item dele aparece, seja qual for a chave dele.
+ * Bloco `itemsOnly` não tem chave: aparece enquanto algum item estiver visível.
+ */
+export function isBlockVisible(config: DashboardVisibilityConfig, profile: DashboardProfile, id: string): boolean {
+  const [blockId] = id.split('.');
+  const block = DASHBOARD_BLOCKS.find((candidate) => candidate.id === blockId);
+  if (!block || !availableTo(block, profile)) return false;
+  const visibility = config[profile];
+  if (block.itemsOnly) {
+    if (id === block.id) {
+      return (block.items ?? []).some((item) => availableTo(item, profile) && isToggledOn(visibility, item.id));
+    }
+  } else if (!isToggledOn(visibility, block.id)) {
+    return false;
+  }
+  if (id === block.id) return true;
+  const item = block.items?.find((candidate) => candidate.id === id);
+  return !!item && availableTo(item, profile) && isToggledOn(visibility, id);
+}
+
+export function setBlockVisibility(
+  config: DashboardVisibilityConfig,
+  profile: DashboardProfile,
+  id: string,
+  visible: boolean,
+): DashboardVisibilityConfig {
+  return { ...config, [profile]: { ...config[profile], [id]: visible } };
+}
+
+/** Ids que o perfil NÃO vê, na ordem da dashboard · payload da telemetria. */
+export function hiddenBlockIds(config: DashboardVisibilityConfig, profile: DashboardProfile): string[] {
+  return blocksForProfile(profile)
+    .flatMap((block) => [block.id, ...(block.items ?? []).map((item) => item.id)])
+    .filter((id) => !isBlockVisible(config, profile, id));
+}
+
+/** Perfis cuja dashboard muda entre as duas configurações. */
+export function changedProfiles(saved: DashboardVisibilityConfig, draft: DashboardVisibilityConfig): DashboardProfile[] {
+  return DASHBOARD_PROFILES.filter(
+    (profile) => hiddenBlockIds(saved, profile).join() !== hiddenBlockIds(draft, profile).join(),
+  );
+}
+
+/** Cenário 3 do card: só o administrador configura a visibilidade da dashboard. */
+export function canConfigureDashboard(profile: ProfileRole): boolean {
+  return profile === 'admin';
+}
+
+/** Evento de produto ao salvar (DoD do card) · leva ids de bloco, nunca dado pessoal. */
+export interface DashboardVisibilitySavedEvent {
+  name: 'performance.dashboard_visibility.saved';
+  /** A configuração é de cada avaliação. */
+  evaluationId: string;
+  changedProfiles: DashboardProfile[];
+  hiddenBlockIds: Record<DashboardProfile, string[]>;
+}
+
+export function buildSavedEvent(
+  evaluationId: string,
+  saved: DashboardVisibilityConfig,
+  draft: DashboardVisibilityConfig,
+): DashboardVisibilitySavedEvent {
+  return {
+    name: 'performance.dashboard_visibility.saved',
+    evaluationId,
+    changedProfiles: changedProfiles(saved, draft),
+    hiddenBlockIds: {
+      admin: hiddenBlockIds(draft, 'admin'),
+      leader: hiddenBlockIds(draft, 'leader'),
+      collaborator: hiddenBlockIds(draft, 'collaborator'),
+    },
+  };
+}
