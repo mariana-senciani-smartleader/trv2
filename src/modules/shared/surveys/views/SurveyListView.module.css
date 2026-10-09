@@ -14,6 +14,8 @@
 }
 
 .toolbarCardInner {
+  /* Container query: a barra decide o que encolher pela largura do cartão, não da janela. */
+  container-type: inline-size;
   background-color: var(--sl-bg-primary);
   border: 1px solid var(--sl-border-secondary);
   border-radius: var(--sl-radius-xl);
@@ -22,32 +24,47 @@
   box-shadow: 0px 1px 2px 0px rgba(10, 13, 18, 0.05);
 }
 
+/* Sempre UMA linha. Os campos partem das larguras do Smartleader atual (busca 248,
+   tipo 220, status 200) e encolhem até um mínimo legível; os botões não encolhem.
+   Sem espaço, o "Ordenação de pesquisas" vira só o ícone (ver container query). */
 .toolbar {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   gap: var(--sl-spacing-md);
 }
 
-/* Larguras dos campos medidas no Smartleader atual (busca 248, tipo 220,
-   status 200) · são geometria da barra, não escala do DS. */
 .search {
-  width: 248px;
+  flex: 0 1 248px;
+  min-width: 160px;
 }
 
 .typeFilter {
-  width: 220px;
+  flex: 0 1 220px;
+  min-width: 150px;
 }
 
 .statusFilter {
-  width: 200px;
+  flex: 0 1 200px;
+  min-width: 130px;
+}
+
+.periodTrigger {
+  flex-shrink: 0;
 }
 
 .toolbarTrailing {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   gap: var(--sl-spacing-md);
   margin-left: auto;
+}
+
+@container (max-width: 1080px) {
+  .sortLabel {
+    display: none;
+  }
 }
 
 .periodPanel {

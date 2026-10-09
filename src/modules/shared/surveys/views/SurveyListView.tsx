@@ -14,6 +14,7 @@ import {
   Select,
   Table,
   Tag,
+  Tooltip,
   type SortChange,
   type TableColumn,
 } from '@smartleader/ui';
@@ -253,51 +254,58 @@ export default function SurveyListView() {
                 onChange={(value) => updateFilters({ status: parseStatus(value) })}
               />
             </div>
-            <Popover
-              open={periodOpen}
-              onOpenChange={setPeriodOpen}
-              placement="bottom-start"
-              trigger={
-                <Button variant="secondary" size="sm" iconTrailing={<Icon name="chevron-down" size={20} />}>
-                  {periodTriggerLabel(filters.periodFrom, filters.periodTo)}
-                </Button>
-              }
-            >
-              <div className={styles.periodPanel}>
-                <DatePicker
-                  id="survey-list-period-from"
-                  label="De"
-                  value={filters.periodFrom ? fromIsoDate(filters.periodFrom) : null}
-                  onChange={(date) => updateFilters({ periodFrom: date ? toIsoDate(date) : null })}
-                />
-                <DatePicker
-                  id="survey-list-period-to"
-                  label="Até"
-                  value={filters.periodTo ? fromIsoDate(filters.periodTo) : null}
-                  onChange={(date) => updateFilters({ periodTo: date ? toIsoDate(date) : null })}
-                />
-                <div className={styles.periodActions}>
-                  <Button
-                    variant="link-gray"
-                    size="sm"
-                    disabled={!filters.periodFrom && !filters.periodTo}
-                    onClick={() => updateFilters({ periodFrom: null, periodTo: null })}
-                  >
-                    Limpar período
+            <div className={styles.periodTrigger}>
+              <Popover
+                open={periodOpen}
+                onOpenChange={setPeriodOpen}
+                placement="bottom-start"
+                trigger={
+                  <Button variant="secondary" size="sm" iconTrailing={<Icon name="chevron-down" size={20} />}>
+                    {periodTriggerLabel(filters.periodFrom, filters.periodTo)}
                   </Button>
+                }
+              >
+                <div className={styles.periodPanel}>
+                  <DatePicker
+                    id="survey-list-period-from"
+                    label="De"
+                    value={filters.periodFrom ? fromIsoDate(filters.periodFrom) : null}
+                    onChange={(date) => updateFilters({ periodFrom: date ? toIsoDate(date) : null })}
+                  />
+                  <DatePicker
+                    id="survey-list-period-to"
+                    label="Até"
+                    value={filters.periodTo ? fromIsoDate(filters.periodTo) : null}
+                    onChange={(date) => updateFilters({ periodTo: date ? toIsoDate(date) : null })}
+                  />
+                  <div className={styles.periodActions}>
+                    <Button
+                      variant="link-gray"
+                      size="sm"
+                      disabled={!filters.periodFrom && !filters.periodTo}
+                      onClick={() => updateFilters({ periodFrom: null, periodTo: null })}
+                    >
+                      Limpar período
+                    </Button>
+                  </div>
                 </div>
-              </div>
-            </Popover>
+              </Popover>
+            </div>
 
             <div className={styles.toolbarTrailing}>
               {/* `duo` = desenho Untitled (setas ⇅) · o `single` vira o StretchVertical do Lucide. */}
-              <Button
-                variant="secondary"
-                size="sm"
-                iconLeading={<Icon name="switch-vertical-01" variant="duo" size={20} />}
-              >
-                Ordenação de pesquisas
-              </Button>
+              {/* Em barra estreita o rótulo some (container query) e fica só o ícone ·
+                  o nome continua no aria-label e no tooltip. */}
+              <Tooltip text="Ordenação de pesquisas">
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  aria-label="Ordenação de pesquisas"
+                  iconLeading={<Icon name="switch-vertical-01" variant="duo" size={20} />}
+                >
+                  <span className={styles.sortLabel}>Ordenação de pesquisas</span>
+                </Button>
+              </Tooltip>
               <Button variant="primary" size="sm" iconLeading={<Icon name="plus" size={20} />}>
                 Nova pesquisa
               </Button>
