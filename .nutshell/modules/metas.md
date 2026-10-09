@@ -158,7 +158,7 @@ Como aquele PR não está na `main`, **não deu pra extrair util compartilhado**
 fazer o modal antigo consumir · `downloadText` está duplicado de propósito. Ao
 mergear o #53, vale extrair.
 
-## Exportar · Relatório de importação (v2)
+## Exportar · Relatório de importação de metas (v2)
 
 O botão **Exportar** da Lista abre um `DropdownMenu` (`components/ExportMenu.tsx`)
 com as opções da tela real, na ordem de lá: PDF, Relatório Analítico, Relatório
@@ -168,7 +168,7 @@ do menu Gerenciar. Analítico e Simplificado levam o ícone de ajuste à direita
 (colunas configuráveis na produção) · o item do DS não tem slot trailing, então o
 ícone vai dentro do rótulo.
 
-Depois de um separador, só pra Administrador: **Relatório de importação**, que
+Depois de um separador, só pra Administrador: **Relatório de importação de metas**, que
 abre `ImportReportModal` · a mesma UI da aba Gerenciamento → Relatórios da v1
 (`feat/inserir_metas_em_massa`): filtro por status e período, tabela de cargas e
 kebab por linha (Ver metas na lista, Ver resultado, Baixar relatório de erros).

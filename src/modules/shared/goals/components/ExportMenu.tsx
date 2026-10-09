@@ -24,7 +24,7 @@ const PRODUCTION_ENTRIES: Entry[] = [
 ];
 
 export interface ExportMenuProps {
-  /** "Relatório de importação" · abre o histórico de cargas em modal. */
+  /** "Relatório de importação de metas" · abre o histórico de cargas em modal. */
   onOpenImportReport: () => void;
   /** O relatório de importação é de quem pode importar · só Administrador. */
   showImportReport: boolean;
@@ -33,7 +33,7 @@ export interface ExportMenuProps {
 /**
  * Menu do botão "Exportar" da lista de metas.
  *
- * Reproduz as opções da tela real e acrescenta **Relatório de importação**, o
+ * Reproduz as opções da tela real e acrescenta **Relatório de importação de metas**, o
  * histórico das cargas em massa (mesma UI da aba Gerenciamento → Relatórios da
  * v1), aberto num modal. É a única opção funcional do protótipo.
  *
@@ -61,7 +61,7 @@ export function ExportMenu({ onOpenImportReport, showImportReport }: ExportMenuP
       { type: 'separator' },
       {
         id: 'import-report',
-        label: 'Relatório de importação',
+        label: 'Relatório de importação de metas',
         icon: <Icon name="file-download-02" size={16} />,
         onSelect: onOpenImportReport,
       },

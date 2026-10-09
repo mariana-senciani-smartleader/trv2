@@ -28,7 +28,7 @@ import { useProfile } from '../../../../hooks/useProfile';
 import styles from './GoalsListView.module.css';
 
 /** Metas de abertura · as da tela + as criadas pelas cargas de exemplo do
- *  Relatório de importação, pra o Smart Filter já ter lotes e bater com o
+ *  Relatório de importação de metas, pra o Smart Filter já ter lotes e bater com o
  *  histórico. */
 const INITIAL_GOALS: Goal[] = [
   ...SEED_RECORDS.flatMap((r) => (r.created > 0 ? buildImportedGoals(r.created, r.id, r.stamp) : [])),
@@ -58,7 +58,7 @@ const SUB_TABS = [
  * unidade, cargo etc. pra filtrar · as demais ficam aplicadas (URL, contador,
  * tags) sem mudar a lista.
  *
- * Exportar · as opções da tela real (inertes) + "Relatório de importação", que
+ * Exportar · as opções da tela real (inertes) + "Relatório de importação de metas", que
  * abre o histórico das cargas num modal. Os lotes do Smart Filter saem desse
  * mesmo histórico.
  */
@@ -70,7 +70,7 @@ export function GoalsListView() {
   const [smartOpen, setSmartOpen] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
   const [goals, setGoals] = useState<Goal[]>(INITIAL_GOALS);
-  /* Histórico de cargas · Relatório de importação e lotes do Smart Filter. */
+  /* Histórico de cargas · Relatório de importação de metas e lotes do Smart Filter. */
   const [records, setRecords] = useState<ImportRecord[]>(SEED_RECORDS);
   const [searchParams, setSearchParams] = useSearchParams();
 

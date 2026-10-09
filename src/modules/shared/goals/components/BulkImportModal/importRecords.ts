@@ -3,7 +3,7 @@ import { buildScenarioSummary } from './mockImport';
 import type { ImportSummary } from './types';
 
 /**
- * Histórico de cargas · alimenta o "Relatório de importação" (Exportar da Lista).
+ * Histórico de cargas · alimenta o "Relatório de importação de metas" (Exportar da Lista).
  *
  * Espelha o "Relatório de atualizações via excel" do Gerenciamento de Equipe
  * (ng-app, `components/employee/management/Reports.vue`): uma linha por planilha

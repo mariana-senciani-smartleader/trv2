@@ -49,7 +49,7 @@ export interface ImportReportModalProps {
 }
 
 /**
- * Exportar → Relatório de importação · histórico das cargas de metas em massa
+ * Exportar → Relatório de importação de metas · histórico das cargas de metas em massa
  * num modal. É a mesma tela da aba Gerenciamento → Relatórios da v1
  * (`feat/inserir_metas_em_massa`), trazida pra cá sem a aba.
  *
@@ -179,7 +179,7 @@ export function ImportReportModal({ open, onClose, records, onViewBatch }: Impor
     <Modal
       open={open}
       onClose={onClose}
-      title="Relatório de importação"
+      title="Relatório de importação de metas"
       subtitle="Cada planilha enviada, com o que virou meta e o que ficou de fora."
       maxWidth={1200}
       maxHeight="viewport"
