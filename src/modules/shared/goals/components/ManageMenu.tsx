@@ -52,16 +52,15 @@ export const ManageMenu = forwardRef<HTMLDivElement, ManageMenuProps>(function M
   const isAdmin = currentProfile === 'admin';
 
   const items = useMemo<DropdownMenuItem[]>(() => {
-    /* Starter point · os itens vizinhos entram DESABILITADOS (cinza) de
-       propósito, pra destacar "Inserir metas em massa" como o único caminho
-       ativo do protótipo. Não é o comportamento de produção · na tela real
-       esses itens funcionam. A cor cinza do item disabled vem do próprio DS
-       (`--sl-text-disabled`, token presente desde o @smartleader/ui 0.27). */
+    /* Itens da tela real · inertes no protótipo (clicar só fecha o menu). Não
+       entram `disabled` de propósito: todos os itens têm a mesma cor de ícone e
+       texto, como no Exportar. Item `disabled` do DS usa `--sl-text-disabled`,
+       que o Nutshell não carrega, e ficava MAIS escuro que o item ativo · ver
+       `.sml-ui-pending/2026-10-09-text-disabled-token.md`. */
     const toItem = (entry: StaticEntry): DropdownMenuItem => ({
       id: entry.id,
       label: entry.label,
-      icon: <Icon name={entry.icon} size={18} />,
-      disabled: true,
+      icon: <Icon name={entry.icon} size={16} />,
     });
 
     const bulkImport: DropdownMenuItem[] = isAdmin
@@ -69,7 +68,7 @@ export const ManageMenu = forwardRef<HTMLDivElement, ManageMenuProps>(function M
           {
             id: 'bulk-import',
             label: 'Inserir metas em massa',
-            icon: <Icon name="upload-01" size={18} />,
+            icon: <Icon name="upload-01" size={16} />,
             onSelect: onBulkImport,
           },
         ]
