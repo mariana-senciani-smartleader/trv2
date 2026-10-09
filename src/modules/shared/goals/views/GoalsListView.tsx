@@ -182,7 +182,7 @@ export function GoalsListView() {
                 Filtro Smart
               </Button>
 
-              <ManageMenu ref={manageRef} highlight onBulkImport={() => setImportOpen(true)} />
+              <ManageMenu ref={manageRef} onBulkImport={() => setImportOpen(true)} />
 
               <ExportMenu
                 showImportReport={currentProfile === 'admin'}

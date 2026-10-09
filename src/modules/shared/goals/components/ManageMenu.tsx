@@ -29,8 +29,6 @@ const ENTRIES_AFTER: StaticEntry[] = [
 export interface ManageMenuProps {
   /** Abre o modal de importação em massa · única ação funcional do menu. */
   onBulkImport: () => void;
-  /** Pulso azul chamando atenção pro ponto de entrada do fluxo. */
-  highlight?: boolean;
 }
 
 /**
@@ -47,7 +45,7 @@ export interface ManageMenuProps {
  * interface, e a autorização de verdade tem que ser verificada no servidor.
  */
 export const ManageMenu = forwardRef<HTMLDivElement, ManageMenuProps>(function ManageMenu(
-  { onBulkImport, highlight = false },
+  { onBulkImport },
   ref,
 ) {
   const { currentProfile } = useProfile();
@@ -81,10 +79,9 @@ export const ManageMenu = forwardRef<HTMLDivElement, ManageMenuProps>(function M
   }, [isAdmin, onBulkImport]);
 
   return (
-    /* O wrapper existe por dois motivos: ancorar o pulso e dar um nó de DOM pra
-       devolver o foco ao botão depois que o modal fecha · o `Button` do DS não
-       encaminha ref. */
-    <div ref={ref} className={styles.wrapper} data-highlight={highlight || undefined}>
+    /* O wrapper dá um nó de DOM pra devolver o foco ao botão depois que o modal
+       fecha · o `Button` do DS não encaminha ref. */
+    <div ref={ref} className={styles.wrapper}>
       <DropdownMenu
         placement="bottom-end"
         items={items}
