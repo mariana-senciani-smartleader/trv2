@@ -120,8 +120,9 @@ export interface BulkImportModalProps {
   onClose: () => void;
   /** Chamado quando uma importação conclui com metas criadas · o pai adiciona
    *  os cards na lista. Dispara uma vez por importação. `importStamp` é o
-   *  identificador (data e hora) do lote, carimbado em cada meta criada. */
-  onImported?: (summary: ImportSummary, importStamp: string) => void;
+   *  identificador (data e hora) do lote, carimbado em cada meta criada;
+   *  `fileName` rotula o lote no Smart Filter. */
+  onImported?: (summary: ImportSummary, importStamp: string, fileName: string) => void;
 }
 
 /**
@@ -198,9 +199,9 @@ export function BulkImportModal({ open, onClose, onImported }: BulkImportModalPr
   useEffect(() => {
     if (status === 'result' && summary && summary.created > 0 && summary.importId !== reportedImportRef.current) {
       reportedImportRef.current = summary.importId;
-      onImported?.(summary, importStamp);
+      onImported?.(summary, importStamp, files[0]?.name ?? 'arquivo');
     }
-  }, [status, summary, onImported, importStamp]);
+  }, [status, summary, onImported, importStamp, files]);
 
   const handleClose = useCallback(() => {
     reset();

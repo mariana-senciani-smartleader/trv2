@@ -1,5 +1,5 @@
-/* Duas colunas · categorias à esquerda, valores à direita (padrão do print).
-   Coluna esquerda larga o suficiente pra "Metas em massa" caber inteiro. */
+/* Duas colunas · categorias à esquerda, valores à direita (padrão do DS 4).
+   Coluna esquerda larga o suficiente pra "Nível de Confiança" caber inteiro. */
 .columns {
   display: grid;
   grid-template-columns: 240px 1fr;
@@ -16,6 +16,7 @@
   gap: var(--sl-spacing-xxs);
   padding-right: var(--sl-spacing-lg);
   border-right: 1px solid var(--sl-border-secondary);
+  overflow-y: auto;
 }
 
 .category {
@@ -39,6 +40,11 @@
   background: var(--sl-bg-secondary);
 }
 
+.category:focus-visible {
+  outline: 2px solid var(--sl-brand-500);
+  outline-offset: -2px;
+}
+
 .category[data-active] {
   background: var(--sl-bg-secondary);
   color: var(--sl-text-primary);
@@ -56,6 +62,15 @@
   white-space: nowrap;
 }
 
+/* Categoria de escolha única fora do padrão · ponto no lugar do contador. */
+.changedDot {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--sl-radius-full);
+  background: var(--sl-brand-600);
+}
+
 .categoryChevron {
   flex-shrink: 0;
   color: var(--sl-text-tertiary);
@@ -71,6 +86,13 @@
   min-width: 0;
 }
 
+.valuesTitle {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
 /* Único controle acima da lista · selecionar tudo / desmarcar. */
 .selectAllRow {
   display: flex;
@@ -84,8 +106,12 @@
   flex-direction: column;
   gap: var(--sl-spacing-md);
   overflow-y: auto;
-  max-height: 320px;
+  max-height: 420px;
   padding-top: var(--sl-spacing-xs);
+}
+
+.optionList[data-spacious] {
+  gap: var(--sl-spacing-2xl);
 }
 
 .empty {

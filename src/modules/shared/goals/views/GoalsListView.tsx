@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { Badge, Button, Icon, Input, SubHeader } from '@smartleader/ui';
+import { useSearchParams } from 'react-router';
+import { Badge, Button, Icon, Input, SubHeader, Tag } from '@smartleader/ui';
 import { ManageMenu } from '../components/ManageMenu';
 import { BulkImportModal } from '../components/BulkImportModal/BulkImportModal';
 import { GoalsList } from '../components/GoalsList';
@@ -7,6 +8,10 @@ import { SmartFilterSheet } from '../components/SmartFilterSheet';
 import {
   EMPTY_FILTERS,
   activeFilterCount,
+  categoriesFor,
+  filtersFromParams,
+  isCategoryActive,
+  paramsFromFilters,
   type GoalFilters,
   type ImportBatch,
 } from '../components/smartFilter';
@@ -30,16 +35,24 @@ const SUB_TABS = [
  * Header de ações (busca + Filtro Smart + Gerenciar + Exportar + Nova Meta) e a
  * lista de metas em cards, reproduzindo a tela atual. As metas criadas pela
  * importação em massa entram como cards novos no topo da lista.
+ *
+ * Smart Filter · as categorias do filtro de Metas em produção (ver
+ * `smartFilter.ts`) + "Metas em massa". O filtro mora na URL
+ * (`?batch=<id>&year=2025...`) e cada valor aplicado vira tag removível acima da
+ * lista. Só "Metas em massa" recorta os cards: as metas mock não têm regional,
+ * unidade, cargo etc. pra filtrar · as demais ficam aplicadas (URL, contador,
+ * tags) sem mudar a lista.
  */
 export function GoalsListView() {
   const { currentProfile } = useProfile();
-  const isAdmin = currentProfile === 'admin';
 
   const [search, setSearch] = useState('');
   const [importOpen, setImportOpen] = useState(false);
   const [smartOpen, setSmartOpen] = useState(false);
-  const [filters, setFilters] = useState<GoalFilters>(EMPTY_FILTERS);
   const [goals, setGoals] = useState<Goal[]>(SEED_GOALS);
+  /* Lotes importados na sessão · opções da categoria "Metas em massa". */
+  const [batches, setBatches] = useState<ImportBatch[]>([]);
+  const [searchParams, setSearchParams] = useSearchParams();
 
   /* Wrapper do "Gerenciar" · o foco volta pra cá quando o modal fecha. */
   const manageRef = useRef<HTMLDivElement>(null);
@@ -57,37 +70,52 @@ export function GoalsListView() {
   /* Cada importação com metas criadas as adiciona no topo da lista, como cards.
      O `import_id` + a data/hora viajam no card · alimentam a Fase 2 (filtro
      "Metas em massa"). */
-  const handleImported = useCallback((summary: ImportSummary, importStamp: string) => {
+  const handleImported = useCallback((summary: ImportSummary, importStamp: string, fileName: string) => {
     setGoals((prev) => [
       ...buildImportedGoals(summary.created, summary.importId, importStamp),
       ...prev,
     ]);
+    setBatches((prev) => [
+      { id: summary.importId, stamp: importStamp, fileName, count: summary.created },
+      ...prev,
+    ]);
   }, []);
 
-  /* Lotes de importação (data/hora) disponíveis pro filtro "Metas em massa". */
-  const batches = useMemo<ImportBatch[]>(() => {
-    const map = new Map<string, number>();
-    goals.forEach((g) => {
-      if (g.importedAt) map.set(g.importedAt, (map.get(g.importedAt) ?? 0) + 1);
-    });
-    return [...map.entries()].map(([stamp, count]) => ({ stamp, count }));
-  }, [goals]);
+  const categories = useMemo(() => categoriesFor(currentProfile, batches), [currentProfile, batches]);
+
+  /* Categoria que o perfil não vê não filtra, mesmo se vier na URL. */
+  const filters = useMemo<GoalFilters>(
+    () => filtersFromParams(searchParams, categories),
+    [searchParams, categories],
+  );
+  const applyFilters = (next: GoalFilters) => setSearchParams(paramsFromFilters(next, categories));
+
+  const batchIds = useMemo(() => filters['mass-import'] ?? [], [filters]);
+
+  /* Uma tag por valor aplicado · "Unidades: Hotel Atlântica Barra". */
+  const activeTags = categories
+    .filter((c) => isCategoryActive(filters, c))
+    .flatMap((c) =>
+      (filters[c.id] ?? []).map((value) => ({
+        key: `${c.id}:${value}`,
+        label: `${c.label}: ${c.options.find((o) => o.value === value)?.label ?? value}`,
+        remove: () =>
+          applyFilters({ ...filters, [c.id]: (filters[c.id] ?? []).filter((v) => v !== value) }),
+      })),
+    );
 
   const filtered = useMemo(() => {
     const query = search.trim().toLowerCase();
     return goals.filter((g) => {
       if (query && !g.title.toLowerCase().includes(query)) return false;
-      /* "Metas em massa" · lotes escolhidos recortam pelas datas/horas (o mesmo
-         carimbo do card). Vazio = sem filtro. */
-      if (filters.massImportStamps.length > 0) {
-        if (!g.importId) return false;
-        if (!filters.massImportStamps.includes(g.importedAt ?? '')) return false;
-      }
+      /* "Metas em massa" · lotes escolhidos recortam pelo id do lote carimbado
+         no card. Vazio = sem filtro. */
+      if (batchIds.length > 0 && (!g.importId || !batchIds.includes(g.importId))) return false;
       return true;
     });
-  }, [goals, search, filters]);
+  }, [goals, search, batchIds]);
 
-  const filterCount = activeFilterCount(filters);
+  const filterCount = activeFilterCount(filters, categories);
 
   return (
     <div className={styles.body}>
@@ -136,6 +164,20 @@ export function GoalsListView() {
             </div>
           </div>
 
+          {activeTags.length > 0 && (
+            <div className={styles.activeFilters} aria-label="Filtros aplicados">
+              <span className={styles.activeFiltersLabel}>Filtros:</span>
+              {activeTags.map((tag) => (
+                <Tag key={tag.key} size="md" action="xClose" onClose={tag.remove}>
+                  {tag.label}
+                </Tag>
+              ))}
+              <Button variant="link-gray" size="sm" onClick={() => applyFilters(EMPTY_FILTERS)}>
+                Limpar filtros
+              </Button>
+            </div>
+          )}
+
           <GoalsList goals={filtered} />
         </div>
       </SubHeader>
@@ -145,10 +187,9 @@ export function GoalsListView() {
       <SmartFilterSheet
         open={smartOpen}
         onClose={() => setSmartOpen(false)}
-        onApply={setFilters}
+        onApply={applyFilters}
         applied={filters}
-        batches={batches}
-        isAdmin={isAdmin}
+        categories={categories}
       />
     </div>
   );

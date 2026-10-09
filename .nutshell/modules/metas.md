@@ -162,13 +162,36 @@ mergear o #53, vale extrair.
 
 `SmartFilterSheet` usa o `Sheet` do DS (`side="left"` + backdrop escuro), NÃO um
 modal central · é o padrao do DS pra Smart Filter (o print do design mostra
-drawer da esquerda). Layout de duas colunas: categorias a esquerda (com contador
-por categoria), valores a direita (busca + Todos/Selecionados + checkboxes),
-rodape "Limpar Filtro / N de M selecionado / Salvar".
+drawer da esquerda). Layout de duas colunas: categorias a esquerda (contador nas
+de escolha múltipla, ponto nas de escolha única fora do padrão), valores a
+direita (rádio pra escolha única; "Selecionar tudo" + checkboxes pra múltipla;
+busca acima de 12 opções), rodapé "Limpar Filtro / N filtros / Salvar".
 
-Categorias funcionais no protótipo: **"Metas em massa"** (admin, recorta por lote
-data/hora · Fase 2) e **"Responsável"**. O modelo `GoalFilters` vive em
-`components/smartFilter.ts` (fora do .tsx, pra nao quebrar Fast Refresh).
+**As opções são as do filtro de Metas em produção** (ng-app `stage`,
+`components/goal/modals/SmartFilterModal.vue`, alimentado por
+`Goal/GoalFiltersController.php` no api-smartleader) · só as opções, o layout é o
+do DS 4. Categorias em `FILTER_CATEGORIES` (`components/smartFilter.ts`):
+
+| Categoria | Escolha | Opções | Quem vê |
+|---|---|---|---|
+| Início / Término | única | Janeiro..Dezembro (padrão Jan / Dez) | todos |
+| Ano fiscal | única | 2024..2027 (padrão 2026) | todos |
+| Agrupar por | única | Nenhum, Objetivo estratégico, Perspectiva BSC, Responsável | todos |
+| Filtrar por | única | Todas, Organizacionais, Individuais, Estratégicas, Em Atraso, Pontuais, Cronogramas, Favoritas, Alcançadas, Não Apuradas | todos |
+| Regionais, Unidades, Diretorias, Áreas, Cargos, Níveis de Cargos, Líderes | múltipla | **mock** (cenário Atlântica) · em produção vêm da base do cliente | admin + líder |
+| Equipe | única | Todos, Coliderados, Equipe Direta, Equipe Indireta | admin |
+| Nível de Confiança | múltipla | Alta, Média, Baixa, Sem Confiança | admin + líder |
+| Aceite | única | Todos, Pendente de assinatura, Rejeitado, Aprovado | todos (em produção só com `request_goal_acceptance_with_signature`) |
+| Metas em massa | múltipla | lotes importados na sessão ("data · arquivo · N metas") | admin |
+
+**Só "Metas em massa" recorta os cards.** As metas mock não têm regional,
+unidade, cargo etc., então as demais categorias ficam aplicadas sem mudar a
+lista. A Lista registra cada lote quando o modal avisa a importação (o modal
+passa o nome do arquivo); a chave do lote é o `importId` carimbado no card.
+
+**O filtro mora na URL** · um parâmetro por categoria, em inglês, só o que
+difere do padrão (`/goals?year=2025&subsidiary=<slug>&batch=<id>`). Cada valor
+aplicado vira `Tag` removível acima da lista, com "Limpar filtros".
 
 Reset do rascunho na abertura via padrao "adjusting state on prop change"
 (setState no render, nao em effect · invariante #10).

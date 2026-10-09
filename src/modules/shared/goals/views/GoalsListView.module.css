@@ -15,6 +15,21 @@
   padding: var(--sl-spacing-xl) var(--sl-spacing-2xl) var(--sl-spacing-2xl);
 }
 
+/* Filtros do Smart Filter em uso · tags removíveis acima da lista, pra quem
+   abre um link filtrado saber por que a lista está recortada. */
+.activeFilters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+}
+
+.activeFiltersLabel {
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-secondary);
+}
+
 /* Header de ações · busca à esquerda, ações à direita, uma linha só. */
 .toolbar {
   display: flex;
