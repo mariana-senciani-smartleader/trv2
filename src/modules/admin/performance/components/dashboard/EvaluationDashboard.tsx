@@ -1,0 +1,270 @@
+import { useState } from 'react';
+import { Button, EmptyState, Icon, SegmentedControl, Tag } from '@smartleader/ui';
+import { VIEWER_IDS, type EvaluationDashboardData } from '../../data/dashboard';
+import {
+  PANEL_SCOPE_LABELS,
+  cyclePace,
+  cyclePeriodLabel,
+  daysRemainingLabel,
+  evaluatorsInScope,
+  formatAveragePercent,
+  honestPercent,
+  statusCounts,
+  type LocalScope,
+  type PanelScope,
+  type ProgressGrouping,
+  type ProgressStatus,
+} from '../../rules/dashboard';
+import {
+  blocksForProfile,
+  isBlockVisible,
+  type DashboardProfile,
+  type DashboardVisibilityConfig,
+} from '../../rules/dashboard-visibility';
+import { DETAILED_PROGRESS_ID } from './anchors';
+import { CalibrationMapCard } from './CalibrationMapCard';
+import { CyclePaceCard } from './CyclePaceCard';
+import { CycleStatusDonut } from './CycleStatusDonut';
+import { DetailedProgressCard, type StatusFilter } from './DetailedProgressCard';
+import { KpiCards, type KpiItem } from './KpiCards';
+import { PendingActionsCard } from './PendingActionsCard';
+import { StepProgressCard } from './StepProgressCard';
+import { TerminatedCard } from './TerminatedCard';
+import styles from './Dashboard.module.css';
+
+interface EvaluationDashboardProps {
+  /** De quem é a tela · decide o recorte dos dados e quais blocos aparecem. */
+  viewer: DashboardProfile;
+  config: DashboardVisibilityConfig;
+  data: EvaluationDashboardData;
+  /** Hoje em ISO · injetado pra manter as regras puras. */
+  today: string;
+  /** Abre o controle de visualização desta avaliação · ausente pra quem não configura. */
+  onConfigure?: () => void;
+}
+
+/**
+ * Resultados > Overview da avaliação, na estrutura do `DashboardTab.vue` do
+ * legado. Cada bloco só renderiza se a configuração de visibilidade do perfil
+ * permitir (task 86ac49jh7); bloco oculto sai do fluxo, sem deixar buraco.
+ */
+export function EvaluationDashboard({ viewer, config, data, today, onConfigure }: EvaluationDashboardProps) {
+  const [grouping, setGrouping] = useState<ProgressGrouping>('evaluator');
+  const [status, setStatus] = useState<StatusFilter>('all');
+  /* Seletor do topo do gestor e o recorte local de Progresso detalhado (legado:
+     `kpiScope` começa em Todos, `progressLocalScope` em Minhas). */
+  const [panelScope, setPanelScope] = useState<PanelScope>('all');
+  const [detailScope, setDetailScope] = useState<LocalScope>('mine');
+
+  const visible = (id: string) => isBlockVisible(config, viewer, id);
+  const isAdmin = viewer === 'admin';
+  const isLeader = viewer === 'leader';
+  const evaluators = evaluatorsInScope(data.evaluators, viewer, VIEWER_IDS, isLeader ? panelScope : 'all');
+  const counts = statusCounts(evaluators);
+  const scope = isLeader && panelScope !== 'all' ? data.leaderScopes[panelScope] : data.scopes[viewer];
+  /* Em "Todos", a tabela nominal não mistura as duas listas · o pill local escolhe. */
+  const detailedRows =
+    isLeader && panelScope === 'all'
+      ? evaluatorsInScope(data.evaluators, viewer, VIEWER_IDS, detailScope)
+      : evaluators;
+  const pace = cyclePace(data.startDate, data.endDate, today);
+  const labelOf = (id: string) => blocksForProfile(viewer).find((block) => block.id === id)?.label ?? '';
+
+  const kpis: (KpiItem & { blockId: string })[] = [
+    {
+      id: 'evaluated',
+      blockId: 'indicators.evaluated',
+      label: 'Total de avaliados',
+      icon: 'users-01',
+      tone: 'brand',
+      value: scope.evaluatedCount,
+      info: {
+        description: 'Pessoas que estão sendo avaliadas neste ciclo.',
+        formula: 'contagem de avaliados únicos neste ciclo',
+        note: 'Quem é avaliado por mais de um avaliador conta uma única vez.',
+      },
+    },
+    {
+      id: 'finished',
+      blockId: 'indicators.finished',
+      label: 'Avaliações finalizadas',
+      icon: 'check-verified-01',
+      tone: 'success',
+      value: (
+        <>
+          {counts.finished} de {counts.total}
+          <Tag size="sm" color="success">{`${honestPercent(counts.finished, counts.total)}%`}</Tag>
+        </>
+      ),
+      info: {
+        description: 'Avaliações que já percorreram todas as etapas do ciclo.',
+        formula: 'finalizadas / total de avaliações do ciclo',
+        note: 'Avaliação concluída por alguém que depois foi desligado continua contando aqui.',
+      },
+    },
+    {
+      id: 'pending',
+      blockId: 'indicators.pending',
+      label: 'Pendentes',
+      icon: 'hourglass-03',
+      tone: 'warning',
+      value: Math.max(counts.total - counts.finished, 0),
+      info: {
+        description: 'Avaliações que ainda não chegaram à etapa final do ciclo.',
+        formula: 'total de avaliações menos finalizadas',
+        note: 'Pendência de quem foi desligado também conta aqui.',
+      },
+    },
+    {
+      id: 'days-remaining',
+      blockId: 'indicators.days-remaining',
+      label: 'Dias restantes',
+      icon: 'calendar',
+      tone: 'gray',
+      value: daysRemainingLabel(pace),
+      sub: cyclePeriodLabel(data.startDate, data.endDate),
+      info: {
+        description: 'Quantos dias faltam para o encerramento do ciclo, contando hoje e o próprio dia do prazo.',
+        formula: 'data de término menos hoje, inclusivo',
+        note: 'Ciclos sem data de término aparecem como "Sem prazo".',
+      },
+    },
+    {
+      id: 'average',
+      blockId: 'indicators.average',
+      label: 'Percentual médio',
+      icon: 'speedometer-03',
+      tone: 'purple',
+      value: formatAveragePercent(scope.averagePercent),
+      info: {
+        description: 'Média dos resultados finais (%) dos avaliados que já possuem resultado consolidado neste ciclo.',
+        formula: 'média dos percentuais finais consolidados',
+        note: 'Restrições de visibilidade da avaliação podem excluir alguns resultados da conta.',
+      },
+    },
+  ];
+  const visibleKpis = kpis.filter((kpi) => visible(kpi.blockId));
+
+  const showDonut = visible('cycle-progress.status');
+  const showPace = isAdmin && visible('cycle-progress.pace');
+  const showPending = !isAdmin && visible('cycle-progress.pending-actions');
+  const showSteps = visible('step-progress');
+  const showDetailed = visible('detailed-progress');
+  const showCalibration = visible('calibration');
+  const showTerminated = visible('terminated');
+  const nothingVisible =
+    visibleKpis.length === 0 && !showDonut && !showPace && !showPending && !showSteps && !showDetailed && !showCalibration && !showTerminated;
+
+  /* Legenda do donut leva ao Progresso detalhado por avaliador, já filtrado. */
+  function goToDetailed(next: ProgressStatus) {
+    setGrouping('evaluator');
+    setStatus(next);
+    document.getElementById(DETAILED_PROGRESS_ID)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  return (
+    <div className={styles.dashboard}>
+      <header className={styles.header}>
+        <div className={styles.heading}>
+          <h2 className={styles.title}>Overview</h2>
+          <p className={styles.subtitle}>Acompanhe os indicadores e o progresso do ciclo de avaliação.</p>
+        </div>
+        <div className={styles.actions}>
+          {isLeader && (
+            <SegmentedControl<PanelScope>
+              ariaLabel="Recorte do painel"
+              value={panelScope}
+              onChange={setPanelScope}
+              options={(Object.keys(PANEL_SCOPE_LABELS) as PanelScope[]).map((value) => ({
+                value,
+                label: PANEL_SCOPE_LABELS[value],
+              }))}
+            />
+          )}
+          <Button size="sm" variant="secondary" iconLeading={<Icon name="filter-lines" size={16} />}>
+            Filtros
+          </Button>
+          {isAdmin && (
+            <Button size="sm" variant="secondary" iconLeading={<Icon name="presentation-chart-01" size={16} />}>
+              Apresentar
+            </Button>
+          )}
+          {onConfigure && (
+            <Button
+              size="sm"
+              variant="secondary"
+              iconLeading={<Icon name="settings-01" size={16} />}
+              onClick={onConfigure}
+            >
+              Configurações
+            </Button>
+          )}
+        </div>
+      </header>
+
+      {nothingVisible && (
+        <EmptyState
+          icon={<Icon name="eye" size={24} />}
+          title="Nenhum bloco visível para este perfil"
+          subtitle="Ative os blocos em Configurações > Controle de visualização da dashboard."
+        />
+      )}
+
+      {visibleKpis.length > 0 && <KpiCards items={visibleKpis} />}
+
+      {(showDonut || showPace || showPending) && (
+        <div className={styles.row}>
+          {showDonut && (
+            <CycleStatusDonut
+              counts={counts}
+              className={styles.rowNarrow}
+              onSelectStatus={showDetailed ? goToDetailed : undefined}
+            />
+          )}
+          {showPace && (
+            <CyclePaceCard
+              pace={pace}
+              startDate={data.startDate}
+              endDate={data.endDate}
+              counts={counts}
+              trend={data.trend}
+            />
+          )}
+          {showPending && (
+            <PendingActionsCard
+              showTeam={isLeader}
+              forcedScope={isLeader && panelScope !== 'all' ? panelScope : undefined}
+              mine={viewer === 'collaborator' ? data.pending.collaborator : data.pending.leader}
+              team={data.team}
+            />
+          )}
+        </div>
+      )}
+
+      {showSteps && <StepProgressCard steps={scope.steps} canRemind={isAdmin} />}
+
+      {showDetailed && (
+        <DetailedProgressCard
+          rows={detailedRows}
+          localScope={isLeader && panelScope === 'all' ? { value: detailScope, onChange: setDetailScope } : undefined}
+          title={labelOf('detailed-progress')}
+          isAdmin={isAdmin}
+          grouping={isAdmin ? grouping : 'evaluator'}
+          onGroupingChange={setGrouping}
+          status={status}
+          onStatusChange={setStatus}
+        />
+      )}
+
+      {showCalibration && <CalibrationMapCard cycleAverage={data.calibration.cycleAverage} rows={data.calibration.rows} />}
+
+      {showTerminated && (
+        <TerminatedCard
+          evaluators={data.terminated.evaluators}
+          evaluated={data.terminated.evaluated}
+          cycleClosed={pace.status === 'closed'}
+        />
+      )}
+    </div>
+  );
+}
