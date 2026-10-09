@@ -108,6 +108,22 @@
   display: inline-flex;
 }
 
+/* Mesmo desenho do anel SVG vazio (32px, raio 13, traço 2.5) sem SVG. */
+.ringEmpty {
+  position: relative;
+  display: inline-block;
+  width: 32px;
+  height: 32px;
+}
+
+.ringEmpty::before {
+  content: '';
+  position: absolute;
+  inset: 1.75px;
+  border: 2.5px solid var(--sl-gray-200);
+  border-radius: var(--sl-radius-full);
+}
+
 .ringValue {
   font-size: var(--sl-text-xs);
   color: var(--sl-text-tertiary);

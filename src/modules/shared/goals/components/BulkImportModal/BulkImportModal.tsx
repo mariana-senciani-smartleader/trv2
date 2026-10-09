@@ -11,12 +11,12 @@ import {
   type DropdownMenuItem,
 } from '@smartleader/ui';
 import { ImportFileField } from './ImportFileField';
+import { downloadErrorReport, downloadTemplate } from './importFiles';
 import { ImportResultPanel } from './ImportResultPanel';
 import { useBulkImport, type ImportStatus } from './useBulkImport';
 import {
   RESULT_SCENARIO_OPTIONS,
   TEMPLATE_FILENAME,
-  TEMPLATE_PATH,
   scenarioOf,
   type ResultScenario,
 } from './mockImport';
@@ -63,51 +63,6 @@ const FAILURE_REF_OPTIONS: ReadonlyArray<{
   },
 ];
 
-/** Dispara download de um conteúdo texto no cliente.
- *  Mesma mecânica do modal de carga de indicações (PR #53) · duplicada porque
- *  aquele componente vive em outra branch e não dá pra compartilhar sem mexer
- *  nele. Ao mergear, vale extrair pra um util comum. */
-function downloadText(filename: string, content: string, mime = 'text/csv;charset=utf-8') {
-  const blob = new Blob([content], { type: mime });
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement('a');
-  anchor.href = url;
-  anchor.download = filename;
-  document.body.appendChild(anchor);
-  anchor.click();
-  document.body.removeChild(anchor);
-  URL.revokeObjectURL(url);
-}
-
-/** Relatório .csv com TODAS as linhas problemáticas, erro e "já existe" juntos,
- *  mas com a situação numa coluna própria pra não misturar os dois na leitura.
- *  Separador `;` e BOM porque o Excel pt-BR abre assim sem pedir importação. */
-function buildReportCsv(summary: ImportSummary): string {
-  const headers = ['linha', 'situacao', 'motivo', 'descricao', 'detalhe'];
-  const rows = summary.groups
-    .flatMap((group) =>
-      group.rows.map((row) => ({
-        line: row.line,
-        situation: group.outcome === 'error' ? 'erro' : 'ja existe',
-        reason: group.reason,
-        description: row.description ?? '',
-        detail: row.detail,
-      })),
-    )
-    .sort((a, b) => a.line - b.line);
-
-  const escape = (value: string) => value.replace(/;/g, ',').replace(/[\r\n]+/g, ' ');
-  const lines = [
-    headers.join(';'),
-    ...rows.map((r) =>
-      [r.line, r.situation, escape(r.reason), escape(r.description), escape(r.detail)].join(';'),
-    ),
-  ];
-  /* `\ufeff` escapado, não o caractere literal · BOM invisível no fonte vira
-     bug fantasma e o lint reclama de whitespace irregular. */
-  return `\ufeff${lines.join('\r\n')}\r\n`;
-}
-
 /** "02/09/2026 · 15:42" · identificador legível do lote de importação. */
 function formatDateTime(d: Date): string {
   const day = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short' }).format(d);
@@ -118,8 +73,9 @@ function formatDateTime(d: Date): string {
 export interface BulkImportModalProps {
   open: boolean;
   onClose: () => void;
-  /** Chamado quando uma importação conclui com metas criadas · o pai adiciona
-   *  os cards na lista. Dispara uma vez por importação. `importStamp` é o
+  /** Chamado quando uma importação conclui (com ou sem metas criadas) · o pai
+   *  registra no histórico e adiciona os cards criados. Dispara uma vez por
+   *  importação. `importStamp` é o
    *  identificador (data e hora) do lote, carimbado em cada meta criada;
    *  `fileName` rotula o lote no Smart Filter. */
   onImported?: (summary: ImportSummary, importStamp: string, fileName: string) => void;
@@ -193,11 +149,13 @@ export function BulkImportModal({ open, onClose, onImported }: BulkImportModalPr
     [selectFiles],
   );
 
-  /* Avisa o pai UMA vez por importação com metas criadas · o `importId` guarda
-     qual já foi reportada, pra reabrir o resultado não duplicar os cards. */
+  /* Avisa o pai UMA vez por importação concluída · o `importId` guarda qual já
+     foi reportada, pra reabrir o resultado não duplicar. Toda carga concluída
+     entra no Relatório de importações, mesmo sem meta criada; os cards só vêm
+     de quem criou. */
   const reportedImportRef = useRef<string | null>(null);
   useEffect(() => {
-    if (status === 'result' && summary && summary.created > 0 && summary.importId !== reportedImportRef.current) {
+    if (status === 'result' && summary && summary.importId !== reportedImportRef.current) {
       reportedImportRef.current = summary.importId;
       onImported?.(summary, importStamp, files[0]?.name ?? 'arquivo');
     }
@@ -208,19 +166,11 @@ export function BulkImportModal({ open, onClose, onImported }: BulkImportModalPr
     onClose();
   }, [reset, onClose]);
 
-  /* Arquivo estático em public/ · âncora simples, sem Blob. */
-  const handleDownloadTemplate = useCallback(() => {
-    const anchor = document.createElement('a');
-    anchor.href = TEMPLATE_PATH;
-    anchor.download = TEMPLATE_FILENAME;
-    document.body.appendChild(anchor);
-    anchor.click();
-    document.body.removeChild(anchor);
-  }, []);
+  /* Downloads em `importFiles.ts` · o Relatório de importações oferece os mesmos. */
+  const handleDownloadTemplate = useCallback(() => downloadTemplate(), []);
 
   const handleDownloadReport = useCallback(() => {
-    if (!summary) return;
-    downloadText(`relatorio-importacao-metas-${summary.importId}.csv`, buildReportCsv(summary));
+    if (summary) downloadErrorReport(summary);
   }, [summary]);
 
   /* Itens do seletor de referência (handoff) · cada um força um estado de falha

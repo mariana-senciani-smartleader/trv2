@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Button, Checkbox, Icon } from '@smartleader/ui';
 import { MONTHS, type Goal } from '../data/goals';
 import styles from './GoalCard.module.css';
@@ -5,11 +6,19 @@ import styles from './GoalCard.module.css';
 export interface GoalCardProps {
   goal: Goal;
   selected: boolean;
-  onSelect: (checked: boolean) => void;
+  /** Estável entre renders (recebe o id) · é o que deixa o `memo` valer. */
+  onToggle: (id: string, checked: boolean) => void;
 }
 
-/** Anel de progresso circular · reproduz o círculo do print (0% = anel vazio). */
+/* Um formatador só pro módulo · `toLocaleString` com opções cria um
+   `Intl.NumberFormat` novo a cada chamada, e cada card formata 12 meses. */
+const PERCENT = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2 });
+
+/** Anel de progresso circular · reproduz o círculo do print (0% = anel vazio).
+ *  Anel vazio é só CSS: 11 dos 12 meses de cada card estão em 0%, e trocar 240
+ *  SVGs por uma borda alivia bastante a montagem de uma página da Lista. */
 function ProgressRing({ value }: { value: number }) {
+  if (value <= 0) return <span className={styles.ringEmpty} aria-hidden="true" />;
   const r = 13;
   const c = 2 * Math.PI * r;
   const dash = (Math.min(Math.max(value, 0), 100) / 100) * c;
@@ -17,19 +26,17 @@ function ProgressRing({ value }: { value: number }) {
     <span className={styles.ring} aria-hidden="true">
       <svg width="32" height="32" viewBox="0 0 32 32">
         <circle cx="16" cy="16" r={r} fill="none" stroke="var(--sl-gray-200)" strokeWidth="2.5" />
-        {value > 0 && (
-          <circle
-            cx="16"
-            cy="16"
-            r={r}
-            fill="none"
-            stroke="var(--sl-brand-600)"
-            strokeWidth="2.5"
-            strokeDasharray={`${dash} ${c}`}
-            strokeLinecap="round"
-            transform="rotate(-90 16 16)"
-          />
-        )}
+        <circle
+          cx="16"
+          cy="16"
+          r={r}
+          fill="none"
+          stroke="var(--sl-brand-600)"
+          strokeWidth="2.5"
+          strokeDasharray={`${dash} ${c}`}
+          strokeLinecap="round"
+          transform="rotate(-90 16 16)"
+        />
       </svg>
     </span>
   );
@@ -43,14 +50,18 @@ function ProgressRing({ value }: { value: number }) {
  * Os ícones da barra são a leitura mais próxima do print com o set do DS
  * (Lucide) · a designer confirma os exatos se algum divergir.
  */
-export function GoalCard({ goal, selected, onSelect }: GoalCardProps) {
+export const GoalCard = memo(function GoalCard({ goal, selected, onToggle }: GoalCardProps) {
   const { metric } = goal;
 
   return (
     <div className={styles.card} data-imported={goal.importId ? 'true' : undefined}>
       <div className={styles.top}>
         <div className={styles.checkCell}>
-          <Checkbox checked={selected} onChange={onSelect} aria-label={`Selecionar meta ${goal.title}`} />
+          <Checkbox
+            checked={selected}
+            onChange={(checked) => onToggle(goal.id, checked)}
+            aria-label={`Selecionar meta ${goal.title}`}
+          />
         </div>
 
         <div className={styles.descCell}>
@@ -99,7 +110,7 @@ export function GoalCard({ goal, selected, onSelect }: GoalCardProps) {
               <div className={styles.ringWrap}>
                 <ProgressRing value={value} />
                 <span className={styles.ringValue}>
-                  {value.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}%
+                  {PERCENT.format(value)}%
                 </span>
               </div>
             </div>
@@ -153,4 +164,4 @@ export function GoalCard({ goal, selected, onSelect }: GoalCardProps) {
       </div>
     </div>
   );
-}
+});

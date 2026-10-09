@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { Checkbox, Icon, Select } from '@smartleader/ui';
+import { memo, useCallback, useMemo, useState } from 'react';
+import { Checkbox, EmptyState, Icon, Pagination, Select } from '@smartleader/ui';
 import { MONTHS, type Goal } from '../data/goals';
 import { GoalCard } from './GoalCard';
 import styles from './GoalsList.module.css';
@@ -14,6 +14,10 @@ const ORDER_OPTIONS = [
   { value: 'owner', label: 'Responsável' },
 ];
 
+/** Cards por página · uma carga em massa entra com centenas de metas, e renderizar
+ *  todas de uma vez deixa a tela lenta. */
+const PAGE_SIZE = 20;
+
 /** Formata percentual pt-BR com 2 casas. */
 const pct = (n: number) => `${n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`;
 
@@ -27,10 +31,21 @@ const DIFF = -64.37;
  * Lista de metas · reproduz a tela atual de Metas > Lista: cards de indicadores,
  * filtro por responsáveis / ordenação, seleção em massa, cabeçalho por mês e os
  * cards de meta (um por meta, incluindo as criadas por importação em massa).
+ *
+ * Pagina de 20 em 20 · os indicadores e o "Selecionar todas" valem pra lista
+ * inteira, não só pra página. Trocar o Smart Filter remonta a lista pela `key`
+ * (página e seleção recomeçam); a busca só limita a página ao total novo.
  */
-export function GoalsList({ goals }: GoalsListProps) {
+export const GoalsList = memo(function GoalsList({ goals }: GoalsListProps) {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [order, setOrder] = useState('created');
+  const [page, setPage] = useState(1);
+
+  const totalPages = Math.max(1, Math.ceil(goals.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const pageGoals = goals.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+  const firstShown = goals.length === 0 ? 0 : (currentPage - 1) * PAGE_SIZE + 1;
+  const lastShown = Math.min(currentPage * PAGE_SIZE, goals.length);
 
   const allSelected = goals.length > 0 && selected.size === goals.length;
   const someSelected = selected.size > 0 && !allSelected;
@@ -39,14 +54,15 @@ export function GoalsList({ goals }: GoalsListProps) {
     setSelected(checked ? new Set(goals.map((g) => g.id)) : new Set());
   };
 
-  const toggleOne = (id: string, checked: boolean) => {
+  /* Estável · com o `memo` do `GoalCard`, marcar uma meta re-renderiza só ela. */
+  const toggleOne = useCallback((id: string, checked: boolean) => {
     setSelected((prev) => {
       const next = new Set(prev);
       if (checked) next.add(id);
       else next.delete(id);
       return next;
     });
-  };
+  }, []);
 
   const indicators = useMemo(
     () => [
@@ -143,17 +159,34 @@ export function GoalsList({ goals }: GoalsListProps) {
 
           {/* Cards de meta */}
           <div className={styles.list}>
-            {goals.map((goal) => (
-              <GoalCard
-                key={goal.id}
-                goal={goal}
-                selected={selected.has(goal.id)}
-                onSelect={(checked) => toggleOne(goal.id, checked)}
+            {pageGoals.length === 0 ? (
+              <EmptyState
+                icon={<Icon name="search-md" size={24} />}
+                title="Nenhuma meta encontrada"
+                subtitle="Ajuste a busca ou o Smart Filter para ver outras metas."
               />
-            ))}
+            ) : (
+              pageGoals.map((goal) => (
+                <GoalCard
+                  key={goal.id}
+                  goal={goal}
+                  selected={selected.has(goal.id)}
+                  onToggle={toggleOne}
+                />
+              ))
+            )}
           </div>
         </div>
       </div>
+
+      {totalPages > 1 && (
+        <Pagination
+          page={currentPage}
+          totalPages={totalPages}
+          onPageChange={setPage}
+          resultsLabel={`Metas ${firstShown}-${lastShown} de ${goals.length}`}
+        />
+      )}
     </div>
   );
-}
+});
