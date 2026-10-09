@@ -36,6 +36,25 @@ export const RESULTS_TAB_LABELS: Record<ResultsTab, string> = {
   'action-plan': 'Plano de ação',
 };
 
+/**
+ * Abas do construtor de uma pesquisa em construção, na ordem do Smartleader atual.
+ * Mesmos slugs das abas da pesquisa ativa · o construtor só não tem Resultados.
+ */
+export type BuilderSection = Exclude<SurveySection, 'results'>;
+
+export const BUILDER_SECTIONS: readonly BuilderSection[] = ['settings', 'questions', 'participants'];
+
+/** "Questão" no singular, com o total no contador, como no Smartleader atual. */
+export const BUILDER_SECTION_LABELS: Record<BuilderSection, string> = {
+  settings: 'Configurações',
+  questions: 'Questão',
+  participants: 'Participantes',
+};
+
+export function parseBuilderSection(value: string | undefined): BuilderSection | undefined {
+  return BUILDER_SECTIONS.find((section) => section === value);
+}
+
 /** Relatórios com tela no Nutshell · abrem dentro da aba Relatórios, como no legado. */
 export type ReportId = 'enps-comments';
 

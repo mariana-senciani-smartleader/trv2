@@ -11,7 +11,7 @@ import {
 import type { ProfileRole } from '../../../../contexts/ProfileContext';
 import { useProfile } from '../../../../hooks/useProfile';
 import { getNpsCommentsReport } from '../data/nps-comments';
-import { recordReportEvent } from '../data/telemetry';
+import { recordSurveyEvent } from '../data/telemetry';
 import { downloadXlsx } from '../lib/xlsx';
 import {
   COMMENT_REPORT_COLUMN_LABELS,
@@ -127,7 +127,7 @@ function ReportTable({ report, profile }: { report: NpsCommentsReportData; profi
 
   /* Acesso ao relatório (DoD · telemetria). Só monta com acesso concedido. */
   useEffect(() => {
-    recordReportEvent({ name: COMMENTS_REPORT_EVENTS.viewed, surveyId, profile });
+    recordSurveyEvent({ name: COMMENTS_REPORT_EVENTS.viewed, surveyId, profile });
   }, [surveyId, profile]);
 
   const changeQuery = (value: string) => {
@@ -150,7 +150,7 @@ function ReportTable({ report, profile }: { report: NpsCommentsReportData; profi
     downloadXlsx(commentsExportFileName(report.survey.name), [
       { name: COMMENTS_EXPORT_SHEET_NAME, rows: buildCommentsExportRows(filtered, withPulse) },
     ]);
-    recordReportEvent({
+    recordSurveyEvent({
       name: COMMENTS_REPORT_EVENTS.exported,
       surveyId,
       profile,

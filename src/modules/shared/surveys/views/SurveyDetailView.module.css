@@ -5,8 +5,3 @@
   max-width: var(--sl-container-max-width);
   margin: var(--sl-spacing-lg) auto 0;
 }
-
-.blocked {
-  max-width: var(--sl-container-max-width);
-  margin: 0 auto;
-}
