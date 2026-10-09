@@ -163,8 +163,11 @@ mergear o #53, vale extrair.
 O botão **Exportar** da Lista abre um `DropdownMenu` (`components/ExportMenu.tsx`)
 com as opções da tela real, na ordem de lá: PDF, Relatório Analítico, Relatório
 Simplificado, Modelo de importação, Relatório Consolidado, Relatório de Aceite de
-Metas, Relatório de Log de Metas. Todas **inertes** (desabilitadas), como os itens
-do menu Gerenciar. Analítico e Simplificado levam o ícone de ajuste à direita
+Metas, Relatório de Log de Metas. Todas **inertes** (clicar só fecha o menu), mas
+NÃO `disabled`: todos os itens do Exportar têm o mesmo ícone (`file-06`) e a mesma
+cor, e o relatório novo não se destaca. Item `disabled` do DS usa
+`--sl-text-disabled`, que o Nutshell não carrega (só existe no `tokens.css` do
+pacote, não no `legacy-tokens.css`) · registrado em `.sml-ui-pending/`. Analítico e Simplificado levam o ícone de ajuste à direita
 (colunas configuráveis na produção) · o item do DS não tem slot trailing, então o
 ícone vai dentro do rótulo.
 

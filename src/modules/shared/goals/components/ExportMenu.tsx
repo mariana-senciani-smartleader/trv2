@@ -11,8 +11,11 @@ interface Entry {
 }
 
 /* Opções do Exportar da tela real de Metas, na ordem de lá. Inertes neste
-   protótipo · entram DESABILITADAS (cinza do próprio DS), como os itens do
-   menu Gerenciar. */
+   protótipo: clicar só fecha o menu. Não entram `disabled` de propósito · todos
+   os itens do Exportar têm o mesmo ícone e a mesma cor de ícone e texto, e o
+   "Relatório de importação de metas" não pode se destacar dos demais. (Item
+   `disabled` do DS usa `--sl-text-disabled`, que o Nutshell não carrega · ver
+   `.sml-ui-pending/2026-10-09-text-disabled-token.md`.) */
 const PRODUCTION_ENTRIES: Entry[] = [
   { id: 'pdf', label: 'PDF', icon: 'file-06' },
   { id: 'analytical', label: 'Relatório Analítico', icon: 'file-06', configurable: true },
@@ -53,7 +56,6 @@ export function ExportMenu({ onOpenImportReport, showImportReport }: ExportMenuP
       entry.label
     ),
     icon: <Icon name={entry.icon} size={16} />,
-    disabled: true,
   }));
 
   if (showImportReport) {
@@ -62,7 +64,7 @@ export function ExportMenu({ onOpenImportReport, showImportReport }: ExportMenuP
       {
         id: 'import-report',
         label: 'Relatório de importação de metas',
-        icon: <Icon name="file-download-02" size={16} />,
+        icon: <Icon name="file-06" size={16} />,
         onSelect: onOpenImportReport,
       },
     );
