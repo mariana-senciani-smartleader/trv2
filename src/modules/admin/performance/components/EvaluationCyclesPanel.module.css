@@ -75,3 +75,28 @@
 .cellControl {
   display: inline-flex;
 }
+
+/* Indicações · ícone + contagem, abre a Validação das Indicações (como no
+   Smartleader atual, onde a célula inteira é o link). */
+.nominations {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  padding: var(--sl-spacing-xs);
+  margin: calc(var(--sl-spacing-xs) * -1);
+  font: inherit;
+  color: var(--sl-text-tertiary);
+  background: none;
+  border: 0;
+  border-radius: var(--sl-radius-sm);
+  cursor: pointer;
+}
+
+.nominations:hover {
+  color: var(--sl-brand-600);
+}
+
+.nominations:focus-visible {
+  outline: 2px solid var(--sl-brand-500);
+  outline-offset: 2px;
+}

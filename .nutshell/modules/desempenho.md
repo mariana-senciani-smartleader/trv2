@@ -1,6 +1,6 @@
 ---
 title: Desempenho · Avaliações (admin)
-updated: 2026-10-08
+updated: 2026-10-09
 author: claude
 tags: [module, desempenho, avaliacoes, admin, sml-ui, table]
 related: [./pesquisas.md, ../conventions/routing.md, ../conventions/port-handoff.md]
@@ -168,6 +168,41 @@ o menu é portado, mas o clique sintético sobe pela árvore do React até a lin
 - Fora: filtros (botão visual), Apresentar/PDF, modais de detalhe de
   KPI/etapa/avaliador, ações das tabelas, persistir o recorte do gestor
   (o legado guarda em localStorage).
+
+## Validação das Indicações (card 86ajjhzty)
+
+Tela cheia (`Modal size="full"`) aberta pela coluna **Indicações** da lista (ícone
+`target-04` + contagem em `Badge` azul, tooltip "Ver indicações"; a célula para a
+propagação pra linha não abrir a dashboard). Estrutura do `ValidateIndicationModal.vue`
+do ng-app: busca pelo avaliado, "Situação de aprovação" (Todas / Não validadas /
+Validadas), menu Ações (relatórios, só visual) e um cartão por avaliado com os
+indicados lado a lado. Paginação do DS, 10 avaliados por página.
+
+**Alerta de avaliação cruzada** (HU gravada no card, épico Indicações 2.0 86a2ea639,
+decisão D8: só alerta, ciclo atual): o avaliado já avalia o indicado no ciclo, por
+qualquer relação (hierarquia, configuração do ciclo, carga, indicação inversa aceita)
+ou por indicação inversa pendente. Selo `Badge` warning "Avaliação cruzada" no topo do
+indicado, detalhe no `Tooltip` (hover e foco) + texto só pra leitor de tela. Aceitar
+com cruzamento abre `AcceptConfirmModal` ("Aceitar mesmo assim"); "Aceitar todos" com
+cruzamento confirma com "2 de 3 indicações têm avaliação cruzada: ...". Rejeitar não
+pede confirmação. Aceite com cruzamento grava evento de log
+(`performance.indication.accepted_with_cross_evaluation`, individual ou lote).
+
+- O aviso antigo `already_is_evaluator` ("Já é avaliador", selo cinza) é o sentido
+  OPOSTO: o indicado já avalia o avaliado. Quando os dois valem, UMA confirmação cita
+  os dois.
+- Regras em `rules/indications.ts` (cruzamento, avisos do aceite, resumo do lote,
+  transições, filtro, visibilidade admin/líder, textos, eventos). Mock em
+  `data/indications.ts`: um modelo de pessoas/relações/indicações copiado por
+  avaliação, com um caso de cada cenário da HU (ver o cabeçalho do arquivo).
+- Indicados em grade com `subgrid` (5 linhas por indicado): a linha dos selos fica
+  com a altura do maior selo do cartão, então os avatares continuam alinhados.
+- Ícone de Desfazer = `refresh-ccw-01` (o single vira `RotateCcw`, o ↺ do legado);
+  `reverse-left` e `flip-backward` viram seta simples.
+- Avatares sem foto usam o cinza padrão do `Avatar` (o legado pinta por nome; as
+  cores 700 viram tons claros no tema escuro e o texto branco perde contraste).
+- Só visual: Notificar, Relatório de indicação, Relatório sem indicações. Fora:
+  período de validação, limite de indicações por avaliador, visão do líder.
 
 ## Diferenças do print que são do DS (não ajustar localmente)
 

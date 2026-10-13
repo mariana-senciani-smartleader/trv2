@@ -1,3 +1,5 @@
+import { NOMINATED_EVALUATED_COUNT } from './indications';
+
 /** Ciclo avaliativo como a lista do admin enxerga. Datas em ISO (`AAAA-MM-DD`). */
 export interface Evaluation {
   id: string;
@@ -16,8 +18,11 @@ export interface Evaluation {
   active: boolean;
 }
 
-/** Mock da lista · as 6 primeiras linhas reproduzem o print do Smartleader atual. */
+/** Mock da lista · as 8 primeiras linhas reproduzem o print do Smartleader atual. */
 export const EVALUATIONS: Evaluation[] = [
+  /* Abre a Validação das Indicações (card 86ajjhzty) · o número é o de avaliados com indicação no mock. */
+  { id: 'ev-00', name: 'Avaliação com Indicações', createdAt: '2026-10-09', updatedAt: '2026-10-09', evaluationReleased: true, scoresReleased: false, nominations: NOMINATED_EVALUATED_COUNT, goal: 75, active: true },
+  { id: 'ev-00b', name: 'Teste Andressa - 08/10', createdAt: '2026-10-08', updatedAt: '2026-10-09', evaluationReleased: true, scoresReleased: false, nominations: null, goal: 75, active: true },
   { id: 'ev-01', name: 'tste', createdAt: '2026-10-07', updatedAt: '2026-10-08', evaluationReleased: true, scoresReleased: false, nominations: null, goal: 75, active: true },
   { id: 'ev-02', name: 'testd', createdAt: '2026-10-07', updatedAt: '2026-10-07', evaluationReleased: false, scoresReleased: false, nominations: null, goal: 100, active: true },
   { id: 'ev-03', name: 'testem', createdAt: '2026-10-07', updatedAt: '2026-10-07', evaluationReleased: false, scoresReleased: false, nominations: null, goal: 75, active: true },
