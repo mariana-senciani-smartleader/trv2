@@ -1,0 +1,74 @@
+/* Espaçamentos do modal de resposta e-NPS do Smartleader atual. O respiro de baixo
+   aproxima os ~53px do print entre o comentário e o rodapé (16px do Modal + 40px). */
+.questions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-3xl);
+  padding-bottom: var(--sl-spacing-5xl);
+}
+
+.question {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-2xl);
+}
+
+.scoreBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-semibold);
+  line-height: 24px;
+  color: var(--sl-text-secondary);
+}
+
+.anonymity {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+  min-width: 0;
+}
+
+/* Cadeado num círculo contornado, na cor de aviso do print. */
+.lock {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border: 1.5px solid var(--sl-warning-500);
+  border-radius: var(--sl-radius-full);
+  color: var(--sl-warning-500);
+}
+
+.anonymityText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.anonymityTitle {
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-xs);
+  line-height: 18px;
+  color: var(--sl-text-secondary);
+}
+
+.anonymityTitle strong {
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.anonymitySubtitle {
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-xs);
+  line-height: 18px;
+  color: var(--sl-text-tertiary);
+}
