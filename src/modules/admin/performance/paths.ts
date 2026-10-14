@@ -96,3 +96,8 @@ export function evaluationSectionPath(evaluationId: string, section: EvaluationS
 export function evaluationResultsPath(evaluationId: string, tab: ResultsTab = 'overview'): string {
   return `${evaluationSectionPath(evaluationId, 'results')}/${tab}`;
 }
+
+/** Validação das indicações da avaliação · drawer de 100% na produção, página aqui. */
+export function evaluationIndicationsPath(evaluationId: string): string {
+  return `${performanceTabPath('evaluations')}/${evaluationId}/indications`;
+}

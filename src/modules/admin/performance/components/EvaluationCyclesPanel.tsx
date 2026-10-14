@@ -1,6 +1,7 @@
 import { useMemo, useState, type MouseEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import {
+  Badge,
   Button,
   DropdownMenu,
   EmptyState,
@@ -10,11 +11,14 @@ import {
   Select,
   Table,
   Toggle,
+  Tooltip,
   type SortChange,
   type TableColumn,
 } from '@smartleader/ui';
 import { EVALUATIONS, type Evaluation } from '../data/evaluations';
-import { evaluationResultsPath } from '../paths';
+import { useIndicationsByEvaluation } from '../indications/data/store';
+import { indicatorsCount } from '../indications/rules/indications';
+import { evaluationIndicationsPath, evaluationResultsPath } from '../paths';
 import {
   STATUS_FILTER_LABELS,
   filterEvaluations,
@@ -23,6 +27,7 @@ import {
   parseSortKey,
   parseStatusFilter,
   sortEvaluations,
+  type EvaluationRow,
   type EvaluationSortKey,
   type EvaluationStatusFilter,
 } from '../rules/evaluation-list';
@@ -60,10 +65,19 @@ export function EvaluationCyclesPanel() {
   const [status, setStatus] = useState<EvaluationStatusFilter>('active');
   const [sort, setSort] = useState<{ key: EvaluationSortKey; direction: 'asc' | 'desc' } | null>(null);
   const [page, setPage] = useState(1);
+  const indications = useIndicationsByEvaluation();
 
+  const rows = useMemo<EvaluationRow[]>(
+    () =>
+      evaluations.map((evaluation) => {
+        const data = indications.get(evaluation.id);
+        return { ...evaluation, nominations: data ? indicatorsCount(data) : null };
+      }),
+    [evaluations, indications],
+  );
   const visible = useMemo(
-    () => sortEvaluations(filterEvaluations(evaluations, { query, status }), sort),
-    [evaluations, query, status, sort],
+    () => sortEvaluations(filterEvaluations(rows, { query, status }), sort),
+    [rows, query, status, sort],
   );
   const totalPages = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
   /* Página derivada · nunca passa da última quando o filtro encolhe a lista. */
@@ -97,7 +111,7 @@ export function EvaluationCyclesPanel() {
 
   /* Com rótulo visível, o Toggle do DS usa o "Sim"/"Não" como nome acessível · o
      contexto vem do cabeçalho da coluna. */
-  function releaseToggle(row: Evaluation, field: ReleaseField) {
+  function releaseToggle(row: EvaluationRow, field: ReleaseField) {
     const checked = row[field];
     return (
       <span className={styles.cellControl} onClick={stopRowClick}>
@@ -111,7 +125,7 @@ export function EvaluationCyclesPanel() {
     );
   }
 
-  const columns: TableColumn<Evaluation>[] = [
+  const columns: TableColumn<EvaluationRow>[] = [
     {
       key: 'name',
       header: 'Avaliação',
@@ -151,7 +165,25 @@ export function EvaluationCyclesPanel() {
       header: 'Indicações',
       sortable: true,
       width: 142,
-      render: (row) => (row.nominations === null ? '—' : row.nominations),
+      /* Ícone + pill com as pessoas que indicaram · abre a Validação das Indicações. */
+      render: (row) =>
+        row.nominations === null ? (
+          <span className={styles.noNominations}>-</span>
+        ) : (
+          <Tooltip text="Ver indicações">
+            <Link
+              to={evaluationIndicationsPath(row.id)}
+              className={styles.nominationsLink}
+              aria-label={`Ver indicações da avaliação ${row.name}`}
+              onClick={stopRowClick}
+            >
+              <Icon name="target-04" size={20} />
+              <Badge size="sm" color="blue">
+                {row.nominations}
+              </Badge>
+            </Link>
+          </Tooltip>
+        ),
     },
     { key: 'goal', header: 'Meta', sortable: true, width: 104, render: (row) => formatGoal(row.goal) },
     {
