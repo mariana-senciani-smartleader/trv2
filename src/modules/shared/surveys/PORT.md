@@ -7,6 +7,7 @@ Cards:
 
 - [Relatório de pesquisa e-NPS traga pelo menos a nota vinculada ao comentário](https://app.clickup.com/t/86ajjk90g) (cliente Teknisa) · §2 a §8.
 - [Possibilidade de visualização da pesquisa como colaborador durante a construção](https://app.clickup.com/t/86ajbnkmd) (cliente Vivara) · lista de pesquisas, construtor e pré-visualização · §9.
+- [Função para transferir plano de ação da pesquisa para outro responsável](https://app.clickup.com/t/86ajjn4zq) (cliente Atlântica) · plano de ação com dono, responsável em leitura, transferência e histórico · §10.
 
 ## 1 · O que se copia e o que se reescreve
 
@@ -376,3 +377,94 @@ Armadilhas:
 - O menu da linha usa um `Button` terciário com `dots-vertical` como gatilho (o padrão
   do `DropdownMenu` é reticências na horizontal; o legado é vertical). O clique no menu
   para a propagação, senão o portal borbulha até a linha e abre a pesquisa.
+
+## 10 · Plano de ação (card 86ajjn4zq)
+
+Pedido da Atlântica: transferir o plano de quem saiu da empresa sem recriar e sem perder
+o que já foi feito. O Victor ampliou em 13/10/2026: o plano ganha dono, o responsável
+passa a ver o plano (hoje não vê se não for Líder ou Admin), o status deixa de depender do
+primeiro check e tudo vira histórico.
+
+### Como é hoje (lido em 13/10/2026 no `ng-app` e na `api-smartleader` via `gh`)
+
+- Tela: `ng-app/components/research/research/admin/components/researchDetails/Tabs/ResultsTab/Tabs/ActionPlanTab/` (tabela + `ActionPlanModal` + `ActionPanTask`). API: `api-smartleader/app/Http/Controllers/Research/ActionPlan/ActionPlanController.php`, rotas em `routes/api_modules/research.php`.
+- **Não existe criador.** O model `ActionPlan` não tem `created_by`; os `FormRequest` (`Get`, `Update`, `Delete`) só conferem `customer_id` · qualquer pessoa da conta edita e exclui qualquer plano pela API.
+- Responsável = UMA pessoa (`action_plan_has_users`, a 1ª linha). Líder só escolhe a si mesmo e a própria hierarquia (`assignableUserIds`, respeitando `flag_leader_can_see_indirect_hierarchy`); Admin escolhe qualquer pessoa.
+- E-mail ao criar (`ActionPlanCreatedMail`) e pendência (`countPending`) só saem se o responsável for **Líder ou Admin** · o colaborador escolhido como responsável não fica sabendo.
+- Status calculado no `ActionPlansListResource::generateStatus`: concluído se todas as tarefas têm `done`; senão atrasado se passou do fim; senão "em andamento" só se já passou do início **e** alguma tarefa tem progresso; senão "a iniciar". `done` vira `true` com progresso 100 e **nunca volta a `false`** (desmarcar não reabre o plano).
+- Atividade tem progresso 0..100 (slider) e o check é atalho pra 100. Exclusão é lógica (`SoftDeletes` em cascata). Clonar abre o modal preenchido com "(cópia)" e salva como novo.
+
+### O que muda (decisões do Victor em 13 e 14/10/2026)
+
+| Pergunta | Decisão | Onde |
+| --- | --- | --- |
+| Quem edita | **Só quem criou o plano** (Admin ou Líder), mais o responsável com a chave ligada (14/10). O Admin que não criou vê, transfere e exclui, mas não edita, não mexe no andamento nem nas configurações. Excluir: criador e Admin, em qualquer status (13/10). | `resolveActionPlanPermissions` |
+| Responsável | Vê em **leitura** e atualiza o andamento (check e %). Com a chave "Responsável pode editar o plano" ligada pelo criador, edita pelo botão "Editar plano" do rodapé do modal · não transfere, não mexe nas configurações e não exclui. O andamento grava na hora, sem botão Salvar (14/10). | idem + `isEditAllowed` |
+| Quem mais vê | **Admin vê todos** os planos da pesquisa, transfere o responsável e exclui qualquer um. Não existe troca de criador (13/10): com o criador desligado, ninguém mais edita (só o responsável com a chave); o Admin transfere, exclui ou duplica. Líder vê os que criou, os de que é responsável e, **em leitura**, os de que alguém da equipe dele é responsável (14/10 · `teamMemberIds` do viewer, mesma hierarquia da escolha de responsável; no produto, indireta só com a flag da conta). | `filterActionPlans` |
+| Responsável sem perfil de gestão | Entra por **"Meus planos de ação"** (item Pesquisas do menu do colaborador) e pelo link do e-mail e da pendência. | `MyActionPlansView`, `myActionPlans` |
+| Início e fim | **Data inicia, atividades concluem**: "Em andamento" na data de início sem depender de check; "Concluído" com todas em 100% (e volta se uma for desmarcada); "Atrasado" depois do fim com pendência. | `resolveActionPlanStatus` |
+| Quem excluiu | Plano excluído sai da tabela; o **Admin liga "Mostrar excluídos"** e a tabela passa a mostrar **só** os excluídos (13/10), que abrem em leitura com o histórico mostrando quem excluiu e quando. | `filterActionPlans` (`showDeleted`) |
+
+Inferido no protótipo (validar no refinamento, estão na HU como inferências):
+
+- As **configurações** (notificações e a chave do responsável) são só do criador (14/10) · o responsável e o Admin que não criou não as veem, nem no modo leitura nem editando (desligar os próprios lembretes anularia o propósito). Esconder a seção de quem só lê foi pedido do Victor em 13/10.
+- **Transferir** = trocar só o responsável (criador e Admin). Sem troca de criador (Victor, 13/10): a chave "Responsável pode editar o plano" é do plano e vale pro novo responsável. O responsável segue a regra de hierarquia de hoje pro Líder.
+- **Plano concluído** (todas em 100%) não se edita nem se transfere (Victor, 13/10); o andamento segue, e desmarcar reabre. Duplicar e excluir continuam.
+- **Excluir**: criador e Admin, em qualquer status (Victor, 13/10: todo plano tem "Excluir" no kebab do Admin). O Líder que é só responsável não exclui, só quem criou (confirmado pelo Victor em 14/10).
+- **Destaque na tabela**: plano aberto com responsável desligado (`needsNewResponsible`) ganha linha âmbar com barra laranja, selo laranja e link "Transferir" na célula. Concluído e excluído não destacam (Victor, 13/10), e a linha só destaca pra quem pode transferir · o Líder que só acompanha a equipe vê o selo, sem o destaque (14/10). CSS via `rowClassName`; proposta de `rowTone` no DS em `.sml-ui-pending/table-row-tone.md`.
+- **Duplicar** zera o andamento das atividades e as datas; quem salva a cópia vira o criador; a 1ª linha do histórico diz de qual plano veio.
+- Pessoa **desligada** some dos seletores, mas continua no histórico e no plano com o selo "Desligado(a)"; o modal avisa quem pode transferir.
+- O **export** só leva os planos que quem exporta pode ver (o legado exportava todos).
+- O e-mail e a pendência passam a valer para **qualquer** responsável, inclusive colaborador, e para o novo responsável numa transferência.
+
+### Histórico
+
+`ActionPlan.history` (uma linha por mudança, com `actorId` e `at` carimbados por quem grava). `diffActionPlan` compara o plano salvo com o formulário e devolve uma linha por campo mudado (nome, período, responsável, observações, notificações, chave, atividade criada/renomeada/excluída/andamento) mais `completed`/`reopened` quando o plano fecha ou reabre. Salvar sem mudar nada não gera linha. `progressChanges` faz o mesmo para o check/% do modo leitura (grava na hora, sem botão Salvar). `describeActionPlanChangeParts` devolve o texto de cada linha em pedaços, com `strong` no que importa (atividade, %, pessoas, datas, nome do plano · pedido do Victor em 13/10); a tela põe em negrito e `describeActionPlanChange` junta em texto puro pro export. No mesmo horário, o evento gravado por último aparece primeiro (o "Plano concluído" fica acima do check que o causou).
+
+**No port:** o histórico tem que ser gravado **no servidor**, na mesma transação da mudança, nunca montado pela tela (a tela pode mentir o autor). A tabela nova seria algo como `action_plan_events (id, action_plan_id, actor_user_id, kind, payload jsonb, created_at)`; os nomes NÃO foram verificados, a API não tem nada parecido hoje. Guardar o **nome** da atividade no evento (não só o id): atividade excluída continua legível no histórico.
+
+### O que se copia
+
+| Pasta | No port |
+| --- | --- |
+| `rules/action-plan.ts`, `rules/action-plan-history.ts` | **copia** · permissões, status, validação, diff do histórico, filtros, ordenação, export |
+| `types.ts` (bloco "Plano de ação") | **copia** |
+| `data/action-plans.ts` | **descarta** (pessoas e planos fictícios; o "servidor" aplica as mesmas regras) |
+| `components/action-plan/`, `views/MyActionPlansView.tsx` | **reescreve** |
+
+São **26% das linhas fora do mock copiáveis** (`rules/` + bloco de `types.ts`, 681 de 2.609), contado com `wc -l` em 13/10/2026.
+
+### Telas e rotas
+
+| Rota | Tela |
+| --- | --- |
+| `/surveys/:surveyId/results/action-plan` | `ActionPlanPanel` dentro da aba de pasta Plano de ação |
+| `/surveys/:surveyId/results/action-plan/:planId` | idem + modal do plano aberto (link do e-mail para Admin e Líder) |
+| `/surveys/my-action-plans` | `MyActionPlansView` · planos de que a pessoa é responsável, de qualquer pesquisa |
+| `/surveys/my-action-plans/:planId` | idem + modal aberto (link do e-mail para o colaborador) |
+| `/surveys` com perfil Colaborador | redireciona para `/surveys/my-action-plans` |
+
+O plano aberto **vem da URL** (o link precisa abrir o plano). Modo leitura x edição,
+aba Plano/Histórico, filtros e página são estado de componente. O 4º segmento da rota
+da pesquisa virou `:itemId` (relatório em Relatórios, plano em Plano de ação).
+
+Perfis do protótipo (barra de dev): Admin = Mariana Lopes, Líder = Carlos Mendes,
+Colaborador = Beto Rocha. Os cenários estão no cabeçalho de `data/action-plans.ts`.
+
+### Telas · detalhes
+
+- **Modal abre em leitura pra todo mundo**, com abas "Plano" e "Histórico" (`Tabs` `pill`, a variação de botão, pedido do Victor) e **sem kebab** (Victor, 13/10): editar = botão "Editar plano" no rodapé, ao lado de Fechar; transferir = link "Transferir" ao lado do nome do responsável; duplicar e excluir só na tabela. O "Editar plano" do kebab da tabela abre direto na edição (Salvar e Cancelar fecham o modal).
+- Avisos no topo do modal só em dois casos (Victor, 13/10): plano concluído e responsável desligado. Os de papel (criador, Admin, responsável com ou sem edição) e o de excluído saíram por redundância. Avisos = `Alert` do DS no tamanho padrão (`floating`, card com borda) e ícone padrão da cor · o `full-width` é faixa de página e não serve dentro de modal (correção do Victor em 13/10).
+- Modo leitura: seções (resumo, andamento, atividades, observações, configurações) separadas por divisor (pedido do Victor em 13/10). "Observações" some, com o divisor, quando o plano não tem nenhuma (14/10). É um `<hr>` local com `--sl-border-secondary`, porque o `ContentDivider` do DS pinta a linha com token de fundo e some · `.sml-ui-pending/content-divider-line-token.md`.
+- **Só do protótipo, não portar**: a lista de pesquisas (`/surveys`) mostra as 3 e-NPS ativas de `data/surveys.ts` no topo (a e-NPS 2026 primeiro, `prototypeSurveyListOrder` em `data/drafts.ts`) e a linha que não está em construção abre Resultados > Plano de ação. É atalho pra quem valida o card cair na lista mais completa, não melhoria (Victor, 14/10). A ordem do produto segue `DEFAULT_SURVEY_LIST_SORT`.
+- Tabela: o criador vai na 2ª linha da célula do plano ("Criado por:"), como o "Tipo:" da lista de pesquisas · a coluna a mais estourava o card a 1440px.
+- O DS não tem Slider: o andamento é `<input type="range">` nativo com `accent-color` da marca, passo de 10% (o teclado gera no máximo 10 linhas no histórico) e grava ao soltar.
+- Tabela: ações da linha num **kebab** (`DropdownMenu` com gatilho `dots-vertical`, como a lista de pesquisas): "Acompanhar plano" sempre primeiro (abre o modal em leitura, igual ao clique na linha) e Editar, Transferir, Duplicar e Excluir conforme a permissão (`rowActionItems`) · os ícones soltos saíram (Victor, 13/10).
+- Sair da edição (X, Cancelar) ou do "Novo plano" com mudança pendente abre `DiscardChangesModal` ("Descartar as alterações?" / "Descartar o novo plano?"). Quem decide é `isActionPlanDraftDirty` (compara o formulário com o ponto de partida). No modo leitura não há aviso: o andamento grava na hora (Victor, 13/10).
+- Status = `Badge` `pill-color` do DS (não o `Tag`, cujo cinza é o chip branco com borda): A iniciar cinza, Em andamento brand, Atrasado warning, Concluído success, Excluído error (`ActionPlanStatusBadge`). Na lista de pesquisas a coluna Status também virou `Badge` (`STATUS_BADGES`: Em construção cinza, Ativa success); o cabeçalho da pesquisa segue com `Tag` (`STATUS_TAGS`), fiel ao legado. Cores pedidas pelo Victor em 13/10.
+- Aviso de confirmação = `Notification` do DS em portal, fixo no canto (z-index 900: acima dos modais, abaixo dos popovers portados em 1000). O módulo não tinha toast.
+- `QuestionFilter` ganhou rótulos por props e serve de filtro por coluna. **Filtros e ordenação em todas as tabelas, pra todos os perfis** (Victor, 14/10): na aba da pesquisa, Responsável, Criado por e Status (o de status some com "Mostrar excluídos", em que todo plano é Excluído) + todas as colunas ordenam; em Meus planos de ação, Pesquisa, Criado por e Status + ordenação em Plano, Criado por, Atividades (pela fração concluída, `completion`), Data de entrega e Status, e sem coluna escolhida o que pede ação vem antes (`sortMyActionPlansDefault`). Regras em `filterActionPlans` (agora recebe `today`), `filterMyActionPlans`, `sortActionPlans`. O DS não tem filtro de coluna no `Table`: os filtros ficam na barra, opção escolhida pelo Victor.
+- Ícone de transferir = `user-right-01` em `variant="duo"` · no `single` vira um bonequinho sem seta.
+- Com o responsável desligado, o link "Transferir" ao lado do nome some · o atalho fica só no aviso do topo (Victor, 13/10).
+- "Meus planos de ação": a coluna Atividades é a `ProgressBar` do DS com as atividades concluídas sobre o total, com a contagem "1 de 4" ao lado (Victor, 14/10). É a conta por atividade concluída; a barra "Andamento do plano" do modal é a média dos %.
+- Campo de responsável (formulário e "Transferir plano"): `Select` do DS com a foto da pessoa nas opções (`icon`) e também no campo depois de escolhida (`iconLeading` com o mesmo `PersonAvatar`) · pedido do Victor em 14/10.

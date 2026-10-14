@@ -11,16 +11,20 @@
  * api-smartleader). Comentário obrigatório e anonimato são configuração de cada
  * pesquisa · aqui, um caso de cada pra exercitar a prévia.
  *
- * As pesquisas e-NPS do relatório (`surveys.ts`) não entram na lista: abrem
- * pelo endereço direto, como antes.
+ * As pesquisas e-NPS ativas (`surveys.ts`) entram na lista no topo e a linha abre
+ * Resultados > Plano de ação · atalho do protótipo pra quem valida o card 86ajjn4zq
+ * cair direto na lista mais completa (Victor, 13 e 14/10/2026). Não é melhoria do
+ * produto: ver `prototypeSurveyListOrder`.
  */
 import type { ProfileRole } from '../../../../contexts/ProfileContext';
-import { NPS_SCALE, canOpenSurveyAdmin } from '../rules';
+import { DEFAULT_SURVEY_LIST_SORT, NPS_SCALE, canOpenSurveyAdmin, sortSurveyList } from '../rules';
+import { listActiveSurveys } from './surveys';
 import type {
   RespondentScaleOption,
   RespondentView,
   SurveyDraft,
   SurveyDraftResult,
+  SurveyListItem,
   SurveyListResult,
 } from '../types';
 
@@ -372,20 +376,23 @@ export function isDraftSurvey(surveyId: string): boolean {
   return DRAFTS.some((draft) => draft.id === surveyId);
 }
 
-/** Lista de pesquisas · mesma porta da tela da pesquisa (Admin e Gestor). */
+/** Lista de pesquisas · mesma porta da tela da pesquisa (Admin e Gestor). Ativas + em construção. */
 export function getSurveyList(profile: ProfileRole): SurveyListResult {
   if (!canOpenSurveyAdmin(profile)) return { status: 'denied' };
   return {
     status: 'ok',
-    items: DRAFTS.map(({ id, name, type, status, createdAt, period, order }) => ({
-      id,
-      name,
-      type,
-      status,
-      createdAt,
-      period,
-      order,
-    })),
+    items: [
+      ...listActiveSurveys(),
+      ...DRAFTS.map(({ id, name, type, status, createdAt, period, order }) => ({
+        id,
+        name,
+        type,
+        status,
+        createdAt,
+        period,
+        order,
+      })),
+    ],
   };
 }
 
@@ -394,4 +401,20 @@ export function getSurveyDraft(surveyId: string, profile: ProfileRole): SurveyDr
   if (!draft) return { status: 'not-found' };
   if (!canOpenSurveyAdmin(profile)) return { status: 'denied' };
   return { status: 'ok', draft };
+}
+
+/** Abre a lista: a e-NPS 2026, depois as outras ativas. */
+const PINNED_SURVEY_ID = 'enps-2026';
+
+/**
+ * Ordem da lista sem cabeçalho escolhido · SÓ DO PROTÓTIPO. Põe as e-NPS ativas no
+ * topo (a 2026 primeiro) pra quem valida o plano de ação já cair na lista mais
+ * completa (Victor, 14/10/2026: "não é uma melhoria"). No produto, a lista segue
+ * `DEFAULT_SURVEY_LIST_SORT`, que aqui só desempata dentro de cada grupo.
+ */
+export function prototypeSurveyListOrder(items: readonly SurveyListItem[]): SurveyListItem[] {
+  const group = (item: SurveyListItem): number =>
+    item.id === PINNED_SURVEY_ID ? 0 : item.status === 'active' ? 1 : 2;
+  /* sort é estável: a ordem de DEFAULT_SURVEY_LIST_SORT fica dentro de cada grupo. */
+  return sortSurveyList(items, DEFAULT_SURVEY_LIST_SORT).sort((a, b) => group(a) - group(b));
 }

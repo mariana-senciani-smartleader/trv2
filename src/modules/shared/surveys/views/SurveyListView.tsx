@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 import {
+  Badge,
   Button,
   ContentContainer,
   DatePicker,
@@ -13,18 +14,16 @@ import {
   Popover,
   Select,
   Table,
-  Tag,
   Tooltip,
   type SortChange,
   type TableColumn,
 } from '@smartleader/ui';
 import { useProfile } from '../../../../hooks/useProfile';
 import { SurveyUnavailable } from '../components/SurveyUnavailable';
-import { STATUS_TAGS } from '../components/statusTags';
-import { getSurveyList } from '../data/drafts';
-import { surveySectionPath } from '../paths';
+import { STATUS_BADGES } from '../components/statusTags';
+import { getSurveyList, prototypeSurveyListOrder } from '../data/drafts';
+import { surveyActionPlanPath, surveySectionPath } from '../paths';
 import {
-  DEFAULT_SURVEY_LIST_SORT,
   EMPTY_SURVEY_LIST_FILTERS,
   SURVEY_STATUSES,
   SURVEY_STATUS_LABELS,
@@ -94,10 +93,12 @@ export default function SurveyListView() {
   const [periodOpen, setPeriodOpen] = useState(false);
 
   const items = useMemo(() => (result.status === 'ok' ? result.items : []), [result]);
-  const visible = useMemo(
-    () => sortSurveyList(filterSurveyList(items, filters), sort ?? DEFAULT_SURVEY_LIST_SORT),
-    [items, filters, sort],
-  );
+  /* Sem cabeçalho escolhido, o protótipo abre com as e-NPS ativas no topo · só pra
+     validação; no produto vale DEFAULT_SURVEY_LIST_SORT (ver prototypeSurveyListOrder). */
+  const visible = useMemo(() => {
+    const filtered = filterSurveyList(items, filters);
+    return sort ? sortSurveyList(filtered, sort) : prototypeSurveyListOrder(filtered);
+  }, [items, filters, sort]);
 
   const header = (
     <ModuleHeader title="Módulo Pesquisa" subtitle="Gerencie todas as suas pesquisas de maneira rápida." />
@@ -131,7 +132,10 @@ export default function SurveyListView() {
     const key = parseSortKey(change.key);
     setSort(key && change.direction ? { key, direction: change.direction } : null);
   };
-  const openSurvey = (item: SurveyListItem) => navigate(surveySectionPath(item.id, 'settings'));
+  /* Em construção abre o construtor; as outras abrem Resultados > Plano de ação ·
+     atalho do protótipo pra validar o card 86ajjn4zq (Victor, 13/10/2026). */
+  const openSurvey = (item: SurveyListItem) =>
+    navigate(item.status === 'draft' ? surveySectionPath(item.id, 'settings') : surveyActionPlanPath(item.id));
 
   const columns: TableColumn<SurveyListItem>[] = [
     {
@@ -176,9 +180,9 @@ export default function SurveyListView() {
       sortable: true,
       width: 168,
       render: (item) => (
-        <Tag size="sm" color={STATUS_TAGS[item.status].color}>
+        <Badge type="pill-color" size="sm" color={STATUS_BADGES[item.status]}>
           {SURVEY_STATUS_LABELS[item.status]}
-        </Tag>
+        </Badge>
       ),
     },
     {
@@ -196,12 +200,19 @@ export default function SurveyListView() {
               </Button>
             }
             items={[
-              {
-                id: 'edit',
-                label: 'Editar pesquisa',
-                icon: <Icon name="edit-01" size={16} />,
-                onSelect: () => openSurvey(item),
-              },
+              item.status === 'draft'
+                ? {
+                    id: 'edit',
+                    label: 'Editar pesquisa',
+                    icon: <Icon name="edit-01" size={16} />,
+                    onSelect: () => openSurvey(item),
+                  }
+                : {
+                    id: 'action-plan',
+                    label: 'Ver planos de ação',
+                    icon: <Icon name="presentation-chart-01" size={16} />,
+                    onSelect: () => openSurvey(item),
+                  },
             ]}
           />
         </span>

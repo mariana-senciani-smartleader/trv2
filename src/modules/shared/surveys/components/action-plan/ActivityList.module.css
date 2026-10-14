@@ -1,0 +1,96 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Uma atividade por linha, separadas por divisor, como no Smartleader atual. */
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+  padding: var(--sl-spacing-lg) 0;
+  border-bottom: 1px solid var(--sl-border-secondary);
+}
+
+.row:last-child {
+  border-bottom: none;
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  line-height: 20px;
+  color: var(--sl-text-primary);
+  overflow-wrap: anywhere;
+}
+
+/* Concluída = riscada, como no Smartleader atual. */
+.name[data-done] {
+  color: var(--sl-text-tertiary);
+  text-decoration: line-through;
+}
+
+.nameInput {
+  flex: 1;
+  min-width: 0;
+}
+
+/* 200px = largura da barra no modal do Smartleader atual. */
+.progress {
+  display: flex;
+  flex: 0 0 200px;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+}
+
+.progress > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Range nativo · o DS não tem Slider. `accent-color` pinta trilha e polegar com a
+   cor de marca nos dois temas, sem estilizar pseudo-elemento de navegador. */
+.slider {
+  width: 100%;
+  margin: 0;
+  accent-color: var(--sl-brand-600);
+  cursor: pointer;
+}
+
+.slider:focus-visible {
+  outline: 2px solid var(--sl-brand-500);
+  outline-offset: 2px;
+}
+
+/* 40px = cabe "100%" sem empurrar a barra. */
+.percent {
+  flex: 0 0 40px;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  font-variant-numeric: tabular-nums;
+  line-height: 20px;
+  text-align: right;
+  color: var(--sl-text-secondary);
+}
+
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+}
+
+.newRow {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sl-spacing-md);
+}
+
+.newInput {
+  flex: 1;
+  min-width: 0;
+}
