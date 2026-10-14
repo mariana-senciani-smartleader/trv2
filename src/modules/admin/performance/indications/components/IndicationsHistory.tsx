@@ -561,7 +561,7 @@ export function IndicationsHistory({ data, validator, period, evaluationActive }
           size="xl"
           featuredIcon={<Icon name="reverse-left" size={24} />}
           title="Desfazer rejeição?"
-          subtitle={`A indicação de ${confirmPerson?.name ?? ''} volta para Pendente e pode ser aprovada. ${firstName(confirmEvaluated?.name ?? '')} volta a poder indicar essa pessoa e não recebe notificação.`}
+          subtitle={`A indicação de ${confirmPerson?.name ?? ''} retornará ao status Pendente e ficará disponível para aprovação. ${confirmEvaluated?.name ?? ''} poderá indicar este avaliador novamente e não receberá notificação sobre a alteração.`}
           actions={
             <>
               <Button variant="secondary" onClick={() => setPending(null)}>
@@ -574,7 +574,7 @@ export function IndicationsHistory({ data, validator, period, evaluationActive }
                     confirmRow.indication,
                     [confirmRow.item.indicatedId],
                     null,
-                    'Rejeição desfeita. A indicação voltou para Pendente.',
+                    'Rejeição desfeita. A indicação retornou ao status Pendente.',
                   );
                   setPending(null);
                 }}
@@ -589,21 +589,21 @@ export function IndicationsHistory({ data, validator, period, evaluationActive }
               {overflow?.exceeds ? (
                 <Alert
                   color="warning"
-                  title={`${firstName(confirmEvaluated?.name ?? '')} fica com ${overflow.after} indicações ativas e o máximo da avaliação é ${overflow.max}.`}
-                  description="Para manter o limite, desfaça o aceite de uma das indicações abaixo e rejeite-a. A vaga só é liberada após a rejeição."
+                  title={`${confirmEvaluated?.name ?? ''} ficará com ${overflow.after} indicações ativas, acima do limite de ${overflow.max} definido para esta avaliação.`}
+                  description="Para respeitar o limite, desfaça o aceite de uma das indicações abaixo e, em seguida, rejeite-a. A vaga é liberada somente após a rejeição."
                 />
               ) : (
-                <Alert color="success" title="O limite de indicações da avaliação foi respeitado." />
+                <Alert color="success" title="A quantidade de indicações está dentro do limite desta avaliação." />
               )}
-              <span className={styles.manageTitle}>Indicações aceitas de {firstName(confirmEvaluated?.name ?? '')}</span>
+              <span className={styles.manageTitle}>Indicações aceitas de {confirmEvaluated?.name ?? ''}</span>
               <ul className={styles.managedList}>{managed.map(managedRow)}</ul>
             </div>
           )}
           {pending.acceptedIds.length === 0 && overflow?.exceeds && (
             <Alert
               color="warning"
-              title={`${firstName(confirmEvaluated?.name ?? '')} fica com ${overflow.after} indicações ativas e o máximo da avaliação é ${overflow.max}.`}
-              description="Para manter o limite, rejeite uma das indicações pendentes deste avaliado."
+              title={`${confirmEvaluated?.name ?? ''} ficará com ${overflow.after} indicações ativas, acima do limite de ${overflow.max} definido para esta avaliação.`}
+              description="Para respeitar o limite, rejeite uma das indicações pendentes deste avaliado."
             />
           )}
         </Modal>

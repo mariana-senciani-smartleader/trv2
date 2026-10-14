@@ -162,6 +162,8 @@
 }
 
 .manageTitle {
+  /* Respiro extra entre o aviso e a lista · separa o alerta do bloco que se gerencia. */
+  margin-top: var(--sl-spacing-lg);
   font-size: var(--sl-text-sm);
   font-weight: var(--sl-font-semibold);
   color: var(--sl-text-primary);
