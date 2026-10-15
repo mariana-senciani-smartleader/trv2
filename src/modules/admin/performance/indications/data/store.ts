@@ -245,7 +245,33 @@ const SEED: EvaluationIndications[] = [
   ),
 ];
 
-let state = new Map(SEED.map((entry) => [entry.evaluationId, entry]));
+/*
+ * Os dados ficam na sessão do navegador para sobreviver à troca de perfil
+ * (que recarrega a página): o colaborador dá "Entendi" e o admin vê a ciência
+ * depois. Fechar a aba volta ao seed. DESCARTA no port junto com o mock.
+ */
+const SESSION_KEY = 'sl-proto-indications';
+
+function loadSession(): Map<string, EvaluationIndications> | null {
+  try {
+    const raw = sessionStorage.getItem(SESSION_KEY);
+    if (!raw) return null;
+    const entries = JSON.parse(raw) as EvaluationIndications[];
+    return new Map(entries.map((entry) => [entry.evaluationId, entry]));
+  } catch {
+    return null;
+  }
+}
+
+function saveSession(next: Map<string, EvaluationIndications>): void {
+  try {
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify([...next.values()]));
+  } catch {
+    /* sem sessão disponível, o protótipo segue só em memória */
+  }
+}
+
+let state = loadSession() ?? new Map(SEED.map((entry) => [entry.evaluationId, entry]));
 const listeners = new Set<() => void>();
 
 function subscribe(listener: () => void): () => void {
@@ -265,6 +291,7 @@ export function updateIndications(
   const current = state.get(evaluationId);
   if (!current) return;
   state = new Map(state).set(evaluationId, update(current));
+  saveSession(state);
   listeners.forEach((listener) => listener());
 }
 
