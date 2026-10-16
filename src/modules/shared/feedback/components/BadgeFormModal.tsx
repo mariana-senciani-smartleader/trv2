@@ -115,7 +115,7 @@ export function BadgeFormModal({ open, badge, onSave, onClose }: BadgeFormModalP
             <Toggle checked={adminOnly} onChange={setAdminOnly} label="Restrito a administradores" />
             {/* Fora do label do Toggle · clicar no helper não liga o switch. */}
             <HelpIcon
-              text="Somente administradores visualizam e concedem este emblema em feedbacks."
+              text="Somente administradores concedem este emblema em feedbacks."
               ariaLabel="Sobre emblema restrito a administradores"
               color="var(--sl-text-quaternary)"
             />
