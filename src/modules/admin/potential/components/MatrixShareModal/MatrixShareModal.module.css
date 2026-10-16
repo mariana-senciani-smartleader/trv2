@@ -359,6 +359,18 @@
   gap: var(--sl-spacing-lg);
 }
 
+/* Avatar + nome no rótulo da opção · inline (e não flex) para o nome poder
+   ganhar reticências quando o MultiSelect encolhe o primeiro chip. */
+.optionPerson {
+  display: inline;
+}
+
+.optionAvatar {
+  display: inline-flex;
+  margin-right: var(--sl-spacing-md);
+  vertical-align: middle;
+}
+
 .personList {
   display: flex;
   flex-direction: column;

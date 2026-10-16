@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, Avatar, AvatarLabelGroup, Button, EmptyState, Icon, SegmentedControl, Select, Tooltip } from '@smartleader/ui';
+import { Alert, Avatar, AvatarLabelGroup, Button, EmptyState, Icon, MultiSelect, SegmentedControl, Tooltip } from '@smartleader/ui';
 import type { SegmentedOption, SelectOption } from '@smartleader/ui';
 import { ChevronLeft, Trash2 } from 'lucide-react';
 import { PEOPLE, initialsOf, photoSrc, personById, type Person } from '../../data/people';
@@ -95,7 +95,8 @@ interface ExceptionsViewProps {
   exceptions: ShareException[];
   skipWithoutResult: boolean;
   onBack: () => void;
-  onAdd: (evaluateeId: string) => void;
+  /** Lista completa dos avaliados com exceção, na ordem escolhida. */
+  onSetEvaluatees: (evaluateeIds: string[]) => void;
   onChange: (id: string, patch: Partial<Pick<ShareException, 'entries'>>) => void;
   onRemove: (id: string) => void;
 }
@@ -110,7 +111,7 @@ export function ExceptionsView({
   exceptions,
   skipWithoutResult,
   onBack,
-  onAdd,
+  onSetEvaluatees,
   onChange,
   onRemove,
 }: ExceptionsViewProps) {
@@ -129,8 +130,19 @@ export function ExceptionsView({
 
   const addOptions: SelectOption[] = EVALUATEES.map((person) => ({
     value: person.id,
-    label: person.name,
-    icon: <Avatar size="xs" initials={initialsOf(person.name)} src={photoSrc(person.photo)} alt="" />,
+    /* O MultiSelect desenha só o label · avatar e nome vão nele. */
+    label: (
+      <span className={styles.optionPerson}>
+        <Avatar
+          size="xs"
+          className={styles.optionAvatar}
+          initials={initialsOf(person.name)}
+          src={photoSrc(person.photo)}
+          alt=""
+        />
+        {person.name}
+      </span>
+    ),
     searchText: `${person.name} ${person.jobTitle} ${person.department}`,
     disabled: skipWithoutResult && !person.hasResult,
   }));
@@ -166,17 +178,18 @@ export function ExceptionsView({
 
       <div className={styles.exceptionsSplit}>
         <div className={styles.exceptionsList}>
-          <Select
+          <MultiSelect
             id="exception-add"
-            size="sm"
-            ariaLabel="Adicionar avaliado"
-            placeholder="Adicionar avaliado"
+            placeholder="Adicionar avaliados"
             options={addOptions}
-            value=""
-            onChange={(id) => {
-              if (!id) return;
-              onAdd(id);
-              setSelectedEvaluateeId(id);
+            value={exceptions.map((exception) => exception.evaluateeId)}
+            chipOverflow="inline"
+            selectAll
+            onChange={(ids) => {
+              const added = ids.find((id) => !exceptions.some((exception) => exception.evaluateeId === id));
+              onSetEvaluatees(ids);
+              /* Quem acabou de entrar fica selecionado no detalhe. */
+              if (added) setSelectedEvaluateeId(added);
             }}
           />
           {exceptions.length > 0 && (

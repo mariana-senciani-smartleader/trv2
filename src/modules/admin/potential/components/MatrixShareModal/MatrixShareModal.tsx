@@ -147,17 +147,19 @@ export function MatrixShareModal({ matrix, saved, onClose, onSave }: MatrixShare
                 exceptions={draft.exceptions}
                 skipWithoutResult={draft.skipWithoutResult}
                 onBack={() => setShowExceptions(false)}
-                onAdd={(evaluateeId) => {
-                  /* Uma exceção por avaliado · adicionar de novo só seleciona a existente. */
-                  if (draft.exceptions.some((exception) => exception.evaluateeId === evaluateeId)) return;
-                  exceptionSeq += 1;
-                  update({
-                    exceptions: [
-                      ...draft.exceptions,
-                      { id: `new-${exceptionSeq}`, evaluateeId, entries: [] },
-                    ],
-                  });
-                }}
+                onSetEvaluatees={(evaluateeIds) =>
+                  /* Uma exceção por avaliado · mantém quem continua, cria quem entrou e tira quem saiu. */
+                  setDraft((current) => {
+                    const kept = current.exceptions.filter((exception) => evaluateeIds.includes(exception.evaluateeId));
+                    const added = evaluateeIds
+                      .filter((id) => !kept.some((exception) => exception.evaluateeId === id))
+                      .map((evaluateeId) => {
+                        exceptionSeq += 1;
+                        return { id: `new-${exceptionSeq}`, evaluateeId, entries: [] };
+                      });
+                    return { ...current, exceptions: [...kept, ...added] };
+                  })
+                }
                 onChange={(id, patch) =>
                   update({
                     exceptions: draft.exceptions.map((exception) =>
