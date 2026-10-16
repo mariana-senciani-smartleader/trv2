@@ -1,40 +1,5 @@
-/* EmailPreview · mock de email de notificação (Figma 130-16367). Navy/laranja
-   são cores de brand de EMAIL · literais via custom props locais · NÃO são
-   tokens --sl-* (não devem flipar no dark mode · o email é sempre "claro"). */
-.email {
-  --email-header-bg: #0d1b3a;
-  --email-accent: #ec661f;
-  display: flex;
-  flex-direction: column;
-  background: var(--sl-color-white, #fff);
-  border-radius: var(--sl-radius-xl) var(--sl-radius-xl) 0 0;
-  overflow: hidden;
-}
-
-.header {
-  display: flex;
-  align-items: center;
-  min-height: 96px;
-  padding: 36px 48px;
-  background: var(--email-header-bg);
-  border-bottom: 3px solid var(--email-accent);
-}
-
-.wordmark {
-  font-family: var(--sl-font-family-body);
-  font-size: var(--sl-text-xl);
-  font-weight: var(--sl-font-semibold);
-  letter-spacing: 0.4px;
-  color: #fff;
-}
-
-.content {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sl-spacing-2xl);
-  padding: var(--sl-spacing-3xl);
-}
-
+/* Corpo do e-mail de notificação do Recrutamento · a casca (header/footer)
+   vive em EmailShell. */
 .subject {
   margin: 0;
   font-family: var(--sl-font-family-body);
@@ -61,26 +26,9 @@
   margin-bottom: 0;
 }
 
-/* Linhas de link (URL no corpo) + links inline do footer · cor de brand. */
+/* Linhas de URL no corpo · cor de brand. */
 .link {
   color: #1570ef;
   font-weight: var(--sl-font-medium);
   word-break: break-word;
-}
-
-.footer {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sl-spacing-md);
-  margin-top: var(--sl-spacing-xl);
-  padding-top: var(--sl-spacing-2xl);
-  border-top: 1px solid #e9eaeb;
-  font-family: var(--sl-font-family-body);
-  font-size: var(--sl-text-xs);
-  line-height: 18px;
-  color: #717680;
-}
-
-.footer p {
-  margin: 0;
 }

@@ -1,0 +1,57 @@
+/*
+ * Palco da pré-visualização · a "tela do colaborador" dentro do corpo do Modal de
+ * tela cheia. É o contexto de posicionamento do modal de resposta (`container` do
+ * Modal deixa o overlay `absolute`), então ocupa o corpo inteiro e corta o que vazar.
+ */
+.stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  /* 640px = cabe o modal de resposta e-NPS (~510px) com o respiro do overlay. */
+  min-height: 640px;
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+  background: var(--sl-bg-secondary);
+  overflow: hidden;
+}
+
+/*
+ * Tela inteira (Clima, Engajamento, Psicossocial, Satisfação): o palco É a página
+ * do colaborador e ocupa o corpo do Modal de ponta a ponta, sem borda. O corpo do
+ * Modal do DS tem 16px em cima e embaixo e 24px dos lados, sem prop pra tirar · o
+ * palco devolve exatamente esses tokens. Proposta em
+ * `.sml-ui-pending/2026-10-07-modal-body-padding-none.md`.
+ */
+.stage[data-presentation='player'] {
+  display: block;
+  height: calc(100% + 2 * var(--sl-spacing-xl));
+  margin: calc(-1 * var(--sl-spacing-xl)) calc(-1 * var(--sl-spacing-3xl));
+  border: none;
+  border-radius: 0;
+  background: var(--sl-bg-primary);
+}
+
+/*
+ * Rodapé do modal de resposta · a chave "Enviar Anonimamente" num grupo próprio,
+ * centralizada na altura dos botões e a 16px deles. Direto no slot de ações, a
+ * `Toggle` esticava até a altura dos botões e ficava presa no topo, colada a 8px.
+ */
+.respondentActions {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-xl);
+}
+
+.anonymousToggle {
+  display: flex;
+  align-items: center;
+}
+
+/* 8px entre Cancelar e Enviar, o mesmo do slot de ações do Modal. */
+.respondentButtons {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+}

@@ -1,0 +1,378 @@
+.content {
+  width: 100%;
+  max-width: var(--sl-container-max-width);
+  margin: 0 auto;
+  padding: var(--sl-spacing-4xl) var(--sl-spacing-4xl) var(--sl-spacing-6xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-3xl);
+}
+
+/* Caixa dos blocos de texto sem card próprio (intro + análise da SIA). */
+.panel {
+  background: var(--sl-bg-primary);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-2xl);
+  padding: var(--sl-spacing-2xl) var(--sl-spacing-3xl);
+}
+
+/* --- Header --- */
+.intro {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sl-spacing-2xl);
+}
+
+.introText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-sm);
+}
+
+.introBadge {
+  align-self: flex-start;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--sl-display-xs);
+  font-weight: var(--sl-font-bold);
+  color: var(--sl-text-primary);
+}
+
+.desc {
+  margin: 0;
+  max-width: 640px;
+  font-size: var(--sl-text-sm);
+  line-height: 1.6;
+  color: var(--sl-text-tertiary);
+}
+
+/* --- Loading generativo (skeletons in-context) --- */
+.siaStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-brand-600);
+}
+
+.siaStatusIcon {
+  display: inline-flex;
+  animation: pdi-sia-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes pdi-sia-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .siaStatusIcon {
+    animation: none;
+  }
+}
+
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--sl-bg-secondary);
+  border-radius: var(--sl-radius-sm);
+}
+
+.skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--sl-text-tertiary) 12%, transparent) 50%,
+    transparent 100%
+  );
+  transform: translateX(-100%);
+  animation: pdi-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes pdi-shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton::after {
+    animation: none;
+  }
+}
+
+.analysisSkeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-sm);
+}
+
+.skelText {
+  height: 12px;
+  width: 100%;
+}
+
+.comboSkeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+  padding: var(--sl-spacing-lg);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-lg);
+  background: var(--sl-bg-primary);
+}
+
+.skelBadge {
+  height: 16px;
+  width: 120px;
+}
+
+.skelTitle {
+  height: 18px;
+  width: 65%;
+}
+
+.skelChips {
+  height: 20px;
+  width: 45%;
+  border-radius: var(--sl-radius-full);
+}
+
+/* --- Seções empilhadas (uma abaixo da outra, largura total) --- */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-4xl);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xl);
+}
+
+.sectionTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  margin: 0;
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.sectionTitle svg {
+  color: var(--sl-brand-600);
+}
+
+.sectionCount {
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-bold);
+  color: var(--sl-text-tertiary);
+  background: var(--sl-gray-100);
+  border-radius: var(--sl-radius-full);
+  padding: 1px var(--sl-spacing-md);
+}
+
+.sectionCount[data-has='true'] {
+  color: var(--sl-success-600);
+  background: color-mix(in srgb, var(--sl-success-500) 14%, transparent);
+}
+
+/* --- Bloco "Análise com IA" --- */
+.analysisHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-spacing-lg);
+  padding-bottom: var(--sl-spacing-md);
+  border-bottom: 1px solid var(--sl-border-secondary);
+}
+
+.analysisText {
+  margin: 0;
+  font-size: var(--sl-text-md);
+  line-height: 1.6;
+  color: var(--sl-text-secondary);
+}
+
+.analysisStrong {
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+/* Lista de sugestões (combos) pendentes · uma abaixo da outra. */
+.comboList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-2xl);
+}
+
+/* --- "Seu plano" · seção full-width com frentes sugeridas + PDIs aceitos --- */
+.planHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-spacing-lg);
+}
+
+.planEmpty {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-xl);
+  padding: var(--sl-spacing-2xl);
+  border: 1px dashed var(--sl-border-primary);
+  border-radius: var(--sl-radius-xl);
+  background: var(--sl-bg-secondary);
+}
+
+.planEmptyIcon {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--sl-radius-full);
+  background: var(--sl-bg-primary);
+  color: var(--sl-text-tertiary);
+}
+
+.planEmptyText {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.planEmptyTitle {
+  margin: 0 0 2px;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.planEmptySub {
+  margin: 0;
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+  line-height: 1.5;
+}
+
+.createdList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-lg);
+}
+
+/* Criar do zero · sempre disponível abaixo da lista de PDIs criados. */
+.addScratch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sl-spacing-sm);
+  margin-top: var(--sl-spacing-md);
+  padding: var(--sl-spacing-lg);
+  border: 1px dashed var(--sl-border-primary);
+  border-radius: var(--sl-radius-lg);
+  background: none;
+  font-family: inherit;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-secondary);
+  cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.addScratch:hover {
+  background: var(--sl-bg-secondary);
+  border-color: var(--sl-brand-600);
+  color: var(--sl-brand-600);
+}
+
+/* Título do drawer de plano · avatar + título/subtítulo. */
+.drawerTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+}
+
+.drawerTitleText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.drawerTitleName {
+  font-size: var(--sl-text-lg);
+  font-weight: var(--sl-font-bold);
+  color: var(--sl-text-primary);
+  line-height: 1.2;
+}
+
+.drawerTitleSub {
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-regular);
+  color: var(--sl-text-tertiary);
+}
+
+/* Hint do rodapé do drawer de plano (slot actions do Sheet). */
+.drawerHint {
+  margin-right: auto;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}
+
+/* --- Footer --- */
+.footerHint,
+.footerWarning {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  margin-right: auto;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+}
+
+.footerHint {
+  color: var(--sl-text-tertiary);
+}
+
+.footerHint svg {
+  color: var(--sl-success-600);
+}
+
+.footerWarning {
+  color: var(--sl-warning-500);
+}
+
+@media (max-width: 640px) {
+  .planHead {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .planEmpty {
+    flex-direction: column;
+    text-align: center;
+  }
+}

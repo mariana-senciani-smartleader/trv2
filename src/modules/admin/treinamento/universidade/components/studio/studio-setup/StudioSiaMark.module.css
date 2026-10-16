@@ -1,0 +1,45 @@
+.root {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+.glow::before {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--sl-sia-glow-soft) 0%, transparent 70%);
+}
+
+.core,
+.satelliteA,
+.satelliteB {
+  transform-box: fill-box;
+  transform-origin: center;
+  will-change: transform, opacity;
+}
+
+.breathing .core { animation: studioSiaCorePulse 3.6s ease-in-out infinite alternate; }
+.breathing .satelliteA { animation: studioSiaTwinkle 5.2s ease-in-out .2s infinite; }
+.breathing .satelliteB { animation: studioSiaTwinkle 5.6s ease-in-out 2.4s infinite; }
+
+@keyframes studioSiaCorePulse {
+  from { opacity: .95; transform: scale(1); }
+  to { opacity: 1; transform: scale(1.05); }
+}
+
+@keyframes studioSiaTwinkle {
+  0%, 45%, 65%, 100% { opacity: .55; transform: scale(.92); }
+  55% { opacity: 1; transform: scale(1.1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .breathing .core,
+  .breathing .satelliteA,
+  .breathing .satelliteB { animation: none; }
+}

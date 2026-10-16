@@ -1,0 +1,94 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-3xl);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.company {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sl-spacing-xl);
+}
+
+.iconBox {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-bg-secondary);
+  color: var(--sl-text-tertiary);
+}
+
+.content {
+  flex: 1;
+  min-width: 0;
+}
+
+.companyName {
+  margin: 0;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  line-height: 20px;
+  color: var(--sl-text-primary);
+}
+
+.tenure {
+  margin: 2px 0 0;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-regular);
+  line-height: 18px;
+  color: var(--sl-text-quaternary);
+}
+
+/* Timeline dos cargos · linha vertical + ponto por cargo. */
+.roles {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-lg);
+  margin: var(--sl-spacing-lg) 0 0;
+  padding: 0 0 0 var(--sl-spacing-xl);
+  border-left: 1px solid var(--sl-border-secondary);
+  list-style: none;
+}
+
+.role {
+  position: relative;
+}
+
+.role::before {
+  content: '';
+  position: absolute;
+  top: 6px;
+  left: calc(-1 * var(--sl-spacing-xl) - 4px);
+  width: 7px;
+  height: 7px;
+  border-radius: var(--sl-radius-full);
+  background: var(--sl-border-primary);
+}
+
+.roleTitle {
+  margin: 0;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  line-height: 20px;
+  color: var(--sl-text-secondary);
+}
+
+.rolePeriod {
+  margin: 2px 0 0;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-regular);
+  line-height: 18px;
+  color: var(--sl-text-quaternary);
+}

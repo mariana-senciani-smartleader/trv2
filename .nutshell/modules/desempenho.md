@@ -1,110 +1,185 @@
 ---
-title: Módulo Desempenho
-updated: 2026-09-10
+title: Desempenho · Avaliações (admin)
+updated: 2026-10-08
 author: claude
-tags: [modules, desempenho, avaliacoes, routing]
-related: [../conventions/routing.md, ../architecture/006-react-router.md]
+tags: [module, desempenho, avaliacoes, admin, sml-ui, table]
+related: [./pesquisas.md, ../conventions/routing.md, ../conventions/port-handoff.md]
 ---
 
-# Módulo Desempenho · avaliações, formulários e PDIs
+# Desempenho · Avaliações (admin)
 
-Primeira fatia migrada do Vue: o **ciclo avaliativo** da aba Avaliações, com o
-drawer de **Configurações** de exibição do ciclo.
+Lista de ciclos avaliativos do admin, fiel ao Smartleader atual e montada só com
+componentes do DS. Base da task [86ac49jh7](https://app.clickup.com/t/86ac49jh7)
+(controle de visualização de blocos da dashboard de avaliações por perfil).
 
-Admin-only, sem dispatcher de role · vive em `src/modules/admin/desempenho/`.
+Código em `src/modules/admin/performance/`.
 
-## Estrutura
+## Rota
 
-```
-src/modules/admin/desempenho/
-├── index.tsx                       · ModuleHeader com as abas + <Routes> por folha
-├── types.ts                        · EvaluationRow, EvaluationSetting, PermissionLevel
-├── nav.ts                          · folhas do módulo + quais viram aba no header
-├── lib/settingsStore.ts            · defaults + localStorage (merge defensivo)
-├── hooks/useEvaluationSettings.ts
-├── data/evaluations.ts             · mock do ciclo + formatadores de data e peso
-├── data/evaluationSettings.ts      · definição declarativa do modal
-├── components/
-│   ├── EvaluationSettingsModal.tsx   · Modal do DS
-│   └── SettingRow.tsx                · linha de configuração
-└── views/
-    ├── EvaluationsView.tsx         · a tela do ciclo avaliativo
-    └── PlaceholderView.tsx
-```
+`/performance/*`, resolvida em `PerformanceRoute` (`src/App.tsx`):
 
-## Dois níveis de aba, com papéis diferentes
+- **admin**: tudo abre o `PerformanceModule`, que tem `<Routes>` próprias. A aba
+  ativa do cabeçalho vem da folha do menu (`tabForLeaf` em `paths.ts`); as folhas
+  `ae-*` são da aba Avaliações Expressas.
+- **líder e colaborador**: `/performance/evaluations` segue no fluxo de Avaliação
+  Formal + PDI (`modules/collaborator/pdi`); as outras folhas, no placeholder.
+- **líder** também abre `/performance/evaluations/:id/…` = a dashboard da avaliação na
+  visão dele (`PerformanceModule viewer="leader"` → `EvaluationDetailView viewer`
+  fixo, sem "Visualizar como"). Entrada: botão **Acompanhar** da lista "Avaliação
+  Formal" (`collaborator/pdi/views/EvaluationListView.tsx`), só quando
+  `relation === 'leader'`. A avaliação 7650 do mock do PDI também está no mock da
+  lista do admin, pra mesma dashboard abrir pelos dois lados.
+- **colaborador** não tem dashboard (como no legado) · o Acompanhar dele segue sem ação.
 
-**Abas do `ModuleHeader`** (Formulários, Avaliações, Avaliação em Massa,
-Avaliações Expressas, PDI) são **navegação de verdade**: cada uma é uma folha com
-slug em `SUB_SLUGS.desempenho` e o clique chama `navigateToSub('desempenho', id)`.
-Deep link e menu lateral acompanham. O header é do módulo inteiro · só o corpo
-troca por folha.
+Dentro do módulo (admin):
 
-As folhas `ae-*` (Avaliação Expressa) vivem dentro do grupo no menu lateral e não
-viram aba · quando uma delas está ativa, a aba destacada é "Avaliações Expressas"
-(`tabLeafFor` em `index.tsx`).
-
-**Abas do painel** (Ciclo avaliativo · Relatórios) são o **`SubHeader` do DS**
-(`variant="tabs"`), que já entrega a linha de abas mais o card conectado abaixo ·
-a aba ativa morde a borda do painel. Estado local da view: não estão no menu
-lateral, então `useState` aqui não é roteamento soft (a proibição da invariante 16
-vale pro que o menu aponta). O `SubHeader` identifica a aba pelo `label` e marca a
-ativa com `aria-current="page"`, não com `role="tab"`.
-
-`performance` entra em `REAL_ROOTS` (`src/App.tsx`) · sem isso o `/performance/:sub`
-gerado em `PLACEHOLDER_PATHS` vence o `/performance/*` no ranking do React Router e
-o módulo nunca renderiza. `/performance` redireciona pra `/performance/forms`
-(primeira folha, mesmo alvo do clique no rail). Folha sem tela cai no placeholder,
-mantendo URL, deep link e item ativo.
-
-## Drawer de Configurações
-
-`Sheet` do DS · desliza da direita e ocupa a altura toda, aberto pelo botão
-Configurações da toolbar. Em `side="right"` o `size` é a **largura** (lg = 560px),
-não a altura · a altura total é inerente ao lado. Configurações separadas por
-divider, e o Salvar do rodapé leva `width: 100%` porque o rodapé do Sheet alinha
-as ações à direita.
-
-Edita um draft · `Cancelar` (ou fechar) descarta, `Salvar` commita. O consumidor
-passa `key={settingsRun}` pra resetar o draft a cada abertura.
-
-Conteúdo em `data/evaluationSettings.ts`, declarativo · item novo é uma entrada no
-array (chave, controle, título, subtítulo) e os defaults saem dele:
-
-| seção | itens |
+| URL | Tela |
 |---|---|
-| (sem título) | Exibir escala de desempenho nos indicadores de avaliação (toggle) |
+| `/performance/evaluations` | lista · aba de pasta Ciclo avaliativo |
+| `/performance/evaluations/reports` | aba de pasta Relatórios (estático, vence o `:evaluationId`) |
+| `/performance/evaluations/:id/results/overview` | **dashboard** da avaliação |
+| `/performance/evaluations/:id/results/reports` · `/evaluated` · `/evaluator` | não migrado |
 
-**Só exibição.** As permissões de avaliação (criar, editar, excluir, indicações,
-árvore de avaliadores) moraram aqui entre `5d31c76` e o resgate do Setup, e hoje
-vivem na aba **Avaliações** do modal Configurar Permissões
-(`../modules/setup.md`). A régua: **permissão é do Setup, exibição é da tela**.
+`?view=leader|collaborator` na dashboard = "Visualizar como" (admin é o padrão).
 
-**Estado**: `localStorage` na chave `sl-evaluation-settings`, no padrão de
-`sl-profile`/`sl-theme`. O store faz merge com os defaults · item novo entra com
-default, item removido cai fora, valor corrompido é descartado.
+## O que existe
 
-Consumidor único hoje. Se uma segunda tela ler o mesmo estado, promover o hook
-pra Context split (ver `../conventions/contexts.md`).
+- `ModuleHeader` com as 5 abas do legado (Formulários, Avaliações, Avaliação em
+  Massa, Avaliações Expressas, PDI). Só Avaliações tem tela; as outras abrem um
+  `EmptyState` de "ainda não está no Nutshell".
+- `SubHeader variant="tabs"` (Ciclo avaliativo / Relatórios) · o painel conectado
+  faz o papel do container da tabela, sem `ContentContainer` dentro.
+- `EvaluationCyclesPanel`: título + ações (Configurações, Nova Avaliação), busca,
+  filtro de status (Ativas / Inativas / Todas) e `Table size="sm"` com sort em
+  todas as colunas, `Toggle` com rótulo Sim/Não nas liberações, `DropdownMenu` em
+  Ações e `Pagination aligned-right` de 10 linhas.
+- Regras puras em `rules/evaluation-list.ts` (filtro, busca sem acento, ordenação,
+  formatação de data e meta). Mock em `data/evaluations.ts` (6 primeiras linhas =
+  print do legado).
 
-## Gotchas
+## Controle de visualização da dashboard (task 86ac49jh7)
 
-- **`Toggle` do DS já é um `<label>`** · não embrulhar num label externo, senão
-  clicar no texto liga e desliga no mesmo evento. Vale nas linhas do modal e nas
-  células da tabela.
-- **`Alert size="full-width"` engana pelo nome** · não é "ocupa a largura toda", é
-  banner de sangrar no container: zera radius e as bordas de cima e laterais,
-  deixando só a inferior. Dentro de container com padding parece quebrado. Pra
-  aviso dentro de card ou modal, usar o default `"floating"`.
-- **Aba em formato de pasta é o `SubHeader`**, não `Tabs`/`SegmentedControl` (que
-  são pill) nem `UnderlineTabs` (paleta navy da Universidade Corporativa). Ele traz
-  a linha de abas **e** o card conectado (`border-radius: 0 xl xl xl` +
-  `padding: 3xl`), então o consumidor só empilha o conteúdo dentro. Fácil de não
-  achar procurando por "tabs" · o nome não sugere abas.
+**A configuração é por avaliação** (decisão do Victor em 08/10/2026): cada ciclo
+tem a sua. O botão **Configurações** fica no topo da dashboard da avaliação
+(Overview, ao lado de Filtros e Apresentar) e abre o `DashboardVisibilitySheet`
+(`Sheet size="lg"` do DS) direto, já no perfil que está em "Visualizar como". Só
+quem pode configurar vê o botão (`canConfigureDashboard`), então o gestor não vê.
+O botão Configurações da lista de ciclos ficou só visual (não abre nada).
 
-## Escopo atual
+- Estado em `OverviewTab` (`views/EvaluationDetailView.tsx`), montado com
+  `key={evaluation.id}`: salvo + rascunho + aberto. Salvar grava no store por
+  avaliação (`saveDashboardVisibility(evaluationId, …)`), registra o evento com
+  `evaluationId` e a dashboard reflete na hora.
+- **Gotcha:** dashboard e painel são irmãos e os dois trocam com o perfil · usar
+  keys distintas (`dashboard-${viewer}` / `settings-${viewer}`). Com a mesma key,
+  o React deixava a dashboard antiga no DOM (duas dashboards na tela).
 
-Ciclo avaliativo é mock. Busca, filtro de status, ordenação e os toggles de
-liberação funcionam (controle morto seria mentira na tela), mas "Nova Avaliação" e
-o ícone de relatório da linha são inertes. Nenhum CRUD. Aba Relatórios e as demais
-folhas do módulo são placeholder.
+- Estrutura copiada do painel "Configurações" do relatório consolidado do legado
+  (`ng-app/components/development/review/reports/consolidated/ConsolidatedReportView.vue`):
+  seletor de perfil + um cartão por bloco, com sub-itens que só aparecem com o
+  bloco ligado. Visual 100% DS (`Select`, `Toggle` com `label` + `supportingText`,
+  `Button`); o cartão é só borda/raio em token.
+- **Conteúdo = blocos da dashboard**, não os do relatório: a lista vem da
+  dashboard do legado (`ng-app/components/development/review/tabs/dashboard/DashboardTab.vue`)
+  e mora em `DASHBOARD_BLOCKS` (`rules/dashboard-visibility.ts`).
+- Perfis do card: **Administrador, Gestor, Colaborador** (`leader` = Gestor). Cada
+  bloco tem `views` por perfil (rótulo + descrição da visão dele); perfil ausente
+  = o bloco não existe na dashboard dele, então nem aparece na configuração
+  (`blocksForProfile`). Recorte de dados igual ao legado: admin vê o ciclo
+  inteiro, gestor vê a equipe, colaborador vê só o que é dele.
+
+  | Bloco | Admin | Gestor | Colaborador |
+  |---|---|---|---|
+  | Indicadores (5 KPIs) | ciclo | equipe | dele |
+  | Andamento > Avaliações do ciclo | sim | sim | sim |
+  | Andamento > Ritmo do ciclo | sim | não | não |
+  | Andamento > Pendências no ciclo | não | sim | sim |
+  | Progresso por etapa | sim | sim | sim |
+  | Progresso detalhado | sim | sim | vira "Meu progresso" |
+  | Mapa de notas por avaliador (Calibração), Desligados no ciclo | sim | não | não |
+
+- **Colaborador não chega na dashboard no legado**: na `DashboardPage.vue` a aba
+  Resultados só existe pra admin e gestor (o colaborador abre em "Avaliado"). A
+  visão de colaborador do catálogo vem dos ramos de código que existem no
+  `DashboardTab.vue` mas são inalcançáveis · configurar o colaborador só faz
+  sentido se o produto abrir a dashboard pra ele (decisão do PO).
+- A tabela "Progresso por Líder" do print do card (Nota média, Percentual) é a
+  versão ANTIGA · a dashboard foi redesenhada em ago-out/2026 e hoje a tabela por
+  avaliador tem Unidade, Diretoria, Regional, Líder, Finalizadas e Engajamento.
+
+- Sobreposição a alinhar: o legado já tem, por avaliação, a flag
+  `hide_team_progress_table` ("Ocultar tabela Meu Progresso e da Minha Equipe"),
+  que esconde o Progresso detalhado de quem não é admin. Com esta configuração,
+  as duas precisam permitir · decidir com o PO se a flag migra pra cá.
+- **Indicadores e Andamento do ciclo não têm chave mestre** (`itemsOnly` no
+  catálogo, pedido do Victor em 08/10/2026): o admin escolhe peça a peça o que
+  aparece, e os sub-itens ficam sempre à vista no painel. O bloco sai da dashboard
+  só quando todos os itens estão desligados. Difere do legado (chave mestre que
+  recolhe os sub-itens) de propósito.
+- Regras puras: ausente = visível (padrão de hoje, todo mundo vê tudo);
+  sub-item visível só com o bloco pai visível (`isBlockVisible`); Salvar só
+  habilita quando a dashboard de algum perfil muda (`changedProfiles`); só admin
+  configura (`canConfigureDashboard`, cenário 3).
+- Rascunho dos três perfis é recriado do salvo a cada abertura (no clique, sem
+  effect) e sobrevive à troca de perfil no seletor; Cancelar/X/Esc descarta. O `Sheet` fica
+  montado pra manter a animação · remontar com `key` abriria sem slide.
+- Persistência mock em memória do módulo (`data/dashboard-visibility.ts`) e
+  telemetria `performance.dashboard_visibility.saved` com perfis alterados e ids
+  ocultos por perfil (`buildSavedEvent`).
+- Atenção ao Gherkin do card: o cenário 1 cita "Nota Final", que é bloco do
+  relatório, não da dashboard. Ajustar o cenário com o PO quando a lista fechar.
+
+## Dashboard da avaliação (Resultados > Overview)
+
+Fiel ao `DashboardTab.vue` atual do ng-app (spec levantado em 08/10/2026), com o
+cabeçalho do `DashboardPage.vue`: "Voltar para a Lista de Avaliações",
+"Relatórios: {nome}", menu Resultados / Avaliado / Avaliador e abas Overview /
+Relatórios. Clicar na linha da avaliação abre (`onRowClick`); o nome segue como
+`Link` pra teclado e nova aba, e "Ver dashboard" no menu de ações também abre. Chaves
+de liberação, menu de ações e o próprio link param a propagação (`stopRowClick`) ·
+o menu é portado, mas o clique sintético sobe pela árvore do React até a linha.
+
+- `views/EvaluationDetailView.tsx` · página + "Visualizar como" (`Select` no
+  `titleTrailing` do `ModuleHeader`, valor na URL).
+- `components/dashboard/EvaluationDashboard.tsx` · compõe os blocos e aplica
+  `isBlockVisible(config, viewer, id)`. Bloco oculto não renderiza: a grade de KPIs
+  é `auto-fit` (os cartões restantes dividem a linha) e o donut só fica com 30%
+  quando divide a linha com Ritmo/Pendências · sem buraco no layout (DoD).
+- Blocos: `KpiCards` (5 indicadores com popover de cálculo), `CycleStatusDonut`
+  (SVG, legenda leva ao Progresso detalhado filtrado), `CyclePaceCard` (admin),
+  `PendingActionsCard` (gestor: Minhas / Minha equipe · colaborador: Minhas),
+  `StepProgressCard`, `DetailedProgressCard` (Agrupar por e Lembrar pendentes só
+  admin), `CalibrationMapCard` e `TerminatedCard` (admin).
+- Regras puras em `rules/dashboard.ts`: `honestPercent` (100 só completo, 0 só
+  vazio), ritmo/dias restantes inclusivos, recorte por perfil
+  (`evaluatorsInScope`), agrupamento por dimensão, faixa do mapa de notas (±10pp).
+- Mock único em `data/dashboard.ts` pra qualquer avaliação · gestora = Marina
+  Couto (p03), colaborador = Rafael Nunes (p07).
+- `HubKpis` do DS NÃO serve pros KPIs: `aria-label` fixo "Indicadores da
+  universidade" e seta de navegação · cartões compostos com `Icon`/`HelpIcon`/`Tag`.
+- Tokens que não existem em runtime no Nutshell: `--sl-bg-tertiary` e
+  `--sl-warning-200` (vazios nos dois temas) · não usar.
+- **Seletor "Todos / Minhas / Minha equipe"** no topo, só na visão do gestor (legado:
+  `kpiScope`, começa em Todos). Recorta a página inteira: indicadores, donut,
+  etapas (`leaderScopes` no mock) e as linhas (`evaluatorsInScope` com
+  `PanelScope`). Em "Todos", Pendências e Progresso detalhado ganham o pill local
+  Minhas / Minha equipe (começa em Minhas, legado `progressLocalScope`); nos
+  recortes específicos o topo decide e o pill some.
+- Fora: filtros (botão visual), Apresentar/PDF, modais de detalhe de
+  KPI/etapa/avaliador, ações das tabelas, persistir o recorte do gestor
+  (o legado guarda em localStorage).
+
+## Diferenças do print que são do DS (não ajustar localmente)
+
+- Toggle azul (brand) em vez do verde do legado.
+- Menu de ações com reticências horizontais (trigger padrão do `DropdownMenu`).
+- Ícone de sort e alturas de linha/cabeçalho da `Table`.
+- Respiro do painel do `SubHeader` = 24px (o legado usa 32px).
+
+## Pendente
+
+Configurações > Geral, Nova Avaliação e os itens do menu de ações ainda são só
+visuais. Falta feedback de sucesso ao salvar (o DS não tem toast).
+
+Animação suave de abrir/fechar o menu Configurações (e todo `DropdownMenu`): fica no
+DS, registrada em `.sml-ui-pending/2026-10-08-dropdown-menu-enter-exit-animation.md`.

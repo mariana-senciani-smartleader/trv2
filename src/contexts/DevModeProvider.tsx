@@ -11,6 +11,7 @@ export function DevModeProvider({ children }: { children: ReactNode }) {
   const isDevMode = import.meta.env.DEV;
   const [showWelcome, setShowWelcome] = useState(() => isDevMode && shouldShowWelcome());
   const [modalOpen, setModalOpen] = useState(false);
+  const [siaEnabled, setSiaEnabled] = useState(true);
   const [barOpen, setBarOpen] = useState(true);
 
   function dismissWelcome() {
@@ -23,7 +24,18 @@ export function DevModeProvider({ children }: { children: ReactNode }) {
 
   return (
     <DevModeContext.Provider
-      value={{ isDevMode, showWelcome, dismissWelcome, modalOpen, setModalOpen, barOpen, openBar, closeBar }}
+      value={{
+        isDevMode,
+        showWelcome,
+        dismissWelcome,
+        modalOpen,
+        setModalOpen,
+        siaEnabled,
+        setSiaEnabled,
+        barOpen,
+        openBar,
+        closeBar,
+      }}
     >
       {children}
     </DevModeContext.Provider>

@@ -1,18 +1,26 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
-import { Routes, Route, Navigate } from 'react-router';
+import { Routes, Route, Navigate, useLocation, useParams } from 'react-router';
 import AppShell from './components/layout/AppShellConnector';
 import SuperAdminShell from './components/layout/superadmin/SuperAdminShell';
 import InicioModule from './modules/shared/inicio';
 import HierarquiaModule from './modules/shared/hierarquia';
+import ProfileModule from './modules/shared/profile';
+import TeamModule from './modules/shared/team';
+import SurveysModule from './modules/shared/surveys';
 import SmartAppsModule from './modules/admin/smartapps';
 import TreinamentoModule from './modules/admin/treinamento';
 import UniversidadeCorporativaModule from './modules/admin/universidade-corporativa';
 import RecrutamentoModule from './modules/admin/recrutamento';
 import SmartboardingModule from './modules/admin/smartboarding';
-import DesempenhoModule from './modules/admin/desempenho';
+import PerformanceModule from './modules/admin/performance';
 import SetupModule from './modules/admin/setup';
+import PdiModule from './modules/collaborator/pdi';
+import MarketplaceModule from './modules/collaborator/marketplace';
+import AdminMarketplaceModule from './modules/admin/marketplace';
+import { LoginPage } from './modules/shared/auth';
 import WhiteboardWelcomeModal from './components/devmode/WhiteboardWelcomeModal';
 import DevFloatingBar from './components/devmode/DevFloatingBar';
+import { ComponentPicker } from './components/devmode/ComponentPicker';
 import { Sia, AccountTransitionOverlay } from '@smartleader/ui';
 import type { LinkedAccount } from './contexts/LinkedAccountsContext';
 import { useLinkedAccounts } from './hooks/useLinkedAccounts';
@@ -20,20 +28,12 @@ import { useDevMode } from './hooks/useDevMode';
 import { useProfile } from './hooks/useProfile';
 import { useOnboarding } from './hooks/useOnboarding';
 import { SmartBoarding } from './modules/shared/onboarding/SmartBoarding';
-import { MODULE_SLUGS } from './config/navigation/routes';
+import { MODULE_SLUGS, resolveUcStudioRoute } from './config/navigation/routes';
+import { useNavigation } from './hooks/useNavigation';
 
 /* Slugs com módulo próprio · não geram rota placeholder (têm <Route> explícito
    abaixo · training/studio usam splat pras rotas internas). */
-const REAL_ROOTS = new Set([
-  'home',
-  'org-chart',
-  'onboarding',
-  'smartapps',
-  'training',
-  'studio',
-  'performance',
-  'setup',
-]);
+const REAL_ROOTS = new Set(['home', 'org-chart', 'onboarding', 'smartapps', 'training', 'studio', 'surveys', 'performance', 'setup']);
 
 /* Todo item de menu sem módulo dedicado renderiza o Início (preserva o default
    antigo do ModuleRouter), mas com URL própria · deep link e highlight do menu
@@ -44,6 +44,43 @@ const PLACEHOLDER_PATHS = Object.values(MODULE_SLUGS)
   .filter((slug) => !REAL_ROOTS.has(slug))
   .flatMap((slug) => [`/${slug}`, `/${slug}/:sub`]);
 
+/* Marketplace · o admin gerencia as unidades de retirada; os outros perfis veem
+   a loja. Rota estática, vence o `/gamification/:sub` do placeholder. */
+function MarketplaceRoute() {
+  const { currentProfile } = useProfile();
+  return currentProfile === 'admin' ? <AdminMarketplaceModule /> : <MarketplaceModule />;
+}
+
+/* Treinamento · no admin virou a Universidade (Admin Studio): toda folha abre
+   no /studio, então um deep link antigo de /training/… redireciona pra lá.
+   Líder e colaborador seguem no módulo Treinamento. */
+function TrainingRoute() {
+  const { currentProfile } = useProfile();
+  const { activeSubNavId } = useNavigation();
+  if (currentProfile === 'admin') {
+    return <Navigate to={resolveUcStudioRoute(activeSubNavId)} replace />;
+  }
+  return <TreinamentoModule />;
+}
+
+/* Desempenho · o admin gerencia os ciclos avaliativos (módulo com as abas do
+   legado, toda folha abre nele). Nos outros perfis, Avaliações é a Avaliação
+   Formal + PDI · líder = fluxo do Gestor (avaliando membro da equipe),
+   colaborador = Autoavaliação · e as demais folhas seguem no placeholder. O
+   líder ainda abre a dashboard da avaliação (`evaluations/:id/…`); o
+   colaborador não, como no Smartleader atual. */
+function PerformanceRoute() {
+  const { currentProfile } = useProfile();
+  const { '*': rest = '' } = useParams();
+  if (currentProfile === 'admin') return <PerformanceModule />;
+  if (rest === 'evaluations') {
+    return <PdiModule relation={currentProfile === 'leader' ? 'leader' : 'self'} />;
+  }
+  /* Gestor abre a dashboard da avaliação pelo "Acompanhar" da lista dele. */
+  if (currentProfile === 'leader' && rest.startsWith('evaluations/')) return <PerformanceModule viewer="leader" />;
+  return <InicioModule />;
+}
+
 /* Roteador de módulos · compartilhado pelo AppShell e pelo SuperAdminShell. */
 function ModuleRoutes() {
   return (
@@ -51,14 +88,18 @@ function ModuleRoutes() {
       <Route path="/" element={<Navigate to="/home" replace />} />
       <Route path="/home" element={<InicioModule />} />
       <Route path="/org-chart" element={<HierarquiaModule />} />
+      <Route path="/team/employees" element={<TeamModule />} />
       <Route path="/team/org-chart" element={<HierarquiaModule />} />
       <Route path="/team/recruitment" element={<RecrutamentoModule />} />
-      <Route path="/training/*" element={<TreinamentoModule />} />
+      <Route path="/training/*" element={<TrainingRoute />} />
       <Route path="/studio/*" element={<UniversidadeCorporativaModule />} />
       <Route path="/onboarding" element={<SmartboardingModule />} />
+      {/* Pesquisas · só o relatório e-NPS "Resultados com comentários" por ora. */}
+      <Route path="/surveys/*" element={<SurveysModule />} />
       <Route path="/smartapps" element={<SmartAppsModule />} />
-      <Route path="/performance/*" element={<DesempenhoModule />} />
+      <Route path="/performance/*" element={<PerformanceRoute />} />
       <Route path="/setup/*" element={<SetupModule />} />
+      <Route path="/gamification/marketplace" element={<MarketplaceRoute />} />
       {PLACEHOLDER_PATHS.map((path) => (
         <Route key={path} path={path} element={<InicioModule />} />
       ))}
@@ -68,7 +109,8 @@ function ModuleRoutes() {
 }
 
 export default function App() {
-  const { showWelcome } = useDevMode();
+  const location = useLocation();
+  const { showWelcome, siaEnabled } = useDevMode();
   const { switchAccount } = useLinkedAccounts();
   const { currentProfile } = useProfile();
   const { active: onboardingActive } = useOnboarding();
@@ -119,6 +161,17 @@ export default function App() {
   }, []);
 
   const isSuperadmin = currentProfile === 'superadmin';
+  const isLoginRoute = location.pathname === '/login';
+
+  /* Proposta de login · fullscreen fora do AppShell/Sia. */
+  if (isLoginRoute) {
+    return (
+      <>
+        <LoginPage />
+        <DevFloatingBar />
+      </>
+    );
+  }
 
   /* Smart Boarding assume a tela inteira · escapa do AppShell, da Sia e dos
      overlays de troca de conta. DevFloatingBar fica disponível pra trocar
@@ -134,30 +187,26 @@ export default function App() {
 
   return (
     <>
-      {isSuperadmin ? (
-        <SuperAdminShell>
-          {/* id usado pela SIA pra capturar o contexto da tela (screenContextProvider). */}
-          <div id="sl-module-content" data-module-content>
-            <ModuleRoutes />
-          </div>
-        </SuperAdminShell>
-      ) : (
-        <AppShell subHeaderVariant="none" onSwitchStart={handleSwitchStart}>
-          {/* id usado pela SIA pra capturar o contexto da tela (screenContextProvider). */}
-          <div id="sl-module-content" data-module-content>
-            <ModuleRoutes />
-          </div>
-        </AppShell>
-      )}
+      <Routes>
+        {/*
+          Perfil do colaborador · **tela cheia**, fora do AppShell: sem menu
+          lateral e sem header do sistema, funcionando como um modal de tela
+          inteira com o × como única saída (análise 86agmc1xx, rev 2).
+          A porta de entrada é "Meu Perfil", no dropdown do avatar · a app
+          continua abrindo normal na home.
+        */}
+        <Route path="/profile" element={<ProfileModule />} />
+        <Route path="/profile/:employeeId" element={<ProfileModule />} />
+        <Route path="*" element={<AppRoutes isSuperadmin={isSuperadmin} onSwitchStart={handleSwitchStart} />} />
+      </Routes>
 
-      <WhiteboardWelcomeModal
-        open={showWelcome}
-        onSelect={() => {}}
-      />
+      <WhiteboardWelcomeModal open={showWelcome} onSelect={() => {}} />
 
-      <Sia />
-
+      {/* `siaEnabled` veio da main · a SIA agora respeita o flag global. */}
+      {siaEnabled && <Sia />}
       <DevFloatingBar />
+
+      <ComponentPicker />
 
       <AccountTransitionOverlay
         departing={departing}
@@ -180,6 +229,35 @@ export default function App() {
           pointerEvents: 'none',
         }}
       />
+    </>
+  );
+}
+
+/* Shell normal do app · tudo que não é a tela cheia do perfil. */
+function AppRoutes({
+  isSuperadmin,
+  onSwitchStart,
+}: {
+  isSuperadmin: boolean;
+  onSwitchStart: (account: LinkedAccount) => void;
+}) {
+  return (
+    <>
+      {isSuperadmin ? (
+        <SuperAdminShell>
+          {/* id usado pela SIA pra capturar o contexto da tela (screenContextProvider). */}
+          <div id="sl-module-content" data-module-content>
+            <ModuleRoutes />
+          </div>
+        </SuperAdminShell>
+      ) : (
+        <AppShell subHeaderVariant="none" onSwitchStart={onSwitchStart}>
+          {/* id usado pela SIA pra capturar o contexto da tela (screenContextProvider). */}
+          <div id="sl-module-content" data-module-content>
+            <ModuleRoutes />
+          </div>
+        </AppShell>
+      )}
     </>
   );
 }

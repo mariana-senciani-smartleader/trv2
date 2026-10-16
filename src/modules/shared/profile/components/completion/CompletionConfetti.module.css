@@ -1,0 +1,71 @@
+/* Cobre a viewport inteira · a comemoração não fica presa ao banner. */
+.layer {
+  position: fixed;
+  inset: 0;
+  /* Acima do modal · o overlay do `Modal` do pacote é z-index 100, e a
+     comemoração tem que cruzar por cima dele. */
+  z-index: 400;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.piece {
+  position: absolute;
+  width: 8px;
+  height: 13px;
+  border-radius: 1px;
+  opacity: 0;
+  animation-timing-function: cubic-bezier(0.4, 0.2, 0.6, 1);
+  animation-fill-mode: forwards;
+}
+
+.round {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--sl-radius-full);
+}
+
+/* Chuva de cima. */
+.fall {
+  top: -16px;
+  animation-name: fallDown;
+}
+
+/* Bomba lateral · nasce na borda, não no topo. */
+.cannon {
+  top: auto;
+  animation-name: sideBurst;
+}
+
+@keyframes fallDown {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--drift), 100vh) rotate(var(--spin));
+  }
+}
+
+/* Sobe em diagonal, perde força e cai. */
+@keyframes sideBurst {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg);
+  }
+  35% {
+    opacity: 1;
+    transform: translate(var(--dx), var(--dy)) rotate(calc(var(--spin) * 0.35));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--dx) * 1.4), 55vh) rotate(var(--spin));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layer {
+    display: none;
+  }
+}

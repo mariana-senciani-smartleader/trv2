@@ -1,0 +1,20 @@
+.saveError {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-spacing-md);
+  padding: var(--sl-spacing-md);
+  background: var(--sl-bg-secondary);
+  color: var(--sl-text-primary);
+  border-bottom: 1px solid var(--sl-border-secondary);
+  font-size: var(--sl-text-sm);
+}
+.saveError button {
+  flex-shrink: 0;
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-md);
+  padding: var(--sl-spacing-sm);
+  background: var(--sl-bg-primary);
+  color: var(--sl-text-primary);
+  cursor: pointer;
+}

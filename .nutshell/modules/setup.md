@@ -142,9 +142,16 @@ troca de aba.
 
 As permissões de avaliação **moraram** nas Configurações do ciclo avaliativo
 (`/performance/evaluations`) entre os commits `5d31c76` e este resgate. A régua
-que ficou: **permissão é do Setup, exibição é da tela**. O drawer do Desempenho
-guarda só `show-performance-scale`, na chave `sl-evaluation-settings` · chaves
-distintas, sem migração entre as duas.
+que ficou: **permissão é do Setup, exibição é da tela**.
+
+Na integração da main o módulo `admin/desempenho` foi descartado · a main já
+trazia um `admin/performance` que monta a mesma tela com mais coisa (dashboard e
+tela de detalhe). Com ele some o drawer que guardava `show-performance-scale` na
+chave `sl-evaluation-settings` · hoje **nada fora do Setup persiste configuração
+de avaliação**. O botão "Configurações" do painel de ciclos segue inerte, como a
+main o deixou, e a configuração de exibição que existe por lá é outra coisa: o
+controle de visualização de blocos da dashboard, por perfil
+(`performance/rules/dashboard-visibility.ts`).
 
 ## Gotchas
 

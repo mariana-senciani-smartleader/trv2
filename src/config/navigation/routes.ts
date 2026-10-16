@@ -7,9 +7,9 @@
  * oferece o reverse lookup (URL → id) que o NavigationProvider usa pra derivar
  * `activeModuleId`/`activeSubNavId` a partir do `location`.
  *
- * Absorve o antigo `uc-studio-routes.ts`: as folhas da Universidade Corporativa
- * apontam pras rotas reais do Admin Studio (`/studio…`), que o React Router
- * serve via splat.
+ * Absorve o antigo `uc-studio-routes.ts`: as folhas da Universidade (no admin,
+ * dentro do Treinamento) apontam pras rotas reais do Admin Studio (`/studio…`),
+ * que o React Router serve via splat.
  *
  * Guardrail: `scripts/check-routes.mjs` garante que todo id selecionável dos
  * nav configs tem slug aqui.
@@ -129,20 +129,53 @@ export const SUB_SLUGS: Record<string, Record<string, string>> = {
   },
 };
 
-const UC_MODULE_ID = 'universidade-corporativa';
+/** Módulo legado da Universidade Corporativa (item top-level `/studio`). */
+const LEGACY_UC_MODULE_ID = 'universidade-corporativa';
+/** No admin, o Treinamento virou a Universidade: as folhas abrem no Admin Studio. */
+const STUDIO_MODULE_ID = 'treinamento';
 
 /* --- Universidade Corporativa · rotas reais do Admin Studio ------------------
  * As folhas UC não seguem o padrão `/studio/${leaf}`: apontam pras rotas que o
- * StudioRouter já entende. `tab=conteudos|pessoas` é contrato interno do studio
- * (a hub page lê o query) · mantido em PT de propósito, fora do escopo do slug. */
+ * StudioRouter já entende. `tab`/`sub` são contrato interno do studio (a hub
+ * page lê o query) · mantidos em PT de propósito, fora do escopo do slug. */
 export const UC_SUBNAV_ROUTES: Record<string, string> = {
-  'uc-academias': '/studio',
-  'uc-conteudos': '/studio?tab=conteudos',
-  'uc-pessoas': '/studio?tab=pessoas',
+  'tr-overview': '/studio',
+  'tr-relatorios': '/studio?tab=resultados&sub=relatorios',
+  'turmas': '/studio?tab=turmas',
+  'tr-turmas-validacoes': '/studio?tab=turmas&sub=validacoes',
+  'tr-conteudos': '/studio?tab=conteudos',
+  'tr-validacoes': '/studio?tab=conteudos&sub=validacoes',
+  'tr-categorias': '/studio?tab=conteudos&sub=categorias',
+  'uc-configuracoes': '/studio?tab=configuracoes',
+  'uc-universidade': '/studio',
+  'uc-academias': '/studio?tab=academias',
+  'uc-conteudos': '/studio/conteudos',
+  'uc-trilhas': '/studio/trilhas',
+  'trilhas': '/studio?tab=trilhas',
+  'tr-reacao': '/studio?tab=avaliacoes&sub=reacao',
+  'tr-eficacia': '/studio?tab=avaliacoes&sub=eficacia',
+  'facilitador': '/studio?tab=facilitador',
+  'uc-pessoas': '/studio/access',
   'uc-acesso': '/studio/access',
 };
 
 export const UC_DEFAULT_ROUTE = '/studio';
+
+export function resolveUcStudioRoute(subNavId?: string | null): string {
+  if (!subNavId) return UC_DEFAULT_ROUTE;
+  return UC_SUBNAV_ROUTES[subNavId] ?? UC_DEFAULT_ROUTE;
+}
+
+/**
+ * True quando a folha abre no Admin Studio. As `uc-*` abrem pra todos; as do
+ * Treinamento (`tr-*`, turmas, trilhas, facilitador) só no admin · líder e
+ * colaborador continuam no módulo Treinamento (`/training/…`).
+ */
+export function isStudioLeaf(parentId: string, leafId: string, profile?: string): boolean {
+  if (parentId === LEGACY_UC_MODULE_ID) return true;
+  if (parentId !== STUDIO_MODULE_ID || !(leafId in UC_SUBNAV_ROUTES)) return false;
+  return leafId.startsWith('uc-') || profile === 'admin';
+}
 
 /** True quando a URL pertence ao Admin Studio (`/studio…`). */
 export function isStudioPath(pathname: string): boolean {
@@ -151,13 +184,28 @@ export function isStudioPath(pathname: string): boolean {
 
 /** Deriva o submenu UC ativo a partir da rota do studio (deep links). */
 export function resolveUcSubNavFromPath(pathname: string, search = ''): string {
+  const params = new URLSearchParams(search);
   if (pathname === '/studio/access' || pathname === '/studio/access/') {
     return 'uc-acesso';
   }
-  const tab = new URLSearchParams(search).get('tab');
-  if (tab === 'conteudos') return 'uc-conteudos';
-  if (tab === 'pessoas') return 'uc-pessoas';
-  return 'uc-academias';
+  if (pathname === '/studio/conteudos' || pathname === '/studio/conteudos/') {
+    return params.get('sub') === 'validacoes' ? 'tr-validacoes' : params.get('sub') === 'categorias' ? 'tr-categorias' : 'tr-conteudos';
+  }
+  if (pathname === '/studio/trilhas' || pathname === '/studio/trilhas/') {
+    return 'trilhas';
+  }
+  const tab = params.get('tab');
+  if (tab === 'trilhas') return 'trilhas';
+  if (tab === 'avaliacoes') return params.get('sub') === 'eficacia' ? 'tr-eficacia' : 'tr-reacao';
+  if (tab === 'facilitador') return 'facilitador';
+  if (/\/analytics\/?$/.test(pathname)) return params.get('sub') === 'overview' ? 'tr-overview' : 'tr-relatorios';
+  if (tab === 'relatorios' || params.get('sub') === 'relatorios') return 'tr-relatorios';
+  if (tab === 'turmas') return params.get('sub') === 'validacoes' ? 'tr-turmas-validacoes' : 'turmas';
+  if (tab === 'conteudos') return params.get('sub') === 'validacoes' ? 'tr-validacoes' : params.get('sub') === 'categorias' ? 'tr-categorias' : 'tr-conteudos';
+  if (tab === 'configuracoes') return 'uc-configuracoes';
+  if (tab === 'academias') return 'uc-academias';
+  if (/^\/studio\/academy\/(?!studio-university)/.test(pathname)) return 'uc-academias';
+  return pathname === '/studio' || pathname === '/studio/' ? 'tr-overview' : 'uc-universidade';
 }
 
 /** id de módulo top-level → path absoluto (`/home`, `/studio`, …). */
@@ -166,10 +214,10 @@ export function pathForModule(moduleId: string): string {
   return slug ? `/${slug}` : '/home';
 }
 
-/** (parent, folha) → path absoluto. UC é especial (rotas do studio). */
-export function pathForSub(parentId: string, leafId: string): string {
-  if (parentId === UC_MODULE_ID) {
-    return UC_SUBNAV_ROUTES[leafId] ?? UC_DEFAULT_ROUTE;
+/** (parent, folha) → path absoluto. Folhas do studio são especiais (ver `isStudioLeaf`). */
+export function pathForSub(parentId: string, leafId: string, profile?: string): string {
+  if (isStudioLeaf(parentId, leafId, profile)) {
+    return resolveUcStudioRoute(leafId);
   }
   const parentSlug = MODULE_SLUGS[parentId];
   const leafSlug = SUB_SLUGS[parentId]?.[leafId];
@@ -196,10 +244,10 @@ function firstLeafId(items: SubMenuItem[]): string | null {
  * primeiro leaf da lista · o root de um item com filhos geralmente não tem tela
  * própria. Sem submenu, vai pro path do próprio módulo.
  */
-export function pathForNavItem(item: NavItemData): string {
+export function pathForNavItem(item: NavItemData, profile?: string): string {
   if (item.subMenu && item.subMenu.length > 0) {
     const leaf = firstLeafId(item.subMenu);
-    if (leaf) return pathForSub(item.id, leaf);
+    if (leaf) return pathForSub(item.id, leaf, profile);
   }
   return pathForModule(item.id);
 }
@@ -229,7 +277,7 @@ export interface ResolvedNav {
 export function resolveNavFromPath(pathname: string, search = ''): ResolvedNav {
   if (isStudioPath(pathname)) {
     return {
-      activeModuleId: UC_MODULE_ID,
+      activeModuleId: STUDIO_MODULE_ID,
       activeSubNavId: resolveUcSubNavFromPath(pathname, search),
     };
   }

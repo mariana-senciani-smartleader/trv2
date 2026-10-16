@@ -25,6 +25,7 @@ export interface FilterState {
   celula: Set<string>;
   turno: Set<string>;
   tempoCasa: Set<string>;
+  tempoCargo: Set<string>;
 }
 
 export function emptyFilterState(): FilterState {
@@ -40,5 +41,6 @@ export function emptyFilterState(): FilterState {
     celula: new Set(),
     turno: new Set(),
     tempoCasa: new Set(),
+    tempoCargo: new Set(),
   };
 }

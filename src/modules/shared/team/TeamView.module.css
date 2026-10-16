@@ -1,0 +1,21 @@
+.body {
+  padding: var(--sl-spacing-3xl) var(--sl-spacing-4xl) var(--sl-spacing-6xl);
+}
+
+.sectionTitle {
+  margin: 0 0 var(--sl-spacing-xl);
+  font-family: var(--sl-font-family-display);
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-semibold);
+  line-height: 24px;
+  color: var(--sl-text-primary);
+}
+
+/* `auto-fill` com piso de 260px · a tela tem 175 cards e a coluna precisa
+   caber o medidor triplo sem espremer os rótulos. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  align-items: stretch;
+  gap: var(--sl-spacing-2xl);
+}

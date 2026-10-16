@@ -41,11 +41,15 @@
   --sl-bg-tertiary: hsl(var(--accent));
   --sl-bg-quaternary: hsl(var(--secondary));
 
-  /* ── Text · idem · acompanha foreground/muted-foreground do tema local. ── */
+  /* ── Text · hierarquia real (nao colapsar secondary=primary).
+     secondary-foreground dos temas dark (~70-75% L) le melhor que
+     muted-foreground (~45-50% L) em labels/meta do AcademyShowcase.
+     quaternary sobe pro mesmo nivel · muted puro fica ilegivel em
+     cards escuros (statLabel, titleSecondary). ── */
   --sl-text-primary: hsl(var(--foreground));
-  --sl-text-secondary: hsl(var(--foreground));
-  --sl-text-tertiary: hsl(var(--muted-foreground));
-  --sl-text-quaternary: hsl(var(--muted-foreground));
+  --sl-text-secondary: hsl(var(--secondary-foreground));
+  --sl-text-tertiary: hsl(var(--secondary-foreground));
+  --sl-text-quaternary: hsl(var(--secondary-foreground));
 
   /* ── Borders · usam o `--border` do tema local. ── */
   --sl-border-primary: hsl(var(--border));

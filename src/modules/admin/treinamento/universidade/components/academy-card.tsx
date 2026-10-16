@@ -2,7 +2,7 @@
 import React from "react"
 
 import { GripVertical } from "lucide-react"
-import { AcademyCard as DSAcademyCard } from "@smartleader/ui"
+import { AcademyCard as DSAcademyCard } from './compat/UniversityCards'
 import type { Academy } from "@/lib/academy-data"
 
 interface AcademyCardProps {
