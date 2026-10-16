@@ -2,13 +2,14 @@ import { useState, type ReactNode } from 'react';
 import {
   Button,
   DatePicker,
+  HelpIcon,
   Icon,
   Input,
   Modal,
+  SectionLabel,
   Select,
   SiaTextEditor,
   Toggle,
-  Tooltip,
 } from '@smartleader/ui';
 import styles from './ExpressEvaluationModal.module.css';
 
@@ -103,13 +104,15 @@ const RELATION_ROWS: { key: keyof EvaluationRelations; label: string }[] = [
   { key: 'peerToPeer', label: 'Pares → Pares' },
 ];
 
-/* Label com ícone de info + tooltip · mesmo padrão do FlagRow
-   (VisibilityFlagsPanel) · o "i" é focável por teclado.
+/* Rótulo de campo com ajuda · o ícone é o `HelpIcon` do DS, que já é o "i"
+   focável com Tooltip. O que sobra de local aqui é só o `<label htmlFor>`:
+   `Input` e `Select` têm `label`, mas nenhum dos dois tem slot de ajuda no
+   rótulo (só o `SectionLabel` tem `helpText`, e ele é um `<div>`, não um
+   label). Pedido registrado em `.sml-ui-pending/`.
 
-   O `<label htmlFor>` embrulha SÓ o texto, não o ícone: o nome acessível de um
-   label vem do conteúdo dele, incluindo o `aria-label` dos descendentes · com o
-   "i" dentro, o campo passaria a se chamar "Limite para finalização Prazo
-   máximo de dias para realização da avaliação". */
+   O `<label>` embrulha SÓ o texto, nunca o ícone: o nome acessível de um label
+   vem do conteúdo dele, incluindo o `aria-label` dos descendentes · com o "i"
+   dentro, o campo passaria a se chamar "Limite para finalização Ajuda". */
 function LabelWithInfo({
   htmlFor,
   label,
@@ -122,18 +125,7 @@ function LabelWithInfo({
   return (
     <span className={styles.fieldLabel}>
       <label htmlFor={htmlFor}>{label}</label>
-      <span className={styles.infoWrap}>
-        <Tooltip text={tooltip} side="top" arrow>
-          <span
-            className={styles.infoIcon}
-            tabIndex={0}
-            role="img"
-            aria-label={tooltip}
-          >
-            <Icon name="info-circle" variant="single" size={14} strokeWidth={1.75} />
-          </span>
-        </Tooltip>
-      </span>
+      <HelpIcon text={tooltip} side="top" arrow size={14} />
     </span>
   );
 }
@@ -175,10 +167,10 @@ export function ExpressEvaluationModal({
     onClose();
   }
 
-  /* Salvar vive no `actions` do Modal, não no fim do formulário · com
-     `maxHeight` o DS prende header e ações e rola só o corpo, então a ação fica
-     sempre visível. O `actionsType` default (`horizontalFill`) põe `flex: 1 0 0`
-     na ação, o que dá a largura cheia do Figma sem CSS local. */
+  /* As ações vivem no `actions` do Modal, não no fim do formulário · com
+     `maxHeight` o DS prende header e rodapé e rola só o corpo, então elas ficam
+     sempre visíveis. O `actionsType` default (`horizontalFill`) põe
+     `flex: 1 0 0` em cada uma, então as duas dividem a largura sem CSS local. */
   return (
     <Modal
       open={open}
@@ -188,9 +180,14 @@ export function ExpressEvaluationModal({
       maxHeight="viewport"
       divider
       actions={
-        <Button variant="primary" onClick={handleSave}>
-          Salvar
-        </Button>
+        <>
+          <Button variant="secondary" onClick={onClose}>
+            Cancelar
+          </Button>
+          <Button variant="primary" onClick={handleSave}>
+            Salvar
+          </Button>
+        </>
       }
     >
       <div className={styles.form}>
@@ -204,7 +201,13 @@ export function ExpressEvaluationModal({
           placeholder="Dê um nome para esta automação"
         />
 
-        {/* Descrição · editor rich-text canônico do repo */}
+        {/* Descrição · editor rich-text canônico do repo.
+
+            O rótulo fica local de propósito, e NÃO é um `SectionLabel`: ele
+            está no meio dos rótulos de campo, que o `Input` desenha em
+            `font-medium`, e o `SectionLabel` é `font-semibold` (é rótulo de
+            seção, não de campo). O `SiaTextEditor` não tem prop `label`, então
+            o nome acessível dele vem do `aria-label` logo abaixo. */}
         <div className={styles.field}>
           <span className={styles.fieldLabel}>
             Descrição
@@ -227,9 +230,14 @@ export function ExpressEvaluationModal({
           />
         </div>
 
-        {/* Relações */}
+        {/* Relações.
+
+            Os títulos de seção são o `SectionLabel` do DS. Ele renderiza um
+            `<div>`, então os `role="heading"` + `aria-level` preservam o outline
+            de cabeçalho que os `<h3>` davam antes · o componente espalha
+            atributos nativos na root, então isso não é override de estilo. */}
         <section className={styles.section}>
-          <h3 className={styles.sectionTitle}>Relações</h3>
+          <SectionLabel title="Relações" role="heading" aria-level={3} />
           <div className={styles.relationsList}>
             {RELATION_ROWS.map((row) => (
               <Toggle
@@ -391,7 +399,7 @@ export function ExpressEvaluationModal({
 
         {/* Visualização do relatório */}
         <section className={styles.section}>
-          <h3 className={styles.sectionTitle}>Visualização do relatório</h3>
+          <SectionLabel title="Visualização do relatório" role="heading" aria-level={3} />
           <Toggle
             label="Bloquear visualização do relatório"
             supportingText="Quando ativo, apenas o administrador acessa os resultados. O colaborador e o líder não conseguem visualizar nem habilitar o relatório individual."
@@ -402,7 +410,7 @@ export function ExpressEvaluationModal({
 
         {/* Segmentação · empty (só o trigger, sem chips) */}
         <section className={styles.section}>
-          <h3 className={styles.sectionTitle}>Segmentação</h3>
+          <SectionLabel title="Segmentação" role="heading" aria-level={3} />
           <div className={styles.filterRow}>
             <Button
               variant="secondary"
@@ -415,7 +423,7 @@ export function ExpressEvaluationModal({
 
         {/* Competências · empty */}
         <section className={styles.section}>
-          <h3 className={styles.sectionTitle}>Competências</h3>
+          <SectionLabel title="Competências" role="heading" aria-level={3} />
           <div className={styles.filterRow}>
             <Button variant="secondary">Competências</Button>
           </div>
@@ -423,7 +431,7 @@ export function ExpressEvaluationModal({
 
         {/* Classificação final · empty */}
         <section className={styles.section}>
-          <h3 className={styles.sectionTitle}>Classificação final</h3>
+          <SectionLabel title="Classificação final" role="heading" aria-level={3} />
           <div className={styles.filterRow}>
             <Button variant="secondary">Classificação final</Button>
           </div>

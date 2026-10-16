@@ -10,9 +10,14 @@
   gap: var(--sl-spacing-sm);
 }
 
+/* Rótulo de campo · reproduz o label que o `Input` do DS desenha (text-sm +
+   medium + text-secondary). Existe porque `SiaTextEditor` não tem prop `label`
+   e porque `Input`/`Select` não têm slot de ajuda no rótulo · pedido aberto em
+   `.sml-ui-pending/2026-10-16-field-label-help-slot.md`. */
 .fieldLabel {
   display: inline-flex;
   align-items: center;
+  gap: var(--sl-spacing-xs);
   font-size: var(--sl-text-sm);
   font-weight: var(--sl-font-medium);
   color: var(--sl-text-secondary);
@@ -22,18 +27,11 @@
   color: var(--sl-text-brand-primary, var(--sl-brand-600));
 }
 
-/* ─── Seções (título bold puro · não é card) ─── */
+/* ─── Seções (só o empilhamento · o título é o `SectionLabel` do DS) ─── */
 .section {
   display: flex;
   flex-direction: column;
   gap: var(--sl-spacing-md);
-}
-
-.sectionTitle {
-  margin: 0;
-  font-size: var(--sl-text-md);
-  font-weight: var(--sl-font-semibold);
-  color: var(--sl-text-primary);
 }
 
 .relationsList {
@@ -80,30 +78,8 @@
   max-width: 140px;
 }
 
-/* ─── Ícone de info + tooltip (padrão do FlagRow · VisibilityFlagsPanel) ─── */
-.infoWrap {
-  display: inline-flex;
-  align-items: center;
-  margin-left: var(--sl-spacing-xs);
-  vertical-align: middle;
-  color: var(--sl-text-quaternary);
-}
-
-.infoIcon {
-  display: inline-flex;
-  align-items: center;
-  border-radius: var(--sl-radius-xs);
-  cursor: help;
-}
-
-.infoIcon:hover {
-  color: var(--sl-text-secondary);
-}
-
-.infoIcon:focus-visible {
-  outline: 2px solid var(--sl-brand-600);
-  outline-offset: 2px;
-}
+/* O ícone de info saiu daqui · é o `HelpIcon` do DS, que já traz o "i" focável,
+   o tooltip, o hover e o anel de foco. */
 
 /* ─── Seções de filtro (estáticas · só o trigger) ─── */
 .filterRow {
