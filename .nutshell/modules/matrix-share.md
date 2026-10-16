@@ -1,0 +1,41 @@
+---
+title: Matrizes · compartilhamento (protótipo)
+updated: 2026-10-15
+author: raphael
+tags: [modules, potencial, matrizes, protótipo]
+related: [matrix-production.md]
+---
+
+# Matrizes · compartilhamento
+
+Protótipo da proposta do card ClickUp `86akajpem` ("Tornar mais clara a lógica de compartilhamento e visualização da matriz", cliente Copastur). Branch `feat/potential-matrix-share`, worktree `nutshell-wt-matrix-share`, porta 5190. Regras e permissões da produção em [matrix-production.md](matrix-production.md).
+
+## Onde está
+
+- Rota `/potential/matrices` (admin). Outros perfis seguem no placeholder do Início. `/potential/succession` mostra "ainda não está no Nutshell".
+- Código em `src/modules/admin/potential/`:
+  - `data/people.ts` · pessoas, hierarquia (`leaderId`), colíderes, quem tem resultado, administradores comuns. Cada pessoa tem `photo`, do pack de avatares do DS (`sml-ui/apps/nutbook/public/assets/avatars/`), copiado para `public/assets/avatars/`; 12 fotos entraram em 16/10/2026.
+  - `data/matrices.ts` · lista de matrizes e o compartilhamento já salvo.
+  - `rules/share.ts` · tipos, quem ocupa cada papel (`relationsOf`, `roleCoverage`), regra + exceções → flags (`expandRows`), acessos efetivos (`computeGrants`), leitura por pessoa, diff entre salvo e rascunho, cascata dos administradores.
+  - `components/MatrixShareModal/` · modal com 3 abas e o passo de revisão.
+
+## Desenho atual · regra por papel + exceções (15/10/2026)
+
+Aplicado do canvas "Compartilhar matriz · nova proposta". Substituiu a primeira versão (um seletor por avaliado e por papel).
+
+1. **Quem vê o resultado** (`RuleView`): uma linha por papel (O próprio avaliado, Líder direto, Colíder, Líder indireto) com `SegmentedControl` Não vê / Vê / Vê e calibra e quantos avaliados o papel cobre. Toggle "Não liberar avaliados sem resultado" com a contagem. Card de Exceções. A prévia do acesso (coluna à direita) saiu em 15/10/2026 para deixar o modal leve (880px); quem recebe o acesso fica na aba Por pessoa.
+2. **Exceções** (`ExceptionsView`), lista e detalhe (alternativa C do canvas "Exceções do compartilhamento · alternativas", 16/10/2026): à esquerda a busca "Adicionar avaliado" e a lista de quem tem exceção, com "N papéis alterados"; à direita o avaliado selecionado com os quatro papéis em grade Papel · Regra · Acesso: quem ocupa o papel, o acesso da regra numa coluna de contexto e um `SegmentedControl` Não vê / Vê / Vê e calibra. Escolher o mesmo valor da regra devolve o papel para a regra; outro valor vira exceção (não há mais adicionar/remover papel). Uma exceção por avaliado. Avaliado sem papel alterado fica na lista, mas não conta nem é salvo. O próprio avaliado só tem Não vê / Vê. Exceção que a regra alcança depois (mesmo valor) deixa de contar.
+3. **Por pessoa** e **Administradores**: como na primeira versão.
+4. **Revisão** (`ShareReview`): ganham / perdem acesso / exceções, a regra alterada (de → para) e quem é afetado, contando pessoas reais.
+
+Modelo: `MatrixShareState = { rule, exceptions, admins, skipWithoutResult }`, com `ShareException = { evaluateeId, entries: { role, access }[] }`. `expandRows` transforma regra + exceções nas flags por avaliado da produção, então o diff e a leitura por pessoa continuam os mesmos. Exceção sem papel (`entries` vazio) não entra no salvo.
+
+## Premissas que dependem do backend
+
+- Guardar regra + exceções é um modelo novo. O backend guarda flags por avaliado; ou passa a guardar a regra, ou o front expande ao salvar (como o protótipo faz).
+- Indireto = até 3 níveis acima do líder direto (`INDIRECT_DEPTH`). Na produção a lista de matrizes usa 1 nível e a lista de avaliados usa 3.
+- O protótipo assume que o acesso real segue as flags. Hoje o backend não confere o vínculo em `getUser` e não lê `edit_*` na calibração (ver divergências em `matrix-production.md`).
+
+## Fora do escopo
+
+Editar, Copiar, Remover e Criar matriz não fazem nada. O estado salvo vive em memória e some no reload.

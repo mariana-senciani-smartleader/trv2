@@ -13,6 +13,7 @@ import UniversidadeCorporativaModule from './modules/admin/universidade-corporat
 import RecrutamentoModule from './modules/admin/recrutamento';
 import SmartboardingModule from './modules/admin/smartboarding';
 import PerformanceModule from './modules/admin/performance';
+import PotentialModule from './modules/admin/potential';
 import PdiModule from './modules/collaborator/pdi';
 import MarketplaceModule from './modules/collaborator/marketplace';
 import AdminMarketplaceModule from './modules/admin/marketplace';
@@ -32,7 +33,7 @@ import { useNavigation } from './hooks/useNavigation';
 
 /* Slugs com módulo próprio · não geram rota placeholder (têm <Route> explícito
    abaixo · training/studio usam splat pras rotas internas). */
-const REAL_ROOTS = new Set(['home', 'org-chart', 'onboarding', 'smartapps', 'training', 'studio', 'surveys', 'performance']);
+const REAL_ROOTS = new Set(['home', 'org-chart', 'onboarding', 'smartapps', 'training', 'studio', 'surveys', 'performance', 'potential']);
 
 /* Todo item de menu sem módulo dedicado renderiza o Início (preserva o default
    antigo do ModuleRouter), mas com URL própria · deep link e highlight do menu
@@ -80,6 +81,14 @@ function PerformanceRoute() {
   return <InicioModule />;
 }
 
+/* Potencial · só o admin tem tela (compartilhamento das matrizes); os outros
+   perfis seguem no placeholder. */
+function PotentialRoute() {
+  const { currentProfile } = useProfile();
+  if (currentProfile === 'admin') return <PotentialModule />;
+  return <InicioModule />;
+}
+
 /* Roteador de módulos · compartilhado pelo AppShell e pelo SuperAdminShell. */
 function ModuleRoutes() {
   return (
@@ -97,6 +106,7 @@ function ModuleRoutes() {
       <Route path="/surveys/*" element={<SurveysModule />} />
       <Route path="/smartapps" element={<SmartAppsModule />} />
       <Route path="/performance/*" element={<PerformanceRoute />} />
+      <Route path="/potential/*" element={<PotentialRoute />} />
       <Route path="/gamification/marketplace" element={<MarketplaceRoute />} />
       {PLACEHOLDER_PATHS.map((path) => (
         <Route key={path} path={path} element={<InicioModule />} />

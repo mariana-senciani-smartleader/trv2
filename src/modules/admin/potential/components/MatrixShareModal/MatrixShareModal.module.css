@@ -1,0 +1,500 @@
+.body {
+  display: flex;
+  flex-direction: column;
+  /* Respiro entre as abas e o conteúdo. */
+  gap: var(--sl-spacing-4xl);
+}
+
+.tabBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-3xl);
+}
+
+.lead {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}
+
+.leadStrong {
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-secondary);
+}
+
+.muted {
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-quaternary);
+}
+
+/* --- Resultado dos avaliados ------------------------------------------- */
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-spacing-lg);
+  flex-wrap: wrap;
+}
+
+.search {
+  width: 360px;
+  max-width: 100%;
+}
+
+.bulkBar {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  flex-wrap: wrap;
+  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
+  border-radius: var(--sl-radius-lg);
+  background: var(--sl-bg-secondary);
+}
+
+.bulkLabel {
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-secondary);
+}
+
+.bulkSelect {
+  width: 200px;
+}
+
+.evaluatee {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sl-spacing-xs);
+}
+
+.accessCell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xs);
+  min-width: 140px;
+}
+
+.alignStart {
+  align-self: flex-start;
+}
+
+.holderGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xs);
+}
+
+.holderRole {
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-tertiary);
+}
+
+.holderList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.holders {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+}
+
+/* --- Por pessoa com acesso -------------------------------------------- */
+
+.split {
+  display: grid;
+  /* Metade cada, menos 32px na lista (que vão pro detalhe). */
+  grid-template-columns: calc((100% - var(--sl-spacing-xl)) / 2 - 32px) minmax(0, 1fr);
+  gap: var(--sl-spacing-xl);
+  align-items: start;
+}
+
+.splitList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+}
+
+.splitDetail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-lg);
+}
+
+.detailHeader {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-sm);
+}
+
+.detailSummary {
+  margin: 0;
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.selectedRow {
+  background: var(--sl-brand-50);
+}
+
+/* --- Revisão ---------------------------------------------------------- */
+
+.reviewTotals {
+  display: flex;
+  gap: var(--sl-spacing-sm);
+  flex-wrap: wrap;
+}
+
+.reviewList {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-lg);
+}
+
+.reviewItem {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: var(--sl-spacing-xl);
+  padding: var(--sl-spacing-lg) var(--sl-spacing-xl);
+}
+
+.reviewItem + .reviewItem {
+  border-top: 1px solid var(--sl-border-secondary);
+}
+
+.reviewKinds {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xs);
+}
+
+.reviewKind {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-secondary);
+}
+
+.reviewGain {
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-success-700);
+}
+
+.reviewLose {
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-error-700);
+}
+
+.reviewAdmins {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xs);
+}
+
+.reviewAdminsTitle {
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+@media (max-width: 900px) {
+  .split,
+  .reviewItem {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* --- Regra por papel ------------------------------------------------- */
+
+
+.ruleMain {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-3xl);
+}
+
+.sectionHead {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sl-spacing-xs);
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+  background: var(--sl-bg-primary);
+}
+
+.cardPadded {
+  padding: var(--sl-spacing-2xl);
+}
+
+.roleRow {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-xl);
+  padding: var(--sl-spacing-2xl);
+}
+
+.roleRow + .roleRow {
+  border-top: 1px solid var(--sl-border-secondary);
+}
+
+.roleIcon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-md);
+  color: var(--sl-text-secondary);
+}
+
+.roleText {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.roleLabel {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.roleHint {
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}
+
+.exceptionsCard {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--sl-spacing-xl);
+}
+
+
+
+
+.metric {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xs);
+  padding: var(--sl-spacing-lg);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-lg);
+}
+
+.metricValue {
+  font-size: var(--sl-text-xl);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.metricLabel {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+}
+
+.metricGain {
+  color: var(--sl-success-700);
+}
+
+.metricLose {
+  color: var(--sl-error-700);
+}
+
+
+
+
+
+/* --- Exceções · lista e detalhe ------------------------------------- */
+
+.exceptionsSplit {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: var(--sl-spacing-3xl);
+  align-items: start;
+}
+
+.exceptionsList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-lg);
+}
+
+.personList {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+  overflow: hidden;
+}
+
+.personList li + li {
+  border-top: 1px solid var(--sl-border-secondary);
+}
+
+.personItem,
+.personItemActive {
+  display: flex;
+  width: 100%;
+  padding: var(--sl-spacing-lg) var(--sl-spacing-xl);
+  border: 0;
+  background: var(--sl-bg-primary);
+  text-align: left;
+  cursor: pointer;
+}
+
+.personItem:hover {
+  background: var(--sl-bg-secondary);
+}
+
+.personItemActive {
+  background: var(--sl-brand-50);
+}
+
+.personItem:focus-visible,
+.personItemActive:focus-visible {
+  outline: 2px solid var(--sl-brand-600);
+  outline-offset: -2px;
+}
+
+.exceptionDetail {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+  background: var(--sl-bg-primary);
+}
+
+.exceptionDetailHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-spacing-lg);
+  padding: var(--sl-spacing-xl) var(--sl-spacing-2xl);
+}
+
+/* Papel · Regra · Acesso, mesma grade no cabeçalho e nas linhas. */
+.detailHeader,
+.detailRole {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 88px 264px;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+  padding: var(--sl-spacing-xl) var(--sl-spacing-2xl);
+}
+
+.detailHeader {
+  padding-top: var(--sl-spacing-md);
+  padding-bottom: var(--sl-spacing-md);
+  background: var(--sl-bg-secondary);
+  border-bottom: 1px solid var(--sl-border-secondary);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-tertiary);
+}
+
+.detailRule {
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}
+
+.detailRole + .detailRole {
+  border-top: 1px solid var(--sl-border-secondary);
+}
+
+.detailRoleLabel,
+.detailRoleLabelMuted {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+/* Papel que segue a regra fica em segundo plano. */
+.detailRoleLabelMuted {
+  color: var(--sl-text-quaternary);
+}
+
+/* --- Exceções ------------------------------------------------------- */
+
+/* --- Revisão (complementos) ----------------------------------------- */
+
+.reviewMetrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sl-spacing-lg);
+}
+
+.reviewSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+}
+
+.ruleChange {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  padding: var(--sl-spacing-lg) var(--sl-spacing-xl);
+}
+
+.ruleChange + .ruleChange {
+  border-top: 1px solid var(--sl-border-secondary);
+}
+
+.ruleChangeLabel {
+  flex: 1 1 auto;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-secondary);
+}
+
+.ruleChangeArrow {
+  color: var(--sl-text-quaternary);
+}
+
+@media (max-width: 900px) {
+  .reviewMetrics {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .roleRow,
+  .exceptionsCard {
+    flex-wrap: wrap;
+  }
+}

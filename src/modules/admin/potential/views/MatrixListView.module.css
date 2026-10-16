@@ -1,0 +1,35 @@
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-lg);
+  max-width: var(--sl-container-max-width);
+  margin: var(--sl-spacing-lg) auto 0;
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+}
+
+.search {
+  width: 280px;
+}
+
+.name {
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-primary);
+}
+
+.format {
+  display: inline-grid;
+  width: 28px;
+  height: 28px;
+  gap: 1px;
+  padding: 1px;
+  background: var(--sl-border-primary);
+}
+
+.formatCell {
+  background: var(--sl-bg-primary);
+}
