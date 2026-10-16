@@ -24,6 +24,7 @@ import {
 } from "@/lib/studio/studio-access"
 import type { Invitation, MemberRole, ShareLink } from "@/lib/studio/studio-types"
 import { useFocusTrap } from "@/lib/use-focus-trap"
+import styles from './invite-modal.module.css'
 
 interface InviteModalProps {
   open: boolean
@@ -62,7 +63,7 @@ export function InviteModal({ open, onClose, onChange, initialTab = "email" }: I
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center"
+      className={styles.overlay}
       role="dialog"
       aria-modal="true"
       aria-labelledby="invite-modal-title"

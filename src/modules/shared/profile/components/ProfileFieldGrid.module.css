@@ -1,0 +1,63 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sl-spacing-2xl) var(--sl-spacing-3xl);
+  margin: 0;
+}
+
+.field {
+  min-width: 0;
+}
+
+.label {
+  margin: 0 0 var(--sl-spacing-xs);
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  line-height: 20px;
+  color: var(--sl-text-secondary);
+}
+
+/* Linha do valor · valor e apoio na mesma altura, com o `·` no meio.
+   `wrap` porque em coluna estreita o apoio desce em vez de espremer a data. */
+.valueRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  /* Folga curta: o apoio tem que caber ao lado do valor na coluna estreita da
+     grade, senão ele quebra pra segunda linha, a célula cresce e empurra a
+     linha seguinte · era o que afastava a "Matrícula" do resto. */
+  gap: var(--sl-spacing-xs);
+  margin: 0;
+  min-width: 0;
+}
+
+.value {
+  min-width: 0;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-regular);
+  line-height: 24px;
+  color: var(--sl-text-primary);
+  overflow-wrap: anywhere;
+}
+
+.valueEmpty {
+  color: var(--sl-text-quaternary);
+}
+
+.divider,
+.suffix {
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-regular);
+  line-height: 24px;
+  color: var(--sl-text-quaternary);
+  white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

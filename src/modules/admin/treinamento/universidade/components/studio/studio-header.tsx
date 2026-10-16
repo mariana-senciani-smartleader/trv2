@@ -25,12 +25,12 @@ const ACCOUNT_NAV_LINKS: StudioNavLink[] = [
     icon: <Shield className="h-3.5 w-3.5 text-muted-foreground" />,
   },
   {
-    href: "/studio?tab=pessoas&invite=1",
+    href: "/studio/access?invite=1",
     label: "Convidar pessoas",
     icon: <Mail className="h-3.5 w-3.5 text-muted-foreground" />,
   },
   {
-    href: "/studio?tab=configuracoes",
+    href: "/studio/academy/studio-university",
     label: "Configurações",
     icon: <Settings className="h-3.5 w-3.5 text-muted-foreground" />,
   },

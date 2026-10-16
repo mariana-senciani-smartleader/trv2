@@ -1,11 +1,51 @@
 
 import Image from "next/image"
-import { useRef } from "react"
+import { useEffect, useRef } from "react"
 import { CountPill, Popover } from "@smartleader/ui"
 import { Users, ImagePlus } from "lucide-react"
 import { IconPicker, renderLucideIcon } from "@/components/studio/icon-picker"
 import type { Company } from "@/lib/academy-data"
+import { DEFAULT_HERO_STATS } from "@/lib/studio/landing-item-fields"
 
+/** Vars HSL do tema local · copiadas pro portal do Popover (escapa do wrapper). */
+const THEME_VAR_KEYS = [
+  "--background",
+  "--foreground",
+  "--card",
+  "--card-foreground",
+  "--popover",
+  "--popover-foreground",
+  "--primary",
+  "--primary-foreground",
+  "--secondary",
+  "--secondary-foreground",
+  "--muted",
+  "--muted-foreground",
+  "--accent",
+  "--accent-foreground",
+  "--border",
+  "--input",
+  "--ring",
+] as const
+
+function stampRecommendationsPopoverTheme() {
+  const inner = document.querySelector("[data-uc-recommendations-popover]")
+  const panel = inner?.closest('[role="dialog"]') as HTMLElement | null
+  if (!panel) return
+
+  panel.classList.add("universidade-root")
+  panel.style.maxWidth = "min(960px, 95vw)"
+
+  const source = (document.querySelector(".uc-page-wrapper") ??
+    document.querySelector(".universidade-root:not([role='dialog'])")) as HTMLElement | null
+  if (!source) return
+
+  const computed = getComputedStyle(source)
+  for (const key of THEME_VAR_KEYS) {
+    const value = computed.getPropertyValue(key).trim()
+    if (value) panel.style.setProperty(key, value)
+  }
+}
 export interface UniversityHeroSectionProps {
   /** Título principal. Suporta quebra de linha (Universidade\nCorporativa). */
   title?: string
@@ -44,13 +84,13 @@ export interface UniversityHeroSectionProps {
   onStatsChange?: (next: { label: string; value: string; icon?: string }[]) => void
   /** Callback quando o usuário troca a imagem de fundo. */
   onBackgroundImageChange?: (dataUrl: string) => void
+  /** Oculta o título (chave `hero.title` no rail). */
+  hideTitle?: boolean
+  /** Oculta o subtítulo (chave `hero.subtitle` no rail). */
+  hideSubtitle?: boolean
 }
 
-const DEFAULT_STATS: { label: string; value: string; icon?: string }[] = [
-  { label: "Conteúdo", value: "155" },
-  { label: "Inscritos", value: "42.5K" },
-  { label: "Satisfação", value: "93%" },
-]
+const DEFAULT_STATS = DEFAULT_HERO_STATS
 
 // Ícones default por posição do KPI. Usados como fallback quando o stat não
 // tem `icon` definido — preserva o visual histórico do hero (BookOpen, Users,
@@ -76,9 +116,19 @@ export function UniversityHeroSection({
   onSubtitleChange,
   onStatsChange,
   onBackgroundImageChange,
+  hideTitle = false,
+  hideSubtitle = false,
 }: UniversityHeroSectionProps) {
   const logoInputRef = useRef<HTMLInputElement>(null)
   const bgInputRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    if (!recommendationsOpen) return
+    stampRecommendationsPopoverTheme()
+    const observer = new MutationObserver(() => stampRecommendationsPopoverTheme())
+    observer.observe(document.body, { childList: true, subtree: true })
+    return () => observer.disconnect()
+  }, [recommendationsOpen])
   const isSmartleaderDefault = company == null || company.theme === "default"
   const resolvedTitle = title ?? "Universidade\nCorporativa"
   const resolvedSubtitle =
@@ -93,6 +143,7 @@ export function UniversityHeroSection({
   const hasCustomHero =
     typeof backgroundImage === "string" && backgroundImage.length > 0
   const heroSrc = hasCustomHero ? backgroundImage : defaultHero
+  const isDefaultHeroPos = !backgroundPosition && isSmartleaderDefault
   const heroPos = backgroundPosition ?? (isSmartleaderDefault ? "60% center" : "center")
   // Data URLs e imagens externas precisam de `unoptimized`; o Next.js Image
   // só consegue otimizar paths /images/... estáticos.
@@ -155,8 +206,12 @@ export function UniversityHeroSection({
           alt=""
           fill
           sizes="100vw"
-          className="object-cover"
-          style={{ objectPosition: heroPos }}
+          className={
+            isDefaultHeroPos
+              ? "object-cover object-[75%_center] @[768px]:object-[60%_center]"
+              : "object-cover"
+          }
+          style={isDefaultHeroPos ? undefined : { objectPosition: heroPos }}
           priority
           unoptimized={shouldUnoptimize}
         />
@@ -171,7 +226,7 @@ export function UniversityHeroSection({
         />
         <div className="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-background via-background/50 to-transparent pointer-events-none" />
         <div
-          className="absolute left-0 top-0 bottom-0 w-[55%] min-w-[320px] pointer-events-none"
+          className="absolute left-0 top-0 bottom-0 w-[55%] max-w-full pointer-events-none"
           style={{
             background:
               "linear-gradient(to right, hsl(var(--background) / 0.85) 0%, hsl(var(--background) / 0.5) 70%, transparent 100%)",
@@ -258,7 +313,7 @@ export function UniversityHeroSection({
             open={recommendationsOpen}
             onOpenChange={onRecommendationsOpenChange}
             placement="bottom-end"
-            className="p-0 overflow-hidden"
+            className="universidade-root p-0 overflow-hidden max-w-[min(960px,95vw)]"
             trigger={
               <CountPill
                 icon={<Users />}
@@ -268,13 +323,17 @@ export function UniversityHeroSection({
                    troca de theme). O sml-ui default seria brand-500 (azul). */
                 badgeColor="hsl(var(--primary))"
                 badgeTextColor="hsl(var(--primary-foreground))"
-                className="uc-animate uc-fade-up uc-delay-1 flex-shrink-0"
+                className="uc-animate uc-fade-up uc-delay-1 flex-shrink-0 max-w-[min(100%,220px)]"
               >
-                Recomendações do seu time
+                <span className="@[480px]:hidden">Recomendações</span>
+                <span className="hidden @[480px]:inline">Recomendações do seu time</span>
               </CountPill>
             }
           >
-            <div className="w-[min(960px,95vw)] max-h-[min(75vh,520px)] overflow-hidden flex flex-col">
+            <div
+              data-uc-recommendations-popover
+              className="w-[min(960px,95vw)] max-h-[min(75vh,520px)] overflow-hidden flex flex-col bg-[hsl(var(--popover))] text-[hsl(var(--popover-foreground))]"
+            >
               <div className="overflow-y-auto flex-1 p-4">{recommendationsContent}</div>
             </div>
           </Popover>
@@ -285,7 +344,7 @@ export function UniversityHeroSection({
         className="relative z-10 grid grid-cols-1 gap-0 px-4 md:px-8 pt-10 pb-0 max-w-[1440px] mx-auto uc-animate uc-fade-up uc-delay-1"
         style={{ minHeight: "clamp(336px, 43vh, 504px)" }}
       >
-        <div className="flex flex-col justify-center pb-12 pr-6 md:pr-12">
+        <div className="flex flex-col justify-center pb-12 pr-0 md:pr-12 min-w-0">
           {(() => {
             // Conteúdo interno do logo (mesmo em modo edit ou estático)
             const logoContent = customLogoUrl ? (
@@ -375,17 +434,17 @@ export function UniversityHeroSection({
             )
           })()}
 
-          {isEditing && onTitleChange ? (
+          {!hideTitle && isEditing && onTitleChange ? (
             <textarea
               value={resolvedTitle}
               onChange={(e) => onTitleChange(e.target.value)}
               onClick={(e) => e.stopPropagation()}
               rows={2}
-              className="relative mb-4 w-full resize-none bg-transparent border border-dashed border-foreground/20 hover:border-foreground/40 focus:border-primary/50 rounded-lg px-3 py-2 focus:outline-none text-foreground font-extrabold leading-[1.08] text-5xl sm:text-6xl md:text-[4rem]"
+              className="relative mb-4 w-full min-w-0 resize-none bg-transparent border border-dashed border-foreground/20 hover:border-foreground/40 focus:border-primary/50 rounded-lg px-3 py-2 focus:outline-none text-foreground font-extrabold leading-[1.08] text-[1.75rem] @[480px]:text-5xl @[640px]:text-6xl @[900px]:text-[4rem] break-words"
             />
-          ) : (
-            <div className="relative mb-4">
-              <h1 className="text-foreground font-extrabold leading-[1.08] text-5xl sm:text-6xl md:text-[4rem]">
+          ) : !hideTitle ? (
+            <div className="relative mb-4 min-w-0">
+              <h1 className="text-foreground font-extrabold leading-[1.08] text-[1.75rem] @[480px]:text-5xl @[640px]:text-6xl @[900px]:text-[4rem] break-words">
                 {titleLines.map((line, i) => (
                   <span key={i}>
                     {line}
@@ -394,40 +453,42 @@ export function UniversityHeroSection({
                 ))}
               </h1>
             </div>
-          )}
+          ) : null}
 
-          {isEditing && onSubtitleChange ? (
+          {!hideSubtitle && isEditing && onSubtitleChange ? (
             <textarea
               value={resolvedSubtitle}
               onChange={(e) => onSubtitleChange(e.target.value)}
               onClick={(e) => e.stopPropagation()}
               rows={3}
-              className="w-full max-w-xl resize-y bg-transparent border border-dashed border-foreground/20 hover:border-foreground/40 focus:border-primary/50 rounded-lg px-3 py-2 mb-6 focus:outline-none text-foreground text-base leading-relaxed"
+              className="w-full max-w-xl min-w-0 resize-y bg-transparent border border-dashed border-foreground/20 hover:border-foreground/40 focus:border-primary/50 rounded-lg px-3 py-2 mb-6 focus:outline-none text-foreground text-sm @[480px]:text-base leading-relaxed"
             />
-          ) : (
-            <p className="text-foreground text-base leading-relaxed max-w-xl mb-6">{resolvedSubtitle}</p>
-          )}
+          ) : !hideSubtitle ? (
+            <p className="text-foreground text-sm @[480px]:text-base leading-relaxed max-w-xl mb-6">
+              {resolvedSubtitle}
+            </p>
+          ) : null}
 
-          <div className="flex flex-nowrap items-center gap-3 sm:gap-4 overflow-x-auto hide-scrollbar -mx-1 px-1">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2.5 @[480px]:gap-4">
             {stats.slice(0, 3).map((stat, i) => {
               // Fallback: se o stat não trouxer `icon`, usa o default daquela
               // posição. Mantém compatibilidade com configs antigas (sem icon).
               const iconName = stat.icon ?? DEFAULT_STAT_ICONS[i] ?? "BookOpen"
               const isEditingStats = Boolean(isEditing && onStatsChange)
               return (
-                <div key={i} className="flex items-center gap-2.5 shrink-0">
-                  <div className="flex items-center justify-center h-10 w-10 sm:h-11 sm:w-11 rounded-lg bg-primary/20 border border-primary/30 shrink-0">
+                <div key={i} className="flex items-center gap-2 @[480px]:gap-2.5 min-w-0">
+                  <div className="flex items-center justify-center h-8 w-8 @[480px]:h-11 @[480px]:w-11 rounded-lg bg-primary/20 border border-primary/30 shrink-0">
                     {isEditingStats ? (
                       <IconPicker
                         value={iconName}
                         onChange={(name) => updateStat(i, { icon: name })}
-                        size={20}
+                        size={18}
                         triggerTitle="Trocar ícone"
-                        triggerClassName="w-9 h-9 sm:w-10 sm:h-10 text-primary"
+                        triggerClassName="w-8 h-8 @[480px]:w-10 @[480px]:h-10 text-primary"
                       />
                     ) : (
                       renderLucideIcon(iconName, {
-                        className: "h-4 w-4 sm:h-5 sm:w-5 text-primary",
+                        className: "h-3.5 w-3.5 @[480px]:h-5 @[480px]:w-5 text-primary",
                       })
                     )}
                   </div>
@@ -438,22 +499,24 @@ export function UniversityHeroSection({
                         value={stat.value}
                         onChange={(e) => updateStat(i, { value: e.target.value })}
                         onClick={(e) => e.stopPropagation()}
-                        className="w-[72px] bg-transparent border border-dashed border-foreground/20 hover:border-foreground/40 focus:border-primary/50 rounded px-1.5 py-0 focus:outline-none text-foreground font-bold text-base leading-tight"
+                        className="w-[64px] @[480px]:w-[72px] bg-transparent border border-dashed border-foreground/20 hover:border-foreground/40 focus:border-primary/50 rounded px-1.5 py-0 focus:outline-none text-foreground font-bold text-sm @[480px]:text-base leading-tight"
                       />
                       <input
                         type="text"
                         value={stat.label}
                         onChange={(e) => updateStat(i, { label: e.target.value })}
                         onClick={(e) => e.stopPropagation()}
-                        className="w-[72px] bg-transparent border border-dashed border-foreground/20 hover:border-foreground/40 focus:border-primary/50 rounded px-1.5 py-0 focus:outline-none text-muted-foreground text-[10px]"
+                        className="w-[64px] @[480px]:w-[72px] bg-transparent border border-dashed border-foreground/20 hover:border-foreground/40 focus:border-primary/50 rounded px-1.5 py-0 focus:outline-none text-muted-foreground text-[10px]"
                       />
                     </div>
                   ) : (
                     <div className="min-w-0">
-                      <div className="text-foreground font-bold text-lg leading-tight">
+                      <div className="text-foreground font-bold text-sm @[480px]:text-lg leading-tight">
                         {stat.value}
                       </div>
-                      <div className="text-muted-foreground text-xs">{stat.label}</div>
+                      <div className="text-muted-foreground text-[10px] @[480px]:text-xs truncate">
+                        {stat.label}
+                      </div>
                     </div>
                   )}
                 </div>

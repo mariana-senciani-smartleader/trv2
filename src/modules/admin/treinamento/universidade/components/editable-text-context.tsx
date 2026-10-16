@@ -8,6 +8,7 @@ interface EditableTextContextValue {
   getOverride: (textKey: string) => string | undefined
   /** Atualiza um override. Passa "" para limpar (volta ao default). */
   setOverride: (textKey: string, value: string) => void
+  isHidden: (textKey: string) => boolean
 }
 
 const EditableTextContext = createContext<EditableTextContextValue | null>(null)
@@ -16,6 +17,7 @@ interface EditableTextProviderProps {
   isEditing: boolean
   overrides?: Record<string, string>
   onOverridesChange?: (next: Record<string, string>) => void
+  hiddenKeys?: string[]
   children: ReactNode
 }
 
@@ -23,6 +25,7 @@ export function EditableTextProvider({
   isEditing,
   overrides,
   onOverridesChange,
+  hiddenKeys,
   children,
 }: EditableTextProviderProps) {
   const getOverride = useCallback(
@@ -44,9 +47,14 @@ export function EditableTextProvider({
     [overrides, onOverridesChange],
   )
 
+  const isHidden = useCallback(
+    (key: string) => hiddenKeys?.includes(key) === true,
+    [hiddenKeys],
+  )
+
   const value = useMemo<EditableTextContextValue>(
-    () => ({ isEditing, getOverride, setOverride }),
-    [isEditing, getOverride, setOverride],
+    () => ({ isEditing, getOverride, setOverride, isHidden }),
+    [isEditing, getOverride, setOverride, isHidden],
   )
 
   return (
@@ -74,7 +82,15 @@ export function useEditableText(textKey: string, defaultValue: string) {
     setValue,
     isEditing: Boolean(ctx?.isEditing),
     isOverridden: typeof override === "string",
+    isHidden: Boolean(ctx?.isHidden(textKey)),
   }
+}
+
+/** Read many fields in a data-driven card without calling hooks in a loop. */
+export function useLandingCopy() {
+  const ctx = useContext(EditableTextContext)
+  return (key: string, fallback: string) =>
+    ctx?.isHidden(key) ? "" : (ctx?.getOverride(key) ?? fallback)
 }
 
 interface EditableTextProps {
@@ -113,7 +129,9 @@ export function EditableText({
   style,
   children,
 }: EditableTextProps) {
-  const { value, setValue, isEditing } = useEditableText(textKey, defaultValue)
+  const { value, setValue, isEditing, isHidden } = useEditableText(textKey, defaultValue)
+
+  if (isHidden) return null
 
   if (isEditing) {
     if (multiline) {

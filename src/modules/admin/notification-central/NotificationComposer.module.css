@@ -1,0 +1,20 @@
+.composer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xl, 16px);
+  padding: var(--sl-spacing-xl, 16px) var(--sl-spacing-2xl, 20px);
+  min-width: 0;
+  height: 100%;
+}
+
+/* SiaTextEditor traz a própria borda/raio · só damos altura no flow. */
+.editor {
+  flex: 1 1 auto;
+  min-height: 360px;
+}
+
+.toggles {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md, 8px);
+}

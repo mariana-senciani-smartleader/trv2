@@ -2,7 +2,8 @@
 
 import { createContext, useCallback, useContext, useMemo, useState } from "react"
 import type { ReactNode } from "react"
-import { ArrowDown, ArrowUp, Eye, EyeOff, Pin } from "lucide-react"
+import { ArrowDown, ArrowUp, Eye, EyeOff, Pencil, Pin } from "lucide-react"
+import styles from "./editable-section.module.css"
 
 interface EditableSectionContextValue {
   isEditing: boolean
@@ -14,9 +15,27 @@ interface EditableSectionContextValue {
   /** Posição da seção (0-indexed) na ordem atual; -1 se não conhecida. */
   getSectionIndex: (sectionId: string) => number
   totalSections: number
+  /** Bloco aberto no editor do rail · desenha o anel de seleção no canvas. */
+  selectedSectionId?: string | null
+  onEditSection?: (sectionId: string) => void
+  onLocateSection?: (sectionId: string) => void
 }
 
 const EditableSectionContext = createContext<EditableSectionContextValue | null>(null)
+
+export function useSectionEditor() {
+  const ctx = useContext(EditableSectionContext)
+  return {
+    edit: ctx?.isEditing ? ctx.onEditSection : undefined,
+    selection: ctx?.selectedSectionId,
+  }
+}
+
+export function EditLandingItemButton({ sectionId, itemId, label }: { sectionId: string; itemId: string; label: string }) {
+  const { edit } = useSectionEditor()
+  if (!edit) return null
+  return <button type="button" className={styles.itemEdit} aria-label={`Editar ${label}`} onClick={(event) => { event.stopPropagation(); edit(`${sectionId}::${itemId}`) }}><Pencil size={14} aria-hidden />Editar {label}</button>
+}
 
 interface EditableSectionProviderProps {
   isEditing: boolean
@@ -28,6 +47,9 @@ interface EditableSectionProviderProps {
   /** Lista atual (ordenada) de sectionIds reordenáveis. */
   orderedSectionIds: string[]
   onSectionOrderChange?: (next: string[]) => void
+  selectedSectionId?: string | null
+  onEditSection?: (sectionId: string) => void
+  onLocateSection?: (sectionId: string) => void
   children: ReactNode
 }
 
@@ -38,6 +60,9 @@ export function EditableSectionProvider({
   onVisibilityChange,
   orderedSectionIds,
   onSectionOrderChange,
+  selectedSectionId = null,
+  onEditSection,
+  onLocateSection,
   children,
 }: EditableSectionProviderProps) {
   const isVisible = useCallback(
@@ -91,8 +116,22 @@ export function EditableSectionProvider({
       moveSection,
       getSectionIndex,
       totalSections: orderedSectionIds.length,
+      selectedSectionId,
+      onEditSection,
+      onLocateSection,
     }),
-    [isEditing, reorderOnly, isVisible, toggleVisibility, moveSection, getSectionIndex, orderedSectionIds.length],
+    [
+      isEditing,
+      reorderOnly,
+      isVisible,
+      toggleVisibility,
+      moveSection,
+      getSectionIndex,
+      orderedSectionIds.length,
+      selectedSectionId,
+      onEditSection,
+      onLocateSection,
+    ],
   )
 
   return (
@@ -131,9 +170,12 @@ interface EditableSectionProps {
 export function EditableSection({ sectionId, label, pinned = false, children }: EditableSectionProps) {
   const ctx = useContext(EditableSectionContext)
   const [hovered, setHovered] = useState(false)
+  const locateAttrs = { "data-section-id": sectionId } as const
 
-  // Sem provider: renderiza normalmente
-  if (!ctx) return <>{children}</>
+  // Sem provider: ainda ancora o id (preview / locate no wizard).
+  if (!ctx) {
+    return <div {...locateAttrs}>{children}</div>
+  }
 
   // Pinned: força visibilidade. Caso contrário, consulta o contexto.
   const visible = pinned ? true : ctx.isVisible(sectionId)
@@ -147,7 +189,10 @@ export function EditableSection({ sectionId, label, pinned = false, children }: 
   // (impossível para pinned, mas guardamos a checagem por segurança)
   if (fullSectionEdit && !visible) {
     return (
-      <div className="my-4 mx-4 md:mx-0 px-5 py-4 rounded-xl border border-dashed border-foreground/20 bg-foreground/5 flex items-center justify-between gap-3">
+      <div
+        {...locateAttrs}
+        className="my-4 mx-4 md:mx-0 px-5 py-4 rounded-xl border border-dashed border-foreground/20 bg-foreground/5 flex items-center justify-between gap-3"
+      >
         <div className="flex items-center gap-3 min-w-0">
           <div className="h-8 w-8 rounded-lg bg-foreground/10 flex items-center justify-center shrink-0">
             <EyeOff className="h-4 w-4 text-muted-foreground" />
@@ -171,6 +216,23 @@ export function EditableSection({ sectionId, label, pinned = false, children }: 
     )
   }
 
+  // Studio (reorderOnly): clique no bloco abre o editor · chips no hover.
+  if (editing && visible && ctx.reorderOnly) {
+    return (
+      <SectionStudioMenu
+        sectionId={sectionId}
+        label={label}
+        pinned={pinned}
+        selected={ctx.selectedSectionId?.split("::")[0] === sectionId}
+        locateAttrs={locateAttrs}
+        onEditSection={ctx.onEditSection}
+        onHide={!pinned ? () => ctx.toggleVisibility(sectionId) : undefined}
+      >
+        {children}
+      </SectionStudioMenu>
+    )
+  }
+
   // Modo edit + visível: wrapper com toolbar flutuante (mover e/ou esconder)
   if (editing && visible) {
     const idx = ctx.getSectionIndex(sectionId)
@@ -181,11 +243,12 @@ export function EditableSection({ sectionId, label, pinned = false, children }: 
     const showPinnedBadge = fullSectionEdit && pinned
 
     if (!showReorderControls && !showVisibilityControls && !showPinnedBadge) {
-      return <>{children}</>
+      return <div {...locateAttrs}>{children}</div>
     }
 
     return (
       <div
+        {...locateAttrs}
         className="relative group/section"
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
@@ -258,6 +321,97 @@ export function EditableSection({ sectionId, label, pinned = false, children }: 
     )
   }
 
-  // Modo readonly + visível: renderiza normal
-  return <>{children}</>
+  // Modo readonly + visível
+  return <div {...locateAttrs}>{children}</div>
+}
+
+const SECTION_EDIT_IGNORE =
+  "a, button, input, textarea, select, [role='button'], [data-ignore-section-edit]"
+
+function isElementTarget(target: EventTarget | null): target is Element {
+  return Boolean(target && 'nodeType' in target && target.nodeType === 1 && 'closest' in target)
+}
+
+function shouldIgnoreSectionEdit(target: EventTarget | null): boolean {
+  return isElementTarget(target) && Boolean(target.closest(SECTION_EDIT_IGNORE))
+}
+
+/**
+ * Bloco no canvas do Studio. O clique em qualquer área livre abre o editor
+ * daquele bloco no rail; no hover aparecem os atalhos Editar e Ocultar.
+ * Sem popover · o menu flutuante ficava atrás da prévia e o clique parecia
+ * não fazer nada.
+ */
+function SectionStudioMenu({
+  sectionId,
+  label,
+  pinned,
+  selected,
+  locateAttrs,
+  onEditSection,
+  onHide,
+  children,
+}: {
+  sectionId: string
+  label: string
+  pinned: boolean
+  selected: boolean
+  locateAttrs: { "data-section-id": string }
+  onEditSection?: (sectionId: string) => void
+  onHide?: () => void
+  children: ReactNode
+}) {
+  return (
+    <div
+      {...locateAttrs}
+      data-section-selected={selected ? "true" : undefined}
+      className={[styles.wrap, selected ? styles.wrapSelected : ""]
+        .filter(Boolean)
+        .join(" ")}
+      onClick={(e) => {
+        if (!onEditSection) return
+        if (shouldIgnoreSectionEdit(e.target)) return
+        const item = isElementTarget(e.target) ? e.target.closest<HTMLElement>("[data-editor-item]")?.dataset.editorItem : undefined
+        onEditSection(item ? `${sectionId}::${item}` : sectionId)
+      }}
+    >
+      <div className={styles.chipBar}>
+        {onEditSection ? (
+          <button
+            type="button"
+            className={styles.chip}
+            aria-label={`Editar ${label}`}
+            onClick={(e) => {
+              e.stopPropagation()
+              onEditSection(sectionId)
+            }}
+          >
+            <Pencil className={styles.chipIcon} aria-hidden />
+            Editar
+          </button>
+        ) : null}
+        {onHide && !pinned ? (
+          <button
+            type="button"
+            className={styles.chip}
+            aria-label={`Ocultar ${label}`}
+            onClick={(e) => {
+              e.stopPropagation()
+              onHide()
+            }}
+          >
+            <EyeOff className={styles.chipIcon} aria-hidden />
+            Ocultar
+          </button>
+        ) : null}
+        {pinned ? (
+          <span className={styles.chipStatic} title={`${label} é uma seção fixa`}>
+            <Pin className={styles.chipIcon} aria-hidden />
+            Fixo
+          </span>
+        ) : null}
+      </div>
+      {children}
+    </div>
+  )
 }

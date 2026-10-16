@@ -1,8 +1,8 @@
 
-import { useMemo, useCallback } from "react"
+import { useMemo, useCallback, memo } from "react"
+import { useRouter } from "next/navigation"
 import { UniversityLanding } from "@/components/university-landing"
 import { FavoritesProvider } from "@/components/favorites-context"
-import { academies, academyCategories } from "@/lib/academy-data"
 import type { Academy } from "@/lib/academy-data"
 import { themePresets } from "@/lib/theme-presets"
 import {
@@ -10,75 +10,77 @@ import {
   type LandingCustomizerState,
 } from "@/lib/landing-customizer"
 import type { PageConfig } from "@/lib/studio/studio-types"
-
-const VIEWPORT_WIDTH: Record<string, string> = {
-  desktop: "max-w-[1440px]",
-  tablet: "max-w-[768px]",
-  mobile: "max-w-[375px]",
-}
+import { UNIVERSITY_ID } from "@/lib/studio/studio-persistence"
+import type { LocateSectionRequest } from "@/components/studio/create-wizard/CreateWizardPreview"
+import {
+  academyMapToIds,
+  buildLandingOrderedMap,
+} from "@/lib/studio/landing-ordered-map"
+import { FixedPreview } from "./FixedPreview"
+import { useStudioDataVersion } from '@/lib/studio/studio-events'
 
 interface UniversityCanvasEditorProps {
   config: PageConfig
   /** Atualiza o config inteiro. O parent persiste/registra undo. */
   onUpdate: (next: PageConfig) => void
   viewport: string
+  zoomControlsTarget?: HTMLElement | null
+  /** Clique no painel Design · rola até a seção e pulsa. */
+  locateRequest?: LocateSectionRequest | null
+  /** Bloco aberto no editor do rail · anel de seleção no canvas. */
+  selectedSectionId?: string | null
+  onEditSection?: (sectionId: string) => void
+  onLocateSection?: (sectionId: string) => void
 }
 
-/**
- * Reconstroi o `orderedMap` (cat -> Academy[]) a partir de IDs persistidos.
- * Caímos no default (todas as academias da categoria) quando uma categoria não
- * tem override.
- */
-function buildOrderedMap(savedIds?: Record<string, string[]>): Record<string, Academy[]> {
-  const map: Record<string, Academy[]> = {}
-  const academyById = new Map(academies.map((a) => [a.id, a]))
-
-  for (const cat of academyCategories) {
-    const allForCat = academies.filter((a) => a.category === cat.id)
-    if (cat.id === "recomendada") {
-      // categoria virtual: pega as 6 primeiras academias se nada estiver salvo
-      const ids = savedIds?.["recomendada"]
-      if (ids && ids.length > 0) {
-        map["recomendada"] = ids
-          .map((id) => academyById.get(id))
-          .filter((a): a is Academy => Boolean(a))
-      } else {
-        map["recomendada"] = academies.slice(0, 6)
-      }
-      continue
-    }
-    const ids = savedIds?.[cat.id]
-    if (ids && ids.length > 0) {
-      const ordered = ids
-        .map((id) => academyById.get(id))
-        .filter((a): a is Academy => Boolean(a))
-      // Adiciona ao final qualquer academy que apareceu nova depois de salvar
-      for (const a of allForCat) {
-        if (!ordered.find((x) => x.id === a.id)) ordered.push(a)
-      }
-      map[cat.id] = ordered
-    } else {
-      map[cat.id] = allForCat
-    }
-  }
-  return map
-}
-
-export function UniversityCanvasEditor({
+export const UniversityCanvasEditor = memo(function UniversityCanvasEditor({
   config,
   onUpdate,
   viewport,
+  zoomControlsTarget,
+  locateRequest = null,
+  selectedSectionId = null,
+  onEditSection,
+  onLocateSection,
 }: UniversityCanvasEditorProps) {
+  const router = useRouter()
+  useStudioDataVersion()
   const landing = useMemo(() => config.landing ?? {}, [config.landing])
 
-  const orderedMap = useMemo(
-    () => buildOrderedMap(landing.orderedMap),
-    [landing.orderedMap],
+  /* `?from=` faz o botão voltar do editor da academia trazer de volta pra cá,
+     em vez de despejar no hub · o ciclo "monto a home, entro numa academia,
+     volto" era o pedido do ticket e não fechava. */
+  const handleSelectAcademy = useCallback(
+    (academy: Academy) => {
+      const routeId = academy.slug || academy.id
+      if (!routeId) return
+      router.push(`/studio/academy/${routeId}?from=${UNIVERSITY_ID}`)
+    },
+    [router],
+  )
+
+  const orderedMap = buildLandingOrderedMap(landing.orderedMap)
+
+  const handleSectionVisibilityChange = useCallback(
+    (next: Record<string, boolean>) => {
+      onUpdate({ ...config, landing: { ...landing, sectionVisibility: next } })
+    },
+    [config, landing, onUpdate],
   )
 
   const handleSectionOrderChange = useCallback(
     (next: string[]) => {
       onUpdate({ ...config, landing: { ...landing, sectionOrder: next } })
+    },
+    [config, landing, onUpdate],
+  )
+
+  const handleOrderedMapChange = useCallback(
+    (next: Record<string, Academy[]>) => {
+      onUpdate({
+        ...config,
+        landing: { ...landing, orderedMap: academyMapToIds(next) },
+      })
     },
     [config, landing, onUpdate],
   )
@@ -89,8 +91,6 @@ export function UniversityCanvasEditor({
     landing.customizer,
   )
 
-  const widthClass = VIEWPORT_WIDTH[viewport] ?? VIEWPORT_WIDTH.desktop
-
   const handleCustomizerChange = useCallback(
     (next: LandingCustomizerState) => {
       onUpdate({ ...config, landing: { ...landing, customizer: next } })
@@ -99,13 +99,13 @@ export function UniversityCanvasEditor({
   )
 
   return (
-    <div className="flex-1 min-h-0 overflow-y-auto bg-muted/30">
+    <FixedPreview viewport={viewport} locateRequest={locateRequest} controlsTarget={zoomControlsTarget}>
       <div
-        className="universidade-root mx-auto transition-all duration-300 ease-in-out min-h-full"
+        className="universidade-root mx-auto min-h-full"
         style={themeStyle}
       >
         <div
-          className={`mx-auto min-h-full ${widthClass} ${
+          className={`mx-auto min-h-full ${
             themeStyle ? "bg-background text-foreground" : ""
           }`}
         >
@@ -113,30 +113,66 @@ export function UniversityCanvasEditor({
             <UniversityLanding
               reorderOnlyMode
               hideEditBanner
-              onSelectAcademy={() => {
-                /* selecionar academia no editor não navega */
-              }}
+              hideCustomizer
+              onSelectAcademy={handleSelectAcademy}
+              selectedSectionId={selectedSectionId}
+              onEditSection={onEditSection}
+              onLocateSection={onLocateSection}
               customLogoUrl={landing.customLogoUrl ?? null}
               controlledCategoryNames={landing.categoryNames}
               controlledCategoryDescs={landing.categoryDescs}
               controlledOrderedMap={orderedMap}
+              onOrderedMapChange={handleOrderedMapChange}
               controlledHeroTitle={landing.heroTitle}
               controlledHeroSubtitle={landing.heroSubtitle}
               controlledHeroStats={landing.heroStats}
               controlledHeroBackgroundImage={landing.heroBackgroundImage}
+              onHeroBackgroundImageChange={(next) => {
+                onUpdate({
+                  ...config,
+                  landing: {
+                    ...landing,
+                    heroBackgroundImage: next.length > 0 ? next : undefined,
+                  },
+                })
+              }}
               controlledTextOverrides={landing.textOverrides}
+              controlledHiddenTextKeys={landing.hiddenTextKeys}
               controlledContentImageOverrides={landing.contentImageOverrides}
+              onContentImageOverridesChange={(next) => onUpdate({ ...config, landing: { ...landing, contentImageOverrides: next } })}
               controlledSectionVisibility={landing.sectionVisibility}
+              onSectionVisibilityChange={handleSectionVisibilityChange}
               controlledSectionOrder={landing.sectionOrder}
               onSectionOrderChange={handleSectionOrderChange}
               controlledFeatureFlags={landing.featureFlags}
               controlledFeaturedTrailIds={landing.featuredTrailIds}
+              onFeaturedTrailIdsChange={(next) => {
+                onUpdate({ ...config, landing: { ...landing, featuredTrailIds: next } })
+              }}
+              controlledGridTrailIds={landing.gridTrailIds}
+              controlledShowcaseAcademyIds={landing.showcaseAcademyIds}
+              onShowcaseAcademyIdsChange={(next) => {
+                onUpdate({ ...config, landing: { ...landing, showcaseAcademyIds: next } })
+              }}
+              controlledFeaturedContentIds={landing.featuredContentIds}
+              onFeaturedContentIdsChange={(next) => {
+                onUpdate({ ...config, landing: { ...landing, featuredContentIds: next } })
+              }}
+              onCategoryNamesChange={(next) => {
+                onUpdate({ ...config, landing: { ...landing, categoryNames: next } })
+              }}
+              onCategoryDescsChange={(next) => {
+                onUpdate({ ...config, landing: { ...landing, categoryDescs: next } })
+              }}
+              onTextOverridesChange={(next) => {
+                onUpdate({ ...config, landing: { ...landing, textOverrides: next } })
+              }}
               controlledCustomizer={landing.customizer}
               onCustomizerChange={handleCustomizerChange}
             />
           </FavoritesProvider>
         </div>
       </div>
-    </div>
+    </FixedPreview>
   )
-}
+})

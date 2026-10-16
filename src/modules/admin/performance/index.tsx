@@ -1,0 +1,101 @@
+import { Navigate, Route, Routes, useNavigate, useParams } from 'react-router';
+import { ContentContainer, ModuleHeader, SubHeader } from '@smartleader/ui';
+import { useNavigation } from '../../../hooks/useNavigation';
+import { EvaluationCyclesPanel } from './components/EvaluationCyclesPanel';
+import { NotMigrated } from './components/NotMigrated';
+import {
+  EVALUATIONS_TABS,
+  EVALUATIONS_TAB_LABELS,
+  PERFORMANCE_TABS,
+  PERFORMANCE_TAB_LABELS,
+  evaluationsTabPath,
+  performanceTabPath,
+  tabForLeaf,
+  type EvaluationsTab,
+} from './paths';
+import EvaluationDetailView from './views/EvaluationDetailView';
+import styles from './PerformanceModule.module.css';
+
+/**
+ * Tela do módulo · cabeçalho com as abas do Smartleader atual; só Avaliações tem
+ * tela, com as abas de pasta Ciclo avaliativo e Relatórios.
+ */
+function PerformanceHome({ evaluationsTab = 'cycle' }: { evaluationsTab?: EvaluationsTab }) {
+  const { activeSubNavId } = useNavigation();
+  const { '*': rest = '' } = useParams();
+  const navigate = useNavigate();
+
+  const tab = tabForLeaf(activeSubNavId);
+  if (!tab) return <Navigate to={evaluationsTabPath('cycle')} replace />;
+  /* Segmento além da aba (ex.: /performance/forms/x) não existe. */
+  if (rest.includes('/')) return <Navigate to={performanceTabPath(tab)} replace />;
+
+  const goToTab = (label: string) => {
+    const next = PERFORMANCE_TABS.find((item) => PERFORMANCE_TAB_LABELS[item] === label);
+    if (next) navigate(performanceTabPath(next));
+  };
+  const goToEvaluationsTab = (label: string) => {
+    const next = EVALUATIONS_TABS.find((item) => EVALUATIONS_TAB_LABELS[item] === label);
+    if (next) navigate(evaluationsTabPath(next));
+  };
+
+  return (
+    <>
+      <ModuleHeader
+        title="Módulo de Desempenho"
+        subtitle="Gerencie avaliações, formulários e PDIs para o desenvolvimento da sua equipe."
+        tabs={PERFORMANCE_TABS.map((item) => ({ label: PERFORMANCE_TAB_LABELS[item], active: item === tab }))}
+        onTabChange={goToTab}
+      />
+
+      <div className={styles.body}>
+        {tab === 'evaluations' ? (
+          <SubHeader
+            variant="tabs"
+            tabs={EVALUATIONS_TABS.map((item) => ({
+              label: EVALUATIONS_TAB_LABELS[item],
+              active: item === evaluationsTab,
+            }))}
+            onTabClick={goToEvaluationsTab}
+          >
+            {evaluationsTab === 'cycle' ? (
+              <EvaluationCyclesPanel />
+            ) : (
+              <NotMigrated name={EVALUATIONS_TAB_LABELS[evaluationsTab]} />
+            )}
+          </SubHeader>
+        ) : (
+          <ContentContainer>
+            <NotMigrated name={PERFORMANCE_TAB_LABELS[tab]} />
+          </ContentContainer>
+        )}
+      </div>
+    </>
+  );
+}
+
+/**
+ * Desempenho (`/performance/*`). Admin: aba e sub-aba vêm da URL; a avaliação
+ * aberta (`evaluations/:evaluationId/…`) é a página "Relatórios: {nome}" com a
+ * dashboard. `evaluations/reports` é estático e vence o `:evaluationId`.
+ *
+ * Gestor: só a página da avaliação, na visão dele · a lista dele é a "Avaliação
+ * Formal" do módulo de PDI, que o `App` serve em `/performance/evaluations`.
+ */
+export default function PerformanceModule({ viewer = 'admin' }: { viewer?: 'admin' | 'leader' }) {
+  if (viewer === 'leader') {
+    return (
+      <Routes>
+        <Route path="evaluations/:evaluationId/*" element={<EvaluationDetailView viewer="leader" />} />
+        <Route path="*" element={<Navigate to={evaluationsTabPath('cycle')} replace />} />
+      </Routes>
+    );
+  }
+  return (
+    <Routes>
+      <Route path="evaluations/reports" element={<PerformanceHome evaluationsTab="reports" />} />
+      <Route path="evaluations/:evaluationId/*" element={<EvaluationDetailView />} />
+      <Route path="*" element={<PerformanceHome />} />
+    </Routes>
+  );
+}
