@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Button, Modal, Tabs } from '@smartleader/ui';
-import { ChevronLeft, Share2 } from 'lucide-react';
+import { Share2 } from 'lucide-react';
 import type { MatrixSummary } from '../../data/matrices';
 import { PEOPLE, personById } from '../../data/people';
 import {
@@ -102,14 +102,6 @@ export function MatrixShareModal({ matrix, saved, onClose, onSave }: MatrixShare
     </>
   );
 
-  /* Nas exceções, a volta pra regra fica na ponta esquerda do footer · slot
-     `footerCheckbox` do layout `horizontalRightCheckbox` do DS. */
-  const footerStart =
-    !reviewing && tab === TAB_RULE && showExceptions ? (
-      <Button variant="link-gray" iconLeading={<ChevronLeft size={16} />} onClick={() => setShowExceptions(false)}>
-        Voltar à regra
-      </Button>
-    ) : undefined;
 
   return (
     <Modal
@@ -127,8 +119,7 @@ export function MatrixShareModal({ matrix, saved, onClose, onSave }: MatrixShare
       maxWidth={reviewing ? 760 : 960}
       maxHeight="viewport"
       divider
-      actionsType={footerStart ? 'horizontalRightCheckbox' : 'horizontalRight'}
-      footerCheckbox={footerStart}
+      actionsType="horizontalRight"
       actions={actions}
     >
       {reviewing ? (
@@ -155,6 +146,7 @@ export function MatrixShareModal({ matrix, saved, onClose, onSave }: MatrixShare
                 rule={draft.rule}
                 exceptions={draft.exceptions}
                 skipWithoutResult={draft.skipWithoutResult}
+                onBack={() => setShowExceptions(false)}
                 onAdd={(evaluateeId) => {
                   /* Uma exceção por avaliado · adicionar de novo só seleciona a existente. */
                   if (draft.exceptions.some((exception) => exception.evaluateeId === evaluateeId)) return;

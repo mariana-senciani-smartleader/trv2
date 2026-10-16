@@ -5,6 +5,14 @@
   gap: var(--sl-spacing-4xl);
 }
 
+/* "Voltar à regra" colado nas abas (16px, metade dos 32px do .body) e a
+   32px do título (24px do .tabBody + 8px). */
+.backLink {
+  display: flex;
+  margin-top: calc(var(--sl-spacing-xl) * -1);
+  margin-bottom: var(--sl-spacing-md);
+}
+
 .tabBody {
   display: flex;
   flex-direction: column;

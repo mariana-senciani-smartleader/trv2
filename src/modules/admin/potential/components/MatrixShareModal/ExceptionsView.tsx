@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Alert, AvatarLabelGroup, Button, EmptyState, Icon, SegmentedControl, Select, Tooltip } from '@smartleader/ui';
+import { Alert, Avatar, AvatarLabelGroup, Button, EmptyState, Icon, SegmentedControl, Select, Tooltip } from '@smartleader/ui';
 import type { SegmentedOption, SelectOption } from '@smartleader/ui';
-import { Trash2 } from 'lucide-react';
+import { ChevronLeft, Trash2 } from 'lucide-react';
 import { PEOPLE, initialsOf, photoSrc, personById, type Person } from '../../data/people';
 import {
   ACCESS_LABELS,
@@ -94,6 +94,7 @@ interface ExceptionsViewProps {
   rule: ShareRow;
   exceptions: ShareException[];
   skipWithoutResult: boolean;
+  onBack: () => void;
   onAdd: (evaluateeId: string) => void;
   onChange: (id: string, patch: Partial<Pick<ShareException, 'entries'>>) => void;
   onRemove: (id: string) => void;
@@ -104,7 +105,15 @@ interface ExceptionsViewProps {
  * avaliado selecionado com os quatro papéis: quem ocupa, o acesso da regra como
  * contexto e o acesso escolhido. Valor igual ao da regra não é exceção.
  */
-export function ExceptionsView({ rule, exceptions, skipWithoutResult, onAdd, onChange, onRemove }: ExceptionsViewProps) {
+export function ExceptionsView({
+  rule,
+  exceptions,
+  skipWithoutResult,
+  onBack,
+  onAdd,
+  onChange,
+  onRemove,
+}: ExceptionsViewProps) {
   const [selectedEvaluateeId, setSelectedEvaluateeId] = useState<string | null>(null);
 
   const selected =
@@ -121,6 +130,7 @@ export function ExceptionsView({ rule, exceptions, skipWithoutResult, onAdd, onC
   const addOptions: SelectOption[] = EVALUATEES.map((person) => ({
     value: person.id,
     label: person.name,
+    icon: <Avatar size="xs" initials={initialsOf(person.name)} src={photoSrc(person.photo)} alt="" />,
     searchText: `${person.name} ${person.jobTitle} ${person.department}`,
     disabled: skipWithoutResult && !person.hasResult,
   }));
@@ -141,6 +151,11 @@ export function ExceptionsView({ rule, exceptions, skipWithoutResult, onAdd, onC
 
   return (
     <div className={styles.tabBody}>
+      <div className={styles.backLink}>
+        <Button variant="link-gray" size="sm" underline="hover" iconLeading={<ChevronLeft size={16} />} onClick={onBack}>
+          Voltar à regra
+        </Button>
+      </div>
       <div className={styles.sectionHead}>
         <h3 className={styles.sectionTitle}>Exceções</h3>
         <p className={styles.lead}>
