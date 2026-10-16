@@ -1,0 +1,289 @@
+/*
+ * Resposta em tela inteira · medidas dos prints do Smartleader atual (Psicossocial,
+ * 1915px de largura) e do `ResearchPlayer` do ng-app. Ocupa o palco inteiro da
+ * prévia: cabeçalho, conteúdo que rola e rodapé fixo embaixo.
+ */
+.player {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  background: var(--sl-bg-primary);
+  font-family: var(--sl-font-family-body);
+}
+
+/* Logo à esquerda, contador e fechar à direita, 40px das bordas. */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-spacing-xl);
+  padding: var(--sl-spacing-xl) var(--sl-spacing-5xl);
+  flex-shrink: 0;
+}
+
+.logo {
+  display: inline-flex;
+}
+
+/* 28px de altura, como no print · a largura segue a proporção de cada SVG. Logo de
+   texto escuro no tema claro, de texto branco no escuro. */
+.logoLight,
+.logoDark {
+  width: auto;
+  height: 28px;
+}
+
+.logoLight {
+  display: block;
+}
+
+.logoDark {
+  display: none;
+}
+
+[data-theme='dark'] .logoLight {
+  display: none;
+}
+
+[data-theme='dark'] .logoDark {
+  display: block;
+}
+
+.headerEnd {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-xl);
+}
+
+.counter {
+  font-size: var(--sl-text-sm);
+  line-height: 20px;
+  color: var(--sl-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 var(--sl-spacing-5xl) var(--sl-spacing-5xl);
+}
+
+/* Durante a troca de tela, a tela que entra/sai passa da área visível · sem isto o
+   conteúdo ganhava barra de rolagem a cada questão. */
+.content[data-animating] {
+  overflow: hidden;
+}
+
+/*
+ * Troca de tela · keyframes do animate.css usados pelo Smartleader atual. A duração
+ * vem inline do componente (LEAVE_MS / ENTER_MS). A saída é cortada na metade no
+ * legado (500ms de uma animação de 1s), por isso ela vai só até -50% / +50%.
+ */
+/* Ocupa a altura da área de conteúdo, pra conclusão poder centralizar na vertical. */
+.slide {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.slide[data-motion] {
+  animation-timing-function: ease;
+  animation-fill-mode: both;
+}
+
+.slide[data-motion='leave-next'] {
+  animation-name: fadeOutUp;
+}
+
+.slide[data-motion='enter-next'] {
+  animation-name: fadeInUp;
+}
+
+.slide[data-motion='leave-prev'] {
+  animation-name: fadeOutDown;
+}
+
+.slide[data-motion='enter-prev'] {
+  animation-name: fadeInDown;
+}
+
+@keyframes fadeOutUp {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-50%);
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeOutDown {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(50%);
+  }
+}
+
+@keyframes fadeInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* O componente já troca na hora com "reduzir movimento"; isto cobre a corrida. */
+@media (prefers-reduced-motion: reduce) {
+  .slide[data-motion] {
+    animation: none;
+  }
+}
+
+/* 920px = coluna de conteúdo do print (sensibilização e questões). */
+/* `width: 100%` porque a coluna é item flex de `.slide`: com `margin: auto` ela
+   encolheria até o conteúdo em vez de ocupar os 920px. */
+.column {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 920px;
+  margin: 0 auto;
+}
+
+/* --- Sensibilização --- */
+
+.introTitle {
+  margin: var(--sl-spacing-md) 0 var(--sl-spacing-6xl);
+  font-size: var(--sl-display-md);
+  font-weight: var(--sl-font-bold);
+  line-height: 44px;
+  color: var(--sl-text-primary);
+}
+
+/* 920x380 = área da imagem no print; recorta pra caber, sem distorcer. */
+.introImage {
+  display: block;
+  width: 100%;
+  aspect-ratio: 920 / 380;
+  object-fit: cover;
+  border-radius: var(--sl-radius-xl);
+}
+
+.introBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-lg);
+  margin: var(--sl-spacing-xl) 0 var(--sl-spacing-3xl);
+}
+
+.introHeading {
+  margin: 0;
+  font-size: var(--sl-display-sm);
+  font-weight: var(--sl-font-regular);
+  line-height: 38px;
+  color: var(--sl-text-secondary);
+}
+
+.introText {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  line-height: 20px;
+  color: var(--sl-text-secondary);
+}
+
+/* --- Questão --- */
+
+/* 24px bold, 16px acima e 30px abaixo no legado (30 → token de 32). */
+.questionTitle {
+  margin: var(--sl-spacing-xl) 0 var(--sl-spacing-4xl);
+  font-size: var(--sl-display-xs);
+  font-weight: var(--sl-font-bold);
+  line-height: 32px;
+  color: var(--sl-text-primary);
+}
+
+.questionBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xl);
+  margin-bottom: var(--sl-spacing-3xl);
+}
+
+.questionNav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* 185px = largura de Voltar e Próximo no print (geometria do botão). */
+.navButton {
+  min-width: 185px;
+}
+
+/* --- Conclusão --- */
+
+.conclusion {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+}
+
+/* --- Rodapé --- */
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-spacing-xl);
+  flex-shrink: 0;
+  padding: var(--sl-spacing-lg);
+  border-top: 1px solid var(--sl-border-secondary);
+  background: var(--sl-bg-secondary);
+}
+
+.navigation {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+}
+
+/* Campo de texto + contador "N/M caracteres mínimos" logo abaixo, à direita. */
+.textField {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xs);
+}
+
+/* Barra de progresso colada na borda de baixo do rodapé, de ponta a ponta. */
+.footer {
+  position: relative;
+}
+
+.progress {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+}

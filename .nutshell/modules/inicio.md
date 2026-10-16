@@ -52,8 +52,8 @@ Quando a agenda Timeline ou Vagas ganharem conteúdo real, cada role provavelmen
 
 A Timeline da `AdminInicio` hospeda os CTAs pras telas que ainda não têm item de menu
 (hoje: **Alerta para aniversariantes** → [`modules/birthday-alerts.md`](birthday-alerts.md)).
-Ficam em `.shortcuts` no `inicio.module.css`, navegam com `useNavigate` + path do
-`STANDALONE_ROUTES` · ver [`../conventions/routing.md`](../conventions/routing.md).
+Ficam em `.shortcuts` no `inicio.module.css`, navegam com `useNavigate` + `pathForSub` do registry · ver
+[`../conventions/routing.md`](../conventions/routing.md).
 
 ## Workflow de edição
 

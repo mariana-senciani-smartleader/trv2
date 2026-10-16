@@ -60,7 +60,10 @@ Para entender como essa pasta funciona, leia [README.md](README.md). Para o prot
 - [Smart Connector · cobrança](modules/smart-connector-billing.md) · modelo por registro · entidade de primeira classe × peso · auto-CAP configurável · base pra responder TI
 - [SmartBoarding · product page SmartApps](modules/smartboarding-smartapp.md) · franquia anual de admissões, 4 planos, simulador, excedente por pacote (modelo CAP)
 - [SIA · créditos, caps e billing](modules/sia-credits-billing.md) · planos de créditos mensais da SIA no SmartApps · regras de consumo, caps, alertas, Auto-CAP · seção "Onde vive" do frontend
-- [Pesquisas](modules/pesquisas.md) · product page + voice callout + 6 feature visuals
+- [Pesquisas](modules/pesquisas.md) · product page + voice callout + 6 feature visuals · módulo `shared/surveys`: tela da pesquisa (Resultados > Relatórios, fiel ao legado com DS) + relatório e-NPS "Resultados com comentários" (task 86ajjk90g) · `rules/` + `PORT.md`
+- [Perfil do colaborador](modules/perfil-colaborador.md) · tela cheia fora do `AppShell` · header full bleed · informe de completude em card, float e recolhido (task 86agmc1xx) · rotas `/profile` e `/profile/:employeeId`, entrada por "Meu Perfil"
+- [Desempenho · Avaliações (admin)](modules/desempenho.md) · lista de ciclos + dashboard da avaliação fiéis ao legado · controle de visualização de blocos por perfil (task 86ac49jh7) · rota `/performance/*` (admin)
+- [Equipe · Colaboradores](modules/equipe-colaboradores.md) · grade de cards do time sobre o DS 4.0 · `ModuleHeader` do pacote + `EmployeeCard`, `GaugeMeter` e `StarRating` locais · rota `/team/employees`
 - [Jornada](modules/jornada.md) · SmartApp gamificado, always dark, game callout + 6 feature visuals + paleta lilás/neon
 - [Alerta para Aniversariantes](modules/birthday-alerts.md) · Setup · formulário + aba de e-mail com variáveis de template · aba `disabled` por toggle · rota sem item de menu
 - [Smartboarding](modules/smartboarding.md) · onboarding fullscreen · player do colaborador (13 steps · Big Five + NR-1) + configurador admin com catálogo de items e processos por role/grupo
@@ -82,6 +85,7 @@ Para entender como essa pasta funciona, leia [README.md](README.md). Para o prot
 - [Component checklist](conventions/component-checklist.md) · checklist obrigatório antes de criar componente
 - [TypeScript](conventions/typescript.md) · strict, interfaces, no any/as/ts-ignore
 - [Accessibility](conventions/accessibility.md) · ARIA, keyboard, contraste
+- [Assets](conventions/assets.md) · imagem no `public/` · formato honesto, teto de 2560px e 1 MiB, e citação que resolve · guardrails `check:assets` e `check:asset-refs`
 - [Contexts](conventions/contexts.md) · split obrigatório `XContext.ts` + `XProvider.tsx`, HMR, ordem de provider
 - [Routing](conventions/routing.md) · React Router, registry menu ↔ URL, como adicionar rota, proibições de soft routing
 - [CSS](conventions/css.md) · tokens obrigatórios, module isolation, naming
@@ -91,6 +95,7 @@ Para entender como essa pasta funciona, leia [README.md](README.md). Para o prot
 - [Forms](conventions/forms.md) · label, name, validação, máscaras
 - [Git commits](conventions/git-commits.md) · prefixos, inglês, descritivos
 - [Performance](conventions/performance.md) · build rápido, bundle, re-renders
+- [Port handoff](conventions/port-handoff.md) · `PORT.md` e `api-contract.ts`, o que o protótipo entrega a quem implementa
 - [React hooks](conventions/react-hooks.md) · `useEffect`, refs, derived state, `setState` em effect (anti-pattern)
 - [Slash commands](conventions/slash-commands.md) · `/nutshell:wake` e `/nutshell:bye`, estrutura em `.claude/commands/`
 
@@ -103,6 +108,7 @@ Para entender como essa pasta funciona, leia [README.md](README.md). Para o prot
 
 - [Figma DS 4.0](references/figma-ds-4.md) · URL + file key + Node IDs principais + componentKeys
 - [Auditoria DS 4 ↔ código · 2026-04-29](references/ds4-audit-2026-04-29.md) · matriz de gaps, decisão dos 5 legacy, backlog P0/P1/P2
+- [Auditoria de acessibilidade · 2026-09-08](references/a11y-audit-2026-09-08.md) · linha de base por tela, o que a sonda mede e o que não mede
 - [Storybook](references/storybook.md) · referência visual do Vue antigo
 - [Legacy Vue](references/legacy-vue.md) · path do projeto Vue + notas
 

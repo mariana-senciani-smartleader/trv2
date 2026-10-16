@@ -1,0 +1,359 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-2xl);
+  background: var(--sl-bg-primary);
+  box-shadow: var(--sl-shadow-xs);
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.18s, border-color 0.18s;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  border-color: var(--sl-border-primary);
+  box-shadow: var(--sl-shadow-md);
+}
+
+/* ===== Identidade · abre o perfil ===== */
+.identityAction {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xl);
+  /* Rodapé em `3xl` e não `2xl` pra a nota respirar igual nos dois lados.
+     Em caixa os dois já eram 16 e 20, mas o entrelinha do cargo (3px) e o do
+     próprio "0,0" (4px) engordam só o vazio de CIMA · medindo a tinta, 20px
+     embaixo lia mais apertado que os 16 de cima. */
+  padding: var(--sl-spacing-xl) var(--sl-spacing-xl) var(--sl-spacing-3xl);
+  border: none;
+  background: none;
+  text-align: center;
+  cursor: pointer;
+}
+
+.identityAction:hover .name {
+  color: var(--sl-brand-700);
+}
+
+.identityAction:focus-visible {
+  outline: 2px solid var(--sl-brand-500);
+  outline-offset: -2px;
+}
+
+/* ===== Topo · ordenação, foto e pontos ===== */
+.top {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sl-spacing-sm);
+}
+
+/* As duas laterais crescem igual e a coluna do meio tem largura própria ·
+   é o que põe a foto no centro do CARD. Com `space-between` ela ficava no
+   centro do espaço que sobrava, e como "Ordenação" é mais largo que
+   "Pontos", a foto vivia deslocada pra direita. */
+.meta {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  text-align: left;
+}
+
+.metaEnd {
+  text-align: right;
+}
+
+.avatarSlot {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.metaLabel {
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-regular);
+  line-height: 16px;
+  color: var(--sl-text-quaternary);
+}
+
+.metaValue {
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  line-height: 20px;
+  color: var(--sl-text-secondary);
+  white-space: nowrap;
+}
+
+/* ===== Nome e cargo ===== */
+.identity {
+  display: flex;
+  flex-direction: column;
+  /* Sem `gap` · cargo e setor são a mesma frase quebrada em duas linhas e
+     precisam ler como um bloco só. Quem afasta é só a margem do nome. */
+  gap: 0;
+  /* Nome (24 + 2) + cargo (16) + setor (16) · reserva a caixa mesmo quando
+     falta o setor, pra todos os cards abrirem a faixa dos medidores na mesma
+     altura. */
+  min-height: 58px;
+  min-width: 0;
+}
+
+.name {
+  font-family: var(--sl-font-family-display);
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-semibold);
+  line-height: 24px;
+  color: var(--sl-text-primary);
+  overflow-wrap: anywhere;
+  margin-bottom: 2px;
+  transition: color 0.15s;
+}
+
+.role,
+.area {
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-regular);
+  /* 16 e não 18 · numa fonte de 12px, 18 de entrelinha abre 6px de vazio
+     entre as duas linhas e elas param de ler como uma frase só. */
+  line-height: 16px;
+  color: var(--sl-text-tertiary);
+}
+
+.area {
+  color: var(--sl-text-quaternary);
+}
+
+/* ===== Nota ===== */
+.score {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+}
+
+.scoreValue {
+  font-family: var(--sl-font-family-display);
+  font-size: var(--sl-display-xs);
+  font-weight: var(--sl-font-semibold);
+  line-height: 32px;
+  color: var(--sl-text-primary);
+}
+
+/* ===== Medidores ===== */
+/* Faixa cinza de largura total · é ela que separa "quem é" de "como vai",
+   sem precisar de mais uma hairline na pilha. */
+.gauges {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sl-spacing-sm);
+  padding: var(--sl-spacing-lg);
+  border-top: 1px solid var(--sl-border-secondary);
+  border-bottom: 1px solid var(--sl-border-secondary);
+  background: var(--sl-gray-50);
+}
+
+/* ===== Atalhos ===== */
+.actions {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  /* Folga maior entre os dois grupos do que dentro de cada um · é o
+     espaçamento que diz "aqui acaba um assunto e começa outro". */
+  gap: var(--sl-spacing-2xl);
+  padding: var(--sl-spacing-lg) var(--sl-spacing-xl) var(--sl-spacing-xl);
+}
+
+/* ===== Trilhas (PDI, Treinamento) =====
+   Forma deliberadamente diferente dos contadores: linha de largura total com
+   barra de progresso e chevron. Elas levam pra OUTROS MÓDULOS do sistema,
+   enquanto os quatro tiles abaixo são uma família só de números de gestão
+   contínua · desenhar as duas coisas igual dizia que eram a mesma coisa. */
+.tracks {
+  display: flex;
+  flex-direction: column;
+}
+
+.track {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-sm);
+  width: 100%;
+  padding: var(--sl-spacing-md) var(--sl-spacing-sm);
+  border: none;
+  /* Hairline entre as duas linhas, e nenhuma em volta · sem caixa, elas não
+     competem com os tiles contornados logo abaixo. */
+  border-bottom: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-md);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.track:last-child {
+  border-bottom: none;
+}
+
+.track:hover {
+  background: var(--sl-gray-50);
+}
+
+.track:hover .trackChevron {
+  transform: translateX(2px);
+}
+
+.track:focus-visible {
+  outline: 2px solid var(--sl-brand-500);
+  outline-offset: 1px;
+}
+
+.trackHead {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  min-width: 0;
+  color: var(--sl-text-quaternary);
+}
+
+.trackLabel {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  line-height: 20px;
+  color: var(--sl-text-secondary);
+}
+
+.trackValue {
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-regular);
+  line-height: 16px;
+  color: var(--sl-text-quaternary);
+  white-space: nowrap;
+}
+
+.trackChevron {
+  flex-shrink: 0;
+  transition: transform 0.15s;
+}
+
+/* ===== Contadores · caixa com contorno, a família das medidas ===== */
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xs);
+  width: 100%;
+  min-width: 0;
+  padding: var(--sl-spacing-md) var(--sl-spacing-md);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-lg);
+  background: var(--sl-bg-primary);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+.tile:hover {
+  border-color: var(--sl-border-primary);
+  background: var(--sl-gray-50);
+}
+
+.tile:focus-visible {
+  outline: 2px solid var(--sl-brand-500);
+  outline-offset: 1px;
+}
+
+/* 2x2 · com 1x4 numa coluna de 265px cada tile ficava com ~52px e os rótulos
+   se encostavam. Em duas linhas cada um ganha o dobro de largura, e aí sobra
+   folga entre eles e área de clique de verdade. */
+.feedback {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sl-spacing-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tileIcon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--sl-radius-md);
+}
+
+.tileTop {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  min-width: 0;
+}
+
+.tileValue {
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  line-height: 20px;
+  color: var(--sl-text-primary);
+}
+
+.tileLabel {
+  /* Duas linhas reservadas · os quatro nomes por extenso quebram em duas na
+     largura do tile, e a reserva mantém os quatro com a mesma altura mesmo
+     se algum couber em uma. */
+  min-height: 32px;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-regular);
+  line-height: 16px;
+  color: var(--sl-text-quaternary);
+  text-wrap: balance;
+}
+
+/* Cada contador tem a cor do que ele significa · melhoria puxa atenção,
+   favorável é positivo, especial é o presente, expressa é o raio. */
+.error {
+  background: var(--sl-error-50);
+  color: var(--sl-error-600);
+}
+
+.success {
+  background: var(--sl-success-50);
+  color: var(--sl-success-600);
+}
+
+.blue {
+  background: var(--sl-brand-50);
+  color: var(--sl-brand-600);
+}
+
+.warning {
+  background: var(--sl-warning-50);
+  color: var(--sl-warning-600);
+}
+
+/* ===== Rodapé ===== */
+.footer {
+  display: flex;
+  justify-content: center;
+  padding: var(--sl-spacing-md) var(--sl-spacing-xl) var(--sl-spacing-lg);
+  border-top: 1px solid var(--sl-border-secondary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+
+  .card:hover {
+    transform: none;
+  }
+}

@@ -28,25 +28,6 @@ Slugs em **inglês**, termos compostos com **hífen** (`org-chart`, `mass-evalua
 
 O guardrail `npm run check:routes` (roda em `predev`/`prebuild` e no pre-commit) **falha** se um id selecionável não tiver slug · impede o item "que não faz nada".
 
-## Tela sem item de menu
-
-Tela que se alcança por CTA dentro de outra tela (não pelo menu) registra o path em
-`STANDALONE_ROUTES` no mesmo `routes.ts`:
-
-```ts
-export const STANDALONE_ROUTES = {
-  birthdayAlerts: '/settings/birthday-alerts',
-} as const;
-```
-
-O `<Route>` em `ModuleRoutes` e o `navigate()` do CTA leem daí · o registry segue sendo o
-único lugar onde URL do app é escrita. `check:routes` valida só menu → slug, então essas
-rotas não têm nada a declarar lá.
-
-Consequência conhecida: com o primeiro segmento fora de `MODULE_SLUGS`, `resolveNavFromPath`
-cai no fallback e o SideMenu destaca **Início**. Aceitável enquanto o módulo dono da tela não
-existe no menu · quando existir, o item entra em `MODULE_SLUGS`/`SUB_SLUGS` e a rota sai daqui.
-
 ## Como navegar no código
 
 - Use o hook `useNavigation()` (`navigateTo(moduleId)` / `navigateToSub(parentId, leafId)`) · ele resolve o path pelo registry. **Não** monte paths na mão.

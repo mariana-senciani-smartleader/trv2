@@ -33,6 +33,9 @@ export const MODULE_SLUGS: Record<string, string> = {
   ouvidoria: 'speakup',
   smartboarding: 'onboarding',
   smartapps: 'smartapps',
+  /* Setup não tem item no rail · a entrada é o item "Configurações" do menu do
+     avatar. Os mesmos id e slug da PR #86, que traz o módulo e o SetupNav. */
+  setup: 'setup',
 };
 
 /**
@@ -41,6 +44,12 @@ export const MODULE_SLUGS: Record<string, string> = {
  * Slugs só precisam ser únicos dentro do mesmo parent (o reverse é escopado).
  */
 export const SUB_SLUGS: Record<string, Record<string, string>> = {
+  /* Setup · o menu "Configurações Gerais" é renderizado pelo próprio módulo
+     (PR #86), mas a URL segue sendo a fonte de verdade e cada folha tem slug
+     aqui. Por ora só a folha desta tela · as outras chegam com a #86. */
+  setup: {
+    'setup-birthday-alert': 'birthday-alert',
+  },
   metas: {
     'metas-lista': 'list',
     'metas-ciclos': 'cycles',
@@ -104,14 +113,6 @@ export const SUB_SLUGS: Record<string, Record<string, string>> = {
     'ouvidoria-config': 'settings',
   },
 };
-
-/* --- Telas sem item de menu próprio ----------------------------------------
- * Rotas alcançadas por um CTA dentro de outra tela (ex. atalho no Início), não
- * pelo menu. Ficam aqui pra manter o registry como único lugar onde URL do app
- * é escrita · `check:routes` só valida menu → slug, então nada a declarar lá. */
-export const STANDALONE_ROUTES = {
-  birthdayAlerts: '/settings/birthday-alerts',
-} as const;
 
 /** Módulo legado da Universidade Corporativa (item top-level `/studio`). */
 const LEGACY_UC_MODULE_ID = 'universidade-corporativa';

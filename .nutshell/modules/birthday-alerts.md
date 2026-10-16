@@ -60,10 +60,11 @@ toggle devolve o usuário onde ele estava.
 
 ## Rota
 
-Tela **sem item de menu**: chega por CTA na Timeline do Início (visão Admin). O path vive em
-`STANDALONE_ROUTES.birthdayAlerts` no registry (`src/config/navigation/routes.ts`) · ver
-[`../conventions/routing.md`](../conventions/routing.md). Como a URL está fora de `MODULE_SLUGS`,
-o SideMenu segue destacando **Início** · aceitável enquanto o módulo Setup não existe no menu.
+`/setup/birthday-alert` · folha `setup-birthday-alert` do módulo **Setup**, com id e slug
+idênticos aos da PR #86, que traz o módulo e o `SetupNav`. Enquanto a #86 não entra, só esta
+folha existe no registry e a tela é alcançada por um atalho temporário na Timeline do Início
+(visão Admin) · esse atalho sai quando o menu do Setup chegar.
+
 
 ## Aba Configuração · formulário
 

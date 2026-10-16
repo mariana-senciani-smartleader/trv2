@@ -1,0 +1,82 @@
+/*
+ * Medidas do modal de resposta do Smartleader atual (ng-app, `ResearchModal`):
+ * caixas lado a lado com 12px entre elas, altura mínima de 80px, 8px de respiro.
+ * Diferente do legado (que cresce conforme o rótulo), todas as caixas têm a MESMA
+ * largura e a mesma altura (pedido do Victor, 08/10/2026): a linha é dividida em
+ * partes iguais, rótulo longo quebra em duas linhas, e a linha toda acompanha a
+ * caixa mais alta (`align-items: stretch`).
+ */
+.options {
+  display: flex;
+  align-items: stretch;
+  gap: var(--sl-spacing-lg);
+  width: 100%;
+}
+
+/* 80px = altura mínima da caixa no legado (geometria da peça). */
+.option {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sl-spacing-md);
+  min-height: 80px;
+  padding: var(--sl-spacing-md);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-bg-primary);
+  font-family: var(--sl-font-family-body);
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+/* Com emoji, o conteúdo começa do topo · no legado o emoji fica a 18px da borda
+   (8 de respiro + 10 de margem); 16px é o token mais próximo. */
+.option[data-style='emoji'] {
+  justify-content: flex-start;
+  padding-top: var(--sl-spacing-xl);
+}
+
+.option:hover {
+  background: var(--sl-bg-secondary);
+  border-color: var(--sl-border-primary);
+}
+
+.option:focus-visible {
+  outline: 2px solid var(--sl-brand-500);
+  outline-offset: 2px;
+}
+
+.option[aria-checked='true'] {
+  background: var(--sl-brand-50);
+  border-color: var(--sl-brand-500);
+}
+
+.label {
+  overflow-wrap: break-word;
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-medium);
+  line-height: 24px;
+  color: var(--sl-text-quaternary);
+}
+
+/* e-NPS · o número é o rótulo, em 20px. */
+.option[data-style='numeric'] .label {
+  font-size: var(--sl-text-xl);
+  line-height: 30px;
+  color: var(--sl-text-tertiary);
+}
+
+.option[aria-checked='true'] .label {
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-brand-700);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .option {
+    transition: none;
+  }
+}
