@@ -1,0 +1,69 @@
+.body {
+  max-width: var(--sl-container-max-width);
+  margin: var(--sl-spacing-lg) auto 0;
+}
+
+.listHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-spacing-lg);
+  margin-bottom: var(--sl-spacing-xl);
+}
+
+.listTitle {
+  margin: 0;
+  font-size: var(--sl-text-lg);
+  font-weight: 600;
+  color: var(--sl-text-primary);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sl-spacing-xl);
+  padding: var(--sl-spacing-lg) 0;
+  border-top: 1px solid var(--sl-border-secondary);
+}
+
+.itemMain {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xs);
+  min-width: 0;
+}
+
+.itemPerson {
+  font-size: var(--sl-text-sm);
+  font-weight: 600;
+  color: var(--sl-text-primary);
+}
+
+.itemMessage {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-secondary);
+}
+
+.itemDate {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+}
+
+.itemBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  flex-shrink: 0;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-secondary);
+}

@@ -1,0 +1,33 @@
+---
+title: Feedback · Emblemas restritos a administradores
+updated: 2026-10-16
+author: claude
+tags: [module, feedback, badges]
+---
+
+# Feedback · Emblemas restritos a administradores
+
+Proposta sobre a réplica do drawer "Emblemas" do Smartleader atual (Feedback > Emblemas > Novo emblema):
+um switch **"Restrito a administradores"** no modal Adicionar/Editar emblema. Ligado, o emblema só
+aparece e só pode ser concedido por Administrador.
+
+## Onde está
+
+- `src/modules/shared/feedback/` · rota `/feedback/*` (todos os perfis), registrada em `App.tsx`.
+- Só **Feedbacks > Oferecidos** tem tela. As outras folhas do menu mostram um estado vazio.
+- Admin: botão **Emblemas** no `titleTrailing` do `ModuleHeader` (o `actions` só renderiza com busca) abre o `Sheet`.
+
+## Regra
+
+`canUseBadge(badge, profile)` em `data/badges.ts`: emblema com `adminOnly` só passa para `admin`/`superadmin`.
+Usada no seletor de emblema do "Oferecer feedback" (filtra a lista) e revalidada no envio, como o backend faria.
+
+## Decisões
+
+- Switch só nos emblemas da empresa. A aba "Emblemas Smartleader" é somente leitura.
+- Card restrito leva `Tag` "Restrito" (warning, cadeado); no seletor do admin, cadeado no canto.
+- Modal Adicionar/Editar segue o layout da produção (imagem + upload à esquerda, Nome/Descrição à direita, Pontos com "Pontuações personalizadas", rodapé Cancelar/Salvar cheio). O switch é a única adição, na célula ao lado do botão "Escolher emblema" (pedido do Raphael em 16/10, com marcação na imagem).
+- Emblema novo usa a imagem enviada (`imageUrl`); os de exemplo usam ícone Lucide sobre círculo colorido.
+- Dados em store de módulo (`useSyncExternalStore`) pra sobreviver à troca de perfil sem reload. Recarregar a página volta ao seed.
+- Modais abertos sobre o `Sheet` usam `baseZIndex={200}` (overlay do Sheet é 100).
+- Descrição e mensagem usam `<textarea>` local: o `Textarea` do DS não sai na raiz do pacote. Toggle sem nome acessível registrado em `.sml-ui-pending/`.

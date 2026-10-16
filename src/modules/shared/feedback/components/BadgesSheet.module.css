@@ -1,0 +1,59 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-lg);
+  padding-top: var(--sl-spacing-lg);
+}
+
+.toolbar {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: var(--sl-spacing-lg);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-lg);
+  background: var(--sl-bg-primary);
+  overflow: hidden;
+}
+
+.cardBody {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  padding: var(--sl-spacing-3xl) var(--sl-spacing-md) var(--sl-spacing-lg);
+}
+
+.restricted {
+  position: absolute;
+  top: var(--sl-spacing-sm);
+  left: var(--sl-spacing-sm);
+}
+
+.name {
+  font-size: var(--sl-text-sm);
+  font-weight: 500;
+  color: var(--sl-text-primary);
+  text-align: center;
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+  gap: var(--sl-spacing-xs);
+  padding: var(--sl-spacing-xs);
+  border-top: 1px solid var(--sl-border-secondary);
+}
