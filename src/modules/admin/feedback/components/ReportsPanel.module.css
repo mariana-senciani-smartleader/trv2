@@ -1,0 +1,80 @@
+/* Título da aba com o divisor embaixo, como no Smartleader atual. */
+.title {
+  margin: 0;
+  padding-bottom: var(--sl-spacing-md);
+  border-bottom: 1px solid var(--sl-border-secondary);
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-xl);
+  font-weight: var(--sl-font-semibold);
+  line-height: 30px;
+  color: var(--sl-text-primary);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xl);
+  margin: var(--sl-spacing-xl) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Linha de relatório do legado (`Reports.vue`): 12px × 16px de respiro, texto
+   md semibold, raio de 12px, fundo secundário. */
+.row {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  width: 100%;
+  padding: var(--sl-spacing-lg) var(--sl-spacing-xl);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+  background: var(--sl-bg-secondary);
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-semibold);
+  line-height: 24px;
+  color: var(--sl-text-secondary);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+
+.row:hover {
+  border-color: var(--sl-border-primary);
+}
+
+.row:focus-visible {
+  outline: 2px solid var(--sl-brand-500);
+  outline-offset: 2px;
+}
+
+.rowIcon {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--sl-text-quaternary);
+}
+
+.rowLabel {
+  flex: 1;
+  min-width: 0;
+}
+
+.rowChevron {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--sl-text-quaternary);
+}
+
+/* Relatório aberto · "Voltar" e o card logo abaixo. */
+.report {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xl);
+}
+
+.back {
+  display: flex;
+}

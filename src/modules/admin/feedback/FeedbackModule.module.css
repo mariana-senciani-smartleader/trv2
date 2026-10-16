@@ -1,0 +1,12 @@
+/* Abaixo do cartão de abas, na mesma largura máxima do hero (container do DS) ·
+   mesmo respiro do Desempenho. */
+.body {
+  max-width: var(--sl-container-max-width);
+  margin: var(--sl-spacing-lg) auto 0;
+}
+
+.moduleActions {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+}

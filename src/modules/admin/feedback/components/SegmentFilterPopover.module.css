@@ -1,0 +1,17 @@
+.panel {
+  position: fixed;
+  max-height: min(560px, 80vh);
+  overflow-y: auto;
+  /* O SmartFilter do pacote é só o container, sem superfície · o wrapper dá o fundo. */
+  background: var(--sl-bg-primary);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+  box-shadow: var(--sl-shadow-xl);
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-sm);
+  padding: var(--sl-spacing-xs) 0;
+}

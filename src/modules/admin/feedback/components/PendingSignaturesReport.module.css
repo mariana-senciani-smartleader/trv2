@@ -1,0 +1,87 @@
+/* Faixa dos filtros entre o cabeçalho e a tabela · mesmo recuo lateral das
+   células (3xl), então os controles alinham com a primeira coluna. */
+.toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-lg);
+  padding: var(--sl-spacing-xl) var(--sl-spacing-3xl);
+  border-bottom: 1px solid var(--sl-border-secondary);
+  background: var(--sl-bg-primary);
+}
+
+.controls,
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+}
+
+.chips {
+  gap: var(--sl-spacing-md);
+}
+
+/* Larguras que cabem o maior valor de cada controle sem cortar o rótulo · em
+   tela estreita cada um desce pra linha de baixo e não passa da largura do card. */
+.search,
+.statusSelect {
+  max-width: 100%;
+}
+
+.search {
+  width: 320px;
+}
+
+/* "Sem assinatura cadastrada" é o maior rótulo do filtro de status. */
+.statusSelect {
+  width: 260px;
+}
+
+.person {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+  min-width: 0;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.primary {
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-primary);
+}
+
+.secondary {
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}
+
+.date {
+  font-size: var(--sl-text-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--sl-text-primary);
+}
+
+.headerHelp {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+}
+
+.helpIcon {
+  display: inline-flex;
+  color: var(--sl-text-quaternary);
+  cursor: help;
+}
+
+.helpIcon:focus-visible {
+  outline: 2px solid var(--sl-brand-500);
+  outline-offset: 2px;
+  border-radius: var(--sl-radius-full);
+}
