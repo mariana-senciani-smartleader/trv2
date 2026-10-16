@@ -102,15 +102,9 @@
   min-width: 0;
 }
 
+/* Só o encaixe na linha · a cor, o tamanho e a tipografia são do Badge do DS. */
 .badge {
   flex-shrink: 0;
-  padding: 2px var(--sl-spacing-sm);
-  border-radius: var(--sl-radius-xs);
-  background: var(--sl-error-500);
-  color: var(--sl-color-white);
-  font-size: 10px;
-  font-weight: var(--sl-font-semibold);
-  line-height: 16px;
 }
 
 @media (max-width: 900px) {

@@ -37,9 +37,12 @@
   color: var(--sl-text-primary);
 }
 
+/* Mesmo tamanho do título · é como o DS pareia rótulo e apoio (Toggle e
+   SectionLabel usam um tamanho só pros dois). A hierarquia fica no peso e na
+   cor, não no corpo da fonte. */
 .description {
   margin: 0;
-  font-size: var(--sl-text-xs);
+  font-size: var(--sl-text-sm);
   color: var(--sl-text-tertiary);
 }
 

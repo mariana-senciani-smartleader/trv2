@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Icon } from '@smartleader/ui';
+import { Badge, Icon } from '@smartleader/ui';
 import { useNavigation } from '../../../../hooks/useNavigation';
 import { SETUP_NAV_GROUPS } from '../nav';
 import styles from './SetupNav.module.css';
@@ -58,7 +58,11 @@ export default function SetupNav() {
                         onClick={() => navigateToSub('setup', leaf.id)}
                       >
                         <span className={styles.leafLabel}>{leaf.label}</span>
-                        {leaf.badge && <span className={styles.badge}>{leaf.badge}</span>}
+                        {leaf.badge && (
+                          <Badge type="badge-color" color="error" className={styles.badge}>
+                            {leaf.badge}
+                          </Badge>
+                        )}
                       </button>
                     </li>
                   );
