@@ -93,3 +93,23 @@ Regras novas, puras, em `rules/indications.ts`:
 - `EVENT_LABELS`, `detailLine`.
 
 `saveMyIndication` passou a registrar "indicou" e "ciente" na trilha.
+
+## Filtro Smart (16/10/2026)
+
+Botão "Filtro Smart" ao lado da busca, com o mesmo componente de Metas em massa (`components/SmartFilterSheet.tsx`, copiado do PR #83; contrato em `components/smartFilter.ts`). É uma gaveta à esquerda, com as categorias de um lado e as opções do outro, e o rodapé "Limpar Filtro · N filtros · Salvar".
+
+**Categorias:**
+- Área do avaliado.
+- Unidade do avaliado.
+- Líder direto do avaliado. O líder não vê esta, porque todos os avaliados dele têm o mesmo líder.
+- Relação do indicado.
+- Rejeição vista pelo avaliado, de escolha única ("Somente rejeições vistas pelo avaliado").
+
+As três primeiras recortam o bloco (o avaliado); as duas últimas recortam a linha (o indicado). As opções saem das indicações que o validador enxerga.
+
+**Como se comporta:**
+- O filtro mora na URL (`?area=…&unit=…&leader=…&relation=…&seen=seen-only`).
+- Cada valor aplicado vira uma tag removível acima da tabela, com o link "Limpar filtros".
+- Tabela, abas de status, contagens e paginação respeitam o recorte.
+
+**Por que não o `SmartFilter` do @smartleader/ui:** o componente legado está com o CSS quebrado nas versões publicadas (0.27.2 e 0.28.0), com tokens que não existem mais. A correção (commit `ab24baa` do sml-ui) não chegou à main. Quando o PR #83 entrar, a cópia daqui e a de Metas viram uma só.

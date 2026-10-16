@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
+import { useSearchParams } from 'react-router';
 import {
   Alert,
   Avatar,
@@ -13,6 +14,7 @@ import {
   Popover,
   SegmentedControl,
   Table,
+  Tag,
   Textarea,
   Tooltip,
   type TableColumn,
@@ -38,11 +40,22 @@ import {
   saveNotification,
   slotsAfterUndo,
   statusCounts,
+  visibleIndications,
   type ItemFilter,
   type ValidationWindow,
   type Validator,
 } from '../rules/indications';
 import type { EvaluationIndications, Indication, IndicationItem, IndicationStatus } from '../types';
+import { SmartFilterSheet } from './SmartFilterSheet';
+import {
+  activeFilterCount,
+  applySmartFilter,
+  categoriesFor,
+  filtersFromParams,
+  isCategoryActive,
+  writeFiltersToParams,
+  type IndicationFilters,
+} from './smartFilter';
 import styles from './history.module.css';
 
 const PAGE_SIZE = 10;
@@ -82,9 +95,45 @@ export function IndicationsHistory({ data, validator, period, evaluationActive }
   const [message, setMessage] = useState('');
   const [messageError, setMessageError] = useState('');
 
+  const [smartOpen, setSmartOpen] = useState(false);
+  const [searchParams, setSearchParams] = useSearchParams();
+
   const can = historyPermissions(validator, period, evaluationActive);
-  const groups = historyGroups(data, validator, PEOPLE, search, filter);
-  const counts = statusCounts(data, validator, PEOPLE, search);
+
+  /* Filtro Smart · opções tiradas do que o validador enxerga; o filtro mora na
+     URL (`?area=…&seen=seen-only`), como em Metas em massa. */
+  const categories = useMemo(
+    () => categoriesFor(visibleIndications(data, validator, PEOPLE, '', 'all'), PEOPLE, validator),
+    [data, validator],
+  );
+  const smartFilters = useMemo<IndicationFilters>(
+    () => filtersFromParams(searchParams, categories),
+    [searchParams, categories],
+  );
+  const applyFilters = (next: IndicationFilters) => {
+    setSearchParams(writeFiltersToParams(searchParams, next, categories), { replace: true });
+    setPage(1);
+  };
+  const filterCount = activeFilterCount(smartFilters, categories);
+  /* Uma tag por valor aplicado · "Área do avaliado: Comercial". */
+  const activeTags = categories
+    .filter((category) => isCategoryActive(smartFilters, category))
+    .flatMap((category) =>
+      (smartFilters[category.id] ?? []).map((value) => ({
+        key: `${category.id}:${value}`,
+        label: `${category.label}: ${category.options.find((option) => option.value === value)?.label ?? value}`,
+        remove: () =>
+          applyFilters({
+            ...smartFilters,
+            [category.id]: (smartFilters[category.id] ?? []).filter((item) => item !== value),
+          }),
+      })),
+    );
+
+  /* Tabela, abas e paginação leem o recorte; as ações gravam sobre `data`. */
+  const scoped = applySmartFilter(data, smartFilters, PEOPLE);
+  const groups = historyGroups(scoped, validator, PEOPLE, search, filter);
+  const counts = statusCounts(scoped, validator, PEOPLE, search);
   const totalPages = Math.max(1, Math.ceil(groups.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
   const pageGroups = groups.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
@@ -447,6 +496,20 @@ export function IndicationsHistory({ data, validator, period, evaluationActive }
             iconTrailing={<Icon name="search-lg" size={20} />}
           />
         </div>
+        <Button
+          variant="secondary"
+          iconLeading={<Icon name="filter-lines" size={20} />}
+          iconTrailing={
+            filterCount > 0 ? (
+              <Badge size="sm" color="brand">
+                {filterCount}
+              </Badge>
+            ) : undefined
+          }
+          onClick={() => setSmartOpen(true)}
+        >
+          Filtro Smart
+        </Button>
         <SegmentedControl<ItemFilter>
           ariaLabel="Status da indicação"
           value={filter}
@@ -471,6 +534,20 @@ export function IndicationsHistory({ data, validator, period, evaluationActive }
           />
         </div>
       </div>
+
+      {activeTags.length > 0 && (
+        <div className={styles.activeFilters} aria-label="Filtros aplicados">
+          <span className={styles.activeFiltersLabel}>Filtros:</span>
+          {activeTags.map((tag) => (
+            <Tag key={tag.key} size="md" action="xClose" onClose={tag.remove}>
+              {tag.label}
+            </Tag>
+          ))}
+          <Button variant="link-gray" size="sm" onClick={() => applyFilters({})}>
+            Limpar filtros
+          </Button>
+        </div>
+      )}
 
       {!evaluationActive && (
         <Alert color="gray" title="Ciclo encerrado. As indicações ficam disponíveis só para consulta." />
@@ -642,6 +719,13 @@ export function IndicationsHistory({ data, validator, period, evaluationActive }
           />
         </Modal>
       )}
+      <SmartFilterSheet
+        open={smartOpen}
+        onClose={() => setSmartOpen(false)}
+        onApply={applyFilters}
+        applied={smartFilters}
+        categories={categories}
+      />
     </>
   );
 }

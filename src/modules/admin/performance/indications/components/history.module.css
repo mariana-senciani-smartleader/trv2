@@ -198,3 +198,18 @@
   align-items: center;
   gap: var(--sl-spacing-lg);
 }
+
+/* Filtros aplicados pelo Filtro Smart · uma tag removível por valor. */
+.activeFilters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  margin: calc(var(--sl-spacing-2xl) * -1 + var(--sl-spacing-md)) 0 var(--sl-spacing-2xl);
+}
+
+.activeFiltersLabel {
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-secondary);
+}
