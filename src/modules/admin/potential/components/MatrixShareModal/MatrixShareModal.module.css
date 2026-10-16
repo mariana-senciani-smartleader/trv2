@@ -408,7 +408,7 @@
 }
 
 /* Papel · Regra · Acesso, mesma grade no cabeçalho e nas linhas. */
-.detailHeader,
+.roleGridHeader,
 .detailRole {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 88px 264px;
@@ -417,7 +417,7 @@
   padding: var(--sl-spacing-xl) var(--sl-spacing-2xl);
 }
 
-.detailHeader {
+.roleGridHeader {
   padding-top: var(--sl-spacing-md);
   padding-bottom: var(--sl-spacing-md);
   background: var(--sl-bg-secondary);

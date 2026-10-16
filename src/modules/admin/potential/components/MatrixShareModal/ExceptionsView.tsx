@@ -219,7 +219,7 @@ export function ExceptionsView({ rule, exceptions, skipWithoutResult, onAdd, onC
                   </Button>
                 </Tooltip>
               </div>
-              <div className={styles.detailHeader} aria-hidden="true">
+              <div className={styles.roleGridHeader} aria-hidden="true">
                 <span>Papel</span>
                 <span>Regra</span>
                 <span>Acesso</span>
