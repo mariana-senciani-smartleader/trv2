@@ -62,7 +62,7 @@ src/modules/admin/setup/
 ├── hooks/usePermissionSettings.ts
 ├── data/admins.ts                · mock da tabela
 ├── data/permissionTabs.ts        · definição declarativa do modal (abas → itens)
-├── components/{SetupNav,PermissionsModal,PermissionsPanel,PermissionsList,PermissionCard}.tsx
+├── components/{SetupNav,PermissionsModal,PermissionsPanel,PermissionsList}.tsx
 └── views/{AdminsView,PlaceholderView}.tsx
 ```
 
@@ -170,8 +170,20 @@ controle de visualização de blocos da dashboard, por perfil
   de componente, nunca CSS local por cima do pacote (invariante 12).
 - **`Tabs` identifica a aba pelo `label`**, não por id · o estado fica tipado no id
   e a conversão acontece só na borda do componente.
-- **Altura mínima na lista de cards** · sem `min-height` no `.cardList` o modal
-  encolhe ao trocar pra aba mais curta e a troca vira salto de layout.
+- **Altura mínima no corpo do modal** · sem `min-height` o modal encolhe ao
+  trocar pra aba mais curta e a troca vira salto de layout. Mora no
+  `PermissionsModal.module.css`, não na lista.
+- **A linha de permissão não tem componente próprio** · é montada com peças do
+  DS dentro do `PermissionsList`. Liga-desliga é só o `Toggle` em `sm`, que já
+  traz rótulo e apoio e cujo switch ocupa a coluna da esquerda; nível põe o
+  `Icon` nessa mesma coluna, o texto no `SectionLabel` em `sm` e o `Select`
+  alinhado na borda direita. O `sm` nos dois não é estética: iguala o switch
+  (36px) ao quadrado de ícone e o texto em 14px, então as duas linhas começam no
+  mesmo eixo.
+- **Divisor é borda, não componente** · o `ContentDivider` do barrel legacy pinta
+  a linha com token de **fundo** (`--sl-color-background-secondary`) e sai
+  invisível, além de usar `--sl-spacing-3`, que não existe na escala. A regra é
+  `.row + .row`, nunca antes da primeira · a mesma que o `FieldGroup` do DS segue.
 - **`Toggle` já é um `<label>`** · não embrulhar num label externo, senão clicar
   no texto liga e desliga no mesmo evento.
 - **`Select` é portalado com z-index 1000** e o `Modal` usa `baseZIndex` 100 ·

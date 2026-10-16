@@ -2,8 +2,60 @@
   margin-bottom: var(--sl-spacing-xl);
 }
 
-.cardList {
+.list {
   display: flex;
   flex-direction: column;
-  gap: var(--sl-spacing-md);
+}
+
+/* Divisor entre permissões · nunca antes da primeira, pela mesma regra que o
+   FieldGroup do DS segue. É borda, não componente: o `ContentDivider` do barrel
+   legacy pinta a linha com token de fundo (`--sl-color-background-secondary`) e
+   sai invisível. */
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sl-spacing-lg);
+  padding: var(--sl-spacing-xl) 0;
+}
+
+.row + .row {
+  border-top: 1px solid var(--sl-border-secondary);
+}
+
+/* Mesma coluna que o switch do Toggle ocupa nas linhas de liga-desliga · é o
+   que alinha o começo do texto nos dois tipos de linha. */
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-brand-50);
+  color: var(--sl-brand-600);
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Alinhado na borda direita da linha · largura fixa pra todos os dropdowns
+   caírem no mesmo eixo. */
+.select {
+  width: 220px;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+@media (max-width: 640px) {
+  .row {
+    flex-wrap: wrap;
+  }
+
+  .select {
+    width: 100%;
+    margin-left: 0;
+  }
 }
