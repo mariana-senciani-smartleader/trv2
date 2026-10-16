@@ -112,15 +112,8 @@
   gap: var(--sl-spacing-sm);
 }
 
-/* ─── Salvar full-width ─── */
-.saveFooter {
-  display: flex;
-}
-
-.saveButton {
-  width: 100%;
-  justify-content: center;
-}
+/* O Salvar saiu daqui pro `actions` do Modal · a largura cheia agora vem do
+   `horizontalFill` do DS, não de CSS local. */
 
 @media (max-width: 640px) {
   .fieldsGrid,

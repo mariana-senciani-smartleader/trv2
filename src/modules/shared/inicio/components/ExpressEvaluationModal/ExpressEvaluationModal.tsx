@@ -7,9 +7,9 @@ import {
   Modal,
   Select,
   SiaTextEditor,
+  Toggle,
   Tooltip,
 } from '@smartleader/ui';
-import { ToggleField } from '../../../../admin/recrutamento/components/NovaVaga/fields/ToggleField';
 import styles from './ExpressEvaluationModal.module.css';
 
 export interface ExpressEvaluationModalProps {
@@ -104,17 +104,24 @@ const RELATION_ROWS: { key: keyof EvaluationRelations; label: string }[] = [
 ];
 
 /* Label com ícone de info + tooltip · mesmo padrão do FlagRow
-   (VisibilityFlagsPanel) · o "i" é focável por teclado. */
+   (VisibilityFlagsPanel) · o "i" é focável por teclado.
+
+   O `<label htmlFor>` embrulha SÓ o texto, não o ícone: o nome acessível de um
+   label vem do conteúdo dele, incluindo o `aria-label` dos descendentes · com o
+   "i" dentro, o campo passaria a se chamar "Limite para finalização Prazo
+   máximo de dias para realização da avaliação". */
 function LabelWithInfo({
+  htmlFor,
   label,
   tooltip,
 }: {
+  htmlFor: string;
   label: string;
   tooltip: string;
 }): ReactNode {
   return (
     <span className={styles.fieldLabel}>
-      {label}
+      <label htmlFor={htmlFor}>{label}</label>
       <span className={styles.infoWrap}>
         <Tooltip text={tooltip} side="top" arrow>
           <span
@@ -168,6 +175,10 @@ export function ExpressEvaluationModal({
     onClose();
   }
 
+  /* Salvar vive no `actions` do Modal, não no fim do formulário · com
+     `maxHeight` o DS prende header e ações e rola só o corpo, então a ação fica
+     sempre visível. O `actionsType` default (`horizontalFill`) põe `flex: 1 0 0`
+     na ação, o que dá a largura cheia do Figma sem CSS local. */
   return (
     <Modal
       open={open}
@@ -176,6 +187,11 @@ export function ExpressEvaluationModal({
       maxWidth={720}
       maxHeight="viewport"
       divider
+      actions={
+        <Button variant="primary" onClick={handleSave}>
+          Salvar
+        </Button>
+      }
     >
       <div className={styles.form}>
         {/* Nome da automação */}
@@ -216,7 +232,7 @@ export function ExpressEvaluationModal({
           <h3 className={styles.sectionTitle}>Relações</h3>
           <div className={styles.relationsList}>
             {RELATION_ROWS.map((row) => (
-              <ToggleField
+              <Toggle
                 key={row.key}
                 label={row.label}
                 checked={form.relations[row.key]}
@@ -273,6 +289,7 @@ export function ExpressEvaluationModal({
         <div className={styles.newFieldsRow}>
           <div className={styles.field}>
             <LabelWithInfo
+              htmlFor="ee-completion-limit"
               label="Limite para finalização"
               tooltip="Prazo máximo de dias para realização da avaliação"
             />
@@ -290,6 +307,7 @@ export function ExpressEvaluationModal({
 
           <div className={styles.field}>
             <LabelWithInfo
+              htmlFor="ee-closing-notification"
               label="Notificação de encerramento"
               tooltip="Quantos dias antes do encerramento o colaborador recebe a notificação de que a avaliação será encerrada"
             />
@@ -317,7 +335,11 @@ export function ExpressEvaluationModal({
             placeholder="Selecione"
           />
           <div className={styles.field}>
-            <span className={styles.fieldLabel}>Realizar a cada</span>
+            {/* Um rótulo visível pra dois controles · o `<label htmlFor>` só
+                nomeia um, então a unidade se nomeia pelo `ariaLabel` do Select. */}
+            <label className={styles.fieldLabel} htmlFor="ee-repeat-every">
+              Realizar a cada
+            </label>
             <div className={styles.repeatEvery}>
               <Input
                 id="ee-repeat-every"
@@ -330,6 +352,7 @@ export function ExpressEvaluationModal({
               />
               <Select
                 id="ee-repeat-unit"
+                ariaLabel="Realizar a cada, unidade"
                 options={REPEAT_UNIT_OPTIONS}
                 value={form.repeatUnit}
                 onChange={(value) => setField('repeatUnit', value)}
@@ -362,16 +385,16 @@ export function ExpressEvaluationModal({
             suffix="%"
             value={form.goal}
             onChange={(e) => setField('goal', e.target.value)}
-            placeholder="%"
+            placeholder="Ex: 70"
           />
         </div>
 
         {/* Visualização do relatório */}
         <section className={styles.section}>
           <h3 className={styles.sectionTitle}>Visualização do relatório</h3>
-          <ToggleField
+          <Toggle
             label="Bloquear visualização do relatório"
-            supporting="Quando ativo, apenas o administrador acessa os resultados. O colaborador e o líder não conseguem visualizar nem habilitar o relatório individual."
+            supportingText="Quando ativo, apenas o administrador acessa os resultados. O colaborador e o líder não conseguem visualizar nem habilitar o relatório individual."
             checked={form.blockReportView}
             onChange={(checked) => setField('blockReportView', checked)}
           />
@@ -405,13 +428,6 @@ export function ExpressEvaluationModal({
             <Button variant="secondary">Classificação final</Button>
           </div>
         </section>
-
-        {/* Salvar · full-width (matches print) */}
-        <div className={styles.saveFooter}>
-          <Button variant="primary" className={styles.saveButton} onClick={handleSave}>
-            Salvar
-          </Button>
-        </div>
       </div>
     </Modal>
   );
