@@ -4,7 +4,15 @@ target: packages/components/src/MultiSelect/MultiSelect.tsx (+ MultiSelect.modul
 summary: chipOverflow="inline" estoura quando o primeiro chip não cabe; a seta sai do lugar · primeiro chip deve encolher com reticências
 ---
 
-## Status (16/10/2026)
+## Status (19/10/2026)
+
+Corrigido no `sml-ui`, branch `fix/multiselect-inline-first-chip` (commit 9bed8fc, pushada, sem PR,
+não publicada). O protótipo das Matrizes **voltou a depender** dela: o seletor de avaliados é de
+novo o `MultiSelect` inline e a worktree roda com o pacote via yalc (`yalc publish` na worktree
+`sml-ui-wt-multiselect` + `yalc add` aqui). Não commitar o `package.json` nesse modo. No pacote
+publicado (0.27.2) o texto da busca passa por cima da seta.
+
+## Status anterior (16/10/2026)
 
 Correção aplicada, ainda **não commitada nem publicada**, na worktree
 `~/Projetos/sml-ui-wt-multiselect`, branch `fix/multiselect-inline-first-chip` (saída de

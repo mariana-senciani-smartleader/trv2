@@ -397,6 +397,19 @@
   cursor: pointer;
 }
 
+.personItem > *,
+.personItemActive > * {
+  min-width: 0;
+}
+
+/* Cargo e setor em linhas próprias · cortam com reticências em vez de sumir na borda. */
+.personMeta {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .personItem:hover {
   background: var(--sl-bg-secondary);
 }

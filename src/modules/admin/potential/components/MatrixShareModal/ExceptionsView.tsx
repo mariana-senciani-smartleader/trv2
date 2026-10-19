@@ -35,10 +35,6 @@ function changedEntries(exception: ShareException, rule: ShareRow): ExceptionEnt
   return exception.entries.filter((entry) => entry.access !== rule[entry.role]);
 }
 
-function changedLabel(count: number): string {
-  return count === 0 ? 'Nenhum papel alterado' : countLabel(count, 'papel alterado', 'papéis alterados');
-}
-
 interface RoleRowProps {
   person: Person;
   role: ShareRole;
@@ -211,7 +207,12 @@ export function ExceptionsView({
                         initials={initialsOf(person.name)}
                         src={photoSrc(person.photo)}
                         title={person.name}
-                        supportingText={changedLabel(changedEntries(exception, rule).length)}
+                        supportingText={
+                          <>
+                            <span className={styles.personMeta}>{person.jobTitle}</span>
+                            <span className={styles.personMeta}>{person.department}</span>
+                          </>
+                        }
                       />
                     </button>
                   </li>

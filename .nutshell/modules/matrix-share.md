@@ -1,6 +1,6 @@
 ---
 title: Matrizes · compartilhamento (protótipo)
-updated: 2026-10-15
+updated: 2026-10-19
 author: raphael
 tags: [modules, potencial, matrizes, protótipo]
 related: [matrix-production.md]
@@ -24,7 +24,7 @@ Protótipo da proposta do card ClickUp `86akajpem` ("Tornar mais clara a lógica
 Aplicado do canvas "Compartilhar matriz · nova proposta". Substituiu a primeira versão (um seletor por avaliado e por papel).
 
 1. **Quem vê o resultado** (`RuleView`): uma linha por papel (O próprio avaliado, Líder direto, Colíder, Líder indireto) com `SegmentedControl` Não vê / Vê / Vê e calibra e quantos avaliados o papel cobre. Toggle "Não liberar avaliados sem resultado" com a contagem. Card de Exceções. A prévia do acesso (coluna à direita) saiu em 15/10/2026 para deixar o modal leve (880px); quem recebe o acesso fica na aba Por pessoa.
-2. **Exceções** (`ExceptionsView`), lista e detalhe (alternativa C do canvas "Exceções do compartilhamento · alternativas", 16/10/2026): à esquerda o `MultiSelect` "Adicionar avaliados" (avatar e nome em cada opção, "Selecionar todos"; as marcações são a própria lista de exceções, então desmarcar remove) e a lista de quem tem exceção, com "N papéis alterados"; à direita o avaliado selecionado com os quatro papéis em grade Papel · Regra · Acesso: quem ocupa o papel, o acesso da regra numa coluna de contexto e um `SegmentedControl` Não vê / Vê / Vê e calibra. Escolher o mesmo valor da regra devolve o papel para a regra; outro valor vira exceção (não há mais adicionar/remover papel). Uma exceção por avaliado. Avaliado sem papel alterado fica na lista, mas não conta nem é salvo. O próprio avaliado só tem Não vê / Vê. Exceção que a regra alcança depois (mesmo valor) deixa de contar.
+2. **Exceções** (`ExceptionsView`), lista e detalhe (alternativa C do canvas "Exceções do compartilhamento · alternativas", 16/10/2026): à esquerda o `MultiSelect` "Adicionar avaliados" (avatar e nome, "Selecionar todos", `chipOverflow="inline"`: primeiro chip com reticências e `+N`; depende do fix do DS em `.sml-ui-pending/2026-10-16-multiselect-inline-first-chip-overflow.md`) e a lista de quem tem exceção, com avatar, nome, cargo e setor (19/10/2026; antes mostrava "N papéis alterados"); à direita o avaliado selecionado com os quatro papéis em grade Papel · Regra · Acesso: quem ocupa o papel, o acesso da regra numa coluna de contexto e um `SegmentedControl` Não vê / Vê / Vê e calibra. Escolher o mesmo valor da regra devolve o papel para a regra; outro valor vira exceção (não há mais adicionar/remover papel). Uma exceção por avaliado. "Voltar à regra" fica acima do título, a 16px das abas e 32px do título. Avaliado sem papel alterado fica na lista, mas não conta nem é salvo. O próprio avaliado só tem Não vê / Vê. Exceção que a regra alcança depois (mesmo valor) deixa de contar.
 3. **Por pessoa** e **Administradores**: como na primeira versão.
 4. **Revisão** (`ShareReview`): ganham / perdem acesso / exceções, a regra alterada (de → para) e quem é afetado, contando pessoas reais.
 
@@ -39,3 +39,7 @@ Modelo: `MatrixShareState = { rule, exceptions, admins, skipWithoutResult }`, co
 ## Fora do escopo
 
 Editar, Copiar, Remover e Criar matriz não fazem nada. O estado salvo vive em memória e some no reload.
+
+## Descartado
+
+- **Filtro Smart nas exceções** (17 a 19/10/2026): drawer Smart Filter (Área e Líder direto) ao lado do modal, num palco de duas faixas com a prop `container` do Modal e do Sheet. Saiu a pedido do PO; voltou o `MultiSelect`.
