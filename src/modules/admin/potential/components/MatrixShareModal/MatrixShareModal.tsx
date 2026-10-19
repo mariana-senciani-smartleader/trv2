@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Button, Modal, SegmentedControl, Tabs } from '@smartleader/ui';
-import type { SegmentedOption } from '@smartleader/ui';
+import { Button, Modal, Tabs } from '@smartleader/ui';
 import { Share2 } from 'lucide-react';
 import type { MatrixSummary } from '../../data/matrices';
 import { PEOPLE, personById } from '../../data/people';
@@ -15,7 +14,8 @@ import {
   type ShareRow,
 } from '../../rules/share';
 import { AdminsTab } from './AdminsTab';
-import { ExceptionsView, type ExceptionsVersion } from './ExceptionsView';
+import { EMPTY_FILTERS, type ExceptionsFilter } from '../../rules/exceptionsFilter';
+import { ExceptionsView } from './ExceptionsView';
 import { PeopleAccessTab } from './PeopleAccessTab';
 import { RuleView } from './RuleView';
 import { ShareReview } from './ShareReview';
@@ -27,12 +27,6 @@ export interface MatrixShareState {
   admins: Record<string, AdminShare>;
   skipWithoutResult: boolean;
 }
-
-/** V1 = busca (MultiSelect) · V2 = Smart Filter · alternância só do protótipo, para comparar. */
-const VERSION_OPTIONS: SegmentedOption<ExceptionsVersion>[] = [
-  { value: 'v1', label: 'V1' },
-  { value: 'v2', label: 'V2' },
-];
 
 const TAB_RULE = 'Quem vê o resultado';
 const TAB_PEOPLE = 'Por pessoa';
@@ -63,9 +57,9 @@ export function MatrixShareModal({ matrix, saved, onClose, onSave }: MatrixShare
   const [tab, setTab] = useState(TAB_RULE);
   const [showExceptions, setShowExceptions] = useState(false);
   const [reviewing, setReviewing] = useState(false);
-  /* V1 = busca (MultiSelect) · V2 = Smart Filter · alternância só do protótipo. */
-  const [exceptionsVersion, setExceptionsVersion] = useState<ExceptionsVersion>('v1');
   const [filterOpen, setFilterOpen] = useState(false);
+  /* Filtro Smart aplicado · fica de uma abertura para outra do drawer. */
+  const [appliedFilter, setAppliedFilter] = useState<ExceptionsFilter>(EMPTY_FILTERS);
   /* Palco de duas faixas · Modal e Sheet usam a prop `container` do DS, então o
      drawer do Smart Filter abre à esquerda e o modal anda para a direita. */
   const [modalHost, setModalHost] = useState<HTMLDivElement | null>(null);
@@ -117,9 +111,8 @@ export function MatrixShareModal({ matrix, saved, onClose, onSave }: MatrixShare
   );
 
 
-  /* O drawer só existe nas exceções da V2. */
-  const filterVisible =
-    filterOpen && exceptionsVersion === 'v2' && tab === TAB_RULE && showExceptions && !reviewing;
+  /* O drawer só existe nas exceções. */
+  const filterVisible = filterOpen && tab === TAB_RULE && showExceptions && !reviewing;
 
   return (
     <div className={styles.stage}>
@@ -159,27 +152,13 @@ export function MatrixShareModal({ matrix, saved, onClose, onSave }: MatrixShare
         />
       ) : (
         <div className={styles.body}>
-          <div className={styles.tabsRow}>
-            <Tabs
-              variant="underline"
-              aria-label="Seções do compartilhamento"
-              items={[{ label: TAB_RULE }, { label: TAB_PEOPLE, badge: summaries.length }, { label: TAB_ADMINS }]}
-              value={tab}
-              onChange={setTab}
-            />
-            {/* Alternância do protótipo · só nas exceções, que é o que muda entre as versões. */}
-            {tab === TAB_RULE && showExceptions && (
-              <SegmentedControl<ExceptionsVersion>
-                ariaLabel="Versão do protótipo"
-                options={VERSION_OPTIONS}
-                value={exceptionsVersion}
-                onChange={(version) => {
-                  setExceptionsVersion(version);
-                  setFilterOpen(false);
-                }}
-              />
-            )}
-          </div>
+          <Tabs
+            variant="underline"
+            aria-label="Seções do compartilhamento"
+            items={[{ label: TAB_RULE }, { label: TAB_PEOPLE, badge: summaries.length }, { label: TAB_ADMINS }]}
+            value={tab}
+            onChange={setTab}
+          />
           {tab === TAB_RULE &&
             (showExceptions ? (
               <ExceptionsView
@@ -190,10 +169,30 @@ export function MatrixShareModal({ matrix, saved, onClose, onSave }: MatrixShare
                   setShowExceptions(false);
                   setFilterOpen(false);
                 }}
-                version={exceptionsVersion}
                 filterOpen={filterVisible}
                 onFilterOpenChange={setFilterOpen}
                 filterContainer={sheetHost}
+                appliedFilter={appliedFilter}
+                onApplyFilter={(filter, evaluateeIds) => {
+                  setAppliedFilter(filter);
+                  /* Quem veio do filtro anterior e não ganhou papel alterado sai; quem casa com o
+                     filtro novo entra. Quem foi adicionado pela busca ou já tem papel alterado fica. */
+                  setDraft((current) => {
+                    const kept = current.exceptions.filter(
+                      (exception) =>
+                        exception.source !== 'filter' ||
+                        exception.entries.length > 0 ||
+                        evaluateeIds.includes(exception.evaluateeId),
+                    );
+                    const added = evaluateeIds
+                      .filter((id) => !kept.some((exception) => exception.evaluateeId === id))
+                      .map((evaluateeId): ShareException => {
+                        exceptionSeq += 1;
+                        return { id: `new-${exceptionSeq}`, evaluateeId, entries: [], source: 'filter' };
+                      });
+                    return { ...current, exceptions: [...kept, ...added] };
+                  });
+                }}
                 onSetEvaluatees={(evaluateeIds) =>
                   /* Uma exceção por avaliado · mantém quem continua, cria quem entrou e tira quem saiu. */
                   setDraft((current) => {

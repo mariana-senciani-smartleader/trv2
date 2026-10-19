@@ -17,8 +17,11 @@ import styles from './SmartFilterSheet.module.css';
 export interface SmartFilterSheetProps {
   open: boolean;
   onClose: () => void;
-  /** Avaliados que casaram com o filtro · entram nas exceções. */
-  onApply: (evaluateeIds: string[]) => void;
+  /** Filtro salvo e os avaliados que casaram com ele · entram nas exceções. Limpar
+   *  aplica na hora com filtro vazio, e quem veio do filtro sai da lista. */
+  onApply: (filter: ExceptionsFilter, evaluateeIds: string[]) => void;
+  /** Filtro aplicado · o drawer abre com ele marcado. */
+  applied: ExceptionsFilter;
   /** Quem não tem resultado fica de fora quando o toggle da regra está ligado. */
   skipWithoutResult: boolean;
   /** Faixa à esquerda do modal onde o drawer abre (prop `container` do DS). */
@@ -26,13 +29,21 @@ export interface SmartFilterSheetProps {
 }
 
 /**
- * Smart Filter das exceções (V2) · layout do Smart Filter da produção: `Sheet`
+ * Smart Filter das exceções · layout do Smart Filter da produção: `Sheet`
  * da esquerda, categorias à esquerda, busca e valores à direita, rodapé
  * "Limpar Filtro · Salvar". O rodapé mostra ao vivo quantos avaliados o filtro
- * encontra, e o "Salvar" adiciona esses avaliados às exceções. Cada abertura
- * começa sem filtro: o que foi salvo já virou exceção.
+ * encontra, e o "Salvar" adiciona esses avaliados às exceções. O filtro fica
+ * aplicado: reabrir mostra o que foi marcado, e salvar outro filtro ou limpar
+ * tira da lista quem veio do filtro anterior sem papel alterado.
  */
-export function SmartFilterSheet({ open, onClose, onApply, skipWithoutResult, container }: SmartFilterSheetProps) {
+export function SmartFilterSheet({
+  open,
+  onClose,
+  onApply,
+  applied,
+  skipWithoutResult,
+  container,
+}: SmartFilterSheetProps) {
   const categories = EXCEPTION_FILTER_CATEGORIES;
   const [draft, setDraft] = useState<ExceptionsFilter>(EMPTY_FILTERS);
   const [search, setSearch] = useState('');
@@ -44,7 +55,7 @@ export function SmartFilterSheet({ open, onClose, onApply, skipWithoutResult, co
   if (open !== wasOpen) {
     setWasOpen(open);
     if (open) {
-      setDraft(EMPTY_FILTERS);
+      setDraft(applied);
       setSearch('');
       setActiveId(categories[0].id);
     }
@@ -72,8 +83,12 @@ export function SmartFilterSheet({ open, onClose, onApply, skipWithoutResult, co
       <Button
         variant="link-gray"
         iconLeading={<Icon name="refresh-ccw-01" size={18} />}
-        onClick={() => setDraft(EMPTY_FILTERS)}
-        disabled={filterCount === 0}
+        onClick={() => {
+          /* Limpa e já aplica · quem veio do filtro sai da lista sem precisar salvar. */
+          setDraft(EMPTY_FILTERS);
+          onApply(EMPTY_FILTERS, []);
+        }}
+        disabled={filterCount === 0 && activeFilterCount(applied) === 0}
       >
         Limpar Filtro
       </Button>
@@ -84,9 +99,10 @@ export function SmartFilterSheet({ open, onClose, onApply, skipWithoutResult, co
       </span>
       <Button
         variant="primary"
-        disabled={matched.length === 0}
+        /* Sem filtro marcado, salvar só faz sentido se havia filtro aplicado (equivale a limpar). */
+        disabled={filterCount === 0 ? activeFilterCount(applied) === 0 : matched.length === 0}
         onClick={() => {
-          onApply(matched.map((person) => person.id));
+          onApply(draft, matched.map((person) => person.id));
           onClose();
         }}
       >

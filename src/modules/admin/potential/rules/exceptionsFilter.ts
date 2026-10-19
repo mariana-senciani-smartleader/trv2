@@ -1,7 +1,7 @@
 import { PEOPLE, personById, type Person } from '../data/people';
 
 /**
- * Filtro Smart das exceções (V2) · mesmas categorias do Smart Filter da produção
+ * Filtro Smart das exceções · mesmas categorias do Smart Filter da produção
  * (Hierarquia, Colaboradores, Líderes, Cargos, Níveis de cargo, Áreas, Unidades,
  * Regionais, Diretorias), com os valores do mock. Fica fora do
  * `.tsx` para não quebrar o Fast Refresh.

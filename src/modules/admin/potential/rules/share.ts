@@ -199,6 +199,9 @@ export interface ShareException {
   id: string;
   evaluateeId: string;
   entries: ExceptionEntry[];
+  /** Entrou pelo Filtro Smart · sai da lista quando o filtro muda ou é limpo,
+   *  enquanto não tiver papel alterado. Só do rascunho, não vai para o salvo. */
+  source?: 'filter';
 }
 
 /** Acesso sugerido ao marcar um papel na exceção · o nível seguinte ao da regra. */

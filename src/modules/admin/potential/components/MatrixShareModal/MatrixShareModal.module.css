@@ -13,7 +13,7 @@
   margin-bottom: var(--sl-spacing-md);
 }
 
-/* Palco do modal · duas faixas para o drawer do Smart Filter (V2) abrir à
+/* Palco do modal · duas faixas para o drawer do Smart Filter abrir à
    esquerda do modal (Modal e Sheet do DS com a prop container). Fica acima do
    shell como o overlay padrão do Modal. */
 .stage {
@@ -50,7 +50,7 @@
   }
 }
 
-/* Botão do Smart Filter (V2) · abaixo do subtítulo, na ponta direita. */
+/* Botão do Smart Filter · abaixo do subtítulo, na ponta direita. */
 .filterTrigger {
   display: flex;
   justify-content: flex-end;
@@ -284,19 +284,6 @@
   gap: var(--sl-spacing-xs);
 }
 
-/* Abas com o seletor V1 · V2 do protótipo na ponta direita · as abas ocupam o
-   resto da linha. */
-.tabsRow {
-  display: flex;
-  align-items: center;
-  gap: var(--sl-spacing-lg);
-}
-
-.tabsRow > :first-child {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
 .sectionTitle {
   margin: 0;
   font-size: var(--sl-text-md);
@@ -406,7 +393,8 @@
 
 .exceptionsSplit {
   display: grid;
-  grid-template-columns: 312px minmax(0, 1fr);
+  /* 328px · o placeholder da busca ("Buscar por avaliado, cargo ou setor") cabe inteiro. */
+  grid-template-columns: 328px minmax(0, 1fr);
   gap: var(--sl-spacing-3xl);
   align-items: start;
 }
@@ -415,18 +403,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--sl-spacing-lg);
-}
-
-/* Avatar + nome no rótulo da opção · inline (e não flex) para o nome poder
-   ganhar reticências quando o MultiSelect encolhe o primeiro chip. */
-.optionPerson {
-  display: inline;
-}
-
-.optionAvatar {
-  display: inline-flex;
-  margin-right: var(--sl-spacing-md);
-  vertical-align: middle;
 }
 
 .personList {

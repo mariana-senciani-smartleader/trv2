@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, Avatar, AvatarLabelGroup, Button, EmptyState, Icon, MultiSelect, SegmentedControl, Select, Tooltip } from '@smartleader/ui';
+import { Alert, AvatarLabelGroup, Badge, Button, EmptyState, Icon, SegmentedControl, Select, Tooltip } from '@smartleader/ui';
 import type { SegmentedOption, SelectOption } from '@smartleader/ui';
 import { ChevronLeft, Trash2 } from 'lucide-react';
 import { PEOPLE, initialsOf, photoSrc, personById, type Person } from '../../data/people';
@@ -15,13 +15,12 @@ import {
   type ShareRow,
 } from '../../rules/share';
 import { PersonSummary } from './PersonSummary';
+import { activeFilterCount, type ExceptionsFilter } from '../../rules/exceptionsFilter';
 import { SmartFilterSheet } from './SmartFilterSheet';
 import styles from './MatrixShareModal.module.css';
 
 const ROLES: ShareRole[] = ['self', 'leader', 'coleader', 'indirect'];
 
-/** V1 = busca (MultiSelect) · V2 = Smart Filter · alternância só do protótipo, para comparar. */
-export type ExceptionsVersion = 'v1' | 'v2';
 
 const EVALUATEES = [...PEOPLE].sort((a, b) => a.name.localeCompare(b.name));
 
@@ -97,11 +96,13 @@ interface ExceptionsViewProps {
   exceptions: ShareException[];
   skipWithoutResult: boolean;
   onBack: () => void;
-  version: ExceptionsVersion;
   filterOpen: boolean;
   onFilterOpenChange: (open: boolean) => void;
   /** Faixa à esquerda do modal onde o drawer do Smart Filter abre. */
   filterContainer: HTMLElement | null;
+  appliedFilter: ExceptionsFilter;
+  /** Filtro salvo (ou limpo) e quem casa com ele · o modal troca quem veio do filtro anterior. */
+  onApplyFilter: (filter: ExceptionsFilter, evaluateeIds: string[]) => void;
   /** Lista completa dos avaliados com exceção, na ordem escolhida. */
   onSetEvaluatees: (evaluateeIds: string[]) => void;
   onChange: (id: string, patch: Partial<Pick<ShareException, 'entries'>>) => void;
@@ -118,15 +119,17 @@ export function ExceptionsView({
   exceptions,
   skipWithoutResult,
   onBack,
-  version,
   filterOpen,
   onFilterOpenChange,
   filterContainer,
+  appliedFilter,
+  onApplyFilter,
   onSetEvaluatees,
   onChange,
   onRemove,
 }: ExceptionsViewProps) {
   const [selectedEvaluateeId, setSelectedEvaluateeId] = useState<string | null>(null);
+  const filterCount = activeFilterCount(appliedFilter);
 
   const selected =
     exceptions.find((exception) => exception.evaluateeId === selectedEvaluateeId) ?? exceptions[0] ?? null;
@@ -139,27 +142,7 @@ export function ExceptionsView({
     (person) => !exceptedPeople.has(person.id) && !(skipWithoutResult && !person.hasResult),
   ).length;
 
-  const addOptions: SelectOption[] = EVALUATEES.map((person) => ({
-    value: person.id,
-    /* Painel com avatar, nome, cargo e setor · o chip fica só com avatar e nome. */
-    label: <PersonSummary person={person} />,
-    chipLabel: (
-      <span className={styles.optionPerson}>
-        <Avatar
-          size="xs"
-          className={styles.optionAvatar}
-          initials={initialsOf(person.name)}
-          src={photoSrc(person.photo)}
-          alt=""
-        />
-        {person.name}
-      </span>
-    ),
-    searchText: `${person.name} ${person.jobTitle} ${person.department}`,
-    disabled: skipWithoutResult && !person.hasResult,
-  }));
-
-  /* V2 · busca simples (escolha única, sem chips) por avaliado, cargo ou setor. */
+  /* Busca simples (escolha única, sem chips) por avaliado, cargo ou setor. */
   const searchOptions: SelectOption[] = EVALUATEES.map((person) => ({
     value: person.id,
     label: <PersonSummary person={person} />,
@@ -203,67 +186,53 @@ export function ExceptionsView({
           Selecione um avaliado e escolha o acesso de cada papel. Um acesso igual ao da regra não gera exceção.{' '}
           {`${countLabel(changed.length, 'avaliado com exceção', 'avaliados com exceção')} · ${countLabel(followRule, 'segue', 'seguem')} a regra.`}
         </p>
-        {version === 'v2' && (
-          <>
-            <div className={styles.filterTrigger}>
-              <Button
-                variant="secondary"
-                iconLeading={<Icon name="filter-lines" size={20} />}
-                aria-expanded={filterOpen}
-                aria-haspopup="dialog"
-                onClick={() => onFilterOpenChange(true)}
-              >
-                Filtro Smart
-              </Button>
-            </div>
-            <SmartFilterSheet
-              open={filterOpen}
-              onClose={() => onFilterOpenChange(false)}
-              skipWithoutResult={skipWithoutResult}
-              container={filterContainer}
-              onApply={(ids) => {
-                const current = exceptions.map((exception) => exception.evaluateeId);
-                const added = ids.filter((id) => !current.includes(id));
-                onSetEvaluatees([...current, ...added]);
-                /* Quem entrou primeiro fica aberto no detalhe; se ninguém era novo, abre o primeiro encontrado. */
-                setSelectedEvaluateeId(added[0] ?? ids[0] ?? null);
-              }}
-            />
-          </>
-        )}
+        <div className={styles.filterTrigger}>
+          <Button
+            variant="secondary"
+            iconLeading={<Icon name="filter-lines" size={20} />}
+            iconTrailing={
+              filterCount > 0 ? (
+                <Badge size="sm" color="brand">
+                  {filterCount}
+                </Badge>
+              ) : undefined
+            }
+            aria-expanded={filterOpen}
+            aria-haspopup="dialog"
+            onClick={() => onFilterOpenChange(true)}
+          >
+            Filtro Smart
+          </Button>
+        </div>
+        <SmartFilterSheet
+          open={filterOpen}
+          onClose={() => onFilterOpenChange(false)}
+          skipWithoutResult={skipWithoutResult}
+          container={filterContainer}
+          applied={appliedFilter}
+          onApply={(filter, ids) => {
+            const current = exceptions.map((exception) => exception.evaluateeId);
+            const added = ids.filter((id) => !current.includes(id));
+            onApplyFilter(filter, ids);
+            /* Quem entrou primeiro fica aberto no detalhe; se ninguém era novo, abre o primeiro encontrado. */
+            if (ids.length > 0) setSelectedEvaluateeId(added[0] ?? ids[0]);
+          }}
+        />
       </div>
 
       <div className={styles.exceptionsSplit}>
         <div className={styles.exceptionsList}>
-          {version === 'v1' && (
-            <MultiSelect
-              id="exception-add"
-              placeholder="Buscar por avaliados, cargo ou setor"
-              options={addOptions}
-              value={exceptions.map((exception) => exception.evaluateeId)}
-              chipOverflow="inline"
-              selectAll
-              onChange={(ids) => {
-                const added = ids.find((id) => !exceptions.some((exception) => exception.evaluateeId === id));
-                onSetEvaluatees(ids);
-                /* Quem acabou de entrar fica selecionado no detalhe. */
-                if (added) setSelectedEvaluateeId(added);
-              }}
-            />
-          )}
-          {version === 'v2' && (
-            <Select
-              id="exception-search"
-              ariaLabel="Buscar avaliado, cargo ou setor"
-              placeholder="Buscar avaliado, cargo ou setor"
-              iconLeading={<Icon name="search-md" size={20} />}
-              options={searchOptions}
-              value=""
-              onChange={(id) => {
-                if (id) addEvaluatee(id);
-              }}
-            />
-          )}
+          <Select
+            id="exception-search"
+            ariaLabel="Buscar por avaliado, cargo ou setor"
+            placeholder="Buscar por avaliado, cargo ou setor"
+            iconLeading={<Icon name="search-md" size={20} />}
+            options={searchOptions}
+            value=""
+            onChange={(id) => {
+              if (id) addEvaluatee(id);
+            }}
+          />
           {exceptions.length > 0 && (
             <ul className={styles.personList}>
               {exceptions.map((exception) => {

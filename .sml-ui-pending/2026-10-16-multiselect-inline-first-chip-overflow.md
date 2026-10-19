@@ -4,13 +4,9 @@ target: packages/components/src/MultiSelect/MultiSelect.tsx (+ MultiSelect.modul
 summary: chipOverflow="inline" estoura quando o primeiro chip não cabe; a seta sai do lugar · primeiro chip deve encolher com reticências
 ---
 
-## Status (19/10/2026)
+## Status (19/10/2026, fim do dia)
 
-Corrigido no `sml-ui`, branch `fix/multiselect-inline-first-chip` (commit 9bed8fc, pushada, sem PR,
-não publicada). O protótipo das Matrizes **voltou a depender** dela: o seletor de avaliados é de
-novo o `MultiSelect` inline e a worktree roda com o pacote via yalc (`yalc publish` na worktree
-`sml-ui-wt-multiselect` + `yalc add` aqui). Não commitar o `package.json` nesse modo. No pacote
-publicado (0.27.2) o texto da busca passa por cima da seta.
+O protótipo das Matrizes **não usa mais o `MultiSelect`**: o PO ficou com a V2 (busca simples com `Select` + Smart Filter). As mudanças na branch `fix/multiselect-inline-first-chip` do sml-ui (9bed8fc chip que encolhe, 83ae44c `chipLabel` e rótulo do painel que encolhe, 8464df8 busca inline que empurra os chips) seguem válidas para qualquer `MultiSelect` inline com rótulos largos, mas nada no Nutshell depende delas. O `@smartleader/ui` 0.28.0 publicado já tem o que a V2 usa (`Select` com option rica e `triggerText`), então a worktree pode voltar ao pacote publicado (`npm run setup:clean`).
 
 ## Status anterior (16/10/2026)
 
