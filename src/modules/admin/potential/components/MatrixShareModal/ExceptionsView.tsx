@@ -35,6 +35,24 @@ function changedEntries(exception: ShareException, rule: ShareRow): ExceptionEnt
   return exception.entries.filter((entry) => entry.access !== rule[entry.role]);
 }
 
+/** Avatar, nome, cargo e setor · a mesma leitura na lista de exceções e no painel da busca. */
+function PersonSummary({ person }: { person: Person }) {
+  return (
+    <AvatarLabelGroup
+      size="sm"
+      initials={initialsOf(person.name)}
+      src={photoSrc(person.photo)}
+      title={person.name}
+      supportingText={
+        <>
+          <span className={styles.personMeta}>{person.jobTitle}</span>
+          <span className={styles.personMeta}>{person.department}</span>
+        </>
+      }
+    />
+  );
+}
+
 interface RoleRowProps {
   person: Person;
   role: ShareRole;
@@ -126,8 +144,9 @@ export function ExceptionsView({
 
   const addOptions: SelectOption[] = EVALUATEES.map((person) => ({
     value: person.id,
-    /* O MultiSelect desenha só o label · avatar e nome vão nele. */
-    label: (
+    /* Painel com avatar, nome, cargo e setor · o chip fica só com avatar e nome. */
+    label: <PersonSummary person={person} />,
+    chipLabel: (
       <span className={styles.optionPerson}>
         <Avatar
           size="xs"
@@ -202,18 +221,7 @@ export function ExceptionsView({
                       aria-pressed={active}
                       onClick={() => setSelectedEvaluateeId(exception.evaluateeId)}
                     >
-                      <AvatarLabelGroup
-                        size="sm"
-                        initials={initialsOf(person.name)}
-                        src={photoSrc(person.photo)}
-                        title={person.name}
-                        supportingText={
-                          <>
-                            <span className={styles.personMeta}>{person.jobTitle}</span>
-                            <span className={styles.personMeta}>{person.department}</span>
-                          </>
-                        }
-                      />
+                      <PersonSummary person={person} />
                     </button>
                   </li>
                 );

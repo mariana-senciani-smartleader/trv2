@@ -405,6 +405,7 @@
 /* Cargo e setor em linhas próprias · cortam com reticências em vez de sumir na borda. */
 .personMeta {
   display: block;
+  font-size: var(--sl-text-xs);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
