@@ -348,7 +348,7 @@
 
 .exceptionsSplit {
   display: grid;
-  grid-template-columns: 280px minmax(0, 1fr);
+  grid-template-columns: 312px minmax(0, 1fr);
   gap: var(--sl-spacing-3xl);
   align-items: start;
 }
@@ -445,7 +445,9 @@
 .roleGridHeader,
 .detailRole {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 88px 264px;
+  /* Acesso = largura natural do SegmentedControl de três opções · a última opção
+     fica a 4px da borda, como a primeira. */
+  grid-template-columns: minmax(0, 1fr) 88px 207px;
   align-items: center;
   gap: var(--sl-spacing-lg);
   padding: var(--sl-spacing-xl) var(--sl-spacing-2xl);
@@ -464,6 +466,11 @@
 .detailRule {
   font-size: var(--sl-text-sm);
   color: var(--sl-text-tertiary);
+}
+
+/* Sem esticar o controle · o do próprio avaliado (duas opções) fica no tamanho dele. */
+.detailRole > :last-child {
+  justify-self: start;
 }
 
 .detailRole + .detailRole {
