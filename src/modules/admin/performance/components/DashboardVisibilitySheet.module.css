@@ -1,0 +1,52 @@
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-3xl);
+}
+
+.blocks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-lg);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Um cartão por bloco, como no painel dos relatórios do legado. */
+.block {
+  padding: var(--sl-spacing-xl);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+  background: var(--sl-bg-primary);
+}
+
+/* Sub-itens abaixo do bloco, separados por um divisor. */
+.items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xl);
+  margin: var(--sl-spacing-xl) 0 0;
+  padding: var(--sl-spacing-xl) 0 0;
+  border-top: 1px solid var(--sl-border-secondary);
+  list-style: none;
+}
+
+/* Título de bloco sem chave própria · mesma escala de texto do Toggle md. */
+.groupHeading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xs);
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-md);
+  line-height: 24px;
+}
+
+.groupTitle {
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.groupDescription {
+  color: var(--sl-text-tertiary);
+}

@@ -1,0 +1,20 @@
+/* Cores de status da paleta (600) · o DS não tem token semântico de texto de status. */
+.counter {
+  align-self: flex-end;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-xs);
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.counter[data-status='empty'] {
+  color: var(--sl-error-600);
+}
+
+.counter[data-status='below'] {
+  color: var(--sl-warning-600);
+}
+
+.counter[data-status='met'] {
+  color: var(--sl-success-600);
+}

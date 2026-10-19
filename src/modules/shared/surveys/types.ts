@@ -94,8 +94,156 @@ export interface CommentRowFilters {
   query: string;
 }
 
-export type SurveyStatus = 'active' | 'paused' | 'finished';
-export type SurveyCadence = 'once' | 'monthly' | 'quarterly';
+/** `draft` = "Em construção" · ainda não foi ativada, o construtor está aberto. */
+export type SurveyStatus = 'draft' | 'active' | 'paused' | 'finished';
+export type SurveyCadence = 'once' | 'weekly' | 'monthly' | 'quarterly';
+
+/** Os 7 tipos canônicos do módulo (`.nutshell/product/pesquisas-types.md`). */
+export type SurveyType =
+  | 'pulse'
+  | 'enps'
+  | 'climate'
+  | 'preference'
+  | 'engagement'
+  | 'satisfaction'
+  | 'psychosocial';
+
+export interface SurveyPeriod {
+  /** ISO `YYYY-MM-DD`. */
+  startsAt: string;
+  /** ISO `YYYY-MM-DD` · `null` = sem data de fim ("A partir de"). */
+  endsAt: string | null;
+}
+
+/** Uma linha da lista de pesquisas. */
+export interface SurveyListItem {
+  id: string;
+  name: string;
+  type: SurveyType;
+  status: SurveyStatus;
+  /** ISO `YYYY-MM-DD`. */
+  createdAt: string;
+  period: SurveyPeriod;
+  /** Posição definida em "Ordenação de pesquisas" · `null` = sem ordem definida. */
+  order: number | null;
+}
+
+/**
+ * Emojis animados das escalas · nomes do `emoji_path` do Smartleader atual
+ * (`ResearchScaleSeeder` da api-smartleader), que apontam pro GIF
+ * `img/research/emojis/<nome>.gif` do ng-app.
+ */
+export type SurveyEmojiName =
+  | 'loudly-crying'
+  | 'worried'
+  | 'expressionless'
+  | 'smiling-with-smiling-eyes'
+  | 'happy';
+
+export interface RespondentScaleOption {
+  /** Valor gravado na resposta (`scale_value`). */
+  value: number;
+  label: string;
+  /** Só nas escalas com emoji (`flag_has_emoji`). */
+  emoji?: SurveyEmojiName;
+}
+
+/**
+ * Como as opções aparecem · `numeric` = caixas com o número (e-NPS), `emoji` =
+ * emoji animado + rótulo (Sentimentos), `text` = só o rótulo.
+ */
+export type RespondentScaleStyle = 'numeric' | 'emoji' | 'text';
+
+/** Pergunta de escala · o colaborador escolhe uma opção e pode comentar. */
+export interface RespondentScaleQuestion {
+  id: string;
+  kind: 'scale';
+  style: RespondentScaleStyle;
+  title: string;
+  options: RespondentScaleOption[];
+  /** `null` = a pergunta não tem comentário (`flag_has_comment`). */
+  comment: {
+    label: string;
+    /** `flag_is_required_comment` · cobrado no Enviar, não trava o botão. */
+    required: boolean;
+  } | null;
+}
+
+/** Pergunta de resposta aberta · só o campo de texto, sem escala (`scale_type` 3 no legado). */
+export interface RespondentTextQuestion {
+  id: string;
+  kind: 'text';
+  title: string;
+  /** `flag_is_required` · trava o Próximo enquanto estiver vazio. */
+  required: boolean;
+}
+
+export type RespondentQuestion = RespondentScaleQuestion | RespondentTextQuestion;
+
+/**
+ * Resposta em andamento · só existe na tela, nada é gravado na prévia. `value` é a
+ * opção da escala (sempre `null` na resposta aberta); `comment` é o comentário da
+ * escala ou o texto da resposta aberta.
+ */
+export interface AnswerDraft {
+  value: number | null;
+  comment: string;
+}
+
+/**
+ * Anonimato da pesquisa, como no Smartleader atual:
+ * `anonymous` = a pesquisa inteira é anônima (selo "Pesquisa Anônima");
+ * `optional` = cada colaborador escolhe ("Enviar Anonimamente");
+ * `identified` = nenhum dos dois.
+ */
+export type RespondentAnonymity = 'anonymous' | 'optional' | 'identified';
+
+/**
+ * Onde o colaborador responde, como no Smartleader atual:
+ * `modal` = tudo num modal (Sentimentos e e-NPS, `ResearchModal`);
+ * `player` = tela inteira, uma questão por vez (Clima, Engajamento, Psicossocial e
+ * Satisfação, `ResearchPlayer`).
+ */
+export type RespondentPresentation = 'modal' | 'player';
+
+/** Tela de sensibilização antes da 1ª questão (só no `player`) · configurada pelo admin. */
+export interface RespondentIntro {
+  /** Imagem opcional entre o título e a descrição. */
+  imageSrc: string | null;
+  /** Subtítulo da descrição, quando houver. */
+  heading: string | null;
+  text: string;
+}
+
+/** O que o colaborador vê ao abrir a pesquisa. */
+export interface RespondentView {
+  presentation: RespondentPresentation;
+  anonymity: RespondentAnonymity;
+  /**
+   * Mínimo de caracteres dos textos (`min_characters` da conta no legado) · 0 = sem
+   * mínimo. Vale pra resposta aberta e comentário na tela inteira.
+   */
+  minCharacters: number;
+  /** Obrigatória no `player`; `null` no `modal`. */
+  intro: RespondentIntro | null;
+  questions: RespondentQuestion[];
+}
+
+/** O que o construtor da pesquisa em construção mostra no cabeçalho e nas abas. */
+export interface SurveyDraft extends SurveyListItem {
+  cadence: SurveyCadence;
+  /** Quantas questões já estão configuradas · o número na aba "Questão". */
+  questionCount: number;
+  /** A pesquisa como o colaborador vê · `null` enquanto o tipo não tem a tela montada. */
+  respondentView: RespondentView | null;
+}
+
+export type SurveyDraftResult =
+  | { status: 'not-found' }
+  | { status: 'denied' }
+  | { status: 'ok'; draft: SurveyDraft };
+
+export type SurveyListResult = { status: 'denied' } | { status: 'ok'; items: SurveyListItem[] };
 
 /** O que o cabeçalho da tela da pesquisa mostra (hero, metadados e abas). */
 export interface SurveyDetail {

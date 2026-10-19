@@ -1,10 +1,11 @@
 /*
- * Hero e cartão de abas · ESPELHO do `ModuleHeader` do DS (mesmos tokens e medidas
- * de .hero, .heroContent, .leading, .titleRow e .tabsCard), mais a linha de
- * metadados (Status, Cadência, Pulsos, Perguntas), que o componente não tem slot
- * pra receber. A proposta do slot está em
+ * Cabeçalho da pesquisa (`SurveyHeader`) · hero e cartão de abas · ESPELHO do
+ * `ModuleHeader` do DS (mesmos tokens e medidas de .hero, .heroContent, .leading,
+ * .titleRow e .tabsCard), mais a linha de metadados (Status, Cadência, Pulsos,
+ * Perguntas), que o componente não tem slot pra receber. A proposta do slot está em
  * `.sml-ui-pending/2026-10-06-module-header-meta-slot.md` · quando publicar, este
- * arquivo some e a tela passa a usar `<ModuleHeader meta={…} />`.
+ * arquivo some e as duas telas (pesquisa ativa e construtor) passam a usar
+ * `<ModuleHeader meta={…} />`.
  *
  * Nada aqui mexe em classe de componente do pacote (invariante 12): é só a casca em
  * volta de `Button`, `Badge`, `Tag` e `Tabs`.
@@ -26,8 +27,8 @@
   margin-bottom: var(--sl-spacing-xs);
 }
 
-/* Sem espaço pros cinco botões, eles descem pra linha de baixo (alinhados à
-   direita) em vez de espremer o título em duas linhas. */
+/* Sem espaço pros botões (cinco na pesquisa ativa), eles descem pra linha de
+   baixo (alinhados à direita) em vez de espremer o título em duas linhas. */
 .titleRow {
   display: flex;
   flex-wrap: wrap;
