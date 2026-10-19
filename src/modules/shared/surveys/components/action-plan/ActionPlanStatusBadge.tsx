@@ -5,7 +5,7 @@ import type { ActionPlan, ActionPlanStatus } from '../../types';
 /**
  * Cores do status (pedido do Victor em 13/10/2026): a iniciar cinza, em andamento
  * azul, atrasado laranja, concluído verde. O vermelho fica só pro excluído, pra
- * os dois não se confundirem na tabela com "Mostrar excluídos" ligado.
+ * os dois não se confundirem na tabela com "Planos excluídos" ligado nos filtros.
  */
 const STATUS_COLORS: Record<ActionPlanStatus, BadgeColor> = {
   'to-start': 'gray',

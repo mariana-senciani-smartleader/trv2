@@ -106,7 +106,7 @@ const NO_PERMISSIONS: Omit<ActionPlanPermissions, 'relation'> = {
  * - **Líder** sem nenhum desses vínculos · não vê o plano.
  *
  * Plano concluído: ninguém edita nem transfere; andamento, duplicar e excluir seguem.
- * Plano excluído: só o Admin vê, em leitura, pelo filtro "Mostrar excluídos".
+ * Plano excluído: só o Admin vê, em leitura, pelo filtro "Planos excluídos".
  */
 export function resolveActionPlanPermissions(plan: ActionPlan, viewer: ActionPlanViewer): ActionPlanPermissions {
   const isCreator = plan.creatorId === viewer.userId;
@@ -423,6 +423,19 @@ export function hasActionPlanFilters(filters: ActionPlanListFilters): boolean {
   );
 }
 
+/**
+ * Quantos filtros do painel estão ativos · o número no botão "Filtros". Cada
+ * coluna conta uma vez; "Planos excluídos" conta como um (e anula o de status).
+ */
+export function countActiveActionPlanFilters(filters: ActionPlanListFilters): number {
+  return [
+    filters.responsibleIds.length > 0,
+    filters.creatorIds.length > 0,
+    !filters.showDeleted && filters.statuses.length > 0,
+    filters.showDeleted,
+  ].filter(Boolean).length;
+}
+
 /** O filtro de uma coluna aceita o valor? Lista vazia aceita tudo. */
 function matchesFacet<T>(selected: readonly T[], value: T): boolean {
   return selected.length === 0 || selected.includes(value);
@@ -440,7 +453,7 @@ export function filterActionPlans(
 ): ActionPlan[] {
   const query = normalizeSearchText(filters.query);
   return plans.filter((plan) => {
-    /* "Mostrar excluídos" troca a lista: ligado, só os excluídos; desligado, só os ativos (Victor, 13/10/2026). */
+    /* "Planos excluídos" (painel de filtros) troca a lista: ligado, só os excluídos; desligado, só os ativos (Victor, 13/10/2026). */
     if ((plan.deletedAt !== null) !== filters.showDeleted) return false;
     if (!resolveActionPlanPermissions(plan, viewer).canView) return false;
     if (!matchesFacet(filters.responsibleIds, plan.responsibleId)) return false;

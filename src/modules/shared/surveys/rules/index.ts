@@ -75,6 +75,7 @@ export {
   buildActionPlanExportRows,
   canCreateActionPlan,
   completeActionPlanDraft,
+  countActiveActionPlanFilters,
   diffActionPlan,
   draftFromActionPlan,
   duplicateActionPlanDraft,

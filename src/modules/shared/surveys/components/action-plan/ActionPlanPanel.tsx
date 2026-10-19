@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 import {
   Alert,
+  Badge,
   Button,
   DropdownMenu,
   EmptyState,
@@ -9,7 +10,6 @@ import {
   Input,
   Pagination,
   Table,
-  Toggle,
   type DropdownMenuItem,
   type SortChange,
   type TableColumn,
@@ -29,20 +29,18 @@ import { downloadXlsx } from '../../lib/xlsx';
 import { surveyActionPlanPath } from '../../paths';
 import {
   ACTION_PLAN_EXPORT_SHEET_NAME,
-  ACTION_PLAN_STATUSES,
-  ACTION_PLAN_STATUS_LABELS,
   DEFAULT_ACTION_PLAN_SORT,
   EMPTY_ACTION_PLAN_FILTERS,
   actionPlanExportFileName,
   buildActionPlanExportRows,
   canCreateActionPlan,
+  countActiveActionPlanFilters,
   duplicateActionPlanDraft,
   emptyActionPlanDraft,
   filterActionPlans,
   formatActivityCount,
   formatIsoDate,
   hasActionPlanFilters,
-  isActionPlanStatus,
   needsNewResponsible,
   resolveActionPlanPermissions,
   sortActionPlans,
@@ -51,7 +49,7 @@ import {
   type ActionPlanSortKey,
 } from '../../rules';
 import type { ActionPlan, ActionPlanDraft, ActionPlanViewer } from '../../types';
-import { QuestionFilter, type QuestionFilterOption } from '../QuestionFilter';
+import { ActionPlanFiltersSheet, type ActionPlanSheetFilters } from './ActionPlanFiltersSheet';
 import { ActionPlanModal, NewActionPlanModal } from './ActionPlanModal';
 import { ActionPlanStatusBadge } from './ActionPlanStatusBadge';
 import { ActionPlanToast } from './ActionPlanToast';
@@ -72,19 +70,6 @@ const SORT_KEYS: readonly ActionPlanSortKey[] = ['name', 'responsible', 'activit
 
 function parseSortKey(value: string): ActionPlanSortKey | undefined {
   return SORT_KEYS.find((key) => key === value);
-}
-
-/** Status na ordem da coluna · o filtro mostra os quatro sempre. */
-const STATUS_OPTIONS: QuestionFilterOption[] = ACTION_PLAN_STATUSES.map((status) => ({
-  value: status,
-  label: ACTION_PLAN_STATUS_LABELS[status],
-}));
-
-/** Opções de um filtro de pessoa · quem aparece nos planos dados, em ordem alfabética. */
-function personOptions(plans: readonly ActionPlan[], pick: (plan: ActionPlan) => string): QuestionFilterOption[] {
-  return [...new Set(plans.map(pick))]
-    .map((id) => ({ value: id, label: planPersonName(id) }))
-    .sort((a, b) => a.label.localeCompare(b.label, 'pt-BR'));
 }
 
 interface Creating {
@@ -191,6 +176,10 @@ function ActionPlanPanelContent({
   const [creating, setCreating] = useState<Creating | null>(null);
   const [deleting, setDeleting] = useState<ActionPlan | null>(null);
   const [transferring, setTransferring] = useState<ActionPlan | null>(null);
+  /* Painel de filtros · a key remonta o rascunho a cada abertura; open=false com a
+     mesma key deixa a saída animar. */
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [filtersKey, setFiltersKey] = useState(0);
   const { toast, notify, dismiss } = useActionPlanToast();
 
   const today = todayIso();
@@ -205,23 +194,7 @@ function ActionPlanPanelContent({
       }),
     [surveyPlans, viewer, filters, sort, today],
   );
-  /* Opções de cada filtro = pessoas dos planos que a pessoa vê, sem o próprio filtro aplicado. */
-  const responsibleOptions = useMemo(
-    () =>
-      personOptions(
-        filterActionPlans(surveyPlans, viewer, { ...filters, responsibleIds: [], query: '' }, today),
-        (plan) => plan.responsibleId,
-      ),
-    [surveyPlans, viewer, filters, today],
-  );
-  const creatorOptions = useMemo(
-    () =>
-      personOptions(
-        filterActionPlans(surveyPlans, viewer, { ...filters, creatorIds: [], query: '' }, today),
-        (plan) => plan.creatorId,
-      ),
-    [surveyPlans, viewer, filters, today],
-  );
+  const activeFilterCount = countActiveActionPlanFilters(filters);
 
   const totalPages = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
@@ -236,8 +209,16 @@ function ActionPlanPanelContent({
     setPage(1);
   };
   const clearFilters = () => {
-    setFilters((current) => ({ ...EMPTY_ACTION_PLAN_FILTERS, showDeleted: current.showDeleted }));
+    setFilters(EMPTY_ACTION_PLAN_FILTERS);
     setPage(1);
+  };
+  const openFilters = () => {
+    setFiltersKey((key) => key + 1);
+    setFiltersOpen(true);
+  };
+  const applyFilters = (next: ActionPlanSheetFilters) => {
+    updateFilters(next);
+    setFiltersOpen(false);
   };
   const changeSort = (change: SortChange) => {
     const key = parseSortKey(change.key);
@@ -376,7 +357,7 @@ function ActionPlanPanelContent({
     },
   ];
 
-  const filtered = hasActionPlanFilters(filters);
+  const filtered = hasActionPlanFilters(filters) || filters.showDeleted;
   const scopeHint = isAdmin
     ? 'Todos os planos desta pesquisa. Você edita os que criou e transfere ou exclui qualquer um.'
     : 'Os planos que você criou, de que é responsável ou da sua equipe nesta pesquisa.';
@@ -438,55 +419,8 @@ function ActionPlanPanelContent({
                 <p className={styles.tableHint}>{scopeHint}</p>
               </div>
             </div>
-            <div className={styles.tableControls}>
-              {isAdmin && (
-                <Toggle
-                  size="sm"
-                  label="Mostrar excluídos"
-                  checked={filters.showDeleted}
-                  onChange={(checked) => updateFilters({ showDeleted: checked, statuses: [] })}
-                />
-              )}
-              {/* Um filtro por coluna, pra todos os perfis (Victor, 14/10/2026). */}
-              <div className={styles.columnFilterWide}>
-                <QuestionFilter
-                  id="action-plan-responsibles"
-                  options={responsibleOptions}
-                  value={filters.responsibleIds}
-                  onChange={(responsibleIds) => updateFilters({ responsibleIds })}
-                  placeholder="Todos os responsáveis"
-                  filterLabel="Filtrar por responsável"
-                  groupLabel="Responsáveis"
-                  selectAllLabel="Selecionar todos"
-                />
-              </div>
-              <div className={styles.columnFilter}>
-                <QuestionFilter
-                  id="action-plan-creators"
-                  options={creatorOptions}
-                  value={filters.creatorIds}
-                  onChange={(creatorIds) => updateFilters({ creatorIds })}
-                  placeholder="Todos os criadores"
-                  filterLabel="Filtrar por quem criou"
-                  groupLabel="Criado por"
-                  selectAllLabel="Selecionar todos"
-                />
-              </div>
-              {/* Na lista de excluídos todo plano é "Excluído" · o filtro de status sai. */}
-              {!filters.showDeleted && (
-                <div className={styles.columnFilter}>
-                  <QuestionFilter
-                    id="action-plan-statuses"
-                    options={STATUS_OPTIONS}
-                    value={filters.statuses}
-                    onChange={(values) => updateFilters({ statuses: values.filter(isActionPlanStatus) })}
-                    placeholder="Todos os status"
-                    filterLabel="Filtrar por status"
-                    groupLabel="Status"
-                    selectAllLabel="Selecionar todos"
-                  />
-                </div>
-              )}
+            {/* Busca à esquerda e o botão Filtros ao lado, que abre o painel (Victor, 19/10/2026). */}
+            <div className={styles.toolbar}>
               <div className={styles.search}>
                 <Input
                   id="action-plan-search"
@@ -498,6 +432,27 @@ function ActionPlanPanelContent({
                   iconLeading={<Icon name="search-md" size={20} />}
                 />
               </div>
+              <Button
+                variant="secondary"
+                size="sm"
+                iconLeading={<Icon name="filter-lines" size={20} />}
+                iconTrailing={
+                  activeFilterCount > 0 ? (
+                    <Badge type="pill-color" size="sm" color="brand">
+                      {activeFilterCount}
+                    </Badge>
+                  ) : undefined
+                }
+                aria-label={
+                  activeFilterCount > 0
+                    ? `Filtros, ${activeFilterCount} ${activeFilterCount === 1 ? 'ativo' : 'ativos'}`
+                    : 'Filtros'
+                }
+                aria-haspopup="dialog"
+                onClick={openFilters}
+              >
+                Filtros
+              </Button>
             </div>
           </div>
         }
@@ -586,6 +541,22 @@ function ActionPlanPanelContent({
           onConfirm={confirmTransfer}
         />
       )}
+      <ActionPlanFiltersSheet
+        key={filtersKey}
+        open={filtersOpen}
+        applied={{
+          responsibleIds: filters.responsibleIds,
+          creatorIds: filters.creatorIds,
+          statuses: filters.statuses,
+          showDeleted: filters.showDeleted,
+        }}
+        plans={surveyPlans}
+        viewer={viewer}
+        today={today}
+        canSeeDeleted={isAdmin}
+        onApply={applyFilters}
+        onClose={() => setFiltersOpen(false)}
+      />
       <ActionPlanToast message={toast} onDismiss={dismiss} />
     </section>
   );

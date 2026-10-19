@@ -90,32 +90,23 @@
   color: var(--sl-text-tertiary);
 }
 
-.tableControls {
+/* Linha de baixo do cabeçalho · busca à esquerda e o botão Filtros ao lado (19/10/2026). */
+.toolbar {
   display: flex;
+  flex-basis: 100%;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--sl-spacing-lg);
 }
 
-/* Filtros por coluna na barra da tabela · Responsável, Criado por e Status. */
-.columnFilter {
-  width: 200px;
-}
-
-/* "Todos os responsáveis" pede 204px · os outros cabem em 200. */
-.columnFilterWide {
-  width: 220px;
-}
-
 .search {
-  width: 280px;
+  width: 320px;
 }
 
 @media (max-width: 720px) {
-  .columnFilter,
-  .columnFilterWide,
   .search {
-    width: 100%;
+    flex: 1 1 100%;
+    width: auto;
   }
 }
 
