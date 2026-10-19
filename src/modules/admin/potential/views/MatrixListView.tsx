@@ -1,5 +1,15 @@
 import { useMemo, useState } from 'react';
-import { Alert, Button, ContentContainer, DropdownMenu, Input, ModuleHeader, Table, TableCardHeader } from '@smartleader/ui';
+import {
+  Button,
+  ContentContainer,
+  DropdownMenu,
+  Icon,
+  Input,
+  ModuleHeader,
+  Notification,
+  Table,
+  TableCardHeader,
+} from '@smartleader/ui';
 import type { TableColumn } from '@smartleader/ui';
 import { Copy, Pencil, Plus, Search, Share2, Trash2 } from 'lucide-react';
 import { MATRICES, initialAdminShare, initialExceptions, initialRule, type MatrixSummary } from '../data/matrices';
@@ -31,12 +41,39 @@ function defaultShare(): MatrixShareState {
   return { rule: initialRule(), exceptions: initialExceptions(), admins: initialAdminShare(), skipWithoutResult: false };
 }
 
+/** Tempo do toast de compartilhamento salvo na tela. */
+const TOAST_DURATION = 5000;
+/** Duração da saída do toast · igual à animação `toastOut` do CSS. */
+const TOAST_EXIT = 200;
+
+interface SavedToast {
+  id: number;
+  name: string;
+  /** Saindo · fica no DOM até a animação de saída terminar. */
+  closing: boolean;
+}
+
+let toastSeq = 0;
+
 /** Potencial > Matrizes · lista da produção, com o compartilhamento novo no menu de ações. */
 export function MatrixListView() {
   const [search, setSearch] = useState('');
   const [shares, setShares] = useState<Record<string, MatrixShareState>>({});
   const [sharingId, setSharingId] = useState<string | null>(null);
-  const [savedName, setSavedName] = useState<string | null>(null);
+  const [toast, setToast] = useState<SavedToast | null>(null);
+
+  /* Só mexe no toast que pediu · um salvar novo no meio da saída não é apagado. */
+  const closeToast = (id: number) => {
+    setToast((current) => (current?.id === id ? { ...current, closing: true } : current));
+    window.setTimeout(() => setToast((current) => (current?.id === id ? null : current)), TOAST_EXIT);
+  };
+
+  const showToast = (name: string) => {
+    toastSeq += 1;
+    const id = toastSeq;
+    setToast({ id, name, closing: false });
+    window.setTimeout(() => closeToast(id), TOAST_DURATION);
+  };
 
   const filtered = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -71,7 +108,7 @@ export function MatrixListView() {
               label: 'Compartilhar',
               icon: <Share2 size={16} />,
               onSelect: () => {
-                setSavedName(null);
+                setToast(null);
                 setSharingId(matrix.id);
               },
             },
@@ -88,14 +125,6 @@ export function MatrixListView() {
     <>
       <ModuleHeader title="Matrizes" subtitle="Crie e gerencie matrizes personalizadas para sua equipe." />
       <div className={styles.body}>
-        {savedName && (
-          <Alert
-            color="success"
-            title={`Compartilhamento de ${savedName} salvo`}
-            onClose={() => setSavedName(null)}
-            closeLabel="Fechar aviso"
-          />
-        )}
         <ContentContainer>
           <Table
             columns={columns}
@@ -137,9 +166,27 @@ export function MatrixListView() {
           onSave={(next) => {
             setShares((current) => ({ ...current, [sharing.id]: next }));
             setSharingId(null);
-            setSavedName(sharing.name);
+            showToast(sharing.name);
           }}
         />
+      )}
+
+      {toast && (
+        /* `key` por toast · um salvar novo repete a entrada. */
+        <div
+          key={toast.id}
+          className={toast.closing ? `${styles.toast} ${styles.toastClosing}` : styles.toast}
+          role="status"
+        >
+          <Notification
+            type="icon"
+            color="success"
+            icon={<Icon name="check-circle" size={20} />}
+            title={`Compartilhamento de ${toast.name} salvo`}
+            onClose={() => closeToast(toast.id)}
+            closeLabel="Fechar aviso"
+          />
+        </div>
       )}
     </>
   );

@@ -52,6 +52,16 @@ related: [modal.md, hover-popovers.md, ../components/side-menu.md]
 - Estado `closing` via `useState` + `setTimeout(onClose, 250ms)`
 - Classe `.modalClosing` aplicada durante saída pra manter no DOM
 
+## Toast · entra pela direita, sai com fade
+
+Refs: `src/modules/collaborator/pdi/components/Toast/Toast.module.css` (PDI) e
+`src/modules/admin/potential/views/MatrixListView.module.css` (Matrizes, com o `Notification` do DS).
+
+- Entrada: `translateX(100% + margem) → 0` + fade, 260ms `cubic-bezier(0.16, 1, 0.3, 1)` (a mola dos modais)
+- Saída: `translateX(0 → 40%)` + fade, 200ms `ease-in`
+- Estado `closing` mantém o toast no DOM durante a saída; `key` por toast repete a entrada quando um aviso novo substitui o anterior
+- `prefers-reduced-motion`: duração 0
+
 ## Transitions padrão
 
 - Tema (dark mode): `color 0.3s ease, background-color 0.3s ease`
