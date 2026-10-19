@@ -40,6 +40,15 @@ Modelo: `MatrixShareState = { rule, exceptions, admins, skipWithoutResult }`, co
 
 Editar, Copiar, Remover e Criar matriz não fazem nada. O estado salvo vive em memória e some no reload.
 
-## Descartado
+## Exceções V2 · Smart Filter (19/10/2026)
 
-- **Filtro Smart nas exceções** (17 a 19/10/2026): drawer Smart Filter (Área e Líder direto) ao lado do modal, num palco de duas faixas com a prop `container` do Modal e do Sheet. Saiu a pedido do PO; voltou o `MultiSelect`.
+Para comparar com a V1 (busca no `MultiSelect`), o modal tem um seletor **V1 · V2** na linha das abas, à direita, visível só na tela de Exceções (só do protótipo; o rascunho é o mesmo nas duas).
+
+- **V2**: no lugar do `MultiSelect`, o botão **Filtro Smart** (abaixo do subtítulo, à direita) abre o drawer **Smart Filter** (`SmartFilterSheet`) à esquerda do modal, no palco de duas faixas (prop `container` do Modal e do Sheet do DS; a faixa abre 560px, o tamanho do Sheet lg).
+- Categorias da produção, com valores do mock (`rules/exceptionsFilter.ts`): Hierarquia (Colaborador · Líder = tem liderado direto), Colaboradores, Líderes (traz os liderados diretos), Cargos, Níveis de cargo, Áreas, Unidades, Regionais, Diretorias (Células e Turnos saíram a pedido do PO). As opções "Sem …" casam com o campo vazio. Cada categoria tem busca e "Selecionar tudo"; Colaboradores e Líderes mostram avatar, nome, cargo e área.
+- Dentro da categoria vale qualquer valor (OU); entre categorias, todas (E). O rodapé mostra ao vivo "N avaliados encontrados" (sem quem não tem resultado, se o toggle da regra estiver ligado). **Salvar** adiciona esses avaliados às exceções (quem já estava fica) e abre o primeiro novo no detalhe. Cada abertura começa sem filtro.
+- Acima da lista, uma **busca simples** (`Select` do DS com lupa, escolha única e sem chips, placeholder "Buscar avaliado, cargo ou setor") acha qualquer avaliado por nome, cargo ou setor (`searchText`) e adiciona quem for escolhido às exceções; quem já está na lista só abre no detalhe. O painel mostra avatar, nome, cargo e setor (`PersonSummary`); o campo volta vazio depois da escolha. Convive com o Smart Filter: busca para um avaliado, filtro para um grupo.
+- Com o drawer aberto e tela até 1600px, a lista de avaliados cai para 240px e a coluna Regra para 64px.
+- Mock: `Person` ganhou `jobLevel`, `unit`, `region` e `directorate` (nível e região opcionais).
+
+Tentativa anterior (17 a 19/10/2026), descartada: o Filtro Smart só **restringia** a lista de quem já tinha exceção (Área e Líder direto) e, com dois avaliados na lista, aplicar parecia não fazer nada.

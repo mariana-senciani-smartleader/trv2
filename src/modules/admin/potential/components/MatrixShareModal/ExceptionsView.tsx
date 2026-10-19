@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, Avatar, AvatarLabelGroup, Button, EmptyState, Icon, MultiSelect, SegmentedControl, Tooltip } from '@smartleader/ui';
+import { Alert, Avatar, AvatarLabelGroup, Button, EmptyState, Icon, MultiSelect, SegmentedControl, Select, Tooltip } from '@smartleader/ui';
 import type { SegmentedOption, SelectOption } from '@smartleader/ui';
 import { ChevronLeft, Trash2 } from 'lucide-react';
 import { PEOPLE, initialsOf, photoSrc, personById, type Person } from '../../data/people';
@@ -14,9 +14,15 @@ import {
   type ShareRole,
   type ShareRow,
 } from '../../rules/share';
+import { PersonSummary } from './PersonSummary';
+import { SmartFilterSheet } from './SmartFilterSheet';
 import styles from './MatrixShareModal.module.css';
 
 const ROLES: ShareRole[] = ['self', 'leader', 'coleader', 'indirect'];
+
+/** V1 = busca (MultiSelect) · V2 = Smart Filter · alternância só do protótipo, para comparar. */
+export type ExceptionsVersion = 'v1' | 'v2';
+
 const EVALUATEES = [...PEOPLE].sort((a, b) => a.name.localeCompare(b.name));
 
 const MISSING_LABELS: Record<Exclude<ShareRole, 'self'>, string> = {
@@ -33,24 +39,6 @@ function accessOptions(role: ShareRole): SegmentedOption<Access>[] {
 /** Papéis que de fato fogem da regra · um valor igual ao da regra não é exceção. */
 function changedEntries(exception: ShareException, rule: ShareRow): ExceptionEntry[] {
   return exception.entries.filter((entry) => entry.access !== rule[entry.role]);
-}
-
-/** Avatar, nome, cargo e setor · a mesma leitura na lista de exceções e no painel da busca. */
-function PersonSummary({ person }: { person: Person }) {
-  return (
-    <AvatarLabelGroup
-      size="sm"
-      initials={initialsOf(person.name)}
-      src={photoSrc(person.photo)}
-      title={person.name}
-      supportingText={
-        <>
-          <span className={styles.personMeta}>{person.jobTitle}</span>
-          <span className={styles.personMeta}>{person.department}</span>
-        </>
-      }
-    />
-  );
 }
 
 interface RoleRowProps {
@@ -109,6 +97,11 @@ interface ExceptionsViewProps {
   exceptions: ShareException[];
   skipWithoutResult: boolean;
   onBack: () => void;
+  version: ExceptionsVersion;
+  filterOpen: boolean;
+  onFilterOpenChange: (open: boolean) => void;
+  /** Faixa à esquerda do modal onde o drawer do Smart Filter abre. */
+  filterContainer: HTMLElement | null;
   /** Lista completa dos avaliados com exceção, na ordem escolhida. */
   onSetEvaluatees: (evaluateeIds: string[]) => void;
   onChange: (id: string, patch: Partial<Pick<ShareException, 'entries'>>) => void;
@@ -125,6 +118,10 @@ export function ExceptionsView({
   exceptions,
   skipWithoutResult,
   onBack,
+  version,
+  filterOpen,
+  onFilterOpenChange,
+  filterContainer,
   onSetEvaluatees,
   onChange,
   onRemove,
@@ -162,6 +159,23 @@ export function ExceptionsView({
     disabled: skipWithoutResult && !person.hasResult,
   }));
 
+  /* V2 · busca simples (escolha única, sem chips) por avaliado, cargo ou setor. */
+  const searchOptions: SelectOption[] = EVALUATEES.map((person) => ({
+    value: person.id,
+    label: <PersonSummary person={person} />,
+    triggerText: person.name,
+    searchText: `${person.name} ${person.jobTitle} ${person.department}`,
+    disabled: skipWithoutResult && !person.hasResult,
+  }));
+
+  /* Já está na lista: só abre no detalhe. */
+  const addEvaluatee = (id: string) => {
+    if (!exceptions.some((exception) => exception.evaluateeId === id)) {
+      onSetEvaluatees([...exceptions.map((exception) => exception.evaluateeId), id]);
+    }
+    setSelectedEvaluateeId(id);
+  };
+
   /* Escolher o mesmo acesso da regra devolve o papel para a regra. */
   const setAccess = (exception: ShareException, role: ShareRole, access: Access) => {
     const others = exception.entries.filter((entry) => entry.role !== role);
@@ -189,24 +203,67 @@ export function ExceptionsView({
           Selecione um avaliado e escolha o acesso de cada papel. Um acesso igual ao da regra não gera exceção.{' '}
           {`${countLabel(changed.length, 'avaliado com exceção', 'avaliados com exceção')} · ${countLabel(followRule, 'segue', 'seguem')} a regra.`}
         </p>
+        {version === 'v2' && (
+          <>
+            <div className={styles.filterTrigger}>
+              <Button
+                variant="secondary"
+                iconLeading={<Icon name="filter-lines" size={20} />}
+                aria-expanded={filterOpen}
+                aria-haspopup="dialog"
+                onClick={() => onFilterOpenChange(true)}
+              >
+                Filtro Smart
+              </Button>
+            </div>
+            <SmartFilterSheet
+              open={filterOpen}
+              onClose={() => onFilterOpenChange(false)}
+              skipWithoutResult={skipWithoutResult}
+              container={filterContainer}
+              onApply={(ids) => {
+                const current = exceptions.map((exception) => exception.evaluateeId);
+                const added = ids.filter((id) => !current.includes(id));
+                onSetEvaluatees([...current, ...added]);
+                /* Quem entrou primeiro fica aberto no detalhe; se ninguém era novo, abre o primeiro encontrado. */
+                setSelectedEvaluateeId(added[0] ?? ids[0] ?? null);
+              }}
+            />
+          </>
+        )}
       </div>
 
       <div className={styles.exceptionsSplit}>
         <div className={styles.exceptionsList}>
-          <MultiSelect
-            id="exception-add"
-            placeholder="Buscar por avaliados, cargo ou setor"
-            options={addOptions}
-            value={exceptions.map((exception) => exception.evaluateeId)}
-            chipOverflow="inline"
-            selectAll
-            onChange={(ids) => {
-              const added = ids.find((id) => !exceptions.some((exception) => exception.evaluateeId === id));
-              onSetEvaluatees(ids);
-              /* Quem acabou de entrar fica selecionado no detalhe. */
-              if (added) setSelectedEvaluateeId(added);
-            }}
-          />
+          {version === 'v1' && (
+            <MultiSelect
+              id="exception-add"
+              placeholder="Buscar por avaliados, cargo ou setor"
+              options={addOptions}
+              value={exceptions.map((exception) => exception.evaluateeId)}
+              chipOverflow="inline"
+              selectAll
+              onChange={(ids) => {
+                const added = ids.find((id) => !exceptions.some((exception) => exception.evaluateeId === id));
+                onSetEvaluatees(ids);
+                /* Quem acabou de entrar fica selecionado no detalhe. */
+                if (added) setSelectedEvaluateeId(added);
+              }}
+            />
+          )}
+          {version === 'v2' && (
+            <Select
+              id="exception-search"
+              ariaLabel="Buscar avaliado, cargo ou setor"
+              placeholder="Buscar avaliado, cargo ou setor"
+              iconLeading={<Icon name="search-md" size={20} />}
+              options={searchOptions}
+              value=""
+              onChange={(id) => {
+                if (id) addEvaluatee(id);
+              }}
+            />
+          )}
           {exceptions.length > 0 && (
             <ul className={styles.personList}>
               {exceptions.map((exception) => {
