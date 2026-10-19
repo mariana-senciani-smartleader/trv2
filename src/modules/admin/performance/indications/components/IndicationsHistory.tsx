@@ -12,7 +12,7 @@ import {
   Modal,
   Pagination,
   Popover,
-  SegmentedControl,
+  Select,
   Table,
   Tag,
   Textarea,
@@ -20,18 +20,34 @@ import {
   type TableColumn,
 } from '@smartleader/ui';
 import { useToast } from '../../../../collaborator/pdi/hooks/useToast';
+import { recordCrossAcceptedEvents } from '../data/crossEvaluationLog';
 import { PEOPLE, findPerson } from '../data/people';
 import { nowStamp, updateIndications } from '../data/store';
 import {
+  acceptWarnings,
+  alreadyEvaluatorText,
+  batchCrossText,
+  buildCrossAcceptedEvents,
+  crossEvaluationText,
+  crossedTargets,
+  findCrossEvaluation,
+  needsAcceptConfirmation,
+  parseStatusFilter,
+  statusFilterCounts,
+  statusFilteredGroups,
+  STATUS_FILTERS,
+  STATUS_FILTER_LABELS,
+  type AcceptWarnings,
+  type StatusFilter,
+} from '../rules/crossEvaluation';
+import {
   EVENT_LABELS,
-  ITEM_FILTER_LABELS,
   alreadyEvaluator,
   bulkTargets,
   detailLine,
   firstName,
   formatPeriodDate,
   formatStamp,
-  historyGroups,
   historyPermissions,
   initialsOf,
   reachedLimit,
@@ -39,14 +55,13 @@ import {
   resolveItems,
   saveNotification,
   slotsAfterUndo,
-  statusCounts,
   visibleIndications,
-  type ItemFilter,
   type ValidationWindow,
   type Validator,
 } from '../rules/indications';
 import type { EvaluationIndications, Indication, IndicationItem, IndicationStatus } from '../types';
 import { SmartFilterSheet } from './SmartFilterSheet';
+import { WarningFlag } from './WarningFlag';
 import {
   activeFilterCount,
   applySmartFilter,
@@ -59,8 +74,6 @@ import {
 import styles from './history.module.css';
 
 const PAGE_SIZE = 10;
-
-const FILTERS: ItemFilter[] = ['all', 'pending', 'accepted', 'rejected'];
 
 interface IndicationsHistoryProps {
   data: EvaluationIndications;
@@ -75,7 +88,8 @@ interface Row {
 }
 
 type Pending =
-  | { kind: 'accept'; row: Row }
+  | { kind: 'accept'; row: Row; warnings: AcceptWarnings }
+  | { kind: 'accept-pending'; indication: Indication; ids: string[]; crossedIds: string[] }
   | { kind: 'undo-rejection'; row: Row; acceptedIds: string[] }
   | { kind: 'notify'; indication: Indication };
 
@@ -89,7 +103,7 @@ type Pending =
 export function IndicationsHistory({ data, validator, period, evaluationActive }: IndicationsHistoryProps) {
   const toast = useToast();
   const [search, setSearch] = useState('');
-  const [filter, setFilter] = useState<ItemFilter>('all');
+  const [filter, setFilter] = useState<StatusFilter>('all');
   const [page, setPage] = useState(1);
   const [pending, setPending] = useState<Pending | null>(null);
   const [message, setMessage] = useState('');
@@ -132,28 +146,49 @@ export function IndicationsHistory({ data, validator, period, evaluationActive }
 
   /* Tabela, abas e paginação leem o recorte; as ações gravam sobre `data`. */
   const scoped = applySmartFilter(data, smartFilters, PEOPLE);
-  const groups = historyGroups(scoped, validator, PEOPLE, search, filter);
-  const counts = statusCounts(scoped, validator, PEOPLE, search);
+  /* Status num dropdown, um por vez · "Avaliação cruzada" (card 86ajjhzty) sai da avaliação inteira, não do recorte. */
+  const groups = statusFilteredGroups(scoped, data, validator, PEOPLE, search, filter);
+  const counts = statusFilterCounts(scoped, data, validator, PEOPLE, search);
   const totalPages = Math.max(1, Math.ceil(groups.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
   const pageGroups = groups.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
   const from = groups.length === 0 ? 0 : (currentPage - 1) * PAGE_SIZE + 1;
   const to = Math.min(currentPage * PAGE_SIZE, groups.length);
 
-  function resolve(indication: Indication, ids: string[], status: IndicationStatus | null, success?: string) {
+  function resolve(
+    indication: Indication,
+    ids: string[],
+    status: IndicationStatus | null,
+    success?: string,
+    mode: 'single' | 'batch' = 'single',
+  ) {
     if (ids.length === 0) return;
-    const result = resolveItems(data, indication.id, ids, status, validator.name, nowStamp());
+    const at = nowStamp();
+    const result = resolveItems(data, indication.id, ids, status, validator.name, at);
     if (result.error) {
       toast.show({ message: result.error, variant: 'error' });
       return;
+    }
+    /* Aceite com avaliação cruzada fica no log (card 86ajjhzty) · dados de antes do aceite. */
+    if (status === 'accepted') {
+      recordCrossAcceptedEvents(buildCrossAcceptedEvents(data, indication, ids, mode, validator.name, at, PEOPLE));
     }
     updateIndications(data.evaluationId, () => result.data);
     if (success) toast.show({ message: success });
   }
 
+  /* Avaliação cruzada e "já é avaliador" pedem confirmação · uma só quando os dois valem. */
   function accept(row: Row) {
-    if (alreadyEvaluator(data, row.indication.evaluatedId, row.item.indicatedId)) setPending({ kind: 'accept', row });
+    const warnings = acceptWarnings(data, row.indication.evaluatedId, row.item.indicatedId, PEOPLE);
+    if (needsAcceptConfirmation(warnings)) setPending({ kind: 'accept', row, warnings });
     else resolve(row.indication, [row.item.indicatedId], 'accepted');
+  }
+
+  /* "Aceitar pendentes" confirma quando algum indicado tem avaliação cruzada; sem cruzamento segue direto. */
+  function acceptPending(indication: Indication, ids: string[]) {
+    const crossedIds = crossedTargets(data, indication, ids, PEOPLE);
+    if (crossedIds.length > 0) setPending({ kind: 'accept-pending', indication, ids, crossedIds });
+    else resolve(indication, ids, 'accepted', 'Indicações pendentes aceitas.', 'batch');
   }
 
   function openNotify(indication: Indication) {
@@ -179,32 +214,60 @@ export function IndicationsHistory({ data, validator, period, evaluationActive }
     });
   }
 
-  function personCell({ item }: Row) {
+  function personCell({ item, indication }: Row) {
     const person = findPerson(item.indicatedId);
     const name = person?.name ?? item.indicatedId;
     const leader = person?.leaderId ? findPerson(person.leaderId)?.name : undefined;
+    /* "Já é avaliador" (card 86ajjhzty) fica fora do tooltip da pessoa, pra os dois não abrirem juntos. */
+    const evaluatedName = findPerson(indication.evaluatedId)?.name ?? indication.evaluatedId;
     return (
-      <Tooltip
-        text={name}
-        supportingText={`E-mail: ${person?.email ?? '-'} · Matrícula: ${person?.registration ?? '-'}${leader ? ` · Líder: ${leader}` : ''}`}
-      >
-        <span className={styles.person}>
-          <Avatar size="sm" src={person?.avatarUrl} initials={initialsOf(name)} alt={name} />
-          <span className={styles.personText}>
-            <span className={styles.personName}>{name}</span>
-            <span className={styles.personMeta}>Matrícula {person?.registration ?? '-'}</span>
+      <span className={styles.personCell}>
+        <Tooltip
+          text={name}
+          supportingText={`E-mail: ${person?.email ?? '-'} · Matrícula: ${person?.registration ?? '-'}${leader ? ` · Líder: ${leader}` : ''}`}
+        >
+          <span className={styles.person}>
+            <Avatar size="sm" src={person?.avatarUrl} initials={initialsOf(name)} alt={name} />
+            <span className={styles.personText}>
+              <span className={styles.personName}>{name}</span>
+              <span className={styles.personMeta}>Matrícula {person?.registration ?? '-'}</span>
+            </span>
           </span>
-        </span>
-      </Tooltip>
+        </Tooltip>
+        {alreadyEvaluator(data, indication.evaluatedId, item.indicatedId) && (
+          <span className={styles.personFlag}>
+            <WarningFlag label="Já é avaliador" detail={alreadyEvaluatorText(evaluatedName, name)} tone="already-evaluator" />
+          </span>
+        )}
+      </span>
     );
   }
 
-  function statusCell({ item }: Row) {
+  /* "Avaliação cruzada" (card 86ajjhzty) · aparece em qualquer status, pra quem desfaz também ver. */
+  function crossFlag({ item, indication }: Row) {
+    const cross = findCrossEvaluation(data, indication.evaluatedId, item.indicatedId, PEOPLE);
+    if (!cross) return null;
+    const evaluatedName = findPerson(indication.evaluatedId)?.name ?? indication.evaluatedId;
+    const indicatedName = findPerson(item.indicatedId)?.name ?? item.indicatedId;
+    return (
+      <WarningFlag
+        label="Avaliação cruzada"
+        detail={crossEvaluationText(cross, evaluatedName, indicatedName)}
+        tone="cross"
+      />
+    );
+  }
+
+  function statusCell(row: Row) {
+    const { item } = row;
     if (item.status === null) {
       return (
-        <Badge size="sm" color="warning" icon="dot">
-          Pendente
-        </Badge>
+        <span className={styles.status}>
+          <Badge size="sm" color="warning" icon="dot">
+            Pendente
+          </Badge>
+          {crossFlag(row)}
+        </span>
       );
     }
     const accepted = item.status === 'accepted';
@@ -213,6 +276,7 @@ export function IndicationsHistory({ data, validator, period, evaluationActive }
         <Badge size="sm" color={accepted ? 'success' : 'error'} icon="dot">
           {accepted ? 'Aceita' : 'Rejeitada'}
         </Badge>
+        {crossFlag(row)}
         {item.unallowed && (
           <Tooltip text="Rejeição vista pelo avaliado">
             <Badge size="sm" color="blue">
@@ -359,7 +423,8 @@ export function IndicationsHistory({ data, validator, period, evaluationActive }
       width: 110,
       render: ({ item, indication }) => relationOf(findPerson(item.indicatedId), findPerson(indication.evaluatedId)),
     },
-    { key: 'status', header: 'Status', width: 160, render: statusCell },
+    /* 196px · o selo "Avaliação cruzada" (~135px) + o respiro da célula, com folga pra fonte escolhida pelo usuário. */
+    { key: 'status', header: 'Status', width: 196, render: statusCell },
     { key: 'decision', header: 'Validado por', width: 130, wrap: true, render: decisionCell },
     { key: 'acceptance', header: 'Aceite', width: 216, render: acceptanceCell },
     { key: 'history', header: 'Histórico', width: 100, align: 'center', render: historyButton },
@@ -404,11 +469,7 @@ export function IndicationsHistory({ data, validator, period, evaluationActive }
               >
                 Rejeitar pendentes
               </Button>
-              <Button
-                variant="primary"
-                size="sm"
-                onClick={() => resolve(indication, bulk, 'accepted', 'Indicações pendentes aceitas.')}
-              >
+              <Button variant="primary" size="sm" onClick={() => acceptPending(indication, bulk)}>
                 Aceitar pendentes
               </Button>
             </>
@@ -418,9 +479,20 @@ export function IndicationsHistory({ data, validator, period, evaluationActive }
     );
   }
 
-  const confirmRow = pending && pending.kind !== 'notify' ? pending.row : null;
+  const confirmRow = pending && (pending.kind === 'accept' || pending.kind === 'undo-rejection') ? pending.row : null;
   const confirmPerson = confirmRow ? findPerson(confirmRow.item.indicatedId) : undefined;
   const confirmEvaluated = confirmRow ? findPerson(confirmRow.indication.evaluatedId) : undefined;
+  /* Confirmação do aceite · avaliação cruzada (card 86ajjhzty) e o "já é avaliador" da produção numa só. */
+  const acceptCross = pending?.kind === 'accept' ? pending.warnings.cross : null;
+  const acceptLines =
+    pending?.kind === 'accept'
+      ? [
+          ...(acceptCross ? [crossEvaluationText(acceptCross, confirmEvaluated?.name ?? '', confirmPerson?.name ?? '')] : []),
+          ...(pending.warnings.alreadyEvaluator
+            ? [`${confirmPerson?.name ?? ''} já é um avaliador para ${firstName(confirmEvaluated?.name ?? '')}.`]
+            : []),
+        ]
+      : [];
   /* Indicação ao vivo · o modal gerencia os aceitos e o aviso recalcula a cada ação. */
   const liveIndication = confirmRow
     ? (data.indications.find((entry) => entry.id === confirmRow.indication.id) ?? confirmRow.indication)
@@ -510,15 +582,21 @@ export function IndicationsHistory({ data, validator, period, evaluationActive }
         >
           Filtro Smart
         </Button>
-        <SegmentedControl<ItemFilter>
-          ariaLabel="Status da indicação"
-          value={filter}
-          onChange={(next) => {
-            setFilter(next);
-            setPage(1);
-          }}
-          options={FILTERS.map((value) => ({ value, label: `${ITEM_FILTER_LABELS[value]} (${counts[value]})` }))}
-        />
+        <div className={styles.statusFilter}>
+          <Select
+            id="indication-status-filter"
+            ariaLabel="Status da indicação"
+            searchable={false}
+            value={filter}
+            onChange={(value) => {
+              const next = parseStatusFilter(value);
+              if (!next) return;
+              setFilter(next);
+              setPage(1);
+            }}
+            options={STATUS_FILTERS.map((value) => ({ value, label: `${STATUS_FILTER_LABELS[value]} (${counts[value]})` }))}
+          />
+        </div>
         <div className={styles.toolbarEnd}>
           <DropdownMenu
             placement="bottom-end"
@@ -607,11 +685,21 @@ export function IndicationsHistory({ data, validator, period, evaluationActive }
         <Modal
           open
           onClose={() => setPending(null)}
-          size="sm"
-          featuredIcon={<Icon name="alert-circle" size={24} />}
+          size={acceptCross ? 'md' : 'sm'}
+          featuredIcon={<Icon name={acceptCross ? 'alert-triangle' : 'alert-circle'} size={24} />}
           featuredIconVariant="warning"
-          title="Aprovar indicação?"
-          subtitle={`${confirmPerson?.name ?? ''} já é um avaliador para ${firstName(confirmEvaluated?.name ?? '')}.`}
+          title={acceptCross ? 'Aceitar indicação com avaliação cruzada?' : 'Aprovar indicação?'}
+          subtitle={
+            acceptLines.length > 1 ? (
+              <ul className={styles.confirmList}>
+                {acceptLines.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+            ) : (
+              acceptLines[0]
+            )
+          }
           actions={
             <>
               <Button variant="secondary" onClick={() => setPending(null)}>
@@ -624,7 +712,38 @@ export function IndicationsHistory({ data, validator, period, evaluationActive }
                   setPending(null);
                 }}
               >
-                Aprovar
+                {acceptCross ? 'Aceitar mesmo assim' : 'Aprovar'}
+              </Button>
+            </>
+          }
+        />
+      )}
+
+      {pending?.kind === 'accept-pending' && (
+        <Modal
+          open
+          onClose={() => setPending(null)}
+          size="md"
+          featuredIcon={<Icon name="alert-triangle" size={24} />}
+          featuredIconVariant="warning"
+          title={`Aceitar as indicações pendentes de ${findPerson(pending.indication.evaluatedId)?.name ?? ''}?`}
+          subtitle={batchCrossText(
+            pending.ids.length,
+            pending.crossedIds.map((id) => findPerson(id)?.name ?? id),
+          )}
+          actions={
+            <>
+              <Button variant="secondary" onClick={() => setPending(null)}>
+                Cancelar
+              </Button>
+              <Button
+                variant="primary"
+                onClick={() => {
+                  resolve(pending.indication, pending.ids, 'accepted', 'Indicações pendentes aceitas.', 'batch');
+                  setPending(null);
+                }}
+              >
+                Aceitar pendentes
               </Button>
             </>
           }

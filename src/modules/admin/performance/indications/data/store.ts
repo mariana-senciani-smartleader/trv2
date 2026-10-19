@@ -195,25 +195,60 @@ const SEED: EvaluationIndications[] = [
         notification: '',
         items: [accepted('p-helena', ADMIN_NAME, stamp(-2, '11:30')), pending('p-natalia')],
       },
+      /* Avaliação cruzada (card 86ajjhzty) · o Gabriel e o Bruno se indicaram (pendentes)
+         e o Gabriel já avalia a Mariana, porque a indicação dela para ele foi aceita.
+         Com a Helena, "Aceitar pendentes" confirma "2 de 3". Os cruzamentos por
+         hierarquia já vêm do seed: Angelina → Carla e Natália, Marcos → Mariana,
+         Fernanda → Diego e Igor, Ricardo → Eduarda. */
+      {
+        id: 'ind-7650-gabriel',
+        evaluatedId: 'p-gabriel',
+        notification: '',
+        items: [pending('p-bruno'), pending('p-mariana'), pending('p-helena')],
+      },
     ],
-    /* A Fernanda já avalia o Ricardo · aceitar a indicação dela pede confirmação. */
-    [['p-fernanda', 'p-ricardo']],
+    /* A Fernanda já avalia o Ricardo · aceitar a indicação dela pede confirmação.
+       A Eduarda também já avalia o Ricardo, que é líder dela: indicar a Eduarda
+       dispara os dois avisos (já é avaliador + avaliação cruzada). */
+    [
+      ['p-fernanda', 'p-ricardo'],
+      ['p-eduarda', 'p-ricardo'],
+    ],
   ),
-  build('ev-07', OPEN_PERIODS, [
-    { id: 'ind-07-diego', evaluatedId: 'p-diego', notification: '', items: [pending('p-igor'), pending('p-sergio')] },
-    { id: 'ind-07-renata', evaluatedId: 'p-renata', notification: '', items: [pending('p-diego')] },
-  ]),
+  /* Pares extras (card 86ajjhzty) · toda avaliação com indicação tem um caso de cada
+     selo: o primeiro par vira "Avaliação cruzada" (o avaliado já avalia o indicado),
+     o segundo vira "Já é avaliador" (o indicado já avalia o avaliado). */
+  build(
+    'ev-07',
+    OPEN_PERIODS,
+    [
+      { id: 'ind-07-diego', evaluatedId: 'p-diego', notification: '', items: [pending('p-igor'), pending('p-sergio')] },
+      { id: 'ind-07-renata', evaluatedId: 'p-renata', notification: '', items: [pending('p-diego')] },
+    ],
+    [
+      ['p-diego', 'p-igor'],
+      ['p-sergio', 'p-diego'],
+    ],
+  ),
   /* Limite de aceites baixo · o Pedro já foi aceito duas vezes. */
-  build('ev-08', { ...OPEN_PERIODS, maxTimesAccepted: 2 }, [
-    { id: 'ind-08-otavio', evaluatedId: 'p-otavio', notification: '', items: [accepted('p-pedro', ADMIN_NAME, stamp(-6, '08:50'))] },
-    { id: 'ind-08-tatiane', evaluatedId: 'p-tatiane', notification: '', items: [accepted('p-pedro', ADMIN_NAME, stamp(-6, '08:52'))] },
-    {
-      id: 'ind-08-eduarda',
-      evaluatedId: 'p-eduarda',
-      notification: '',
-      items: [pending('p-pedro'), pending('p-lucas'), pending('p-otavio')],
-    },
-  ]),
+  build(
+    'ev-08',
+    { ...OPEN_PERIODS, maxTimesAccepted: 2 },
+    [
+      { id: 'ind-08-otavio', evaluatedId: 'p-otavio', notification: '', items: [accepted('p-pedro', ADMIN_NAME, stamp(-6, '08:50'))] },
+      { id: 'ind-08-tatiane', evaluatedId: 'p-tatiane', notification: '', items: [accepted('p-pedro', ADMIN_NAME, stamp(-6, '08:52'))] },
+      {
+        id: 'ind-08-eduarda',
+        evaluatedId: 'p-eduarda',
+        notification: '',
+        items: [pending('p-pedro'), pending('p-lucas'), pending('p-otavio')],
+      },
+    ],
+    [
+      ['p-eduarda', 'p-otavio'],
+      ['p-lucas', 'p-eduarda'],
+    ],
+  ),
   /* Validação encerrada · a tela mostra o alerta de período e não deixa validar. */
   build(
     'ev-09',
@@ -227,10 +262,19 @@ const SEED: EvaluationIndications[] = [
       },
       { id: 'ind-09-marcos', evaluatedId: 'p-marcos', notification: '', items: [pending('p-mariana'), pending('p-bruno')] },
     ],
+    /* Os cruzamentos daqui vêm da hierarquia (Angelina e Marcos indicaram liderados);
+       a Mariana também já avalia o Marcos, então ela leva os dois selos. */
+    [['p-mariana', 'p-marcos']],
   ),
-  build('ev-11', OPEN_PERIODS, [
-    { id: 'ind-11-igor', evaluatedId: 'p-igor', notification: '', items: [pending('p-diego'), pending('p-renata')] },
-  ]),
+  build(
+    'ev-11',
+    OPEN_PERIODS,
+    [{ id: 'ind-11-igor', evaluatedId: 'p-igor', notification: '', items: [pending('p-diego'), pending('p-renata')] }],
+    [
+      ['p-igor', 'p-diego'],
+      ['p-renata', 'p-igor'],
+    ],
+  ),
   build(
     'ev-12',
     { indicationStart: shift(-400), indicationEnd: shift(-380), validationStart: shift(-379), validationEnd: shift(-360) },
@@ -242,6 +286,10 @@ const SEED: EvaluationIndications[] = [
         items: [accepted('p-tatiane', ADMIN_NAME, stamp(-370, '10:00')), accepted('p-eduarda', ADMIN_NAME, stamp(-370, '10:01'))],
       },
     ],
+    [
+      ['p-lucas', 'p-tatiane'],
+      ['p-eduarda', 'p-lucas'],
+    ],
   ),
 ];
 
@@ -250,7 +298,9 @@ const SEED: EvaluationIndications[] = [
  * (que recarrega a página): o colaborador dá "Entendi" e o admin vê a ciência
  * depois. Fechar a aba volta ao seed. DESCARTA no port junto com o mock.
  */
-const SESSION_KEY = 'sl-proto-indications';
+/* `-v2` · o seed ganhou os casos de avaliação cruzada (card 86ajjhzty); a chave nova
+   descarta a sessão antiga, senão a aba já aberta continuaria sem eles. */
+const SESSION_KEY = 'sl-proto-indications-v2';
 
 function loadSession(): Map<string, EvaluationIndications> | null {
   try {
