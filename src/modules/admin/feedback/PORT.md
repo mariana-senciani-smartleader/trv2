@@ -32,11 +32,14 @@ excluindo `data/`.
 Grupo (Resultados, Feedbacks), aba de pasta e relatório aberto **vêm da URL**.
 Busca, Filtro Smart, status, ordenação e página do relatório são **estado de componente**.
 
-Tabela (pedido do Victor em 15/10/2026): **Colaborador** (nome + "cargo | área"),
-**Feedback relacionado** (badge com ícone · Melhoria = foguete `rocket-01`,
-Favorável = joinha `thumbs-up`, Especial = presente `gift-01` · + "Enviado por"),
-**Data de envio** (+ "há N dias") e **Status da assinatura**. Badges no tipo
-`badge-color` (canto quadrado). A ajuda do Status usa o `Tooltip` do DS, porque o
+Tabela (pedidos do Victor em 15/10 e 19/10/2026): **Colaborador** (nome + "cargo |
+área"), **Feedback relacionado** (badge com ícone · Melhoria = foguete `rocket-01`,
+Favorável = joinha `thumbs-up`, Especial = presente `gift-01`), **Remetente** e
+**Gestor direto** (nome + "cargo | área", sem avatar), **Data de envio** (+ "há N
+dias") e **Status da assinatura**. Badges no tipo `badge-color` (canto quadrado).
+As colunas de pessoa quebram linha só depois do "|" (cada pedaço é `nowrap`) e as
+colunas depois do Colaborador usam `dense` do DS: sem isso, as seis colunas
+passavam 296px da largura do card a 1440px. A ajuda do Status usa o `Tooltip` do DS, porque o
 `helper` da coluna no pacote só tem `title` nativo e não abre nada
 (`.sml-ui-pending/2026-10-15-table-helper-tooltip.md`).
 
@@ -65,6 +68,8 @@ Verificado em 15/10/2026 lendo `api-smartleader` · `GetFeedbacksController@getL
 | `OfferedFeedback.signedAt` (nulo = pendente) | `feedbacks_offered.signature_id` (nulo = pendente) |
 | `FeedbackSetup.adminValidatesFeedbacks` | `setup.flag_admin_can_validate_feedbacks` |
 | `FeedbackSetup.signatureEnabled` | "Permitir assinatura nos Feedbacks" · `feedback/settings/TabPermissions.vue` |
+| Remetente (nome, cargo, área) | `feedbacks.created_by` → `user` |
+| Gestor direto (nome, cargo, área) | gestor imediato de `feedbacks_offered.user_id` na hierarquia |
 | `Employee.hasSignature` | assinatura cadastrada no perfil (`employee/profile/tabs/signatureSections`) |
 
 Falta no backend: um endpoint **da empresa inteira** (o atual é por colaborador),
@@ -91,14 +96,14 @@ ordena e pagina. "Dias pendente" é `hoje - data de envio` em dias corridos
   (`isPendingSignatureReportAvailable`): sai da lista e a URL direta mostra o aviso.
 - **O export é o recorte da tela, todas as páginas**, na mesma ordem: busca, Filtro
   Smart, status e ordenação passam pelas mesmas funções. O arquivo traz em colunas
-  próprias o que a tabela junta numa célula ou não mostra (cargo, área, unidade,
-  gestor, tipo, autor, data, dias).
-- **Filtro Smart**: Área, Unidade, Cargo e Gestor de quem precisa assinar. Dentro
+  próprias o que a tabela junta numa célula ou não mostra: 14 colunas (colaborador,
+  cargo, área, unidade, tipo, remetente com cargo e área, gestor direto com cargo e
+  área, data, dias, status).
+- **Filtro Smart**: Área, Unidade, Cargo e Gestor direto de quem precisa assinar. Dentro
   de uma dimensão vale qualquer valor marcado (OU); entre dimensões, todas (E)
   (`matchesSegments`). Só aparecem valores que têm pendência. O rascunho só vira
   filtro no "Aplicar".
-- A **busca** é só pelo nome do colaborador (o gestor não aparece na tabela; filtra
-  pelo Filtro Smart).
+- A **busca** é só pelo nome do colaborador. Gestor direto se filtra pelo Filtro Smart.
 - Ordem padrão: **pendente há mais tempo primeiro**. Desempate sempre pelo nome,
   pra tela e arquivo não divergirem.
 - Destinatário fora da base (desligado) não entra: não tem a quem cobrar.
@@ -117,7 +122,7 @@ Uma camada só no protótipo: a rota. O port precisa repetir no endpoint.
   já tem "Notificar"). O card pede só o export.
 - **CSV**: o card aceita Excel ou CSV; saiu só `.xlsx`, como no relatório do e-NPS.
 - Visão do **líder** (relatório só da equipe dele).
-- Filtro Smart com Área, Unidade, Cargo e Gestor só · o do legado tem também nível
+- Filtro Smart com Área, Unidade, Cargo e Gestor direto só · o do legado tem também nível
   de cargo, regional, diretoria, célula.
 - Configurações e Emblemas no cabeçalho são visuais.
 

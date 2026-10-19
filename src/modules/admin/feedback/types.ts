@@ -53,6 +53,14 @@ export interface FeedbackSetup {
 /** Situação da assinatura pendente. */
 export type SignatureStatus = 'awaiting' | 'no-signature';
 
+/** Pessoa citada na linha (remetente, gestor direto) · nome, cargo e área. */
+export interface PersonRef {
+  id: string;
+  name: string;
+  role: string;
+  area: string;
+}
+
 /** Linha do relatório "Feedbacks pendentes de assinatura" · já resolvida, pronta pra tela e pro export. */
 export interface PendingSignatureRow {
   id: string;
@@ -61,9 +69,11 @@ export interface PendingSignatureRow {
   recipientRole: string;
   area: string;
   unit: string;
-  managerName: string | null;
+  /** Gestor direto de quem precisa assinar · `null` no topo da hierarquia. */
+  manager: PersonRef | null;
   kind: FeedbackKind;
-  authorName: string;
+  /** Remetente do feedback · `null` quando a pessoa não está mais na base. */
+  author: PersonRef | null;
   sentAt: string;
   daysPending: number;
   status: SignatureStatus;

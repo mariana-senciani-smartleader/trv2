@@ -35,7 +35,9 @@ comportamento do relatório e-NPS das Pesquisas.
   título em duas linhas.
 - Colunas: Colaborador (nome + "cargo | área"), Feedback relacionado (badge
   `badge-color` com ícone: Melhoria `rocket-01`, Favorável `thumbs-up`, Especial
-  `gift-01`), Data de envio, Status da assinatura. Badge de canto quadrado é o
+  `gift-01`), Remetente e Gestor direto (nome + "cargo | área"), Data de envio,
+  Status da assinatura. Seis colunas só cabem no card com quebra depois do "|"
+  (pedaços `nowrap` + `wrap` na coluna) e `dense` nas colunas depois do Colaborador. Badge de canto quadrado é o
   `type="badge-color"` (mesmas cores suaves da `pill-color`, raio sm).
 - Filtro Smart = `SmartFilter` + `SmartFilterSection` do pacote (barrel legacy) num
   painel ancorado (`useAnchoredPosition`), mesmo desenho da branch `feat/metas-feedback`.

@@ -22,7 +22,9 @@ import {
   EMPTY_PENDING_SIGNATURE_FILTERS,
   EMPTY_SEGMENTS,
   FEEDBACK_KIND_LABELS,
+  NO_MANAGER_LABEL,
   PENDING_SIGNATURE_EXPORT_SHEET_NAME,
+  REMOVED_AUTHOR_LABEL,
   SEGMENT_FIELDS,
   SEGMENT_FIELD_LABELS,
   SIGNATURE_STATUSES,
@@ -44,7 +46,7 @@ import {
   type PendingSignatureSort,
   type SegmentSelection,
 } from '../rules';
-import type { FeedbackKind, PendingSignatureRow, SignatureStatus } from '../types';
+import type { FeedbackKind, PendingSignatureRow, PersonRef, SignatureStatus } from '../types';
 import { SegmentFilterPopover } from './SegmentFilterPopover';
 import styles from './PendingSignaturesReport.module.css';
 
@@ -86,50 +88,82 @@ function HeaderWithHelp({ label, help }: { label: string; help: string }) {
   );
 }
 
+/* Nome em cima e "cargo | área" embaixo. Cada pedaço é inteiro (nowrap): com a
+   coluna estreita, a quebra cai só depois do "|", nunca no meio do nome ou do cargo. */
+function PersonLines({ name, role, area }: { name: string; role: string; area: string }) {
+  return (
+    <span className={styles.stack}>
+      <span className={`${styles.primary} ${styles.nowrap}`}>{name}</span>
+      <span className={styles.secondary}>
+        <span className={styles.nowrap}>{role} |</span> <span className={styles.nowrap}>{area}</span>
+      </span>
+    </span>
+  );
+}
+
+/* Remetente e gestor direto · sem avatar: o avatar fica só em quem precisa
+   assinar, que é por quem a linha é lida. */
+function PersonText({ person, fallback }: { person: PersonRef | null; fallback: string }) {
+  if (!person) return <span className={styles.secondary}>{fallback}</span>;
+  return <PersonLines name={person.name} role={person.role} area={person.area} />;
+}
+
 const COLUMNS: TableColumn<PendingSignatureRow>[] = [
   {
     key: 'recipient',
     header: 'Colaborador',
     sortable: true,
+    /* As três colunas de pessoa quebram linha (só depois do "|"): com cargo e área
+       por extenso numa linha só, a tabela passava 296px da largura do card a 1440px. */
+    wrap: true,
     render: (row) => (
       <span className={styles.person}>
         <Avatar size="sm" initials={initials(row.recipientName)} />
-        <span className={styles.stack}>
-          <span className={styles.primary}>{row.recipientName}</span>
-          <span className={styles.secondary}>
-            {row.recipientRole} | {row.area}
-          </span>
-        </span>
+        <PersonLines name={row.recipientName} role={row.recipientRole} area={row.area} />
       </span>
     ),
   },
   {
     key: 'feedback',
     header: 'Feedback relacionado',
+    /* Seis colunas não cabem no card com o respiro padrão (24px) · as que vêm depois
+       do Colaborador usam o denso do DS (16px). O Colaborador mantém 24px pra
+       alinhar com o título e os filtros do card. */
+    dense: true,
     render: (row) => {
       const badge = KIND_BADGE[row.kind];
       return (
-        <span className={styles.stack}>
-          <span>
-            <Badge
-              color={badge.color}
-              type="badge-color"
-              size="sm"
-              icon="icon-leading"
-              iconLeading={<Icon name={badge.icon} size={12} />}
-            >
-              {FEEDBACK_KIND_LABELS[row.kind]}
-            </Badge>
-          </span>
-          <span className={styles.secondary}>Enviado por {row.authorName}</span>
-        </span>
+        <Badge
+          color={badge.color}
+          type="badge-color"
+          size="sm"
+          icon="icon-leading"
+          iconLeading={<Icon name={badge.icon} size={12} />}
+        >
+          {FEEDBACK_KIND_LABELS[row.kind]}
+        </Badge>
       );
     },
+  },
+  {
+    key: 'author',
+    header: 'Remetente',
+    wrap: true,
+    dense: true,
+    render: (row) => <PersonText person={row.author} fallback={REMOVED_AUTHOR_LABEL} />,
+  },
+  {
+    key: 'manager',
+    header: 'Gestor direto',
+    wrap: true,
+    dense: true,
+    render: (row) => <PersonText person={row.manager} fallback={NO_MANAGER_LABEL} />,
   },
   {
     key: 'sentAt',
     header: 'Data de envio',
     sortable: true,
+    dense: true,
     render: (row) => (
       <span className={styles.stack}>
         <span className={styles.date}>{formatIsoDate(row.sentAt)}</span>
@@ -140,6 +174,7 @@ const COLUMNS: TableColumn<PendingSignatureRow>[] = [
   {
     key: 'status',
     header: <HeaderWithHelp label="Status da assinatura" help={STATUS_HELP} />,
+    dense: true,
     render: (row) => (
       <Badge color={STATUS_COLOR[row.status]} type="badge-color" size="sm" icon="dot">
         {SIGNATURE_STATUS_LABELS[row.status]}

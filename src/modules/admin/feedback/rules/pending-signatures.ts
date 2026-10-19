@@ -11,6 +11,7 @@ import type {
   FeedbackSetup,
   OfferedFeedback,
   PendingSignatureRow,
+  PersonRef,
   SignatureStatus,
 } from '../types';
 import { daysBetween, formatIsoDate, normalizeSearchText } from './format';
@@ -60,6 +61,16 @@ export function signatureStatusOf(recipient: Employee): SignatureStatus {
   return recipient.hasSignature ? 'awaiting' : 'no-signature';
 }
 
+/** Remetente que saiu da base · o feedback continua valendo e esperando assinatura. */
+export const REMOVED_AUTHOR_LABEL = 'Colaborador removido';
+
+/** Gestor direto ausente (topo da hierarquia). */
+export const NO_MANAGER_LABEL = 'Sem gestor direto';
+
+function personRef(employee: Employee | undefined): PersonRef | null {
+  return employee ? { id: employee.id, name: employee.name, role: employee.role, area: employee.area } : null;
+}
+
 export interface PendingSignatureInput {
   feedbacks: OfferedFeedback[];
   employees: Employee[];
@@ -85,9 +96,9 @@ export function buildPendingSignatureRows(input: PendingSignatureInput): Pending
       recipientRole: recipient.role,
       area: recipient.area,
       unit: recipient.unit,
-      managerName: manager?.name ?? null,
+      manager: personRef(manager),
       kind: feedback.kind,
-      authorName: byId.get(feedback.authorId)?.name ?? 'Colaborador removido',
+      author: personRef(byId.get(feedback.authorId)),
       sentAt: feedback.sentAt,
       daysPending: Math.max(0, daysBetween(feedback.sentAt, input.today)),
       status: signatureStatusOf(recipient),
@@ -107,7 +118,7 @@ export const SEGMENT_FIELD_LABELS: Record<SegmentField, string> = {
   area: 'Área',
   unit: 'Unidade',
   role: 'Cargo',
-  manager: 'Gestor',
+  manager: 'Gestor direto',
 };
 
 /** Valores marcados por dimensão · lista vazia = dimensão sem filtro. */
@@ -124,7 +135,7 @@ function segmentValue(row: PendingSignatureRow, field: SegmentField): string | n
     case 'role':
       return row.recipientRole;
     case 'manager':
-      return row.managerName;
+      return row.manager?.name ?? null;
   }
 }
 
@@ -236,15 +247,20 @@ export function summarizePendingSignatures(rows: PendingSignatureRow[]): Pending
 
 export type PendingSignatureExportCell = string | number | null;
 
-/** Colunas do arquivo · cada informação numa coluna própria, pra filtrar e agrupar no Excel. */
+/** Colunas do arquivo · cada informação numa coluna própria, pra filtrar e agrupar no Excel.
+    Mesma ordem da tabela: colaborador, feedback, remetente, gestor direto, data, status. */
 export const PENDING_SIGNATURE_EXPORT_HEADER: string[] = [
   'Colaborador',
   'Cargo',
   'Área',
   'Unidade',
-  'Gestor',
   'Tipo de feedback',
-  'Enviado por',
+  'Remetente',
+  'Cargo do remetente',
+  'Área do remetente',
+  'Gestor direto',
+  'Cargo do gestor direto',
+  'Área do gestor direto',
   'Data de envio',
   'Dias pendente',
   'Status da assinatura',
@@ -258,9 +274,13 @@ export function buildPendingSignatureExportRows(rows: PendingSignatureRow[]): Pe
       row.recipientRole,
       row.area,
       row.unit,
-      row.managerName,
       FEEDBACK_KIND_LABELS[row.kind],
-      row.authorName,
+      row.author?.name ?? REMOVED_AUTHOR_LABEL,
+      row.author?.role ?? null,
+      row.author?.area ?? null,
+      row.manager?.name ?? null,
+      row.manager?.role ?? null,
+      row.manager?.area ?? null,
       formatIsoDate(row.sentAt),
       row.daysPending,
       SIGNATURE_STATUS_LABELS[row.status],
