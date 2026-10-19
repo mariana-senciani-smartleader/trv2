@@ -36,18 +36,8 @@ export interface OfferedFeedback {
   sentAt: string;
   /** `feedbacks.visible` · rascunho ou oculto não chega ao colaborador. */
   visible: boolean;
-  /** `feedbacks.admin_was_validated` · só pesa quando o admin valida feedbacks. */
-  adminValidated: boolean;
   /** Data da assinatura · `feedbacks_offered.signature_id` nulo = não assinado. */
   signedAt: string | null;
-}
-
-/** Configurações da empresa que decidem se um feedback espera assinatura. */
-export interface FeedbackSetup {
-  /** "Permitir assinatura nos Feedbacks" (Configurações · Permissões). */
-  signatureEnabled: boolean;
-  /** `setup.flag_admin_can_validate_feedbacks` · feedback só vale depois de validado. */
-  adminValidatesFeedbacks: boolean;
 }
 
 /** Situação da assinatura pendente. */

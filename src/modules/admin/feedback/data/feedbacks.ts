@@ -3,14 +3,8 @@
  * são "N dias atrás" a partir de hoje, então o "pendente há" fica estável em
  * qualquer dia que o protótipo for aberto.
  */
-import type { Employee, FeedbackKind, FeedbackSetup, OfferedFeedback, PendingSignatureRow } from '../types';
+import type { Employee, FeedbackKind, OfferedFeedback, PendingSignatureRow } from '../types';
 import { buildPendingSignatureRows, toIsoDate } from '../rules';
-
-/** Configuração da empresa · assinatura ligada e admin validando feedbacks (caso da alife). */
-export const FEEDBACK_SETUP: FeedbackSetup = {
-  signatureEnabled: true,
-  adminValidatesFeedbacks: true,
-};
 
 type EmployeeSeed = [id: string, name: string, role: string, area: string, unit: string, managerId: string | null, hasSignature?: boolean];
 
@@ -104,11 +98,6 @@ const SIGNED: FeedbackSeed[] = [
   ['e29', 'e07', 'improvement', 30],
   ['e22', 'e05', 'special', 9],
 ];
-/** Ainda aguardando a validação do admin · não chegou ao colaborador. */
-const NOT_VALIDATED: FeedbackSeed[] = [
-  ['e13', 'e03', 'improvement', 5],
-  ['e26', 'e06', 'favorable', 3],
-];
 /** Oculto (`visible = 0`) · o colaborador não vê, então não tem o que assinar. */
 const HIDDEN: FeedbackSeed[] = [['e24', 'e05', 'improvement', 20]];
 
@@ -122,7 +111,7 @@ function buildFeedbacks(today: Date): OfferedFeedback[] {
   let sequence = 0;
   const from = (
     seeds: FeedbackSeed[],
-    state: Pick<OfferedFeedback, 'visible' | 'adminValidated'> & { signed: boolean },
+    state: Pick<OfferedFeedback, 'visible'> & { signed: boolean },
   ): OfferedFeedback[] =>
     seeds.map(([recipientId, authorId, kind, days]) => {
       sequence += 1;
@@ -133,20 +122,17 @@ function buildFeedbacks(today: Date): OfferedFeedback[] {
         kind,
         sentAt: daysAgo(days, today),
         visible: state.visible,
-        adminValidated: state.adminValidated,
         signedAt: state.signed ? daysAgo(Math.max(0, days - 2), today) : null,
       };
     });
   return [
-    ...from(PENDING, { visible: true, adminValidated: true, signed: false }),
-    ...from(SIGNED, { visible: true, adminValidated: true, signed: true }),
-    ...from(NOT_VALIDATED, { visible: true, adminValidated: false, signed: false }),
-    ...from(HIDDEN, { visible: false, adminValidated: true, signed: false }),
+    ...from(PENDING, { visible: true, signed: false }),
+    ...from(SIGNED, { visible: true, signed: true }),
+    ...from(HIDDEN, { visible: false, signed: false }),
   ];
 }
 
 export interface PendingSignatureReportData {
-  setup: FeedbackSetup;
   today: string;
   rows: PendingSignatureRow[];
 }
@@ -155,8 +141,7 @@ export interface PendingSignatureReportData {
 export function getPendingSignatureReport(now: Date = new Date()): PendingSignatureReportData {
   const today = toIsoDate(now);
   return {
-    setup: FEEDBACK_SETUP,
     today,
-    rows: buildPendingSignatureRows({ feedbacks: buildFeedbacks(now), employees: EMPLOYEES, setup: FEEDBACK_SETUP, today }),
+    rows: buildPendingSignatureRows({ feedbacks: buildFeedbacks(now), employees: EMPLOYEES, today }),
   };
 }

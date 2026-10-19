@@ -8,7 +8,6 @@
 import type {
   Employee,
   FeedbackKind,
-  FeedbackSetup,
   OfferedFeedback,
   PendingSignatureRow,
   PersonRef,
@@ -33,23 +32,14 @@ export function isSignatureStatus(value: string): value is SignatureStatus {
   return SIGNATURE_STATUSES.some((status) => status === value);
 }
 
-/** O relatório só existe com a assinatura de feedbacks ligada na empresa. */
-export function isPendingSignatureReportAvailable(setup: FeedbackSetup): boolean {
-  return setup.signatureEnabled;
-}
-
 /**
- * O feedback espera a assinatura do colaborador? Mesma regra da lista "Feedbacks
- * pendentes para assinar" do legado (`GetFeedbacksController@getListUnsignedFeedbacks`):
- * visível, sem assinatura e, quando o admin valida feedbacks, já validado (o que
- * ainda não foi validado nem chegou ao colaborador).
+ * O feedback espera a assinatura do colaborador? Visível para quem recebeu e ainda
+ * sem assinatura (HU do card 86ak7u735). A validação do admin e a configuração de
+ * assinatura do legado (`GetFeedbacksController@getListUnsignedFeedbacks`) ficaram
+ * fora da regra por decisão do Victor em 19/10/2026.
  */
-export function isPendingSignature(feedback: OfferedFeedback, setup: FeedbackSetup): boolean {
-  if (!setup.signatureEnabled) return false;
-  if (!feedback.visible) return false;
-  if (feedback.signedAt !== null) return false;
-  if (setup.adminValidatesFeedbacks && !feedback.adminValidated) return false;
-  return true;
+export function isPendingSignature(feedback: OfferedFeedback): boolean {
+  return feedback.visible && feedback.signedAt === null;
 }
 
 /**
@@ -74,7 +64,6 @@ function personRef(employee: Employee | undefined): PersonRef | null {
 export interface PendingSignatureInput {
   feedbacks: OfferedFeedback[];
   employees: Employee[];
-  setup: FeedbackSetup;
   /** Data de referência (`YYYY-MM-DD`) · conta os dias em aberto. */
   today: string;
 }
@@ -84,7 +73,7 @@ export function buildPendingSignatureRows(input: PendingSignatureInput): Pending
   const byId = new Map(input.employees.map((employee) => [employee.id, employee]));
   const rows: PendingSignatureRow[] = [];
   for (const feedback of input.feedbacks) {
-    if (!isPendingSignature(feedback, input.setup)) continue;
+    if (!isPendingSignature(feedback)) continue;
     const recipient = byId.get(feedback.recipientId);
     /* Destinatário fora da base (desligado, por exemplo) não tem a quem cobrar. */
     if (!recipient) continue;

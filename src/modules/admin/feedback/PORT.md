@@ -12,11 +12,11 @@ Card: [Relatório Exportável de Assinaturas de Feedbacks Pendentes](https://app
 | `rules/` | TS puro · o que é pendente, status, filtro, ordem, colunas e nome do export | **copia** |
 | `types.ts` | contratos de dados, com o nome da coluna do legado em cada campo | **copia** |
 | `src/lib/xlsx.ts` (compartilhado) | gerador de `.xlsx` sem dependência | copia **se** o export ficar no cliente |
-| `data/` | store mock (33 pessoas, 43 feedbacks, configuração da empresa) | **descarta** |
+| `data/` | store mock (33 pessoas, 41 feedbacks) | **descarta** |
 | `components/`, `index.tsx`, `paths.ts` | React e rotas | **reescreve** |
 
-São **30% das linhas fora do mock copiáveis** (`rules/` + `types.ts`, 387 de 1.291),
-**44%** se o export continuar no cliente. Contado com `wc -l` em 15/10/2026,
+São **30% das linhas fora do mock copiáveis** (`rules/` + `types.ts`, 396 de 1.320),
+**43%** se o export continuar no cliente. Contado com `wc -l` em 19/10/2026,
 excluindo `data/`.
 
 ## 2 · Telas e rotas
@@ -64,10 +64,7 @@ Verificado em 15/10/2026 lendo `api-smartleader` · `GetFeedbacksController@getL
 | `OfferedFeedback.kind` | `feedbacks_offered.type` (`offered_type`) |
 | `OfferedFeedback.sentAt` | `feedbacks.created_at` |
 | `OfferedFeedback.visible` | `feedbacks.visible` |
-| `OfferedFeedback.adminValidated` | `feedbacks.admin_was_validated` |
 | `OfferedFeedback.signedAt` (nulo = pendente) | `feedbacks_offered.signature_id` (nulo = pendente) |
-| `FeedbackSetup.adminValidatesFeedbacks` | `setup.flag_admin_can_validate_feedbacks` |
-| `FeedbackSetup.signatureEnabled` | "Permitir assinatura nos Feedbacks" · `feedback/settings/TabPermissions.vue` |
 | Remetente (nome, cargo, área) | `feedbacks.created_by` → `user` |
 | Gestor direto (nome, cargo, área) | gestor imediato de `feedbacks_offered.user_id` na hierarquia |
 | `Employee.hasSignature` | assinatura cadastrada no perfil (`employee/profile/tabs/signatureSections`) |
@@ -85,15 +82,15 @@ ordena e pagina. "Dias pendente" é `hoje - data de envio` em dias corridos
 
 ## 5 · As regras que não estão óbvias na tela
 
-- **Pendente** = visível **e** sem assinatura **e**, quando o admin valida
-  feedbacks, já validado (`isPendingSignature`). Feedback esperando validação
-  ainda não chegou ao colaborador, então não tem o que cobrar.
+- **Pendente** = visível **e** sem assinatura (`isPendingSignature`). O legado
+  também olha a validação do admin (`setup.flag_admin_can_validate_feedbacks` +
+  `feedbacks.admin_was_validated`) e a configuração "Permitir assinatura nos
+  Feedbacks"; as duas ficaram **fora** desta HU por decisão do Victor (19/10/2026):
+  o relatório existe sempre e não filtra por validação.
 - **Status da assinatura** tem dois valores: "Aguardando assinatura" e "Sem
   assinatura cadastrada" (`signatureStatusOf`). O segundo é bloqueio: sem
   assinatura no perfil o colaborador não consegue assinar nada, então a cobrança
   é cadastrar primeiro.
-- O relatório **só existe com a assinatura ligada** na empresa
-  (`isPendingSignatureReportAvailable`): sai da lista e a URL direta mostra o aviso.
 - **O export é o recorte da tela, todas as páginas**, na mesma ordem: busca, Filtro
   Smart, status e ordenação passam pelas mesmas funções. O arquivo traz em colunas
   próprias o que a tabela junta numa célula ou não mostra: 14 colunas (colaborador,

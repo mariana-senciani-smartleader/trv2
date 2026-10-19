@@ -43,9 +43,9 @@ comportamento do relatório e-NPS das Pesquisas.
   painel ancorado (`useAnchoredPosition`), mesmo desenho da branch `feat/metas-feedback`.
 - O `helper` de coluna do `Table` só põe `title` nativo (não abre nada): a ajuda do
   Status usa o `Tooltip` do DS no `header` · pendência no `.sml-ui-pending/`.
-- Regras em `rules/pending-signatures.ts`, copiadas da consulta do legado
-  (`getListUnsignedFeedbacks`): visível, sem `signature_id` e validado quando o
-  admin valida feedbacks.
+- Regras em `rules/pending-signatures.ts`: pendente = visível e sem
+  `signature_id`. A validação do admin e a configuração de assinatura do legado
+  (`getListUnsignedFeedbacks`) ficaram fora por decisão do Victor (19/10/2026).
 - O export `.xlsx` usa `src/lib/xlsx.ts`, que subiu de `surveys/lib/` quando este
   segundo relatório passou a precisar dele.
 

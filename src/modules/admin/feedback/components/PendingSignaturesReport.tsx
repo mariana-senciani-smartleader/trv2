@@ -35,7 +35,6 @@ import {
   formatDaysAgo,
   formatIsoDate,
   hasActivePendingSignatureFilters,
-  isPendingSignatureReportAvailable,
   isPendingSignatureSortKey,
   isSignatureStatus,
   pendingSignatureExportFileName,
@@ -365,16 +364,5 @@ function ReportTable({ report }: { report: PendingSignatureReportData }) {
  */
 export function PendingSignaturesReport() {
   const report = useMemo(() => getPendingSignatureReport(), []);
-
-  /* A lista já esconde o relatório com a assinatura desligada · isto cobre a URL direta. */
-  if (!isPendingSignatureReportAvailable(report.setup)) {
-    return (
-      <EmptyState
-        icon={<Icon name="lock-01" size={24} />}
-        title="Assinatura de feedbacks desligada"
-        subtitle="Ative em Configurações · Permissões · Permitir assinatura nos Feedbacks para acompanhar as pendências."
-      />
-    );
-  }
   return <ReportTable report={report} />;
 }

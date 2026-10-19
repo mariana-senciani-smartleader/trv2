@@ -1,9 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { Button, Icon } from '@smartleader/ui';
-import { FEEDBACK_SETUP } from '../data/feedbacks';
 import { feedbackLeafPath, feedbackReportPath, type FeedbackReportId } from '../paths';
-import { isPendingSignatureReportAvailable } from '../rules';
 import { PendingSignaturesReport } from './PendingSignaturesReport';
 import styles from './ReportsPanel.module.css';
 
@@ -17,19 +15,14 @@ interface ReportEntry {
 /**
  * Relatórios na ordem do Smartleader atual (`ng-app` · `feedback/reports/Reports.vue`).
  * "Feedbacks pendentes de assinatura" (card 86ak7u735) entra antes de Logs de
- * Auditoria e só aparece com a assinatura de feedbacks ligada na empresa. Os
- * demais são só visuais, como os outros botões de ação do protótipo.
+ * Auditoria. Os demais são só visuais, como os outros botões de ação do protótipo.
  */
-function reportEntries(): ReportEntry[] {
-  return [
-    { id: 'by-emblem', title: 'Feedbacks por emblema' },
-    { id: 'by-employee', title: 'Feedbacks por colaborador' },
-    ...(isPendingSignatureReportAvailable(FEEDBACK_SETUP)
-      ? [{ id: 'pending-signatures', title: 'Feedbacks pendentes de assinatura', reportId: 'pending-signatures' as const }]
-      : []),
-    { id: 'audit-logs', title: 'Logs de Auditoria' },
-  ];
-}
+const REPORTS: ReportEntry[] = [
+  { id: 'by-emblem', title: 'Feedbacks por emblema' },
+  { id: 'by-employee', title: 'Feedbacks por colaborador' },
+  { id: 'pending-signatures', title: 'Feedbacks pendentes de assinatura', reportId: 'pending-signatures' },
+  { id: 'audit-logs', title: 'Logs de Auditoria' },
+];
 
 function RowContent({ report }: { report: ReportEntry }): ReactNode {
   return (
@@ -78,7 +71,7 @@ export function ReportsPanel({ reportId }: { reportId?: FeedbackReportId }) {
         Relatórios
       </h2>
       <ul className={styles.list}>
-        {reportEntries().map((report) => (
+        {REPORTS.map((report) => (
           <li key={report.id}>
             {report.reportId ? (
               <Link to={feedbackReportPath(report.reportId)} className={styles.row}>
