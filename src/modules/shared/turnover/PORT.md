@@ -131,12 +131,13 @@ terceira (o backend recusando os quatro endpoints pela mesma regra).
 
 ## 8 · Armadilha de ambiente
 
-**O `BarChart` com `showValues` ainda não está publicado.** A mudança vive no
-branch `feat/grafico-comparativo-status-colaboradores` do `sml-ui` (worktree local em
-`C:\Projetos-SML\sml-ui-barchart`, sem push), com changeset `minor`. No worktree
-do Nutshell o `dist` do pacote foi sobrescrito por esse build (versão continua
-0.27.2, então o `check:sml-ui` passa). Um `npm install` cru desfaz o override e o
-Turnover quebra no `tsc` (`showValues` não existe) e perde os números.
+**Os números fixos dependem do `@smartleader/ui` 0.28.0 ou mais novo.** O
+`BarChart` com `showValues`/`colors` e o `StackedBarChart` com `showZero`/
+`formatScaleTick` entraram no Smartleader/sml-ui#89, publicado na 0.28.0. O
+`package.json` já pede `^0.28.0`, e o `check:sml-ui` reprova uma instalação mais
+velha.
 
-Antes de mergear este módulo: publicar o `sml-ui` com o `BarChart` novo e
-subir o range de `@smartleader/ui` no `package.json`.
+A armadilha que já aconteceu: com a 0.27.x instalada, o `npm run dev` sobe sem
+erro (o Vite não checa tipos e as props novas são ignoradas) e os gráficos saem
+sem números, sem o traço do zero e com as barras coladas. Se isso aparecer, é
+`npm install` desatualizado, não bug da tela.
