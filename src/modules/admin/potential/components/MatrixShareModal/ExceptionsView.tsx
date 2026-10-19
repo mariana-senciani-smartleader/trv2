@@ -195,7 +195,7 @@ export function ExceptionsView({
         <div className={styles.exceptionsList}>
           <MultiSelect
             id="exception-add"
-            placeholder="Adicionar avaliados"
+            placeholder="Buscar por avaliados, cargo ou setor"
             options={addOptions}
             value={exceptions.map((exception) => exception.evaluateeId)}
             chipOverflow="inline"
