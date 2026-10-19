@@ -76,27 +76,26 @@
   display: inline-flex;
 }
 
-/* Indicações · ícone + contagem, abre a Validação das Indicações (como no
-   Smartleader atual, onde a célula inteira é o link). */
-.nominations {
+/* Coluna Indicações · ícone + pill com as pessoas que indicaram (abre a validação). */
+.nominationsLink {
   display: inline-flex;
   align-items: center;
-  gap: var(--sl-spacing-sm);
+  gap: var(--sl-spacing-xs);
   padding: var(--sl-spacing-xs);
-  margin: calc(var(--sl-spacing-xs) * -1);
-  font: inherit;
-  color: var(--sl-text-tertiary);
-  background: none;
-  border: 0;
-  border-radius: var(--sl-radius-sm);
-  cursor: pointer;
+  border-radius: var(--sl-radius-md);
+  color: var(--sl-text-secondary);
+  text-decoration: none;
 }
 
-.nominations:hover {
-  color: var(--sl-brand-600);
+.nominationsLink:hover {
+  background: var(--sl-bg-secondary);
 }
 
-.nominations:focus-visible {
-  outline: 2px solid var(--sl-brand-500);
+.nominationsLink:focus-visible {
+  outline: 2px solid var(--sl-brand-600);
   outline-offset: 2px;
+}
+
+.noNominations {
+  color: var(--sl-text-quaternary);
 }

@@ -16,7 +16,9 @@ import {
   type TableColumn,
 } from '@smartleader/ui';
 import { EVALUATIONS, type Evaluation } from '../data/evaluations';
-import { evaluationResultsPath } from '../paths';
+import { useIndicationsByEvaluation } from '../indications/data/store';
+import { indicatorsCount } from '../indications/rules/indications';
+import { evaluationIndicationsPath, evaluationResultsPath } from '../paths';
 import {
   STATUS_FILTER_LABELS,
   filterEvaluations,
@@ -25,10 +27,10 @@ import {
   parseSortKey,
   parseStatusFilter,
   sortEvaluations,
+  type EvaluationRow,
   type EvaluationSortKey,
   type EvaluationStatusFilter,
 } from '../rules/evaluation-list';
-import { IndicationValidationModal } from './indications/IndicationValidationModal';
 import styles from './EvaluationCyclesPanel.module.css';
 
 const PAGE_SIZE = 10;
@@ -52,8 +54,7 @@ function stopRowClick(event: MouseEvent<HTMLElement>) {
 /**
  * Painel da aba Ciclo avaliativo · cabeçalho com as ações, busca + filtro de status
  * e a tabela dos ciclos. A linha (e Ver dashboard) abre a dashboard da avaliação,
- * que é onde fica a configuração de visibilidade, uma por avaliação. A coluna
- * Indicações abre a Validação das Indicações em tela cheia. Configurações,
+ * que é onde fica a configuração de visibilidade, uma por avaliação. Configurações,
  * Nova Avaliação e os outros itens do menu de ações ainda são só visuais; os
  * toggles de liberação mudam o estado local do mock.
  */
@@ -64,17 +65,19 @@ export function EvaluationCyclesPanel() {
   const [status, setStatus] = useState<EvaluationStatusFilter>('active');
   const [sort, setSort] = useState<{ key: EvaluationSortKey; direction: 'asc' | 'desc' } | null>(null);
   const [page, setPage] = useState(1);
-  /* Validação das Indicações · a avaliação fica guardada depois de fechar, pra a
-     saída do modal não piscar vazia; a chave recomeça o corpo a cada abertura. */
-  const [indications, setIndications] = useState<{ evaluationId: string | null; open: boolean; key: number }>({
-    evaluationId: null,
-    open: false,
-    key: 0,
-  });
+  const indications = useIndicationsByEvaluation();
 
+  const rows = useMemo<EvaluationRow[]>(
+    () =>
+      evaluations.map((evaluation) => {
+        const data = indications.get(evaluation.id);
+        return { ...evaluation, nominations: data ? indicatorsCount(data) : null };
+      }),
+    [evaluations, indications],
+  );
   const visible = useMemo(
-    () => sortEvaluations(filterEvaluations(evaluations, { query, status }), sort),
-    [evaluations, query, status, sort],
+    () => sortEvaluations(filterEvaluations(rows, { query, status }), sort),
+    [rows, query, status, sort],
   );
   const totalPages = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
   /* Página derivada · nunca passa da última quando o filtro encolhe a lista. */
@@ -100,10 +103,6 @@ export function EvaluationCyclesPanel() {
     setSort(sortKey && direction ? { key: sortKey, direction } : null);
   }
 
-  function openIndications(evaluationId: string) {
-    setIndications((current) => ({ evaluationId, open: true, key: current.key + 1 }));
-  }
-
   function toggleRelease(id: string, field: ReleaseField, checked: boolean) {
     setEvaluations((current) =>
       current.map((evaluation) => (evaluation.id === id ? { ...evaluation, [field]: checked } : evaluation)),
@@ -112,7 +111,7 @@ export function EvaluationCyclesPanel() {
 
   /* Com rótulo visível, o Toggle do DS usa o "Sim"/"Não" como nome acessível · o
      contexto vem do cabeçalho da coluna. */
-  function releaseToggle(row: Evaluation, field: ReleaseField) {
+  function releaseToggle(row: EvaluationRow, field: ReleaseField) {
     const checked = row[field];
     return (
       <span className={styles.cellControl} onClick={stopRowClick}>
@@ -126,7 +125,7 @@ export function EvaluationCyclesPanel() {
     );
   }
 
-  const columns: TableColumn<Evaluation>[] = [
+  const columns: TableColumn<EvaluationRow>[] = [
     {
       key: 'name',
       header: 'Avaliação',
@@ -166,25 +165,24 @@ export function EvaluationCyclesPanel() {
       header: 'Indicações',
       sortable: true,
       width: 142,
+      /* Ícone + pill com as pessoas que indicaram · abre a Validação das Indicações. */
       render: (row) =>
         row.nominations === null ? (
-          '—'
+          <span className={styles.noNominations}>-</span>
         ) : (
-          <span className={styles.cellControl} onClick={stopRowClick}>
-            <Tooltip text="Ver indicações">
-              <button
-                type="button"
-                className={styles.nominations}
-                aria-label={`Ver indicações de ${row.name} (${row.nominations})`}
-                onClick={() => openIndications(row.id)}
-              >
-                <Icon name="target-04" size={16} />
-                <Badge size="sm" color="blue">
-                  {row.nominations}
-                </Badge>
-              </button>
-            </Tooltip>
-          </span>
+          <Tooltip text="Ver indicações">
+            <Link
+              to={evaluationIndicationsPath(row.id)}
+              className={styles.nominationsLink}
+              aria-label={`Ver indicações da avaliação ${row.name}`}
+              onClick={stopRowClick}
+            >
+              <Icon name="target-04" size={20} />
+              <Badge size="sm" color="blue">
+                {row.nominations}
+              </Badge>
+            </Link>
+          </Tooltip>
         ),
     },
     { key: 'goal', header: 'Meta', sortable: true, width: 104, render: (row) => formatGoal(row.goal) },
@@ -288,12 +286,6 @@ export function EvaluationCyclesPanel() {
         }
       />
 
-      <IndicationValidationModal
-        open={indications.open}
-        evaluationId={indications.evaluationId}
-        openKey={indications.key}
-        onClose={() => setIndications((current) => ({ ...current, open: false }))}
-      />
     </section>
   );
 }
