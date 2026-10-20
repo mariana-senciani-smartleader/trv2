@@ -14,7 +14,7 @@ import UniversidadeCorporativaModule from './modules/admin/universidade-corporat
 import RecrutamentoModule from './modules/admin/recrutamento';
 import SmartboardingModule from './modules/admin/smartboarding';
 import PerformanceModule from './modules/admin/performance';
-import FeedbackModule from './modules/admin/feedback';
+import FeedbackModule from './modules/shared/feedback';
 import PdiModule from './modules/collaborator/pdi';
 import MarketplaceModule from './modules/collaborator/marketplace';
 import AdminMarketplaceModule from './modules/admin/marketplace';
@@ -82,14 +82,6 @@ function PerformanceRoute() {
   return <InicioModule />;
 }
 
-/* Feedback · o admin tem o módulo com as abas do legado (só Relatórios com tela,
-   com o relatório de assinaturas pendentes). Líder e colaborador seguem no
-   placeholder do Início. */
-function FeedbackRoute() {
-  const { currentProfile } = useProfile();
-  return currentProfile === 'admin' ? <FeedbackModule /> : <InicioModule />;
-}
-
 /* Roteador de módulos · compartilhado pelo AppShell e pelo SuperAdminShell. */
 function ModuleRoutes() {
   return (
@@ -108,7 +100,8 @@ function ModuleRoutes() {
       <Route path="/surveys/*" element={<SurveysModule />} />
       <Route path="/smartapps" element={<SmartAppsModule />} />
       <Route path="/performance/*" element={<PerformanceRoute />} />
-      <Route path="/feedback/*" element={<FeedbackRoute />} />
+      {/* Feedback · todos os perfis, abas do menu de cada um (módulo único, um assunto por pasta). */}
+      <Route path="/feedback/*" element={<FeedbackModule />} />
       <Route path="/gamification/marketplace" element={<MarketplaceRoute />} />
       {PLACEHOLDER_PATHS.map((path) => (
         <Route key={path} path={path} element={<InicioModule />} />

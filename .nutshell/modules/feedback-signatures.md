@@ -1,33 +1,22 @@
 ---
-title: Feedback (admin) · Relatórios e assinaturas pendentes
-updated: 2026-10-15
+title: Feedback · relatório de feedbacks pendentes de assinatura
+updated: 2026-10-20
 author: claude
 tags: [module, feedback, reports, admin]
-related: [desempenho.md, pesquisas.md, ../conventions/port-handoff.md]
+related: [feedback-shell.md, pesquisas.md, ../conventions/port-handoff.md]
 ---
 
-# Feedback (admin)
+# Feedback · Feedbacks pendentes de assinatura (card 86ak7u735)
 
-Módulo `src/modules/admin/feedback/`, rota `/feedback/*`, só para o admin
-(`FeedbackRoute` em `App.tsx`). Handoff completo em `src/modules/admin/feedback/PORT.md`.
+Assunto `src/modules/shared/feedback/signatures/` do módulo único de Feedback
+(casca em [feedback-shell.md](feedback-shell.md)). Rota
+`/feedback/reports/pending-signatures`, só admin. Handoff completo em
+`signatures/PORT.md`.
 
-## Estrutura da tela
+## Relatório
 
-Mesma casca do Desempenho: `ModuleHeader` ("Módulo de Feedbacks") com os grupos do
-menu como abas (Resultados, Feedbacks) e Configurações/Emblemas no `tabsTrailing`
-(valem pro módulo inteiro). Abaixo, `SubHeader variant="tabs"` com as folhas do
-grupo. Grupo e folha saem da URL via `activeSubNavId` (`paths.ts`).
-
-Só Resultados > Relatórios tem tela. As outras folhas mostram o aviso de não migrado.
-
-## Relatórios
-
-Lista no padrão do legado (`Reports.vue`): título "Relatórios" com divisor e linhas
-com ícone `target-04` duo, texto md semibold. O relatório abre **dentro** da aba,
-no lugar da lista, com "← Voltar" (`/feedback/reports/:reportId`) · mesmo
+Abre **dentro** da aba Relatórios, no lugar da lista, com "← Voltar" · mesmo
 comportamento do relatório e-NPS das Pesquisas.
-
-### Feedbacks pendentes de assinatura (card 86ak7u735)
 
 - `Table` do DS: `TableCardHeader` (título, contagem, resumo, "Baixar relatório")
   e uma faixa própria de filtros embaixo (busca, Filtro Smart, status) com os chips
@@ -46,20 +35,10 @@ comportamento do relatório e-NPS das Pesquisas.
   em `iconTrailing` do botão, como no Turnover (review do Bruno, PR #101).
 - O `helper` de coluna do `Table` só põe `title` nativo (não abre nada): a ajuda do
   Status é o `HelpIcon` do DS no `header` · pendência no `.sml-ui-pending/`.
-- A lista de relatórios é o `ReportList` compartilhado (`src/components/reports/`),
-  usado também pelas Pesquisas · `size="md"` aqui, `sm` lá; relatório sem tela vira
-  linha "Em breve" sem ação.
-- Regras em `rules/pending-signatures.ts`: pendente = visível e sem
+- Regras em `signatures/rules/pending-signatures.ts`: pendente = visível e sem
   `signature_id`. A validação do admin e a configuração de assinatura do legado
   (`getListUnsignedFeedbacks`) ficaram fora por decisão do Victor (19/10/2026).
 - O export `.xlsx` usa `src/lib/xlsx.ts`, que subiu de `surveys/lib/` quando este
   segundo relatório passou a precisar dele. São 34 colunas: 13 dados de quem assina,
   os mesmos 13 do gestor direto (`PROFILE_EXPORT_FIELDS` em `rules/`), Status do
   colaborador (Ativo/Inativo · o inativo continua no relatório) e 7 do feedback.
-
-## Relação com `feat/metas-feedback`
-
-A branch `feat/metas-feedback` (não mergeada) cria outro módulo de Feedback em
-`src/modules/shared/feedback/` (metas, Overview do gestor, relatório de metas),
-com cabeçalho e abas diferentes do legado. Quando as duas chegarem à main, os dois
-módulos precisam virar um só, e a rota `/feedback/*` no `App.tsx` vai conflitar.

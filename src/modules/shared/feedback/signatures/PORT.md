@@ -1,35 +1,38 @@
-# Feedback (admin) · relatório "Feedbacks pendentes de assinatura" · o que este protótipo decidiu
+# Feedback · relatório "Feedbacks pendentes de assinatura" · o que este protótipo decidiu
 
 Documento de handoff. Existe para que quem implementar de verdade não precise
 deduzir regra lendo JSX.
 
 Card: [Relatório Exportável de Assinaturas de Feedbacks Pendentes](https://app.clickup.com/t/86ak7u735) (cliente alife).
 
+Mora em `src/modules/shared/feedback/signatures/`, um assunto dentro do módulo
+único de Feedback. A casca (cabeçalho, abas, lista de relatórios) é do módulo e
+está descrita em `.nutshell/modules/feedback-shell.md`.
+
 ## 1 · O que se copia e o que se reescreve
 
 | Pasta | Natureza | No port |
 | --- | --- | --- |
-| `rules/` | TS puro · o que é pendente, status, filtro, ordem, colunas e nome do export | **copia** |
-| `types.ts` | contratos de dados, com o nome da coluna do legado em cada campo | **copia** |
+| `signatures/rules/` | TS puro · o que é pendente, status, filtro, ordem, colunas e nome do export | **copia** |
+| `signatures/types.ts` | contratos de dados, com o nome da coluna do legado em cada campo | **copia** |
 | `src/lib/xlsx.ts` (compartilhado) | gerador de `.xlsx` sem dependência | copia **se** o export ficar no cliente |
-| `data/` | store mock (33 pessoas, 41 feedbacks) | **descarta** |
-| `components/`, `index.tsx`, `paths.ts` | React e rotas | **reescreve** |
+| `signatures/data/` | store mock (33 pessoas, 41 feedbacks) | **descarta** |
+| `signatures/components/` | React | **reescreve** |
 
-São **30% das linhas fora do mock copiáveis** (`rules/` + `types.ts`, 396 de 1.320),
-**43%** se o export continuar no cliente. Contado com `wc -l` em 19/10/2026,
-excluindo `data/`.
+São **52% das linhas fora do mock copiáveis** (`rules/` + `types.ts`, 494 de 955),
+**64%** se o export continuar no cliente. Contado com `wc -l` em 20/10/2026,
+só a pasta `signatures/`, excluindo `data/`.
 
 ## 2 · Telas e rotas
 
 | Rota | Tela |
 | --- | --- |
-| `/feedback/overview`, `/engagement`, `/given`, `/requested`, `/company` | cabeçalho do módulo + aba de pasta com aviso de não migrado |
-| `/feedback/reports` | lista de relatórios (Resultados > Relatórios) |
+| `/feedback/reports` | lista de relatórios do perfil (Resultados > Relatórios) |
 | `/feedback/reports/pending-signatures` | relatório aberto **dentro** da aba, no lugar da lista, com "← Voltar" |
-| `/feedback/reports/<id desconhecido>` | volta pra lista |
-| `/feedback` | Resultados > Overview (primeira folha do menu) |
+| `/feedback/reports/<id desconhecido, sem tela ou de outro perfil>` | volta pra lista |
 
-Grupo (Resultados, Feedbacks), aba de pasta e relatório aberto **vêm da URL**.
+As outras rotas do `/feedback` são da casca do módulo (`.nutshell/modules/feedback-shell.md`).
+Aba, aba de pasta e relatório aberto **vêm da URL**.
 Busca, Filtro Smart, status, ordenação e página do relatório são **estado de componente**.
 
 Tabela (pedidos do Victor em 15/10, 19/10 e 20/10/2026): **Colaborador** (nome +
@@ -46,14 +49,12 @@ cabeçalho, porque o `helper` da coluna no pacote só tem `title` nativo e não 
 (`.sml-ui-pending/2026-10-15-table-helper-tooltip.md`). O Filtro Smart é o `SmartFilter`
 dentro do `Popover` do DS, com o contador de valores aplicados num `Badge` no botão.
 
-A lista segue a ordem do legado (`ng-app` · `components/feedback/reports/Reports.vue`):
-Feedbacks por emblema, Feedbacks por colaborador, **Feedbacks pendentes de
-assinatura** (novo) e Logs de Auditoria. Só o novo tem tela; os outros aparecem
-como "Em breve", sem ação. As linhas são o `ReportList` compartilhado
-(`src/components/reports/`), o mesmo da aba Relatórios das Pesquisas.
-
-Só o perfil admin tem o módulo (`FeedbackRoute` em `App.tsx`). Líder e colaborador
-seguem no placeholder do Início.
+A lista é o catálogo do módulo (`reports/catalog.ts`), na ordem do legado (`ng-app` ·
+`components/feedback/reports/Reports.vue`): Feedbacks por emblema, Feedbacks por
+colaborador, **Feedbacks pendentes de assinatura** (novo) e Logs de Auditoria. Só o
+novo tem tela; os outros aparecem como "Em breve", sem ação. As linhas são o
+`ReportList` compartilhado (`src/components/reports/`), o mesmo da aba Relatórios
+das Pesquisas.
 
 ## 3 · Mapa para a API
 
@@ -122,9 +123,11 @@ ordena e pagina. "Dias pendente" é `hoje - data de envio` em dias corridos
 
 | Ação | Admin | Líder | Colaborador |
 | --- | --- | --- | --- |
-| Ver e baixar o relatório | sim | não (placeholder) | não |
+| Ver e baixar o relatório | sim | não | não |
 
-Uma camada só no protótipo: a rota. O port precisa repetir no endpoint.
+Uma camada só no protótipo: o catálogo (`profiles: ['admin']` em `reports/catalog.ts`)
+tira o relatório da lista dos outros perfis, e o endereço direto volta pra lista. O
+port precisa repetir no endpoint.
 
 ## 7 · O que o protótipo NÃO resolve
 
@@ -132,8 +135,8 @@ Uma camada só no protótipo: a rota. O port precisa repetir no endpoint.
   já tem "Notificar"). O card pede só o export.
 - **CSV**: o card aceita Excel ou CSV; saiu só `.xlsx`, como no relatório do e-NPS.
 - Visão do **líder** (relatório só da equipe dele).
-- Configurações e Emblemas no cabeçalho são visuais.
+- Configurações e Emblemas no cabeçalho abrem gavetas reservadas, sem conteúdo (são de outros assuntos do módulo).
 
 ## 8 · Armadilha de ambiente
 
-Nenhuma além do `@smartleader/ui` publicado (0.27.x).
+Nenhuma além do `@smartleader/ui` publicado (0.29.x).

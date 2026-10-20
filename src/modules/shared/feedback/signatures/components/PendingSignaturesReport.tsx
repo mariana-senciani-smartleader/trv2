@@ -15,7 +15,7 @@ import {
   type IconName,
   type TableColumn,
 } from '@smartleader/ui';
-import { downloadXlsx } from '../../../../lib/xlsx';
+import { downloadXlsx } from '../../../../../lib/xlsx';
 import { getPendingSignatureReport, type PendingSignatureReportData } from '../data/feedbacks';
 import {
   DEFAULT_PENDING_SIGNATURE_SORT,

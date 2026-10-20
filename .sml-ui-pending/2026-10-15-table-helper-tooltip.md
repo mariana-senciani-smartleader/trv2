@@ -38,5 +38,5 @@ O `HelpIcon` já é focável, abre o `Tooltip` no hover e no foco e tem o anel d
 
 O Nutshell não usa `helper` na coluna de status do relatório: monta o cabeçalho
 com o `HelpIcon` do DS (`STATUS_HEADER` em
-`src/modules/admin/feedback/components/PendingSignaturesReport.tsx`). Quando o
+`src/modules/shared/feedback/signatures/components/PendingSignaturesReport.tsx`). Quando o
 pacote corrigir, volta pra `helper` e apaga o `STATUS_HEADER`.
