@@ -63,6 +63,7 @@ Para entender como essa pasta funciona, leia [README.md](README.md). Para o prot
 - [Perfil do colaborador](modules/perfil-colaborador.md) · tela cheia fora do `AppShell` · header full bleed · informe de completude em card, float e recolhido (task 86agmc1xx) · rotas `/profile` e `/profile/:employeeId`, entrada por "Meu Perfil"
 - [Desempenho · Avaliações (admin)](modules/desempenho.md) · lista de ciclos + dashboard da avaliação fiéis ao legado · controle de visualização de blocos por perfil (task 86ac49jh7) · rota `/performance/*` (admin)
 - [Equipe · Colaboradores](modules/equipe-colaboradores.md) · grade de cards do time sobre o DS 4.0 · `ModuleHeader` do pacote + `EmployeeCard`, `GaugeMeter` e `StarRating` locais · rota `/team/employees`
+- [Equipe · Turnover](modules/turnover.md) · dashboard legado sobre o DS · números fixos nas barras via `BarChart showValues` (sml-ui, card 86afa8v7n) · rota `/team/turnover` · `rules/` + `PORT.md`
 - [Jornada](modules/jornada.md) · SmartApp gamificado, always dark, game callout + 6 feature visuals + paleta lilás/neon
 - [Smartboarding](modules/smartboarding.md) · onboarding fullscreen · player do colaborador (13 steps · Big Five + NR-1) + configurador admin com catálogo de items e processos por role/grupo
 - [Universidade Corporativa](modules/universidade.md) · Studio admin · aba Academias (lista + CRUD) + detalhe (Personalizar/Conteúdos/Segmentação) · só DS dentro do shell dark · Smart Filter organizacional compartilhado

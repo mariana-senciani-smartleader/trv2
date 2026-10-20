@@ -46,3 +46,11 @@ Evita clipping nas bordas.
 ### Aplicação
 
 Aplicar a qualquer chart SVG novo que precise de legibilidade em larguras variáveis.
+
+## Números fixos nas barras (`BarChart showValues`)
+
+Desde o Turnover (card 86afa8v7n), o `BarChart` do DS imprime o valor de cada
+barra com `showValues` · rótulo HTML sobre o plot (mesmo motivo dos labels
+acima: o SVG estica). `0` vira linha de 2px com o "0", `null` é "sem dado"
+(sem barra nem rótulo). Não desenhar rótulo por cima do `BarChart` no Nutshell:
+é do pacote. Detalhes em [modules/turnover.md](../modules/turnover.md).
