@@ -118,7 +118,7 @@ As três primeiras recortam o bloco (o avaliado); as duas últimas recortam a li
 ## Revisão de DS do PR #98 (20/10/2026)
 
 Ajustes pedidos pelo Bruno para a tela caber em 1200px:
-- **Toolbar em uma linha:** a busca é flexível (`flex: 1`, mínimo de 200px) e o `SegmentedControl` de status perdeu as contagens. As pendências seguem no cabeçalho de cada avaliado.
+- **Toolbar em uma linha:** a busca encolhe até caber (`flex: 1`, entre 200px e 420px; sem o teto ela esticava em tela grande) e o `SegmentedControl` de status perdeu as contagens. As pendências seguem no cabeçalho de cada avaliado.
 - **Coluna Indicado no padrão do sistema:** avatar, nome e, embaixo, "Cargo, Setor" (`roleLine`, o mesmo da modal "Indicações"). E-mail, matrícula e líder continuam no tooltip.
 - **Unidade no lugar de Área · Unidade:** a área é o setor, que já aparece no Indicado.
 - **Tabela responsiva, sem rolagem horizontal:** as larguras saem de `components/historyLayout.ts`, calculadas sobre a largura da área das tabelas (medida com `ResizeObserver`), e são as mesmas em todas as caixas, então as colunas ficam alinhadas entre os avaliados. Com a grade a partir de 1100px, "Matrícula" (110px) e "Unidade" ficam separadas, e a sobra se divide entre Indicado (70%) e Unidade (30%). Abaixo disso, viram "Matrícula · Unidade" em duas linhas. Fixas, nesta ordem: Relação 110, Validado por 130 (título em uma linha), Status 150, Aceite 160, Histórico 100. O Indicado fica com o resto exato, porque pixel sobrando o navegador espalha diferente em cada tabela. Medido: 1200px de tela dá 979px de grade (juntas, Indicado com 185px); 1440 dá 1219 (separadas, Indicado com 304px).

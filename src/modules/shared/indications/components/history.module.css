@@ -8,9 +8,12 @@
   margin-bottom: var(--sl-spacing-2xl);
 }
 
+/* Encolhe até 200px para a toolbar caber em uma linha a 1200px (revisão de DS
+   do PR #98) e não passa de 420px em tela grande. */
 .search {
   flex: 1 1 0;
   min-width: 200px;
+  max-width: 420px;
 }
 
 .toolbarEnd {
