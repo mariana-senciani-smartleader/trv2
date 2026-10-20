@@ -71,7 +71,7 @@ export function StatusComparisonCard({
       title="Comparativo de status dos colaboradores no período"
       controls={
         <>
-          <div className={styles.grouping}>
+          <div className={styles.control}>
             <Select
               id="turnover-comparison-grouping"
               size="sm"
@@ -86,7 +86,7 @@ export function StatusComparisonCard({
             />
           </div>
           {grouping === 'period' && (
-            <div className={styles.granularity}>
+            <div className={styles.control}>
               <Select
                 id="turnover-comparison-granularity"
                 size="sm"
@@ -103,7 +103,7 @@ export function StatusComparisonCard({
             </div>
           )}
           {isByYear && (
-            <div className={styles.startYear}>
+            <div className={styles.control}>
               <Select
                 id="turnover-comparison-start-year"
                 size="sm"

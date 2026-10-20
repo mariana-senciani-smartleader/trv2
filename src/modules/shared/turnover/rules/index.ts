@@ -1,6 +1,7 @@
 export { canImportTurnoverReport, canViewTurnover, rowActionFor } from './access';
 export {
   EMPLOYEES_PAGE_SIZE,
+  allocationLines,
   formatIsoDate,
   initialsOf,
   matchesEmployeeSearch,

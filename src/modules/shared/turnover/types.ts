@@ -74,16 +74,8 @@ export interface TurnoverEmployee {
   cell?: string;
 }
 
-export type EmployeeSortKey =
-  | 'name'
-  | 'reason'
-  | 'exitDate'
-  | 'entryDate'
-  | 'department'
-  | 'subsidiary'
-  | 'board'
-  | 'sectional'
-  | 'cell';
+/** `allocation` = coluna Lotação (Área, Unidade, Diretoria, Regional e Célula juntas). */
+export type EmployeeSortKey = 'name' | 'reason' | 'exitDate' | 'entryDate' | 'allocation';
 
 export type SortDirection = 'asc' | 'desc';
 

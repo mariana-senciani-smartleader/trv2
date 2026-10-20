@@ -18,6 +18,7 @@ import {
 } from '@smartleader/ui';
 import {
   EMPLOYEES_PAGE_SIZE,
+  allocationLines,
   canImportTurnoverReport,
   formatIsoDate,
   initialsOf,
@@ -40,17 +41,7 @@ const LIST_OPTIONS: Array<SelectOption & { value: EmployeeListType }> = [
   { value: 'active', label: 'Ativos' },
 ];
 
-const SORT_KEYS: readonly EmployeeSortKey[] = [
-  'name',
-  'reason',
-  'exitDate',
-  'entryDate',
-  'department',
-  'subsidiary',
-  'board',
-  'sectional',
-  'cell',
-];
+const SORT_KEYS: readonly EmployeeSortKey[] = ['name', 'reason', 'exitDate', 'entryDate', 'allocation'];
 
 function isListType(value: string): value is EmployeeListType {
   return value === 'inactive' || value === 'active';
@@ -58,11 +49,6 @@ function isListType(value: string): value is EmployeeListType {
 
 function isSortKey(value: string): value is EmployeeSortKey {
   return SORT_KEYS.some((key) => key === value);
-}
-
-/** Lotação vazia aparece como "-", como o "--" do legado. */
-function orDash(value: string | undefined): string {
-  return value && value.length > 0 ? value : '-';
 }
 
 const ROW_ACTION_LABEL = {
@@ -151,11 +137,24 @@ export function EmployeesTable({ listType, employees, profile, onListTypeChange 
       sortable: true,
       render: (row) => formatIsoDate(row.entryDate),
     },
-    { key: 'department', header: 'Área', sortable: true, render: (row) => orDash(row.department) },
-    { key: 'subsidiary', header: 'Unidade', sortable: true, render: (row) => orDash(row.subsidiary) },
-    { key: 'board', header: 'Diretoria', sortable: true, render: (row) => orDash(row.board) },
-    { key: 'sectional', header: 'Regional', sortable: true, render: (row) => orDash(row.sectional) },
-    { key: 'cell', header: 'Célula', sortable: true, render: (row) => orDash(row.cell) },
+    {
+      /* Área em cima; Unidade, Diretoria, Regional e Célula embaixo, como o
+         cargo embaixo do nome · cinco colunas viram uma e a tabela cabe sem
+         rolagem lateral. O hover traz tudo com rótulo. */
+      key: 'allocation',
+      header: 'Lotação',
+      width: 260,
+      sortable: true,
+      render: (row) => {
+        const allocation = allocationLines(row);
+        return (
+          <div className={styles.stack} title={allocation.detail || undefined}>
+            <span className={styles.stackPrimary}>{allocation.primary}</span>
+            {allocation.secondary && <span className={styles.stackSecondary}>{allocation.secondary}</span>}
+          </div>
+        );
+      },
+    },
     {
       key: 'actions',
       header: 'Ações',

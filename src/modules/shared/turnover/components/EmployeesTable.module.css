@@ -84,3 +84,27 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/* Lotação · mesma anatomia do nome + cargo: Área na cor da célula, o resto
+   da lotação embaixo em tom terciário. Linha comprida corta com "…" e o
+   `title` da célula mostra tudo. */
+.stack {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.stackPrimary {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stackSecondary {
+  font-size: var(--sl-text-sm);
+  line-height: 20px;
+  color: var(--sl-text-tertiary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

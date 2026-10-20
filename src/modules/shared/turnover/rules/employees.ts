@@ -28,6 +28,44 @@ export function matchesEmployeeSearch(employee: TurnoverEmployee, query: string)
   );
 }
 
+/** Partes da lotação, na ordem da coluna · a Área primeiro, o resto embaixo. */
+const ALLOCATION_PARTS = [
+  { key: 'subsidiary', label: 'Unidade' },
+  { key: 'board', label: 'Diretoria' },
+  { key: 'sectional', label: 'Regional' },
+  { key: 'cell', label: 'Célula' },
+] as const;
+
+export interface AllocationLines {
+  /** Área · "-" quando a pessoa não tem. */
+  primary: string;
+  /** Unidade, Diretoria, Regional e Célula preenchidas, separadas por "·" · vazio quando nenhuma. */
+  secondary: string;
+  /** Tudo com rótulo ("Área: TI · Unidade: São Paulo"), pro hover da célula. */
+  detail: string;
+}
+
+/**
+ * Lotação em duas linhas, como o cargo embaixo do nome · substitui as cinco
+ * colunas do legado (Área, Unidade, Diretoria, Regional, Célula), que não
+ * cabiam na tela (review de DS do PR #100). Só entra o que está preenchido.
+ */
+export function allocationLines(employee: TurnoverEmployee): AllocationLines {
+  const rest = ALLOCATION_PARTS.flatMap(({ key, label }) => {
+    const value = employee[key];
+    return value ? [{ label, value }] : [];
+  });
+  const labeled = [
+    ...(employee.department ? [`Área: ${employee.department}`] : []),
+    ...rest.map(({ label, value }) => `${label}: ${value}`),
+  ];
+  return {
+    primary: employee.department ?? '-',
+    secondary: rest.map(({ value }) => value).join(' · '),
+    detail: labeled.join(' · '),
+  };
+}
+
 /** Valor comparável de cada coluna ordenável · vazio vai para o fim. */
 function sortValue(employee: TurnoverEmployee, key: EmployeeSort['key']): string {
   switch (key) {
@@ -39,8 +77,11 @@ function sortValue(employee: TurnoverEmployee, key: EmployeeSort['key']): string
       return employee.exitDate ?? '';
     case 'entryDate':
       return employee.entryDate;
-    default:
-      return employee[key] ?? '';
+    case 'allocation':
+      /* Pela Área e, empatando, pelo resto da lotação. */
+      return [employee.department, ...ALLOCATION_PARTS.map(({ key: part }) => employee[part])]
+        .filter(Boolean)
+        .join(' ');
   }
 }
 
