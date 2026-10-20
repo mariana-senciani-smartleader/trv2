@@ -85,14 +85,14 @@ const STATUS_HEADER = (
   </span>
 );
 
-/* Nome em cima e "cargo | área" embaixo. Cada pedaço é inteiro (nowrap): com a
-   coluna estreita, a quebra cai só depois do "|", nunca no meio do nome ou do cargo. */
+/* Nome em cima, inteiro numa linha, e "cargo | área" embaixo, que pode quebrar
+   linha: é o que deixa a tabela caber no card a 1200px (review do PR #101). */
 function PersonLines({ name, role, area }: { name: string; role: string; area: string }) {
   return (
     <span className={styles.stack}>
       <span className={`${styles.primary} ${styles.nowrap}`}>{name}</span>
       <span className={styles.secondary}>
-        <span className={styles.nowrap}>{role} |</span> <span className={styles.nowrap}>{area}</span>
+        {role} | {area}
       </span>
     </span>
   );
@@ -110,8 +110,8 @@ const COLUMNS: TableColumn<PendingSignatureRow>[] = [
     key: 'recipient',
     header: 'Colaborador',
     sortable: true,
-    /* As três colunas de pessoa quebram linha (só depois do "|"): com cargo e área
-       por extenso numa linha só, a tabela passava 296px da largura do card a 1440px. */
+    /* As três colunas de pessoa quebram linha no "cargo | área": por extenso numa
+       linha só, a tabela passava 220px da largura do card a 1200px. */
     wrap: true,
     render: (row) => (
       <span className={styles.person}>
@@ -121,24 +121,30 @@ const COLUMNS: TableColumn<PendingSignatureRow>[] = [
     ),
   },
   {
-    key: 'feedback',
+    /* A data de envio mora embaixo do tipo (decisão do Victor em 20/10/2026, pra
+       caber a 1200px) · por isso a coluna ordena pela data. */
+    key: 'sentAt',
     header: 'Feedback relacionado',
-    /* Seis colunas não cabem no card com o respiro padrão (24px) · as que vêm depois
-       do Colaborador usam o denso do DS (16px). O Colaborador mantém 24px pra
-       alinhar com o título e os filtros do card. */
+    sortable: true,
+    /* As colunas depois do Colaborador usam o denso do DS (16px). O Colaborador
+       mantém 24px pra alinhar com o título e os filtros do card. */
     dense: true,
     render: (row) => {
       const badge = KIND_BADGE[row.kind];
       return (
-        <Badge
-          color={badge.color}
-          type="badge-color"
-          size="sm"
-          icon="icon-leading"
-          iconLeading={<Icon name={badge.icon} size={12} />}
-        >
-          {FEEDBACK_KIND_LABELS[row.kind]}
-        </Badge>
+        <span className={styles.stack}>
+          <Badge
+            color={badge.color}
+            type="badge-color"
+            size="sm"
+            icon="icon-leading"
+            iconLeading={<Icon name={badge.icon} size={12} />}
+          >
+            {FEEDBACK_KIND_LABELS[row.kind]}
+          </Badge>
+          <span className={`${styles.date} ${styles.feedbackDate}`}>{formatIsoDate(row.sentAt)}</span>
+          <span className={styles.secondary}>{formatDaysAgo(row.daysPending)}</span>
+        </span>
       );
     },
   },
@@ -155,18 +161,6 @@ const COLUMNS: TableColumn<PendingSignatureRow>[] = [
     wrap: true,
     dense: true,
     render: (row) => <PersonText person={row.manager} fallback={NO_MANAGER_LABEL} />,
-  },
-  {
-    key: 'sentAt',
-    header: 'Data de envio',
-    sortable: true,
-    dense: true,
-    render: (row) => (
-      <span className={styles.stack}>
-        <span className={styles.date}>{formatIsoDate(row.sentAt)}</span>
-        <span className={styles.secondary}>{formatDaysAgo(row.daysPending)}</span>
-      </span>
-    ),
   },
   {
     key: 'status',

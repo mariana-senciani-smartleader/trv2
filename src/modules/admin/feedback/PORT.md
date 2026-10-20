@@ -32,14 +32,16 @@ excluindo `data/`.
 Grupo (Resultados, Feedbacks), aba de pasta e relatório aberto **vêm da URL**.
 Busca, Filtro Smart, status, ordenação e página do relatório são **estado de componente**.
 
-Tabela (pedidos do Victor em 15/10 e 19/10/2026): **Colaborador** (nome + "cargo |
-área"), **Feedback relacionado** (badge com ícone · Melhoria = foguete `rocket-01`,
-Favorável = joinha `thumbs-up`, Especial = presente `gift-01`), **Remetente** e
-**Gestor direto** (nome + "cargo | área", sem avatar), **Data de envio** (+ "há N
-dias") e **Status da assinatura**. Badges no tipo `badge-color` (canto quadrado).
-As colunas de pessoa quebram linha só depois do "|" (cada pedaço é `nowrap`) e as
-colunas depois do Colaborador usam `dense` do DS: sem isso, as seis colunas
-passavam 296px da largura do card a 1440px. A ajuda do Status é o `HelpIcon` do DS no
+Tabela (pedidos do Victor em 15/10, 19/10 e 20/10/2026): **Colaborador** (nome +
+"cargo | área"), **Feedback relacionado** (badge com ícone · Melhoria = foguete
+`rocket-01`, Favorável = joinha `thumbs-up`, Especial = presente `gift-01` · e,
+embaixo, a data de envio e o "há N dias"; a coluna ordena pela data), **Remetente** e
+**Gestor direto** (nome + "cargo | área", sem avatar) e **Status da assinatura**.
+Badges no tipo `badge-color` (canto quadrado). A tabela cabe no card a **1200px sem
+rolar** (review do Bruno no PR #101): a data saiu da coluna própria e foi pra baixo
+do badge, o nome fica inteiro numa linha e o "cargo | área" pode quebrar, e as
+colunas depois do Colaborador usam `dense` do DS. Com seis colunas e sem quebra, a
+tabela tinha 1199px para 979px de card. A ajuda do Status é o `HelpIcon` do DS no
 cabeçalho, porque o `helper` da coluna no pacote só tem `title` nativo e não abre nada
 (`.sml-ui-pending/2026-10-15-table-helper-tooltip.md`). O Filtro Smart é o `SmartFilter`
 dentro do `Popover` do DS, com o contador de valores aplicados num `Badge` no botão.

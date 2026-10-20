@@ -72,6 +72,11 @@
   color: var(--sl-text-primary);
 }
 
+/* Respiro entre o badge do tipo e a data de envio, embaixo dele. */
+.feedbackDate {
+  margin-top: var(--sl-spacing-xs);
+}
+
 .headerHelp {
   display: inline-flex;
   align-items: center;

@@ -35,9 +35,10 @@ comportamento do relatório e-NPS das Pesquisas.
   título em duas linhas.
 - Colunas: Colaborador (nome + "cargo | área"), Feedback relacionado (badge
   `badge-color` com ícone: Melhoria `rocket-01`, Favorável `thumbs-up`, Especial
-  `gift-01`), Remetente e Gestor direto (nome + "cargo | área"), Data de envio,
-  Status da assinatura. Seis colunas só cabem no card com quebra depois do "|"
-  (pedaços `nowrap` + `wrap` na coluna) e `dense` nas colunas depois do Colaborador. Badge de canto quadrado é o
+  `gift-01`, com a data de envio e o "há N dias" embaixo · ordena pela data),
+  Remetente e Gestor direto (nome + "cargo | área") e Status da assinatura. Cabe a
+  1200px (card de 979px) porque a data não tem coluna própria, só o nome é `nowrap`
+  (o "cargo | área" quebra) e as colunas depois do Colaborador são `dense`. Badge de canto quadrado é o
   `type="badge-color"` (mesmas cores suaves da `pill-color`, raio sm).
 - Filtro Smart = `SmartFilter` + `SmartFilterSection` do pacote dentro do `Popover` do DS
   (portal, posição, clique fora e Esc são dele · `maxWidth={340}`), contador num `Badge`
