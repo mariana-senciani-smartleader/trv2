@@ -39,14 +39,16 @@ Favorável = joinha `thumbs-up`, Especial = presente `gift-01`), **Remetente** e
 dias") e **Status da assinatura**. Badges no tipo `badge-color` (canto quadrado).
 As colunas de pessoa quebram linha só depois do "|" (cada pedaço é `nowrap`) e as
 colunas depois do Colaborador usam `dense` do DS: sem isso, as seis colunas
-passavam 296px da largura do card a 1440px. A ajuda do Status usa o `Tooltip` do DS, porque o
-`helper` da coluna no pacote só tem `title` nativo e não abre nada
-(`.sml-ui-pending/2026-10-15-table-helper-tooltip.md`).
+passavam 296px da largura do card a 1440px. A ajuda do Status é o `HelpIcon` do DS no
+cabeçalho, porque o `helper` da coluna no pacote só tem `title` nativo e não abre nada
+(`.sml-ui-pending/2026-10-15-table-helper-tooltip.md`). O Filtro Smart é o `SmartFilter`
+dentro do `Popover` do DS, com o contador de valores aplicados num `Badge` no botão.
 
 A lista segue a ordem do legado (`ng-app` · `components/feedback/reports/Reports.vue`):
 Feedbacks por emblema, Feedbacks por colaborador, **Feedbacks pendentes de
-assinatura** (novo) e Logs de Auditoria. Só o novo tem tela; os outros são
-botões visuais.
+assinatura** (novo) e Logs de Auditoria. Só o novo tem tela; os outros aparecem
+como "Em breve", sem ação. As linhas são o `ReportList` compartilhado
+(`src/components/reports/`), o mesmo da aba Relatórios das Pesquisas.
 
 Só o perfil admin tem o módulo (`FeedbackRoute` em `App.tsx`). Líder e colaborador
 seguem no placeholder do Início.

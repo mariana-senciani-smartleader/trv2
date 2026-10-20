@@ -1,42 +1,26 @@
-import type { ReactNode } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { useNavigate } from 'react-router';
 import { Button, Icon } from '@smartleader/ui';
+import { ReportList, type ReportListItem } from '../../../../components/reports/ReportList';
 import { feedbackLeafPath, feedbackReportPath, type FeedbackReportId } from '../paths';
 import { PendingSignaturesReport } from './PendingSignaturesReport';
 import styles from './ReportsPanel.module.css';
 
-interface ReportEntry {
-  id: string;
-  title: string;
-  /** Só o relatório novo tem tela no Nutshell · os outros ainda não foram migrados. */
-  reportId?: FeedbackReportId;
-}
-
 /**
  * Relatórios na ordem do Smartleader atual (`ng-app` · `feedback/reports/Reports.vue`).
  * "Feedbacks pendentes de assinatura" (card 86ak7u735) entra antes de Logs de
- * Auditoria. Os demais são só visuais, como os outros botões de ação do protótipo.
+ * Auditoria. Os demais ainda não foram migrados e aparecem como "Em breve".
  */
-const REPORTS: ReportEntry[] = [
-  { id: 'by-emblem', title: 'Feedbacks por emblema' },
-  { id: 'by-employee', title: 'Feedbacks por colaborador' },
-  { id: 'pending-signatures', title: 'Feedbacks pendentes de assinatura', reportId: 'pending-signatures' },
-  { id: 'audit-logs', title: 'Logs de Auditoria' },
+const REPORTS: ReportListItem[] = [
+  { id: 'by-emblem', title: 'Feedbacks por emblema', icon: 'target-04' },
+  { id: 'by-employee', title: 'Feedbacks por colaborador', icon: 'target-04' },
+  {
+    id: 'pending-signatures',
+    title: 'Feedbacks pendentes de assinatura',
+    icon: 'target-04',
+    to: feedbackReportPath('pending-signatures'),
+  },
+  { id: 'audit-logs', title: 'Logs de Auditoria', icon: 'target-04' },
 ];
-
-function RowContent({ report }: { report: ReportEntry }): ReactNode {
-  return (
-    <>
-      <span className={styles.rowIcon} aria-hidden="true">
-        <Icon name="target-04" variant="duo" size={16} />
-      </span>
-      <span className={styles.rowLabel}>{report.title}</span>
-      <span className={styles.rowChevron} aria-hidden="true">
-        <Icon name="chevron-right" size={20} />
-      </span>
-    </>
-  );
-}
 
 /**
  * Aba Relatórios · a lista ou o relatório aberto. Como no Smartleader atual, o
@@ -70,21 +54,7 @@ export function ReportsPanel({ reportId }: { reportId?: FeedbackReportId }) {
       <h2 id="feedback-reports-title" className={styles.title}>
         Relatórios
       </h2>
-      <ul className={styles.list}>
-        {REPORTS.map((report) => (
-          <li key={report.id}>
-            {report.reportId ? (
-              <Link to={feedbackReportPath(report.reportId)} className={styles.row}>
-                <RowContent report={report} />
-              </Link>
-            ) : (
-              <button type="button" className={styles.row}>
-                <RowContent report={report} />
-              </button>
-            )}
-          </li>
-        ))}
-      </ul>
+      <ReportList items={REPORTS} size="md" className={styles.list} />
     </section>
   );
 }

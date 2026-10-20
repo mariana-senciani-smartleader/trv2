@@ -39,10 +39,14 @@ comportamento do relatório e-NPS das Pesquisas.
   Status da assinatura. Seis colunas só cabem no card com quebra depois do "|"
   (pedaços `nowrap` + `wrap` na coluna) e `dense` nas colunas depois do Colaborador. Badge de canto quadrado é o
   `type="badge-color"` (mesmas cores suaves da `pill-color`, raio sm).
-- Filtro Smart = `SmartFilter` + `SmartFilterSection` do pacote (barrel legacy) num
-  painel ancorado (`useAnchoredPosition`), mesmo desenho da branch `feat/metas-feedback`.
+- Filtro Smart = `SmartFilter` + `SmartFilterSection` do pacote dentro do `Popover` do DS
+  (portal, posição, clique fora e Esc são dele · `maxWidth={340}`), contador num `Badge`
+  em `iconTrailing` do botão, como no Turnover (review do Bruno, PR #101).
 - O `helper` de coluna do `Table` só põe `title` nativo (não abre nada): a ajuda do
-  Status usa o `Tooltip` do DS no `header` · pendência no `.sml-ui-pending/`.
+  Status é o `HelpIcon` do DS no `header` · pendência no `.sml-ui-pending/`.
+- A lista de relatórios é o `ReportList` compartilhado (`src/components/reports/`),
+  usado também pelas Pesquisas · `size="md"` aqui, `sm` lá; relatório sem tela vira
+  linha "Em breve" sem ação.
 - Regras em `rules/pending-signatures.ts`: pendente = visível e sem
   `signature_id`. A validação do admin e a configuração de assinatura do legado
   (`getListUnsignedFeedbacks`) ficaram fora por decisão do Victor (19/10/2026).

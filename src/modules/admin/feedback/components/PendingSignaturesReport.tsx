@@ -1,9 +1,10 @@
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   Avatar,
   Badge,
   Button,
   EmptyState,
+  HelpIcon,
   Icon,
   Input,
   Pagination,
@@ -11,7 +12,6 @@ import {
   Table,
   TableCardHeader,
   Tag,
-  Tooltip,
   type IconName,
   type TableColumn,
 } from '@smartleader/ui';
@@ -64,8 +64,6 @@ const STATUS_COLOR: Record<SignatureStatus, 'warning' | 'error'> = {
   'no-signature': 'error',
 };
 
-const STATUS_HELP =
-  'Sem assinatura cadastrada: o colaborador precisa cadastrar a assinatura no perfil antes de conseguir assinar.';
 
 function initials(name: string): string {
   const parts = name.split(' ').filter(Boolean);
@@ -73,19 +71,19 @@ function initials(name: string): string {
 }
 
 /* O `helper` da coluna no DS é só o `title` nativo (não abre tooltip de verdade) ·
-   aqui o ícone de ajuda usa o `Tooltip` do DS. Ver `.sml-ui-pending/2026-10-15-table-helper-tooltip.md`. */
-function HeaderWithHelp({ label, help }: { label: string; help: string }) {
-  return (
-    <span className={styles.headerHelp}>
-      {label}
-      <Tooltip text={help} side="top" arrow>
-        <span className={styles.helpIcon} tabIndex={0} role="img" aria-label={help}>
-          <Icon name="help-circle" size={14} />
-        </span>
-      </Tooltip>
-    </span>
-  );
-}
+   aqui a ajuda é o `HelpIcon` do DS no próprio cabeçalho. Ver
+   `.sml-ui-pending/2026-10-15-table-helper-tooltip.md`. */
+const STATUS_HEADER = (
+  <span className={styles.headerHelp}>
+    Status da assinatura
+    <HelpIcon
+      text="Sem assinatura cadastrada"
+      supportingText="O colaborador precisa cadastrar a assinatura no perfil antes de conseguir assinar."
+      ariaLabel="O que é Sem assinatura cadastrada"
+      size={14}
+    />
+  </span>
+);
 
 /* Nome em cima e "cargo | área" embaixo. Cada pedaço é inteiro (nowrap): com a
    coluna estreita, a quebra cai só depois do "|", nunca no meio do nome ou do cargo. */
@@ -172,7 +170,7 @@ const COLUMNS: TableColumn<PendingSignatureRow>[] = [
   },
   {
     key: 'status',
-    header: <HeaderWithHelp label="Status da assinatura" help={STATUS_HELP} />,
+    header: STATUS_HEADER,
     dense: true,
     render: (row) => (
       <Badge color={STATUS_COLOR[row.status]} type="badge-color" size="sm" icon="dot">
@@ -190,8 +188,6 @@ function ReportTable({ report }: { report: PendingSignatureReportData }) {
   const [filters, setFilters] = useState<PendingSignatureFilters>(EMPTY_PENDING_SIGNATURE_FILTERS);
   const [sort, setSort] = useState<PendingSignatureSort>(DEFAULT_PENDING_SIGNATURE_SORT);
   const [page, setPage] = useState(1);
-  const [smartFilterOpen, setSmartFilterOpen] = useState(false);
-  const smartFilterAnchor = useRef<HTMLDivElement>(null);
 
   const options = useMemo(() => segmentOptions(report.rows), [report.rows]);
   const visible = useMemo(
@@ -261,17 +257,7 @@ function ReportTable({ report }: { report: PendingSignatureReportData }) {
                   iconLeading={<Icon name="search-md" size={20} />}
                 />
               </div>
-              <div ref={smartFilterAnchor}>
-                <Button
-                  variant="secondary"
-                  iconLeading={<Icon name="filter-lines" size={20} />}
-                  aria-expanded={smartFilterOpen}
-                  aria-haspopup="dialog"
-                  onClick={() => setSmartFilterOpen((open) => !open)}
-                >
-                  {selectedSegments > 0 ? `Filtro Smart · ${selectedSegments}` : 'Filtro Smart'}
-                </Button>
-              </div>
+              <SegmentFilterPopover options={options} value={filters.segments} onApply={changeSegments} />
               <div className={styles.statusSelect}>
                 <Select
                   id="fb-pending-signatures-status"
@@ -303,14 +289,6 @@ function ReportTable({ report }: { report: PendingSignatureReportData }) {
               </div>
             )}
           </div>
-          <SegmentFilterPopover
-            open={smartFilterOpen}
-            anchorRef={smartFilterAnchor}
-            options={options}
-            value={filters.segments}
-            onApply={changeSegments}
-            onClose={() => setSmartFilterOpen(false)}
-          />
         </>
       }
       columns={COLUMNS}

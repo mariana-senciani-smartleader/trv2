@@ -1,12 +1,10 @@
-.panel {
-  position: fixed;
-  max-height: min(560px, 80vh);
+/* A superfície (fundo, borda, sombra) é do Popover do DS · aqui só o rolamento
+   da lista longa de valores. `position: relative` segura o input absoluto do
+   Checkbox dentro do próprio rolamento. */
+.body {
+  position: relative;
+  max-height: min(480px, 70vh);
   overflow-y: auto;
-  /* O SmartFilter do pacote é só o container, sem superfície · o wrapper dá o fundo. */
-  background: var(--sl-bg-primary);
-  border: 1px solid var(--sl-border-secondary);
-  border-radius: var(--sl-radius-xl);
-  box-shadow: var(--sl-shadow-xl);
 }
 
 .options {

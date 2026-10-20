@@ -1,56 +1,79 @@
-import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
-import { createPortal } from 'react-dom';
-import { Checkbox, SmartFilter, SmartFilterSection, useAnchoredPosition, useEscapeKey } from '@smartleader/ui';
-import { EMPTY_SEGMENTS, SEGMENT_FIELDS, SEGMENT_FIELD_LABELS, type SegmentField, type SegmentSelection } from '../rules';
+import { useState } from 'react';
+import { Badge, Button, Checkbox, Icon, Popover, SmartFilter, SmartFilterSection } from '@smartleader/ui';
+import {
+  EMPTY_SEGMENTS,
+  SEGMENT_FIELDS,
+  SEGMENT_FIELD_LABELS,
+  countSelectedSegments,
+  type SegmentField,
+  type SegmentSelection,
+} from '../rules';
 import styles from './SegmentFilterPopover.module.css';
 
-/* Largura do painel do Filtro Smart · cabe o maior cargo do mock numa linha. */
+/* Largura do painel · cabe o maior cargo do mock numa linha. */
 const PANEL_WIDTH = 340;
-const VIEWPORT_GUTTER = 8;
-
-/* O useAnchoredPosition do pacote é de dropdown: largura = trigger. Aqui o painel
-   é mais largo que o botão, então a largura e o `left` saem daqui · alinhado pela
-   borda esquerda do trigger e preso ao viewport. */
-function panelPosition(anchored: CSSProperties | null): CSSProperties {
-  if (!anchored || typeof anchored.left !== 'number') return { visibility: 'hidden' };
-  const maxLeft = window.innerWidth - PANEL_WIDTH - VIEWPORT_GUTTER;
-  const left = Math.max(VIEWPORT_GUTTER, Math.min(anchored.left, maxLeft));
-  return { ...anchored, left, width: PANEL_WIDTH };
-}
 
 interface SegmentFilterPopoverProps {
-  open: boolean;
-  anchorRef: RefObject<HTMLElement | null>;
   options: Record<SegmentField, string[]>;
   value: SegmentSelection;
   onApply: (segments: SegmentSelection) => void;
-  onClose: () => void;
 }
 
-/** Filtro Smart do relatório · o rascunho só vira filtro no "Aplicar". */
-export function SegmentFilterPopover(props: SegmentFilterPopoverProps) {
-  if (!props.open) return null;
-  /* Monta a cada abertura · o rascunho nasce do filtro aplicado, sem efeito pra sincronizar. */
-  return <SegmentFilterBody {...props} />;
+/**
+ * Filtro Smart do relatório · botão + painel no `Popover` do DS (portal, posição,
+ * clique fora e Esc são dele). O contador de valores aplicados vai num `Badge` no
+ * fim do botão, como no Filtro Smart do Turnover.
+ */
+export function SegmentFilterPopover({ options, value, onApply }: SegmentFilterPopoverProps) {
+  const [open, setOpen] = useState(false);
+  const applied = countSelectedSegments(value);
+
+  return (
+    <Popover
+      open={open}
+      onOpenChange={setOpen}
+      placement="bottom-start"
+      maxWidth={PANEL_WIDTH}
+      trigger={
+        <Button
+          variant="secondary"
+          iconLeading={<Icon name="filter-lines" size={20} />}
+          iconTrailing={
+            applied > 0 ? (
+              <Badge
+                size="sm"
+                color="brand"
+                type="pill-color"
+                aria-label={applied === 1 ? '1 filtro aplicado' : `${applied} filtros aplicados`}
+              >
+                {String(applied).padStart(2, '0')}
+              </Badge>
+            ) : undefined
+          }
+          aria-haspopup="dialog"
+        >
+          Filtro Smart
+        </Button>
+      }
+    >
+      {/* Monta a cada abertura · o rascunho nasce do filtro aplicado, sem efeito pra sincronizar. */}
+      {open && (
+        <SegmentFilterBody
+          options={options}
+          value={value}
+          onApply={(segments) => {
+            onApply(segments);
+            setOpen(false);
+          }}
+        />
+      )}
+    </Popover>
+  );
 }
 
-function SegmentFilterBody({ anchorRef, options, value, onApply, onClose }: SegmentFilterPopoverProps) {
+/** O rascunho só vira filtro no "Aplicar". */
+function SegmentFilterBody({ options, value, onApply }: SegmentFilterPopoverProps) {
   const [draft, setDraft] = useState<SegmentSelection>(value);
-  const panelRef = useRef<HTMLDivElement>(null);
-  const anchored = useAnchoredPosition(anchorRef, true, { gap: 8, estimatedHeight: 520 });
-  useEscapeKey(onClose, true);
-
-  /* Clique fora fecha · o trigger fica de fora pra não reabrir no mesmo clique. */
-  useEffect(() => {
-    function handle(event: MouseEvent) {
-      const target = event.target;
-      if (!(target instanceof Node)) return;
-      if (panelRef.current?.contains(target) || anchorRef.current?.contains(target)) return;
-      onClose();
-    }
-    document.addEventListener('mousedown', handle);
-    return () => document.removeEventListener('mousedown', handle);
-  }, [anchorRef, onClose]);
 
   function toggle(field: SegmentField, option: string, checked: boolean) {
     setDraft((current) => ({
@@ -59,18 +82,15 @@ function SegmentFilterBody({ anchorRef, options, value, onApply, onClose }: Segm
     }));
   }
 
-  return createPortal(
-    <div ref={panelRef} className={styles.panel} style={panelPosition(anchored)} role="dialog" aria-label="Filtro Smart">
+  return (
+    <div className={styles.body} role="dialog" aria-label="Filtro Smart">
       <SmartFilter
         title="Filtro Smart"
         description="Recorta as pendências pelos dados de quem precisa assinar."
         clearLabel="Limpar"
         applyLabel="Aplicar"
         onClear={() => setDraft(EMPTY_SEGMENTS)}
-        onApply={() => {
-          onApply(draft);
-          onClose();
-        }}
+        onApply={() => onApply(draft)}
       >
         {SEGMENT_FIELDS.map((field) => {
           const selected = draft[field];
@@ -96,7 +116,6 @@ function SegmentFilterBody({ anchorRef, options, value, onApply, onClose }: Segm
           );
         })}
       </SmartFilter>
-    </div>,
-    document.body,
+    </div>
   );
 }

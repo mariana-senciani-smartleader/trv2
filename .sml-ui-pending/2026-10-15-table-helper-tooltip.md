@@ -1,7 +1,7 @@
 ---
 date: 2026-10-15
 target: packages/components/src/Table/Table.tsx
-summary: o `helper` da coluna passa a abrir o Tooltip do DS em vez do `title` nativo
+summary: o `helper` da coluna passa a ser o HelpIcon do DS em vez do `title` nativo
 origin: nutshell · relatório "Feedbacks pendentes de assinatura" (task 86ak7u735)
 ---
 
@@ -29,20 +29,14 @@ como "o ícone de interrogação não está funcionando".
 -    <HelpCircle size={14} aria-hidden="true" />
 -  </span>
 -)
-+e.helper && (
-+  <Tooltip text={e.helper} side="top" arrow>
-+    <span className={styles.helperIcon} tabIndex={0} role="img" aria-label={e.helper}>
-+      <HelpCircle size={14} aria-hidden="true" />
-+    </span>
-+  </Tooltip>
-+)
++e.helper && <HelpIcon text={e.helper} size={14} className={styles.helperIcon} />
 ```
 
-E no `.helperIcon`, um `:focus-visible` com o anel de foco do DS.
+O `HelpIcon` já é focável, abre o `Tooltip` no hover e no foco e tem o anel de foco do DS.
 
 ## Enquanto não sai
 
 O Nutshell não usa `helper` na coluna de status do relatório: monta o cabeçalho
-com o `Tooltip` do DS (`HeaderWithHelp` em
+com o `HelpIcon` do DS (`STATUS_HEADER` em
 `src/modules/admin/feedback/components/PendingSignaturesReport.tsx`). Quando o
-pacote corrigir, volta pra `helper` e apaga o `HeaderWithHelp`.
+pacote corrigir, volta pra `helper` e apaga o `STATUS_HEADER`.

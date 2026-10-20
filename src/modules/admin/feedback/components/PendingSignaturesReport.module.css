@@ -77,15 +77,3 @@
   align-items: center;
   gap: var(--sl-spacing-xs);
 }
-
-.helpIcon {
-  display: inline-flex;
-  color: var(--sl-text-quaternary);
-  cursor: help;
-}
-
-.helpIcon:focus-visible {
-  outline: 2px solid var(--sl-brand-500);
-  outline-offset: 2px;
-  border-radius: var(--sl-radius-full);
-}
