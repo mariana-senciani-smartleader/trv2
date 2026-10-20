@@ -1,0 +1,252 @@
+/* Tela cheia · sem menu lateral e sem header do sistema, a capa encosta nas
+   bordas da janela. */
+.hero {
+  position: relative;
+  background: var(--sl-bg-primary);
+}
+
+/* ===== Capa ===== */
+.cover {
+  position: relative;
+  height: 220px;
+  background-color: var(--sl-gray-100);
+  background-size: cover;
+  background-position: center;
+}
+
+.coverAction {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.18s ease-out;
+}
+
+.cover:hover .coverAction,
+.coverAction:focus-within {
+  opacity: 1;
+}
+
+/* ===== Identidade · avatar quadrado + nome + média ===== */
+/* Tres conjuntos (identidade · completude · media) com espacamento uniforme
+   entre si · `space-between`, como o wireframe da analise 86agmc1xx. O `gap`
+   e so o minimo pra quando o conteudo ocupa a linha inteira. */
+.identity {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--sl-spacing-2xl);
+  /* Mesmo container do conteúdo abaixo (`.body` do `ProfileView`) · só a capa
+     e a hairline das abas seguem full bleed. Sem o `max-width`, em tela larga
+     a foto e a média abriam pras extremidades da janela enquanto os cards
+     paravam nos 1440px, e a coluna não fechava. */
+  max-width: var(--sl-container-max-width);
+  margin: 0 auto;
+  /* Rodapé em `5xl` · com `3xl` o bloco de identidade encostava na fileira
+     de abas e os dois liam como uma coisa só. */
+  padding: 0 var(--sl-spacing-4xl) var(--sl-spacing-5xl);
+}
+
+.identityGroup {
+  display: flex;
+  align-items: flex-end;
+  /* `xl` e não `3xl` · com 24px a coluna de texto flutuava longe da foto e
+     as duas liam como peças separadas em vez de uma identidade só. */
+  gap: var(--sl-spacing-xl);
+  min-width: 0;
+}
+
+.avatar {
+  flex-shrink: 0;
+  /* Precisa ser posicionado: `.cover` é `position: relative` (pro botão de
+     trocar capa) e elemento posicionado pinta acima de conteúdo não
+     posicionado · sem isso a capa cobre justamente a parte sobreposta do
+     avatar. */
+  position: relative;
+  z-index: 1;
+  width: 160px;
+  height: 160px;
+  /* Sobe 30% da altura pra dentro da capa · é o que faz a foto ler como "em
+     cima" da capa. A linha é alinhada pelo rodapé (`align-items: flex-end`),
+     então essa sobreposição também define a folga entre nome/média e a borda
+     da capa: sobram 112px de avatar abaixo dela. Mexer num, mexe no outro. */
+  margin-top: -48px;
+  /* Anel branco em três lados, **sem o de baixo** e **sem sombra**.
+     Sem sombra, a única parte do anel que aparece é a que está sobre a capa ·
+     abaixo da linha da capa é branco sobre branco. A forma branca fica só na
+     metade de cima da foto, que é exatamente onde ela tem trabalho: recortar
+     a imagem do gradiente. A sombra desenhava uma silhueta em volta da foto
+     inteira, inclusive na parte que já está no fundo branco. */
+  border: 5px solid var(--sl-bg-primary);
+  border-bottom: none;
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-gray-100);
+  object-fit: cover;
+}
+
+.identityText {
+  min-width: 0;
+  /* Alinhamento ÓTICO com a base da foto. `align-items: flex-end` casa as
+     CAIXAS, e a caixa da última linha termina ~5px abaixo da tinta (meia
+     entrelinha + descendente da fonte) · na tela o texto lia flutuando acima
+     da borda da foto. A margem negativa desce o bloco por esses 5px, pondo a
+     linha de base do texto na borda de baixo da imagem. */
+  margin-bottom: -5px;
+}
+
+.nameRow {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+  flex-wrap: wrap;
+}
+
+/* Abaixo de 1280 nao sobra vao a esquerda pro card horizontal · ancora pela
+   esquerda pra nao sair da tela (o alinhamento pela direita e a intencao de
+   design, mas so cabe em telas largas). */
+.name {
+  margin: 0;
+  font-family: var(--sl-font-family-display);
+  font-size: var(--sl-display-xs);
+  font-weight: var(--sl-font-semibold);
+  line-height: 32px;
+  color: var(--sl-text-primary);
+}
+
+.meta {
+  margin: 2px 0 0;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-regular);
+  line-height: 20px;
+  color: var(--sl-text-tertiary);
+}
+
+.metaStrong {
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-secondary);
+}
+
+
+
+.score {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  /* Número centralizado no próprio bloco · deixa claro que completude e média
+     não têm relação (análise 86agmc1xx, Layout 1). */
+  align-items: center;
+  gap: 2px;
+}
+
+.scoreLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-medium);
+  line-height: 18px;
+  color: var(--sl-text-quaternary);
+}
+
+.scoreValue {
+  font-family: var(--sl-font-family-display);
+  font-size: var(--sl-text-xl);
+  font-weight: var(--sl-font-bold);
+  line-height: 28px;
+  color: var(--sl-text-primary);
+}
+
+@media (max-width: 1100px) {
+  .identity {
+    flex-wrap: wrap;
+  }
+
+  .score {
+    align-items: flex-start;
+  }
+}
+
+/* × no canto superior direito · unica saida do full screen. */
+.close {
+  position: absolute;
+  top: var(--sl-spacing-xl);
+  right: var(--sl-spacing-3xl);
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-full);
+  background: var(--sl-bg-primary);
+  box-shadow: var(--sl-shadow-sm);
+  cursor: pointer;
+  color: var(--sl-text-secondary);
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.close:hover {
+  background: var(--sl-bg-secondary);
+  color: var(--sl-text-primary);
+}
+
+/* Pulso de chegada na foto · mesmo feedback dos blocos, pro item
+   "Foto de perfil" ter destino visível. */
+.avatarPulsing {
+  animation: avatarPulse 0.8s ease-in-out 2;
+}
+
+@keyframes avatarPulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+  50% {
+    box-shadow: 0 0 0 5px var(--sl-brand-100);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .avatarPulsing {
+    animation: none;
+    box-shadow: 0 0 0 5px var(--sl-brand-100);
+  }
+}
+
+/* ===== Faixa das abas =====
+   O `Tabs` do DS desenha a própria hairline, mas só na largura da lista. O
+   header pede ela **atravessando a tela**, então a faixa de fundo fica aqui e
+   as duas linhas caem no mesmo y. */
+.tabsBar {
+  position: relative;
+  display: flex;
+  background: var(--sl-bg-primary);
+}
+
+.tabsBar::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 1px;
+  background: var(--sl-border-secondary);
+}
+
+/* Mesmo container do conteúdo, com as abas centradas dentro dele. */
+.tabsInner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  max-width: var(--sl-container-max-width);
+  margin: 0 auto;
+  padding: 0 var(--sl-spacing-4xl);
+}

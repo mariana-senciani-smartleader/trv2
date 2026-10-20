@@ -4,6 +4,12 @@
   padding-top: var(--sl-spacing-xl);
 }
 
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: var(--sl-spacing-lg);
+}
+
 .placeholder {
   color: var(--sl-text-tertiary);
   font-size: var(--sl-text-md);

@@ -1,0 +1,201 @@
+/* Modal box · 1440x780 vem das props maxWidth/maxHeight do Modal; aqui só o
+   que o preset não cobre: raio maior e cap responsivo. */
+.notificationModal {
+  border-radius: var(--sl-radius-2xl, 16px);
+  max-width: min(1440px, calc(100vw - 48px)) !important;
+}
+
+.layout {
+  display: flex;
+  align-items: stretch;
+  /* Altura fixa: dá borda inferior bounded pras colunas (scroll interno no
+     preview) e modal ~780. Sangra o padding 16/24 do corpo do Modal pra o
+     preview (cinza) tocar as bordas header/footer/direita, sem moldura branca. */
+  height: 624px;
+  margin: calc(-1 * var(--sl-spacing-xl, 16px)) calc(-1 * var(--sl-spacing-3xl, 24px));
+  min-width: 0;
+}
+
+.layout > * {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* Coluna do preview · sempre montada pra animar entrada E saída. O motion fica
+   só aqui: colapsa o flex-grow (largura) + faz fade. O composer apenas acompanha
+   o reflow do flex, sem transição própria. */
+.previewColumn {
+  overflow: hidden;
+  transition:
+    flex-grow 300ms cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 200ms ease;
+}
+
+.previewCollapsed {
+  flex-grow: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.footerBtn {
+  flex: 1 1 0;
+}
+
+/* ── Status do rascunho no footer (esquerda) ─────────────────────────────── */
+
+/* Estado oculto · visibility:hidden preserva o espaço exato que o texto ocupa,
+   então o footer não rearranja quando o indicador aparece ou desaparece. */
+.draftStatusHidden {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--sl-text-sm, 13px);
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+  visibility: hidden;
+}
+
+.draftStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--sl-text-sm, 13px);
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--sl-text-secondary, #535862);
+  white-space: nowrap;
+  /* Aparece suave quando o rascunho é salvo/recuperado. */
+  animation: draftStatusIn 220ms ease both;
+}
+
+.draftStatus svg {
+  color: var(--sl-text-quaternary, #a4a7ae);
+  flex-shrink: 0;
+}
+
+@keyframes draftStatusIn {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .draftStatus {
+    animation: none;
+  }
+}
+
+/* ── Estado de sucesso ───────────────────────────────────────────────────── */
+
+.successModal {
+  border-radius: var(--sl-radius-2xl, 16px);
+}
+
+.successView {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--sl-spacing-md, 8px);
+  padding: var(--sl-spacing-3xl, 24px) var(--sl-spacing-xl, 16px) var(--sl-spacing-lg, 12px);
+}
+
+/* Círculo verde com o check · pop de entrada (escala + fade) e um anel que
+   pulsa uma vez pra reforçar o "deu certo". */
+.successIcon {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  margin-bottom: var(--sl-spacing-sm, 6px);
+  border-radius: 999px;
+  color: var(--sl-color-white);
+  background: var(--sl-success-600, #079455);
+  animation: successPop 360ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.successIcon::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--sl-success-600, #079455);
+  opacity: 0.35;
+  animation: successRing 900ms ease-out 120ms both;
+}
+
+.successTitle {
+  margin: 0;
+  font-size: var(--sl-text-xl, 20px);
+  font-weight: 600;
+  color: var(--sl-text-primary, #181d27);
+}
+
+.successSubtitle {
+  margin: 0;
+  max-width: 40ch;
+  font-size: var(--sl-text-md, 14px);
+  line-height: 1.5;
+  color: var(--sl-text-secondary, #535862);
+}
+
+@keyframes successPop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes successRing {
+  from {
+    opacity: 0.35;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .successIcon,
+  .successIcon::before {
+    animation: none;
+  }
+  .successIcon::before {
+    display: none;
+  }
+}
+
+@media (max-width: 1024px) {
+  .layout {
+    flex-direction: column;
+    height: auto;
+    margin: 0;
+  }
+
+  /* Empilhado: flex-grow não colapsa altura · anima max-height no lugar. */
+  .previewColumn {
+    max-height: 1200px;
+    transition:
+      max-height 300ms cubic-bezier(0.4, 0, 0.2, 1),
+      opacity 200ms ease;
+  }
+
+  .previewCollapsed {
+    max-height: 0;
+  }
+}

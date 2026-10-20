@@ -31,6 +31,10 @@ A memória viva do Nutshell vive em **`.nutshell/`**, organizada por domínio. E
 15. **Fonte sempre via token**: todo texto usa `var(--sl-font-family-body)` / `-display` (ou herda o body) · nunca família hardcoded (`font-family: Arial`, `fontFamily: 'Helvetica'`), senão o trecho ignora a fonte escolhida pelo usuário. Hardcode só se estiver na allowlist de `.nutshell/design-system/typography.md`. Enforcement automático: guardrail `npm run check:fonts` (`predev`/`prebuild`/pre-commit) + regra ESLint · ao criar exceção nova, registrar no doc **e** na `ALLOWLIST` de `scripts/check-fonts.mjs`.
 16. **React Router é a fonte de verdade do roteamento**: URL de verdade pra tudo, o menu dirige e reflete a navegação. **Proibido roteamento soft**: guardar rota em `useState`/context próprio, `window.history.pushState`/`replaceState` direto, ou eventos custom de navegação. Navegar sempre via `useNavigation()` (`navigateTo`/`navigateToSub`) ou `Link`/`Navigate`; `activeModuleId`/`activeSubNavId` são derivados da URL (read-only). Todo item de menu navegável precisa de slug no registry `src/config/navigation/routes.ts` · o guardrail `npm run check:routes` (`predev`/`prebuild`/pre-commit) falha se faltar. Slugs em inglês, termos compostos com hífen. Detalhes em `.nutshell/conventions/routing.md` e `.nutshell/architecture/006-react-router.md`.
 
+17. **Decisão de negócio não mora em componente**: condição que responde "o sistema permite?" ou "qual é o resultado?" vive em `<módulo>/rules/`, TypeScript puro, zero React · é o código que a implementação real **copia** em vez de reescrever, e o que faz a mesma regra valer na tela e na validação. A fronteira é: **se muda com o framework, não é regra** (mapear farol pra classe CSS fica no componente; decidir a cor do farol, não). Vale pra regra nova · módulo existente migra quando for mexido, não em mutirão. Detalhes em `.nutshell/conventions/port-handoff.md`.
+
+18. **Valor com token vira token, e isso é dito**: pedido com número cru que a escala cobre (padding, gap, margin, raio, tamanho de fonte, cor) é aplicado com **o token mais próximo**, avisando na hora · *"aplicado padding de 8px por ser token do DS (`--sl-spacing-md`); se precisar de 9px mesmo, confirme"*. Empate resolve pro menor, citando os dois. **Valor fora da escala só entra com confirmação explícita.** Não vale pra número que não é vocabulário do DS (coordenada medida, geometria da peça, `%`/`vw`, duração, z-index) · ali o número tem motivo, e o motivo vai no comentário. Escadas e formato em `.nutshell/design-system/tokens.md`.
+
 ## Guia de navegação por tarefa
 
 Ler sob demanda conforme o contexto da tarefa:
@@ -43,6 +47,8 @@ Ler sob demanda conforme o contexto da tarefa:
 | Módulo específico do produto (Smart Connector, Pesquisas) | `.nutshell/modules/[nome].md` |
 | Regra de produto, tom, copy, terminologia | `.nutshell/product/` |
 | Convenção de código (TS, a11y, forms, CSS, dark mode, git, performance) | `.nutshell/conventions/` |
+| Regra de negócio, handoff pra quem implementa, mapa pra API | `.nutshell/conventions/port-handoff.md` |
+| Imagem no `public/` · peso, formato, referência | `.nutshell/conventions/assets.md` |
 | Criar Context/Provider novo (HMR, ordem de provider, hook consumer) | `.nutshell/conventions/contexts.md` |
 | `useEffect`, refs, derived state, `useCallback`/`useMemo` deps | `.nutshell/conventions/react-hooks.md` |
 | Lint warning, política de `eslint-disable`, regras ativas | `.nutshell/conventions/eslint.md` |

@@ -1,0 +1,32 @@
+.rating {
+  position: relative;
+  display: inline-flex;
+  /* Ancora o corte da fileira preenchida · sem isso a largura percentual
+     tomaria como base o card inteiro. */
+  width: max-content;
+  color: var(--sl-warning-500);
+}
+
+.row {
+  display: inline-flex;
+  /* `flex: none` nos dois níveis · a fileira preenchida vive dentro de uma
+     caixa mais estreita que ela, e a regra do flex é ENCOLHER o que não
+     cabe, não cortar. Era isso que espremia as estrelas umas sobre as outras
+     em vez de esconder as que faltam. Quem corta é o `overflow` do `.fill`. */
+  flex: none;
+  gap: 2px;
+}
+
+.row > svg {
+  flex: none;
+}
+
+/* Fileira preenchida por cima, cortada na largura da nota. */
+.fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: inline-flex;
+  overflow: hidden;
+  color: var(--sl-warning-500);
+}

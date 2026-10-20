@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { CheckCircle2, Sparkles, Zap } from 'lucide-react';
-import { Button, Checkbox, Modal } from '@smartleader/ui';
+import { Badge, Button, Checkbox, Modal } from '@smartleader/ui';
 import type { CapPackage } from '../data';
 import styles from './capContractModal.module.css';
 
@@ -19,6 +19,26 @@ interface CapContractModalProps {
   terms?: { title: string; items: string[]; acceptLead: string; linkLabel: string };
   /** Texto do sucesso · default fala de "pacote adicionado ao plano". */
   renderSuccess?: (packageName: string) => ReactNode;
+  /** Pacote já selecionado ao abrir · default = o 2º da lista. */
+  initialPackageId?: string;
+  /** Sufixo do preço (ex: "/mês" em assinatura). */
+  priceSuffix?: string;
+  /** Título do sucesso · default "Pacote adicionado!". */
+  successTitle?: string;
+  /** Pacotes em 1 ou 2 colunas (listas longas) · default 1. */
+  columns?: 1 | 2;
+  /** Linha "+N unidade" abaixo do pacote · default true. */
+  showUnitLine?: boolean;
+  /** Visual · "table" = tabela de linhas selecionáveis (listas longas, ex: faixas de assinatura). */
+  variant?: 'default' | 'table';
+  /** Cabeçalhos das colunas da variante "table". */
+  tableHeaders?: { name: string; detail: string; price: string };
+  /** Pacote contratado hoje · ganha o selo "Seu plano" e não pode ser contratado de novo. */
+  currentPackageId?: string;
+  /** Nota abaixo da lista (ex: volume acima da maior faixa). */
+  footnote?: ReactNode;
+  /** Cabeçalho do Modal · default "leftAligned" (ícone acima do título). */
+  headerType?: 'leftAligned' | 'horizontalLeftAligned';
 }
 
 const DEFAULT_TITLE = 'Contratar pacote CAP';
@@ -46,10 +66,22 @@ export default function CapContractModal({
   confirmLabel = 'Contratar pacote',
   terms,
   renderSuccess,
+  initialPackageId,
+  priceSuffix,
+  successTitle = 'Pacote adicionado!',
+  columns = 1,
+  showUnitLine = true,
+  variant = 'default',
+  headerType = 'leftAligned',
+  tableHeaders = { name: 'Pacote', detail: 'Detalhe', price: 'Preço' },
+  currentPackageId,
+  footnote,
 }: CapContractModalProps) {
+  const isTable = variant === 'table';
   const [step, setStep] = useState<Step>('select');
   const [termsAccepted, setTermsAccepted] = useState(false);
-  const [selectedId, setSelectedId] = useState<string>(packages[1]?.id ?? packages[0]?.id ?? '');
+  const defaultId = initialPackageId ?? packages[1]?.id ?? packages[0]?.id ?? '';
+  const [selectedId, setSelectedId] = useState<string>(defaultId);
   const [justContractedName, setJustContractedName] = useState<string>('');
   const prevOpenRef = useRef(open);
 
@@ -64,9 +96,9 @@ export default function CapContractModal({
     if (opened) {
       setStep('select');
       setTermsAccepted(false);
-      setSelectedId(packages[1]?.id ?? packages[0]?.id ?? '');
+      setSelectedId(defaultId);
     }
-  }, [open, packages]);
+  }, [open, defaultId]);
 
   function handleContract() {
     const pkg = packages.find((p) => p.id === selectedId);
@@ -81,7 +113,7 @@ export default function CapContractModal({
       <Modal
         open={open}
         onClose={onClose}
-        title="Pacote adicionado!"
+        title={successTitle}
         featuredIcon={<CheckCircle2 size={24} strokeWidth={2} />}
         featuredIconVariant="success"
         headerType="centerAligned"
@@ -128,6 +160,7 @@ export default function CapContractModal({
       title={title}
       subtitle={subtitle}
       featuredIcon={<Sparkles size={20} strokeWidth={2} />}
+      headerType={headerType}
       size="lg"
       actions={
         <>
@@ -135,14 +168,54 @@ export default function CapContractModal({
           <Button
             variant="primary"
             onClick={handleContract}
-            disabled={Boolean(terms) && !termsAccepted}
+            disabled={(Boolean(terms) && !termsAccepted) || selectedId === currentPackageId}
           >
             {confirmLabel}
           </Button>
         </>
       }
     >
-      <div className={styles.packageList}>
+      {isTable ? (
+        <div className={styles.stepTable} role="radiogroup" aria-label={title}>
+          <div className={styles.stepHead} aria-hidden="true">
+            <span />
+            <span>{tableHeaders.name}</span>
+            <span className={styles.stepAlignEnd}>{tableHeaders.detail}</span>
+            <span className={styles.stepAlignEnd}>{tableHeaders.price}</span>
+          </div>
+          {packages.map((pkg) => {
+            const selected = pkg.id === selectedId;
+            return (
+              <button
+                key={pkg.id}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                className={`${styles.stepRow} ${selected ? styles.stepRowSelected : ''}`}
+                onClick={() => setSelectedId(pkg.id)}
+              >
+                <span className={styles.packageRadio}>
+                  {selected && <span className={styles.packageRadioDot} />}
+                </span>
+                <span className={styles.stepName}>
+                  <strong>{pkg.name}</strong>
+                  {pkg.hint && <span className={styles.stepHint}>{pkg.hint}</span>}
+                  {pkg.id === currentPackageId && <Badge size="sm" color="success">Seu plano</Badge>}
+                </span>
+                <span className={`${styles.stepDetail} ${styles.stepAlignEnd}`}>
+                  {pkg.badge && <Badge size="sm" color="brand">{pkg.badge}</Badge>}
+                  {pkg.tagline}
+                </span>
+                <span className={`${styles.stepPrice} ${styles.stepAlignEnd}`}>
+                  {formatBRL(pkg.price)}
+                  {priceSuffix && <small>{priceSuffix}</small>}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      ) : (
+      <div className={`${styles.packageList} ${columns === 2 ? styles.packageListTwoCols : ''}`}>
         {packages.map((pkg) => {
           const selected = pkg.id === selectedId;
           return (
@@ -162,17 +235,21 @@ export default function CapContractModal({
                     <Zap size={14} strokeWidth={2.5} />
                     {pkg.name}
                   </span>
-                  <span className={styles.packagePrice}>{formatBRL(pkg.price)}</span>
+                  <span className={styles.packagePrice}>{formatBRL(pkg.price)}{priceSuffix}</span>
                 </div>
                 <span className={styles.packageTagline}>{pkg.tagline}</span>
-                <span className={styles.packageCalls}>
-                  +{formatCalls(pkg.additionalCalls)} {unitLabel}
-                </span>
+                {showUnitLine && (
+                  <span className={styles.packageCalls}>
+                    +{formatCalls(pkg.additionalCalls)} {unitLabel}
+                  </span>
+                )}
               </div>
             </button>
           );
         })}
       </div>
+      )}
+      {footnote && <p className={styles.footnote}>{footnote}</p>}
       {terms && (
         <div className={styles.terms}>
           <Checkbox checked={termsAccepted} onChange={setTermsAccepted}>

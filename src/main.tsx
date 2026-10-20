@@ -15,9 +15,11 @@ import { TopMenuCustomProvider } from './contexts/TopMenuCustomProvider';
 import { FontFamilyProvider } from './contexts/FontFamilyProvider';
 import { ProfileProvider } from './contexts/ProfileProvider';
 import { DevModeProvider } from './contexts/DevModeProvider';
+import { ComponentPickerProvider } from './contexts/ComponentPickerProvider';
 import { LinkedAccountsProvider } from './contexts/LinkedAccountsProvider';
 import { NavigationProvider } from './contexts/NavigationProvider';
 import { NewsPopProvider } from './contexts/NewsPopProvider';
+import { NotificationCentralProvider } from './contexts/NotificationCentralProvider';
 import { OnboardingProvider } from './contexts/OnboardingProvider';
 import { SiaBridge } from './contexts/SiaBridge';
 import { MetasProvider } from './contexts/MetasProvider';
@@ -37,32 +39,39 @@ createRoot(document.getElementById('root')!).render(
             <ProfileProvider>
               <LinkedAccountsProvider>
                 <DevModeProvider>
+                <ComponentPickerProvider>
                   <NavigationProvider>
                     <SidebarVariantProvider>
                       <TopMenuCustomProvider>
                         <NewsPopProvider>
-                          <OnboardingProvider>
-                            {/* Hoisted acima do SiaBridge · a navegação (useNavigationItems)
-                                lê as flags pra esconder o Organograma do menu do colaborador
-                                quando o módulo está OFF. Persiste em localStorage. */}
-                            <VisibilityFlagsProvider>
-                              <SiaBridge>
-                                <MetasProvider>
-                                  <MetasOkrVersionProvider>
-                                    <MetasLeaderViewProvider>
-                                      <MetasCustomUnitsProvider>
-                                        <App />
-                                      </MetasCustomUnitsProvider>
-                                    </MetasLeaderViewProvider>
-                                  </MetasOkrVersionProvider>
-                                </MetasProvider>
-                              </SiaBridge>
-                            </VisibilityFlagsProvider>
-                          </OnboardingProvider>
+                          <NotificationCentralProvider>
+                            <OnboardingProvider>
+                              {/* Hoisted acima do SiaBridge · a navegação (useNavigationItems)
+                                  lê as flags pra esconder o Organograma do menu do colaborador
+                                  quando o módulo está OFF. Persiste em localStorage. */}
+                              <VisibilityFlagsProvider>
+                                <SiaBridge>
+                                  {/* Metas mais internos · o MetasProvider fica FORA do
+                                      MetasLeaderViewProvider de propósito (ele lê o perfil
+                                      direto, sem passar pelo leaderView). Não reordenar. */}
+                                  <MetasProvider>
+                                    <MetasOkrVersionProvider>
+                                      <MetasLeaderViewProvider>
+                                        <MetasCustomUnitsProvider>
+                                          <App />
+                                        </MetasCustomUnitsProvider>
+                                      </MetasLeaderViewProvider>
+                                    </MetasOkrVersionProvider>
+                                  </MetasProvider>
+                                </SiaBridge>
+                              </VisibilityFlagsProvider>
+                            </OnboardingProvider>
+                          </NotificationCentralProvider>
                         </NewsPopProvider>
                       </TopMenuCustomProvider>
                     </SidebarVariantProvider>
                   </NavigationProvider>
+                </ComponentPickerProvider>
                 </DevModeProvider>
               </LinkedAccountsProvider>
             </ProfileProvider>

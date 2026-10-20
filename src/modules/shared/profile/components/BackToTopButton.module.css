@@ -1,0 +1,25 @@
+.button {
+  position: fixed;
+  bottom: var(--sl-spacing-3xl);
+  right: var(--sl-spacing-3xl);
+  z-index: 55;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-full);
+  background: var(--sl-bg-primary);
+  box-shadow: var(--sl-shadow-sm);
+  cursor: pointer;
+  color: var(--sl-text-secondary);
+  transition: background-color 0.15s, color 0.15s, transform 0.15s;
+}
+
+.button:hover {
+  background: var(--sl-bg-secondary);
+  color: var(--sl-text-primary);
+  transform: translateY(-2px);
+}

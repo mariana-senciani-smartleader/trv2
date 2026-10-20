@@ -212,3 +212,22 @@
   line-height: 18px;
   color: var(--sl-text-tertiary);
 }
+
+
+.inlineLink {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-brand-600);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.inlineLink:focus-visible {
+  outline: 2px solid var(--sl-brand-500);
+  outline-offset: 2px;
+  border-radius: var(--sl-radius-xs);
+}
+

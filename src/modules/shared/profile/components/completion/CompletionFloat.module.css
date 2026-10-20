@@ -1,0 +1,404 @@
+/* A âncora carrega só posição, sempre por `transform` · é o que permite animar
+   entre dois docks que em CSS puro seriam ancoragens diferentes (`left` vs
+   `right`) e não interpolariam. A casca carrega forma e animações. */
+.anchor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 70;
+}
+
+/* Solta no dock mais próximo com um puxadinho elástico. */
+.snapping {
+  transition: transform 0.42s cubic-bezier(0.22, 1.35, 0.36, 1);
+}
+
+/* Sem transição: enquanto arrasta, e também quando só o tamanho muda (abrir o
+   toast) · animar aí faria a borda de baixo escorregar enquanto o corpo cresce,
+   e no primeiro render faria o float deslizar do canto superior esquerdo. */
+.dragging,
+.instant {
+  transition: none;
+}
+
+/* ===== Casca comum ===== */
+.shell {
+  position: relative;
+  border: 1px solid var(--sl-border-secondary);
+  background: var(--sl-bg-primary);
+  box-shadow: var(--sl-shadow-xl);
+}
+
+/* ===== Quadradinho ===== */
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xl);
+  width: 272px;
+  padding: var(--sl-spacing-4xl) var(--sl-spacing-xl) var(--sl-spacing-xl);
+  border-radius: var(--sl-radius-xl);
+  animation: slideInSide 0.38s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+/* Controles nos cantos · o anel e o título ficam com a linha inteira. */
+.side .handle,
+.side .stash {
+  position: absolute;
+  top: var(--sl-spacing-sm);
+}
+
+.side .handle {
+  left: var(--sl-spacing-sm);
+}
+
+.side .stash {
+  right: var(--sl-spacing-sm);
+}
+
+/* ===== Pílula (toast inferior) ===== */
+.toast {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-lg);
+  /* Largura fixa, idêntica aberta e fechada: abrir muda só a altura, e a
+     pílula não "cresce de lado" no meio da animação.
+     Quem manda no número é o estado ABERTO, que tem padding maior nos lados:
+     12 + anel 36 + 12 + texto 132 + 12 + controles 52 + 12 = 256, mais folga.
+     Nos 312 anteriores sobravam ~38px de vazio entre o texto e os controles. */
+  width: 272px;
+  /* Anel encaixado na tampa esquerda · padding curto desse lado. */
+  padding: var(--sl-spacing-sm) var(--sl-spacing-lg) var(--sl-spacing-sm) var(--sl-spacing-sm);
+  border-radius: var(--sl-radius-full);
+  animation: slideInBottom 0.38s cubic-bezier(0.34, 1.4, 0.64, 1);
+  /* Ao FECHAR, arredonda de volta só depois que a altura recolheu · sem o
+     atraso a caixa alta passa por uma forma oval. Ao abrir não há transição
+     (ver `.toastOpen`), então o raio de card entra no mesmo frame. */
+  transition: border-radius 0.16s ease 0.16s, padding 0.18s ease;
+}
+
+.toast:not(.toastOpen) {
+  cursor: pointer;
+}
+
+.toast:not(.toastOpen):hover {
+  border-color: var(--sl-border-primary);
+}
+
+.toastOpen {
+  border-radius: var(--sl-radius-xl);
+  /* Lados em `lg`, não `2xl` · com a pílula mais estreita, 20px de cada lado
+     comiam 22px do título e "Complete seu perfil" saía cortado. */
+  padding: var(--sl-spacing-2xl) var(--sl-spacing-lg) var(--sl-spacing-lg);
+  transition: none;
+}
+
+.toastRow {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+}
+
+.toastControls {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+  margin-left: auto;
+}
+
+/* Cresce pra cima · a âncora é presa pelo topo, então quem entrega isso é o
+   `dockPoint` do dock inferior, que calcula o `y` a partir da borda de
+   baixo, remedido a cada frame pelo `ResizeObserver`. */
+.toastBody {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: drawerUp 0.24s ease-out;
+}
+
+.listStagger > li {
+  animation: itemIn 0.22s ease-out both;
+  animation-delay: calc(var(--i, 0) * 22ms);
+}
+
+/* ===== Controles ===== */
+.handle,
+.stash {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: var(--sl-radius-sm);
+  background: none;
+  color: var(--sl-text-placeholder);
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.handle {
+  cursor: grab;
+  touch-action: none;
+}
+
+.handle:active {
+  cursor: grabbing;
+  background: var(--sl-bg-secondary);
+}
+
+.stash {
+  cursor: pointer;
+}
+
+.stash:hover {
+  background: var(--sl-bg-secondary);
+  color: var(--sl-text-secondary);
+}
+
+/* ===== Cabeçalho ===== */
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+  min-width: 0;
+}
+
+.headerText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.title {
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  line-height: 20px;
+  color: var(--sl-text-primary);
+  white-space: nowrap;
+}
+
+.counter {
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-xs);
+  line-height: 18px;
+  color: var(--sl-text-quaternary);
+  white-space: nowrap;
+}
+
+/* ===== Lista numerada ===== */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+  width: 100%;
+  padding: var(--sl-spacing-sm) var(--sl-spacing-md);
+  border: none;
+  border-radius: var(--sl-radius-sm);
+  background: none;
+  cursor: pointer;
+  text-align: left;
+}
+
+.item:hover {
+  background: var(--sl-bg-secondary);
+}
+
+.marker {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--sl-border-primary);
+  border-radius: var(--sl-radius-full);
+  background: transparent;
+  color: var(--sl-text-quaternary);
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-semibold);
+  line-height: 1;
+}
+
+.markerDone {
+  border-color: transparent;
+  background: var(--sl-gray-100);
+}
+
+.markerNext {
+  border-color: var(--sl-brand-600);
+  background: var(--sl-brand-600);
+  /* `--sl-color-white` e não `--sl-text-primary`: o número fica sempre sobre
+     o azul de marca, então ele é branco nos dois temas. O `--sl-brand-600`
+     **muda** no dark (fica mais claro e menos saturado), mas continua escuro
+     o bastante pra sustentar texto branco. */
+  color: var(--sl-color-white);
+}
+
+.itemLabel {
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  line-height: 20px;
+  color: var(--sl-text-primary);
+  white-space: nowrap;
+}
+
+.itemDone .itemLabel {
+  font-weight: var(--sl-font-regular);
+  color: var(--sl-text-quaternary);
+}
+
+/* ===== Estado guardado · a bolinha ===== */
+.dot {
+  display: inline-flex;
+  padding: var(--sl-spacing-xs);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-full);
+  background: var(--sl-bg-primary);
+  box-shadow: var(--sl-shadow-xl);
+  cursor: grab;
+  touch-action: none;
+  animation: dotIn 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: transform 0.15s;
+}
+
+.dot:hover {
+  transform: scale(1.06);
+}
+
+.dot:active {
+  cursor: grabbing;
+}
+
+/* ===== Keyframes ===== */
+@keyframes slideInSide {
+  from {
+    opacity: 0;
+    transform: translateX(56px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideInBottom {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Saída · espelho da entrada de cada variante. Vem depois das regras `.side`
+   e `.toast` de propósito: com a mesma especificidade, quem está por último
+   ganha e substitui a animação de entrada. `forwards` segura o último frame
+   até o React desmontar o nó. */
+.side.leaving {
+  animation: slideOutSide 0.26s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+.toast.leaving {
+  animation: slideOutBottom 0.26s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+.dot.leaving {
+  animation: slideOutSide 0.26s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+@keyframes slideOutSide {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(56px);
+  }
+}
+
+@keyframes slideOutBottom {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+
+.stashing {
+  animation: stashAway 0.28s ease-in forwards;
+}
+
+@keyframes stashAway {
+  from {
+    opacity: 1;
+    transform: scale(1) translate(0, 0);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.22) translate(46%, -46%);
+  }
+}
+
+@keyframes dotIn {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes drawerUp {
+  from {
+    opacity: 0;
+    max-height: 0;
+  }
+  to {
+    opacity: 1;
+    max-height: 420px;
+  }
+}
+
+@keyframes itemIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snapping,
+  .side,
+  .toast,
+  .dot,
+  .toastBody,
+  .listStagger > li,
+  .stashing {
+    transition: none;
+    animation: none;
+  }
+}

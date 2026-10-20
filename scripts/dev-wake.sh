@@ -59,13 +59,6 @@ SHOWCASE_LOG="$LOG_DIR/showcase-dev.log"
 NUTSHELL_PID="$LOG_DIR/nutshell-dev.pid"
 SHOWCASE_PID="$LOG_DIR/showcase-dev.pid"
 
-# DETACH · destacha 100% do shell parent. setsid (Linux/WSL2) cria nova sessão;
-# macOS não tem setsid, mas nohup + disown já blinda contra SIGTERM do TTY.
-DETACH="nohup"
-if command -v setsid >/dev/null 2>&1; then
-  DETACH="setsid nohup"
-fi
-
 # Detecta modo yalc · package.json com `file:.yalc/@smartleader` é o sinal canônico.
 # Em yalc puro, .npmrc é removido de propósito pelo setup · não confundir com falta de auth.
 IS_YALC_MODE=false
@@ -91,19 +84,6 @@ ask()  {
   read -r -p "  ❯ $prompt $hint: " reply
   reply="${reply:-$default}"
   [[ "$reply" =~ ^[Yy]$ ]]
-}
-
-# run_with_timeout SECS CMD ARGS... · usa `timeout` (Linux) ou `gtimeout` (coreutils no macOS).
-# Sem nenhum dos dois, roda sem limite · macOS sem coreutils não tem fallback nativo.
-run_with_timeout() {
-  local secs="$1"; shift
-  if command -v timeout >/dev/null 2>&1; then
-    timeout "$secs" "$@"
-  elif command -v gtimeout >/dev/null 2>&1; then
-    gtimeout "$secs" "$@"
-  else
-    "$@"
-  fi
 }
 
 wait_for_port() {
@@ -179,117 +159,6 @@ else
   fi
 fi
 
-# === 1a-pre. Seletor de branch · a sessão começa com escolha explícita ===
-# Sem isso, "subir o projeto" sempre reabria a última branch por inércia do git.
-# Roda ANTES do bloco de atualizações remotas · o auto-merge de origin/main tem que
-# acontecer na branch escolhida, não na anterior.
-# shellcheck source=scripts/dev-branch-pick.sh
-. "$ROOT/scripts/dev-branch-pick.sh"
-pick_branch "$ROOT"
-
-# === 1a. Atualizações remotas · checa se a branch atual está atrás de origin/main ===
-# git fetch nos dois repos (sml-ui + Nutshell).
-#  - sml-ui (base do yalc): auto fast-forward pra origin/main · o DS tem que estar
-#    sempre atual, senão você desenha contra componente velho. Só FF, com guarda de
-#    árvore-limpa · nunca arrisca conflito (ver bloco abaixo).
-#  - Nutshell (este repo · onde você trabalha): auto-merge de origin/main, mas SEMPRE
-#    atrás de um auto-stash (--include-untracked) como rede de segurança · o WIP nunca
-#    se perde. Conflito no merge → abort (árvore volta ao pré-merge). Conflito no pop →
-#    WIP fica retido no stash. Em nenhum caminho o WIP é perdido.
-# Conflito/abort no Nutshell → restaura yalc, deixa o ambiente intacto.
-# Sem isso: você trabalha contra um DS defasado sem saber · foi o caso real de 2026-06-15.
-
-# git_behind_main DIR → ecoa nº de commits que origin/main tem além de HEAD ("" em falha)
-git_behind_main() {
-  local dir="$1"
-  git -C "$dir" fetch --quiet origin 2>/dev/null || return 1
-  git -C "$dir" rev-list --count HEAD..origin/main 2>/dev/null
-}
-
-step "Atualizações remotas (main)"
-FORCE_YALC_REBUILD=0
-
-# --- sml-ui primeiro (base do yalc · merge aqui dispara o rebuild da seção 1b) ---
-if [ "$IS_YALC_MODE" = true ] && [ -d "$SML_UI/.git" ]; then
-  SMLUI_BEHIND=$(git_behind_main "$SML_UI" || echo "")
-  if [ -z "$SMLUI_BEHIND" ]; then
-    warn "sml-ui · fetch falhou ou sem origin/main · skip"
-  elif [ "$SMLUI_BEHIND" = "0" ]; then
-    ok "sml-ui · atualizado com origin/main"
-  else
-    SMLUI_BRANCH=$(git -C "$SML_UI" rev-parse --abbrev-ref HEAD 2>/dev/null)
-    warn "sml-ui · $SMLUI_BEHIND commit(s) atrás de origin/main (branch: $SMLUI_BRANCH)"
-    git -C "$SML_UI" log --oneline HEAD..origin/main 2>/dev/null | head -4 | sed 's/^/      · /'
-    # Auto fast-forward · mantém o DS sempre atual sem prompt (o Nutshell consome o
-    # .yalc buildado daqui · branch defasada = risco de desenhar contra componente
-    # velho). Só FF: nunca cria merge commit nem arrisca conflito. Guarda dupla:
-    #  - árvore com mudança em arquivo RASTREADO → pula (não mexe em WIP do sml-ui);
-    #    untracked (ex backup .patch) não bloqueia · FF não os toca.
-    #  - não-FF (branch tem commit local) → pula e instrui merge manual.
-    if [ -n "$(git -C "$SML_UI" status --porcelain --untracked-files=no 2>/dev/null)" ]; then
-      warn "sml-ui · há mudança não commitada (arquivo rastreado) · auto-merge pulado · faça manual em $SML_UI"
-    elif git -C "$SML_UI" merge --ff-only origin/main >/dev/null 2>&1; then
-      ok "sml-ui · fast-forward pra origin/main aplicado"
-      FORCE_YALC_REBUILD=1   # 1b rebuilda+publica o dist novo sem perguntar
-    else
-      warn "sml-ui · não é fast-forward (commits locais na branch?) · merge manual: cd $SML_UI && git merge origin/main"
-    fi
-  fi
-fi
-
-# --- Nutshell (este repo) · auto-merge origin/main, mas SÓ atrás de auto-stash ---
-# Por que auto-stash em vez de setup:clean+merge direto:
-#  - O stash é o PONTO DE RESTAURAÇÃO. WIP não-commitado não tem reflog · se o merge der
-#    errado, o stash é a única rede. setup:clean sozinho mexia no package.json sem salvar
-#    nada recuperável.
-#  - --include-untracked protege arquivos novos (prototype/, HTMLs, *.tsx) de colisão de
-#    path com commit do main · sem isso o merge abortaria nesses casos.
-#  - Stashar o package.json do yalc já o reverte pro semver commitado · limpa a árvore pro
-#    merge sem precisar do setup:clean. O pop reativa o yalc (package.json + .yalc intactos,
-#    node_modules nunca é tocado).
-# Conflito no merge → abort (árvore volta ao pré-merge, WIP volta no pop). Conflito no pop →
-# WIP fica retido no stash, só avisa. Em nenhum caminho o WIP é perdido.
-if [ -d "$ROOT/.git" ]; then
-  NUT_BEHIND=$(git_behind_main "$ROOT" || echo "")
-  NUT_BRANCH=$(git -C "$ROOT" rev-parse --abbrev-ref HEAD 2>/dev/null)
-  if [ -z "$NUT_BEHIND" ]; then
-    warn "Nutshell · fetch falhou ou sem origin/main · skip"
-  elif [ "$NUT_BEHIND" = "0" ]; then
-    ok "Nutshell · atualizado com origin/main"
-  elif [ "$NUT_BRANCH" = "HEAD" ]; then
-    warn "Nutshell · HEAD destacado · auto-merge pulado · faça checkout de uma branch"
-  else
-    warn "Nutshell · $NUT_BEHIND commit(s) atrás de origin/main (branch: $NUT_BRANCH) · auto-merge"
-    git -C "$ROOT" log --oneline HEAD..origin/main 2>/dev/null | head -4 | sed 's/^/      · /'
-    NUT_STASHED=0
-    NUT_CAN_MERGE=1
-    if [ -n "$(git -C "$ROOT" status --porcelain)" ]; then
-      if git -C "$ROOT" stash push --include-untracked -m "dev-wake auto-merge WIP" >/dev/null 2>&1; then
-        NUT_STASHED=1
-        ok "Nutshell · WIP guardado no stash (rede de segurança)"
-      else
-        err "Nutshell · auto-stash falhou · merge cancelado (WIP intacto)"
-        NUT_CAN_MERGE=0
-      fi
-    fi
-    if [ "$NUT_CAN_MERGE" = 1 ]; then
-      if git -C "$ROOT" merge origin/main --no-edit >/dev/null 2>&1; then
-        ok "Nutshell · merge ok ($NUT_BEHIND commit(s) trazidos)"
-      else
-        git -C "$ROOT" merge --abort >/dev/null 2>&1
-        err "Nutshell · merge conflitou · abortado (árvore intacta)"
-      fi
-      if [ "$NUT_STASHED" = 1 ]; then
-        if git -C "$ROOT" stash pop >/dev/null 2>&1; then
-          ok "Nutshell · WIP restaurado (yalc reativado)"
-        else
-          warn "Nutshell · stash pop conflitou · WIP retido e seguro no stash · resolva com 'git stash pop'"
-        fi
-      fi
-    fi
-  fi
-fi
-
 # === 1b. Sync sml-ui → yalc (só em modo yalc, com sml-ui presente) ===
 # Detecta se source do sml-ui mudou desde o último publish pro .yalc.
 # Sem isso: edita CSS no sml-ui, NutBook (HMR sobre source) atualiza, mas
@@ -313,7 +182,7 @@ if [ "$IS_YALC_MODE" = true ] && [ -f "$SML_UI/package.json" ]; then
       printf "    \033[2mOpções:\033[0m\n"
       printf "      \033[1mY\033[0m · rebuild sml-ui (build:tokens + build:components) + yalc push · Nutshell pega dist novo\n"
       printf "      \033[1mN\033[0m · skip · Nutshell consome o .yalc defasado (HMR não pega mudança)\n"
-      if [ "${FORCE_YALC_REBUILD:-0}" = 1 ] || ask "Rebuild + yalc push agora? (~30s)" "Y"; then
+      if ask "Rebuild + yalc push agora? (~30s)" "Y"; then
         if (cd "$SML_UI" && pnpm build:tokens && pnpm build:components) >/dev/null 2>&1; then
           ok "build sml-ui ok"
           PUSH_FAIL=0
@@ -338,36 +207,51 @@ fi
 # Timeout · install não devia passar de 120s · se passar, store/lockfile inconsistente.
 # Sem --silent · com output, dá pra ver se trava em network/registry/peer resolution.
 step "Dependências do Nutshell"
-# Output vai pra tela E pro log · o log é o que deixa distinguir ERESOLVE (peer
-# dependency) de 401 (auth). Sem isso o script culpava o token pra qualquer
-# falha, e o dev ia rodar `npm run setup` atrás de um problema que é de pin.
-INSTALL_LOG="$(mktemp -t nutshell-install-XXXXXX.log)"
-# rc vem de PIPESTATUS[0] (o npm), não do pipeline · `| tee` sempre sai 0, então
-# testar o `if` direto no pipe engoliria a falha. Explícito aqui pra não depender
-# do `set -o pipefail` do topo do arquivo.
-run_with_timeout 120 npm install --no-audit --no-fund 2>&1 | tee "$INSTALL_LOG"
+
+# Fail fast · package.json quebrado mata o install com uma mensagem que não diz a
+# causa. Aconteceu de verdade: um `git stash pop` conflitado deixou marcadores de
+# conflito no arquivo, o npm morreu com EJSONPARSE e o wake acusou "token
+# expirou" · o dev foi caçar problema de auth que não existia.
+if grep -q '^<<<<<<< \|^>>>>>>> ' package.json; then
+  err "package.json tem marcador de conflito de merge · NÃO é problema de auth"
+  err "Resolva o conflito e rode de novo (ex.: git checkout --ours package.json)"
+  exit 12
+fi
+if ! node -e 'JSON.parse(require("fs").readFileSync("package.json","utf8"))' 2>/dev/null; then
+  err "package.json não é JSON válido · corrija antes do install"
+  exit 12
+fi
+
+# Guarda a saída pra classificar a falha · adivinhar a causa foi o defeito
+# anterior. O `tee` mantém o output na tela; o exit code vem do PIPESTATUS,
+# senão o status lido seria o do próprio tee.
+install_log="$(mktemp)"
+timeout 120 npm install --no-audit --no-fund 2>&1 | tee "$install_log"
 rc=${PIPESTATUS[0]}
+
 if [ "$rc" -eq 0 ]; then
   ok "deps Nutshell ok"
-  rm -f "$INSTALL_LOG"
+  rm -f "$install_log"
 else
   if [ "$rc" -eq 124 ]; then
     err "npm install excedeu 120s · ambiente inconsistente"
     err "Tenta limpar: rm -rf node_modules package-lock.json && npm install"
-    rm -f "$INSTALL_LOG"
-    exit 12
-  fi
-  # ERESOLVE não é falta de auth · o conserto é no package.json de quem declarou
-  # o pin incompatível (tipicamente o @smartleader/ui), não no setup.
-  if grep -q "ERESOLVE" "$INSTALL_LOG" 2>/dev/null; then
+  elif grep -qE "E401|ENEEDAUTH|401 Unauthorized|403 Forbidden" "$install_log"; then
+    err "npm install falhou na AUTENTICAÇÃO dos pacotes @smartleader/* · rode 'npm run setup'"
+  elif grep -q "EJSONPARSE" "$install_log"; then
+    err "npm install falhou porque um JSON do projeto está inválido · veja o caminho no erro acima"
+  elif grep -q "ERESOLVE" "$install_log"; then
+    # ERESOLVE não é falta de auth · o conserto é no package.json de quem declarou
+    # o pin incompatível (tipicamente o @smartleader/ui), não no setup.
     err "npm install falhou por conflito de peer dependency (ERESOLVE) · NÃO é auth"
     err "Veja no output acima qual pacote colide · o conserto é no package.json"
     err "de quem declara o pin. Detalhes em .nutshell/conventions/sml-ui-consumer.md"
-    rm -f "$INSTALL_LOG"
+    rm -f "$install_log"
     exit 13
+  else
+    err "npm install falhou (exit $rc) · a causa está no erro acima"
   fi
-  rm -f "$INSTALL_LOG"
-  err "npm install falhou (exit $rc) · token expirou? Rode 'npm run setup'"
+  rm -f "$install_log"
   exit 12
 fi
 
@@ -381,7 +265,7 @@ else
   # setsid + < /dev/null + disown · destacha 100% do shell parent · SIGTERM
   # do terminal pai (ex fechar janela WSL2) não propaga pro process group.
   NODE_OPTIONS="--max-old-space-size=4096" \
-    $DETACH npm run dev > "$NUTSHELL_LOG" 2>&1 < /dev/null &
+    setsid nohup npm run dev > "$NUTSHELL_LOG" 2>&1 < /dev/null &
   NUTSHELL_RUN_PID=$!
   echo "$NUTSHELL_RUN_PID" > "$NUTSHELL_PID"
   disown "$NUTSHELL_RUN_PID" 2>/dev/null || true

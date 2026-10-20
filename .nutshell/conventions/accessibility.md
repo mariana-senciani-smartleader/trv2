@@ -22,3 +22,13 @@ related: [component-checklist.md, forms.md]
 - **Segmented control**: `role="tablist"` no container + `role="tab"` + `aria-selected` em cada opção. Ver [../patterns/segmented-control.md](../patterns/segmented-control.md).
 - **Modal**: fecha com Escape, trap de foco dentro do container.
 - **Dropdown**: fecha ao clicar fora e ao pressionar Escape.
+
+## Medição
+
+Linha de base por tela em
+[../references/a11y-audit-2026-09-08.md](../references/a11y-audit-2026-09-08.md),
+medida com `scripts/a11y-probe.js` (cola no console do browser, roda `a11y()`).
+
+Não é guardrail · a11y de contraste sobre foto não tem veredito automático, e
+transformar isso em check de build produziria vermelho que ninguém consegue
+resolver. A sonda separa o que é medível do que precisa de olho.
