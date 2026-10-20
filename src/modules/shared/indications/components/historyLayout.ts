@@ -11,7 +11,7 @@
  */
 
 /** Colunas de largura fixa: Relação, Status, Validado por, Aceite e Histórico. */
-export const FIXED_WIDTHS = { relation: 110, status: 150, decision: 120, acceptance: 160, history: 100 } as const;
+export const FIXED_WIDTHS = { relation: 110, status: 150, decision: 130, acceptance: 160, history: 100 } as const;
 
 const FIXED_TOTAL = Object.values(FIXED_WIDTHS).reduce((sum, width) => sum + width, 0);
 
