@@ -14,6 +14,7 @@ import {
   type EvaluationsTab,
 } from './paths';
 import EvaluationDetailView from './views/EvaluationDetailView';
+import IndicationsValidationView from './indications/views/IndicationsValidationView';
 import styles from './PerformanceModule.module.css';
 
 /**
@@ -79,6 +80,9 @@ function PerformanceHome({ evaluationsTab = 'cycle' }: { evaluationsTab?: Evalua
  * aberta (`evaluations/:evaluationId/…`) é a página "Relatórios: {nome}" com a
  * dashboard. `evaluations/reports` é estático e vence o `:evaluationId`.
  *
+ * `evaluations/:evaluationId/indications` é a Validação das Indicações (admin e
+ * líder), mais específica que a página da avaliação.
+ *
  * Gestor: só a página da avaliação, na visão dele · a lista dele é a "Avaliação
  * Formal" do módulo de PDI, que o `App` serve em `/performance/evaluations`.
  */
@@ -86,6 +90,7 @@ export default function PerformanceModule({ viewer = 'admin' }: { viewer?: 'admi
   if (viewer === 'leader') {
     return (
       <Routes>
+        <Route path="evaluations/:evaluationId/indications" element={<IndicationsValidationView viewer="leader" />} />
         <Route path="evaluations/:evaluationId/*" element={<EvaluationDetailView viewer="leader" />} />
         <Route path="*" element={<Navigate to={evaluationsTabPath('cycle')} replace />} />
       </Routes>
@@ -94,6 +99,7 @@ export default function PerformanceModule({ viewer = 'admin' }: { viewer?: 'admi
   return (
     <Routes>
       <Route path="evaluations/reports" element={<PerformanceHome evaluationsTab="reports" />} />
+      <Route path="evaluations/:evaluationId/indications" element={<IndicationsValidationView />} />
       <Route path="evaluations/:evaluationId/*" element={<EvaluationDetailView />} />
       <Route path="*" element={<PerformanceHome />} />
     </Routes>

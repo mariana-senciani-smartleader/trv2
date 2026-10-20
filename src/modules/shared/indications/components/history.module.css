@@ -1,0 +1,224 @@
+/* Nova · histórico de indicações (card 86abjq1m4). Só tokens. */
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+  margin-bottom: var(--sl-spacing-2xl);
+}
+
+/* Encolhe até 200px para a toolbar caber em uma linha a 1200px (revisão de DS
+   do PR #98) e não passa de 420px em tela grande. */
+.search {
+  flex: 1 1 0;
+  min-width: 200px;
+  max-width: 420px;
+}
+
+.pendingTotal {
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+  white-space: nowrap;
+}
+
+.toolbarEnd {
+  margin-left: auto;
+}
+
+.groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-2xl);
+  margin-top: var(--sl-spacing-2xl);
+}
+
+.empty {
+  padding: var(--sl-spacing-4xl) 0;
+}
+
+.pagination {
+  margin-top: var(--sl-spacing-2xl);
+}
+
+.groupHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-spacing-lg);
+  padding: var(--sl-spacing-lg) var(--sl-spacing-xl);
+}
+
+.groupWho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  min-width: 0;
+}
+
+.groupText {
+  display: flex;
+  flex-direction: column;
+  margin-right: var(--sl-spacing-sm);
+}
+
+.groupName {
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.groupActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sl-spacing-sm);
+}
+
+.muted {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+}
+
+.person {
+  display: inline-flex;
+  min-width: 130px;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+}
+
+.personText {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Nome completo, sem reticências · é o que distingue homônimos. */
+.personName {
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.personMeta {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+}
+
+.status {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+}
+
+.decision {
+  display: flex;
+  flex-direction: column;
+}
+
+.actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+}
+
+.limit {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+  font-size: var(--sl-text-xs);
+  color: var(--sl-error-500);
+}
+
+.timeline {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+  padding: var(--sl-spacing-lg);
+}
+
+.timelineTitle {
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.timelineList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+  margin: 0;
+  padding: 0 0 0 var(--sl-spacing-lg);
+  border-left: 2px solid var(--sl-border-secondary);
+  list-style: none;
+}
+
+.timelineItem {
+  display: flex;
+  flex-direction: column;
+}
+
+.timelineEvent {
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-secondary);
+}
+
+/* Modal de desfazer rejeição · aceitos do avaliado gerenciados ali mesmo. */
+.manage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-lg);
+}
+
+.manageTitle {
+  /* Respiro extra entre o aviso e a lista · separa o alerta do bloco que se gerencia. */
+  margin-top: var(--sl-spacing-lg);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.managedList {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+  list-style: none;
+}
+
+.managedRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-spacing-lg);
+  padding: var(--sl-spacing-lg) var(--sl-spacing-xl);
+  border-bottom: 1px solid var(--sl-border-secondary);
+}
+
+.managedRow:last-child {
+  border-bottom: none;
+}
+
+.managedSide {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+}
+
+/* Filtros aplicados pelo Filtro Smart · uma tag removível por valor. */
+.activeFilters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  margin: calc(var(--sl-spacing-2xl) * -1 + var(--sl-spacing-md)) 0 var(--sl-spacing-2xl);
+}
+
+.activeFiltersLabel {
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-secondary);
+}

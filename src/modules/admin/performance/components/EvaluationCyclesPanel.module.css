@@ -75,3 +75,27 @@
 .cellControl {
   display: inline-flex;
 }
+
+/* Coluna Indicações · ícone + pill com as pessoas que indicaram (abre a validação). */
+.nominationsLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+  padding: var(--sl-spacing-xs);
+  border-radius: var(--sl-radius-md);
+  color: var(--sl-text-secondary);
+  text-decoration: none;
+}
+
+.nominationsLink:hover {
+  background: var(--sl-bg-secondary);
+}
+
+.nominationsLink:focus-visible {
+  outline: 2px solid var(--sl-brand-600);
+  outline-offset: 2px;
+}
+
+.noNominations {
+  color: var(--sl-text-quaternary);
+}

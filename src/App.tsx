@@ -6,6 +6,7 @@ import InicioModule from './modules/shared/inicio';
 import HierarquiaModule from './modules/shared/hierarquia';
 import ProfileModule from './modules/shared/profile';
 import TeamModule from './modules/shared/team';
+import TurnoverModule from './modules/shared/turnover';
 import SurveysModule from './modules/shared/surveys';
 import SmartAppsModule from './modules/admin/smartapps';
 import TreinamentoModule from './modules/admin/treinamento';
@@ -97,6 +98,7 @@ function ModuleRoutes() {
       <Route path="/home" element={<InicioModule />} />
       <Route path="/org-chart" element={<HierarquiaModule />} />
       <Route path="/team/employees" element={<TeamModule />} />
+      <Route path="/team/turnover" element={<TurnoverModule />} />
       <Route path="/team/org-chart" element={<HierarquiaModule />} />
       <Route path="/team/recruitment" element={<RecrutamentoModule />} />
       <Route path="/training/*" element={<TrainingRoute />} />
