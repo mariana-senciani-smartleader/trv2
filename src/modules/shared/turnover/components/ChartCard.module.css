@@ -1,0 +1,77 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--sl-bg-primary);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+}
+
+.header {
+  padding: var(--sl-spacing-2xl) var(--sl-spacing-3xl);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--sl-font-family-display);
+  font-size: var(--sl-text-lg);
+  line-height: 28px;
+  font-weight: var(--sl-font-weight-title, var(--sl-font-semibold));
+  color: var(--sl-text-primary);
+}
+
+/* Controles alinhados à direita, entre hairlines · como a barra do legado. */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+  padding: var(--sl-spacing-lg) var(--sl-spacing-3xl);
+  border-top: 1px solid var(--sl-border-secondary);
+}
+
+.body {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: var(--sl-spacing-2xl) var(--sl-spacing-3xl) var(--sl-spacing-3xl);
+  border-top: 1px solid var(--sl-border-secondary);
+}
+
+.footer {
+  display: flex;
+  justify-content: space-around;
+  flex-wrap: wrap;
+  gap: var(--sl-spacing-3xl);
+  padding: var(--sl-spacing-xl) var(--sl-spacing-3xl);
+  background: var(--sl-bg-secondary);
+  border-top: 1px solid var(--sl-border-secondary);
+  border-radius: 0 0 var(--sl-radius-xl) var(--sl-radius-xl);
+}
+
+.metric {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+  text-align: center;
+}
+
+.metricLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+  font-size: var(--sl-text-sm);
+  line-height: 20px;
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-tertiary);
+}
+
+.metricValue {
+  font-family: var(--sl-font-family-display);
+  font-size: var(--sl-display-xs);
+  line-height: 32px;
+  font-weight: var(--sl-font-weight-title, var(--sl-font-semibold));
+  color: var(--sl-text-primary);
+  font-variant-numeric: tabular-nums;
+}
