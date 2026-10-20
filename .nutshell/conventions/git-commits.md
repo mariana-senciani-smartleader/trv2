@@ -3,7 +3,7 @@ title: Git commits · padrão
 updated: 2026-04-18
 author: allan
 tags: [conventions, git, commits]
-related: [copy.md]
+related: [copy.md, pull-requests.md]
 ---
 
 # Git commits
@@ -34,3 +34,7 @@ Exemplo ruim:
 ```
 feat: multi-account switching — dev mode — profile-based navigation
 ```
+
+## Pull requests
+
+A descrição de PR segue o modelo de [pull-requests.md](pull-requests.md).

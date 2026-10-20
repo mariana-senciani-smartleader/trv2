@@ -12,7 +12,7 @@ Réplica da UI de produção em que o avaliado indica quem gostaria que o avalia
 É a baseline, sem melhorias. O mapa fiel da produção (ng-app + api-smartleader, textos literais, payloads e bugs) está em
 [performance-indications-production.md](performance-indications-production.md).
 
-Código em `src/modules/admin/performance/indications/`. Branch `feat/performance-evaluation-indications`, worktree
+Código em `src/modules/shared/indications/` (tipos, dados, regras e componentes, usados pelo admin e pelo PDI do colaborador); a página de validação fica em `src/modules/admin/performance/indications/views/`. Branch `feat/performance-evaluation-indications`, worktree
 `nutshell-wt-indications`, porta 5189.
 
 ## Onde aparece
@@ -30,7 +30,8 @@ Código em `src/modules/admin/performance/indications/`. Branch `feat/performanc
 - `rules/indications.ts`: regras puras (períodos, célula da lista, `preIndication`, indicáveis, seleção, validação, carimbos). É o que o port copia.
 - `data/store.ts`: store em memória compartilhado pelos três perfis (`useSyncExternalStore`). Datas do seed relativas a hoje, para os períodos seguirem abertos.
 - `data/people.ts`: o cliente inteiro (20 pessoas). A Julia Roberts é a usuária logada nas visões de colaborador e líder, como no mock do PDI.
-- `components/IndicationsModal.tsx`, `PreIndicationsModal.tsx`, `IndicationCell.tsx`, `IndicationPeriod.tsx`, `IndicatorCard.tsx`.
+- `components/IndicationsModal.tsx`, `PreIndicationsModal.tsx`, `IndicationCell.tsx`, `IndicationPeriod.tsx`, `IndicationsHistory.tsx`, `SmartFilterSheet.tsx`.
+- `feedback.ts` (contrato do toast, que entra por prop) e `paths.ts` (rota da validação, pelo registry). Assim `shared/indications` não importa nada de `admin/` nem de `collaborator/`.
 - `views/IndicationsValidationView.tsx`: mesma página para admin (todos) e líder (só liderados diretos; com "Apenas Administradores" o líder não entra).
 
 ## Cenários do seed
@@ -88,7 +89,7 @@ A busca cobre avaliado e indicado: nome, cargo, área, unidade, matrícula e e-m
 - "Remover" sai da Nova. Ele era o beco sem saída da produção: apagava a rejeição e ela não podia mais ser revertida.
 
 Regras novas, puras, em `rules/indications.ts`:
-- `relationOf`, `historyGroups`, `statusCounts`;
+- `relationOf`, `historyGroups`;
 - `historyPermissions`, `slotsAfterUndo`;
 - `EVENT_LABELS`, `detailLine`.
 
@@ -110,24 +111,40 @@ As três primeiras recortam o bloco (o avaliado); as duas últimas recortam a li
 **Como se comporta:**
 - O filtro mora na URL (`?area=…&unit=…&leader=…&relation=…&seen=seen-only`).
 - Cada valor aplicado vira uma tag removível acima da tabela, com o link "Limpar filtros".
-- Tabela, abas de status, contagens e paginação respeitam o recorte.
+- Tabela, abas de status e paginação respeitam o recorte.
 
-**Por que não o `SmartFilter` do @smartleader/ui:** o componente legado está com o CSS quebrado nas versões publicadas (0.27.2 e 0.28.0), com tokens que não existem mais. A correção (commit `ab24baa` do sml-ui) não chegou à main. Quando o PR #83 entrar, a cópia daqui e a de Metas viram uma só.
+**Por que não o `SmartFilter` do @smartleader/ui:** o componente legado está com o CSS quebrado nas versões publicadas (0.27.2 e 0.28.0), com tokens que não existem mais. A correção (commit `ab24baa` do sml-ui) não chegou à main. O pedido de um Smart Filter composto no DS está em `.sml-ui-pending/2026-10-20-smart-filter-composite.md`; quando ele sair, as cópias do #83, do #98 e do #102 viram o componente do pacote.
 
-## Alerta de avaliação cruzada (card 86ajjhzty · 19/10/2026)
+## Revisão de DS do PR #98 (20/10/2026)
 
-Branch `feat/alerta-cruzamento-indicacoes`, montada em cima desta (merge da PR #98). HU no card, épico Indicações 2.0 (86a2ea639), decisão D8: só alerta, nunca bloqueia, e só o ciclo atual conta.
+Ajustes pedidos pelo Bruno para a tela caber em 1200px:
+- **Toolbar em uma linha:** a busca encolhe até caber (`flex: 1`, entre 200px e 420px; sem o teto ela esticava em tela grande), com o texto "Buscar nome, cargo ou matrícula" para não cortar a 1200px e o `SegmentedControl` de status perdeu as contagens. As pendências seguem no cabeçalho de cada avaliado.
+- **Coluna Indicado no padrão do sistema:** avatar, nome e, embaixo, "Cargo, Setor" (`roleLine`, o mesmo da modal "Indicações"). E-mail, matrícula e líder continuam no tooltip.
+- **Unidade no lugar de Área · Unidade:** a área é o setor, que já aparece no Indicado.
+- **Tabela responsiva, sem rolagem horizontal:** as larguras saem de `components/historyLayout.ts`, calculadas sobre a largura da área das tabelas (medida com `ResizeObserver`), e são as mesmas em todas as caixas, então as colunas ficam alinhadas entre os avaliados.
+  - Com a grade a partir de 1110px: "Matrícula" (110px) e "Unidade" separadas; a sobra vai para Unidade (25%), "Validado por" (15%, até 170px, para nome e data caberem em duas linhas) e Indicado (o resto exato).
+  - Abaixo disso: "Matrícula · Unidade" com 120px e "Validado por" com 130px, para o Indicado ficar com o máximo.
+  - Fixas, nesta ordem depois de Relação: Relação 110, Status 150, Aceite 160, Histórico 100. São o mínimo do maior conteúdo mais 48px de padding: o badge "Avaliado ciente" (101px) segura o Status, "Autoavaliação" segura a Relação e "Desfazer" (107px) segura o Aceite. Coluna mais estreita que o conteúdo cresce só na caixa em que ele aparece e desalinha as tabelas.
+  - O Indicado fica com o resto exato, porque pixel sobrando o navegador espalha diferente em cada tabela.
+  - Medido contra a versão revisada pelo Bruno: a 1200px, 979px de grade, Indicado com 209px, linha média de 101px (era 95px com rolagem) e lista com 3297px (era 3257). A 1850px, linha média de 67px (era 89) e lista com 2405px (era 2873).
+- **Pendentes ao lado das abas:** as abas de status não têm contagem (para a toolbar caber em 1200px); o total de pendentes do recorte atual (busca e Filtro Smart) aparece como texto ao lado, "12 pendentes" ou "Sem pendências".
+- **Aceite mais estreito:** os botões de reversão passaram a "Desfazer", com "Desfazer rejeição" ou "Desfazer aceite" no tooltip e no `aria-label`.
+- Ícones dos botões do Sheet em 20px, que é da escala.
+
+## Alerta de avaliação cruzada (card 86ajjhzty · 19 e 20/10/2026)
+
+Branch `feat/alerta-cruzamento-indicacoes`, montada em cima desta (merges da PR #98 em 19/10 e, depois da revisão de DS, em 20/10). Os nossos arquivos seguiram o módulo para `src/modules/shared/indications/`. HU no card, épico Indicações 2.0 (86a2ea639), decisão D8: só alerta, nunca bloqueia, e só o ciclo atual conta.
 
 **Avaliação cruzada** = o avaliado já avalia o indicado nesta avaliação. Vale qualquer par avaliador × avaliado (hierarquia, configuração do ciclo, carga ou indicação inversa já aceita, que vira par) e também a indicação inversa ainda pendente (os dois se indicaram). É o sentido oposto do "já é avaliador" da produção (`alreadyEvaluator`: o indicado já avalia o avaliado).
 
 **Na tabela:**
-- Coluna **Indicado:** selo cinza "Já é avaliador" sempre na linha de baixo, alinhado com o texto (abaixo da matrícula), qualquer que seja o tamanho do nome e da tela. Fica fora do tooltip da pessoa, pra os dois não abrirem juntos.
+- Coluna **Indicado:** selo cinza "Já é avaliador" sempre na linha de baixo, alinhado com o texto (abaixo do "Cargo, Setor"), qualquer que seja o tamanho do nome e da tela. Fica fora do tooltip da pessoa, pra os dois não abrirem juntos.
 - Coluna **Status:** selo amarelo "Avaliação cruzada" ao lado do status, em qualquer situação (pendente, aceita ou rejeitada), pra quem desfaz também ver.
 - Os dois selos (`components/WarningFlag.tsx`) mostram o detalhe no tooltip do DS no hover e no foco pelo teclado. O tooltip não liga `aria-describedby`, então o detalhe também vai como texto só pra leitor de tela.
 
-**Filtro de status:** as abas Todas / Pendentes / Aceitas / Rejeitadas viraram um `Select` (um status por vez, com a contagem no rótulo) e ganharam a opção **Avaliação cruzada**, que mostra só as linhas com cruzamento, em qualquer status (`statusFilteredGroups` / `statusFilterCounts` em `rules/crossEvaluation.ts`). O cruzamento sai da avaliação inteira, não do recorte do Filtro Smart.
+**Filtro de status:** as abas Todas / Pendentes / Aceitas / Rejeitadas viraram um `Select` no lugar do `SegmentedControl` (um status por vez; a contagem fica dentro das opções, então não ocupa a toolbar, e o "N pendentes" da revisão de DS continua ao lado) e ganharam a opção **Avaliação cruzada**, que mostra só as linhas com cruzamento, em qualquer status (`statusFilteredGroups` / `statusFilterCounts` em `rules/crossEvaluation.ts`). O cruzamento sai da avaliação inteira, não do recorte do Filtro Smart.
 
-**Largura do selo:** a coluna Status passou de 160px para 196px, e o selo fica numa casca com `flex-shrink: 0`. O `Badge` do DS espremido perde o padding e o texto encosta na borda (pendência em `.sml-ui-pending/2026-10-19-badge-icon-shrinks.md`).
+**Largura do selo:** a coluna Status fixa passou de 150px para 184px (`FIXED_WIDTHS.status` em `historyLayout.ts`: o selo tem 135px + 48px de padding), e o selo fica numa casca com `flex-shrink: 0`. O `Badge` do DS espremido perde o padding e o texto encosta na borda (pendência em `.sml-ui-pending/2026-10-19-badge-icon-shrinks.md`).
 
 **No aceite:**
 - Aceitar com cruzamento abre "Aceitar indicação com avaliação cruzada?" ("Aceitar mesmo assim"). Quando o "já é avaliador" também vale, o "Aprovar indicação?" da produção vira essa mesma confirmação, citando os dois.

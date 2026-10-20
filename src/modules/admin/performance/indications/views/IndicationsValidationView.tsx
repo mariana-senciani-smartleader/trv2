@@ -4,11 +4,12 @@ import { ToastProvider } from '../../../../collaborator/pdi/components/Toast/Toa
 import { EVALUATIONS } from '../../data/evaluations';
 import { evaluationsTabPath } from '../../paths';
 import { todayIso } from '../../rules/dashboard';
-import { IndicationsHistory } from '../components/IndicationsHistory';
-import { ADMIN_NAME, ME_ID, findPerson } from '../data/people';
-import { useIndications } from '../data/store';
-import { validationWindow, type Validator } from '../rules/indications';
-import styles from '../components/indications.module.css';
+import { IndicationsHistory } from '../../../../shared/indications/components/IndicationsHistory';
+import { ADMIN_NAME, ME_ID, findPerson } from '../../../../shared/indications/data/people';
+import { useIndications } from '../../../../shared/indications/data/store';
+import { validationWindow, type Validator } from '../../../../shared/indications/rules/indications';
+import { useToast } from '../../../../collaborator/pdi/hooks/useToast';
+import styles from './validation.module.css';
 
 /**
  * "Validação das Indicações" · na produção é um drawer de tela cheia
@@ -20,6 +21,7 @@ function ValidationContent({ viewer }: { viewer: 'admin' | 'leader' }) {
   const { evaluationId = '' } = useParams();
   const navigate = useNavigate();
   const data = useIndications(evaluationId);
+  const toast = useToast();
 
   const evaluation = EVALUATIONS.find((item) => item.id === evaluationId);
   const backPath = evaluationsTabPath('cycle');
@@ -56,6 +58,7 @@ function ValidationContent({ viewer }: { viewer: 'admin' | 'leader' }) {
             validator={validator}
             period={validationWindow(data.config, todayIso(new Date()))}
             evaluationActive={evaluation.active}
+            toast={toast}
           />
         </ContentContainer>
       </div>

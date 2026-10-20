@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { Alert, Avatar, Button, Checkbox, EmptyState, Icon, Input, Modal, Tooltip } from '@smartleader/ui';
-import { useToast } from '../../../../collaborator/pdi/hooks/useToast';
 import { PEOPLE, findPerson } from '../data/people';
 import { nextIndicationId, nowStamp, updateIndications, useIndications } from '../data/store';
 import {
@@ -16,6 +15,7 @@ import {
   saveMyIndication,
   toggleIndicated,
 } from '../rules/indications';
+import type { IndicationToast } from '../feedback';
 import type { IndicationItem } from '../types';
 import styles from './indications.module.css';
 
@@ -24,6 +24,7 @@ interface IndicationsModalProps {
   me: string;
   today: string;
   onClose: () => void;
+  toast: IndicationToast;
 }
 
 const STATUS_LABEL = { accepted: 'Aprovado', rejected: 'Rejeitado', pending: 'Aguardando' } as const;
@@ -35,8 +36,7 @@ const STATUS_LABEL = { accepted: 'Aprovado', rejected: 'Rejeitado', pending: 'Ag
  * "Avaliadores" ou a "Mensagem" de quem rejeitou. O rascunho só vai pro store
  * no "Enviar", inclusive o "Entendi".
  */
-export function IndicationsModal({ evaluationId, me, today, onClose }: IndicationsModalProps) {
-  const toast = useToast();
+export function IndicationsModal({ evaluationId, me, today, onClose, toast }: IndicationsModalProps) {
   const data = useIndications(evaluationId);
   const [items, setItems] = useState<IndicationItem[]>(() => (data ? (myIndication(data, me)?.items ?? []) : []));
   const [panel, setPanel] = useState<'evaluators' | 'message'>('evaluators');

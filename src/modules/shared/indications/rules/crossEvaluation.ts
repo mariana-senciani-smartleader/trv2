@@ -14,7 +14,6 @@ import {
   alreadyEvaluator,
   historyGroups,
   relationOf,
-  statusCounts,
   type HistoryGroup,
   type ItemFilter,
   type RelationLabel,
@@ -139,8 +138,15 @@ export function statusFilterCounts(
   people: readonly Person[],
   search: string,
 ): Record<StatusFilter, number> {
+  const items = historyGroups(scoped, validator, people, search, 'all').flatMap((group) => group.items);
   const cross = statusFilteredGroups(scoped, full, validator, people, search, 'cross').flatMap((group) => group.items);
-  return { ...statusCounts(scoped, validator, people, search), cross: cross.length };
+  return {
+    all: items.length,
+    pending: items.filter((item) => item.status === null).length,
+    accepted: items.filter((item) => item.status === 'accepted').length,
+    rejected: items.filter((item) => item.status === 'rejected').length,
+    cross: cross.length,
+  };
 }
 
 /* ── Textos ──────────────────────────────────────────────────────────── */

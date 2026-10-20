@@ -93,6 +93,7 @@ Para entender como essa pasta funciona, leia [README.md](README.md). Para o prot
 - [ESLint](conventions/eslint.md) · regras ativas, política de `eslint-disable`, casos aceitáveis
 - [Forms](conventions/forms.md) · label, name, validação, máscaras
 - [Git commits](conventions/git-commits.md) · prefixos, inglês, descritivos
+- [Pull requests](conventions/pull-requests.md) · modelo obrigatório de descrição: o que foi feito, como acessar por perfil, decisões e o que falta confirmar, fora do escopo, arquivos fora do módulo
 - [Performance](conventions/performance.md) · build rápido, bundle, re-renders
 - [Port handoff](conventions/port-handoff.md) · `PORT.md` e `api-contract.ts`, o que o protótipo entrega a quem implementa
 - [React hooks](conventions/react-hooks.md) · `useEffect`, refs, derived state, `setState` em effect (anti-pattern)

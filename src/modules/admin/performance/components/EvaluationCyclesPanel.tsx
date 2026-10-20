@@ -16,8 +16,8 @@ import {
   type TableColumn,
 } from '@smartleader/ui';
 import { EVALUATIONS, type Evaluation } from '../data/evaluations';
-import { useIndicationsByEvaluation } from '../indications/data/store';
-import { indicatorsCount } from '../indications/rules/indications';
+import { useIndicationsByEvaluation } from '../../../shared/indications/data/store';
+import { indicatorsCount } from '../../../shared/indications/rules/indications';
 import { evaluationIndicationsPath, evaluationResultsPath } from '../paths';
 import {
   STATUS_FILTER_LABELS,
