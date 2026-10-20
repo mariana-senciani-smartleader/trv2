@@ -208,9 +208,13 @@ export default function AppShellConnector({
 
   const avatarSecondaryItems = [
     /* Setup da conta · só admin. É a única porta de entrada do módulo, que não
-       tem item no rail (ver .nutshell/modules/setup.md). */
+       tem item no rail (ver .nutshell/modules/setup.md).
+
+       "Setup" e não "Configurações": o item vizinho é "Configurações da
+       Organização", e dois "Configurações" em sequência não dizem qual é qual
+       (revisão de DS, 2ª rodada). "Setup" é como o módulo se chama. */
     ...(currentProfile === 'admin'
-      ? [{ label: 'Configurações', icon: <Wrench />, onClick: () => navigateTo('setup') }]
+      ? [{ label: 'Setup', icon: <Wrench />, onClick: () => navigateTo('setup') }]
       : []),
     /* Configuração da empresa · só admin (aparência global + padrões). */
     ...(currentProfile === 'admin'

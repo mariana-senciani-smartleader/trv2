@@ -33,11 +33,33 @@
   color: var(--sl-text-quaternary);
 }
 
-.primaryFlag {
-  display: inline-flex;
+/* `wrap` da coluna só libera a quebra entre palavras · um e-mail é uma palavra
+   só, então sem isto ele continua esticando a coluna inteira. */
+.breakAnywhere {
+  overflow-wrap: anywhere;
+}
+
+/* Célula de identidade · nome com o selo de principal ao lado e o usuário
+   embaixo. Três dados numa coluna só, pra tabela caber sem rolagem lateral. */
+.identity {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+/* O selo cai pra linha de baixo quando o nome não divide a largura com ele ·
+   é o que deixa a coluna encolher em telas estreitas em vez de rolar de lado. */
+.identityTop {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
-  color: var(--sl-text-secondary);
+  gap: var(--sl-spacing-sm);
+  min-width: 0;
+}
+
+.primaryBadge {
+  flex-shrink: 0;
 }
 
 .rowActions {

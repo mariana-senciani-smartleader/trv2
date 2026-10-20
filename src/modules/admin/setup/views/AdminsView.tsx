@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react';
 import {
+  Badge,
   Button,
   Icon,
   ModuleHeader,
   Table,
-  Tooltip,
   type SortDirection,
   type TableColumn,
 } from '@smartleader/ui';
@@ -15,7 +15,10 @@ import PermissionsPanel from '../components/PermissionsPanel';
 import type { AdminRow } from '../types';
 import styles from './AdminsView.module.css';
 
-type SortableKey = 'name' | 'username' | 'email';
+/* Sem `username`: o usuário virou a segunda linha da célula de Nome (revisão de
+   DS, 2ª rodada · 7 colunas não cabiam nem a 1440px), e coluna que não existe
+   não tem header pra ordenar por ela. A busca segue casando com o usuário. */
+type SortableKey = 'name' | 'email';
 
 const EMPTY_CELL = '—';
 
@@ -60,13 +63,39 @@ export default function AdminsView() {
       key: 'name',
       header: 'Nome',
       sortable: true,
-      render: (row) => <span className={styles.strong}>{row.name}</span>,
+      wrap: true,
+      /* Nome, o selo de principal ao lado e o usuário embaixo · três dados numa
+         célula só. Eram três colunas, e as sete não cabiam nem a 1440px. */
+      render: (row) => (
+        <span className={styles.identity}>
+          <span className={styles.identityTop}>
+            <span className={styles.strong}>{row.name}</span>
+            {row.isPrimary && (
+              <Badge type="badge-color" color="brand" className={styles.primaryBadge}>
+                Adm principal
+              </Badge>
+            )}
+          </span>
+          <span className={styles.muted}>{row.username}</span>
+        </span>
+      ),
     },
-    { key: 'username', header: 'Usuário', sortable: true, render: (row) => row.username },
-    { key: 'email', header: 'E-mail', sortable: true, render: (row) => row.email },
+    /* `wrap` nas três colunas de texto · a Table é `nowrap` por padrão, e era a
+       coluna de e-mail (um endereço de 39 caracteres, sem ponto de quebra
+       natural) que mais esticava a tabela. Quebrar é melhor que rolar de lado,
+       e melhor que truncar: o endereço inteiro continua legível. */
+    {
+      key: 'email',
+      header: 'E-mail',
+      sortable: true,
+      wrap: true,
+      render: (row) => <span className={styles.breakAnywhere}>{row.email}</span>,
+    },
     {
       key: 'blockedModules',
       header: 'Módulos bloqueados',
+      wrap: true,
+      dense: true,
       render: (row) =>
         row.blockedModules.length > 0 ? (
           row.blockedModules.join(', ')
@@ -77,28 +106,9 @@ export default function AdminsView() {
     {
       key: 'linkedTo',
       header: 'Vinculado a',
+      wrap: true,
+      dense: true,
       render: (row) => row.linkedTo || <span className={styles.muted}>{EMPTY_CELL}</span>,
-    },
-    {
-      key: 'isPrimary',
-      header: 'Adm principal',
-      align: 'center',
-      render: (row) =>
-        row.isPrimary ? (
-          <Tooltip text="Administrador principal" side="top">
-            <span className={styles.primaryFlag}>
-              <Icon
-                name="user-check-01"
-                variant="single"
-                size={18}
-                strokeWidth={1.75}
-                title="Administrador principal"
-              />
-            </span>
-          </Tooltip>
-        ) : (
-          <span className={styles.muted}>{EMPTY_CELL}</span>
-        ),
     },
     {
       key: 'actions',

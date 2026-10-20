@@ -22,18 +22,15 @@
   border-top: 1px solid var(--sl-border-secondary);
 }
 
-/* Mesma coluna que o switch do Toggle ocupa nas linhas de liga-desliga · é o
-   que alinha o começo do texto nos dois tipos de linha. */
+/* Coluna com a largura do track do `Toggle` no tamanho padrão (44px) · como o
+   gap interno do Toggle é o mesmo `--sl-spacing-lg` da `.row`, é isso que faz o
+   texto dos dois tipos de linha começar no mesmo eixo. O quadrado em si é o
+   `FeaturedIcon` do DS, que tem 40px: a escala dele é 32/40/48 e não existe 44,
+   então a coluna fica 4px mais larga que o quadrado. */
 .icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
+  display: flex;
   flex-shrink: 0;
-  border-radius: var(--sl-radius-md);
-  background: var(--sl-brand-50);
-  color: var(--sl-brand-600);
+  width: 44px;
 }
 
 .text {

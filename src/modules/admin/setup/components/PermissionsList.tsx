@@ -1,4 +1,4 @@
-import { Alert, Icon, SectionLabel, Select, Toggle } from '@smartleader/ui';
+import { Alert, FeaturedIcon, Icon, SectionLabel, Select, Toggle } from '@smartleader/ui';
 import { PERMISSION_LEVEL_OPTIONS } from '../data/permissionTabs';
 import type { PermissionItem, PermissionLevel, PermissionSettings, PermissionTab } from '../types';
 import styles from './PermissionsList.module.css';
@@ -37,11 +37,10 @@ export default function PermissionsList({
   function renderRow(item: PermissionItem) {
     if (item.control === 'toggle') {
       return (
-        /* `sm` por dois motivos: o switch fica com 36px, a mesma largura do
-           quadrado de ícone das linhas de nível (o texto das duas começa no
-           mesmo eixo), e o texto cai em 14px, igual ao do `SectionLabel`. */
+        /* Tamanho no padrão do DS · é o mesmo do `DashboardVisibilitySheet` do
+           Desempenho, pra que as duas telas de configuração sejam o mesmo
+           visual (revisão de DS, 2ª rodada). */
         <Toggle
-          size="sm"
           checked={settings.toggles[item.key] ?? false}
           onChange={(checked) => onToggleChange(item.key, checked)}
           label={item.title}
@@ -52,23 +51,22 @@ export default function PermissionsList({
 
     return (
       <>
-        <span className={styles.icon} aria-hidden="true">
-          <Icon name={item.icon} variant="single" size={18} strokeWidth={1.75} />
+        <span className={styles.icon}>
+          <FeaturedIcon size="md" variant="brand" tinted>
+            <Icon name={item.icon} variant="single" size={20} strokeWidth={1.75} />
+          </FeaturedIcon>
         </span>
 
         <SectionLabel
-          id={`permission-${item.key}-label`}
           className={styles.text}
-          size="sm"
           title={item.title}
           supportingText={item.description}
         />
 
-        {/* O Select do DS não aceita aria-label · o grupo empresta o título da
-            linha pro leitor de tela, já que o campo não tem label visível. */}
-        <div className={styles.select} role="group" aria-labelledby={`permission-${item.key}-label`}>
+        <div className={styles.select}>
           <Select
             id={`permission-${item.key}`}
+            ariaLabel={item.title}
             options={PERMISSION_LEVEL_OPTIONS}
             value={settings.levels[item.key] ?? 'allowed'}
             onChange={(value) => {
