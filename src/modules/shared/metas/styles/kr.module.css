@@ -122,12 +122,12 @@
 }
 
 .krIconChild {
-  color: #7a5af8;
+  color: var(--sl-color-componentcolors-purple-500);
 }
 
 /* KR raiz que vive dentro de um OKR de Time · adota o roxo do ramo */
 .krIconTeam {
-  color: #7a5af8;
+  color: var(--sl-color-componentcolors-purple-500);
 }
 
 .krTitle {
@@ -198,7 +198,7 @@
 
 /* Variante team · roxo para OKRs/KRs de time (usado no V4) */
 .miniProgressFillTeam {
-  background-color: #7a5af8;
+  background-color: var(--sl-color-componentcolors-purple-500);
 }
 
 .miniProgressLabel {
@@ -896,8 +896,8 @@
 
 /* Krs pill · variante roxa (KRs dentro de OKR de Time) · sobrescreve cores · mantém o resto */
 .krsPillTeam {
-  background-color: color-mix(in srgb, #7a5af8 10%, var(--sl-bg-primary));
-  color: #7a5af8;
+  background-color: color-mix(in srgb, var(--sl-color-componentcolors-purple-500) 10%, var(--sl-bg-primary));
+  color: var(--sl-color-componentcolors-purple-500);
 }
 
 /* TeamOkr pill · variante roxa de OrgPill · divide team OKRs aninhados em V5 */
@@ -907,8 +907,8 @@
   gap: var(--sl-spacing-sm);
   padding: var(--sl-spacing-xs) var(--sl-spacing-md);
   border-radius: var(--sl-radius-full);
-  background-color: color-mix(in srgb, #7a5af8 10%, var(--sl-bg-primary));
-  color: #7a5af8;
+  background-color: color-mix(in srgb, var(--sl-color-componentcolors-purple-500) 10%, var(--sl-bg-primary));
+  color: var(--sl-color-componentcolors-purple-500);
   font-size: var(--sl-text-xs);
   font-weight: 600;
   letter-spacing: 0.02em;

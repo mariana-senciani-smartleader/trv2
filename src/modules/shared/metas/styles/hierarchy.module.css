@@ -320,7 +320,7 @@
 /* OKR de Time selecionado · tint roxo claro (paralelo ao brand-25 do OKR Org)
    · marca seleção mantendo a identidade violeta do Team */
 .okrCardHeaderSelectedTeam {
-  background-color: color-mix(in srgb, #7a5af8 6%, var(--sl-bg-primary));
+  background-color: color-mix(in srgb, var(--sl-color-componentcolors-purple-500) 6%, var(--sl-bg-primary));
 }
 
 /* V5 · header ativo (OKR pai ou OKR de Time) · zera radius superior · combina com layout row sem chrome */
@@ -378,8 +378,8 @@
 }
 
 .okrIconTeam {
-  background-color: color-mix(in srgb, #7a5af8 10%, var(--sl-bg-primary));
-  color: #7a5af8;
+  background-color: color-mix(in srgb, var(--sl-color-componentcolors-purple-500) 10%, var(--sl-bg-primary));
+  color: var(--sl-color-componentcolors-purple-500);
 }
 
 .okrTitleBlock {
@@ -421,8 +421,8 @@
   flex-shrink: 0;
   padding: 2px 8px;
   border-radius: var(--sl-radius-full);
-  background-color: color-mix(in srgb, #7a5af8 10%, var(--sl-bg-primary));
-  color: #7a5af8;
+  background-color: color-mix(in srgb, var(--sl-color-componentcolors-purple-500) 10%, var(--sl-bg-primary));
+  color: var(--sl-color-componentcolors-purple-500);
   font-size: var(--sl-text-xs);
   font-weight: 500;
   line-height: 16px;
@@ -858,8 +858,8 @@
   gap: var(--sl-spacing-sm);
   padding: var(--sl-spacing-xs) var(--sl-spacing-md);
   border-radius: var(--sl-radius-full);
-  background-color: color-mix(in srgb, #7a5af8 10%, var(--sl-bg-primary));
-  color: #7a5af8;
+  background-color: color-mix(in srgb, var(--sl-color-componentcolors-purple-500) 10%, var(--sl-bg-primary));
+  color: var(--sl-color-componentcolors-purple-500);
   font-size: var(--sl-text-xs);
   font-weight: 600;
   letter-spacing: 0.02em;

@@ -2,23 +2,25 @@
  *
  * Porte do modelo HTML do PO (okr-hierarquia4.html) adequado ao DS: estrutura
  * (bg/borda/texto/radius/spacing) 100% via tokens `var(--sl-*)`; Org usa a
- * família brand (azul). O acento de Time (violeta) NÃO tem token `--sl`
- * dedicado hoje (o metas atual usa #7a5af8 hardcoded em kr.module.css) · até
- * existir um token, mantemos uma paleta LOCAL `--tree-team-*` num único bloco
- * documentado abaixo (light + dark), em vez de espalhar hex pelo arquivo. */
+ * família brand (azul). O acento de Time (violeta) vem do token do DS
+ * `--sl-color-componentcolors-purple-500` (legacy-tokens) · a paleta LOCAL
+ * `--tree-team-*` abaixo deriva dele num bloco só, em vez de espalhar a
+ * referência pelo arquivo. */
 
 .tree {
-  /* Cor de Time · mesma da apresentação Atual (#7a5af8, hardcoded no
-     kr.module.css do V7). Tints derivados via color-mix sobre o bg do tema ·
-     auto-adaptam a light/dark. O acento cheio usa o #7a5af8 puro, igual à Atual. */
-  --tree-team-50: color-mix(in srgb, #7a5af8 8%, var(--sl-bg-primary));
-  --tree-team-100: color-mix(in srgb, #7a5af8 12%, var(--sl-bg-primary));
-  --tree-team-200: color-mix(in srgb, #7a5af8 28%, var(--sl-bg-primary));
-  --tree-team-400: #7a5af8;
-  --tree-team-500: #7a5af8;
-  --tree-team-700: #7a5af8;
-  --tree-team-800: #7a5af8;
-  --tree-team-900: #7a5af8;
+  /* Cor de Time · o token do DS, a mesma cor da apresentação Atual. Tints
+     derivados via color-mix sobre o bg do tema · auto-adaptam a light/dark.
+     O acento cheio usa o token puro. Um alias local (`--tree-team-base`) pra
+     a troca de token no futuro ser numa linha só. */
+  --tree-team-base: var(--sl-color-componentcolors-purple-500);
+  --tree-team-50: color-mix(in srgb, var(--tree-team-base) 8%, var(--sl-bg-primary));
+  --tree-team-100: color-mix(in srgb, var(--tree-team-base) 12%, var(--sl-bg-primary));
+  --tree-team-200: color-mix(in srgb, var(--tree-team-base) 28%, var(--sl-bg-primary));
+  --tree-team-400: var(--tree-team-base);
+  --tree-team-500: var(--tree-team-base);
+  --tree-team-700: var(--tree-team-base);
+  --tree-team-800: var(--tree-team-base);
+  --tree-team-900: var(--tree-team-base);
 
   display: flex;
   flex-direction: column;

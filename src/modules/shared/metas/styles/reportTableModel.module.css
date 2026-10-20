@@ -28,7 +28,7 @@
   background: var(--sl-bg-primary);
   border: 1px solid var(--sl-border-secondary);
   border-radius: var(--sl-radius-md);
-  box-shadow: 0 4px 8px -2px #1018281a, 0 2px 4px -2px #1018280f;
+  box-shadow: var(--sl-shadow-card-hover);
   pointer-events: none;
 }
 
