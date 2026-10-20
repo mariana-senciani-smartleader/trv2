@@ -36,6 +36,7 @@ import {
   reachedLimit,
   relationOf,
   resolveItems,
+  roleLine,
   saveNotification,
   slotsAfterUndo,
   visibleIndications,
@@ -201,7 +202,7 @@ export function IndicationsHistory({ data, validator, period, evaluationActive, 
           <Avatar size="sm" src={person?.avatarUrl} initials={initialsOf(name)} alt={name} />
           <span className={styles.personText}>
             <span className={styles.personName}>{name}</span>
-            <span className={styles.personMeta}>Matrícula {person?.registration ?? '-'}</span>
+            <span className={styles.personMeta}>{roleLine(person)}</span>
           </span>
         </span>
       </Tooltip>
@@ -349,28 +350,28 @@ export function IndicationsHistory({ data, validator, period, evaluationActive, 
 
   /* Grade igual em todas as tabelas (uma por avaliado): as larguras saem de
      `historyLayout`, calculadas sobre a largura da área, e são as mesmas em
-     todas as caixas. Com pouco espaço, Cargo e Área · Unidade viram uma coluna. */
+     todas as caixas. Com pouco espaço, Matrícula e Área · Unidade viram uma coluna. */
   const layout = historyLayout(groupsWidth);
   const placeOf = (row: Row) => {
     const person = findPerson(row.item.indicatedId);
     return `${person?.department ?? '-'} · ${person?.unit ?? '-'}`;
   };
-  const jobRoleOf = (row: Row) => findPerson(row.item.indicatedId)?.jobRole ?? '-';
+  const registrationOf = (row: Row) => findPerson(row.item.indicatedId)?.registration ?? '-';
   const roleColumns: TableColumn<Row>[] =
     layout.kind === 'split'
       ? [
-          { key: 'jobRole', header: 'Cargo', width: layout.jobRole, wrap: true, render: jobRoleOf },
+          { key: 'registration', header: 'Matrícula', width: layout.registration, render: registrationOf },
           { key: 'place', header: 'Área · Unidade', width: layout.place, wrap: true, render: placeOf },
         ]
       : [
           {
             key: 'role',
-            header: 'Cargo · Área',
+            header: 'Matrícula · Área',
             width: layout.role,
             wrap: true,
             render: (row) => (
               <span className={styles.decision}>
-                <span>{jobRoleOf(row)}</span>
+                <span>{registrationOf(row)}</span>
                 <span className={styles.muted}>{placeOf(row)}</span>
               </span>
             ),
