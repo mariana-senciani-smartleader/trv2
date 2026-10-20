@@ -350,29 +350,26 @@ export function IndicationsHistory({ data, validator, period, evaluationActive, 
 
   /* Grade igual em todas as tabelas (uma por avaliado): as larguras saem de
      `historyLayout`, calculadas sobre a largura da área, e são as mesmas em
-     todas as caixas. Com pouco espaço, Matrícula e Área · Unidade viram uma coluna. */
+     todas as caixas. Com pouco espaço, Matrícula e Unidade viram uma coluna. */
   const layout = historyLayout(groupsWidth);
-  const placeOf = (row: Row) => {
-    const person = findPerson(row.item.indicatedId);
-    return `${person?.department ?? '-'} · ${person?.unit ?? '-'}`;
-  };
+  const unitOf = (row: Row) => findPerson(row.item.indicatedId)?.unit ?? '-';
   const registrationOf = (row: Row) => findPerson(row.item.indicatedId)?.registration ?? '-';
   const roleColumns: TableColumn<Row>[] =
     layout.kind === 'split'
       ? [
           { key: 'registration', header: 'Matrícula', width: layout.registration, render: registrationOf },
-          { key: 'place', header: 'Área · Unidade', width: layout.place, wrap: true, render: placeOf },
+          { key: 'unit', header: 'Unidade', width: layout.unit, wrap: true, render: unitOf },
         ]
       : [
           {
             key: 'role',
-            header: 'Matrícula · Área',
+            header: 'Matrícula · Unidade',
             width: layout.role,
             wrap: true,
             render: (row) => (
               <span className={styles.decision}>
                 <span>{registrationOf(row)}</span>
-                <span className={styles.muted}>{placeOf(row)}</span>
+                <span className={styles.muted}>{unitOf(row)}</span>
               </span>
             ),
           },
