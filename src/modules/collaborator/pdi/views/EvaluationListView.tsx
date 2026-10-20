@@ -1,9 +1,12 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Badge, ContentContainer, Icon, ModuleHeader, Select } from '@smartleader/ui';
+import { IndicationCell } from '../../../shared/indications/components/IndicationCell';
+import { IndicationPeriod } from '../../../shared/indications/components/IndicationPeriod';
 import { evaluationResultsPath } from '../../../admin/performance/paths';
 import { EVALUATIONS } from '../data/mock';
 import { useFlow } from '../hooks/useFlow';
+import { useToast } from '../hooks/useToast';
 import styles from './EvaluationListView.module.css';
 
 const TABS = [
@@ -16,6 +19,7 @@ const TABS = [
 export function EvaluationListView() {
   const { goToKanban, relation } = useFlow();
   const navigate = useNavigate();
+  const toast = useToast();
   const [search, setSearch] = useState('');
   const [scope, setScope] = useState('minhas');
   const [status, setStatus] = useState('ativas');
@@ -88,8 +92,14 @@ export function EvaluationListView() {
                 }}
               >
                 <span className={styles.evTitle}>{ev.title}</span>
-                <span className={styles.muted}>{ev.releasePeriod}</span>
-                <span className={styles.muted}>{ev.closePeriod}</span>
+                <span className={styles.muted}>
+                  <IndicationPeriod evaluationId={ev.id} edge="start" />
+                  {ev.releasePeriod}
+                </span>
+                <span className={styles.muted}>
+                  <IndicationPeriod evaluationId={ev.id} edge="end" />
+                  {ev.closePeriod}
+                </span>
                 <span>
                   <Badge type="pill-color" color="success" icon="dot">
                     Liberada
@@ -98,7 +108,9 @@ export function EvaluationListView() {
                 <span className={styles.center}>
                   <strong>{ev.progressLabel}</strong>
                 </span>
-                <span className={`${styles.center} ${styles.muted}`}>- - -</span>
+                <span className={styles.center}>
+                  <IndicationCell evaluationId={ev.id} isLeader={relation === 'leader'} toast={toast} />
+                </span>
                 <span className={styles.center}>
                   {/* Gestor acompanha o ciclo pela dashboard da avaliação (Resultados >
                       Overview, na visão dele) · o colaborador não tem dashboard, como no
