@@ -17,6 +17,13 @@ import type {
   TenureUnit,
 } from '../types';
 
+/** Data local em ISO (`AAAA-MM-DD`) · base dos períodos de indicação e validação. */
+export function todayIso(now: Date): string {
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  return `${now.getFullYear()}-${month}-${day}`;
+}
+
 /* ── Períodos ─────────────────────────────────────────────── */
 
 /** Dentro do período, por dia e inclusivo. Data ausente = fora do período. */
@@ -543,22 +550,6 @@ export function historyGroups(
       return { indication, items };
     })
     .filter((group) => group.items.length > 0);
-}
-
-/** Contagem por status nas abas (respeita a busca, não o filtro). */
-export function statusCounts(
-  data: EvaluationIndications,
-  validator: Validator,
-  people: readonly Person[],
-  search: string,
-): Record<ItemFilter, number> {
-  const items = historyGroups(data, validator, people, search, 'all').flatMap((group) => group.items);
-  return {
-    all: items.length,
-    pending: items.filter((item) => item.status === null).length,
-    accepted: items.filter((item) => item.status === 'accepted').length,
-    rejected: items.filter((item) => item.status === 'rejected').length,
-  };
 }
 
 /**

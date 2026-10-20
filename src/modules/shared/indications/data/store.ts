@@ -8,7 +8,7 @@
  * protótipo, qualquer que seja o dia em que ele roda.
  */
 import { useSyncExternalStore } from 'react';
-import { todayIso } from '../../rules/dashboard';
+import { todayIso } from '../rules/indications';
 import type { EvaluationIndications, EvaluatorPair, Indication, IndicationConfig, IndicationItem } from '../types';
 import { ADMIN_NAME, ME_ID, PEOPLE, findPerson } from './people';
 

@@ -1,4 +1,5 @@
 import { pathForSub } from '../../../config/navigation/routes';
+import { indicationsValidationPath } from '../../shared/indications/paths';
 
 /**
  * Rotas internas do Desempenho (admin) · o prefixo vem do registry
@@ -98,6 +99,4 @@ export function evaluationResultsPath(evaluationId: string, tab: ResultsTab = 'o
 }
 
 /** Validação das indicações da avaliação · drawer de 100% na produção, página aqui. */
-export function evaluationIndicationsPath(evaluationId: string): string {
-  return `${performanceTabPath('evaluations')}/${evaluationId}/indications`;
-}
+export const evaluationIndicationsPath = indicationsValidationPath;

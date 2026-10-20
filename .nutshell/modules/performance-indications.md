@@ -12,7 +12,7 @@ Réplica da UI de produção em que o avaliado indica quem gostaria que o avalia
 É a baseline, sem melhorias. O mapa fiel da produção (ng-app + api-smartleader, textos literais, payloads e bugs) está em
 [performance-indications-production.md](performance-indications-production.md).
 
-Código em `src/modules/admin/performance/indications/`. Branch `feat/performance-evaluation-indications`, worktree
+Código em `src/modules/shared/indications/` (tipos, dados, regras e componentes, usados pelo admin e pelo PDI do colaborador); a página de validação fica em `src/modules/admin/performance/indications/views/`. Branch `feat/performance-evaluation-indications`, worktree
 `nutshell-wt-indications`, porta 5189.
 
 ## Onde aparece
@@ -30,7 +30,8 @@ Código em `src/modules/admin/performance/indications/`. Branch `feat/performanc
 - `rules/indications.ts`: regras puras (períodos, célula da lista, `preIndication`, indicáveis, seleção, validação, carimbos). É o que o port copia.
 - `data/store.ts`: store em memória compartilhado pelos três perfis (`useSyncExternalStore`). Datas do seed relativas a hoje, para os períodos seguirem abertos.
 - `data/people.ts`: o cliente inteiro (20 pessoas). A Julia Roberts é a usuária logada nas visões de colaborador e líder, como no mock do PDI.
-- `components/IndicationsModal.tsx`, `PreIndicationsModal.tsx`, `IndicationCell.tsx`, `IndicationPeriod.tsx`, `IndicatorCard.tsx`.
+- `components/IndicationsModal.tsx`, `PreIndicationsModal.tsx`, `IndicationCell.tsx`, `IndicationPeriod.tsx`, `IndicationsHistory.tsx`, `SmartFilterSheet.tsx`.
+- `feedback.ts` (contrato do toast, que entra por prop) e `paths.ts` (rota da validação, pelo registry). Assim `shared/indications` não importa nada de `admin/` nem de `collaborator/`.
 - `views/IndicationsValidationView.tsx`: mesma página para admin (todos) e líder (só liderados diretos; com "Apenas Administradores" o líder não entra).
 
 ## Cenários do seed
@@ -88,7 +89,7 @@ A busca cobre avaliado e indicado: nome, cargo, área, unidade, matrícula e e-m
 - "Remover" sai da Nova. Ele era o beco sem saída da produção: apagava a rejeição e ela não podia mais ser revertida.
 
 Regras novas, puras, em `rules/indications.ts`:
-- `relationOf`, `historyGroups`, `statusCounts`;
+- `relationOf`, `historyGroups`;
 - `historyPermissions`, `slotsAfterUndo`;
 - `EVENT_LABELS`, `detailLine`.
 
@@ -110,6 +111,13 @@ As três primeiras recortam o bloco (o avaliado); as duas últimas recortam a li
 **Como se comporta:**
 - O filtro mora na URL (`?area=…&unit=…&leader=…&relation=…&seen=seen-only`).
 - Cada valor aplicado vira uma tag removível acima da tabela, com o link "Limpar filtros".
-- Tabela, abas de status, contagens e paginação respeitam o recorte.
+- Tabela, abas de status e paginação respeitam o recorte.
 
-**Por que não o `SmartFilter` do @smartleader/ui:** o componente legado está com o CSS quebrado nas versões publicadas (0.27.2 e 0.28.0), com tokens que não existem mais. A correção (commit `ab24baa` do sml-ui) não chegou à main. Quando o PR #83 entrar, a cópia daqui e a de Metas viram uma só.
+**Por que não o `SmartFilter` do @smartleader/ui:** o componente legado está com o CSS quebrado nas versões publicadas (0.27.2 e 0.28.0), com tokens que não existem mais. A correção (commit `ab24baa` do sml-ui) não chegou à main. O pedido de um Smart Filter composto no DS está em `.sml-ui-pending/2026-10-20-smart-filter-composite.md`; quando ele sair, as cópias do #83, do #98 e do #102 viram o componente do pacote.
+
+## Revisão de DS do PR #98 (20/10/2026)
+
+Ajustes pedidos pelo Bruno para a tela caber em 1200px:
+- **Toolbar em uma linha:** a busca é flexível (`flex: 1`, mínimo de 200px) e o `SegmentedControl` de status perdeu as contagens. As pendências seguem no cabeçalho de cada avaliado.
+- **Tabela sem rolagem horizontal:** Cargo e Área · Unidade viraram uma coluna de duas linhas ("Cargo · Área"). Os botões de reversão do Aceite passaram a "Desfazer", com "Desfazer rejeição" ou "Desfazer aceite" no tooltip e no `aria-label`. Larguras: Cargo · Área 160, Relação 110, Status 150, Validado por 120, Aceite 160, Histórico 100, e Indicado elástica (mínimo de 130px no bloco). A 1200px as caixas têm 979px e as colunas ficam alinhadas entre os avaliados.
+- Ícones dos botões do Sheet em 20px, que é da escala.

@@ -19,7 +19,6 @@ import {
   Tooltip,
   type TableColumn,
 } from '@smartleader/ui';
-import { useToast } from '../../../../collaborator/pdi/hooks/useToast';
 import { PEOPLE, findPerson } from '../data/people';
 import { nowStamp, updateIndications } from '../data/store';
 import {
@@ -39,12 +38,12 @@ import {
   resolveItems,
   saveNotification,
   slotsAfterUndo,
-  statusCounts,
   visibleIndications,
   type ItemFilter,
   type ValidationWindow,
   type Validator,
 } from '../rules/indications';
+import type { IndicationToast } from '../feedback';
 import type { EvaluationIndications, Indication, IndicationItem, IndicationStatus } from '../types';
 import { SmartFilterSheet } from './SmartFilterSheet';
 import {
@@ -67,6 +66,7 @@ interface IndicationsHistoryProps {
   validator: Validator;
   period: ValidationWindow;
   evaluationActive: boolean;
+  toast: IndicationToast;
 }
 
 interface Row {
@@ -86,8 +86,7 @@ type Pending =
  * unidade; e-mail e matrícula no tooltip). O admin desfaz rejeições a qualquer
  * momento com o ciclo aberto, e a pessoa volta a ser indicável.
  */
-export function IndicationsHistory({ data, validator, period, evaluationActive }: IndicationsHistoryProps) {
-  const toast = useToast();
+export function IndicationsHistory({ data, validator, period, evaluationActive, toast }: IndicationsHistoryProps) {
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<ItemFilter>('all');
   const [page, setPage] = useState(1);
@@ -133,7 +132,6 @@ export function IndicationsHistory({ data, validator, period, evaluationActive }
   /* Tabela, abas e paginação leem o recorte; as ações gravam sobre `data`. */
   const scoped = applySmartFilter(data, smartFilters, PEOPLE);
   const groups = historyGroups(scoped, validator, PEOPLE, search, filter);
-  const counts = statusCounts(scoped, validator, PEOPLE, search);
   const totalPages = Math.max(1, Math.ceil(groups.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
   const pageGroups = groups.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
@@ -300,32 +298,38 @@ export function IndicationsHistory({ data, validator, period, evaluationActive }
     }
     if (item.status === 'rejected' && can.undoRejection) {
       main = (
-        <Button
-          variant="secondary"
-          size="sm"
-          iconLeading={<Icon name="reverse-left" size={16} />}
-          onClick={() =>
-            setPending({
-              kind: 'undo-rejection',
-              row,
-              acceptedIds: indication.items.filter((entry) => entry.status === 'accepted').map((entry) => entry.indicatedId),
-            })
-          }
-        >
-          Desfazer rejeição
-        </Button>
+        <Tooltip text="Desfazer rejeição">
+          <Button
+            variant="secondary"
+            size="sm"
+            iconLeading={<Icon name="reverse-left" size={16} />}
+            aria-label={`Desfazer rejeição de ${name}`}
+            onClick={() =>
+              setPending({
+                kind: 'undo-rejection',
+                row,
+                acceptedIds: indication.items.filter((entry) => entry.status === 'accepted').map((entry) => entry.indicatedId),
+              })
+            }
+          >
+            Desfazer
+          </Button>
+        </Tooltip>
       );
     }
     if (item.status === 'accepted' && can.undoAccept) {
       main = (
-        <Button
-          variant="tertiary"
-          size="sm"
-          iconLeading={<Icon name="reverse-left" size={16} />}
-          onClick={() => resolve(indication, [item.indicatedId], null, 'Aceite desfeito. A indicação voltou para Pendente.')}
-        >
-          Desfazer aceite
-        </Button>
+        <Tooltip text="Desfazer aceite">
+          <Button
+            variant="tertiary"
+            size="sm"
+            iconLeading={<Icon name="reverse-left" size={16} />}
+            aria-label={`Desfazer aceite de ${name}`}
+            onClick={() => resolve(indication, [item.indicatedId], null, 'Aceite desfeito. A indicação voltou para Pendente.')}
+          >
+            Desfazer
+          </Button>
+        </Tooltip>
       );
     }
 
@@ -337,18 +341,19 @@ export function IndicationsHistory({ data, validator, period, evaluationActive }
      a sobra. Se uma coluna fixa crescer pelo conteúdo, as caixas desalinham. */
   const columns: TableColumn<Row>[] = [
     { key: 'person', header: 'Indicado', wrap: true, render: personCell },
-    { key: 'jobRole', header: 'Cargo', width: 150, wrap: true, render: ({ item }) => findPerson(item.indicatedId)?.jobRole ?? '-' },
     {
-      key: 'place',
-      header: 'Área · Unidade',
-      width: 150,
+      key: 'role',
+      header: 'Cargo · Área',
+      width: 160,
       wrap: true,
       render: ({ item }) => {
         const person = findPerson(item.indicatedId);
         return (
           <span className={styles.decision}>
-            <span>{person?.department ?? '-'}</span>
-            <span className={styles.muted}>{person?.unit ?? '-'}</span>
+            <span>{person?.jobRole ?? '-'}</span>
+            <span className={styles.muted}>
+              {person?.department ?? '-'} · {person?.unit ?? '-'}
+            </span>
           </span>
         );
       },
@@ -359,9 +364,9 @@ export function IndicationsHistory({ data, validator, period, evaluationActive }
       width: 110,
       render: ({ item, indication }) => relationOf(findPerson(item.indicatedId), findPerson(indication.evaluatedId)),
     },
-    { key: 'status', header: 'Status', width: 160, render: statusCell },
-    { key: 'decision', header: 'Validado por', width: 130, wrap: true, render: decisionCell },
-    { key: 'acceptance', header: 'Aceite', width: 216, render: acceptanceCell },
+    { key: 'status', header: 'Status', width: 150, render: statusCell },
+    { key: 'decision', header: 'Validado por', width: 120, wrap: true, render: decisionCell },
+    { key: 'acceptance', header: 'Aceite', width: 160, render: acceptanceCell },
     { key: 'history', header: 'Histórico', width: 100, align: 'center', render: historyButton },
   ];
 
@@ -491,7 +496,7 @@ export function IndicationsHistory({ data, validator, period, evaluationActive }
               setSearch(event.target.value);
               setPage(1);
             }}
-            placeholder="Buscar por nome, cargo, área, unidade ou matrícula"
+            placeholder="Buscar por nome, cargo ou matrícula"
             aria-label="Buscar avaliado ou indicado"
             iconTrailing={<Icon name="search-lg" size={20} />}
           />
@@ -517,7 +522,7 @@ export function IndicationsHistory({ data, validator, period, evaluationActive }
             setFilter(next);
             setPage(1);
           }}
-          options={FILTERS.map((value) => ({ value, label: `${ITEM_FILTER_LABELS[value]} (${counts[value]})` }))}
+          options={FILTERS.map((value) => ({ value, label: ITEM_FILTER_LABELS[value] }))}
         />
         <div className={styles.toolbarEnd}>
           <DropdownMenu

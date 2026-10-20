@@ -28,7 +28,8 @@ export interface SmartFilterSheetProps {
  * massa (`shared/goals/components/SmartFilterSheet.tsx`, PR #83), mesmo layout
  * do DS 4: `Sheet` da esquerda, categorias à esquerda, valores à direita,
  * rodapé "Limpar Filtro · N filtros · Salvar". Quando o PR #83 entrar na main,
- * os dois viram um só (candidato a subir para o @smartleader/ui, já que o
+ * os dois viram um só. O pedido do componente composto no @smartleader/ui
+ * está em `.sml-ui-pending/2026-10-20-smart-filter-composite.md` (o
  * `SmartFilter` legado do pacote está com os tokens quebrados).
  *
  * Escolha única vira rádio; múltipla vira checkbox com "Selecionar tudo".
@@ -67,7 +68,7 @@ export function SmartFilterSheet({ open, onClose, onApply, applied, categories }
     <div className={styles.footer}>
       <Button
         variant="link-gray"
-        iconLeading={<Icon name="refresh-ccw-01" size={18} />}
+        iconLeading={<Icon name="refresh-ccw-01" size={20} />}
         onClick={() => setDraft(EMPTY_FILTERS)}
         disabled={totalCount === 0}
       >
@@ -104,7 +105,7 @@ export function SmartFilterSheet({ open, onClose, onApply, applied, categories }
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={`Buscar em ${active.label.toLowerCase()}`}
-            iconLeading={<Icon name="search-md" size={18} />}
+            iconLeading={<Icon name="search-md" size={20} />}
             aria-label={`Buscar em ${active.label}`}
           />
         )}
