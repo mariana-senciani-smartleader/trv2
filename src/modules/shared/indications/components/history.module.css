@@ -16,6 +16,12 @@
   max-width: 420px;
 }
 
+.pendingTotal {
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+  white-space: nowrap;
+}
+
 .toolbarEnd {
   margin-left: auto;
 }

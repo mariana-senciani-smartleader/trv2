@@ -118,9 +118,15 @@ As três primeiras recortam o bloco (o avaliado); as duas últimas recortam a li
 ## Revisão de DS do PR #98 (20/10/2026)
 
 Ajustes pedidos pelo Bruno para a tela caber em 1200px:
-- **Toolbar em uma linha:** a busca encolhe até caber (`flex: 1`, entre 200px e 420px; sem o teto ela esticava em tela grande) e o `SegmentedControl` de status perdeu as contagens. As pendências seguem no cabeçalho de cada avaliado.
+- **Toolbar em uma linha:** a busca encolhe até caber (`flex: 1`, entre 200px e 420px; sem o teto ela esticava em tela grande), com o texto "Buscar nome, cargo ou matrícula" para não cortar a 1200px e o `SegmentedControl` de status perdeu as contagens. As pendências seguem no cabeçalho de cada avaliado.
 - **Coluna Indicado no padrão do sistema:** avatar, nome e, embaixo, "Cargo, Setor" (`roleLine`, o mesmo da modal "Indicações"). E-mail, matrícula e líder continuam no tooltip.
 - **Unidade no lugar de Área · Unidade:** a área é o setor, que já aparece no Indicado.
-- **Tabela responsiva, sem rolagem horizontal:** as larguras saem de `components/historyLayout.ts`, calculadas sobre a largura da área das tabelas (medida com `ResizeObserver`), e são as mesmas em todas as caixas, então as colunas ficam alinhadas entre os avaliados. Com a grade a partir de 1100px, "Matrícula" (110px) e "Unidade" ficam separadas, e a sobra se divide entre Indicado (70%) e Unidade (30%). Abaixo disso, viram "Matrícula · Unidade" em duas linhas. Fixas, nesta ordem: Relação 110, Validado por 130 (título em uma linha), Status 150, Aceite 160, Histórico 100. O Indicado fica com o resto exato, porque pixel sobrando o navegador espalha diferente em cada tabela. Medido: 1200px de tela dá 979px de grade (juntas, Indicado com 185px); 1440 dá 1219 (separadas, Indicado com 304px).
+- **Tabela responsiva, sem rolagem horizontal:** as larguras saem de `components/historyLayout.ts`, calculadas sobre a largura da área das tabelas (medida com `ResizeObserver`), e são as mesmas em todas as caixas, então as colunas ficam alinhadas entre os avaliados.
+  - Com a grade a partir de 1110px: "Matrícula" (110px) e "Unidade" separadas; a sobra vai para Unidade (25%), "Validado por" (15%, até 170px, para nome e data caberem em duas linhas) e Indicado (o resto exato).
+  - Abaixo disso: "Matrícula · Unidade" com 120px e "Validado por" com 130px, para o Indicado ficar com o máximo.
+  - Fixas, nesta ordem depois de Relação: Relação 110, Status 150, Aceite 160, Histórico 100. São o mínimo do maior conteúdo mais 48px de padding: o badge "Avaliado ciente" (101px) segura o Status, "Autoavaliação" segura a Relação e "Desfazer" (107px) segura o Aceite. Coluna mais estreita que o conteúdo cresce só na caixa em que ele aparece e desalinha as tabelas.
+  - O Indicado fica com o resto exato, porque pixel sobrando o navegador espalha diferente em cada tabela.
+  - Medido contra a versão revisada pelo Bruno: a 1200px, 979px de grade, Indicado com 209px, linha média de 101px (era 95px com rolagem) e lista com 3297px (era 3257). A 1850px, linha média de 67px (era 89) e lista com 2405px (era 2873).
+- **Pendentes ao lado das abas:** as abas de status não têm contagem (para a toolbar caber em 1200px); o total de pendentes do recorte atual (busca e Filtro Smart) aparece como texto ao lado, "12 pendentes" ou "Sem pendências".
 - **Aceite mais estreito:** os botões de reversão passaram a "Desfazer", com "Desfazer rejeição" ou "Desfazer aceite" no tooltip e no `aria-label`.
 - Ícones dos botões do Sheet em 20px, que é da escala.

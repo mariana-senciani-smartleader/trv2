@@ -144,6 +144,12 @@ export function IndicationsHistory({ data, validator, period, evaluationActive, 
   /* Tabela, abas e paginação leem o recorte; as ações gravam sobre `data`. */
   const scoped = applySmartFilter(data, smartFilters, PEOPLE);
   const groups = historyGroups(scoped, validator, PEOPLE, search, filter);
+  /* Pendentes no recorte atual (busca + Filtro Smart), ao lado das abas · as
+     abas não levam contagem para a toolbar caber em 1200px. */
+  const pendingTotal = historyGroups(scoped, validator, PEOPLE, search, 'pending').reduce(
+    (sum, group) => sum + group.items.length,
+    0,
+  );
   const totalPages = Math.max(1, Math.ceil(groups.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
   const pageGroups = groups.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
@@ -383,7 +389,7 @@ export function IndicationsHistory({ data, validator, period, evaluationActive, 
       width: FIXED_WIDTHS.relation,
       render: ({ item, indication }) => relationOf(findPerson(item.indicatedId), findPerson(indication.evaluatedId)),
     },
-    { key: 'decision', header: 'Validado por', width: FIXED_WIDTHS.decision, wrap: true, render: decisionCell },
+    { key: 'decision', header: 'Validado por', width: layout.decision, wrap: true, render: decisionCell },
     { key: 'status', header: 'Status', width: FIXED_WIDTHS.status, render: statusCell },
     { key: 'acceptance', header: 'Aceite', width: FIXED_WIDTHS.acceptance, render: acceptanceCell },
     { key: 'history', header: 'Histórico', width: FIXED_WIDTHS.history, align: 'center', render: historyButton },
@@ -515,7 +521,7 @@ export function IndicationsHistory({ data, validator, period, evaluationActive, 
               setSearch(event.target.value);
               setPage(1);
             }}
-            placeholder="Buscar por nome, cargo ou matrícula"
+            placeholder="Buscar nome, cargo ou matrícula"
             aria-label="Buscar avaliado ou indicado"
             iconTrailing={<Icon name="search-lg" size={20} />}
           />
@@ -543,6 +549,9 @@ export function IndicationsHistory({ data, validator, period, evaluationActive, 
           }}
           options={FILTERS.map((value) => ({ value, label: ITEM_FILTER_LABELS[value] }))}
         />
+        <span className={styles.pendingTotal} aria-live="polite">
+          {pendingTotal === 0 ? 'Sem pendências' : `${pendingTotal} ${pendingTotal === 1 ? 'pendente' : 'pendentes'}`}
+        </span>
         <div className={styles.toolbarEnd}>
           <DropdownMenu
             placement="bottom-end"
