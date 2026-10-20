@@ -44,8 +44,105 @@ const EMPLOYEE_SEEDS: EmployeeSeed[] = [
   ['e33', 'Daniela Fagundes', 'Analista de Transportes', 'Logística', 'Recife', 'e07'],
 ];
 
+/* ─── Dados de identificação derivados do seed · fictícios e determinísticos ─── */
+
+const BOARD_BY_AREA: Record<string, string> = {
+  Diretoria: 'Presidência',
+  Comercial: 'Diretoria Comercial',
+  Operações: 'Diretoria de Operações',
+  Logística: 'Diretoria de Operações',
+  'Recursos Humanos': 'Diretoria de Pessoas',
+  Tecnologia: 'Diretoria de Tecnologia',
+  Financeiro: 'Diretoria Financeira',
+};
+
+const CELLS_BY_AREA: Record<string, string[]> = {
+  Diretoria: ['Diretoria executiva'],
+  Comercial: ['Novos negócios', 'Contas-chave'],
+  Operações: ['Produção', 'Qualidade'],
+  Logística: ['Expedição', 'Transportes'],
+  'Recursos Humanos': ['Gente e gestão'],
+  Tecnologia: ['Produto', 'Infraestrutura'],
+  Financeiro: ['Controladoria'],
+};
+
+const REGION_BY_UNIT: Record<string, string> = {
+  'São Paulo · Matriz': 'Sudeste',
+  Campinas: 'Sudeste',
+  'Belo Horizonte': 'Sudeste',
+  Curitiba: 'Sul',
+  Recife: 'Nordeste',
+};
+
+/** Operação e logística de chão trabalham em turnos; o resto em horário comercial. */
+const SHIFT_ROLES = /^(Operador|Conferente|Assistente de Expedição|Motorista|Supervisor)/;
+
+function jobLevelOf(role: string, index: number): string {
+  if (/^Diretor/.test(role)) return 'Diretoria';
+  if (/^Gerente/.test(role)) return 'Gerência';
+  if (/^Coordenador/.test(role)) return 'Coordenação';
+  if (/^Supervisor/.test(role)) return 'Supervisão';
+  if (/^(Operador|Conferente|Assistente|Motorista)/.test(role)) return 'Operacional';
+  return ['Júnior', 'Pleno', 'Sênior'][index % 3];
+}
+
+function emailOf(name: string): string {
+  const slug = name
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .split(' ')
+    .filter(Boolean);
+  return `${slug[0]}.${slug[slug.length - 1]}@example.com`;
+}
+
+/** CPF fictício com dígitos verificadores válidos, derivado da posição no seed. */
+function cpfOf(index: number): string {
+  const base = String(100000000 + ((index + 1) * 7919393) % 900000000).padStart(9, '0').split('').map(Number);
+  const digit = (digits: number[]) => {
+    const sum = digits.reduce((total, value, position) => total + value * (digits.length + 1 - position), 0);
+    const rest = (sum * 10) % 11;
+    return rest === 10 ? 0 : rest;
+  };
+  const first = digit(base);
+  const second = digit([...base, first]);
+  const all = [...base, first, second].join('');
+  return `${all.slice(0, 3)}.${all.slice(3, 6)}.${all.slice(6, 9)}-${all.slice(9)}`;
+}
+
+function admissionOf(index: number): string {
+  const year = 2014 + ((index * 3) % 11);
+  const month = 1 + ((index * 5) % 12);
+  const day = 1 + ((index * 7) % 28);
+  return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
+/** Desligados que ainda têm feedback pendente · aparecem com "Inativo" no arquivo. */
+const INACTIVE_IDS = new Set(['e17', 'e25']);
+
 export const EMPLOYEES: Employee[] = EMPLOYEE_SEEDS.map(
-  ([id, name, role, area, unit, managerId, hasSignature = true]) => ({ id, name, role, area, unit, managerId, hasSignature }),
+  ([id, name, role, area, unit, managerId, hasSignature = true], index) => {
+    const cells = CELLS_BY_AREA[area] ?? ['Geral'];
+    return {
+      id,
+      name,
+      email: emailOf(name),
+      document: cpfOf(index),
+      registration: String(10230 + index * 37).padStart(6, '0'),
+      role,
+      jobLevel: jobLevelOf(role, index),
+      area,
+      unit,
+      board: BOARD_BY_AREA[area] ?? 'Presidência',
+      region: REGION_BY_UNIT[unit] ?? 'Sudeste',
+      cell: cells[index % cells.length],
+      shift: SHIFT_ROLES.test(role) ? ['Turno A', 'Turno B', 'Turno C'][index % 3] : 'Comercial',
+      admissionDate: admissionOf(index),
+      active: !INACTIVE_IDS.has(id),
+      managerId,
+      hasSignature,
+    };
+  },
 );
 
 /** `kind` + quantos dias atrás foi enviado · o resto do estado vem do grupo. */

@@ -70,7 +70,9 @@ Verificado em 15/10/2026 lendo `api-smartleader` · `GetFeedbacksController@getL
 | `OfferedFeedback.visible` | `feedbacks.visible` |
 | `OfferedFeedback.signedAt` (nulo = pendente) | `feedbacks_offered.signature_id` (nulo = pendente) |
 | Remetente (nome, cargo, área) | `feedbacks.created_by` → `user` |
-| Gestor direto (nome, cargo, área) | gestor imediato de `feedbacks_offered.user_id` na hierarquia |
+| Gestor direto | gestor imediato de `feedbacks_offered.user_id` na hierarquia |
+| `Employee.role` / `jobLevel` / `area` / `unit` / `board` / `region` | dimensões do Filtro Smart do legado: `job_role`, `job_level`, `department`, `subsidiary`, `board`, `sectional` (`AdminPendenciesModal.vue`) |
+| `Employee.email`, `document`, `registration`, `cell`, `shift`, `admissionDate` | cadastro do colaborador · **nomes das colunas a confirmar** no model `User` |
 | `Employee.hasSignature` | assinatura cadastrada no perfil (`employee/profile/tabs/signatureSections`) |
 
 Falta no backend: um endpoint **da empresa inteira** (o atual é por colaborador),
@@ -97,17 +99,24 @@ ordena e pagina. "Dias pendente" é `hoje - data de envio` em dias corridos
   é cadastrar primeiro.
 - **O export é o recorte da tela, todas as páginas**, na mesma ordem: busca, Filtro
   Smart, status e ordenação passam pelas mesmas funções. O arquivo traz em colunas
-  próprias o que a tabela junta numa célula ou não mostra: 14 colunas (colaborador,
-  cargo, área, unidade, tipo, remetente com cargo e área, gestor direto com cargo e
-  área, data, dias, status).
-- **Filtro Smart**: Área, Unidade, Cargo e Gestor direto de quem precisa assinar. Dentro
+  próprias o que a tabela junta numa célula ou não mostra: **34 colunas**
+  (decisão do Victor em 20/10/2026, sobre o padrão de relatórios do sistema que o
+  Guilherme pôs no card): 13 dados de quem assina (nome, e-mail, documento,
+  matrícula, unidade, cargo, nível de cargo, área, diretoria, regional, célula,
+  turno, data de admissão), os mesmos 13 do gestor direto (em branco sem gestor),
+  **Status do colaborador** (Ativo/Inativo) e o feedback (tipo, remetente com cargo e
+  área, data de envio, dias pendente, status da assinatura). O documento (CPF) só sai no arquivo, que é só do Admin.
+- **Filtro Smart**: Área, Unidade, Cargo, Nível de cargo, Diretoria, Regional, Célula,
+  Turno e Gestor direto de quem precisa assinar. Dentro
   de uma dimensão vale qualquer valor marcado (OU); entre dimensões, todas (E)
   (`matchesSegments`). Só aparecem valores que têm pendência. O rascunho só vira
   filtro no "Aplicar".
 - A **busca** é só pelo nome do colaborador. Gestor direto se filtra pelo Filtro Smart.
 - Ordem padrão: **pendente há mais tempo primeiro**. Desempate sempre pelo nome,
   pra tela e arquivo não divergirem.
-- Destinatário fora da base (desligado) não entra: não tem a quem cobrar.
+- **Colaborador inativo (desligado) continua no relatório**, com Status do colaborador
+  = Inativo no arquivo (decisão do Victor em 20/10/2026). Só fica de fora o
+  destinatário sem cadastro na base.
 
 ## 6 · Permissão por perfil
 
@@ -123,8 +132,6 @@ Uma camada só no protótipo: a rota. O port precisa repetir no endpoint.
   já tem "Notificar"). O card pede só o export.
 - **CSV**: o card aceita Excel ou CSV; saiu só `.xlsx`, como no relatório do e-NPS.
 - Visão do **líder** (relatório só da equipe dele).
-- Filtro Smart com Área, Unidade, Cargo e Gestor direto só · o do legado tem também nível
-  de cargo, regional, diretoria, célula.
 - Configurações e Emblemas no cabeçalho são visuais.
 
 ## 8 · Armadilha de ambiente

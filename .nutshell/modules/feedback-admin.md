@@ -40,7 +40,8 @@ comportamento do relatório e-NPS das Pesquisas.
   1200px (card de 979px) porque a data não tem coluna própria, só o nome é `nowrap`
   (o "cargo | área" quebra) e as colunas depois do Colaborador são `dense`. Badge de canto quadrado é o
   `type="badge-color"` (mesmas cores suaves da `pill-color`, raio sm).
-- Filtro Smart = `SmartFilter` + `SmartFilterSection` do pacote dentro do `Popover` do DS
+- Filtro Smart (Área, Unidade, Cargo, Nível de cargo, Diretoria, Regional, Célula,
+  Turno, Gestor direto) = `SmartFilter` + `SmartFilterSection` do pacote dentro do `Popover` do DS
   (portal, posição, clique fora e Esc são dele · `maxWidth={340}`), contador num `Badge`
   em `iconTrailing` do botão, como no Turnover (review do Bruno, PR #101).
 - O `helper` de coluna do `Table` só põe `title` nativo (não abre nada): a ajuda do
@@ -52,7 +53,9 @@ comportamento do relatório e-NPS das Pesquisas.
   `signature_id`. A validação do admin e a configuração de assinatura do legado
   (`getListUnsignedFeedbacks`) ficaram fora por decisão do Victor (19/10/2026).
 - O export `.xlsx` usa `src/lib/xlsx.ts`, que subiu de `surveys/lib/` quando este
-  segundo relatório passou a precisar dele.
+  segundo relatório passou a precisar dele. São 34 colunas: 13 dados de quem assina,
+  os mesmos 13 do gestor direto (`PROFILE_EXPORT_FIELDS` em `rules/`), Status do
+  colaborador (Ativo/Inativo · o inativo continua no relatório) e 7 do feedback.
 
 ## Relação com `feat/metas-feedback`
 

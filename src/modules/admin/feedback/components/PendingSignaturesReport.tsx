@@ -115,8 +115,8 @@ const COLUMNS: TableColumn<PendingSignatureRow>[] = [
     wrap: true,
     render: (row) => (
       <span className={styles.person}>
-        <Avatar size="sm" initials={initials(row.recipientName)} />
-        <PersonLines name={row.recipientName} role={row.recipientRole} area={row.area} />
+        <Avatar size="sm" initials={initials(row.recipient.name)} />
+        <PersonLines name={row.recipient.name} role={row.recipient.role} area={row.recipient.area} />
       </span>
     ),
   },

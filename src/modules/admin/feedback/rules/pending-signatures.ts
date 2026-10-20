@@ -10,6 +10,7 @@ import type {
   FeedbackKind,
   OfferedFeedback,
   PendingSignatureRow,
+  PersonProfile,
   PersonRef,
   SignatureStatus,
 } from '../types';
@@ -51,6 +52,11 @@ export function signatureStatusOf(recipient: Employee): SignatureStatus {
   return recipient.hasSignature ? 'awaiting' : 'no-signature';
 }
 
+/** "Ativo" ou "Inativo" · coluna Status do colaborador, padrão dos relatórios do sistema. */
+export function employeeStatusLabel(active: boolean): string {
+  return active ? 'Ativo' : 'Inativo';
+}
+
 /** Remetente que saiu da base · o feedback continua valendo e esperando assinatura. */
 export const REMOVED_AUTHOR_LABEL = 'Colaborador removido';
 
@@ -59,6 +65,26 @@ export const NO_MANAGER_LABEL = 'Sem gestor direto';
 
 function personRef(employee: Employee | undefined): PersonRef | null {
   return employee ? { id: employee.id, name: employee.name, role: employee.role, area: employee.area } : null;
+}
+
+function personProfile(employee: Employee): PersonProfile {
+  return {
+    id: employee.id,
+    name: employee.name,
+    email: employee.email,
+    document: employee.document,
+    registration: employee.registration,
+    role: employee.role,
+    jobLevel: employee.jobLevel,
+    area: employee.area,
+    unit: employee.unit,
+    board: employee.board,
+    region: employee.region,
+    cell: employee.cell,
+    shift: employee.shift,
+    admissionDate: employee.admissionDate,
+    active: employee.active,
+  };
 }
 
 export interface PendingSignatureInput {
@@ -75,17 +101,14 @@ export function buildPendingSignatureRows(input: PendingSignatureInput): Pending
   for (const feedback of input.feedbacks) {
     if (!isPendingSignature(feedback)) continue;
     const recipient = byId.get(feedback.recipientId);
-    /* Destinatário fora da base (desligado, por exemplo) não tem a quem cobrar. */
+    /* Só fica de fora o destinatário sem cadastro na base · o inativo (desligado)
+       continua, com o status "Inativo" no arquivo (padrão dos relatórios do sistema). */
     if (!recipient) continue;
     const manager = recipient.managerId ? byId.get(recipient.managerId) : undefined;
     rows.push({
       id: feedback.id,
-      recipientId: recipient.id,
-      recipientName: recipient.name,
-      recipientRole: recipient.role,
-      area: recipient.area,
-      unit: recipient.unit,
-      manager: personRef(manager),
+      recipient: personProfile(recipient),
+      manager: manager ? personProfile(manager) : null,
       kind: feedback.kind,
       author: personRef(byId.get(feedback.authorId)),
       sentAt: feedback.sentAt,
@@ -99,33 +122,59 @@ export function buildPendingSignatureRows(input: PendingSignatureInput): Pending
 /* ─── Filtro Smart ───────────────────────────────────────────────── */
 
 /** Dimensões do Filtro Smart · os dados do colaborador que precisa assinar. */
-export type SegmentField = 'area' | 'unit' | 'role' | 'manager';
+export type SegmentField =
+  | 'area'
+  | 'unit'
+  | 'role'
+  | 'jobLevel'
+  | 'board'
+  | 'region'
+  | 'cell'
+  | 'shift'
+  | 'manager';
 
-export const SEGMENT_FIELDS: readonly SegmentField[] = ['area', 'unit', 'role', 'manager'];
+export const SEGMENT_FIELDS: readonly SegmentField[] = [
+  'area',
+  'unit',
+  'role',
+  'jobLevel',
+  'board',
+  'region',
+  'cell',
+  'shift',
+  'manager',
+];
 
 export const SEGMENT_FIELD_LABELS: Record<SegmentField, string> = {
   area: 'Área',
   unit: 'Unidade',
   role: 'Cargo',
+  jobLevel: 'Nível de cargo',
+  board: 'Diretoria',
+  region: 'Regional',
+  cell: 'Célula',
+  shift: 'Turno',
   manager: 'Gestor direto',
 };
 
 /** Valores marcados por dimensão · lista vazia = dimensão sem filtro. */
 export type SegmentSelection = Record<SegmentField, string[]>;
 
-export const EMPTY_SEGMENTS: SegmentSelection = { area: [], unit: [], role: [], manager: [] };
+export const EMPTY_SEGMENTS: SegmentSelection = {
+  area: [],
+  unit: [],
+  role: [],
+  jobLevel: [],
+  board: [],
+  region: [],
+  cell: [],
+  shift: [],
+  manager: [],
+};
 
 function segmentValue(row: PendingSignatureRow, field: SegmentField): string | null {
-  switch (field) {
-    case 'area':
-      return row.area;
-    case 'unit':
-      return row.unit;
-    case 'role':
-      return row.recipientRole;
-    case 'manager':
-      return row.manager?.name ?? null;
-  }
+  if (field === 'manager') return row.manager?.name ?? null;
+  return row.recipient[field];
 }
 
 /**
@@ -146,7 +195,17 @@ export function segmentOptions(rows: PendingSignatureRow[]): Record<SegmentField
   const options = (field: SegmentField) =>
     [...new Set(rows.map((row) => segmentValue(row, field)).filter((value): value is string => value !== null))]
       .sort((a, b) => a.localeCompare(b, 'pt-BR'));
-  return { area: options('area'), unit: options('unit'), role: options('role'), manager: options('manager') };
+  return {
+    area: options('area'),
+    unit: options('unit'),
+    role: options('role'),
+    jobLevel: options('jobLevel'),
+    board: options('board'),
+    region: options('region'),
+    cell: options('cell'),
+    shift: options('shift'),
+    manager: options('manager'),
+  };
 }
 
 /** Quantos valores estão marcados no total · o número do botão "Filtro Smart". */
@@ -182,7 +241,7 @@ export function filterPendingSignatureRows(
   return rows.filter((row) => {
     if (filters.status !== null && row.status !== filters.status) return false;
     if (!matchesSegments(row, filters.segments)) return false;
-    return term === '' || normalizeSearchText(row.recipientName).includes(term);
+    return term === '' || normalizeSearchText(row.recipient.name).includes(term);
   });
 }
 
@@ -206,7 +265,7 @@ export function sortPendingSignatureRows(
 ): PendingSignatureRow[] {
   const direction = sort.direction === 'asc' ? 1 : -1;
   const byName = (a: PendingSignatureRow, b: PendingSignatureRow) =>
-    a.recipientName.localeCompare(b.recipientName, 'pt-BR');
+    a.recipient.name.localeCompare(b.recipient.name, 'pt-BR');
   return [...rows].sort((a, b) => {
     if (sort.key === 'sentAt') {
       const byDate = a.sentAt.localeCompare(b.sentAt) * direction;
@@ -225,9 +284,9 @@ export interface PendingSignatureSummary {
 
 /** Números do cabeçalho · colaborador conta uma vez, mesmo com vários feedbacks em aberto. */
 export function summarizePendingSignatures(rows: PendingSignatureRow[]): PendingSignatureSummary {
-  const employees = new Set(rows.map((row) => row.recipientId));
+  const employees = new Set(rows.map((row) => row.recipient.id));
   const withoutSignature = new Set(
-    rows.filter((row) => row.status === 'no-signature').map((row) => row.recipientId),
+    rows.filter((row) => row.status === 'no-signature').map((row) => row.recipient.id),
   );
   return { feedbacks: rows.length, employees: employees.size, withoutSignature: withoutSignature.size };
 }
@@ -236,40 +295,59 @@ export function summarizePendingSignatures(rows: PendingSignatureRow[]): Pending
 
 export type PendingSignatureExportCell = string | number | null;
 
-/** Colunas do arquivo · cada informação numa coluna própria, pra filtrar e agrupar no Excel.
-    Mesma ordem da tabela: colaborador, feedback, remetente, gestor direto, data, status. */
+/**
+ * Dados de identificação que saem para quem assina e para o gestor direto, nesta
+ * ordem (lista do passo 10 da HU, decidida pelo Victor em 20/10/2026).
+ */
+const PROFILE_EXPORT_FIELDS: { label: string; value: (person: PersonProfile) => string }[] = [
+  { label: 'Nome', value: (person) => person.name },
+  { label: 'E-mail', value: (person) => person.email },
+  { label: 'Documento', value: (person) => person.document },
+  { label: 'Matrícula', value: (person) => person.registration },
+  { label: 'Unidade', value: (person) => person.unit },
+  { label: 'Cargo', value: (person) => person.role },
+  { label: 'Nível de cargo', value: (person) => person.jobLevel },
+  { label: 'Área', value: (person) => person.area },
+  { label: 'Diretoria', value: (person) => person.board },
+  { label: 'Regional', value: (person) => person.region },
+  { label: 'Célula', value: (person) => person.cell },
+  { label: 'Turno', value: (person) => person.shift },
+  { label: 'Data de admissão', value: (person) => formatIsoDate(person.admissionDate) },
+];
+
+/**
+ * Colunas do arquivo · cada informação numa coluna própria, pra filtrar e agrupar no
+ * Excel. Três blocos: quem assina, o gestor direto e o feedback pendente.
+ */
 export const PENDING_SIGNATURE_EXPORT_HEADER: string[] = [
-  'Colaborador',
-  'Cargo',
-  'Área',
-  'Unidade',
+  ...PROFILE_EXPORT_FIELDS.map((field) => `${field.label} do colaborador`),
+  ...PROFILE_EXPORT_FIELDS.map((field) => `${field.label} do gestor direto`),
+  'Status do colaborador',
   'Tipo de feedback',
   'Remetente',
   'Cargo do remetente',
   'Área do remetente',
-  'Gestor direto',
-  'Cargo do gestor direto',
-  'Área do gestor direto',
   'Data de envio',
   'Dias pendente',
   'Status da assinatura',
 ];
 
+function profileCells(person: PersonProfile | null): PendingSignatureExportCell[] {
+  /* Sem gestor direto (topo da hierarquia), o bloco dele sai em branco. */
+  return PROFILE_EXPORT_FIELDS.map((field) => (person ? field.value(person) : null));
+}
+
 export function buildPendingSignatureExportRows(rows: PendingSignatureRow[]): PendingSignatureExportCell[][] {
   return [
     PENDING_SIGNATURE_EXPORT_HEADER,
     ...rows.map((row) => [
-      row.recipientName,
-      row.recipientRole,
-      row.area,
-      row.unit,
+      ...profileCells(row.recipient),
+      ...profileCells(row.manager),
+      employeeStatusLabel(row.recipient.active),
       FEEDBACK_KIND_LABELS[row.kind],
       row.author?.name ?? REMOVED_AUTHOR_LABEL,
       row.author?.role ?? null,
       row.author?.area ?? null,
-      row.manager?.name ?? null,
-      row.manager?.role ?? null,
-      row.manager?.area ?? null,
       formatIsoDate(row.sentAt),
       row.daysPending,
       SIGNATURE_STATUS_LABELS[row.status],
