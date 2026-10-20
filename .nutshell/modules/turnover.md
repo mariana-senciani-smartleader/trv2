@@ -30,7 +30,21 @@ Equipe" e `titleTrailing` pro período + Filtro Smart), `ContentContainer`,
 `HelpIcon`, `DropdownMenu`, `Tooltip`.
 
 **Local**: `ChartCard` (título, linha de controles, corpo, rodapé em faixa ·
-anatomia do `TurnoverBox` legado) e `FooterMetric`.
+anatomia do `TurnoverBox` legado) e `FooterMetric`. É padrão de dashboard que
+o DS ainda não tem · proposta em `.sml-ui-pending/2026-10-20-chart-card.md`.
+
+## Ajustes da review de DS (PR #100, 20/10/2026)
+
+**Controles do Comparativo sempre numa linha.** Os `Select` ficam no tamanho
+do texto (sem largura fixa). Os três da visão por ano somam ~600px, então o
+cartão do Comparativo tem base de 620px: abaixo disso (tela menor que ~1290px)
+os dois cartões empilham em vez de os seletores quebrarem.
+
+**Tabela sem rolagem lateral.** Área, Unidade, Diretoria, Regional e Célula
+viraram a coluna **Lotação** em duas linhas (Área em cima, o resto embaixo
+separado por "·", como o cargo embaixo do nome), com tudo rotulado no hover
+(`allocationLines` em `rules/employees.ts`). A 1440px a tabela de inativos
+cabe inteira, com a coluna Ações à vista.
 
 ## Decisões
 
