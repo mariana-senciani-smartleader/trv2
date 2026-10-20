@@ -1,0 +1,105 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xl);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-sm);
+}
+
+/* Rótulo de campo · reproduz o label que o `Input` do DS desenha (text-sm +
+   medium + text-secondary). Existe porque `SiaTextEditor` não tem prop `label`
+   e porque `Input`/`Select` não têm slot de ajuda no rótulo · pedido aberto em
+   `.sml-ui-pending/2026-10-16-field-label-help-slot.md`. */
+.fieldLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-secondary);
+}
+
+.required {
+  color: var(--sl-text-brand-primary, var(--sl-brand-600));
+}
+
+/* ─── Seções (só o empilhamento · o título é o `SectionLabel` do DS) ─── */
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+}
+
+.relationsList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+}
+
+/* ─── Grid Data limite / Liberar / Notificar + os 2 campos novos ───
+   3 colunas · a data ocupa a coluna esquerda (mais larga); Liberar e
+   Notificar à direita. Os 2 campos novos ficam na linha de baixo,
+   alinhados sob Liberar/Notificar (o spacer ocupa a coluna da data). */
+.fieldsGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--sl-spacing-lg) var(--sl-spacing-md);
+  align-items: start;
+}
+
+/* Campos novos · largura total do modal, divididos 50/50. */
+.newFieldsRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--sl-spacing-md);
+  align-items: start;
+}
+
+/* ─── Row genérica de 2 colunas (Repetir / Realizar a cada · Quando termina) ─── */
+.rowTwo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--sl-spacing-md);
+  align-items: start;
+}
+
+.repeatEvery {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 110px);
+  gap: var(--sl-spacing-sm);
+  align-items: start;
+}
+
+.metaField {
+  max-width: 140px;
+}
+
+/* O ícone de info saiu daqui · é o `HelpIcon` do DS, que já traz o "i" focável,
+   o tooltip, o hover e o anel de foco. */
+
+/* ─── Seções de filtro (estáticas · só o trigger) ─── */
+.filterRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sl-spacing-sm);
+}
+
+/* O Salvar saiu daqui pro `actions` do Modal · a largura cheia agora vem do
+   `horizontalFill` do DS, não de CSS local. */
+
+@media (max-width: 640px) {
+  .fieldsGrid,
+  .newFieldsRow,
+  .rowTwo,
+  .repeatEvery {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .metaField {
+    max-width: none;
+  }
+}
