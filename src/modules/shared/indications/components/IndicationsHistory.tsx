@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router';
 import {
   Alert,
@@ -45,6 +45,7 @@ import {
 } from '../rules/indications';
 import type { IndicationToast } from '../feedback';
 import type { EvaluationIndications, Indication, IndicationItem, IndicationStatus } from '../types';
+import { FIXED_WIDTHS, historyLayout } from './historyLayout';
 import { SmartFilterSheet } from './SmartFilterSheet';
 import {
   activeFilterCount,
@@ -95,6 +96,16 @@ export function IndicationsHistory({ data, validator, period, evaluationActive, 
   const [messageError, setMessageError] = useState('');
 
   const [smartOpen, setSmartOpen] = useState(false);
+
+  /* Largura da área das tabelas · decide se Cargo e Área ficam juntas ou separadas. */
+  const [groupsElement, setGroupsElement] = useState<HTMLDivElement | null>(null);
+  const [groupsWidth, setGroupsWidth] = useState(0);
+  useEffect(() => {
+    if (!groupsElement) return;
+    const observer = new ResizeObserver(([entry]) => setGroupsWidth(Math.floor(entry.contentRect.width)));
+    observer.observe(groupsElement);
+    return () => observer.disconnect();
+  }, [groupsElement]);
   const [searchParams, setSearchParams] = useSearchParams();
 
   const can = historyPermissions(validator, period, evaluationActive);
@@ -336,38 +347,48 @@ export function IndicationsHistory({ data, validator, period, evaluationActive, 
     return <span className={styles.actions}>{main}</span>;
   }
 
-  /* Grade igual em todas as tabelas (uma por avaliado): toda coluna tem largura
-     acima do maior conteúdo possível e só "Indicado" fica elástica, absorvendo
-     a sobra. Se uma coluna fixa crescer pelo conteúdo, as caixas desalinham. */
+  /* Grade igual em todas as tabelas (uma por avaliado): as larguras saem de
+     `historyLayout`, calculadas sobre a largura da área, e são as mesmas em
+     todas as caixas. Com pouco espaço, Cargo e Área · Unidade viram uma coluna. */
+  const layout = historyLayout(groupsWidth);
+  const placeOf = (row: Row) => {
+    const person = findPerson(row.item.indicatedId);
+    return `${person?.department ?? '-'} · ${person?.unit ?? '-'}`;
+  };
+  const jobRoleOf = (row: Row) => findPerson(row.item.indicatedId)?.jobRole ?? '-';
+  const roleColumns: TableColumn<Row>[] =
+    layout.kind === 'split'
+      ? [
+          { key: 'jobRole', header: 'Cargo', width: layout.jobRole, wrap: true, render: jobRoleOf },
+          { key: 'place', header: 'Área · Unidade', width: layout.place, wrap: true, render: placeOf },
+        ]
+      : [
+          {
+            key: 'role',
+            header: 'Cargo · Área',
+            width: layout.role,
+            wrap: true,
+            render: (row) => (
+              <span className={styles.decision}>
+                <span>{jobRoleOf(row)}</span>
+                <span className={styles.muted}>{placeOf(row)}</span>
+              </span>
+            ),
+          },
+        ];
   const columns: TableColumn<Row>[] = [
-    { key: 'person', header: 'Indicado', wrap: true, render: personCell },
-    {
-      key: 'role',
-      header: 'Cargo · Área',
-      width: 160,
-      wrap: true,
-      render: ({ item }) => {
-        const person = findPerson(item.indicatedId);
-        return (
-          <span className={styles.decision}>
-            <span>{person?.jobRole ?? '-'}</span>
-            <span className={styles.muted}>
-              {person?.department ?? '-'} · {person?.unit ?? '-'}
-            </span>
-          </span>
-        );
-      },
-    },
+    { key: 'person', header: 'Indicado', width: layout.person, wrap: true, render: personCell },
+    ...roleColumns,
     {
       key: 'relation',
       header: 'Relação',
-      width: 110,
+      width: FIXED_WIDTHS.relation,
       render: ({ item, indication }) => relationOf(findPerson(item.indicatedId), findPerson(indication.evaluatedId)),
     },
-    { key: 'status', header: 'Status', width: 150, render: statusCell },
-    { key: 'decision', header: 'Validado por', width: 120, wrap: true, render: decisionCell },
-    { key: 'acceptance', header: 'Aceite', width: 160, render: acceptanceCell },
-    { key: 'history', header: 'Histórico', width: 100, align: 'center', render: historyButton },
+    { key: 'status', header: 'Status', width: FIXED_WIDTHS.status, render: statusCell },
+    { key: 'decision', header: 'Validado por', width: FIXED_WIDTHS.decision, wrap: true, render: decisionCell },
+    { key: 'acceptance', header: 'Aceite', width: FIXED_WIDTHS.acceptance, render: acceptanceCell },
+    { key: 'history', header: 'Histórico', width: FIXED_WIDTHS.history, align: 'center', render: historyButton },
   ];
 
   function groupHeader(indication: Indication) {
@@ -582,7 +603,7 @@ export function IndicationsHistory({ data, validator, period, evaluationActive, 
           />
         </div>
       ) : (
-        <div className={styles.groups}>
+        <div ref={setGroupsElement} className={styles.groups}>
           {pageGroups.map(({ indication, items }) => (
             <Table
               key={indication.id}
