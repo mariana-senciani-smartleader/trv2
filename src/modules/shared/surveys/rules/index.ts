@@ -82,6 +82,7 @@ export {
   emptyActionPlanDraft,
   filterActionPlans,
   filterMyActionPlans,
+  formatActionPlanPeriod,
   formatActivityCount,
   hasActionPlanFilters,
   hasMyActionPlansFilters,

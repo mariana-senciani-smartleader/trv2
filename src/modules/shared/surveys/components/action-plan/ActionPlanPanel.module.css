@@ -151,6 +151,27 @@
   min-width: 0;
 }
 
+.responsiblePerson {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+}
+
+.responsibleName {
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  line-height: 20px;
+  color: var(--sl-text-primary);
+}
+
+/* 2ª linha · selo "Desligado(a)" e, pra quem pode, o "Transferir". */
+.responsibleMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+}
+
 /* Destaque da linha com responsável desligado em plano aberto (Victor, 13/10/2026:
    "só a tag não basta"). Classe do `rowClassName` do Table, a prop do DS pra
    destacar linha: fundo âmbar (o mesmo do Alert de aviso), um tom acima no hover

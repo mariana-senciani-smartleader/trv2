@@ -18,12 +18,14 @@ import {
   type SortChange,
   type TableColumn,
 } from '@smartleader/ui';
+import { useDevMode } from '../../../../hooks/useDevMode';
 import { useProfile } from '../../../../hooks/useProfile';
 import { SurveyUnavailable } from '../components/SurveyUnavailable';
 import { STATUS_BADGES } from '../components/statusTags';
 import { getSurveyList, prototypeSurveyListOrder } from '../data/drafts';
 import { surveyActionPlanPath, surveySectionPath } from '../paths';
 import {
+  DEFAULT_SURVEY_LIST_SORT,
   EMPTY_SURVEY_LIST_FILTERS,
   SURVEY_STATUSES,
   SURVEY_STATUS_LABELS,
@@ -92,13 +94,19 @@ export default function SurveyListView() {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [periodOpen, setPeriodOpen] = useState(false);
 
+  /*
+   * Atalhos do protótipo pra validar o card 86ajjn4zq ficam SÓ no modo dev
+   * (`npm run dev`), pra não mudar o fluxo da lista (#94/#96) no build publicado
+   * (revisão do Bruno no #102, 19/10/2026): e-NPS ativas no topo e a linha que não
+   * está em construção abrindo Resultados > Plano de ação.
+   */
+  const { isDevMode } = useDevMode();
   const items = useMemo(() => (result.status === 'ok' ? result.items : []), [result]);
-  /* Sem cabeçalho escolhido, o protótipo abre com as e-NPS ativas no topo · só pra
-     validação; no produto vale DEFAULT_SURVEY_LIST_SORT (ver prototypeSurveyListOrder). */
   const visible = useMemo(() => {
     const filtered = filterSurveyList(items, filters);
-    return sort ? sortSurveyList(filtered, sort) : prototypeSurveyListOrder(filtered);
-  }, [items, filters, sort]);
+    if (sort) return sortSurveyList(filtered, sort);
+    return isDevMode ? prototypeSurveyListOrder(filtered) : sortSurveyList(filtered, DEFAULT_SURVEY_LIST_SORT);
+  }, [items, filters, sort, isDevMode]);
 
   const header = (
     <ModuleHeader title="Módulo Pesquisa" subtitle="Gerencie todas as suas pesquisas de maneira rápida." />
@@ -132,10 +140,11 @@ export default function SurveyListView() {
     const key = parseSortKey(change.key);
     setSort(key && change.direction ? { key, direction: change.direction } : null);
   };
-  /* Em construção abre o construtor; as outras abrem Resultados > Plano de ação ·
-     atalho do protótipo pra validar o card 86ajjn4zq (Victor, 13/10/2026). */
+  /* A linha abre a pesquisa, como no #94/#96 · no modo dev, a que não está em
+     construção abre Resultados > Plano de ação (atalho de validação do 86ajjn4zq). */
+  const opensActionPlan = (item: SurveyListItem) => isDevMode && item.status !== 'draft';
   const openSurvey = (item: SurveyListItem) =>
-    navigate(item.status === 'draft' ? surveySectionPath(item.id, 'settings') : surveyActionPlanPath(item.id));
+    navigate(opensActionPlan(item) ? surveyActionPlanPath(item.id) : surveySectionPath(item.id, 'settings'));
 
   const columns: TableColumn<SurveyListItem>[] = [
     {
@@ -200,17 +209,17 @@ export default function SurveyListView() {
               </Button>
             }
             items={[
-              item.status === 'draft'
+              opensActionPlan(item)
                 ? {
-                    id: 'edit',
-                    label: 'Editar pesquisa',
-                    icon: <Icon name="edit-01" size={16} />,
-                    onSelect: () => openSurvey(item),
-                  }
-                : {
                     id: 'action-plan',
                     label: 'Ver planos de ação',
                     icon: <Icon name="presentation-chart-01" size={16} />,
+                    onSelect: () => openSurvey(item),
+                  }
+                : {
+                    id: 'edit',
+                    label: 'Editar pesquisa',
+                    icon: <Icon name="edit-01" size={16} />,
                     onSelect: () => openSurvey(item),
                   },
             ]}

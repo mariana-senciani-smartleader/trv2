@@ -74,10 +74,12 @@
 }
 
 /* Coluna Atividades · barra do DS esticada + contagem ao lado. */
+/* A barra não tem largura própria · a célula garante 160px pra ela aparecer. */
 .progressCell {
   display: flex;
   align-items: center;
   gap: var(--sl-spacing-lg);
+  min-width: 160px;
 }
 
 .progressBar {

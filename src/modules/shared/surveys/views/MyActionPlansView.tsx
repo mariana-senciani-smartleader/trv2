@@ -162,6 +162,9 @@ function MyActionPlansContent({ viewer }: { viewer: ActionPlanViewer }) {
       key: 'name',
       header: 'Plano',
       sortable: true,
+      /* Só o Plano cresce e quebra linha · as outras no tamanho do conteúdo, pra caber
+         a 1200px sem rolar (revisão do Bruno no #102, 21/10/2026). */
+      wrap: true,
       render: (plan) => (
         <div className={styles.nameCell}>
           <span className={styles.name}>{plan.name}</span>
@@ -175,7 +178,6 @@ function MyActionPlansContent({ viewer }: { viewer: ActionPlanViewer }) {
       key: 'creator',
       header: 'Criado por',
       sortable: true,
-      width: 220,
       render: (plan) => <PersonLabel personId={plan.creatorId} />,
     },
     {
@@ -183,7 +185,7 @@ function MyActionPlansContent({ viewer }: { viewer: ActionPlanViewer }) {
       key: 'completion',
       header: 'Atividades',
       sortable: true,
-      width: 200,
+      dense: true,
       /* Barra do DS com as atividades concluídas sobre o total (Victor, 14/10/2026) ·
          a contagem ao lado diz quantas são, coisa que só a barra não diz. */
       render: (plan) => {
@@ -209,14 +211,14 @@ function MyActionPlansContent({ viewer }: { viewer: ActionPlanViewer }) {
       key: 'endsAt',
       header: 'Data de entrega',
       sortable: true,
-      width: 160,
+      dense: true,
       render: (plan) => formatIsoDate(plan.endsAt),
     },
     {
       key: 'status',
       header: 'Status',
       sortable: true,
-      width: 140,
+      dense: true,
       render: (plan) => <ActionPlanStatusBadge plan={plan} today={today} />,
     },
   ];

@@ -383,6 +383,17 @@ export function progressChanges(
   return { activities: next, changes: [...activityChanges(activities, next), ...completionChange(activities, next)] };
 }
 
+/**
+ * Coluna "Prazo" da tabela de planos (revisão do Bruno no #102, 21/10/2026: início e
+ * entrega numa coluna só pra a tabela caber a 1200px). Mesmo ano = "09/09 a
+ * 09/10/2026"; anos diferentes = as duas datas inteiras.
+ */
+export function formatActionPlanPeriod(startsAt: string, endsAt: string): string {
+  const end = formatIsoDate(endsAt);
+  if (startsAt.slice(0, 4) !== endsAt.slice(0, 4)) return `${formatIsoDate(startsAt)} a ${end}`;
+  return `${formatIsoDate(startsAt).slice(0, 5)} a ${end}`;
+}
+
 /** "04" · a contagem de atividades com dois dígitos, como no Smartleader atual. */
 export function formatActivityCount(count: number): string {
   return String(count).padStart(2, '0');

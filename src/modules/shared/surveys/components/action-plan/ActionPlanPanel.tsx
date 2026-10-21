@@ -25,7 +25,7 @@ import {
   transferActionPlan,
   useActionPlans,
 } from '../../data/action-plans';
-import { downloadXlsx } from '../../lib/xlsx';
+import { downloadXlsx } from '../../../../../lib/xlsx';
 import { surveyActionPlanPath } from '../../paths';
 import {
   ACTION_PLAN_EXPORT_SHEET_NAME,
@@ -38,8 +38,8 @@ import {
   duplicateActionPlanDraft,
   emptyActionPlanDraft,
   filterActionPlans,
+  formatActionPlanPeriod,
   formatActivityCount,
-  formatIsoDate,
   hasActionPlanFilters,
   needsNewResponsible,
   resolveActionPlanPermissions,
@@ -54,7 +54,7 @@ import { ActionPlanModal, NewActionPlanModal } from './ActionPlanModal';
 import { ActionPlanStatusBadge } from './ActionPlanStatusBadge';
 import { ActionPlanToast } from './ActionPlanToast';
 import { DeletePlanModal } from './DeletePlanModal';
-import { PersonLabel } from './PersonLabel';
+import { InactiveBadge, PersonAvatar } from './PersonLabel';
 import { TransferPlanModal, type TransferChoice } from './TransferPlanModal';
 import { useActionPlanToast } from './useActionPlanToast';
 import styles from './ActionPlanPanel.module.css';
@@ -273,24 +273,38 @@ function ActionPlanPanelContent({
         );
       },
     },
+    /*
+     * Larguras (revisão do Bruno no #102, 21/10/2026): tem que caber a 1200px sem
+     * rolar. Só o Plano cresce e quebra linha; as outras ficam no tamanho do conteúdo,
+     * com o respiro compacto do DS (`dense`) nas curtas.
+     */
     {
       key: 'responsible',
       header: 'Responsável',
       sortable: true,
-      width: 240,
       /* Responsável desligado em plano aberto: selo laranja e, pra quem pode, o link
-         "Transferir" ali mesmo (Victor, 13/10/2026). O clique no link não abre a linha. */
+         "Transferir" ali mesmo (Victor, 13/10/2026), na 2ª linha pra coluna não
+         alargar. O clique no link não abre a linha. */
       render: (plan) => {
+        const person = findPlanPerson(plan.responsibleId);
         const flagged = needsNewResponsible(plan, isPersonActive);
         const canTransfer = flagged && resolveActionPlanPermissions(plan, viewer).canChangeResponsible;
         return (
           <div className={styles.responsibleCell}>
-            <PersonLabel personId={plan.responsibleId} inactiveTone={flagged ? 'warning' : 'gray'} />
-            {canTransfer && (
-              <span onClick={(event) => event.stopPropagation()}>
-                <Button variant="link-color" size="sm" onClick={() => setTransferring(plan)}>
-                  Transferir
-                </Button>
+            <span className={styles.responsiblePerson}>
+              <PersonAvatar personId={plan.responsibleId} />
+              <span className={styles.responsibleName}>{person?.name ?? 'Pessoa removida'}</span>
+            </span>
+            {person && !person.active && (
+              <span className={styles.responsibleMeta}>
+                <InactiveBadge tone={flagged ? 'warning' : 'gray'} />
+                {canTransfer && (
+                  <span onClick={(event) => event.stopPropagation()}>
+                    <Button variant="link-color" size="sm" onClick={() => setTransferring(plan)}>
+                      Transferir
+                    </Button>
+                  </span>
+                )}
               </span>
             )}
           </div>
@@ -302,35 +316,29 @@ function ActionPlanPanelContent({
       header: 'Atividades',
       sortable: true,
       align: 'center',
-      width: 116,
+      dense: true,
       render: (plan) => formatActivityCount(plan.activities.length),
     },
     {
-      key: 'startsAt',
-      header: 'Data de início',
-      sortable: true,
-      width: 148,
-      render: (plan) => formatIsoDate(plan.startsAt),
-    },
-    {
+      /* Início e entrega numa coluna só · ordena pela entrega. */
       key: 'endsAt',
-      header: 'Data de entrega',
+      header: 'Prazo',
       sortable: true,
-      width: 160,
-      render: (plan) => formatIsoDate(plan.endsAt),
+      dense: true,
+      render: (plan) => formatActionPlanPeriod(plan.startsAt, plan.endsAt),
     },
     {
       key: 'status',
       header: 'Status',
       sortable: true,
-      width: 140,
+      dense: true,
       render: (plan) => <ActionPlanStatusBadge plan={plan} today={today} />,
     },
     {
       key: 'actions',
       header: 'Ações',
       align: 'center',
-      width: 96,
+      dense: true,
       /* Kebab vertical, como a lista de pesquisas. O clique no menu não pode abrir a
          linha (o portal do menu borbulha pela árvore do React). */
       render: (plan) => {
