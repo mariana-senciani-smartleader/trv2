@@ -36,8 +36,25 @@ import { useNavigation } from './hooks/useNavigation';
 
 /* Slugs com módulo próprio · não geram rota placeholder (têm <Route> explícito
    abaixo · training/studio usam splat pras rotas internas). `goals` serve Metas
-   (`/goals`, `/goals/:sub`) e OKR (`/goals/okrs`). */
-const REAL_ROOTS = new Set(['home', 'org-chart', 'onboarding', 'smartapps', 'training', 'studio', 'surveys', 'performance', 'feedback', 'goals']);
+   (`/goals`, `/goals/:sub`) e OKR (`/goals/okrs`).
+ *
+ * ⚠️ UM SLUG POR LINHA, EM ORDEM ALFABÉTICA · não voltar pra lista numa linha só.
+ * Em linha única, todo módulo novo da main colide com todo módulo novo de uma
+ * branch longa · esta linha sozinha conflitou três vezes no #22. Uma linha por
+ * slug faz o git mesclar sem intervenção, e a ordem alfabética espalha as
+ * inserções em vez de empilhar todo mundo no fim da lista. */
+const REAL_ROOTS = new Set([
+  'feedback',
+  'goals',
+  'home',
+  'onboarding',
+  'org-chart',
+  'performance',
+  'smartapps',
+  'studio',
+  'surveys',
+  'training',
+]);
 
 /* Todo item de menu sem módulo dedicado renderiza o Início (preserva o default
    antigo do ModuleRouter), mas com URL própria · deep link e highlight do menu
