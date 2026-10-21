@@ -16,6 +16,7 @@ import UniversidadeCorporativaModule from './modules/admin/universidade-corporat
 import RecrutamentoModule from './modules/admin/recrutamento';
 import SmartboardingModule from './modules/admin/smartboarding';
 import PerformanceModule from './modules/admin/performance';
+import FeedbackModule from './modules/shared/feedback';
 import PdiModule from './modules/collaborator/pdi';
 import MarketplaceModule from './modules/collaborator/marketplace';
 import AdminMarketplaceModule from './modules/admin/marketplace';
@@ -36,7 +37,7 @@ import { useNavigation } from './hooks/useNavigation';
 /* Slugs com módulo próprio · não geram rota placeholder (têm <Route> explícito
    abaixo · training/studio usam splat pras rotas internas). `goals` serve Metas
    (`/goals`, `/goals/:sub`) e OKR (`/goals/okrs`). */
-const REAL_ROOTS = new Set(['home', 'org-chart', 'onboarding', 'smartapps', 'training', 'studio', 'surveys', 'performance', 'goals']);
+const REAL_ROOTS = new Set(['home', 'org-chart', 'onboarding', 'smartapps', 'training', 'studio', 'surveys', 'performance', 'feedback', 'goals']);
 
 /* Todo item de menu sem módulo dedicado renderiza o Início (preserva o default
    antigo do ModuleRouter), mas com URL própria · deep link e highlight do menu
@@ -110,6 +111,8 @@ function ModuleRoutes() {
           PerformanceRoute · a rota /performance/evaluations desta branch saiu
           porque ele já a resolve internamente. */}
       <Route path="/performance/*" element={<PerformanceRoute />} />
+      {/* Feedback · todos os perfis, abas do menu de cada um (módulo único, um assunto por pasta). */}
+      <Route path="/feedback/*" element={<FeedbackModule />} />
       <Route path="/gamification/marketplace" element={<MarketplaceRoute />} />
       {PLACEHOLDER_PATHS.map((path) => (
         <Route key={path} path={path} element={<InicioModule />} />

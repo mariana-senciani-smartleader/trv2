@@ -2,8 +2,9 @@
  * Gerador de `.xlsx` de verdade, sem dependência nova.
  *
  * Origem: `src/modules/shared/smart-tasks/xlsxExport.ts` da branch
- * `feat/smart-tasks` (ainda não está na main). Quando as duas chegarem, vale
- * subir UMA cópia pra um lugar compartilhado.
+ * `feat/smart-tasks` (ainda não está na main). Morava em `surveys/lib/` e subiu
+ * pra cá quando o segundo relatório (Feedback · assinaturas pendentes) precisou
+ * dele. Quando o smart-tasks chegar, ele passa a importar daqui também.
  *
  * Diferenças pra origem:
  * - remove caracteres que o XML 1.0 proíbe · comentário livre colado de outro
@@ -13,7 +14,7 @@
  * Como funciona: um `.xlsx` é um ZIP com cinco XMLs pequenos, e o ZIP aceita
  * entradas STORED (sem compressão) · sobra montar os cabeçalhos e o CRC-32. Abre
  * no Excel, LibreOffice e Google Sheets sem aviso. Custo aceito: arquivo maior que
- * o comprimido, irrelevante no volume de um relatório de pesquisa.
+ * o comprimido, irrelevante no volume de um relatório.
  *
  * Escopo deliberado: primeira linha em negrito, número como número, nada mais.
  */
