@@ -31,3 +31,4 @@ Usada no seletor de emblema do "Oferecer feedback" (filtra a lista) e revalidada
 - Dados em store de módulo (`useSyncExternalStore`) pra sobreviver à troca de perfil sem reload. Recarregar a página volta ao seed.
 - Modais abertos sobre o `Sheet` usam `baseZIndex={200}` (overlay do Sheet é 100).
 - Descrição e mensagem usam `<textarea>` local: o `Textarea` do DS não sai na raiz do pacote. Toggle sem nome acessível registrado em `.sml-ui-pending/`.
+- Drawer de Emblemas usa `Sheet size="xl"` (1060px) com grade fixa de 5 por linha (21/10). O `xl` não está no DS publicado: vem da branch `feat/sheet-size-xl` do sml-ui (worktree `~/Projetos/sml-ui-wt-sheet-xl`, commit 3253a9a sobre origin/main) consumida via yalc. Antes de abrir PR do Nutshell, o sml-ui precisa publicar o `xl` e a worktree voltar ao pacote publicado (`npm run setup:clean`).

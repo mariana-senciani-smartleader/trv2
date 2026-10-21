@@ -12,7 +12,8 @@
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  /* 5 por linha no Sheet xl (1060px) · 4 gaps de 16px cabem com folga. */
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: var(--sl-spacing-lg);
   margin: 0;
   padding: 0;
