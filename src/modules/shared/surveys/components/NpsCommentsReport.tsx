@@ -12,7 +12,7 @@ import type { ProfileRole } from '../../../../contexts/ProfileContext';
 import { useProfile } from '../../../../hooks/useProfile';
 import { getNpsCommentsReport } from '../data/nps-comments';
 import { recordSurveyEvent } from '../data/telemetry';
-import { downloadXlsx } from '../lib/xlsx';
+import { downloadXlsx } from '../../../../lib/xlsx';
 import {
   COMMENT_REPORT_COLUMN_LABELS,
   COMMENTS_EXPORT_SHEET_NAME,

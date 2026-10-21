@@ -47,54 +47,7 @@
   display: flex;
 }
 
+/* As linhas são do ReportList (src/components/reports) · aqui só o respiro abaixo do cabeçalho. */
 .list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sl-spacing-lg);
-  margin: var(--sl-spacing-2xl) 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-/* 40px = altura da linha de relatório no Smartleader atual (print do card). */
-.row {
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  gap: var(--sl-spacing-md);
-  width: 100%;
-  min-height: 40px;
-  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
-  border: 1px solid var(--sl-border-secondary);
-  border-radius: var(--sl-radius-lg);
-  background: var(--sl-bg-secondary);
-  font-family: var(--sl-font-family-body);
-  font-size: var(--sl-text-sm);
-  font-weight: var(--sl-font-semibold);
-  line-height: 20px;
-  color: var(--sl-text-secondary);
-  text-align: left;
-  text-decoration: none;
-  cursor: pointer;
-  transition: border-color 0.15s;
-}
-
-.row:hover {
-  border-color: var(--sl-border-primary);
-}
-
-.row:focus-visible {
-  outline: 2px solid var(--sl-brand-500);
-  outline-offset: 2px;
-}
-
-.rowIcon {
-  display: inline-flex;
-  flex-shrink: 0;
-  color: var(--sl-text-primary);
-}
-
-.rowLabel {
-  flex: 1;
-  min-width: 0;
+  margin-top: var(--sl-spacing-2xl);
 }
