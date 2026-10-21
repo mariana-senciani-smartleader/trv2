@@ -33,8 +33,24 @@ import { MODULE_SLUGS, resolveUcStudioRoute } from './config/navigation/routes';
 import { useNavigation } from './hooks/useNavigation';
 
 /* Slugs com módulo próprio · não geram rota placeholder (têm <Route> explícito
-   abaixo · training/studio usam splat pras rotas internas). */
-const REAL_ROOTS = new Set(['home', 'org-chart', 'onboarding', 'smartapps', 'training', 'studio', 'surveys', 'performance', 'feedback']);
+   abaixo · training/studio usam splat pras rotas internas).
+ *
+ * ⚠️ UM SLUG POR LINHA, EM ORDEM ALFABÉTICA · não voltar pra lista numa linha só.
+ * Em linha única, todo módulo novo da main edita a MESMA linha que todo módulo
+ * novo de uma branch longa · esta linha sozinha conflitou três vezes na #22.
+ * Uma linha por slug deixa o git mesclar sem intervenção, e a ordem alfabética
+ * é a outra metade: sem ela todo mundo insere no fim e volta a colidir. */
+const REAL_ROOTS = new Set([
+  'feedback',
+  'home',
+  'onboarding',
+  'org-chart',
+  'performance',
+  'smartapps',
+  'studio',
+  'surveys',
+  'training',
+]);
 
 /* Todo item de menu sem módulo dedicado renderiza o Início (preserva o default
    antigo do ModuleRouter), mas com URL própria · deep link e highlight do menu
