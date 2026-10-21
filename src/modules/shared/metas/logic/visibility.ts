@@ -420,13 +420,24 @@ export function canEditCheckInComment(view: MetasViewProfile, checkIn: CheckIn):
 
 /**
  * Pode comentar (deixar análise) e sinalizar "resultado não aceito" no histórico
- * de um check-in? Qualquer LÍDER que gerencia o KR, ou Admin. Colaborador só lê o
- * thread (não comenta nem rejeita).
+ * de um check-in? Qualquer LÍDER que gerencia o KR, o Administrador comum dentro da
+ * unidade dele, ou o Administrador da conta. Colaborador só lê o thread (não comenta
+ * nem rejeita).
  *
  * "Gerencia o KR" (mesma noção de canCloseKr, sem incluir o próprio responsável):
  *   - é o gestor direto do KR (getManagerForKr), OU
  *   - é líder e o KR está sob um OKR que ele criou (subtree), OU
  *   - é líder e aparece na cadeia de KR de origem acima deste KR.
+ *
+ * ⚠️ **O Administrador comum analisa dentro da unidade** (decisão do PO, 20/09/2026).
+ * A gestão é em camadas: ele responde pela unidade como o Administrador da conta
+ * responde por todas, e contestar o resultado registrado ali é parte disso. Antes ele
+ * caía no corte de "só líderes analisam" e ficava sem porta nenhuma · o que criava a
+ * assimetria de ele DECLARAR nível de confiança (regra que deriva do check-in) e não
+ * poder contestar o resultado já registrado.
+ *
+ * Moderar comentário de terceiro continua exclusivo do Administrador da conta
+ * (`canEditManagerComment`) · nem o líder que gerencia o KR faz isso.
  */
 export function canReviewCheckIn(
   view: MetasViewProfile,
@@ -437,7 +448,14 @@ export function canReviewCheckIn(
   if (isAllAccessView(view)) return true;
   const persona = personaForViewProfile(view);
   if (!persona) return false;
-  // Só líderes analisam · colaborador não é reviewer (mesmo sendo responsável).
+  /* Recorte pela unidade do RESPONSÁVEL do KR · o mesmo critério de
+     `computeMetasVisibility` e `overviewVisibleKrIds`. Outro critério aqui o deixaria
+     analisando KR que a tela dele nem lista. */
+  if (view === 'admin-unit') {
+    const unit = collaboratorUnit(persona);
+    return !!unit && collaboratorUnit(kr.responsible) === unit;
+  }
+  // Colaborador não é reviewer, mesmo sendo o responsável pelo KR.
   if (view !== 'leader-org' && view !== 'leader-team') return false;
   if (getManagerForKr(kr, okrs, krs) === persona) return true;
   // Líder acima do KR · KRs sob OKRs que criou + cadeia de KR de origem.
