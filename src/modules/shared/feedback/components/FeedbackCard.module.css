@@ -1,0 +1,225 @@
+/* Item da linha do tempo · ícone do tipo numa coluna com o trilho vertical. */
+.item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  column-gap: var(--sl-spacing-2xl);
+  padding-bottom: var(--sl-spacing-xl);
+}
+
+.item::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 25px;
+  width: 4px;
+  background: var(--sl-gray-100);
+}
+
+.item[data-type='improvement'] {
+  --feedback-tone: var(--sl-error-600);
+}
+
+.item[data-type='positive'] {
+  --feedback-tone: var(--sl-success-600);
+}
+
+.typeIcon {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  align-self: start;
+  margin-top: var(--sl-spacing-2xl);
+  padding: var(--sl-spacing-xs) 0;
+  background: var(--sl-bg-primary);
+  color: var(--feedback-tone);
+}
+
+.card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--sl-spacing-5xl);
+  padding: var(--sl-spacing-xl) var(--sl-spacing-3xl) var(--sl-spacing-xl) var(--sl-spacing-xl);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-bg-primary);
+  box-shadow: var(--sl-shadow-sm);
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sl-spacing-lg);
+  margin-bottom: var(--sl-spacing-xl);
+}
+
+.title {
+  margin: 0 0 var(--sl-spacing-xs);
+  font-size: var(--sl-text-lg);
+  font-weight: 500;
+  color: var(--sl-text-primary);
+}
+
+.meta {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-secondary);
+}
+
+.meta strong {
+  font-weight: 600;
+  color: var(--sl-text-primary);
+}
+
+.date {
+  font-size: var(--sl-text-xs);
+}
+
+.chevron {
+  transform: rotate(-90deg);
+  transition: transform 0.16s ease;
+}
+
+.chevron[data-expanded] {
+  transform: none;
+}
+
+/* Bloco do feedback · borda esquerda na cor do tipo. Com emblema, a produção
+   centraliza todo o conteúdo do bloco. */
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xl);
+  padding: var(--sl-spacing-2xl) var(--sl-spacing-5xl);
+  border: 1px solid var(--sl-border-secondary);
+  border-left: 4px solid var(--feedback-tone);
+  border-radius: var(--sl-radius-xs);
+}
+
+.content[data-centered] {
+  align-items: center;
+  text-align: center;
+}
+
+.badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+}
+
+.badgeRing {
+  display: flex;
+  padding: var(--sl-spacing-md);
+  border: 1px solid var(--sl-border-primary);
+  border-radius: 50%;
+}
+
+.badgeName {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-secondary);
+}
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+  margin: 0;
+}
+
+.fields dt {
+  font-size: var(--sl-text-sm);
+  font-weight: 600;
+  color: var(--sl-text-primary);
+}
+
+.fields dd {
+  margin: var(--sl-spacing-xs) 0 0;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-secondary);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sl-spacing-md);
+  padding: var(--sl-spacing-md) 0;
+  border-bottom: 1px solid var(--sl-border-secondary);
+}
+
+.row:first-of-type {
+  margin-top: var(--sl-spacing-md);
+}
+
+.rowLabel {
+  font-size: var(--sl-text-xs);
+  font-weight: 600;
+  color: var(--sl-text-primary);
+}
+
+.comments {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+  margin: var(--sl-spacing-md) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.comments p {
+  margin: var(--sl-spacing-xs) 0 0;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-secondary);
+}
+
+.commentMeta {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+}
+
+.commentArea {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sl-spacing-sm);
+  margin-top: var(--sl-spacing-md);
+}
+
+.commentActions {
+  display: flex;
+  gap: var(--sl-spacing-sm);
+  align-self: flex-end;
+}
+
+/* Mesmo campo do ItemEditorModal · o Textarea do DS não sai na raiz do pacote. */
+.textarea {
+  width: 100%;
+  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
+  border: 1px solid var(--sl-border-primary);
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-bg-primary);
+  color: var(--sl-text-primary);
+  font: inherit;
+  font-size: var(--sl-text-sm);
+  resize: vertical;
+  outline: none;
+}
+
+.textarea::placeholder {
+  color: var(--sl-text-placeholder);
+}
+
+.textarea:focus {
+  border-color: var(--sl-brand-600);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sl-brand-600) 16%, transparent);
+}

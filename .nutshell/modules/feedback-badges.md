@@ -14,8 +14,8 @@ aparece e só pode ser concedido por Administrador.
 ## Onde está
 
 - `src/modules/shared/feedback/` · rota `/feedback/*` (todos os perfis), registrada em `App.tsx`.
-- Só **Feedbacks > Oferecidos** tem tela. As outras folhas do menu mostram um estado vazio.
-- Admin: botão **Emblemas** no `titleTrailing` do `ModuleHeader` (o `actions` só renderiza com busca) abre o `Sheet`.
+- Só **Feedbacks > Oferecidos** tem tela, réplica da produção (21/10): "Módulo de Feedbacks", abas Resultados/Feedbacks + Configurações/Emblemas (admin), abas de pasta saídas do menu do perfil, linha do tempo com ícone do tipo, card com avatar, bloco com borda na cor do tipo (centralizado quando há emblema), Impacto do evento, Visível para e Comentar. As outras folhas mostram um estado vazio.
+- Admin: botões **Configurações** (sem ação) e **Emblemas** no `tabsTrailing` do `ModuleHeader`; Emblemas abre o `Sheet`.
 
 ## Regra
 
