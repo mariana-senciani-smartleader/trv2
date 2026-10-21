@@ -3,7 +3,6 @@ import { Routes, Route, Navigate, useLocation, useParams } from 'react-router';
 import AppShell from './components/layout/AppShellConnector';
 import SuperAdminShell from './components/layout/superadmin/SuperAdminShell';
 import InicioModule from './modules/shared/inicio';
-import MetasModule from './modules/shared/metas';
 import OkrsModule from './modules/shared/okrs';
 import HierarquiaModule from './modules/shared/hierarquia';
 import ProfileModule from './modules/shared/profile';
@@ -35,8 +34,11 @@ import { MODULE_SLUGS, resolveUcStudioRoute } from './config/navigation/routes';
 import { useNavigation } from './hooks/useNavigation';
 
 /* Slugs com módulo próprio · não geram rota placeholder (têm <Route> explícito
-   abaixo · training/studio usam splat pras rotas internas). `goals` serve Metas
-   (`/goals`, `/goals/:sub`) e OKR (`/goals/okrs`).
+   abaixo · training/studio usam splat pras rotas internas).
+ *
+ * `goals` NÃO está aqui de propósito · `/goals` é do GoalsModule do #83, não
+ * deste módulo. O OKR entra por `/goals/okrs`, que é estático e vence o
+ * `/goals/:sub` do placeholder.
  *
  * ⚠️ UM SLUG POR LINHA, EM ORDEM ALFABÉTICA · não voltar pra lista numa linha só.
  * Em linha única, todo módulo novo da main colide com todo módulo novo de uma
@@ -45,7 +47,6 @@ import { useNavigation } from './hooks/useNavigation';
  * inserções em vez de empilhar todo mundo no fim da lista. */
 const REAL_ROOTS = new Set([
   'feedback',
-  'goals',
   'home',
   'onboarding',
   'org-chart',
@@ -119,11 +120,12 @@ function ModuleRoutes() {
       {/* Pesquisas · só o relatório e-NPS "Resultados com comentários" por ora. */}
       <Route path="/surveys/*" element={<SurveysModule />} />
       <Route path="/smartapps" element={<SmartAppsModule />} />
-      {/* Metas (goals) · OKR é sub estático (/goals/okrs) e vence o :sub dinâmico
-          das demais abas (list/cycles/pending), que o MetasModule resolve. */}
+      {/* OKR · sub ESTÁTICO de goals, e por isso vence o `/goals/:sub` gerado
+          como placeholder. `/goals` e as demais abas de Metas (list/cycles/
+          pending) NÃO são registradas aqui: ficam com o GoalsModule do #83
+          (decisão de 07/10/2026) e, até ele entrar na main, caem no placeholder
+          do Início como qualquer item de menu sem módulo próprio. */}
       <Route path="/goals/okrs" element={<OkrsModule />} />
-      <Route path="/goals" element={<MetasModule />} />
-      <Route path="/goals/:sub" element={<MetasModule />} />
       {/* Desempenho · a main consolidou Avaliação Formal e PDI atrás do
           PerformanceRoute · a rota /performance/evaluations desta branch saiu
           porque ele já a resolve internamente. */}
