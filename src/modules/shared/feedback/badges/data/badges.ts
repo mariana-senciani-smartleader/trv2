@@ -1,5 +1,4 @@
 import { useSyncExternalStore } from 'react';
-import type { ProfileRole } from '../../../../contexts/ProfileContext';
 
 /**
  * Emblemas do Feedback · réplica do drawer "Emblemas" do Smartleader atual, com a
@@ -205,13 +204,4 @@ export function updateBadge(id: string, draft: BadgeDraft) {
 
 export function deleteBadge(id: string) {
   emit(badges.filter((badge) => badge.id !== id));
-}
-
-/** Regra da restrição · emblema restrito só aparece e só é concedido por Administrador. */
-export function canUseBadge(badge: Badge, profile: ProfileRole): boolean {
-  return !badge.adminOnly || profile === 'admin' || profile === 'superadmin';
-}
-
-export function badgesForProfile(list: readonly Badge[], profile: ProfileRole): Badge[] {
-  return list.filter((badge) => canUseBadge(badge, profile));
 }

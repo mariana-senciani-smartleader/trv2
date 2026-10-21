@@ -1,0 +1,17 @@
+/* A superfície (fundo, borda, sombra) é do Popover do DS · aqui só o rolamento
+   da lista longa de valores (9 dimensões). 45vh = o painel cabe abaixo do botão
+   mesmo numa janela de 720px de altura; mais alto, o Popover virava pra cima e
+   cortava o título na borda da tela. `position: relative` segura o input absoluto
+   do Checkbox dentro do próprio rolamento. */
+.body {
+  position: relative;
+  max-height: min(420px, 45vh);
+  overflow-y: auto;
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-sm);
+  padding: var(--sl-spacing-xs) 0;
+}

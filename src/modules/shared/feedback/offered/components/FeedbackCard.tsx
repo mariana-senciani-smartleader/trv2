@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Avatar, Button, Checkbox, Tag } from '@smartleader/ui';
 import { ChevronDown, MessageCircle, Rocket, ThumbsUp } from 'lucide-react';
-import { useBadges } from '../data/badges';
+import { useBadges } from '../../badges/data/badges';
 import {
   FEEDBACK_FIELD_LABELS,
   FEEDBACK_TYPE_FIELDS,
@@ -12,7 +12,7 @@ import {
   setFeedbackVisibility,
   type GivenFeedback,
 } from '../data/feedbacks';
-import { BadgeArt } from './BadgeArt';
+import { BadgeArt } from '../../badges/components/BadgeArt';
 import styles from './FeedbackCard.module.css';
 
 /**

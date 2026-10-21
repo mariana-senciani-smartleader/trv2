@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Button, Checkbox, Modal, Select } from '@smartleader/ui';
 import { Lock } from 'lucide-react';
-import { useProfile } from '../../../../hooks/useProfile';
-import { badgesForProfile, canUseBadge, useBadges } from '../data/badges';
+import { useProfile } from '../../../../../hooks/useProfile';
+import { useBadges } from '../../badges/data/badges';
+import { badgesForProfile, canUseBadge } from '../../badges/rules/restriction';
 import {
   FEEDBACK_FIELD_LABELS,
   FEEDBACK_TYPES,
@@ -13,7 +14,7 @@ import {
   type FeedbackFieldKey,
   type FeedbackType,
 } from '../data/feedbacks';
-import { BadgeArt } from './BadgeArt';
+import { BadgeArt } from '../../badges/components/BadgeArt';
 import styles from './GiveFeedbackModal.module.css';
 
 const PEOPLE_OPTIONS = PEOPLE.map((person) => ({

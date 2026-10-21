@@ -1,0 +1,312 @@
+/* Indicações · modal de indicar, escolha Indicar/Validar, célula da lista do
+   avaliador e a página de validação. Só tokens (dark mode vem deles). */
+
+/* ── Célula "Indicação" da lista do avaliador ─────────────── */
+
+.cell {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cellBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+  padding: var(--sl-spacing-xs) var(--sl-spacing-sm);
+  border: none;
+  border-radius: var(--sl-radius-md);
+  background: transparent;
+  color: var(--sl-text-secondary);
+  cursor: pointer;
+  transition: background 120ms ease;
+}
+
+.cellBadge:hover {
+  background: var(--sl-bg-secondary);
+}
+
+.cellBadge:focus-visible {
+  outline: 2px solid var(--sl-brand-600);
+  outline-offset: 2px;
+}
+
+.cellEmpty {
+  color: var(--sl-text-tertiary);
+}
+
+/* ── Modal de indicar ─────────────────────────────────────── */
+
+.indicateLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--sl-spacing-3xl);
+  min-height: 440px;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-lg);
+  height: 440px;
+  min-height: 0;
+  padding: var(--sl-spacing-xl);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+  background: var(--sl-bg-secondary);
+}
+
+.panelTitle {
+  margin: 0;
+  font-size: var(--sl-text-lg);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.peopleList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xs);
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.peopleItem {
+  padding: var(--sl-spacing-sm) var(--sl-spacing-md);
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-bg-primary);
+}
+
+.peopleEmpty {
+  padding: var(--sl-spacing-2xl) 0;
+}
+
+.personRow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  min-width: 0;
+}
+
+.avatarBlocked {
+  display: inline-flex;
+  border-radius: var(--sl-radius-full);
+  box-shadow: 0 0 0 2px var(--sl-error-500);
+}
+
+.personText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.personName {
+  overflow: hidden;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.personRole {
+  overflow: hidden;
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.message {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sl-spacing-lg);
+}
+
+.messageFrom {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  color: var(--sl-text-secondary);
+  font-size: var(--sl-text-md);
+}
+
+.messageFrom strong {
+  display: block;
+  color: var(--sl-text-primary);
+}
+
+.messageBody {
+  max-height: 280px;
+  margin: 0;
+  overflow-y: auto;
+  font-size: var(--sl-text-sm);
+  line-height: 1.6;
+  color: var(--sl-text-secondary);
+  white-space: pre-line;
+}
+
+.slotsArea {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-2xl);
+}
+
+.slotGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-lg);
+}
+
+.slotGroupTitle {
+  margin: 0;
+  padding-bottom: var(--sl-spacing-sm);
+  border-bottom: 1px solid var(--sl-border-secondary);
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-bold);
+  color: var(--sl-text-primary);
+}
+
+.slotGroupRequired {
+  color: var(--sl-error-500);
+}
+
+.slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sl-spacing-xl);
+}
+
+.slot,
+.slotEmpty {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  border-radius: var(--sl-radius-full);
+  background: var(--sl-bg-primary);
+  cursor: pointer;
+}
+
+.slot {
+  border: 3px solid var(--sl-warning-500);
+}
+
+.slot-accepted {
+  border-color: var(--sl-success-600);
+  cursor: default;
+}
+
+.slot-rejected {
+  border-color: var(--sl-error-500);
+}
+
+.slotEmpty {
+  border: 2px dashed var(--sl-border-primary);
+  color: var(--sl-success-600);
+  transition: border-color 120ms ease;
+}
+
+.slotEmpty:hover {
+  border-color: var(--sl-success-600);
+}
+
+.slot:focus-visible,
+.slotEmpty:focus-visible {
+  outline: 2px solid var(--sl-brand-600);
+  outline-offset: 2px;
+}
+
+.seal {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  display: inline-flex;
+  border-radius: var(--sl-radius-full);
+  background: var(--sl-bg-primary);
+}
+
+.sealSuccess {
+  color: var(--sl-success-600);
+}
+
+.sealError {
+  color: var(--sl-error-500);
+}
+
+/* ── Escolha Indicar / Validar ────────────────────────────── */
+
+.choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--sl-spacing-xl);
+}
+
+.choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sl-spacing-xl);
+  padding: var(--sl-spacing-4xl) var(--sl-spacing-2xl);
+  border: 2px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+  background: var(--sl-bg-primary);
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color 120ms ease;
+}
+
+.choice:hover {
+  border-color: var(--sl-brand-600);
+}
+
+.choice:focus-visible {
+  outline: 2px solid var(--sl-brand-600);
+  outline-offset: 2px;
+}
+
+.choiceIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 94px;
+  height: 94px;
+  border-radius: var(--sl-radius-full);
+  background: var(--sl-brand-50);
+  color: var(--sl-brand-600);
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.choice:hover .choiceIcon {
+  background: var(--sl-brand-600);
+  color: var(--sl-color-white);
+}
+
+.choiceTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  font-size: var(--sl-text-xl);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+@media (max-width: 768px) {
+  .indicateLayout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.periodLine {
+  display: block;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}

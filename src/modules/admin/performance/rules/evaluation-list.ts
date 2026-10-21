@@ -5,6 +5,12 @@
  */
 import type { Evaluation } from '../data/evaluations';
 
+/**
+ * Linha da tabela · as indicações vêm do store de indicações (pessoas que
+ * indicaram), `null` quando o ciclo não usa indicação.
+ */
+export type EvaluationRow = Evaluation & { nominations: number | null };
+
 export type EvaluationStatusFilter = 'active' | 'inactive' | 'all';
 
 export const STATUS_FILTER_LABELS: Record<EvaluationStatusFilter, string> = {
@@ -22,10 +28,10 @@ function normalize(text: string): string {
   return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 }
 
-export function filterEvaluations(
-  evaluations: readonly Evaluation[],
+export function filterEvaluations<T extends Evaluation>(
+  evaluations: readonly T[],
   { query, status }: { query: string; status: EvaluationStatusFilter },
-): Evaluation[] {
+): T[] {
   const needle = normalize(query);
   return evaluations.filter((evaluation) => {
     if (status === 'active' && !evaluation.active) return false;
@@ -57,7 +63,7 @@ export function parseSortKey(value: string): EvaluationSortKey | undefined {
   return EVALUATION_SORT_KEYS.find((key) => key === value);
 }
 
-function compare(a: Evaluation, b: Evaluation, key: EvaluationSortKey): number {
+function compare(a: EvaluationRow, b: EvaluationRow, key: EvaluationSortKey): number {
   switch (key) {
     case 'name':
       return a.name.localeCompare(b.name, 'pt-BR', { sensitivity: 'base' });
@@ -77,10 +83,10 @@ function compare(a: Evaluation, b: Evaluation, key: EvaluationSortKey): number {
 }
 
 /** Sem ordenação escolhida, a lista vem da criação mais recente para a mais antiga. */
-export function sortEvaluations(
-  evaluations: readonly Evaluation[],
+export function sortEvaluations<T extends EvaluationRow>(
+  evaluations: readonly T[],
   sort: { key: EvaluationSortKey; direction: 'asc' | 'desc' } | null,
-): Evaluation[] {
+): T[] {
   const { key, direction } = sort ?? { key: 'createdAt', direction: 'desc' };
   const factor = direction === 'asc' ? 1 : -1;
   return [...evaluations].sort((a, b) => compare(a, b, key) * factor);

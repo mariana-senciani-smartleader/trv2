@@ -13,13 +13,14 @@ aparece e só pode ser concedido por Administrador.
 
 ## Onde está
 
-- `src/modules/shared/feedback/` · rota `/feedback/*` (todos os perfis), registrada em `App.tsx`.
-- Só **Feedbacks > Oferecidos** tem tela, réplica da produção (21/10): "Módulo de Feedbacks", abas Resultados/Feedbacks + Configurações/Emblemas (admin), abas de pasta saídas do menu do perfil, linha do tempo com ícone do tipo, card com avatar, bloco com borda na cor do tipo (centralizado quando há emblema), Impacto do evento, Visível para e Comentar. As outras folhas mostram um estado vazio.
-- Admin: botões **Configurações** (sem ação) e **Emblemas** no `tabsTrailing` do `ModuleHeader`; Emblemas abre o `Sheet`.
+Encaixa na casca do módulo (`feedback-shell.md`), sem cabeçalho nem rota próprios:
+
+- `badges/` · `BadgesSheet` (no lugar da `ReservedSheet` de Emblemas), `BadgeFormModal`, `BadgeArt`, mock em `data/badges.ts` e a regra em `rules/restriction.ts`.
+- `offered/` · tela de **Feedbacks > Oferecidos** (`OfferedFeedbacksView`, entrada `fb-oferecidos` do `LEAF_SCREENS`), réplica da produção: linha do tempo com ícone do tipo, card com avatar, bloco com borda na cor do tipo (centralizado quando há emblema), Impacto do evento, Visível para, Comentar, filtro por tipo e o modal "Novo feedback" (`GiveFeedbackModal`).
 
 ## Regra
 
-`canUseBadge(badge, profile)` em `data/badges.ts`: emblema com `adminOnly` só passa para `admin`/`superadmin`.
+`canUseBadge(badge, profile)` em `badges/rules/restriction.ts`: emblema com `adminOnly` só passa para `admin`/`superadmin`.
 Usada no seletor de emblema do "Oferecer feedback" (filtra a lista) e revalidada no envio, como o backend faria.
 
 ## Decisões

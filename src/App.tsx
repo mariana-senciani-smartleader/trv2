@@ -6,6 +6,7 @@ import InicioModule from './modules/shared/inicio';
 import HierarquiaModule from './modules/shared/hierarquia';
 import ProfileModule from './modules/shared/profile';
 import TeamModule from './modules/shared/team';
+import TurnoverModule from './modules/shared/turnover';
 import SurveysModule from './modules/shared/surveys';
 import SmartAppsModule from './modules/admin/smartapps';
 import TreinamentoModule from './modules/admin/treinamento';
@@ -89,6 +90,7 @@ function ModuleRoutes() {
       <Route path="/home" element={<InicioModule />} />
       <Route path="/org-chart" element={<HierarquiaModule />} />
       <Route path="/team/employees" element={<TeamModule />} />
+      <Route path="/team/turnover" element={<TurnoverModule />} />
       <Route path="/team/org-chart" element={<HierarquiaModule />} />
       <Route path="/team/recruitment" element={<RecrutamentoModule />} />
       <Route path="/training/*" element={<TrainingRoute />} />
@@ -98,7 +100,7 @@ function ModuleRoutes() {
       <Route path="/surveys/*" element={<SurveysModule />} />
       <Route path="/smartapps" element={<SmartAppsModule />} />
       <Route path="/performance/*" element={<PerformanceRoute />} />
-      {/* Feedback · só Oferecidos tem tela; o admin gerencia os emblemas no cabeçalho. */}
+      {/* Feedback · todos os perfis, abas do menu de cada um (módulo único, um assunto por pasta). */}
       <Route path="/feedback/*" element={<FeedbackModule />} />
       <Route path="/gamification/marketplace" element={<MarketplaceRoute />} />
       {PLACEHOLDER_PATHS.map((path) => (

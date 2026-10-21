@@ -54,8 +54,8 @@ Dentro do módulo (admin):
   todas as colunas, `Toggle` com rótulo Sim/Não nas liberações, `DropdownMenu` em
   Ações e `Pagination aligned-right` de 10 linhas.
 - Regras puras em `rules/evaluation-list.ts` (filtro, busca sem acento, ordenação,
-  formatação de data e meta). Mock em `data/evaluations.ts` (6 primeiras linhas =
-  print do legado).
+  formatação de data e meta). Mock em `data/evaluations.ts` (a primeira linha vem do
+  print do legado; as de teste tste, testd, testem, Com imagem e a Avaliação Andressa saíram em 14/10/2026).
 
 ## Controle de visualização da dashboard (task 86ac49jh7)
 

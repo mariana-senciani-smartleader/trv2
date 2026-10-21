@@ -1,51 +1,12 @@
-/* Abaixo do cartão de abas, na mesma largura máxima do hero (container do DS). */
+/* Abaixo do cartão de abas, na mesma largura máxima do hero (container do DS) ·
+   mesmo respiro do Desempenho. */
 .body {
   max-width: var(--sl-container-max-width);
   margin: var(--sl-spacing-lg) auto 0;
 }
 
-.headerActions {
-  display: flex;
-  gap: var(--sl-spacing-sm);
-}
-
-.panel {
-  display: flex;
-  flex-direction: column;
-  padding: var(--sl-spacing-md) var(--sl-spacing-2xl);
-}
-
-.panelHeader {
+.moduleActions {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--sl-spacing-lg);
-  padding-bottom: var(--sl-spacing-lg);
-  margin-bottom: var(--sl-spacing-4xl);
-  border-bottom: 1px solid var(--sl-border-secondary);
-}
-
-.panelTitle {
-  margin: 0;
-  font-size: var(--sl-text-xl);
-  font-weight: 500;
-  color: var(--sl-text-primary);
-}
-
-.panelActions {
-  display: flex;
-  align-items: center;
-  gap: var(--sl-spacing-sm);
-}
-
-.typeFilter {
-  width: 200px;
-}
-
-.timeline {
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  gap: var(--sl-spacing-md);
 }

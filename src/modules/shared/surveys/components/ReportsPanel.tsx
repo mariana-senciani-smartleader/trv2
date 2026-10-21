@@ -1,6 +1,6 @@
-import type { ReactNode } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { useNavigate } from 'react-router';
 import { Button, Icon, type IconName } from '@smartleader/ui';
+import { ReportList } from '../../../../components/reports/ReportList';
 import { surveyReportPath, surveyResultsPath, type ReportId } from '../paths';
 import { NpsCommentsReport } from './NpsCommentsReport';
 import styles from './ReportsPanel.module.css';
@@ -15,8 +15,8 @@ interface ReportEntry {
 
 /**
  * "Resultados com comentários" (card 86ajjk90g) entra no TOPO da lista. Os demais
- * são os relatórios que o produto já tem, na ordem do Smartleader atual · aqui são
- * só visuais, como os outros botões de ação do protótipo.
+ * são os relatórios que o produto já tem, na ordem do Smartleader atual · ainda não
+ * foram migrados e aparecem como "Em breve".
  */
 const REPORTS: ReportEntry[] = [
   {
@@ -32,20 +32,6 @@ const REPORTS: ReportEntry[] = [
   { id: 'by-leader', title: 'Resultado de eNPS por Líder', icon: 'bar-chart-square-02' },
   { id: 'comparison', title: 'Relatório de comparação', icon: 'target-04' },
 ];
-
-function RowContent({ report }: { report: ReportEntry }): ReactNode {
-  return (
-    <>
-      <span className={styles.rowIcon} aria-hidden="true">
-        <Icon name={report.icon} variant="duo" size={16} />
-      </span>
-      <span className={styles.rowLabel}>{report.title}</span>
-      <span className={styles.rowIcon} aria-hidden="true">
-        <Icon name="chevron-right" size={20} />
-      </span>
-    </>
-  );
-}
 
 /**
  * Painel da aba Relatórios · cabeçalho fixo (ícone, título, Filtro Smart) e, abaixo,
@@ -87,21 +73,15 @@ export function ReportsPanel({ surveyId, reportId }: { surveyId: string; reportI
           {reportId === 'enps-comments' && <NpsCommentsReport surveyId={surveyId} />}
         </div>
       ) : (
-        <ul className={styles.list}>
-          {REPORTS.map((report) => (
-            <li key={report.id}>
-              {report.reportId ? (
-                <Link to={surveyReportPath(surveyId, report.reportId)} className={styles.row}>
-                  <RowContent report={report} />
-                </Link>
-              ) : (
-                <button type="button" className={styles.row}>
-                  <RowContent report={report} />
-                </button>
-              )}
-            </li>
-          ))}
-        </ul>
+        <ReportList
+          className={styles.list}
+          items={REPORTS.map(({ id, title, icon, reportId: target }) => ({
+            id,
+            title,
+            icon,
+            to: target ? surveyReportPath(surveyId, target) : undefined,
+          }))}
+        />
       )}
     </section>
   );
