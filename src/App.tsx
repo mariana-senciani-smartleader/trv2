@@ -6,6 +6,7 @@ import InicioModule from './modules/shared/inicio';
 import HierarquiaModule from './modules/shared/hierarquia';
 import ProfileModule from './modules/shared/profile';
 import TeamModule from './modules/shared/team';
+import TurnoverModule from './modules/shared/turnover';
 import SurveysModule from './modules/shared/surveys';
 import SmartAppsModule from './modules/admin/smartapps';
 import TreinamentoModule from './modules/admin/treinamento';
@@ -13,6 +14,7 @@ import UniversidadeCorporativaModule from './modules/admin/universidade-corporat
 import RecrutamentoModule from './modules/admin/recrutamento';
 import SmartboardingModule from './modules/admin/smartboarding';
 import PerformanceModule from './modules/admin/performance';
+import FeedbackModule from './modules/shared/feedback';
 import PdiModule from './modules/collaborator/pdi';
 import MarketplaceModule from './modules/collaborator/marketplace';
 import AdminMarketplaceModule from './modules/admin/marketplace';
@@ -32,7 +34,7 @@ import { useNavigation } from './hooks/useNavigation';
 
 /* Slugs com módulo próprio · não geram rota placeholder (têm <Route> explícito
    abaixo · training/studio usam splat pras rotas internas). */
-const REAL_ROOTS = new Set(['home', 'org-chart', 'onboarding', 'smartapps', 'training', 'studio', 'surveys', 'performance']);
+const REAL_ROOTS = new Set(['home', 'org-chart', 'onboarding', 'smartapps', 'training', 'studio', 'surveys', 'performance', 'feedback']);
 
 /* Todo item de menu sem módulo dedicado renderiza o Início (preserva o default
    antigo do ModuleRouter), mas com URL própria · deep link e highlight do menu
@@ -88,6 +90,7 @@ function ModuleRoutes() {
       <Route path="/home" element={<InicioModule />} />
       <Route path="/org-chart" element={<HierarquiaModule />} />
       <Route path="/team/employees" element={<TeamModule />} />
+      <Route path="/team/turnover" element={<TurnoverModule />} />
       <Route path="/team/org-chart" element={<HierarquiaModule />} />
       <Route path="/team/recruitment" element={<RecrutamentoModule />} />
       <Route path="/training/*" element={<TrainingRoute />} />
@@ -97,6 +100,8 @@ function ModuleRoutes() {
       <Route path="/surveys/*" element={<SurveysModule />} />
       <Route path="/smartapps" element={<SmartAppsModule />} />
       <Route path="/performance/*" element={<PerformanceRoute />} />
+      {/* Feedback · todos os perfis, abas do menu de cada um (módulo único, um assunto por pasta). */}
+      <Route path="/feedback/*" element={<FeedbackModule />} />
       <Route path="/gamification/marketplace" element={<MarketplaceRoute />} />
       {PLACEHOLDER_PATHS.map((path) => (
         <Route key={path} path={path} element={<InicioModule />} />

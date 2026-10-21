@@ -14,7 +14,7 @@ Cards:
 | --- | --- | --- |
 | `rules/` | TS puro · acesso, montagem das linhas, filtro, colunas do export, formatos, eventos | **copia** |
 | `types.ts` | contratos de dados | **copia** |
-| `lib/xlsx.ts` | gerador de `.xlsx` sem dependência | copia **se** o export ficar no cliente |
+| `src/lib/xlsx.ts` (compartilhado) | gerador de `.xlsx` sem dependência | copia **se** o export ficar no cliente |
 | `data/` | store mock (pesquisas, respostas fictícias, escopo e recusa) e telemetria mock | **descarta** |
 | `views/`, `components/`, `index.tsx`, `paths.ts` | React e rotas | **reescreve** |
 
@@ -98,7 +98,7 @@ ao PO se o campo deve virar opcional ou se o relatório normaliza.
 | --- | --- |
 | Recorte do Gestor pela lógica de visibilidade padrão do módulo | Montar as linhas (`buildCommentRows`) |
 | Contagem de respondentes **distintos** do escopo (`scopeRespondentCount`) | Ordenar, filtrar por pergunta, buscar |
-| Decisão de acesso, no GET **e** no export (`resolveCommentsReportAccess`) | Montar o XLSX (`buildCommentsExportRows` + `lib/xlsx.ts`) |
+| Decisão de acesso, no GET **e** no export (`resolveCommentsReportAccess`) | Montar o XLSX (`buildCommentsExportRows` + `src/lib/xlsx.ts`) |
 | Decisão da aba Relatórios (a mesma resposta acima, devolvida com o detalhe) | Esconder a aba e redirecionar quando a resposta é não |
 
 O protótipo nunca recebe identidade de respondente: o store conta e descarta.
@@ -192,7 +192,8 @@ export pela mesma regra.
   registra a **linha dupla de 2px** acima da paginação (borda do `Table` + borda da
   `Pagination`) · bug do pacote, não corrigido aqui de propósito (invariante 12).
 - `lib/xlsx.ts` é cópia adaptada do gerador da branch `feat/smart-tasks` (ainda
-  fora da main). Quando as duas chegarem, consolidar numa cópia compartilhada.
+  fora da main). Subiu pra `src/lib/xlsx.ts` quando o relatório de assinaturas
+  pendentes do Feedback passou a usar também.
 - `scripts/check-assets.mjs` e `scripts/check-asset-refs.mjs` comparavam caminho
   com `\` no Windows e falhavam o `npm run build` local (na CI Linux passa).
   Corrigidos nesta branch, mesmo bug já corrigido no `check-fonts.mjs`.
