@@ -1,0 +1,34 @@
+/* Formulário à esquerda e prévia à direita · a prévia acompanha o scroll do
+   corpo do modal (sticky), então o admin vê o efeito de cada chave sem rolar. */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: var(--sl-spacing-4xl);
+  align-items: start;
+}
+
+.form {
+  min-width: 0;
+}
+
+.aside {
+  position: sticky;
+  top: 0;
+  padding-left: var(--sl-spacing-4xl);
+  border-left: 1px solid var(--sl-border-secondary);
+}
+
+/* Em janela estreita a prévia desce para depois do formulário. */
+@media (max-width: 880px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .aside {
+    position: static;
+    padding-top: var(--sl-spacing-4xl);
+    padding-left: 0;
+    border-top: 1px solid var(--sl-border-secondary);
+    border-left: 0;
+  }
+}

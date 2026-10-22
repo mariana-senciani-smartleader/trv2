@@ -1,0 +1,107 @@
+/* Ritmo do painel · 32px acima e abaixo da divisória entre seções, 20px entre
+   os campos de uma seção e 8px entre linhas da lista de opções. O título da
+   seção é o SectionLabel `md` (16px), um degrau acima do rótulo dos campos (14px). */
+.body {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: var(--sl-spacing-xl);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-2xl);
+}
+
+.section + .section {
+  margin-top: var(--sl-spacing-4xl);
+  padding-top: var(--sl-spacing-4xl);
+  border-top: 1px solid var(--sl-border-secondary);
+}
+
+/* Título da seção em 16px (SectionLabel md) e a explicação em 14px · o
+   supportingText do md sai em 16px e competia com o título. */
+.sectionHead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xs);
+}
+
+.sectionHint {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  line-height: 20px;
+  color: var(--sl-text-tertiary);
+}
+
+.optionsBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-lg);
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+}
+
+.optionIndex {
+  width: 20px;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  font-variant-numeric: tabular-nums;
+  color: var(--sl-text-tertiary);
+  text-align: right;
+}
+
+.optionInput {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Ações da lista alinhadas com os campos, não com o número da opção. */
+.optionActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sl-spacing-xl);
+  padding-left: calc(20px + var(--sl-spacing-md));
+}
+
+.error {
+  margin: 0;
+  padding-left: calc(20px + var(--sl-spacing-md));
+  font-size: var(--sl-text-sm);
+  color: var(--sl-error-600);
+}
+
+.toggleList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-2xl);
+}
+
+/* Moldura da prévia · lê como um pedaço do perfil, separado do editor. */
+.preview {
+  padding: var(--sl-spacing-2xl);
+  background: var(--sl-bg-secondary);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-lg);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--sl-spacing-md);
+  width: 100%;
+}

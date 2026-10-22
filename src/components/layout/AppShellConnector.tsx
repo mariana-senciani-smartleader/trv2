@@ -2,6 +2,7 @@ import { type CSSProperties, type ReactNode, useCallback, useState } from 'react
 import {
   Compass,
   Key,
+  ListPlus,
   LogOut,
   Settings,
   SlidersHorizontal,
@@ -208,7 +209,12 @@ export default function AppShellConnector({
   const avatarSecondaryItems = [
     /* Configuração da empresa · só admin (aparência global + padrões). */
     ...(currentProfile === 'admin'
-      ? [{ label: 'Configurações da Organização', icon: <Settings />, onClick: () => setCompanySettingsOpen(true) }]
+      ? [
+          { label: 'Configurações da Organização', icon: <Settings />, onClick: () => setCompanySettingsOpen(true) },
+          /* Setup do legado · só Campos Personalizados migrou. Rota fora do registry
+             de navegação (não é item do menu lateral), por isso `navigate` direto. */
+          { label: 'Campos Personalizados', icon: <ListPlus />, onClick: () => navigate('/setup/custom-fields') },
+        ]
       : []),
     {
       label: 'Minhas Preferências',

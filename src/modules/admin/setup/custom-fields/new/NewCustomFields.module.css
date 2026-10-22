@@ -1,0 +1,75 @@
+/* Mesma largura máxima do hero do ModuleHeader (container do DS). */
+.body {
+  max-width: var(--sl-container-max-width);
+  margin: var(--sl-spacing-lg) auto 0;
+}
+
+/* Faixa entre o cabeçalho do card e a tabela · mesmo recuo das células. */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+  padding: var(--sl-spacing-lg) var(--sl-spacing-3xl);
+  border-bottom: 1px solid var(--sl-border-secondary);
+  background: var(--sl-bg-primary);
+}
+
+.search {
+  width: 320px;
+  max-width: 100%;
+}
+
+.nameCell,
+.typeCell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sl-spacing-xs);
+  min-width: 0;
+}
+
+.nameCell {
+  max-width: 320px;
+}
+
+.typeCell {
+  min-width: 140px;
+}
+
+.nameLine {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  white-space: nowrap;
+}
+
+.name {
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-primary);
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.primary {
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-primary);
+}
+
+.secondary {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+}
+
+.rowActions {
+  display: inline-flex;
+  gap: var(--sl-spacing-xs);
+}

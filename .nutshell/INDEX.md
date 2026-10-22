@@ -58,6 +58,7 @@ Para entender como essa pasta funciona, leia [README.md](README.md). Para o prot
 - [Smart Connector](modules/smart-connector.md) · panels pós contratação + EndpointDetailModal interativo
 - [Smart Connector · cobrança](modules/smart-connector-billing.md) · modelo por registro · entidade de primeira classe × peso · auto-CAP configurável · base pra responder TI
 - [SmartBoarding · product page SmartApps](modules/smartboarding-smartapp.md) · franquia anual de admissões, 4 planos, simulador, excedente por pacote (modelo CAP)
+- [Setup · Campos Personalizados](modules/setup-custom-fields.md) · Admin · variações Atual (réplica do Setup legado), Dw e Md (campo configurável em drawer ou modal, Lista de opções, obrigatório, prévia) · rota /setup/custom-fields pelo avatar
 - [SIA · créditos, caps e billing](modules/sia-credits-billing.md) · planos de créditos mensais da SIA no SmartApps · regras de consumo, caps, alertas, Auto-CAP · seção "Onde vive" do frontend
 - [Pesquisas](modules/pesquisas.md) · product page + voice callout + 6 feature visuals · módulo `shared/surveys`: tela da pesquisa (Resultados > Relatórios, fiel ao legado com DS) + relatório e-NPS "Resultados com comentários" (task 86ajjk90g) · `rules/` + `PORT.md`
 - [Perfil do colaborador](modules/perfil-colaborador.md) · tela cheia fora do `AppShell` · header full bleed · informe de completude em card, float e recolhido (task 86agmc1xx) · rotas `/profile` e `/profile/:employeeId`, entrada por "Meu Perfil"

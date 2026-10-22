@@ -1,0 +1,54 @@
+/* Mesma largura máxima do hero do ModuleHeader (container do DS). */
+.body {
+  max-width: var(--sl-container-max-width);
+  margin: var(--sl-spacing-lg) auto 0;
+}
+
+/* Criação de campo · primeira faixa dentro do card, entre o título e a busca.
+   Mesmo recuo lateral das células (3xl), então alinha com a primeira coluna. */
+.createBar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-lg);
+  padding: var(--sl-spacing-xl) var(--sl-spacing-3xl);
+  border-bottom: 1px solid var(--sl-border-secondary);
+  background: var(--sl-bg-primary);
+}
+
+.createFields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+}
+
+.nameInput {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.typeSelect {
+  flex: 0 1 280px;
+  min-width: 0;
+}
+
+/* Faixa entre o cabeçalho do card e a tabela · mesmo recuo das células. */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+  padding: var(--sl-spacing-lg) var(--sl-spacing-3xl);
+  border-bottom: 1px solid var(--sl-border-secondary);
+  background: var(--sl-bg-primary);
+}
+
+.search {
+  width: 320px;
+  max-width: 100%;
+}
+
+/* "Texto multi-linha" e "Somente números" são os rótulos mais longos. */
+.typeCell {
+  width: 200px;
+}
