@@ -41,6 +41,7 @@ assumir que o default atende.
 
 ## No Nutshell
 
-`src/modules/admin/setup/custom-fields/components/RenameFieldPopover.tsx`
-contorna com um `focusin` que devolve o foco ao input nos primeiros 500 ms
-depois de abrir. Remover quando o DS publicar a prop.
+Achado no renomear em linha da réplica de Campos Personalizados, que contornava
+com um `focusin` devolvendo o foco ao input nos primeiros 500 ms. Essa tela saiu
+em 22/10/2026 (ficou só o editor em modal), então não há contorno no código hoje ·
+o defeito do DS continua e vale para o próximo Popover com campo de texto.

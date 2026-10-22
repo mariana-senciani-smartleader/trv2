@@ -1,7 +1,7 @@
 import type { CustomField, CustomFieldFlags, FieldTypeId } from '../types';
 
-/** Ordem e rótulos do Smartleader atual (`fieldNames` do `CustomField.vue`) · tipos da apresentação Atual. */
-export const FIELD_TYPES: { id: FieldTypeId; label: string }[] = [
+/** Ordem e rótulos do Smartleader atual (`fieldNames` do `CustomField.vue`). */
+const PRODUCTION_FIELD_TYPES: { id: FieldTypeId; label: string }[] = [
   { id: 'input_single_line', label: 'Texto simples' },
   { id: 'only_numbers', label: 'Somente números' },
   { id: 'input_multilines', label: 'Texto multi-linha' },
@@ -11,9 +11,9 @@ export const FIELD_TYPES: { id: FieldTypeId; label: string }[] = [
   { id: 'time', label: 'Hora' },
 ];
 
-/** Tipos da apresentação Nova · os 7 da produção mais a Lista de opções. */
-export const NEW_FIELD_TYPES: { id: FieldTypeId; label: string }[] = [
-  ...FIELD_TYPES,
+/** Os 7 tipos da produção mais a Lista de opções, que é nova. */
+export const FIELD_TYPES: { id: FieldTypeId; label: string }[] = [
+  ...PRODUCTION_FIELD_TYPES,
   { id: 'options', label: 'Lista de opções' },
 ];
 
@@ -33,8 +33,8 @@ export const NEW_FIELD_FLAGS: CustomFieldFlags = {
   availableInFilter: false,
 };
 
-/** Campos da produção não têm descrição, obrigatoriedade nem opções · é também como um campo nasce na Atual. */
-export const NEW_FIELD_CONFIG: Pick<CustomField, 'description' | 'required' | 'options' | 'multiple'> = {
+/** Campos da produção não têm descrição, obrigatoriedade nem opções. */
+const NO_CONFIG: Pick<CustomField, 'description' | 'required' | 'options' | 'multiple'> = {
   description: '',
   required: false,
   options: [],
@@ -42,7 +42,7 @@ export const NEW_FIELD_CONFIG: Pick<CustomField, 'description' | 'required' | 'o
 };
 
 /** Os seis campos da conta de referência (print de 21/10/2026) · contagens de resposta inventadas para o protótipo. */
-export const SEED_FIELDS: CustomField[] = [
+const PRODUCTION_FIELDS: CustomField[] = [
   {
     id: 'cf-1',
     answeredCount: 38,
@@ -53,7 +53,7 @@ export const SEED_FIELDS: CustomField[] = [
     visibleLeader: true,
     visibleCollaborator: false,
     availableInFilter: true,
-    ...NEW_FIELD_CONFIG,
+    ...NO_CONFIG,
   },
   {
     id: 'cf-2',
@@ -65,7 +65,7 @@ export const SEED_FIELDS: CustomField[] = [
     visibleLeader: false,
     visibleCollaborator: true,
     availableInFilter: true,
-    ...NEW_FIELD_CONFIG,
+    ...NO_CONFIG,
   },
   {
     id: 'cf-3',
@@ -77,7 +77,7 @@ export const SEED_FIELDS: CustomField[] = [
     visibleLeader: true,
     visibleCollaborator: true,
     availableInFilter: true,
-    ...NEW_FIELD_CONFIG,
+    ...NO_CONFIG,
   },
   {
     id: 'cf-4',
@@ -89,7 +89,7 @@ export const SEED_FIELDS: CustomField[] = [
     visibleLeader: true,
     visibleCollaborator: true,
     availableInFilter: true,
-    ...NEW_FIELD_CONFIG,
+    ...NO_CONFIG,
   },
   {
     id: 'cf-5',
@@ -101,7 +101,7 @@ export const SEED_FIELDS: CustomField[] = [
     visibleLeader: true,
     visibleCollaborator: true,
     availableInFilter: true,
-    ...NEW_FIELD_CONFIG,
+    ...NO_CONFIG,
   },
   {
     id: 'cf-6',
@@ -113,13 +113,13 @@ export const SEED_FIELDS: CustomField[] = [
     visibleLeader: true,
     visibleCollaborator: true,
     availableInFilter: true,
-    ...NEW_FIELD_CONFIG,
+    ...NO_CONFIG,
   },
 ];
 
-/** Seed da apresentação Nova · os seis da produção mais dois exemplos de Lista de opções. */
-export const NEW_SEED_FIELDS: CustomField[] = [
-  ...SEED_FIELDS,
+/** Seed da tela · os seis da produção mais dois exemplos de Lista de opções. */
+export const SEED_FIELDS: CustomField[] = [
+  ...PRODUCTION_FIELDS,
   {
     id: 'cf-7',
     answeredCount: 41,

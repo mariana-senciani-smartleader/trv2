@@ -1,17 +1,29 @@
 import { Button, Modal } from '@smartleader/ui';
 import { FieldEditorSections, PreviewSection } from './FieldEditorSections';
-import type { FieldEditorProps } from './FieldEditorSheet';
-import { useFieldEditor } from './useFieldEditor';
+import type { FieldDraft } from '../rules/customFields';
+import type { CustomField } from '../types';
+import { useFieldEditor } from '../hooks/useFieldEditor';
 import styles from './FieldEditorModal.module.css';
 
-const FORM_ID = 'custom-field-editor-modal-form';
+const FORM_ID = 'custom-field-editor-form';
+
+interface FieldEditorModalProps {
+  open: boolean;
+  /** Campo em edição · `null` cria um campo novo. */
+  field: CustomField | null;
+  initial: FieldDraft;
+  fields: CustomField[];
+  onClose: () => void;
+  onSave: (draft: FieldDraft) => void;
+}
 
 /**
- * Editor do campo em modal (Md) · as mesmas seções do painel lateral, com a
- * prévia do perfil numa coluna fixa à direita, visível enquanto o admin
- * configura. Cabeçalho e rodapé fixos; só o corpo rola.
+ * Editor do campo · mesma ideia do editor de "Lista de Valores" do formulário de
+ * Avaliações, com a prévia do perfil numa coluna fixa à direita, visível
+ * enquanto o admin configura. Cabeçalho e rodapé fixos; só o corpo rola. O pai
+ * monta o modal com `key` novo a cada abertura, então o rascunho nasce do `initial`.
  */
-export function FieldEditorModal({ open, field, initial, fields, onClose, onSave }: FieldEditorProps) {
+export function FieldEditorModal({ open, field, initial, fields, onClose, onSave }: FieldEditorModalProps) {
   const editor = useFieldEditor(initial, fields, field, onSave);
 
   return (
@@ -39,7 +51,7 @@ export function FieldEditorModal({ open, field, initial, fields, onClose, onSave
     >
       <div className={styles.layout}>
         <div className={styles.form}>
-          <FieldEditorSections editor={editor} formId={FORM_ID} withPreview={false} />
+          <FieldEditorSections editor={editor} formId={FORM_ID} />
         </div>
         <aside className={styles.aside} aria-label="Prévia no perfil">
           <PreviewSection draft={editor.draft} />

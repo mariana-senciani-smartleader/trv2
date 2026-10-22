@@ -6,20 +6,24 @@ import {
   Icon,
   Input,
   Pagination,
+  Select,
   Table,
   TableCardHeader,
   Toggle,
   type TableColumn,
 } from '@smartleader/ui';
-import { useToast } from '../../../../collaborator/pdi/hooks/useToast';
-import { DeleteFieldModal } from '../components/DeleteFieldModal';
-import { FlagHeader } from '../components/FlagHeader';
-import { TypeChangeModal, type PendingTypeChange } from '../components/TypeChangeModal';
-import { FLAG_COLUMNS } from '../data/flags';
-import { NEW_FIELD_FLAGS, NEW_SEED_FIELDS } from '../data/seed';
+import { useToast } from '../../../collaborator/pdi/hooks/useToast';
+import { DeleteFieldModal } from './components/DeleteFieldModal';
+import { FlagHeader } from './components/FlagHeader';
+import { TypeChangeModal, type PendingTypeChange } from './components/TypeChangeModal';
+import { ACCESS_LEVEL_OPTIONS, ACCESS_ROLES, FILTER_COLUMN, type AccessLevel, type AccessRole } from './data/flags';
+import { NEW_FIELD_FLAGS, SEED_FIELDS } from './data/seed';
 import {
   PAGE_SIZE,
+  accessFlags,
+  accessLevel,
   fieldTypeLabel,
+  isAccessLevel,
   filterFields,
   optionsSummary,
   rangeLabel,
@@ -27,11 +31,10 @@ import {
   sortFields,
   typeChangeLosesAnswers,
   type FieldDraft,
-} from '../rules/customFields';
-import type { CustomField, CustomFieldFlag, SortDirection } from '../types';
-import { FieldEditorModal } from './FieldEditorModal';
-import { FieldEditorSheet } from './FieldEditorSheet';
-import styles from './NewCustomFields.module.css';
+} from './rules/customFields';
+import type { CustomField, CustomFieldFlag, SortDirection } from './types';
+import { FieldEditorModal } from './components/FieldEditorModal';
+import styles from './CustomFieldsList.module.css';
 
 /** Controles dentro da linha · o clique neles não abre nem fecha a linha. */
 function StopRowClick({ children, className }: { children: ReactNode; className?: string }) {
@@ -92,14 +95,14 @@ interface EditorState {
 }
 
 /**
- * Apresentações Dw e Md · cada campo é configurado num editor (nome, descrição
- * de ajuda, tipo, opções da lista, obrigatoriedade e permissões), com prévia do
- * perfil. Dw abre o editor em painel lateral, Md em modal. A tabela continua
- * listando e trocando permissões na hora.
+ * Lista de campos · cada linha mostra nome e tipo e expande descrição e resumo
+ * da lista. O lápis e "Criar campo" abrem o editor em modal (nome, descrição de
+ * ajuda, tipo, opções, obrigatoriedade, acesso por perfil e prévia). Acesso e
+ * filtro também mudam direto na tabela.
  */
-export default function NewCustomFields({ editor: editorKind }: { editor: 'drawer' | 'modal' }) {
+export default function CustomFieldsList() {
   const toast = useToast();
-  const [fields, setFields] = useState<CustomField[]>(NEW_SEED_FIELDS);
+  const [fields, setFields] = useState<CustomField[]>(SEED_FIELDS);
   const [query, setQuery] = useState('');
   const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
   const [page, setPage] = useState(1);
@@ -115,7 +118,7 @@ export default function NewCustomFields({ editor: editorKind }: { editor: 'drawe
   const firstIndex = (currentPage - 1) * PAGE_SIZE;
   const pageRows = visible.slice(firstIndex, firstIndex + PAGE_SIZE);
 
-  /* `key` positivo = painel aberto; ao fechar ele vira negativo, o painel
+  /* `key` positivo = editor aberto; ao fechar ele vira negativo, o modal
      continua montado (anima a saída) e a próxima abertura usa o seguinte, o que
      remonta o rascunho do zero. */
   const openEditor = (field: CustomField | null) =>
@@ -153,6 +156,12 @@ export default function NewCustomFields({ editor: editorKind }: { editor: 'drawe
 
   const changeFlag = (field: CustomField, flag: CustomFieldFlag, value: boolean) => {
     setFields((current) => setFlag(current, field.id, flag, value));
+    toast.show({ message: 'Alteração salva.' });
+  };
+
+  const changeAccess = (field: CustomField, role: AccessRole, level: AccessLevel) => {
+    if (accessLevel(field, role) === level) return;
+    setFields((current) => current.map((item) => (item.id === field.id ? { ...item, ...accessFlags(role, level) } : item)));
     toast.show({ message: 'Alteração salva.' });
   };
 
@@ -234,9 +243,27 @@ export default function NewCustomFields({ editor: editorKind }: { editor: 'drawe
         </span>
       ),
     },
-    ...FLAG_COLUMNS.map<TableColumn<CustomField>>(({ flag, header, help }) => ({
-      key: flag,
+    ...ACCESS_ROLES.map<TableColumn<CustomField>>(({ role, header, help }) => ({
+      key: role,
       header: <FlagHeader header={header} help={help} />,
+      dense: true,
+      render: (row) => (
+        <StopRowClick className={styles.accessCell}>
+          <Select
+            id={`custom-field-access-${role}-${row.id}`}
+            ariaLabel={`Acesso do ${header.toLowerCase()} · ${row.name}`}
+            size="sm"
+            searchable={false}
+            options={ACCESS_LEVEL_OPTIONS}
+            value={accessLevel(row, role)}
+            onChange={(value) => isAccessLevel(value) && changeAccess(row, role, value)}
+          />
+        </StopRowClick>
+      ),
+    })),
+    {
+      key: 'availableInFilter',
+      header: <FlagHeader header={FILTER_COLUMN.header} help={FILTER_COLUMN.help} />,
       align: 'center',
       dense: true,
       wrap: true,
@@ -244,13 +271,13 @@ export default function NewCustomFields({ editor: editorKind }: { editor: 'drawe
         <StopRowClick>
           <Toggle
             size="sm"
-            checked={row[flag]}
-            onChange={(checked) => changeFlag(row, flag, checked)}
-            aria-label={`${header} · ${row.name}`}
+            checked={row.availableInFilter}
+            onChange={(checked) => changeFlag(row, 'availableInFilter', checked)}
+            aria-label={`${FILTER_COLUMN.header} · ${row.name}`}
           />
         </StopRowClick>
       ),
-    })),
+    },
     {
       key: 'actions',
       header: 'Ações',
@@ -341,21 +368,17 @@ export default function NewCustomFields({ editor: editorKind }: { editor: 'drawe
         />
       </div>
 
-      {editor &&
-        (() => {
-          const Editor = editorKind === 'modal' ? FieldEditorModal : FieldEditorSheet;
-          return (
-            <Editor
-              key={Math.abs(editor.key)}
-              open={editorOpen}
-              field={editor.field}
-              initial={editor.field ? draftFrom(editor.field) : EMPTY_DRAFT}
-              fields={fields}
-              onClose={closeEditor}
-              onSave={save}
-            />
-          );
-        })()}
+      {editor && (
+        <FieldEditorModal
+          key={Math.abs(editor.key)}
+          open={editorOpen}
+          field={editor.field}
+          initial={editor.field ? draftFrom(editor.field) : EMPTY_DRAFT}
+          fields={fields}
+          onClose={closeEditor}
+          onSave={save}
+        />
+      )}
       <DeleteFieldModal field={pendingDelete} onCancel={() => setPendingDelete(null)} onConfirm={deleteField} />
       <TypeChangeModal
         change={pendingType}

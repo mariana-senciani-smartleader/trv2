@@ -1,32 +1,36 @@
-import type { CustomFieldFlag } from '../types';
+/* --- Acesso por perfil ----------------------------------------------------
+ * As quatro chaves de bloquear/visível da produção viram um nível por perfil. O backend
+ * continua com as quatro colunas; o nível é só a leitura combinada delas
+ * (ver `accessLevel` / `accessFlags` em rules/customFields.ts). */
 
-/* As cinco chaves na ordem da produção · a ajuda diz o efeito no perfil do
-   colaborador, que é onde o admin não está olhando quando liga a chave. O
-   admin vê e edita todos os campos, com qualquer combinação. */
-export const FLAG_COLUMNS: { flag: CustomFieldFlag; header: string; help: string }[] = [
+export type AccessRole = 'leader' | 'collaborator';
+export type AccessLevel = 'none' | 'view' | 'edit';
+
+const ACCESS_LEVEL_LABELS: Record<AccessLevel, string> = {
+  none: 'Nenhum',
+  view: 'Apenas ver',
+  edit: 'Ver e editar',
+};
+
+export const ACCESS_LEVEL_OPTIONS = (['none', 'view', 'edit'] as const).map((level) => ({
+  value: level,
+  label: ACCESS_LEVEL_LABELS[level],
+}));
+
+export const ACCESS_ROLES: { role: AccessRole; header: string; help: string }[] = [
   {
-    flag: 'blockedLeader',
-    header: 'Bloquear líder?',
-    help: 'Ligado, o líder vê o campo no perfil do liderado, mas não edita o valor.',
+    role: 'leader',
+    header: 'Líder',
+    help: 'Acesso do líder ao campo no perfil dos liderados. Nenhum: o campo não aparece. Apenas ver: vê o valor sem alterar. Ver e editar: vê e altera o valor.',
   },
   {
-    flag: 'blockedCollaborator',
-    header: 'Bloquear colaborador?',
-    help: 'Ligado, o colaborador vê o campo no próprio perfil, mas não edita o valor.',
-  },
-  {
-    flag: 'visibleLeader',
-    header: 'Visível para líder?',
-    help: 'Desligado, o campo não aparece para o líder no perfil dos liderados.',
-  },
-  {
-    flag: 'visibleCollaborator',
-    header: 'Visível para colaborador?',
-    help: 'Desligado, o campo não aparece para o colaborador no próprio perfil.',
-  },
-  {
-    flag: 'availableInFilter',
-    header: 'Disponível em filtro',
-    help: 'Ligado, o campo vira opção de segmentação no Filtro Smart.',
+    role: 'collaborator',
+    header: 'Colaborador',
+    help: 'Acesso do colaborador ao campo no próprio perfil. Nenhum: o campo não aparece. Apenas ver: vê o valor sem alterar. Ver e editar: vê e altera o valor.',
   },
 ];
+
+export const FILTER_COLUMN = {
+  header: 'Disponível em filtro',
+  help: 'Ligado, o campo vira opção de segmentação no Filtro Smart.',
+};

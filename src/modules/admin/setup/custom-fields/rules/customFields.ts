@@ -1,33 +1,22 @@
-import { NEW_FIELD_TYPES } from '../data/seed';
+import type { AccessLevel, AccessRole } from '../data/flags';
+import { FIELD_TYPES } from '../data/seed';
 import type { CustomField, CustomFieldFlag, FieldTypeId, SortDirection } from '../types';
 
 /** Fixo, como o `per-page` do vuetable na produção. */
 export const PAGE_SIZE = 10;
 
 export function isFieldTypeId(value: string): value is FieldTypeId {
-  return NEW_FIELD_TYPES.some((type) => type.id === value);
+  return FIELD_TYPES.some((type) => type.id === value);
 }
 
 export function fieldTypeLabel(type: FieldTypeId): string {
-  return NEW_FIELD_TYPES.find((item) => item.id === type)?.label ?? type;
+  return FIELD_TYPES.find((item) => item.id === type)?.label ?? type;
 }
 
 /** O backend compara com `LOWER(description)` · "contato" e "Contato" são o mesmo campo. */
-export function isDuplicateName(fields: CustomField[], name: string, exceptId?: string): boolean {
+function isDuplicateName(fields: CustomField[], name: string, exceptId?: string): boolean {
   const key = name.trim().toLowerCase();
   return fields.some((field) => field.id !== exceptId && field.name.trim().toLowerCase() === key);
-}
-
-export type CreateFieldError = 'missing' | 'duplicate';
-
-export function validateNewField(
-  fields: CustomField[],
-  name: string,
-  type: FieldTypeId | null,
-): CreateFieldError | null {
-  if (name.trim() === '' || type === null) return 'missing';
-  if (isDuplicateName(fields, name)) return 'duplicate';
-  return null;
 }
 
 /** Mesma busca do backend · `description LIKE %termo%`, sem diferenciar maiúsculas. */
@@ -68,7 +57,7 @@ export function optionsSummary(field: CustomField): string {
   return field.multiple ? `${count} · várias respostas` : `${count} · uma resposta`;
 }
 
-/** Rascunho do editor da Nova · o que o admin configura num campo. */
+/** Rascunho do editor · o que o admin configura num campo. */
 export interface FieldDraft {
   name: string;
   type: FieldTypeId | null;
@@ -103,4 +92,28 @@ export function validateDraft(fields: CustomField[], draft: FieldDraft, editingI
 
 export function hasDraftErrors(errors: DraftErrors): boolean {
   return Object.keys(errors).length > 0;
+}
+
+/* --- Acesso por perfil ---------------------------------------------------- */
+
+const ROLE_FLAGS: Record<AccessRole, { visible: CustomFieldFlag; blocked: CustomFieldFlag }> = {
+  leader: { visible: 'visibleLeader', blocked: 'blockedLeader' },
+  collaborator: { visible: 'visibleCollaborator', blocked: 'blockedCollaborator' },
+};
+
+export function isAccessLevel(value: string): value is AccessLevel {
+  return value === 'none' || value === 'view' || value === 'edit';
+}
+
+/** Nível de acesso lido das chaves · sem visibilidade, o bloqueio não importa. */
+export function accessLevel(flags: Record<CustomFieldFlag, boolean>, role: AccessRole): AccessLevel {
+  const { visible, blocked } = ROLE_FLAGS[role];
+  if (!flags[visible]) return 'none';
+  return flags[blocked] ? 'view' : 'edit';
+}
+
+/** Chaves que o nível escolhido grava · Nenhum zera também o bloqueio. */
+export function accessFlags(role: AccessRole, level: AccessLevel): Partial<Record<CustomFieldFlag, boolean>> {
+  const { visible, blocked } = ROLE_FLAGS[role];
+  return { [visible]: level !== 'none', [blocked]: level === 'view' };
 }

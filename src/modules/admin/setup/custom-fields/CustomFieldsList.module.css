@@ -73,3 +73,9 @@
   display: inline-flex;
   gap: var(--sl-spacing-xs);
 }
+
+/* "Ver e editar" é o maior nível · cabe sem cortar em 150px. */
+.accessCell {
+  display: block;
+  width: 150px;
+}

@@ -1,17 +1,29 @@
 ---
 title: Setup · Campos Personalizados
-updated: 2026-10-21
+updated: 2026-10-22
 author: claude
-tags: [module, setup, admin, custom-fields, port]
+tags: [module, setup, admin, custom-fields]
 related: [perfil-colaborador.md, ../conventions/routing.md]
 ---
 
 # Setup · Campos Personalizados
 
-Réplica do Smartleader atual (Setup > Configurações Avançadas > Campos
-Personalizados) como baseline pra melhorias. Branch `feat/setup-custom-fields`,
-worktree `nutshell-wt-custom-fields`, porta 5192, saída de `origin/main`
-(`c207daf8`) em 21/10/2026.
+Campo personalizado configurável pelo admin, pedido no card ClickUp 86af8h45d
+("Respostas pré-configuradas e selecionáveis nos campos personalizados").
+Branch `feat/setup-custom-fields`, worktree `nutshell-wt-custom-fields`, porta
+5192, saída de `origin/main` (`c207daf8`) em 21/10/2026.
+
+## Histórico da proposta
+
+1. 21/10: réplica do Setup do ng-app como baseline, depois um tipo "Sim ou Não".
+2. 21/10: conversa com quem pediu · "o admin personaliza o campo como quiser,
+   parecido com a criação das perguntas do formulário de Avaliações" (editor de
+   Lista de Valores, `DropdownBuilder`; ver `formal-evaluation-production.md`
+   §3.3 na worktree da Massa). Sim ou Não virou atalho da Lista de opções.
+3. 21/10: três variações lado a lado · Atual (réplica), Dw (editor em drawer) e
+   Md (editor em modal).
+4. 22/10: **Md aceito**. Atual e Dw foram apagados (estão no commit `ff08107f`
+   se precisar consultar).
 
 ## Fonte da produção
 
@@ -34,111 +46,83 @@ worktree `nutshell-wt-custom-fields`, porta 5192, saída de `origin/main`
 
 ```
 src/modules/admin/setup/
-  index.tsx                         rotas do Setup
+  index.tsx                          rotas do Setup
   custom-fields/
-    CustomFieldsView.tsx            casca: ModuleHeader + seletor Atual | Dw | Md + toasts
-    current/CurrentCustomFields     Atual · réplica da produção (7 tipos, edição na linha)
-    new/NewCustomFields             Dw e Md · lista + editor do campo (prop `editor`)
-    new/useFieldEditor              rascunho, validação e salvar · compartilhado por Dw e Md
-    new/FieldEditorSections         seções do editor: campo, opções, preenchimento, permissões, prévia
-    new/FieldEditorSheet            Dw · editor em Sheet lg (560px), prévia no fim do formulário
-    new/FieldEditorModal            Md · editor em Modal (1040px), prévia fixa numa coluna à direita
-    new/FieldPreview                prévia do campo no perfil (interativa, não salva)
-    types.ts                        CustomField, FieldTypeId, flags
-    data/seed.ts                    tipos (Atual e Dw/Md), defaults de criação, seeds
-    data/flags.ts                   as cinco permissões, rótulo e ajuda
-    data/presentation.ts            preferência Atual | Dw | Md (localStorage)
-    rules/customFields.ts           duplicado, busca, ordem, rascunho, troca de tipo
-    components/                     RenameFieldPopover, DeleteFieldModal, TypeChangeModal, FlagHeader
+    CustomFieldsView.tsx             casca: ModuleHeader + toasts
+    CustomFieldsList.tsx             tabela, busca, paginação, abre o editor
+    components/FieldEditorModal      editor em Modal (1040px), prévia fixa à direita
+    components/FieldEditorSections   seções: campo, opções, preenchimento, permissões
+    components/FieldPreview          prévia do campo no perfil (interativa, não salva)
+    components/TypeChangeModal       aviso de troca de tipo com respostas
+    components/DeleteFieldModal      confirmação de exclusão
+    components/FlagHeader            cabeçalho de coluna com ajuda
+    hooks/useFieldEditor             rascunho, validação e salvar do editor
+    types.ts                         CustomField, FieldTypeId, flags
+    data/seed.ts                     tipos, defaults de criação, seed (6 da produção + 2 listas)
+    data/flags.ts                    níveis de acesso por perfil e coluna de filtro
+    rules/customFields.ts            duplicado, busca, ordem, rascunho, troca de tipo, acesso
 ```
 
-## Variações · Atual, Dw e Md (21/10/2026)
+## Lista de campos
 
-O seletor no título tem três opções. **Atual** é a réplica da produção. **Dw**
-(drawer) e **Md** (modal) são o mesmo campo configurável, com as mesmas seções e
-regras, mudando só o contêiner do editor:
+- "Criar campo" no cabeçalho do card; busca à esquerda; 10 por página, fixo.
+- Linha única: chevron, nome (com selo Obrigatório), tipo, acesso do Líder,
+  acesso do Colaborador, Disponível em filtro, ações (lápis e lixeira).
+- Clicar na linha (ou no chevron) expande a descrição de ajuda embaixo do nome
+  ("Sem descrição de ajuda." quando vazia) e o resumo da lista embaixo do tipo
+  ("4 opções · várias respostas"). Várias linhas podem ficar abertas.
+- Seletores de acesso, chave de filtro, lápis e lixeira não expandem a linha. O
+  nome não abre o editor, para não disputar o clique com a expansão: o editor
+  abre pelo lápis.
 
-- **Dw**: Sheet `lg` (560px) à direita, prévia no fim do formulário.
-- **Md**: Modal de 1040px, cabeçalho e rodapé fixos, formulário à esquerda e
-  prévia numa coluna de 360px à direita, fixa (sticky) enquanto o corpo rola.
-  Abaixo de 880px a prévia desce para depois do formulário.
+## Editor (modal)
 
-Dw e Md têm estado próprio (trocar de variação volta ao seed). A preferência
-antiga `new` no localStorage é lida como `drawer`.
+Modal de 1040px, cabeçalho e rodapé fixos, formulário à esquerda e prévia numa
+coluna de 360px à direita, fixa (sticky) enquanto o corpo rola. Abaixo de 880px
+a prévia desce para depois do formulário.
 
-### O que Dw e Md têm em comum
+- **Campo**: nome (obrigatório, sem duplicar, sem diferenciar maiúsculas),
+  descrição de ajuda (opcional, 200 caracteres, aparece abaixo do campo no
+  perfil) e tipo (os 7 da produção + Lista de opções).
+- **Opções de resposta** (Lista de opções): opções editáveis na ordem do perfil,
+  mínimo 2, sem vazias nem repetidas; "Adicionar opção"; atalho "Preencher com
+  Sim e Não"; chave "Permitir mais de uma resposta". Uma resposta vira Select no
+  perfil; várias viram checkboxes.
+- **Preenchimento**: campo obrigatório. Não informado é o status de quem ainda
+  não respondeu.
+- **Permissões**: seletor de acesso para **Líder** e **Colaborador** (Nenhum,
+  Apenas ver, Ver e editar) e a chave Disponível no Filtro Smart. O backend segue
+  com as quatro colunas: Nenhum = não visível (e sem bloqueio), Apenas ver =
+  visível e bloqueado, Ver e editar = visível e liberado (`accessLevel` /
+  `accessFlags`). O admin vê e edita todos os campos.
+- **Troca de tipo com respostas**: salvar abre o `TypeChangeModal` (quantidade
+  de perfis, "Trocar e apagar respostas") por cima do editor; Cancelar volta ao
+  editor sem perder o rascunho. Texto simples e multi-linha trocam entre si sem
+  aviso; campo sem resposta troca direto.
 
-Depois da conversa com quem abriu o card 86af8h45d, o pedido virou "o admin
-personaliza o campo como quiser, parecido com a criação das perguntas do
-formulário de Avaliações" (o editor de Lista de Valores do `DropdownBuilder`,
-ver `formal-evaluation-production.md` §3.3 na worktree da Massa).
-
-- **Atual**: réplica da produção nas convenções do Nutshell (criação dentro do
-  card, busca à esquerda, 10 por página fixo). Só os 7 tipos da produção.
-- **Dw e Md**: cada linha da tabela tem uma linha só (chevron, nome com o selo
-  Obrigatório, tipo, permissões e ações). Clicar na linha, ou no chevron, expande
-  e mostra a descrição de ajuda embaixo do nome ("Sem descrição de ajuda." quando
-  vazia) e o resumo da lista embaixo do tipo; várias linhas podem ficar abertas.
-  Chaves, lápis e lixeira não expandem a linha. O nome não abre o editor, para
-  não disputar o clique com a expansão.
-- **Dw e Md**: "Criar campo" no cabeçalho do card e o lápis da linha abrem o
-  editor (`FieldEditorSheet` no Dw, `FieldEditorModal` no Md):
-  - **Campo**: nome (obrigatório, sem duplicar), descrição de ajuda (aparece
-    abaixo do campo no perfil) e tipo.
-  - **Lista de opções** (tipo novo): opções editáveis na ordem do perfil,
-    mínimo 2, sem vazias nem repetidas; "Adicionar opção"; atalho "Preencher com
-    Sim e Não" (o antigo tipo Sim ou Não virou isso); chave "Permitir mais de uma
-    resposta". Uma resposta vira Select no perfil, várias viram checkboxes.
-  - **Preenchimento**: campo obrigatório. Não informado é o status de quem
-    ainda não respondeu.
-  - **Permissões**: as cinco chaves, também editáveis na tabela.
-  - **Prévia no perfil**: interativa, não salva.
-  - **Troca de tipo com respostas**: salvar abre o `TypeChangeModal` (quantidade
-    de perfis, "Trocar e apagar respostas") por cima do editor. Texto simples e
-    multi-linha trocam entre si sem aviso; campo sem resposta troca direto.
-- Cada apresentação tem o próprio estado e seed; Dw e Md trazem dois exemplos de
-  lista (Disponibilidade para viagem, Idiomas).
-
-## Regras replicadas
+## Regras herdadas da produção
 
 | Regra | Produção | Protótipo |
 |---|---|---|
-| Tipos | 7 ativos (`disabled = 0` e sem `modules`) | Atual: os 7 da produção · Dw e Md: os 7 + **Lista de opções** |
-| Nome duplicado | `LOWER(description)` por cliente, na criação e no renomear | igual |
+| Nome duplicado | `LOWER(description)` por cliente | igual |
 | Ordem padrão | `description ASC` | igual; terceiro clique no cabeçalho volta pra A a Z |
 | Busca | `description LIKE %termo%` | igual, filtrando enquanto digita |
-| Por página | 10 fixo (vuetable) | 10 fixo, sem seletor |
+| Por página | 10 (vuetable) | 10 fixo, sem seletor |
 | Exclusão | confirmação, apaga os valores do campo em todos os perfis | igual |
-| Chaves | gravam na hora, uma por vez | igual, com toast "Alteração salva." |
 
-O que cada chave faz no perfil (do `CustomFieldsPanel/Modal.vue`):
+## O que não existe na produção
 
-- **Bloquear líder / colaborador**: a pessoa vê o campo, mas não edita o valor.
-- **Visível para líder / colaborador**: desligado, o campo some do perfil pra ela.
-- **Disponível em filtro**: o campo vira opção no Filtro Smart.
-- O admin vê e edita todos os campos, com qualquer combinação.
+- Lista de opções, descrição de ajuda e obrigatório. A lista pode reaproveitar o
+  tipo `select` (id 12), que já aceita `json_options` no create mas está
+  `disabled = 1`. Precisa também do tratamento no perfil e no Filtro Smart.
+- Acesso por perfil é só leitura combinada das quatro colunas atuais.
+- Defaults de criação: `available_in_filter` nasce `false` (migration de
+  10/03/2026); os outros quatro não estão no repo da API · assumido sem bloqueio
+  e visível para todos.
+- As contagens de resposta do seed são inventadas.
 
-## Divergências conhecidas
+## Pendências
 
-- **Lista de opções, descrição e obrigatório** (Dw e Md): não existem na produção.
-  A lista precisa de tipo novo em `employee_field_types` (o `select`, id 12, já
-  existe com `json_options` no create, mas está `disabled = 1`) e de tratamento
-  no perfil do colaborador. As contagens de resposta do seed são inventadas.
-
-- **Defaults de criação**: `available_in_filter` nasce `false` (migration de
-  10/03/2026). Os outros quatro não estão no repo da API · assumido sem
-  bloqueio e visível para todos.
-- **Renomear pro mesmo nome**: na produção o backend acusa duplicado contra o
-  próprio campo (a contagem não exclui o id). Aqui fecha sem mudar nada.
-- **Renomear pra vazio**: a produção mostra sucesso e ignora; aqui pede o nome.
-- **Copy**: os toasts da produção ("Ops! Parece que você esqueceu...", "Muito
-  bem! Atualizado com Sucesso.") viraram copy corporativa curta. Cabeçalho
-  ganhou subtítulo e ajuda (`HelpIcon`) em cada chave.
-- **Switch Sim/Não**: o `Toggle` do DS não tem texto dentro da trilha.
-- **Dados**: estado local da tela, recarregar volta ao seed.
-
-## Pendência no DS
-
-O `Popover` põe o foco no painel ao abrir e anula o `autoFocus` do campo de
-renomear. Contornado no componente; correção proposta em
-`.sml-ui-pending/2026-10-21-popover-initial-focus.md`.
+- Renomear ou remover uma opção de lista que já tem respostas: sem decisão.
+- `.sml-ui-pending/2026-10-21-popover-initial-focus.md`: o Popover do DS rouba o
+  foco do campo de texto (achado na réplica, que saiu).

@@ -13,8 +13,8 @@ export interface FieldEditor {
 }
 
 /**
- * Rascunho do editor de campo · o mesmo para o painel lateral (Dw) e para o
- * modal (Md). Os erros só aparecem depois da primeira tentativa de salvar.
+ * Rascunho do editor de campo. Os erros só aparecem depois da primeira
+ * tentativa de salvar.
  */
 export function useFieldEditor(
   initial: FieldDraft,

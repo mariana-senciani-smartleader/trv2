@@ -1,22 +1,18 @@
 import { Button, Icon, Input, SectionLabel, Select, Toggle } from '@smartleader/ui';
-import { FLAG_COLUMNS } from '../data/flags';
-import { NEW_FIELD_TYPES, YES_NO_OPTIONS } from '../data/seed';
-import type { FieldDraft } from '../rules/customFields';
-import type { CustomFieldFlag } from '../types';
+import { ACCESS_LEVEL_OPTIONS, ACCESS_ROLES, FILTER_COLUMN, type AccessRole } from '../data/flags';
+import { FIELD_TYPES, YES_NO_OPTIONS } from '../data/seed';
+import { accessFlags, accessLevel, isAccessLevel, type FieldDraft } from '../rules/customFields';
 import { FieldPreview } from './FieldPreview';
-import type { FieldEditor } from './useFieldEditor';
+import type { FieldEditor } from '../hooks/useFieldEditor';
 import styles from './FieldEditorSections.module.css';
 
-const TYPE_OPTIONS = NEW_FIELD_TYPES.map((type) => ({ value: type.id, label: type.label }));
+const TYPE_OPTIONS = FIELD_TYPES.map((type) => ({ value: type.id, label: type.label }));
 
-/* Rótulo do editor sem o "?" da coluna da tabela · aqui a chave é uma linha
-   com texto de apoio, não um cabeçalho. */
-const FLAG_LABELS: Record<CustomFieldFlag, string> = {
-  blockedLeader: 'Bloquear edição pelo líder',
-  blockedCollaborator: 'Bloquear edição pelo colaborador',
-  visibleLeader: 'Visível para o líder',
-  visibleCollaborator: 'Visível para o colaborador',
-  availableInFilter: 'Disponível no Filtro Smart',
+/* Apoio de cada seletor · os três níveis se explicam pelo nome, então o texto
+   diz só onde o acesso vale. */
+const ACCESS_HINTS: Record<AccessRole, string> = {
+  leader: 'Acesso do líder ao campo no perfil dos liderados.',
+  collaborator: 'Acesso do colaborador ao campo no próprio perfil.',
 };
 
 /** Prévia do perfil com o mesmo cabeçalho de seção do editor. */
@@ -38,15 +34,13 @@ interface FieldEditorSectionsProps {
   editor: FieldEditor;
   /** Id do `<form>` · o botão de salvar do rodapé (fora do form) aponta pra ele. */
   formId: string;
-  /** Dw mostra a prévia no fim do formulário; Md mostra numa coluna ao lado. */
-  withPreview: boolean;
 }
 
 /**
  * Seções do editor de campo · Campo, Opções de resposta (só na lista),
- * Preenchimento, Permissões e, no painel lateral, a Prévia no perfil.
+ * Preenchimento e Permissões. A prévia (`PreviewSection`) fica ao lado, no modal.
  */
-export function FieldEditorSections({ editor, formId, withPreview }: FieldEditorSectionsProps) {
+export function FieldEditorSections({ editor, formId }: FieldEditorSectionsProps) {
   const { draft, errors, update, setOption, removeOption, changeType, submit } = editor;
 
   return (
@@ -166,20 +160,30 @@ export function FieldEditorSections({ editor, formId, withPreview }: FieldEditor
           <p className={styles.sectionHint}>O administrador vê e edita todos os campos.</p>
         </div>
         <div className={styles.toggleList}>
-        {FLAG_COLUMNS.map(({ flag, help }) => (
+          {ACCESS_ROLES.map(({ role, header }) => (
+            <Select
+              key={role}
+              id={`custom-field-editor-access-${role}`}
+              label={header}
+              hint={ACCESS_HINTS[role]}
+              searchable={false}
+              options={ACCESS_LEVEL_OPTIONS}
+              value={accessLevel(draft.flags, role)}
+              onChange={(value) =>
+                isAccessLevel(value) && update({ flags: { ...draft.flags, ...accessFlags(role, value) } })
+              }
+            />
+          ))}
           <Toggle
-            key={flag}
             size="sm"
-            checked={draft.flags[flag]}
-            onChange={(checked) => update({ flags: { ...draft.flags, [flag]: checked } })}
-            label={FLAG_LABELS[flag]}
-            supportingText={help}
+            checked={draft.flags.availableInFilter}
+            onChange={(checked) => update({ flags: { ...draft.flags, availableInFilter: checked } })}
+            label="Disponível no Filtro Smart"
+            supportingText={FILTER_COLUMN.help}
           />
-        ))}
         </div>
       </section>
 
-      {withPreview && <PreviewSection draft={draft} />}
     </form>
   );
 }

@@ -4,8 +4,7 @@
  * existem na tabela mas estão desligados; emblema, competência, escala, texto
  * estático e anexo são do construtor de formulário do Feedback.
  *
- * `options` (Lista de opções) é tipo novo, só na apresentação Nova do protótipo ·
- * não existe na produção.
+ * `options` (Lista de opções) é tipo novo do protótipo · não existe na produção.
  */
 export type FieldTypeId =
   | 'input_single_line'
@@ -34,13 +33,13 @@ export interface CustomField extends CustomFieldFlags {
   type: FieldTypeId;
   /** Quantos perfis têm resposta preenchida neste campo · base do aviso de troca de tipo. */
   answeredCount: number;
-  /** Texto de ajuda abaixo do campo no perfil (Nova). */
+  /** Texto de ajuda abaixo do campo no perfil. */
   description: string;
-  /** O perfil só é salvo com o campo respondido (Nova). */
+  /** O perfil só é salvo com o campo respondido. */
   required: boolean;
-  /** Lista de opções · respostas possíveis, na ordem em que aparecem (Nova). */
+  /** Lista de opções · respostas possíveis, na ordem em que aparecem. */
   options: string[];
-  /** Lista de opções · permite marcar mais de uma (Nova). */
+  /** Lista de opções · permite marcar mais de uma. */
   multiple: boolean;
 }
 
