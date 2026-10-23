@@ -51,7 +51,7 @@ Duas portas: **busca** para um avaliado, **Filtro Smart** para um grupo.
   - Categorias da produção, com valores do mock (`rules/exceptionsFilter.ts`): Hierarquia (Colaborador · Líder = tem liderado direto), Colaboradores, Líderes (traz os liderados diretos), Cargos, Níveis de cargo, Áreas, Unidades, Regionais, Diretorias (Células e Turnos saíram a pedido do PO). As opções "Sem …" casam com o campo vazio. Cada categoria tem busca e "Selecionar tudo"; Colaboradores e Líderes mostram avatar, nome, cargo e área.
   - Dentro da categoria vale qualquer valor (OU); entre categorias, todas (E). O rodapé mostra ao vivo "N avaliados encontrados" (sem quem não tem resultado, se o toggle da regra estiver ligado). **Salvar** adiciona esses avaliados às exceções (quem já estava fica) e abre o primeiro novo no detalhe.
   - O filtro fica **aplicado** (estado no `MatrixShareModal`, contador no botão) e o drawer reabre com ele marcado. Exceção que entrou pelo filtro leva `source: 'filter'`: ao salvar outro filtro ou **Limpar Filtro** (que aplica na hora, sem precisar salvar), sai da lista quem veio do filtro anterior e não ganhou papel alterado. Quem foi adicionado pela busca, ou já tem papel alterado, fica. Salvar com tudo desmarcado equivale a limpar.
-  - Com o drawer aberto e tela até 1600px, a lista de avaliados cai para 240px (o placeholder da busca corta nesse estado) e a coluna Regra para 64px.
+  - Com o drawer aberto e tela até 1600px, a lista de avaliados cai para 240px (o placeholder da busca corta nesse estado) (a coluna Regra fica em 88px, onde "Sem acesso" cabe).
 - Mock: `Person` ganhou `jobLevel`, `unit`, `region` e `directorate` (nível e região opcionais).
 
 ### Descartado

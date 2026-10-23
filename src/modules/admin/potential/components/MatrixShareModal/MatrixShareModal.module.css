@@ -527,7 +527,7 @@
 
   .stageMainNarrow .roleGridHeader,
   .stageMainNarrow .detailRole {
-    grid-template-columns: minmax(0, 1fr) 64px 238px;
+    grid-template-columns: minmax(0, 1fr) 88px 238px;
   }
 }
 
