@@ -82,7 +82,7 @@ coluna de 360px à direita, fixa (sticky) enquanto o corpo rola. Abaixo de 880px
 a prévia desce para depois do formulário.
 
 - **Campo**: nome (obrigatório, sem duplicar, sem diferenciar maiúsculas),
-  descrição de ajuda (opcional, 200 caracteres, aparece abaixo do campo no
+  descrição de ajuda (opcional, 500 caracteres, aparece abaixo do campo no
   perfil) e tipo (os 7 da produção + Lista de opções).
 - **Opções de resposta** (Lista de opções): opções editáveis na ordem do perfil,
   mínimo 2, sem vazias nem repetidas; "Adicionar opção"; atalho "Preencher com

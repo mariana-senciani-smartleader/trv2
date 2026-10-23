@@ -35,7 +35,7 @@ export interface CustomField extends CustomFieldFlags {
   answeredCount: number;
   /** Texto de ajuda abaixo do campo no perfil. */
   description: string;
-  /** O perfil só é salvo com o campo respondido. */
+  /** A edição da seção Campos Personalizados só é salva com o campo respondido. */
   required: boolean;
   /** Lista de opções · respostas possíveis, na ordem em que aparecem. */
   options: string[];

@@ -64,7 +64,7 @@ export function FieldEditorSections({ editor, formId }: FieldEditorSectionsProps
           hint="Aparece abaixo do campo no perfil, orientando o preenchimento."
           value={draft.description}
           onChange={(event) => update({ description: event.target.value })}
-          maxLength={200}
+          maxLength={500}
         />
         <Select
           id="custom-field-editor-type"
@@ -150,7 +150,7 @@ export function FieldEditorSections({ editor, formId }: FieldEditorSectionsProps
           checked={draft.required}
           onChange={(required) => update({ required })}
           label="Campo obrigatório"
-          supportingText="O perfil só é salvo com o campo respondido. Quem ainda não respondeu aparece como Não informado."
+          supportingText="A edição da seção Campos Personalizados só é salva com o campo respondido. Quem ainda não respondeu aparece como Não informado."
         />
       </section>
 
