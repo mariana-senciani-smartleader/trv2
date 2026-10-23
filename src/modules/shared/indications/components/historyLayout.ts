@@ -11,13 +11,14 @@
  *   rolar na horizontal (revisão de DS do PR #98).
  *
  * Os mínimos vêm do maior conteúdo de cada coluna mais o padding da célula
- * (24px de cada lado): Status cabe o badge "Avaliado ciente" (101px), Relação
+ * (24px de cada lado): Status cabe o selo "Avaliação cruzada" (135px, card
+ * 86ajjhzty · maior que o "Avaliado ciente", de 101px), Relação
  * cabe "Autoavaliação" e Aceite cabe "Desfazer" (107px). Coluna mais estreita
  * que o conteúdo cresce só na caixa em que ele aparece e desalinha.
  */
 
 /** Colunas de largura fixa: Relação, Status, Aceite e Histórico. */
-export const FIXED_WIDTHS = { relation: 110, status: 150, acceptance: 160, history: 100 } as const;
+export const FIXED_WIDTHS = { relation: 110, status: 184, acceptance: 160, history: 100 } as const;
 
 const FIXED_TOTAL = Object.values(FIXED_WIDTHS).reduce((sum, width) => sum + width, 0);
 

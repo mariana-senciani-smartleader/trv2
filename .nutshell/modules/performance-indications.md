@@ -130,3 +130,42 @@ Ajustes pedidos pelo Bruno para a tela caber em 1200px:
 - **Pendentes ao lado das abas:** as abas de status não têm contagem (para a toolbar caber em 1200px); o total de pendentes do recorte atual (busca e Filtro Smart) aparece como texto ao lado, "12 pendentes" ou "Sem pendências".
 - **Aceite mais estreito:** os botões de reversão passaram a "Desfazer", com "Desfazer rejeição" ou "Desfazer aceite" no tooltip e no `aria-label`.
 - Ícones dos botões do Sheet em 20px, que é da escala.
+
+## Alerta de avaliação cruzada (card 86ajjhzty · 19 e 20/10/2026)
+
+Branch `feat/alerta-cruzamento-indicacoes`, montada em cima desta (merges da PR #98 em 19/10 e, depois da revisão de DS, em 20/10). Os nossos arquivos seguiram o módulo para `src/modules/shared/indications/`. HU no card, épico Indicações 2.0 (86a2ea639), decisão D8: só alerta, nunca bloqueia, e só o ciclo atual conta.
+
+**Avaliação cruzada** = o avaliado já avalia o indicado nesta avaliação. Vale qualquer par avaliador × avaliado (hierarquia, configuração do ciclo, carga ou indicação inversa já aceita, que vira par) e também a indicação inversa ainda pendente (os dois se indicaram). É o sentido oposto do "já é avaliador" da produção (`alreadyEvaluator`: o indicado já avalia o avaliado).
+
+**Na tabela:**
+- Coluna **Indicado:** selo cinza "Já é avaliador" sempre na linha de baixo, alinhado com o texto (abaixo do "Cargo, Setor"), qualquer que seja o tamanho do nome e da tela. Fica fora do tooltip da pessoa, pra os dois não abrirem juntos.
+- Coluna **Status:** selo amarelo "Avaliação cruzada" ao lado do status, em qualquer situação (pendente, aceita ou rejeitada), pra quem desfaz também ver.
+- Os dois selos (`components/WarningFlag.tsx`) mostram o detalhe no tooltip do DS no hover e no foco pelo teclado. O tooltip não liga `aria-describedby`, então o detalhe também vai como texto só pra leitor de tela.
+
+**Filtro de status:** as abas Todas / Pendentes / Aceitas / Rejeitadas viraram um `Select` no lugar do `SegmentedControl` (um status por vez; a contagem fica dentro das opções, então não ocupa a toolbar, e o "N pendentes" da revisão de DS continua ao lado) e ganharam a opção **Avaliação cruzada**, que mostra só as linhas com cruzamento, em qualquer status (`statusFilteredGroups` / `statusFilterCounts` em `rules/crossEvaluation.ts`). O cruzamento sai da avaliação inteira, não do recorte do Filtro Smart.
+
+**Largura do selo:** a coluna Status fixa passou de 150px para 184px (`FIXED_WIDTHS.status` em `historyLayout.ts`: o selo tem 135px + 48px de padding), e o selo fica numa casca com `flex-shrink: 0`. O `Badge` do DS espremido perde o padding e o texto encosta na borda (pendência em `.sml-ui-pending/2026-10-19-badge-icon-shrinks.md`).
+
+**No aceite:**
+- Aceitar com cruzamento abre "Aceitar indicação com avaliação cruzada?" ("Aceitar mesmo assim"). Quando o "já é avaliador" também vale, o "Aprovar indicação?" da produção vira essa mesma confirmação, citando os dois.
+- "Aceitar pendentes" com cruzamento confirma com "2 de 3 indicações têm avaliação cruzada: …". Sem cruzamento, segue direto.
+- Rejeitar não pede confirmação.
+- Todo aceite com cruzamento grava `performance.indication.accepted_with_cross_evaluation` (individual ou lote), calculado com os dados de antes do aceite (`data/crossEvaluationLog.ts`, mock em memória).
+
+**Peças:** regras em `rules/crossEvaluation.ts` (TS puro: `findCrossEvaluation`, `acceptWarnings`, `crossedTargets`, textos e eventos). A relação no detalhe vem de `relationOf(avaliado, indicado)`.
+
+**Casos no seed** (toda avaliação com indicação tem pelo menos um de cada selo, via pares extras no `build`; a chave da sessão virou `sl-proto-indications-v2` pra aba já aberta pegar o seed novo):
+- ev-07: Diego → Igor (cruzada), Diego → Sérgio (já é avaliador).
+- ev-08: Eduarda → Otávio (cruzada), Eduarda → Lucas (já é avaliador). O limite do Pedro segue igual.
+- ev-09: hierarquia (Angelina → Carla e Helena, Marcos → Mariana e Bruno); Marcos → Mariana também com já é avaliador.
+- ev-11: Igor → Diego (cruzada), Igor → Renata (já é avaliador).
+- ev-12 (inativa): Lucas → Tatiane (cruzada), Lucas → Eduarda (já é avaliador).
+
+**Na 7650:**
+- Hierarquia: Angelina → Carla e Natália, Marcos → Mariana, Fernanda → Diego e Igor, Ricardo → Eduarda.
+- Os dois se indicaram: Bruno ⇄ Gabriel (pendentes).
+- Indicação inversa já aceita: Gabriel → Mariana.
+- "Aceitar pendentes" com "2 de 3": Gabriel (Bruno, Mariana e Helena).
+- Os dois avisos juntos: Ricardo → Eduarda (par extra Eduarda → Ricardo). A Fernanda segue só com o "já é avaliador".
+
+**Fora:** aceitar dentro do modal de desfazer rejeição (lista de aceitos) grava o log mas não pede a confirmação de cruzamento. Também ficam de fora o estado de falha ao verificar o cruzamento (cenário 14) e a tela do avaliado (cenário 13).
