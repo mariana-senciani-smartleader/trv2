@@ -179,6 +179,11 @@
   display: flex;
   flex-direction: column;
   gap: var(--sl-spacing-lg);
+  /* Acompanha a rolagem da lista · gruda no topo da área rolável do modal.
+     Detalhe mais alto que a área visível desliza junto no fim da lista (sticky
+     nativo), então nada fica inalcançável e não há barra interna espremendo a tabela. */
+  position: sticky;
+  top: 0;
 }
 
 .detailHeader {
@@ -354,6 +359,11 @@
   gap: var(--sl-spacing-xl);
 }
 
+/* O botão não encolhe · com muitos nomes no texto ele quebrava e cortava o rótulo. */
+.cardAction {
+  flex: none;
+}
+
 
 
 
@@ -481,7 +491,7 @@
   display: grid;
   /* Acesso = largura natural do SegmentedControl de três opções · a última opção
      fica a 4px da borda, como a primeira. */
-  grid-template-columns: minmax(0, 1fr) 88px 207px;
+  grid-template-columns: minmax(0, 1fr) 88px 238px;
   align-items: center;
   gap: var(--sl-spacing-lg);
   padding: var(--sl-spacing-xl) var(--sl-spacing-2xl);
@@ -517,7 +527,7 @@
 
   .stageMainNarrow .roleGridHeader,
   .stageMainNarrow .detailRole {
-    grid-template-columns: minmax(0, 1fr) 64px 207px;
+    grid-template-columns: minmax(0, 1fr) 64px 238px;
   }
 }
 

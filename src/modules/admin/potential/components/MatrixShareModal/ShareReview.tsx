@@ -15,11 +15,11 @@ import styles from './MatrixShareModal.module.css';
 type ChangeKind = 'gainView' | 'gainCalibrate' | 'upgradeCalibrate' | 'loseCalibrate' | 'loseView';
 
 const KIND_LABELS: Record<ChangeKind, string> = {
-  gainView: 'Passa a ver',
-  gainCalibrate: 'Passa a ver e calibrar',
+  gainView: 'Passa a visualizar',
+  gainCalibrate: 'Passa a calibrar',
   upgradeCalibrate: 'Passa a calibrar (visualização mantida)',
   loseCalibrate: 'Deixa de calibrar (visualização mantida)',
-  loseView: 'Deixa de ver',
+  loseView: 'Deixa de visualizar',
 };
 
 const KIND_ORDER: ChangeKind[] = ['gainCalibrate', 'upgradeCalibrate', 'gainView', 'loseCalibrate', 'loseView'];

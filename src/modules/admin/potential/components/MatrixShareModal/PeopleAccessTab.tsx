@@ -29,7 +29,7 @@ export function PeopleAccessTab({ summaries }: PeopleAccessTabProps) {
         <EmptyState
           icon={<Icon name="users-01" size={24} />}
           title="Nenhuma pessoa com acesso a esta matriz"
-          subtitle="Defina o acesso na aba Quem vê o resultado."
+          subtitle="Defina o acesso na aba Acesso ao resultado."
         />
       </div>
     );
@@ -51,7 +51,7 @@ export function PeopleAccessTab({ summaries }: PeopleAccessTabProps) {
         />
       ),
     },
-    { key: 'view', header: 'Vê', width: 56, align: 'right', dense: true, render: (summary) => summary.viewCount },
+    { key: 'view', header: 'Visualiza', width: 88, align: 'right', dense: true, render: (summary) => summary.viewCount },
     {
       key: 'calibrate',
       header: 'Calibra',
@@ -137,7 +137,7 @@ export function PeopleAccessTab({ summaries }: PeopleAccessTabProps) {
                 supportingText={`${selected.person.jobTitle} · ${selected.person.department}`}
               />
               <p className={styles.detailSummary}>
-                {`Vê o resultado de ${countLabel(selected.viewCount, 'avaliado', 'avaliados')}`}
+                {`Visualiza o resultado de ${countLabel(selected.viewCount, 'avaliado', 'avaliados')}`}
                 {selected.calibrateCount > 0 && ` e calibra ${selected.calibrateCount}`}.
               </p>
             </div>

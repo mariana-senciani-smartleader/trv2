@@ -28,7 +28,7 @@ export interface MatrixShareState {
   skipWithoutResult: boolean;
 }
 
-const TAB_RULE = 'Quem vê o resultado';
+const TAB_RULE = 'Acesso ao resultado';
 const TAB_PEOPLE = 'Por pessoa';
 const TAB_ADMINS = 'Administradores';
 

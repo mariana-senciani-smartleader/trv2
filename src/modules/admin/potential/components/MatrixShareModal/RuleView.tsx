@@ -122,9 +122,11 @@ export function RuleView({
               : `${joinNames(exceptionNames)} ${exceptionCount === 1 ? 'possui' : 'possuem'} acesso diferente da regra.`}
           </span>
         </div>
-        <Button variant="secondary" size="sm" iconLeading={<CornerDownRight size={16} />} onClick={onOpenExceptions}>
-          Gerenciar exceções
-        </Button>
+        <div className={styles.cardAction}>
+          <Button variant="secondary" size="sm" iconLeading={<CornerDownRight size={16} />} onClick={onOpenExceptions}>
+            Gerenciar exceções
+          </Button>
+        </div>
       </div>
     </div>
   );

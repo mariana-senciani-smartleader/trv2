@@ -42,9 +42,9 @@ export const RELATION_LABELS: Record<ShareRole, string> = {
 };
 
 export const ACCESS_LABELS: Record<Access, string> = {
-  none: 'Não vê',
-  view: 'Vê',
-  calibrate: 'Vê e calibra',
+  none: 'Sem acesso',
+  view: 'Visualiza',
+  calibrate: 'Calibra',
 };
 
 /** Quantos níveis acima do líder direto contam como indireto. */
