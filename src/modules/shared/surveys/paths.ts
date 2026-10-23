@@ -87,3 +87,21 @@ export function surveyResultsPath(surveyId: string, tab: ResultsTab): string {
 export function surveyReportPath(surveyId: string, reportId: ReportId): string {
   return `${surveyResultsPath(surveyId, 'reports')}/${reportId}`;
 }
+
+/**
+ * Plano de ação aberto · o modal do plano vive na URL pra que o link do e-mail e da
+ * pendência abra o plano direto (card 86ajjn4zq).
+ */
+export function surveyActionPlanPath(surveyId: string, planId?: string): string {
+  const base = surveyResultsPath(surveyId, 'action-plan');
+  return planId ? `${base}/${planId}` : base;
+}
+
+/** Segmento de "Meus planos de ação" · fica antes do `:surveyId` nas rotas do módulo. */
+export const MY_ACTION_PLANS_SEGMENT = 'my-action-plans';
+
+/** "Meus planos de ação" · os planos de que a pessoa é responsável, de todas as pesquisas. */
+export function myActionPlansPath(planId?: string): string {
+  const base = `${surveysRootPath()}/${MY_ACTION_PLANS_SEGMENT}`;
+  return planId ? `${base}/${planId}` : base;
+}

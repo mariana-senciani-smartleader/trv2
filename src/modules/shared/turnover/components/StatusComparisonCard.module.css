@@ -1,0 +1,8 @@
+/* Cada seletor no tamanho do próprio texto ("Agrupamento: Tempo de casa",
+   "Ver por: Mês", "Ano de início: 2021"), sem largura fixa · com larguras
+   fixas os três somavam 636px e o "Ano de início" descia de linha a 1440px. */
+.control {
+  flex: none;
+  width: max-content;
+  min-width: 120px;
+}

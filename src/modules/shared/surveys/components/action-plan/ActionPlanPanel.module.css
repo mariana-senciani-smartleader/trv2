@@ -1,0 +1,190 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xl);
+}
+
+/* Mesmo cabeçalho do painel de Relatórios: quadrado com ícone, título e as ações
+   à direita, com divisor embaixo, como no Smartleader atual. */
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+  padding-bottom: var(--sl-spacing-lg);
+  border-bottom: 1px solid var(--sl-border-secondary);
+}
+
+/* 36px = altura do botão `sm` ao lado. */
+.featuredIcon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-bg-secondary);
+  color: var(--sl-text-quaternary);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-lg);
+  font-weight: var(--sl-font-semibold);
+  line-height: 28px;
+  color: var(--sl-text-secondary);
+}
+
+.headerActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sl-spacing-lg);
+  margin-left: auto;
+}
+
+/* Cabeçalho do card da tabela · título e escopo à esquerda, controles à direita. */
+.tableHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sl-spacing-xl);
+  padding: var(--sl-spacing-xl) var(--sl-spacing-3xl);
+}
+
+.tableTitleGroup {
+  display: flex;
+  flex: 1 1 280px;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+  min-width: 0;
+}
+
+.tableIcon {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--sl-text-quaternary);
+}
+
+.tableTitles {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.tableTitle {
+  margin: 0;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-lg);
+  font-weight: var(--sl-font-semibold);
+  line-height: 28px;
+  color: var(--sl-text-primary);
+}
+
+.tableHint {
+  margin: 0;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  line-height: 20px;
+  color: var(--sl-text-tertiary);
+}
+
+/* Linha de baixo do cabeçalho · busca à esquerda e o botão Filtros ao lado (19/10/2026). */
+.toolbar {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+}
+
+.search {
+  width: 320px;
+}
+
+@media (max-width: 720px) {
+  .search {
+    flex: 1 1 100%;
+    width: auto;
+  }
+}
+
+.planName {
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.planName[data-deleted] {
+  color: var(--sl-text-quaternary);
+  text-decoration: line-through;
+}
+
+.actionsCell {
+  display: inline-flex;
+  gap: var(--sl-spacing-xs);
+}
+
+.nameCell {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.creator {
+  font-size: var(--sl-text-xs);
+  line-height: 18px;
+  color: var(--sl-text-tertiary);
+}
+
+.creatorLabel {
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-secondary);
+}
+
+/* Responsável + link "Transferir" na linha que precisa de novo responsável. */
+.responsibleCell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sl-spacing-xs);
+  min-width: 0;
+}
+
+.responsiblePerson {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+}
+
+.responsibleName {
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  line-height: 20px;
+  color: var(--sl-text-primary);
+}
+
+/* 2ª linha · selo "Desligado(a)" e, pra quem pode, o "Transferir". */
+.responsibleMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+}
+
+/* Destaque da linha com responsável desligado em plano aberto (Victor, 13/10/2026:
+   "só a tag não basta"). Classe do `rowClassName` do Table, a prop do DS pra
+   destacar linha: fundo âmbar (o mesmo do Alert de aviso), um tom acima no hover
+   e barra laranja na borda esquerda. `tr.` sobe a especificidade acima do hover
+   cinza da linha clicável do DS, senão o destaque some com o mouse em cima. */
+tr.rowNeedsTransfer {
+  background-color: var(--sl-warning-50);
+}
+
+tr.rowNeedsTransfer:hover {
+  background-color: var(--sl-warning-100);
+}
+
+tr.rowNeedsTransfer > td:first-child {
+  box-shadow: inset 4px 0 0 var(--sl-warning-500);
+}

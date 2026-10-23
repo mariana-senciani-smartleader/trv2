@@ -266,3 +266,142 @@ export type SurveyDetailResult =
       /** Decide a aba Relatórios do Gestor (cenário 3 do card) · mesma regra do relatório. */
       reportsAccess: CommentsReportAccess;
     };
+
+/* ------------------------------------------------------------------------------
+ * Plano de ação (card 86ajjn4zq, Atlântica)
+ *
+ * O Smartleader atual não guarda quem criou o plano e só confere a empresa de quem
+ * pede · qualquer pessoa da conta edita qualquer plano pela API. Aqui o plano ganha
+ * dono (`creatorId`), a chave de edição do responsável e o histórico. Ver PORT.md §10.
+ * ---------------------------------------------------------------------------- */
+
+/** Uma pessoa da conta que aparece no plano (criador, responsável, autor de evento). */
+export interface PlanPerson {
+  id: string;
+  name: string;
+  /** Cargo · texto de apoio no seletor de responsável. */
+  jobTitle: string;
+  profile: ProfileRole;
+  /** Líder direto · decide quem um Líder pode escolher como responsável. */
+  leaderId: string | null;
+  /** `false` = desligada da empresa · continua no histórico, sai dos seletores. */
+  active: boolean;
+}
+
+/** Quem está olhando · o id da pessoa logada, o perfil dela e quem ela lidera. */
+export interface ActionPlanViewer {
+  userId: string;
+  profile: ProfileRole;
+  /**
+   * Liderados de quem olha (a mesma hierarquia usada pra escolher o responsável) ·
+   * o Líder vê, em leitura, os planos de que eles são responsáveis (Victor, 14/10/2026).
+   */
+  teamMemberIds: readonly string[];
+}
+
+/**
+ * `to-start` antes da data de início; `in-progress` da data de início em diante,
+ * sem depender de check; `late` depois da data de fim com atividade pendente;
+ * `done` com todas as atividades em 100%.
+ */
+export type ActionPlanStatus = 'to-start' | 'in-progress' | 'late' | 'done';
+
+export interface ActionPlanActivity {
+  id: string;
+  name: string;
+  /** 0..100 · o check é o atalho pra 100, como no Smartleader atual. */
+  progress: number;
+}
+
+/** O que muda num plano · vira uma linha do histórico com quem fez e quando. */
+export type ActionPlanChange =
+  | { kind: 'created' }
+  | { kind: 'duplicated'; sourcePlanName: string }
+  | { kind: 'renamed'; from: string; to: string }
+  | { kind: 'period-changed'; from: { startsAt: string; endsAt: string }; to: { startsAt: string; endsAt: string } }
+  | { kind: 'responsible-changed'; fromId: string; toId: string }
+  | { kind: 'observations-changed' }
+  | { kind: 'notifications-changed'; enabled: boolean }
+  | { kind: 'responsible-edit-changed'; enabled: boolean }
+  | { kind: 'activity-added'; activityName: string }
+  | { kind: 'activity-removed'; activityName: string }
+  | { kind: 'activity-renamed'; from: string; to: string }
+  | { kind: 'activity-progress'; activityName: string; from: number; to: number }
+  /** O último check fechou o plano · ou um check desfeito o reabriu. */
+  | { kind: 'completed' }
+  | { kind: 'reopened' }
+  | { kind: 'deleted' };
+
+export type ActionPlanChangeKind = ActionPlanChange['kind'];
+
+/** Linha do histórico · `at` é carimbado por quem grava (servidor), nunca pela tela. */
+export type ActionPlanEvent = ActionPlanChange & {
+  id: string;
+  /** ISO 8601 com hora. */
+  at: string;
+  actorId: string;
+};
+
+export interface ActionPlan {
+  id: string;
+  surveyId: string;
+  name: string;
+  /** ISO `YYYY-MM-DD`. */
+  startsAt: string;
+  /** ISO `YYYY-MM-DD` · a "Data de entrega" da tabela. */
+  endsAt: string;
+  /** Quem criou · o único que edita (além do responsável com a chave). Não muda depois de criado. */
+  creatorId: string;
+  responsibleId: string;
+  /** Chave do criador · ligada, o responsável também edita o plano. É do plano, não da pessoa: vale pro novo responsável depois de uma transferência. */
+  responsibleCanEdit: boolean;
+  notificationsEnabled: boolean;
+  observations: string;
+  activities: ActionPlanActivity[];
+  /** `null` = ativo · excluído fica guardado pro histórico (o Admin consulta). */
+  deletedAt: string | null;
+  /** Mais recente por último. */
+  history: ActionPlanEvent[];
+}
+
+/** O formulário de criar/editar · datas e responsável começam vazios no "novo". */
+export interface ActionPlanDraft {
+  name: string;
+  startsAt: string | null;
+  endsAt: string | null;
+  responsibleId: string | null;
+  activities: ActionPlanActivity[];
+  observations: string;
+  notificationsEnabled: boolean;
+  responsibleCanEdit: boolean;
+}
+
+export type ActionPlanDraftField = 'name' | 'startsAt' | 'endsAt' | 'responsibleId' | 'activities';
+
+export type ActionPlanDraftErrors = Partial<Record<ActionPlanDraftField, string>>;
+
+/** Como quem olha se relaciona com o plano · decide o texto de apoio do modal. */
+export type ActionPlanRelation = 'creator' | 'admin' | 'responsible' | 'leader' | 'none';
+
+export interface ActionPlanPermissions {
+  relation: ActionPlanRelation;
+  canView: boolean;
+  /** Nome, datas, atividades e observações · criador e responsável com a chave. */
+  canEdit: boolean;
+  /** Check e % das atividades · também no modo leitura. */
+  canUpdateProgress: boolean;
+  /** Trocar o responsável (transferir) · criador e Admin. */
+  canChangeResponsible: boolean;
+  /** Configurações do plano (notificações e "Responsável pode editar o plano") · só o criador. */
+  canChangeSettings: boolean;
+  /** Criador e Admin, em qualquer status · o responsável que não criou não exclui. */
+  canDelete: boolean;
+  /** Abre um plano novo a partir deste · quem duplica vira o criador. */
+  canDuplicate: boolean;
+}
+
+export type ActionPlanDenial = 'profile' | 'not-involved' | 'deleted';
+
+export type ActionPlanMutationResult =
+  | { ok: true; planId: string }
+  | { ok: false; reason: 'not-found' | 'denied' | 'invalid'; errors?: ActionPlanDraftErrors };

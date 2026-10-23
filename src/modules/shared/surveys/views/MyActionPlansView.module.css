@@ -1,0 +1,96 @@
+/* Abaixo do hero, na largura do container do DS, como a lista de pesquisas. */
+.section {
+  max-width: var(--sl-container-max-width);
+  margin: var(--sl-spacing-xl) auto 0;
+}
+
+.notice {
+  margin-bottom: var(--sl-spacing-xl);
+}
+
+.tableHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-spacing-xl);
+  padding: var(--sl-spacing-xl) var(--sl-spacing-3xl);
+}
+
+.tableTitle {
+  margin: 0;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-lg);
+  font-weight: var(--sl-font-semibold);
+  line-height: 28px;
+  color: var(--sl-text-primary);
+}
+
+/* Filtros por coluna + busca · quebram de linha quando não cabem. */
+.tableControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+}
+
+.columnFilter {
+  width: 200px;
+}
+
+.search {
+  width: 280px;
+}
+
+@media (max-width: 720px) {
+  .columnFilter,
+  .search {
+    width: 100%;
+  }
+}
+
+.nameCell {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.name {
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  line-height: 20px;
+  color: var(--sl-text-primary);
+}
+
+.survey {
+  font-size: var(--sl-text-xs);
+  line-height: 18px;
+  color: var(--sl-text-tertiary);
+}
+
+.surveyLabel {
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-secondary);
+}
+
+/* Coluna Atividades · barra do DS esticada + contagem ao lado. */
+/* A barra não tem largura própria · a célula garante 160px pra ela aparecer. */
+.progressCell {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+  min-width: 160px;
+}
+
+.progressBar {
+  flex: 1;
+  min-width: 0;
+}
+
+.progressValue {
+  flex-shrink: 0;
+  font-size: var(--sl-text-sm);
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+  color: var(--sl-text-secondary);
+}
