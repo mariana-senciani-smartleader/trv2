@@ -32,6 +32,10 @@
 }
 
 .placeholder {
+  min-width: 0; /* item flex · sem isso não encolhe e a reticência não aparece */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap; /* campo de uma linha · texto longo corta com reticências em vez de dobrar */
   color: var(--sl-text-placeholder);
 }
 

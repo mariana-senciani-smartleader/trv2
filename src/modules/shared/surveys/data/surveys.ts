@@ -22,6 +22,7 @@ import type {
   NpsQuestion,
   SurveyCadence,
   SurveyDetailResult,
+  SurveyListItem,
   SurveyPulse,
   SurveyStatus,
   SurveySummary,
@@ -341,3 +342,25 @@ export function getSurveyDetail(surveyId: string, profile: ProfileRole): SurveyD
     reportsAccess: scoped.access,
   };
 }
+
+/** Nome da pesquisa pra telas que não carregam a pesquisa inteira ("Meus planos de ação"). */
+export function getSurveyName(surveyId: string): string | null {
+  return STORE.get(surveyId)?.seed.survey.name ?? null;
+}
+
+/**
+ * As pesquisas daqui na lista de pesquisas (`/surveys`) · todas ativas. Sem data de
+ * fim (coleta contínua), e a data de criação é a de início da coleta.
+ */
+export function listActiveSurveys(): SurveyListItem[] {
+  return SEEDS.map(({ survey, status, startsAt }) => ({
+    id: survey.id,
+    name: survey.name,
+    type: 'enps',
+    status,
+    createdAt: startsAt,
+    period: { startsAt, endsAt: null },
+    order: null,
+  }));
+}
+
