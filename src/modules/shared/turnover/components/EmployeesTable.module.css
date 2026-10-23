@@ -58,6 +58,9 @@
   align-items: center;
   gap: var(--sl-spacing-lg);
   min-width: 0;
+  /* Teto com reticências · na tabela (layout auto) o texto em nowrap empurra
+     a coluna até caber inteiro; o title mostra nome e cargo completos. */
+  max-width: 220px;
 }
 
 .personText {
@@ -92,6 +95,11 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
+}
+
+/* Mesmo teto para a Lotação · o title da célula mostra o detalhe. */
+.allocation {
+  max-width: 140px;
 }
 
 .stackPrimary {

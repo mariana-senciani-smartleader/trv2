@@ -405,7 +405,7 @@ export function IndicationsHistory({ data, validator, period, evaluationActive, 
       <div className={styles.groupHeader}>
         <div className={styles.groupWho}>
           <Avatar size="md" src={evaluated?.avatarUrl} initials={initialsOf(name)} alt={name} />
-          <div className={styles.groupText}>
+          <div className={styles.groupText} title={[name, detailLine(evaluated)].filter(Boolean).join(' · ')}>
             <span className={styles.groupName}>{name}</span>
             <span className={styles.muted}>{detailLine(evaluated)}</span>
           </div>
