@@ -660,9 +660,16 @@
      time é fixa (120px) porque é ela que mantém o selo de dias no mesmo x em todas as
      linhas · o chip saiu de dentro da linha do responsável, onde encostava no nome e
      parecia qualificar a PESSOA em vez do KR. */
-  grid-template-columns: 420px 120px 1fr auto;
+  /* A coluna do TÍTULO é a única que cede · `minmax(0, 420px)` mantém os 420px
+     enquanto houver folga e encolhe (com reticências) quando não houver. Abaixo de
+     ~1430px de viewport a soma das larguras naturais não cabe, e sem isso o cluster
+     da direita saía por fora do card. A coluna dos dias ganha piso de 150px pra o
+     selo nunca quebrar em duas linhas. */
+  grid-template-columns: minmax(0, 420px) 120px minmax(150px, 1fr) auto;
   align-items: center;
-  gap: var(--sl-spacing-xl);
+  /* Gap fluido em vez de media query (ver design-system/responsive.md) · xl quando
+     sobra espaço, sm quando aperta. */
+  gap: clamp(var(--sl-spacing-sm), 1.2vw, var(--sl-spacing-xl));
   padding: var(--sl-spacing-md) var(--sl-spacing-xl);
   border-radius: var(--sl-radius-lg);
   border: 1px solid var(--sl-border-secondary);
@@ -705,11 +712,15 @@
   min-width: 0;
 }
 
+/* Uma linha só · `overflow`/`text-overflow` já estavam aqui mas sem `nowrap` não
+   produzem reticências: o título quebrava em três linhas quando a coluna encolhia e
+   cada card ficava com uma altura. */
 .pendingTitle {
   font-size: var(--sl-text-sm);
   font-weight: 500;
   color: var(--sl-text-primary);
   margin: 0;
+  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -723,8 +734,10 @@
   gap: var(--sl-spacing-lg);
 }
 
+/* Barra fluida · 120px com folga, 72px no limite. É o primeiro item do cluster da
+   direita a ceder porque o número ao lado já diz a mesma coisa com precisão. */
 .pendingProgressWrap {
-  width: 120px;
+  width: clamp(72px, 8vw, 120px);
 }
 
 .pendingPercent {
@@ -743,7 +756,12 @@
   color: var(--sl-text-quaternary);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  min-width: 100px;
+  /* Fluido, mas NUNCA ausente · sem piso, "0 / 2 UN" e "1.4K / 3K UN" davam larguras
+     diferentes à coluna da direita (que é `auto`) e a barra de progresso começava num
+     x diferente em cada linha. O clamp mantém os 100px originais com folga e cede até
+     76px quando aperta · 76px é o valor mais largo do mock ("1.4K / 3K UN"), abaixo
+     disso a linha mais comprida volta a empurrar a coluna e o desalinhamento retorna. */
+  min-width: clamp(76px, 6vw, 100px);
   text-align: right;
 }
 
@@ -756,7 +774,9 @@
      é esticado por default, então quem define é o container, sem CSS tocando na
      classe do Button do DS. */
   display: grid;
-  grid-template-columns: repeat(2, 104px);
+  /* Fluido pelo mesmo motivo do gap do card · as duas colunas seguem IGUAIS entre si
+     e entre as linhas, que é o que o alinhamento exige, só que menores quando aperta. */
+  grid-template-columns: repeat(2, clamp(84px, 7vw, 104px));
   align-items: center;
   gap: var(--sl-spacing-md);
 }
@@ -764,6 +784,7 @@
 .daysBadge {
   display: inline-flex;
   align-items: center;
+  white-space: nowrap;
   gap: var(--sl-spacing-xs);
   font-size: var(--sl-text-xs);
   font-weight: 600;
@@ -794,7 +815,9 @@
   /* 3 colunas: identidade · dias (elástico) · cluster da direita. Uma coluna de times
      existiu por um dia e saiu (22/08/2026): o time de cada KR já aparece no modal, e o chip
      repetido em toda linha competia com o cargo, que é o que situa a pessoa. */
-  grid-template-columns: 260px 1fr auto;
+  /* Mesma régra do card de pendência · a identidade cede (o PersonIdentity já trunca
+     nome e cargo) e a coluna dos dias tem piso pro selo não quebrar. */
+  grid-template-columns: minmax(0, 260px) minmax(130px, 1fr) auto;
   align-items: center;
   gap: var(--sl-spacing-lg);
   padding: var(--sl-spacing-md) var(--sl-spacing-xl);
@@ -969,20 +992,6 @@
   gap: var(--sl-spacing-sm);
 }
 
-.detailValue {
-  font-size: var(--sl-text-lg);
-  font-weight: 600;
-  color: var(--sl-text-primary);
-  font-variant-numeric: tabular-nums;
-  margin: 0;
-}
-
-.detailMeta {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sl-spacing-md);
-}
-
 .detailMetaRow {
   display: flex;
   flex-direction: column;
@@ -1144,7 +1153,8 @@
   /* Quarta coluna = "Detalhes" · 104px, a MESMA largura de botão do card de pendência
      (`.pendingActions`), pra que a troca de lista dentro do mesmo card não mude o tamanho
      do botão sob o cursor. */
-  grid-template-columns: 120px 44px 190px 104px;
+  grid-template-columns:
+    clamp(88px, 7.5vw, 120px) 44px clamp(130px, 13vw, 190px) clamp(84px, 7vw, 104px);
   align-items: center;
   gap: var(--sl-spacing-lg);
 }
@@ -1152,7 +1162,9 @@
 /* Largura FIXA, não `min-width` · min-width deixaria a célula crescer com o texto e
    devolveria o desalinhamento que esta coluna existe pra tirar. */
 .updatedValue {
-  width: 190px;
+  /* 100% da coluna (que é fluida) e não um px solto · largura ainda DEFINIDA pela
+     coluna, que é o que trava o alinhamento entre linhas, mas acompanhando o clamp. */
+  width: 100%;
   font-size: var(--sl-text-xs);
   color: var(--sl-text-quaternary);
   font-variant-numeric: tabular-nums;
