@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { getCollaboratorMeta } from '../logic/collaborators';
 import ResponsibleSelect from './ResponsibleSelect';
 import ResponsibleIdentity from './ResponsibleIdentity';
 import formStyles from '../styles/forms.module.css';
@@ -8,49 +9,47 @@ interface ResponsibleFieldProps {
   value: string;
   onChange: (value: string) => void;
   required?: boolean;
-  /**
-   * Mantém o combobox de busca sempre aberto (com o card embaixo), sem a lupa.
-   * Usado pra Admin, que troca responsável a todo momento.
-   */
-  alwaysVisible?: boolean;
 }
 
 /**
- * Campo de Responsável · por padrão mostra só o card de identidade (avatar + nome
- * + cargo · setor), e o card inteiro é clicável: clicar abre o combobox de busca,
- * que volta pro card ao escolher alguém ou dispensar (clique fora/Esc/blur). O
- * responsável sempre vem pré-preenchido, então não há estado vazio.
+ * Campo de Responsável · mostra o **card de identidade** (avatar + nome + cargo ·
+ * setor) assim que há alguém escolhido, e o card inteiro é clicável: clicar abre o
+ * combobox de busca, que volta pro card ao escolher ou dispensar (Esc/clique fora).
  *
- * Admin (`alwaysVisible`) pula o toggle: input sempre aberto + card embaixo.
+ * **Quem decide a forma é o VALOR, não o perfil** (25/10/2026). Antes o Admin tinha
+ * uma exceção por perfil (`alwaysVisible`: busca sempre aberta, com o card repetindo
+ * a mesma pessoa logo abaixo). A regra verdadeira era outra: o Admin cria KR sem
+ * responsável de propósito (ver o `useState` do `KrFormModal`), e sem ninguém
+ * escolhido não existe card a mostrar · era disso que a busca aberta dava conta, não
+ * do perfil. Agora o campo nasce em busca quando está vazio, em card quando está
+ * preenchido, e isso vale igual para todo mundo.
+ *
+ * Sem identidade no cadastro (`getCollaboratorMeta`), o card ficaria uma caixa
+ * clicável em branco · por isso o `!identidade` força a busca, e não só o vazio.
  */
 export default function ResponsibleField({
   value,
   onChange,
   required,
-  alwaysVisible,
 }: ResponsibleFieldProps) {
-  const [searching, setSearching] = useState(false);
+  const identidade = getCollaboratorMeta(value);
+  const [trocando, setTrocando] = useState(false);
 
-  if (alwaysVisible) {
-    return (
-      <>
-        <ResponsibleSelect value={value} onChange={onChange} required={required} />
-        <ResponsibleIdentity name={value} />
-      </>
-    );
-  }
-
-  if (searching) {
+  if (trocando || !identidade) {
     return (
       <ResponsibleSelect
         value={value}
         onChange={next => {
           onChange(next);
-          setSearching(false);
+          setTrocando(false);
         }}
-        onClose={() => setSearching(false)}
+        /* Só dispensa pro card quando HÁ card · sem ninguém escolhido, fechar a
+           busca deixaria o campo obrigatório sem nenhum controle na tela. */
+        onClose={identidade ? () => setTrocando(false) : undefined}
         required={required}
-        autoFocus
+        /* Foca só quando foi a pessoa que pediu a troca · no campo que abre vazio,
+           roubar o foco tiraria o cursor do Nome, que é onde se começa a preencher. */
+        autoFocus={trocando}
       />
     );
   }
@@ -63,7 +62,7 @@ export default function ResponsibleField({
       <button
         type="button"
         className={styles.cardButton}
-        onClick={() => setSearching(true)}
+        onClick={() => setTrocando(true)}
         aria-label="Trocar responsável"
       >
         <ResponsibleIdentity name={value} />

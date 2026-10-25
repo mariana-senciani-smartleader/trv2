@@ -221,7 +221,6 @@ function KrFormBody({
           value={responsible}
           onChange={setResponsible}
           required
-          alwaysVisible={isAllAccessView(viewProfile)}
         />
 
         <hr className={krStyles.detailDivider} />
