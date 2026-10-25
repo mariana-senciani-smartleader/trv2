@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
-import { Avatar, Icon, Input } from '@smartleader/ui';
-import { isKnownCollaborator, searchCollaborators } from '../logic/collaborators';
+import { useEffect, useId, useRef } from 'react';
+import { Avatar, Icon, Select } from '@smartleader/ui';
+import { COLLABORATORS } from '../logic/collaborators';
 import { getAvatarUrl } from '../logic/avatars';
 import { getInitials } from '../logic/format';
 import styles from '../styles/select.module.css';
@@ -13,15 +13,23 @@ interface ResponsibleSelectProps {
   placeholder?: string;
   hint?: string;
   autoFocus?: boolean;
-  /** Disparado quando a busca é dispensada sem trocar (blur/Escape/clique fora). */
+  /** Disparado quando a busca é dispensada sem trocar (Escape/clique fora). */
   onClose?: () => void;
 }
 
 /**
- * Combobox de Responsável · não é edição livre. Digitar filtra a lista de
- * colaboradores por substring (sem acento/caixa); o valor só é commitado ao
- * escolher uma opção. Ao sair do campo (blur) com texto que não bate em ninguém,
- * reverte pro último valor válido.
+ * Combobox de Responsável · o `Select` do DS sobre a lista de colaboradores.
+ *
+ * Era um combobox próprio (busca, commit só por opção, reverte no blur) até
+ * 25/10/2026 · o `Select` do DS já faz tudo isso, e com `label` aceitando
+ * `ReactNode` dá pra manter o avatar na opção (`triggerText` cobre o trigger,
+ * que é um input e só recebe texto).
+ *
+ * `autoFocus` e `onClose` existem para o `ResponsibleField`, que troca o card de
+ * identidade pela busca ao clicar e precisa voltar quando a pessoa desiste. O DS
+ * não tem essas duas portas, então ficam aqui: o foco vai no input de dentro (o
+ * `Select` abre o painel sozinho ao receber foco) e a dispensa é escutada no
+ * wrapper. Nada de estilo do pacote é tocado.
  */
 export default function ResponsibleSelect({
   value,
@@ -33,105 +41,60 @@ export default function ResponsibleSelect({
   autoFocus,
   onClose,
 }: ResponsibleSelectProps) {
-  // query inicia no valor (default/edição já vêm no mount · o form remonta por
-  // `key` ao trocar de registro, então não precisa sincronizar via effect).
-  const [query, setQuery] = useState(value);
-  const [open, setOpen] = useState(false);
+  const id = useId();
   const rootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!open) return;
-    function handleClickOutside(event: MouseEvent) {
-      if (!rootRef.current?.contains(event.target as Node)) {
-        setOpen(false);
-        setQuery(value);
-        onClose?.();
-      }
-    }
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [open, value, onClose]);
+    if (!autoFocus) return;
+    rootRef.current?.querySelector('input')?.focus();
+  }, [autoFocus]);
 
-  const matches = searchCollaborators(query);
+  useEffect(() => {
+    if (!onClose) return;
+    const naLista = (alvo: Node) =>
+      rootRef.current?.contains(alvo) ||
+      /* O painel do Select é renderizado em portal · não está dentro do wrapper. */
+      (alvo instanceof Element && alvo.closest('[role="listbox"]') !== null);
+    const onPointer = (event: MouseEvent) => {
+      if (!naLista(event.target as Node)) onClose();
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    document.addEventListener('mousedown', onPointer);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onPointer);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [onClose]);
 
-  const commit = (name: string) => {
-    onChange(name);
-    setQuery(name);
-    setOpen(false);
-  };
-
-  const handleBlur = () => {
-    // Commit se o texto bate exatamente num colaborador; senão reverte.
-    if (isKnownCollaborator(query)) {
-      const exact = matches.find(m => m.toLowerCase() === query.trim().toLowerCase());
-      commit(exact ?? query.trim());
-    } else {
-      setQuery(value);
-      setOpen(false);
-      onClose?.();
-    }
-  };
+  const options = COLLABORATORS.map(name => ({
+    value: name,
+    label: (
+      <span className={styles.optionPerson}>
+        <Avatar size="xs" src={getAvatarUrl(name)} initials={getInitials(name)} alt={name} />
+        {name}
+      </span>
+    ),
+    /* O trigger é um input · sem isto ele fica vazio, porque o label é ReactNode. */
+    triggerText: name,
+    searchText: name,
+  }));
 
   return (
-    <div className={styles.root} ref={rootRef}>
-      <Input
+    <div ref={rootRef}>
+      <Select
+        id={id}
         label={label}
         required={required}
-        iconLeading={<Icon name="user-01" size={16} />}
         hint={hint}
         placeholder={placeholder}
-        value={query}
-        autoFocus={autoFocus}
-        role="combobox"
-        aria-expanded={open}
-        aria-autocomplete="list"
-        onChange={e => {
-          setQuery(e.target.value);
-          setOpen(true);
-        }}
-        onFocus={e => {
-          setOpen(true);
-          // Seleciona o nome atual ao focar · digitar substitui direto (edição fácil).
-          e.currentTarget.select();
-        }}
-        onBlur={handleBlur}
-        onKeyDown={e => {
-          if (e.key === 'Enter' && open && matches.length > 0) {
-            e.preventDefault();
-            commit(matches[0]);
-          } else if (e.key === 'Escape') {
-            setQuery(value);
-            setOpen(false);
-            onClose?.();
-          }
-        }}
+        iconLeading={<Icon name="user-01" size={16} />}
+        options={options}
+        value={value}
+        onChange={onChange}
       />
-      {open && matches.length > 0 && (
-        <ul className={styles.menu} role="listbox">
-          {matches.map(name => (
-            <li key={name} role="presentation">
-              <button
-                type="button"
-                role="option"
-                aria-selected={name === value}
-                className={styles.optionPerson}
-                // mousedown antes do blur · preventDefault mantém o foco e evita
-                // que o handleBlur reverta antes do clique selecionar.
-                onMouseDown={e => e.preventDefault()}
-                onClick={() => commit(name)}
-              >
-                <Avatar
-                  size="xs"
-                  src={getAvatarUrl(name)}
-                  initials={getInitials(name)}
-                  alt={name}
-                />
-                {name}
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
     </div>
   );
 }

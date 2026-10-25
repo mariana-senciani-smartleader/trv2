@@ -124,10 +124,6 @@
   background-color: var(--sl-bg-secondary);
 }
 
-.selectAllOption {
-  font-weight: var(--sl-font-semibold);
-}
-
 /* Item de AÇÃO no topo do painel (ex.: "Reabilitar") · peso de ação, não de opção,
    e por isso leva a cor de marca em vez do texto primário. Desabilitado, esmaece e
    perde o hover · um item aceso que não responde é pior que um apagado. */

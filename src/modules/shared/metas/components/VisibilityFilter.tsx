@@ -1,8 +1,5 @@
-import { Icon } from '@smartleader/ui';
-import { useEffect, useRef, useState } from 'react';
+import { MultiSelect } from '@smartleader/ui';
 import { ListChecks } from 'lucide-react';
-import SelectCheckBox from './SelectCheckBox';
-import styles from './multi-select-filter.module.css';
 
 export interface VisibilityState {
   myOkrsOnly: boolean;
@@ -15,148 +12,43 @@ interface VisibilityFilterProps {
   onChange: (next: VisibilityState) => void;
 }
 
+/* Chaves do MultiSelect = campos do estado · a ordem é a de leitura do painel. */
+const OPTIONS = [
+  { value: 'myOkrsOnly', label: 'Meus OKRs' },
+  { value: 'showClosed', label: 'Encerrados' },
+  { value: 'showDeleted', label: 'Excluídos' },
+] as const;
+
 /**
- * Seletor "Visibilidade" (B/Nova). Visual do MultiSelect do DS (caixa com chips
- * inline + dropdown de checkboxes + "Selecionar/Desselecionar todos"), mas com um
- * rótulo de base FIXO "Padrão" (sem X) que fica no lugar quando "Meus OKRs" não
- * está marcado · os reveals (Encerrados/Excluídos) entram como chips removíveis ao
- * lado. O MultiSelect do DS não permite chip não-removível nem texto junto dos
- * chips, por isso o controle é próprio (sem override de estilo do pacote).
+ * Seletor "Visibilidade" da toolbar da árvore · o que aparece além do padrão.
+ *
+ * É o `MultiSelect` do DS. Foi um controle próprio até 25/10/2026, quando o
+ * `MultiSelect` ganhou `selectAll` e `chipOverflow` e passou a cobrir o caso ·
+ * o motivo do componente local (chip não-removível "Padrão" ao lado dos outros)
+ * virou o `placeholder`, que é a leitura certa: "Padrão" não é uma escolha, é a
+ * ausência de escolha.
+ *
+ * `chipOverflow="inline"` porque o controle vive numa toolbar de uma linha só ·
+ * com `wrap`, marcar os três empurraria a barra pra baixo.
  */
 export default function VisibilityFilter({ value, onChange }: VisibilityFilterProps) {
-  const [open, setOpen] = useState(false);
-  const rootRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    const onPointer = (event: MouseEvent) => {
-      if (rootRef.current && !rootRef.current.contains(event.target as Node)) setOpen(false);
-    };
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false);
-    };
-    document.addEventListener('mousedown', onPointer);
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('mousedown', onPointer);
-      document.removeEventListener('keydown', onKey);
-    };
-  }, [open]);
-
-  const allSelected = value.myOkrsOnly && value.showClosed && value.showDeleted;
-  const anySelected = value.myOkrsOnly || value.showClosed || value.showDeleted;
-
-  const toggleAll = () =>
-    onChange(
-      allSelected
-        ? { myOkrsOnly: false, showClosed: false, showDeleted: false }
-        : { myOkrsOnly: true, showClosed: true, showDeleted: true },
-    );
-
-  const removeChip = (patch: Partial<VisibilityState>) => (event: React.MouseEvent) => {
-    event.stopPropagation();
-    onChange({ ...value, ...patch });
-  };
+  const selecionados = OPTIONS.filter(o => value[o.value]).map(o => o.value);
 
   return (
-    <div ref={rootRef} className={styles.root}>
-      <div
-        role="button"
-        tabIndex={0}
-        className={styles.control}
-        aria-haspopup="true"
-        aria-expanded={open}
-        onClick={() => setOpen(o => !o)}
-        onKeyDown={event => {
-          if (event.key === 'Enter' || event.key === ' ') {
-            event.preventDefault();
-            setOpen(o => !o);
-          }
-        }}
-      >
-        <ListChecks size={16} strokeWidth={2} className={styles.leadingIcon} aria-hidden="true" />
-        <div className={styles.chips}>
-          {value.myOkrsOnly ? (
-            <span className={styles.chip}>
-              Meus OKRs
-              <button
-                type="button"
-                className={styles.chipRemove}
-                aria-label="Remover Meus OKRs"
-                onClick={removeChip({ myOkrsOnly: false })}
-              >
-                <Icon name="x-close" size={12} strokeWidth={2.4} aria-hidden="true" />
-              </button>
-            </span>
-          ) : (
-            <span className={styles.baseLabel}>Padrão</span>
-          )}
-          {value.showClosed && (
-            <span className={styles.chip}>
-              Encerrados
-              <button
-                type="button"
-                className={styles.chipRemove}
-                aria-label="Remover Encerrados"
-                onClick={removeChip({ showClosed: false })}
-              >
-                <Icon name="x-close" size={12} strokeWidth={2.4} aria-hidden="true" />
-              </button>
-            </span>
-          )}
-          {value.showDeleted && (
-            <span className={styles.chip}>
-              Excluídos
-              <button
-                type="button"
-                className={styles.chipRemove}
-                aria-label="Remover Excluídos"
-                onClick={removeChip({ showDeleted: false })}
-              >
-                <Icon name="x-close" size={12} strokeWidth={2.4} aria-hidden="true" />
-              </button>
-            </span>
-          )}
-        </div>
-        <Icon name="chevron-down" size={16} strokeWidth={2} className={styles.chevron} aria-hidden="true" />
-      </div>
-      {open && (
-        <div className={styles.panel} role="menu">
-          <button
-            type="button"
-            className={`${styles.option} ${styles.selectAllOption}`}
-            onClick={toggleAll}
-          >
-            <SelectCheckBox checked={allSelected} indeterminate={anySelected && !allSelected} />
-            {allSelected ? 'Desselecionar todos' : 'Selecionar todos'}
-          </button>
-          <div className={styles.separator} aria-hidden="true" />
-          <button
-            type="button"
-            className={styles.option}
-            onClick={() => onChange({ ...value, myOkrsOnly: !value.myOkrsOnly })}
-          >
-            <SelectCheckBox checked={value.myOkrsOnly} />
-            Meus OKRs
-          </button>
-          <button
-            type="button"
-            className={styles.option}
-            onClick={() => onChange({ ...value, showClosed: !value.showClosed })}
-          >
-            <SelectCheckBox checked={value.showClosed} />
-            Encerrados
-          </button>
-          <button
-            type="button"
-            className={styles.option}
-            onClick={() => onChange({ ...value, showDeleted: !value.showDeleted })}
-          >
-            <SelectCheckBox checked={value.showDeleted} />
-            Excluídos
-          </button>
-        </div>
-      )}
-    </div>
+    <MultiSelect
+      options={OPTIONS.map(o => ({ value: o.value, label: o.label }))}
+      value={selecionados}
+      onChange={next =>
+        onChange({
+          myOkrsOnly: next.includes('myOkrsOnly'),
+          showClosed: next.includes('showClosed'),
+          showDeleted: next.includes('showDeleted'),
+        })
+      }
+      placeholder="Padrão"
+      selectAll
+      chipOverflow="inline"
+      iconLeading={<ListChecks size={16} strokeWidth={2} aria-hidden="true" />}
+    />
   );
 }

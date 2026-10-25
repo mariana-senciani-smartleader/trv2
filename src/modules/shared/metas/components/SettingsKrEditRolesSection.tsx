@@ -30,7 +30,8 @@ export default function SettingsKrEditRolesSection({
         <h3 className={styles.masterTitle}>Quem pode editar KRs</h3>
         <p className={styles.masterHint}>
           Perfis autorizados a editar KRs e sub-KRs. Quem <strong>não</strong> estiver
-          listado pode somente visualizar e realizar check-in.
+          listado pode somente visualizar e realizar check-in. O Administrador da conta
+          é sempre editor e não aparece na lista.
         </p>
       </div>
 

@@ -33,9 +33,15 @@ interface CycleVisibilitySelectProps {
  *
  * **O Reabilitar é o PRIMEIRO item do painel**, e não um botão ao lado da caixa. Fora
  * dela, ele ficava órfão na barra de ciclo e parecia uma terceira ação da toolbar; no
- * topo do painel ele é lido como o que fazer com o que se acabou de marcar. O controle
- * é próprio (mesmo padrão do `VisibilityFilter`) porque o MultiSelect do DS não aceita
- * item de AÇÃO no painel · e estilizar o do pacote daqui é proibido (invariante 12).
+ * topo do painel ele é lido como o que fazer com o que se acabou de marcar.
+ *
+ * ⚠️ **É o último seletor local do módulo.** Os vizinhos (`VisibilityFilter`,
+ * `KrEditRolesSelect`, `ResponsibleSelect`) viraram `MultiSelect`/`Select` do DS em
+ * 25/10/2026; este não vai porque o painel do `MultiSelect` só desenha
+ * `checkbox + label` · `onSelect`, `disabled`, `icon` e `separatorBefore` existem no
+ * `SelectOption` mas só o `Select` os implementa (conferido na 0.30.1). Enquanto isso
+ * não cair, o controle fica aqui · ver
+ * `.sml-ui-pending/2026-10-25-multiselect-linha-de-acao.md`.
  */
 export default function CycleVisibilitySelect({
   hidden,
