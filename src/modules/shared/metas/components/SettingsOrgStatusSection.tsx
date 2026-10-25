@@ -2,7 +2,6 @@ import { Toggle } from '@smartleader/ui';
 import styles from '../styles/settings.module.css';
 
 interface SettingsOrgStatusSectionProps {
-  isV5: boolean;
   /** Rascunho · a aba só grava no contexto quando o rodapé Salvar é acionado. */
   value: boolean;
   onChange: (next: boolean) => void;
@@ -25,7 +24,6 @@ interface SettingsOrgStatusSectionProps {
  * controlado e não conhece o contexto.
  */
 export default function SettingsOrgStatusSection({
-  isV5,
   value,
   onChange,
 }: SettingsOrgStatusSectionProps) {
@@ -33,16 +31,14 @@ export default function SettingsOrgStatusSection({
   const setOrgStatusVisibleToCollaborator = onChange;
 
   return (
-    <section className={isV5 ? styles.settingRow : styles.sectionCard}>
-      {isV5 && (
-        <span className={styles.settingRowControl}>
-          <Toggle
-            checked={orgStatusVisibleToCollaborator}
-            onChange={setOrgStatusVisibleToCollaborator}
-            aria-label="Mostrar o status de KRs organizacionais a todos os perfis"
-          />
-        </span>
-      )}
+    <section className={styles.settingRow}>
+      <span className={styles.settingRowControl}>
+        <Toggle
+          checked={orgStatusVisibleToCollaborator}
+          onChange={setOrgStatusVisibleToCollaborator}
+          aria-label="Mostrar o status de KRs organizacionais a todos os perfis"
+        />
+      </span>
       <div className={styles.masterTextBlock}>
         <div className={styles.masterText}>
           <h3 className={styles.masterTitle}>
@@ -56,13 +52,6 @@ export default function SettingsOrgStatusSection({
           </p>
         </div>
       </div>
-      {!isV5 && (
-        <Toggle
-          checked={orgStatusVisibleToCollaborator}
-          onChange={setOrgStatusVisibleToCollaborator}
-          aria-label="Mostrar o status de KRs organizacionais a todos os perfis"
-        />
-      )}
     </section>
   );
 }

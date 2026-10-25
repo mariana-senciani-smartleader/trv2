@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Bell, BellOff, Calendar, Crown, Lock, User } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { Button, Notification, Toggle } from '@smartleader/ui';
 import { useMetas } from '../../../../hooks/useMetas';
-import { useMetasOkrVersion } from '../../../../hooks/useMetasOkrVersion';
 import SettingsFrequencySection from '../components/SettingsFrequencySection';
 import SettingsKrEditRolesSection from '../components/SettingsKrEditRolesSection';
 import SettingsConfidenceSection from '../components/SettingsConfidenceSection';
@@ -50,32 +49,14 @@ interface OkrsSettingsTabProps {
 function SettingsGroup({
   title,
   description,
-  icon,
-  isV5,
   first = false,
   children,
 }: {
   title: string;
   description: string;
-  icon: React.ReactNode;
-  isV5: boolean;
   first?: boolean;
   children: React.ReactNode;
 }) {
-  if (!isV5) {
-    return (
-      <>
-        <div className={`${styles.intro} ${first ? '' : styles.sectionGroupHeader}`.trim()}>
-          <div className={styles.introTitleRow}>
-            {icon}
-            <h2 className={styles.introTitle}>{title}</h2>
-          </div>
-        </div>
-        {children}
-      </>
-    );
-  }
-
   return (
     <section className={`${styles.groupV5} ${first ? styles.groupV5First : ''}`.trim()}>
       <div className={styles.groupLabel}>
@@ -88,7 +69,6 @@ function SettingsGroup({
 }
 
 export default function OkrsSettingsTab({ onBack }: OkrsSettingsTabProps) {
-  const { version } = useMetasOkrVersion();
   const {
     notificationSettings,
     updateNotificationSettings,
@@ -104,7 +84,6 @@ export default function OkrsSettingsTab({ onBack }: OkrsSettingsTabProps) {
     unitAdminCanConfigure,
     setUnitAdminCanConfigure,
   } = useMetas();
-  const isV5 = version === 'v5' || version === 'v6' || version === 'v7';
 
   /**
    * **A aba grava no Salvar, não no ato.** (Decisão do PO, 15/09/2026 · reverte a de
@@ -172,7 +151,7 @@ export default function OkrsSettingsTab({ onBack }: OkrsSettingsTabProps) {
   }, [toast]);
 
   return (
-    <div className={isV5 ? styles.shellV5 : styles.shell}>
+    <div className={styles.shellV5}>
       {/* Três grupos, não seis cabeçalhos de um item cada.
           Antes cada configuração tinha o seu próprio <h2>, o que é lista com divisória e
           não agrupamento: a pessoa lia seis títulos pra encontrar um controle, e nada
@@ -186,11 +165,8 @@ export default function OkrsSettingsTab({ onBack }: OkrsSettingsTabProps) {
         first
         title="Ciclo"
         description="Defina em que dia a semana do ciclo abre · é ele que ancora o eixo da Saúde do Ciclo e a cobrança do check-in."
-        icon={<Calendar size={20} strokeWidth={2} aria-hidden="true" />}
-        isV5={isV5}
       >
         <SettingsWeekSection
-          isV5={isV5}
           value={draft.week}
           onChange={week => setDraft(d => ({ ...d, week }))}
           readOnly={!!viewerUnit}
@@ -200,16 +176,9 @@ export default function OkrsSettingsTab({ onBack }: OkrsSettingsTabProps) {
       <SettingsGroup
         title="Check-in"
         description="Defina com que frequência o sistema cobra a atualização dos KRs e o que o responsável declara junto dela."
-        icon={<Bell size={20} strokeWidth={2} aria-hidden="true" />}
-        isV5={isV5}
       >
-        <section
-          className={
-            isV5 ? styles.settingRow : `${styles.sectionCard} ${styles.masterCard}`
-          }
-        >
-          {isV5 ? (
-            <span className={styles.settingRowControl}>
+        <section className={styles.settingRow}>
+          <span className={styles.settingRowControl}>
               <Toggle
                 checked={notificationsEnabled}
                 onChange={enabled =>
@@ -217,18 +186,8 @@ export default function OkrsSettingsTab({ onBack }: OkrsSettingsTabProps) {
                 }
                 aria-label="Ativar notificações do módulo de OKR"
               />
-            </span>
-          ) : null}
+          </span>
           <div className={styles.masterTextBlock}>
-            {!isV5 && (
-              <span className={styles.masterIcon} aria-hidden="true">
-                {notificationsEnabled ? (
-                  <Bell size={16} strokeWidth={2} />
-                ) : (
-                  <BellOff size={16} strokeWidth={2} />
-                )}
-              </span>
-            )}
             <div className={styles.masterText}>
               <h3 className={styles.masterTitle}>Ativar notificações do módulo de OKR</h3>
               <p className={styles.masterHint}>
@@ -237,20 +196,10 @@ export default function OkrsSettingsTab({ onBack }: OkrsSettingsTabProps) {
               </p>
             </div>
           </div>
-          {!isV5 && (
-            <Toggle
-              checked={notificationsEnabled}
-              onChange={enabled =>
-                  setDraft(d => ({ ...d, notifications: { ...d.notifications, enabled } }))
-                }
-              aria-label="Ativar notificações do módulo de OKR"
-            />
-          )}
         </section>
 
         <SettingsFrequencySection
           profile="collaborator"
-          icon={<User size={16} strokeWidth={2} />}
           title="Colaborador"
           description="Frequência com que o colaborador será notificado para realizar o check-in."
           value={collaboratorFreq}
@@ -259,12 +208,10 @@ export default function OkrsSettingsTab({ onBack }: OkrsSettingsTabProps) {
           }
           disabled={!notificationsEnabled}
           startsOn={draft.week.startsOn}
-          isV5={isV5}
         />
 
         <SettingsFrequencySection
           profile="leader"
-          icon={<Crown size={16} strokeWidth={2} />}
           title="Gestor"
           description="Frequência com que o gestor será notificado sobre os liderados que não realizaram o check-in."
           value={leaderFreq}
@@ -273,13 +220,11 @@ export default function OkrsSettingsTab({ onBack }: OkrsSettingsTabProps) {
           }
           disabled={!notificationsEnabled}
           startsOn={draft.week.startsOn}
-          isV5={isV5}
         />
 
         {/* Confiança fecha o grupo do check-in · é o que a pessoa declara junto de
             atualizar o KR, não uma configuração de tela. */}
         <SettingsConfidenceSection
-          isV5={isV5}
           value={draft.confidence}
           onChange={patch =>
             setDraft(d => ({ ...d, confidence: { ...d.confidence, ...patch } }))
@@ -290,8 +235,6 @@ export default function OkrsSettingsTab({ onBack }: OkrsSettingsTabProps) {
       <SettingsGroup
         title="Permissões e visibilidade"
         description="Defina quem pode editar os KRs e quem enxerga o resultado da organização."
-        icon={<Lock size={20} strokeWidth={2} aria-hidden="true" />}
-        isV5={isV5}
       >
         {/* Quem PODE mexer, e depois quem VÊ · as duas únicas configs de governança. */}
         {/* Delegação de configuração · SÓ o Administrador da conta vê. Pro Admin comum
@@ -300,16 +243,14 @@ export default function OkrsSettingsTab({ onBack }: OkrsSettingsTabProps) {
             não configuração de operação: enfileirá-la no Salvar deixaria a aba em estado
             "vou perder o acesso quando salvar". */}
         {!viewerUnit && (
-          <section className={isV5 ? styles.settingRow : styles.sectionCard}>
-            {isV5 && (
-              <span className={styles.settingRowControl}>
-                <Toggle
-                  checked={unitAdminCanConfigure}
-                  onChange={setUnitAdminCanConfigure}
-                  aria-label="Administrador comum pode editar as Configurações"
-                />
-              </span>
-            )}
+          <section className={styles.settingRow}>
+            <span className={styles.settingRowControl}>
+              <Toggle
+                checked={unitAdminCanConfigure}
+                onChange={setUnitAdminCanConfigure}
+                aria-label="Administrador comum pode editar as Configurações"
+              />
+            </span>
             <div className={styles.masterTextBlock}>
               <div className={styles.masterText}>
                 <h3 className={styles.masterTitle}>
@@ -322,24 +263,15 @@ export default function OkrsSettingsTab({ onBack }: OkrsSettingsTabProps) {
                 </p>
               </div>
             </div>
-            {!isV5 && (
-              <Toggle
-                checked={unitAdminCanConfigure}
-                onChange={setUnitAdminCanConfigure}
-                aria-label="Administrador comum pode editar as Configurações"
-              />
-            )}
           </section>
         )}
 
         <SettingsKrEditRolesSection
-          isV5={isV5}
           value={draft.krEditRoles}
           onChange={roles => setDraft(d => ({ ...d, krEditRoles: roles }))}
         />
 
         <SettingsOrgStatusSection
-          isV5={isV5}
           value={draft.orgStatusVisible}
           onChange={visible => setDraft(d => ({ ...d, orgStatusVisible: visible }))}
         />

@@ -5,7 +5,6 @@ import type { WeekConfig } from '../logic/overview';
 import styles from '../styles/settings.module.css';
 
 interface SettingsWeekSectionProps {
-  isV5: boolean;
   /** Rascunho · a aba só grava no contexto quando o rodapé Salvar é acionado. */
   value: WeekConfig;
   onChange: (next: WeekConfig) => void;
@@ -49,7 +48,6 @@ const START_OPTIONS = WEEKDAY_LABELS.map((label, day) => ({
  * está valendo (ela explica o gráfico que ele lê) sem poder mudá-la para a conta toda.
  */
 export default function SettingsWeekSection({
-  isV5,
   value,
   onChange,
   readOnly = false,
@@ -60,7 +58,7 @@ export default function SettingsWeekSection({
   const { fromLabel, toLabel } = describeWeekConfig(weekConfig);
 
   return (
-    <section className={isV5 ? styles.settingRowStack : styles.sectionCard}>
+    <section className={styles.settingRowStack}>
       <div className={styles.masterText}>
         <h3 className={styles.masterTitle}>Semana do ciclo</h3>
         <p className={styles.masterHint}>

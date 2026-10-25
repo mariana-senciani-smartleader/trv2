@@ -4,7 +4,6 @@ import { MAX_REPEATED_LETTERS, MIN_JUSTIFICATION_LETTERS } from '../logic/justif
 import styles from '../styles/settings.module.css';
 
 interface SettingsConfidenceSectionProps {
-  isV5: boolean;
   /** Rascunho · a aba só grava no contexto quando o rodapé Salvar é acionado. */
   value: ConfidenceSettings;
   onChange: (patch: Partial<ConfidenceSettings>) => void;
@@ -39,7 +38,6 @@ function sentence(text: string): string {
  * precisaria saber de layout.
  */
 export default function SettingsConfidenceSection({
-  isV5,
   value,
   onChange: updateConfidenceSettings,
 }: SettingsConfidenceSectionProps) {
@@ -47,8 +45,7 @@ export default function SettingsConfidenceSection({
 
   return (
     <>
-      <section className={isV5 ? styles.settingRow : styles.sectionCard}>
-        {isV5 && (
+      <section className={styles.settingRow}>
           <span className={styles.settingRowControl}>
             <Toggle
               checked={enabled}
@@ -56,7 +53,6 @@ export default function SettingsConfidenceSection({
               aria-label="Usar nível de confiança"
             />
           </span>
-        )}
         <div className={styles.masterTextBlock}>
           <div className={styles.masterText}>
             <h3 className={styles.masterTitle}>Usar nível de confiança</h3>
@@ -67,22 +63,14 @@ export default function SettingsConfidenceSection({
             </p>
           </div>
         </div>
-        {!isV5 && (
-          <Toggle
-            checked={enabled}
-            onChange={checked => updateConfidenceSettings({ enabled: checked })}
-            aria-label="Usar nível de confiança"
-          />
-        )}
       </section>
 
       {/* Sem a feature ligada a obrigatoriedade não tem efeito · esmaece e trava
           (mesmo tratamento das frequências quando as notificações estão off). */}
       <section
-        className={`${isV5 ? styles.settingRow : styles.sectionCard} ${enabled ? '' : styles.frequencyDisabled}`.trim()}
+        className={`${styles.settingRow} ${enabled ? '' : styles.frequencyDisabled}`.trim()}
         aria-disabled={!enabled}
       >
-        {isV5 && (
           <span className={styles.settingRowControl}>
             <Toggle
               checked={justificationRequired}
@@ -91,7 +79,6 @@ export default function SettingsConfidenceSection({
               aria-label="Justificativa obrigatória"
             />
           </span>
-        )}
         <div className={styles.masterTextBlock}>
           <div className={styles.masterText}>
             <h3 className={styles.masterTitle}>Justificativa obrigatória</h3>
@@ -101,14 +88,6 @@ export default function SettingsConfidenceSection({
             </p>
           </div>
         </div>
-        {!isV5 && (
-          <Toggle
-            checked={justificationRequired}
-            disabled={!enabled}
-            onChange={checked => updateConfidenceSettings({ justificationRequired: checked })}
-            aria-label="Justificativa obrigatória"
-          />
-        )}
       </section>
 
       {/* Justificativa mínima · só existe com a obrigatoriedade LIGADA, e por isso não
@@ -119,8 +98,7 @@ export default function SettingsConfidenceSection({
           As regras (mínimo de letras, limite de repetição, mensagens) são as MESMAS da
           branch `feat/avaliacao-justificativa-minima` · ver `logic/justification.ts`. */}
       {enabled && justificationRequired && (
-        <section className={isV5 ? styles.settingRow : styles.sectionCard}>
-          {isV5 && (
+        <section className={styles.settingRow}>
             <span className={styles.settingRowControl}>
               <Toggle
                 checked={justificationMinimum}
@@ -128,7 +106,6 @@ export default function SettingsConfidenceSection({
                 aria-label="Justificativa mínima"
               />
             </span>
-          )}
           <div className={styles.masterTextBlock}>
             <div className={styles.masterText}>
               <h3 className={styles.masterTitle}>Justificativa mínima</h3>
@@ -140,20 +117,12 @@ export default function SettingsConfidenceSection({
               </p>
             </div>
           </div>
-          {!isV5 && (
-            <Toggle
-              checked={justificationMinimum}
-              onChange={checked => updateConfidenceSettings({ justificationMinimum: checked })}
-              aria-label="Justificativa mínima"
-            />
-          )}
         </section>
       )}
 
       {/* NÃO esmaece com a feature desligada · é justamente aí que ele age. Esmaecer
           junto esconderia o controle no único estado em que ele importa. */}
-      <section className={isV5 ? styles.settingRow : styles.sectionCard}>
-        {isV5 && (
+      <section className={styles.settingRow}>
           <span className={styles.settingRowControl}>
             <Toggle
               checked={persistWhenDisabled}
@@ -161,7 +130,6 @@ export default function SettingsConfidenceSection({
               aria-label="Preservar o último nível declarado"
             />
           </span>
-        )}
         <div className={styles.masterTextBlock}>
           <div className={styles.masterText}>
             <h3 className={`${styles.masterTitle} ${styles.masterTitleWithHelp}`}>
@@ -181,13 +149,6 @@ export default function SettingsConfidenceSection({
             </p>
           </div>
         </div>
-        {!isV5 && (
-          <Toggle
-            checked={persistWhenDisabled}
-            onChange={checked => updateConfidenceSettings({ persistWhenDisabled: checked })}
-            aria-label="Preservar o último nível declarado"
-          />
-        )}
       </section>
     </>
   );

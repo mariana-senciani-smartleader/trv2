@@ -1,14 +1,6 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { Settings } from 'lucide-react';
-import {
-  Button,
-  ModuleHeader,
-  Notification,
-  Select,
-  type ModuleHeaderTab,
-} from '@smartleader/ui';
+import { useId, useMemo, useState } from 'react';
+import { ModuleHeader, Select, type ModuleHeaderTab } from '@smartleader/ui';
 import { useMetas } from '../../../../hooks/useMetas';
-import { useMetasOkrVersion } from '../../../../hooks/useMetasOkrVersion';
 import { useProfile } from '../../../../hooks/useProfile';
 import { useMetasLeaderView } from '../../../../hooks/useMetasLeaderView';
 import { useMetasViewProfile } from '../../../../hooks/useMetasViewProfile';
@@ -19,7 +11,6 @@ import OkrsOverviewTab from '../tabs/OkrsOverviewTab';
 import OkrsHierarchyTab from '../tabs/OkrsHierarchyTab';
 import OkrsReportsTab from '../tabs/OkrsReportsTab';
 import OkrsSettingsTab from '../tabs/OkrsSettingsTab';
-import OkrsSettingsModal, { type SettingsToastPayload } from './OkrsSettingsModal';
 import styles from '../styles/metas.module.css';
 
 type OkrTab = 'overview' | 'hierarchy' | 'reports' | 'settings';
@@ -35,12 +26,6 @@ const LEADER_VIEW_OPTIONS = [
   { value: 'org', label: 'Líder de Org' },
   { value: 'team', label: 'Líder de Time' },
 ];
-
-const TOAST_DURATION_MS = 3000;
-
-interface ToastState extends SettingsToastPayload {
-  id: number;
-}
 
 function renderTab(tab: OkrTab, onCycleCreated: () => void, onLeaveSettings: () => void) {
   switch (tab) {
@@ -59,7 +44,6 @@ function renderTab(tab: OkrTab, onCycleCreated: () => void, onLeaveSettings: () 
 
 export default function OkrsModuleContent() {
   const { activeCycle, reopenCycle, unitAdminCanConfigure } = useMetas();
-  const { version } = useMetasOkrVersion();
   const { currentProfile } = useProfile();
   const { leaderView, setLeaderView } = useMetasLeaderView();
   const viewProfile = useMetasViewProfile();
@@ -79,24 +63,15 @@ export default function OkrsModuleContent() {
      Nasce em 'overview' porque é onde o módulo abre: quem chega em Configurações
      por deep link não tem de onde voltar, e a Home é o fallback honesto. */
   const [tabBeforeSettings, setTabBeforeSettings] = useState<OkrTab>('overview');
-  const [settingsModalOpen, setSettingsModalOpen] = useState(false);
-  const [toast, setToast] = useState<ToastState | null>(null);
-  const toastTimer = useRef<number | null>(null);
 
   const tabOptions = useMemo(() => {
-    let base = version === 'v2'
-      ? TAB_OPTIONS.filter(o => o.value !== 'settings')
-      : TAB_OPTIONS;
+    let base = TAB_OPTIONS;
     /* Configurações só Admin · Relatórios não pro Colaborador. */
     if (!canConfigure) base = base.filter(o => o.value !== 'settings');
     if (isCollaborator) base = base.filter(o => o.value !== 'reports');
-    /* V5/V6/V7 · "KR/OKR/Ciclo" vira "OKR" */
-    return base.map(opt =>
-      (version === 'v5' || version === 'v6' || version === 'v7') && opt.value === 'hierarchy'
-        ? { ...opt, label: 'OKR' }
-        : opt,
-    );
-  }, [version, canConfigure, isCollaborator]);
+    /* "KR/OKR/Ciclo" vira "OKR" */
+    return base.map(opt => (opt.value === 'hierarchy' ? { ...opt, label: 'OKR' } : opt));
+  }, [canConfigure, isCollaborator]);
 
   /* Aba ativa cai pra "overview" se não estiver disponível no perfil/versão. */
   const effectiveTab: OkrTab = tabOptions.some(o => o.value === activeTab)
@@ -127,19 +102,6 @@ export default function OkrsModuleContent() {
     setActiveTab(next);
   };
 
-  useEffect(() => {
-    if (!toast) return;
-    if (toastTimer.current) window.clearTimeout(toastTimer.current);
-    toastTimer.current = window.setTimeout(() => setToast(null), TOAST_DURATION_MS);
-    return () => {
-      if (toastTimer.current) window.clearTimeout(toastTimer.current);
-    };
-  }, [toast]);
-
-  const handleSavedFromModal = (payload: SettingsToastPayload) => {
-    setToast({ id: Date.now(), ...payload });
-  };
-
   const leaderViewId = useId();
 
   const headerActions = (
@@ -157,16 +119,6 @@ export default function OkrsModuleContent() {
             ariaLabel="Selecionar tipo de líder"
           />
         </div>
-      )}
-      {version === 'v2' && (
-        <Button
-          variant="secondary"
-          size="md"
-          iconLeading={<Settings size={20} strokeWidth={1.67} aria-hidden="true" />}
-          onClick={() => setSettingsModalOpen(true)}
-        >
-          Configurações
-        </Button>
       )}
     </div>
   );
@@ -201,23 +153,6 @@ export default function OkrsModuleContent() {
         </div>
       </div>
 
-      <OkrsSettingsModal
-        open={settingsModalOpen}
-        onClose={() => setSettingsModalOpen(false)}
-        onSaved={handleSavedFromModal}
-      />
-
-      {toast && (
-        <div className={styles.toastWrap}>
-          <Notification
-            type="icon"
-            color="success"
-            title={toast.title}
-            description={toast.message}
-            onClose={() => setToast(null)}
-          />
-        </div>
-      )}
     </div>
   );
 }

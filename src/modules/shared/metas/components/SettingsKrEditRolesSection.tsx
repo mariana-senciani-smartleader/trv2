@@ -3,7 +3,6 @@ import KrEditRolesSelect from './KrEditRolesSelect';
 import styles from '../styles/settings.module.css';
 
 interface SettingsKrEditRolesSectionProps {
-  isV5: boolean;
   /** Rascunho · a aba só grava no contexto quando o rodapé Salvar é acionado. */
   value: KrEditRole[];
   onChange: (next: KrEditRole[]) => void;
@@ -19,7 +18,6 @@ interface SettingsKrEditRolesSectionProps {
  * contexto.
  */
 export default function SettingsKrEditRolesSection({
-  isV5,
   value,
   onChange,
 }: SettingsKrEditRolesSectionProps) {
@@ -27,7 +25,7 @@ export default function SettingsKrEditRolesSection({
   const setKrEditRoles = onChange;
 
   return (
-    <section className={isV5 ? styles.settingRowStack : styles.sectionCard}>
+    <section className={styles.settingRowStack}>
       <div className={styles.masterText}>
         <h3 className={styles.masterTitle}>Quem pode editar KRs</h3>
         <p className={styles.masterHint}>
