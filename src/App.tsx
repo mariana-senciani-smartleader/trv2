@@ -41,10 +41,10 @@ import { useNavigation } from './hooks/useNavigation';
  * `/goals/:sub` do placeholder.
  *
  * ⚠️ UM SLUG POR LINHA, EM ORDEM ALFABÉTICA · não voltar pra lista numa linha só.
- * Em linha única, todo módulo novo da main colide com todo módulo novo de uma
- * branch longa · esta linha sozinha conflitou três vezes no #22. Uma linha por
- * slug faz o git mesclar sem intervenção, e a ordem alfabética espalha as
- * inserções em vez de empilhar todo mundo no fim da lista. */
+ * Em linha única, todo módulo novo da main edita a MESMA linha que todo módulo
+ * novo de uma branch longa · esta linha sozinha conflitou três vezes na #22.
+ * Uma linha por slug deixa o git mesclar sem intervenção, e a ordem alfabética
+ * é a outra metade: sem ela todo mundo insere no fim e volta a colidir. */
 const REAL_ROOTS = new Set([
   'feedback',
   'home',

@@ -1,6 +1,9 @@
 import { Navigate, Route, Routes, useParams } from 'react-router';
+import { useProfile } from '../../../hooks/useProfile';
 import { isDraftSurvey } from './data/drafts';
-import { surveyResultsPath, surveySectionPath, surveysRootPath } from './paths';
+import { MY_ACTION_PLANS_SEGMENT, myActionPlansPath, surveyResultsPath, surveySectionPath, surveysRootPath } from './paths';
+import { canOpenSurveyAdmin } from './rules';
+import MyActionPlansView from './views/MyActionPlansView';
 import SurveyBuilderView from './views/SurveyBuilderView';
 import SurveyDetailView from './views/SurveyDetailView';
 import SurveyListView from './views/SurveyListView';
@@ -21,15 +24,26 @@ function SurveyRoute() {
 }
 
 /**
+ * `/surveys` · Admin e Líder caem na lista de pesquisas; o colaborador não gerencia
+ * pesquisa, só é responsável por plano de ação, então cai em "Meus planos de ação".
+ */
+function SurveysHome() {
+  const { currentProfile } = useProfile();
+  return canOpenSurveyAdmin(currentProfile) ? <SurveyListView /> : <Navigate to={myActionPlansPath()} replace />;
+}
+
+/**
  * Pesquisas · lista (`/surveys`), construtor das pesquisas em construção com a
- * pré-visualização (card 86ajbnkmd) e tela da pesquisa ativa com o relatório
- * "Resultados com comentários" (card 86ajjk90g) aberto dentro da aba Relatórios.
+ * pré-visualização (card 86ajbnkmd), tela da pesquisa ativa com o relatório
+ * "Resultados com comentários" (card 86ajjk90g) e o plano de ação (card 86ajjn4zq),
+ * e "Meus planos de ação" do responsável.
  */
 export default function SurveysModule() {
   return (
     <Routes>
-      <Route index element={<SurveyListView />} />
-      <Route path=":surveyId/:section/:tab?/:reportId?" element={<SurveyRoute />} />
+      <Route index element={<SurveysHome />} />
+      <Route path={`${MY_ACTION_PLANS_SEGMENT}/:planId?`} element={<MyActionPlansView />} />
+      <Route path=":surveyId/:section/:tab?/:itemId?" element={<SurveyRoute />} />
       <Route path=":surveyId" element={<SurveyIndexRedirect />} />
       <Route path="*" element={<Navigate to={surveysRootPath()} replace />} />
     </Routes>
