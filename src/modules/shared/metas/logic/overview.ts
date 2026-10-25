@@ -4,7 +4,6 @@ import { daysSince } from './format';
 import { getTeamLabel, ORG_GROUP_LABEL } from './teams';
 import { getManagerForKr } from './managers';
 
-const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 const TEAM_STATUS_OK_THRESHOLD = 70;
 const TEAM_STATUS_WARN_THRESHOLD = 40;
 
@@ -147,20 +146,13 @@ export interface BurnUpData {
  */
 export function computeBurnUpData(
   cycle: Cycle,
-  isV7 = false,
   currentProgress?: number,
   simulatedTodayMs?: number,
   weekConfig?: WeekConfig,
 ): BurnUpData {
-  const start = new Date(cycle.startDate);
-  const end = new Date(cycle.endDate);
-  /* V7 · semanas de CALENDÁRIO, na configuração do módulo. As versões antigas ficam no
-     bloco fixo de 7 dias contado do início do ciclo · elas são referência congelada do
-     teste A/B, e mudar o eixo delas apagaria o que se está comparando. */
-  const grid = isV7 ? buildCycleWeekGrid(cycle, weekConfig ?? DEFAULT_WEEK_CONFIG) : null;
-  const totalWeeks = grid
-    ? grid.weeks.length
-    : Math.max(1, Math.ceil((end.getTime() - start.getTime()) / WEEK_MS));
+  /* Semanas de CALENDÁRIO, na configuração do módulo. */
+  const grid = buildCycleWeekGrid(cycle, weekConfig ?? DEFAULT_WEEK_CONFIG);
+  const totalWeeks = grid.weeks.length;
 
   const mockWeeks = Object.keys(MOCK_WEEKLY_PROGRESS)
     .map(k => Number(k))
@@ -173,9 +165,7 @@ export function computeBurnUpData(
      `simulatedTodayMs` o comportamento antigo é preservado. */
   const elapsedWeeks =
     simulatedTodayMs != null
-      ? grid
-        ? elapsedCalendarWeeks(grid.weeks, simulatedTodayMs)
-        : Math.ceil((simulatedTodayMs - start.getTime()) / WEEK_MS)
+      ? elapsedCalendarWeeks(grid.weeks, simulatedTodayMs)
       : lastDefinedWeek;
   const currentWeek = Math.max(1, Math.min(lastDefinedWeek, elapsedWeeks));
 
@@ -195,19 +185,19 @@ export function computeBurnUpData(
     realized[realized.length - 1] = Math.round(currentProgress);
   }
 
-  // V7 · eixo cobre o ciclo inteiro (S0..S{totalWeeks}) e a Referência sobe de
+  // O eixo cobre o ciclo inteiro (S0..S{totalWeeks}) e a Referência sobe de
   // 0 a 100% ao longo de todo o ciclo (referência até o atingimento total). O
   // Realizado (array mais curto) para na semana atual · o LineChart plota cada
   // série pelo próprio índice (x = i * passo, passo derivado das xLabels), então
   // a linha verde termina em S{currentWeek} mesmo com o eixo indo até S{totalWeeks}.
-  // Outras versões · trunca o eixo na semana atual (comportamento original).
-  const axisWeeks = isV7 ? totalWeeks : currentWeek;
+  const axisWeeks = totalWeeks;
 
   const xLabels = ['S0', ...Array.from({ length: axisWeeks }, (_, i) => `S${i + 1}`)];
   /* Posição X por DIA ACUMULADO · ver a nota em `BurnUpData.positions`. */
-  const positions = grid
-    ? [0, ...grid.cumulativeDays.slice(0, axisWeeks).map(days => days / grid.totalDays)]
-    : Array.from({ length: axisWeeks + 1 }, (_, i) => (axisWeeks > 0 ? i / axisWeeks : 0));
+  const positions = [
+    0,
+    ...grid.cumulativeDays.slice(0, axisWeeks).map(days => days / grid.totalDays),
+  ];
 
   /* A Referência É a posição · sendo `p * 100`, ela é por construção a diagonal do plot
      (X e Y saem do mesmo número), e nenhum arredondamento ou contagem de semana pode
@@ -394,7 +384,7 @@ export function computeWeekDailyBurnUp(
   simulatedTodayMs?: number,
   weekConfig?: WeekConfig,
 ): DailyBurnUpData {
-  const weekly = computeBurnUpData(cycle, true, currentProgress, simulatedTodayMs, weekConfig);
+  const weekly = computeBurnUpData(cycle, currentProgress, simulatedTodayMs, weekConfig);
   const grid = buildCycleWeekGrid(cycle, weekConfig ?? DEFAULT_WEEK_CONFIG);
   /* Clamp em vez de confiar no caller · o índice vem de clique no eixo, mas trocar a
      configuração de semana muda quantas semanas existem, e um zoom aberto na S14 de uma
@@ -546,28 +536,9 @@ export function computeWeekUpdates(
   };
 }
 
-export function computeTeamStats(cycleOkrs: OKR[], parentKrs: KeyResult[]): TeamStat[] {
-  const teams = [...new Set(cycleOkrs.map(o => o.owner))];
-  return teams.map(team => {
-    const teamOkrs = cycleOkrs.filter(o => o.owner === team);
-    const teamKrs = parentKrs.filter(kr => teamOkrs.some(o => o.id === kr.okrId));
-    const updated = teamKrs.filter(kr => getKRUpdateStatus(kr) === 'updated').length;
-    const total = teamKrs.length;
-    const percent = total > 0 ? Math.round((updated / total) * 100) : 0;
-    const tone: TeamStatusTone =
-      percent >= TEAM_STATUS_OK_THRESHOLD
-        ? 'ok'
-        : percent >= TEAM_STATUS_WARN_THRESHOLD
-          ? 'warn'
-          : 'late';
-    return { team, percent, tone, updated, total };
-  });
-}
-
 /**
- * V7 · agrupa por time/área (o `sector` do OKR de Time · OKRs de Organização
- * caem em "Organização"), refletindo o chip de time da tela de OKRs · em vez de
- * agrupar por owner-pessoa como o computeTeamStats original.
+ * Agrupa por time/área (o `sector` do OKR de Time · OKRs de Organização caem em
+ * "Organização"), refletindo o chip de time da tela de OKRs.
  */
 /**
  * Grupo a que o OKR pertence no gráfico "Status de KRs atualizados por time".

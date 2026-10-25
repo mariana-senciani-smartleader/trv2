@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react';
 import { ChevronDown, Type } from 'lucide-react';
 import { Button, Input, Modal } from '@smartleader/ui';
 import { useMetas } from '../../../../../hooks/useMetas';
-import { useMetasOkrVersion } from '../../../../../hooks/useMetasOkrVersion';
 import MetasPeriodPicker, { type DateRange } from '../MetasPeriodPicker';
 import SiaTextarea from '../SiaTextarea';
 import type { Cycle } from '../../types';
@@ -39,8 +38,6 @@ function CycleFormBody({
   editing?: Cycle | null;
 }) {
   const { cycles, deletedCycleIds, addCycle, copyCycle, updateCycle } = useMetas();
-  const { version } = useMetasOkrVersion();
-  const isV5 = version === 'v5' || version === 'v6' || version === 'v7';
   const [name, setName] = useState(editing?.name ?? '');
   const [period, setPeriod] = useState<DateRange>(
     editing
@@ -145,7 +142,7 @@ function CycleFormBody({
         }}
         hint={periodHint}
       />
-      {isV5 && <hr className={krStyles.detailDivider} />}
+      <hr className={krStyles.detailDivider} />
       <div className={formStyles.formField}>
         <label className={formStyles.formLabel} htmlFor="cycle-form-desc">
           Descrição
@@ -197,7 +194,7 @@ function CycleFormBody({
             ))}
         </div>
       )}
-      <div className={isV5 ? formStyles.formActionsRight : formStyles.formActions}>
+      <div className={formStyles.formActionsRight}>
         <Button variant="secondary" size="md" onClick={onClose}>
           Voltar
         </Button>
@@ -210,8 +207,6 @@ function CycleFormBody({
 }
 
 export default function CycleFormModal({ open, onClose, onSaved, copyFromCycleId, editing }: CycleFormModalProps) {
-  const { version } = useMetasOkrVersion();
-  const isV5 = version === 'v5' || version === 'v6' || version === 'v7';
   const title = editing ? 'Editar ciclo' : copyFromCycleId ? 'Copiar ciclo' : 'Criar ciclo';
   return (
     <Modal
@@ -219,8 +214,8 @@ export default function CycleFormModal({ open, onClose, onSaved, copyFromCycleId
       onClose={onClose}
       dismissible={false}
       title={title}
-      size={isV5 ? 'xl' : 'md'}
-      className={isV5 ? krStyles.modalLargeV5 : undefined}
+      size="xl"
+      className={krStyles.modalLargeV5}
     >
       {open && (
         <CycleFormBody

@@ -950,7 +950,7 @@
 }
 
 
-/* V5 · KrDetailModalV5 · conteúdo flat sem card/box · só layout vertical */
+/* KrDetailModalV7 · conteúdo flat sem card/box · só layout vertical */
 .detailCard {
   display: flex;
   flex-direction: column;

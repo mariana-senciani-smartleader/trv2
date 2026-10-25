@@ -1,15 +1,13 @@
-import { ChevronRight, EyeOff, KeyRound } from 'lucide-react';
+import { EyeOff, KeyRound } from 'lucide-react';
 import type { KeyResult, OKR } from '../types';
 import { calculateKRProgress } from '../logic/progress';
 import { isKrComplete } from '../logic/completeness';
 import { getManagerForKr } from '../logic/managers';
 import { formatKrValue, truncate, KR_TITLE_MAX_DISPLAY } from '../logic/format';
 import { useMetas } from '../../../../hooks/useMetas';
-import { useMetasOkrVersion } from '../../../../hooks/useMetasOkrVersion';
 import { useMetasViewProfile } from '../../../../hooks/useMetasViewProfile';
 import { canCloseKr } from '../logic/visibility';
 import KrAvatarsWithTooltips from './KrAvatarsWithTooltips';
-import KrExpandedPanel from './KrExpandedPanel';
 import { DropdownMenu } from '@smartleader/ui';
 import MiniProgress from './MiniProgress';
 import SurplusBadge from './SurplusBadge';
@@ -26,7 +24,7 @@ interface ChildKrRowProps {
   onDelete: () => void;
   /* Roteia "Encerrar KR" pra modal de confirmação (handler já vinculado ao KR). */
   onCloseChildKr?: () => void;
-  /* V5 · clique abre modal de detalhe · undefined em outras versões */
+  /* Clique abre o modal de detalhe. */
   onOpenKrDetail?: (kr: KeyResult) => void;
   disabled?: boolean;
   onBlockedWrite?: () => void;
@@ -48,14 +46,9 @@ export default function ChildKrRow({
   parentVariant = 'kr',
 }: ChildKrRowProps) {
   const { updateKR, reopenKR } = useMetas();
-  const { version } = useMetasOkrVersion();
   const viewProfile = useMetasViewProfile();
   // Encerrar/Excluir KR · Admin, criador (responsável), ou Líder via subtree/cadeia de pai.
   const canManageKr = canCloseKr(viewProfile, kr, okrs, krs);
-  // V3 herda o visual da V2 · V4 cai no fallback V1 · V5 substitui painel inline por modal
-  const isV2 = version === 'v2' || version === 'v3';
-  const isV5 = version === 'v5' || version === 'v6' || version === 'v7';
-  const isV7 = version === 'v7';
   const manager = getManagerForKr(kr, okrs, krs);
   const progress = calculateKRProgress(kr);
   // sub-KR encerrado · read-only e esmaecido (só "Reabrir KR"). O resultado segue
@@ -72,9 +65,9 @@ export default function ChildKrRow({
   };
 
   const handleActivate = () => {
-    if (isV5 && onOpenKrDetail) {
-      // V7 · incompleto + tem permissão · reabre edit. Sem permissão · detalhe.
-      if (isV7 && !isKrComplete(kr) && canManageKr) {
+    if (onOpenKrDetail) {
+      // Incompleto + tem permissão · reabre edit. Sem permissão · detalhe.
+      if (!isKrComplete(kr) && canManageKr) {
         guardWrite(onEdit)();
         return;
       }
@@ -85,19 +78,11 @@ export default function ChildKrRow({
   };
 
   return (
-    <div className={isV2 ? `${krStyles.krRowCardV2} ${hierarchyStyles.indentChildV2}` : ''}>
+    <div>
       <div
         role="button"
         tabIndex={0}
-        className={`${krStyles.krRow} ${
-          isV2
-            ? ''
-            : isV5
-              ? hierarchyStyles.indentChild
-              : parentVariant === 'kr-team'
-                ? hierarchyStyles.indentChildTeam
-                : hierarchyStyles.indentChild
-        } ${isClosed ? krStyles.krRowClosed : ''} ${selected ? krStyles.krRowSelected : ''}`.trim().replace(/\s+/g, ' ')}
+        className={`${krStyles.krRow} ${hierarchyStyles.indentChild} ${isClosed ? krStyles.krRowClosed : ''} ${selected ? krStyles.krRowSelected : ''}`.trim().replace(/\s+/g, ' ')}
         onClick={handleActivate}
         onKeyDown={event => {
           if (event.key === 'Enter' || event.key === ' ') {
@@ -107,12 +92,6 @@ export default function ChildKrRow({
         }}
       >
         <div className={krStyles.krRowLeft}>
-          {!isV5 && (
-            <ChevronRight
-              className={`${hierarchyStyles.chevron} ${selected ? hierarchyStyles.chevronOpen : ''}`}
-              aria-hidden="true"
-            />
-          )}
           <KeyRound
             className={`${krStyles.krIcon} ${parentVariant === 'kr-team' ? krStyles.krIconChild : krStyles.krIconRoot}`}
             aria-hidden="true"
@@ -138,7 +117,7 @@ export default function ChildKrRow({
         <MiniProgress
           value={progress}
           label={formatKrValue(kr.currentValue, kr.targetValue, kr.unit)}
-          tone={isV5 && parentVariant === 'kr-team' ? 'team' : 'brand'}
+          tone={parentVariant === 'kr-team' ? 'team' : 'brand'}
         />
         <div onClick={event => event.stopPropagation()}>
           <DropdownMenu
@@ -168,9 +147,6 @@ export default function ChildKrRow({
           />
         </div>
       </div>
-      {!isV5 && selected && (
-        <KrExpandedPanel kr={kr} okrs={okrs} krs={krs} disabled={disabled} onBlockedWrite={onBlockedWrite} />
-      )}
     </div>
   );
 }

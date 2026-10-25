@@ -2,14 +2,12 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button, Input, Notification, Pagination, Popover } from '@smartleader/ui';
 import { Funnel, Search, X } from 'lucide-react';
 import { useMetas } from '../../../../hooks/useMetas';
-import { useMetasOkrVersion } from '../../../../hooks/useMetasOkrVersion';
 import { useMetasViewProfile } from '../../../../hooks/useMetasViewProfile';
 import type { KeyResult } from '../types';
 import {
   createOverviewMatcher,
   computePendingKrs,
   computeResponsibleMap,
-  computeTeamStats,
   computeTeamStatsV7,
   computeCycleProgress,
   computeWeekUpdates,
@@ -31,7 +29,6 @@ import {
 import OkrSmartFilterPanel from '../components/OkrSmartFilterPanel';
 import { getTeamLabel, ORG_GROUP_LABEL } from '../logic/teams';
 import { getManagerForKr } from '../logic/managers';
-import BurnUpChart from '../components/BurnUpChart';
 import BurnUpChartV7 from '../components/BurnUpChartV7';
 import OverviewSection from '../components/OverviewSection';
 import CycleEmptyState from '../components/CycleEmptyState';
@@ -42,8 +39,6 @@ import ConsolidatedGoalsChart from '../components/ConsolidatedGoalsChart';
 import TeamStatusList from '../components/TeamStatusList';
 import OverviewSortToggle from '../components/OverviewSortToggle';
 import CheckInFormModal from '../components/modals/CheckInFormModal';
-import KrDetailModal from '../components/modals/KrDetailModal';
-import KrDetailModalV5 from '../components/modals/KrDetailModalV5';
 import KrDetailModalV7 from '../components/modals/KrDetailModalV7';
 import ResponsibleDetailModal from '../components/modals/ResponsibleDetailModal';
 import BlockedActionModal from '../components/modals/BlockedActionModal';
@@ -68,10 +63,7 @@ export default function OkrsOverviewTab({ onCycleCreated }: OkrsOverviewTabProps
     weekConfig,
     confidenceSettings,
   } = useMetas();
-  const { version } = useMetasOkrVersion();
   const viewProfile = useMetasViewProfile();
-  const isV7 = version === 'v7';
-  const isV5 = version === 'v5' || version === 'v6' || version === 'v7';
   const isAdmin = viewProfile === 'admin';
   // Colaborador não vê a visão de gestão "Responsáveis por KRs sem atualização".
   const showResponsiblesSection = viewProfile !== 'collaborator';
@@ -261,16 +253,12 @@ export default function OkrsOverviewTab({ onCycleCreated }: OkrsOverviewTabProps
         cycleKrs,
       )
     : undefined;
-  const teamStats = isV7
-    ? computeTeamStatsV7(cycleOkrs, parentKrs, periodUpdatedRootKrIds)
-    : computeTeamStats(cycleOkrs, parentKrs);
+  const teamStats = computeTeamStatsV7(cycleOkrs, parentKrs, periodUpdatedRootKrIds);
 
-  /* V7 · "Organização" sai da lista de times e ganha card próprio acima. São duas
+  /* "Organização" sai da lista de times e ganha card próprio acima. São duas
      leituras diferentes: o compromisso da empresa (uma barra só) e a saúde de
      atualização de cada time (lista paginada) · misturadas, a barra organizacional
-     entrava na paginação e podia sumir da primeira página. Nas outras versões o
-     agrupamento é por owner-pessoa (computeTeamStats) e não existe grupo
-     "Organização", então o card único é preservado. */
+     entrava na paginação e podia sumir da primeira página. */
   /* Card de KRs organizacionais · aberto, todo mundo vê. Fechado em Configurações,
      ele fica SÓ para o Admin · o Líder perde junto com o Colaborador.
      O número mede a disciplina de check-in da organização, que é ação de
@@ -279,7 +267,7 @@ export default function OkrsOverviewTab({ onCycleCreated }: OkrsOverviewTabProps
      a quem configura, e Admin é o único perfil que configura.
      Escondido, o card de times ganha um item por página e a Saúde do Ciclo passa a
      mandar na altura da linha (o `flex: 1` do burn-up cuida disso sozinho). */
-  const teamOnlyStats = isV7 ? teamStats.filter(stat => stat.isTeam) : teamStats;
+  const teamOnlyStats = teamStats.filter(stat => stat.isTeam);
   /* Ciclo 100% organizacional (nenhum OKR de time · logo nenhum KR de time) · a
      coluna de status inteira sai e a Saúde do Ciclo ocupa o container. Os dois cards
      existem pra comparar times entre si e contra a organização; sem times, um deles
@@ -289,7 +277,7 @@ export default function OkrsOverviewTab({ onCycleCreated }: OkrsOverviewTabProps
      faria os dois cards desaparecerem numa semana parada · o layout pulava (a Saúde do Ciclo
      ocupando tudo) por falta de dado, não por falta de time. */
   const hasTeamOkrs = cycleOkrs.some(okr => okr.ownerType === 'team');
-  const showStatusColumn = isV7 && hasTeamOkrs;
+  const showStatusColumn = hasTeamOkrs;
   const orgStat = teamStats.find(stat => !stat.isTeam);
   /* No período, sem check-in em KR organizacional o card é SUPRIMIDO (não vira barra de 0%
      nem estado vazio) · a pergunta do card é "quanto a organização se moveu", e sem
@@ -317,10 +305,10 @@ export default function OkrsOverviewTab({ onCycleCreated }: OkrsOverviewTabProps
       ? '% de KRs atualizados na última semana'
       : `% de KRs com check-in ${zoomDayLabel ? `em ${zoomDayLabel}` : `na S${zoomWeek}`}`;
 
-  /* Status por time · 4 por página no V7 (o card divide a coluna com o de KRs
-     organizacionais, então a lista curta é o que mantém a altura pareada com a
-     Saúde do Ciclo ao lado) · 5 nas versões antigas, onde o card é único. */
-  const TEAMS_PER_PAGE = isV7 ? (showOrgStatus ? 4 : 5) : 5;
+  /* Status por time · 4 por página quando o card divide a coluna com o de KRs
+     organizacionais (a lista curta é o que mantém a altura pareada com a Saúde do
+     Ciclo ao lado) · 5 quando o card organizacional está oculto. */
+  const TEAMS_PER_PAGE = showOrgStatus ? 4 : 5;
   const totalTeamPages = Math.max(1, Math.ceil(sortedTeams.length / TEAMS_PER_PAGE));
   const teamPageSafe = Math.min(teamPage, totalTeamPages - 1);
   const pagedTeams = sortedTeams.slice(
@@ -429,7 +417,6 @@ export default function OkrsOverviewTab({ onCycleCreated }: OkrsOverviewTabProps
     setGoalsPage(0);
   };
 
-  const detailOkr = detailKr ? cycleOkrs.find(o => o.id === detailKr.okrId) : undefined;
   /* O Detalhe empilha SOB o Check-in (não fecha). Enquanto aberto, reflete o
      dado fresco do contexto · ex.: currentValue atualizado após um check-in. */
   const detailKrFresh = detailKr ? cycleKrs.find(k => k.id === detailKr.id) ?? detailKr : null;
@@ -479,9 +466,7 @@ export default function OkrsOverviewTab({ onCycleCreated }: OkrsOverviewTabProps
     <div className={`${styles.body} ${isCycleClosed ? hierarchyStyles.dimmed : ''}`.trim()}>
       {/* Toolbar do container · busca à esquerda, Filtro Smart à direita. Fica ACIMA
           dos cards porque filtra a Overview inteira · dentro do card de KRs (onde o
-          Filtro Smart nascia) ele parecia pertencer só àquela lista. Só no V7: nas
-          versões antigas o botão segue no header do card, sem busca. */}
-      {isV7 && (
+          Filtro Smart nascia) ele parecia pertencer só àquela lista. */}
         <div className={styles.overviewToolbar}>
           <div className={styles.overviewSearch}>
             <Input
@@ -550,20 +535,17 @@ export default function OkrsOverviewTab({ onCycleCreated }: OkrsOverviewTabProps
             )}
           </div>
         </div>
-      )}
 
-      <div className={`${styles.topGrid} ${showStatusColumn || !isV7 ? '' : styles.topGridFull}`.trim()}>
+      <div className={`${styles.topGrid} ${showStatusColumn ? '' : styles.topGridFull}`.trim()}>
         <div className={styles.card}>
           <OverviewSection
             title="Saúde do Ciclo"
             subtitle="Média de OKRs organizacionais"
-            tone="brand"
             trailing={<span className={styles.cyclePill}>{activeCycle.name}</span>}
           />
-          {isV7 ? (
-            /* `key` reseta o zoom da semana ao trocar de ciclo · sem ele o
-               gráfico abriria o ciclo novo já dentro de uma semana do anterior. */
-            <BurnUpChartV7
+          {/* `key` reseta o zoom da semana ao trocar de ciclo · sem ele o
+              gráfico abriria o ciclo novo já dentro de uma semana do anterior. */}
+          <BurnUpChartV7
               key={activeCycle.id}
               cycle={activeCycle}
               currentProgress={cycleProgress}
@@ -572,20 +554,15 @@ export default function OkrsOverviewTab({ onCycleCreated }: OkrsOverviewTabProps
               zoomDay={zoomDay}
               onZoomDay={handleZoomDay}
             />
-          ) : (
-            <BurnUpChart cycle={activeCycle} currentProgress={cycleProgress} />
-          )}
         </div>
 
-        {isV7 ? (
-          showStatusColumn && (
+        {showStatusColumn && (
             <div className={styles.statusColumn}>
               {showOrgStatus && (
                 <div className={styles.card}>
                   <OverviewSection
                     title="Status de KRs Organizacionais atualizados"
                     subtitle={statusSubtitle}
-                    tone="warn"
                   />
                   {/* Filtra igual ao card de times · "Organização" é um grupo como qualquer
                       outro pro `teamGroupKey`, então o mesmo `toggleTeamFilter` recorta a
@@ -605,7 +582,6 @@ export default function OkrsOverviewTab({ onCycleCreated }: OkrsOverviewTabProps
                 <OverviewSection
                   title="Status de KRs atualizados por time"
                   subtitle={statusSubtitle}
-                  tone="warn"
                   trailing={
                     sortedTeams.length > 1 ? (
                       <OverviewSortToggle asc={teamSortAsc} onToggle={toggleTeamSort} />
@@ -639,26 +615,7 @@ export default function OkrsOverviewTab({ onCycleCreated }: OkrsOverviewTabProps
                 />
               </div>
             </div>
-          )
-        ) : (
-          <div className={styles.card}>
-            <OverviewSection
-              title="Status de atualização por time"
-              subtitle="% de KRs atualizados na última semana"
-              tone="warn"
-            />
-            <TeamStatusList teams={pagedTeams} />
-            {totalTeamPages > 1 && (
-              <Pagination
-                className={styles.cardPager}
-                variant="default"
-                page={teamPageSafe + 1}
-                totalPages={totalTeamPages}
-                onPageChange={p => setTeamPage(p - 1)}
-              />
-            )}
-          </div>
-        )}
+          )}
       </div>
 
       {showResponsiblesSection && (
@@ -675,7 +632,6 @@ export default function OkrsOverviewTab({ onCycleCreated }: OkrsOverviewTabProps
             <OverviewSection
               title="Responsáveis por KRs sem atualização"
               subtitle="KRs sem atualização agrupados por colaborador responsável"
-              tone="warn"
             />
             {responsibles.length === 0 ? (
               <p className={styles.pendingEmpty}>
@@ -697,7 +653,8 @@ export default function OkrsOverviewTab({ onCycleCreated }: OkrsOverviewTabProps
             {/* No V7 o pager fica sempre (ver a nota no card de times) · nas versões
                 antigas continua só com mais de uma página, porque elas são referência
                 congelada do teste A/B. */}
-            {(isV7 || totalResponsiblePages > 1) && (
+            {(
+              
               <Pagination
                 className={styles.cardPager}
                 variant="default"
@@ -712,15 +669,15 @@ export default function OkrsOverviewTab({ onCycleCreated }: OkrsOverviewTabProps
             <OverviewSection
               title="Meta consolidada por colaborador"
               subtitle="Média dos KRs sob responsabilidade direta e indireta"
-              tone="brand"
               trailing={
-                isV7 && sortedGoals.length > 1 ? (
+                sortedGoals.length > 1 ? (
                   <OverviewSortToggle asc={goalsSortAsc} onToggle={toggleGoalsSort} />
                 ) : undefined
               }
             />
             <ConsolidatedGoalsChart entries={pagedGoals} />
-            {(isV7 || totalGoalPages > 1) && (
+            {(
+              
               <Pagination
                 className={styles.cardPager}
                 variant="default"
@@ -740,7 +697,6 @@ export default function OkrsOverviewTab({ onCycleCreated }: OkrsOverviewTabProps
           <OverviewSection
             title="Meta consolidada"
             subtitle="Seu resultado consolidado no ciclo"
-            tone="brand"
           />
           <ConsolidatedGoalsChart entries={pagedGoals} />
         </div>
@@ -765,23 +721,6 @@ export default function OkrsOverviewTab({ onCycleCreated }: OkrsOverviewTabProps
             zoomWeek != null
               ? `S${zoomWeek} · ${zoomDayLabel ?? weekUpdatesData?.rangeLabel ?? ''}`
               : undefined
-          }
-          /* Brand, e não um tom novo · é o acento positivo que a tela já usa na Saúde
-             do Ciclo e na Meta consolidada, e o contraste com o 'error' das pendências
-             já diz que a pergunta virou. */
-          tone={zoomWeek != null ? 'brand' : 'error'}
-          trailing={
-            /* No V7 o Filtro Smart subiu pra toolbar do container. */
-            isV7 || viewProfile === 'collaborator' ? undefined : (
-              <Button
-                variant="secondary"
-                size="sm"
-                iconLeading={<Funnel size={16} strokeWidth={2} />}
-                disabled
-              >
-                Filtro Smart
-              </Button>
-            )
           }
         />
         {zoomWeek != null ? (
@@ -851,36 +790,15 @@ export default function OkrsOverviewTab({ onCycleCreated }: OkrsOverviewTabProps
           />
         </div>
       )}
-      {isV7 ? (
-        <KrDetailModalV7
-          open={detailKr !== null}
-          onClose={() => setDetailKr(null)}
-          kr={detailKrFresh}
-          okrs={cycleOkrs}
-          krs={cycleKrs}
-          onCheckIn={handleDetailCheckIn}
-          className={isCycleClosed ? hierarchyStyles.dimmedModal : undefined}
-        />
-      ) : isV5 ? (
-        <KrDetailModalV5
-          open={detailKr !== null}
-          onClose={() => setDetailKr(null)}
-          kr={detailKrFresh}
-          okrs={cycleOkrs}
-          krs={cycleKrs}
-          onCheckIn={handleDetailCheckIn}
-          className={isCycleClosed ? hierarchyStyles.dimmedModal : undefined}
-        />
-      ) : (
-        <KrDetailModal
-          open={detailKr !== null}
-          onClose={() => setDetailKr(null)}
-          kr={detailKrFresh}
-          okr={detailOkr}
-          onCheckIn={() => detailKr && handleDetailCheckIn(detailKr)}
-          className={isCycleClosed ? hierarchyStyles.dimmedModal : undefined}
-        />
-      )}
+      <KrDetailModalV7
+        open={detailKr !== null}
+        onClose={() => setDetailKr(null)}
+        kr={detailKrFresh}
+        okrs={cycleOkrs}
+        krs={cycleKrs}
+        onCheckIn={handleDetailCheckIn}
+        className={isCycleClosed ? hierarchyStyles.dimmedModal : undefined}
+      />
       {responsibleDetail && (
         <ResponsibleDetailModal
           open={responsibleDetail !== null}

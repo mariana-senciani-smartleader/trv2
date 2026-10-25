@@ -23,7 +23,6 @@ import { NotificationCentralProvider } from './contexts/NotificationCentralProvi
 import { OnboardingProvider } from './contexts/OnboardingProvider';
 import { SiaBridge } from './contexts/SiaBridge';
 import { MetasProvider } from './contexts/MetasProvider';
-import { MetasOkrVersionProvider } from './contexts/MetasOkrVersionProvider';
 import { MetasLeaderViewProvider } from './contexts/MetasLeaderViewProvider';
 import { MetasCustomUnitsProvider } from './contexts/MetasCustomUnitsProvider';
 import { VisibilityFlagsProvider } from './modules/shared/hierarquia/context/VisibilityFlagsProvider';
@@ -55,13 +54,11 @@ createRoot(document.getElementById('root')!).render(
                                       MetasLeaderViewProvider de propósito (ele lê o perfil
                                       direto, sem passar pelo leaderView). Não reordenar. */}
                                   <MetasProvider>
-                                    <MetasOkrVersionProvider>
-                                      <MetasLeaderViewProvider>
-                                        <MetasCustomUnitsProvider>
-                                          <App />
-                                        </MetasCustomUnitsProvider>
-                                      </MetasLeaderViewProvider>
-                                    </MetasOkrVersionProvider>
+                                    <MetasLeaderViewProvider>
+                                      <MetasCustomUnitsProvider>
+                                        <App />
+                                      </MetasCustomUnitsProvider>
+                                    </MetasLeaderViewProvider>
                                   </MetasProvider>
                                 </SiaBridge>
                               </VisibilityFlagsProvider>

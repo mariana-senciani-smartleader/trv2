@@ -5,7 +5,6 @@ import type { OKR } from '../../types';
 import { SECTORS } from '../../logic/constants';
 import { validateOkrCreation } from '../../logic/okrs';
 import { useMetas } from '../../../../../hooks/useMetas';
-import { useMetasOkrVersion } from '../../../../../hooks/useMetasOkrVersion';
 import { useMetasViewProfile } from '../../../../../hooks/useMetasViewProfile';
 import { currentUserName, isAllAccessView, okrHasLinkedItems } from '../../logic/visibility';
 import ResponsibleSelect from '../ResponsibleSelect';
@@ -38,9 +37,7 @@ function OkrFormBody({
   onClose: () => void;
 }) {
   const { addOKR, updateOKR, okrs, krs, deletedOkrIds } = useMetas();
-  const { version } = useMetasOkrVersion();
   const viewProfile = useMetasViewProfile();
-  const isV5 = version === 'v5' || version === 'v6' || version === 'v7';
   const sectorId = useId();
   const parentId = useId();
   const [error, setError] = useState<string | null>(null);
@@ -234,7 +231,7 @@ function OkrFormBody({
         </div>
       )}
 
-      {isV5 && <hr className={krStyles.detailDivider} />}
+      <hr className={krStyles.detailDivider} />
 
       <div className={formStyles.formField}>
         <label className={formStyles.formLabel} htmlFor="okr-form-desc">
@@ -249,7 +246,7 @@ function OkrFormBody({
         />
       </div>
 
-      <div className={isV5 ? formStyles.formActionsRight : formStyles.formActions}>
+      <div className={formStyles.formActionsRight}>
         <Button variant="secondary" size="md" onClick={onClose}>
           Voltar
         </Button>
@@ -294,17 +291,15 @@ export default function OkrFormModal({
   editing,
   onSaved,
 }: OkrFormModalProps) {
-  const { version } = useMetasOkrVersion();
-  const isV5 = version === 'v5' || version === 'v6' || version === 'v7';
   return (
     <Modal
       open={open}
       onClose={onClose}
       dismissible={false}
       title={editing ? 'Editar OKR' : 'Criar OKR'}
-      size={isV5 ? 'xl' : 'md'}
+      size="xl"
       maxHeight="viewport"
-      className={isV5 ? krStyles.modalLargeV5 : undefined}
+      className={krStyles.modalLargeV5}
     >
       {open && (
         <OkrFormBody

@@ -79,13 +79,7 @@ export default function BurnUpChartV7({
   const { simulatedToday, checkIns, weekConfig } = useMetas();
   const [hover, setHover] = useState<number | null>(null);
   const simulatedTodayMs = new Date(simulatedToday).getTime();
-  const cycleData = computeBurnUpData(
-    cycle,
-    true,
-    currentProgress,
-    simulatedTodayMs,
-    weekConfig,
-  );
+  const cycleData = computeBurnUpData(cycle, currentProgress, simulatedTodayMs, weekConfig);
   const daily =
     zoomWeek != null
       ? computeWeekDailyBurnUp(

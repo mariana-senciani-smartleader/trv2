@@ -3,7 +3,6 @@ import { Type } from 'lucide-react';
 import { Button, Checkbox, Input, Modal, Select } from '@smartleader/ui';
 import type { KeyResult, KRType } from '../../types';
 import { useMetas } from '../../../../../hooks/useMetas';
-import { useMetasOkrVersion } from '../../../../../hooks/useMetasOkrVersion';
 import { useMetasViewProfile } from '../../../../../hooks/useMetasViewProfile';
 import {
   canEditKrFields,
@@ -63,9 +62,7 @@ function ChildKrFormBody({
   novaPresentation?: boolean;
 }) {
   const { addKR, updateKR, krs, okrs, krEditRoles } = useMetas();
-  const { version } = useMetasOkrVersion();
   const viewProfile = useMetasViewProfile();
-  const isV5 = version === 'v5' || version === 'v6' || version === 'v7';
   const typeId = useId();
   const [title, setTitle] = useState(editing?.title ?? '');
   // Admin abre sem responsável (precisa atribuir); demais perfis pré-preenchem
@@ -234,7 +231,7 @@ function ChildKrFormBody({
         alwaysVisible={isAllAccessView(viewProfile)}
       />
 
-      {isV5 && <hr className={krStyles.detailDivider} />}
+      <hr className={krStyles.detailDivider} />
 
       <p className={formStyles.metricLabel}>Definição de métrica</p>
 
@@ -341,7 +338,7 @@ function ChildKrFormBody({
         </div>
       </div>
 
-      <div className={isV5 ? formStyles.formActionsRight : formStyles.formActions}>
+      <div className={formStyles.formActionsRight}>
         <Button variant="secondary" size="md" onClick={onCancel}>
           Cancelar
         </Button>
@@ -366,8 +363,6 @@ export default function ChildKrFormModal({
   onSaved,
   novaPresentation,
 }: ChildKrFormModalProps) {
-  const { version } = useMetasOkrVersion();
-  const isV5 = version === 'v5' || version === 'v6' || version === 'v7';
   const [confirmingDiscard, setConfirmingDiscard] = useState(false);
 
   const handleClose = () => {
@@ -383,9 +378,9 @@ export default function ChildKrFormModal({
         dismissible={false}
         closeButton={false}
         title={editing ? 'Editar sub-KR' : 'Criar sub-KR'}
-        size={isV5 ? 'xl' : 'md'}
+        size="xl"
         maxHeight="viewport"
-        className={isV5 ? krStyles.modalLargeV5 : undefined}
+        className={krStyles.modalLargeV5}
       >
         {open && (
           <ChildKrFormBody

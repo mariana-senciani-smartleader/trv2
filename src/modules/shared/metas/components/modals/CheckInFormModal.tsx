@@ -12,7 +12,6 @@ import { truncate, KR_TITLE_MAX_DISPLAY } from '../../logic/format';
 import { selectOnFocus } from '../../logic/selectOnFocus';
 import { unitInputAddons } from '../../logic/unitInputAddons';
 import { useMetas } from '../../../../../hooks/useMetas';
-import { useMetasOkrVersion } from '../../../../../hooks/useMetasOkrVersion';
 import SiaTextarea from '../SiaTextarea';
 import PersonIdentity from '../PersonIdentity';
 import { getManagerForKr } from '../../logic/managers';
@@ -54,13 +53,10 @@ function CheckInFormBody({
   onMarkSaved: () => void;
 }) {
   const { addCheckIn, okrs, krs } = useMetas();
-  const { version } = useMetasOkrVersion();
   /* Gestor do KR · sai da árvore de OKR (KR de origem ou dono do OKR), não do organograma ·
      ver a nota em `CollaboratorMeta.leader`. Mesma função que o detalhe do KR usa, pra não
      haver duas respostas pra "quem cobra este KR". */
   const manager = getManagerForKr(kr, okrs, krs);
-  const isV5 = version === 'v5' || version === 'v6' || version === 'v7';
-  const isV7 = version === 'v7';
   // Barra de progresso dentro do modal é sempre azul (brand), mesmo em OKR de time.
   const [value, setValue] = useState(String(kr.currentValue));
   const [comment, setComment] = useState('');
@@ -146,7 +142,7 @@ function CheckInFormBody({
             </p>
           </div>
         )}
-        <div className={isV5 ? formStyles.formActionsRight : formStyles.formActions}>
+        <div className={formStyles.formActionsRight}>
           <Button variant="secondary" size="md" onClick={onClose}>
             Voltar
           </Button>
@@ -262,7 +258,7 @@ function CheckInFormBody({
         </div>
       )}
 
-      {isV5 && <hr className={krStyles.detailDivider} />}
+      <hr className={krStyles.detailDivider} />
 
       <Input
         label="Novo valor"
@@ -287,38 +283,36 @@ function CheckInFormBody({
         />
       </div>
 
-      {isV7 && (
-        <div className={formStyles.formField}>
-          <span className={formStyles.formLabel}>Evidência</span>
-          <FileUpload
-            multiple
-            files={files}
-            hint={EVIDENCE_HINT}
-            onFilesAdd={adds =>
-              setFiles(prev => [
-                ...prev,
-                ...adds.map((f, i) => {
-                  const base = {
-                    id: `${kr.id}-${prev.length + i}-${f.name}`,
-                    name: f.name,
-                    size: f.size,
-                    type: f.type,
-                    progress: 100,
-                  };
-                  // Tipo/tamanho fora da regra → item de erro (não entra no check-in).
-                  const reason = rejectEvidenceReason(f);
-                  return reason
-                    ? { ...base, status: 'error' as const, errorMessage: evidenceRejectMessage(reason) }
-                    : { ...base, status: 'complete' as const, file: f };
-                }),
-              ])
-            }
-            onFileRemove={id => setFiles(prev => prev.filter(f => f.id !== id))}
-          />
-        </div>
-      )}
+      <div className={formStyles.formField}>
+        <span className={formStyles.formLabel}>Evidência</span>
+        <FileUpload
+          multiple
+          files={files}
+          hint={EVIDENCE_HINT}
+          onFilesAdd={adds =>
+            setFiles(prev => [
+              ...prev,
+              ...adds.map((f, i) => {
+                const base = {
+                  id: `${kr.id}-${prev.length + i}-${f.name}`,
+                  name: f.name,
+                  size: f.size,
+                  type: f.type,
+                  progress: 100,
+                };
+                // Tipo/tamanho fora da regra → item de erro (não entra no check-in).
+                const reason = rejectEvidenceReason(f);
+                return reason
+                  ? { ...base, status: 'error' as const, errorMessage: evidenceRejectMessage(reason) }
+                  : { ...base, status: 'complete' as const, file: f };
+              }),
+            ])
+          }
+          onFileRemove={id => setFiles(prev => prev.filter(f => f.id !== id))}
+        />
+      </div>
 
-      <div className={isV5 ? formStyles.formActionsRight : formStyles.formActions}>
+      <div className={formStyles.formActionsRight}>
         <Button variant="secondary" size="md" onClick={onClose}>
           Voltar
         </Button>
