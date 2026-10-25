@@ -6,7 +6,7 @@ import { validateOkrCreation } from '../../logic/okrs';
 import { useMetas } from '../../../../../hooks/useMetas';
 import { useMetasViewProfile } from '../../../../../hooks/useMetasViewProfile';
 import { currentUserName, isAllAccessView, okrHasLinkedItems } from '../../logic/visibility';
-import ResponsibleSelect from '../ResponsibleSelect';
+import ResponsibleField from '../ResponsibleField';
 import SiaTextarea from '../SiaTextarea';
 import formStyles from '../../styles/forms.module.css';
 import krStyles from '../../styles/kr.module.css';
@@ -150,7 +150,7 @@ function OkrFormBody({
         }}
       />
 
-      <ResponsibleSelect
+      <ResponsibleField
         value={responsible}
         required
         onChange={next => {

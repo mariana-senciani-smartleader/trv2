@@ -9,6 +9,8 @@ interface ResponsibleFieldProps {
   value: string;
   onChange: (value: string) => void;
   required?: boolean;
+  /** Dica abaixo do campo · acompanha as duas formas (busca e card). */
+  hint?: string;
 }
 
 /**
@@ -31,6 +33,7 @@ export default function ResponsibleField({
   value,
   onChange,
   required,
+  hint,
 }: ResponsibleFieldProps) {
   const identidade = getCollaboratorMeta(value);
   const [trocando, setTrocando] = useState(false);
@@ -47,6 +50,7 @@ export default function ResponsibleField({
            busca deixaria o campo obrigatório sem nenhum controle na tela. */
         onClose={identidade ? () => setTrocando(false) : undefined}
         required={required}
+        hint={hint}
         /* Foca só quando foi a pessoa que pediu a troca · no campo que abre vazio,
            roubar o foco tiraria o cursor do Nome, que é onde se começa a preencher. */
         autoFocus={trocando}
@@ -67,6 +71,9 @@ export default function ResponsibleField({
       >
         <ResponsibleIdentity name={value} />
       </button>
+      {/* O hint do `Select` do DS some junto com ele ao fechar no card · repete aqui
+          pra a dica não depender da forma em que o campo está. */}
+      {hint && <p className={formStyles.fieldHint}>{hint}</p>}
     </div>
   );
 }
