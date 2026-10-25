@@ -55,7 +55,12 @@ function OkrFormBody({
   const [responsible, setResponsible] = useState(
     editing
       ? (editing.responsible ?? (editing.owner !== ORG_RESPONSIBLE ? editing.owner : ''))
-      : currentUserName(viewProfile),
+      /* Mesma regra do KR: o Admin abre sem ninguém (precisa atribuir, e sugerir uma
+         pessoa que ele quase nunca é faz o campo passar batido); os outros perfis
+         pré-preenchem com quem está criando. */
+      : isAllAccessView(viewProfile)
+        ? ''
+        : currentUserName(viewProfile),
   );
   const [ownerType, setOwnerType] = useState<'organization' | 'team'>(
     editing?.ownerType ?? 'organization',
