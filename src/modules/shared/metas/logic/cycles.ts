@@ -112,7 +112,10 @@ function lastDayOfMonth(date: Date): Date {
   return new Date(date.getFullYear(), date.getMonth() + 1, 0);
 }
 
-function isLastDayOfMonth(date: Date): boolean {
+/** Exportado também para o formulário de ciclo desabilitar os dias que não servem
+ *  de FIM · a regra de meses inteiros deixa de ser erro no Salvar e vira clique
+ *  impossível no calendário. */
+export function isLastDayOfMonth(date: Date): boolean {
   return date.getDate() === lastDayOfMonth(date).getDate();
 }
 
