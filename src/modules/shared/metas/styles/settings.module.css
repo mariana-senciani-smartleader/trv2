@@ -15,42 +15,11 @@
   gap: var(--sl-spacing-sm);
 }
 
-.introTitleRow {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sl-spacing-md);
-}
-
 .introTitle {
   font-size: var(--sl-text-lg);
   font-weight: 600;
   color: var(--sl-text-primary);
   margin: 0;
-}
-
-.introSubtitle {
-  font-size: var(--sl-text-sm);
-  color: var(--sl-text-secondary);
-  margin: 0;
-}
-
-.sectionCard {
-  border-radius: var(--sl-radius-xl);
-  border: 1px solid var(--sl-border-secondary);
-  background-color: var(--sl-bg-primary);
-  padding: var(--sl-spacing-xl);
-}
-
-.masterCard {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--sl-spacing-lg);
-}
-
-.masterIcon {
-  color: var(--sl-text-quaternary);
-  margin-top: 2px;
 }
 
 .masterTextBlock {
@@ -88,12 +57,6 @@
   line-height: 1.5;
 }
 
-/* Cabeçalho de um novo grupo de configurações (ex: "Ciclo") · espaço acima
-   pra separar visualmente do grupo anterior. */
-.sectionGroupHeader {
-  margin-top: var(--sl-spacing-2xl);
-}
-
 /* Ciclos ocultos do seletor · reverter o "remover do dropdown" */
 .hiddenControls {
   display: flex;
@@ -107,28 +70,9 @@
   min-width: 0;
 }
 
-/* Frequency section */
-.frequencySection {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sl-spacing-lg);
-  transition: opacity 0.2s ease;
-}
-
 .frequencyDisabled {
   opacity: 0.5;
   pointer-events: none;
-}
-
-.frequencyHeader {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sl-spacing-md);
-}
-
-.frequencyHeaderIcon {
-  color: var(--sl-text-quaternary);
-  flex-shrink: 0;
 }
 
 .frequencyTitle {
@@ -148,27 +92,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--sl-spacing-md);
-}
-
-.frequencyOption {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--sl-spacing-md);
-  padding: var(--sl-spacing-md);
-  border-radius: var(--sl-radius-md);
-  border: 1px solid var(--sl-border-secondary);
-  background-color: var(--sl-bg-primary);
-  cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
-}
-
-.frequencyOption:hover {
-  background-color: var(--sl-bg-secondary);
-}
-
-.frequencyOptionSelected {
-  border-color: var(--sl-brand-500);
-  background-color: var(--sl-brand-25);
 }
 
 .frequencyRadio {
@@ -224,12 +147,6 @@
   }
 }
 
-@media (max-width: 600px) {
-  .masterCard {
-    flex-direction: column;
-  }
-}
-
 /* ============ V5 · inline rows · fullwidth · sem cards / ícones ============ */
 .shellV5 {
   display: flex;
@@ -237,14 +154,6 @@
   /* sem max-width · ocupa a largura disponível do container da aba */
   /* Espaço pra barra de ações fixa não cobrir a última configuração. */
   padding-bottom: var(--sl-spacing-8xl);
-}
-
-.introV5 {
-  padding: 0 0 var(--sl-spacing-xl);
-  border-bottom: 1px solid var(--sl-border-secondary);
-  display: flex;
-  flex-direction: column;
-  gap: var(--sl-spacing-sm);
 }
 
 /* ── Barra de ações do rodapé ─────────────────────────────────────────────
@@ -351,23 +260,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--sl-spacing-md);
-}
-
-.sectionRowV5 {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sl-spacing-lg);
-  padding: var(--sl-spacing-xl) 0;
-  border-bottom: 1px solid var(--sl-border-secondary);
-}
-
-.sectionRowV5Stack {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sl-spacing-md);
-  padding: var(--sl-spacing-xl) 0;
-  border-bottom: 1px solid var(--sl-border-secondary);
 }
 
 .frequencyOptionV5 {

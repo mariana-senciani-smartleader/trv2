@@ -210,24 +210,6 @@
   color: var(--sl-text-quaternary);
 }
 
-/* Check-in inline form */
-.checkInForm {
-  border-radius: var(--sl-radius-lg);
-  border: 1px solid var(--sl-brand-500);
-  background-color: var(--sl-brand-25);
-  padding: var(--sl-spacing-xl);
-  display: flex;
-  flex-direction: column;
-  gap: var(--sl-spacing-lg);
-}
-
-.checkInTitle {
-  font-size: var(--sl-text-sm);
-  font-weight: 600;
-  color: var(--sl-text-primary);
-  margin: 0;
-}
-
 /* History collapsible */
 .historyToggle {
   display: inline-flex;

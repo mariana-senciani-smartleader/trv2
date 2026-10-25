@@ -133,12 +133,6 @@
   color: var(--sl-text-secondary);
 }
 
-.levelHeaderActions {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sl-spacing-md);
-}
-
 /* Toolbar */
 .toolbar {
   display: flex;
@@ -247,52 +241,6 @@
   cursor: not-allowed;
 }
 
-/* Selection bar */
-.selectionBar {
-  display: flex;
-  align-items: center;
-  gap: var(--sl-spacing-xl);
-  padding: var(--sl-spacing-md) var(--sl-spacing-xl);
-  border-radius: var(--sl-radius-md);
-  background-color: var(--sl-gray-100);
-}
-
-.selectionBarLabel {
-  font-size: var(--sl-text-sm);
-  color: var(--sl-text-secondary);
-}
-
-.selectionActionButton {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sl-spacing-sm);
-  background: transparent;
-  border: 0;
-  padding: 0;
-  font-size: var(--sl-text-sm);
-  font-weight: 600;
-  color: var(--sl-error-600);
-  cursor: pointer;
-  transition: color 0.15s ease;
-}
-
-.selectionActionButton:hover:not(:disabled) {
-  color: var(--sl-error-700);
-}
-
-.selectionActionButton:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.selectionActionButtonBrand {
-  color: var(--sl-brand-700);
-}
-
-.selectionActionButtonBrand:hover:not(:disabled) {
-  color: var(--sl-brand-800);
-}
-
 /* Table */
 .tableWrap {
   border-radius: var(--sl-radius-md);
@@ -304,101 +252,6 @@
   width: 100%;
   border-collapse: collapse;
   font-family: inherit;
-}
-
-.tableThead {
-  background-color: var(--sl-bg-secondary);
-}
-
-.tableTh {
-  text-align: left;
-  font-size: var(--sl-text-xs);
-  font-weight: 600;
-  color: var(--sl-text-secondary);
-  padding: var(--sl-spacing-md) var(--sl-spacing-xl);
-  border-bottom: 1px solid var(--sl-border-secondary);
-  white-space: nowrap;
-}
-
-.tableThSortable {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sl-spacing-xs);
-}
-
-.tableThCheckbox {
-  width: 40px;
-  padding: var(--sl-spacing-md) var(--sl-spacing-xl);
-}
-
-.tableThActions {
-  width: 96px;
-}
-
-.tableTr {
-  border-bottom: 1px solid var(--sl-border-secondary);
-  transition: background-color 0.15s ease;
-}
-
-.tableTr:last-child {
-  border-bottom: 0;
-}
-
-.tableTr:hover {
-  background-color: var(--sl-bg-secondary);
-}
-
-.tableTd {
-  padding: var(--sl-spacing-lg) var(--sl-spacing-xl);
-  font-size: var(--sl-text-sm);
-  color: var(--sl-text-secondary);
-  vertical-align: middle;
-}
-
-.tableTdPrimary {
-  color: var(--sl-text-primary);
-  font-weight: 500;
-}
-
-.tableActions {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sl-spacing-lg);
-  color: var(--sl-text-quaternary);
-}
-
-.tableActionButton {
-  background: transparent;
-  border: 0;
-  padding: 0;
-  color: inherit;
-  cursor: pointer;
-  transition: color 0.15s ease;
-}
-
-.tableActionButton:hover {
-  color: var(--sl-text-secondary);
-}
-
-.tableActionButton:focus-visible {
-  outline: 2px solid var(--sl-brand-500);
-  outline-offset: 2px;
-  border-radius: var(--sl-radius-sm);
-}
-
-.predefinedBadge {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sl-spacing-xs);
-}
-
-.predefinedHelp {
-  background: transparent;
-  border: 0;
-  padding: 0;
-  color: var(--sl-text-quaternary);
-  cursor: help;
-  display: inline-flex;
 }
 
 /* Toast container */
@@ -437,10 +290,6 @@
 }
 
 @media (max-width: 900px) {
-  .tableTd,
-  .tableTh {
-    padding: var(--sl-spacing-md) var(--sl-spacing-lg);
-  }
 
   .tableWrap {
     overflow-x: auto;

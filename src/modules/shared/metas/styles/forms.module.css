@@ -1,39 +1,5 @@
 /* Inline forms (criar OKR de time, KR, KR filho, check-in) e form fields */
 
-.inlineForm {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sl-spacing-lg);
-  padding: var(--sl-spacing-xl);
-  background-color: var(--sl-brand-25);
-  border: 1px solid var(--sl-brand-500);
-  border-radius: var(--sl-radius-xl);
-  margin: var(--sl-spacing-md) var(--sl-spacing-xl);
-}
-
-.inlineFormTitle {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sl-spacing-md);
-  font-size: var(--sl-text-sm);
-  font-weight: 600;
-  color: var(--sl-text-primary);
-  margin: 0;
-}
-
-.inlineFormTitleIcon {
-  width: 16px;
-  height: 16px;
-}
-
-.inlineFormTitleIconRoot {
-  color: var(--sl-brand-600);
-}
-
-.inlineFormTitleIconChild {
-  color: var(--sl-color-componentcolors-purple-500);
-}
-
 .formGrid2 {
   display: grid;
   /* minmax(0, 1fr) (em vez de 1fr) deixa as colunas encolherem abaixo do
@@ -60,10 +26,6 @@
   font-size: var(--sl-text-sm);
   font-weight: 500;
   color: var(--sl-text-secondary);
-}
-
-.formLabelDisabled {
-  opacity: 0.5;
 }
 
 .requiredMark {
@@ -149,12 +111,6 @@
   align-items: center;
   gap: var(--sl-spacing-sm);
   color: var(--sl-text-secondary);
-}
-
-.formActions {
-  display: flex;
-  gap: var(--sl-spacing-md);
-  padding-top: var(--sl-spacing-md);
 }
 
 /* V5 · footer · divider topo fullwidth (margem lateral negativa cancela o
@@ -254,13 +210,6 @@
   transform: rotate(180deg);
 }
 
-.collapsibleBody {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sl-spacing-lg);
-  padding-top: var(--sl-spacing-lg);
-}
-
 /* Histórico de versões do ciclo (edição gera nova versão · card Cen. 7) */
 .versionList {
   display: flex;
@@ -309,20 +258,6 @@
   color: var(--sl-text-quaternary);
   line-height: 1.4;
   margin: 0;
-}
-
-/* Banner de aviso NÃO bloqueante (âmbar) · o usuário ainda pode salvar.
-   SEM CONSUMIDOR hoje: o caso original (soma dos sub-KRs não fecha a meta do KR de
-   origem) virou a linha de situação do painel de distribuição. Mantido por ser o par
-   do `.formErrorBanner` · o próximo aviso não bloqueante do módulo usa este. */
-.formWarningBanner {
-  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
-  background-color: var(--sl-warning-50);
-  border: 1px solid var(--sl-warning-100);
-  border-radius: var(--sl-radius-md);
-  color: var(--sl-warning-700);
-  font-size: var(--sl-text-sm);
-  line-height: 1.4;
 }
 
 /* Banner informativo neutro · ex.: KR pai desdobrado tem métrica/valores travados

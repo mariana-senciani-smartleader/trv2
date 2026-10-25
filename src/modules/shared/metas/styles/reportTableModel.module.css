@@ -90,22 +90,4 @@
   gap: 2px;
 }
 
-.rowActionBtn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 6px;
-  border: none;
-  background: transparent;
-  color: var(--sl-text-quaternary);
-  border-radius: var(--sl-radius-md);
-  cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
-}
-
-.rowActionBtn:hover {
-  background: var(--sl-bg-secondary);
-  color: var(--sl-text-secondary);
-}
-
 /* Icon-button ao lado do CTA do card (abre o modal de visibilidade de colunas). */
