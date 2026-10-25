@@ -10,24 +10,12 @@
   width: 100%;
 }
 
-.miniProgressTrack {
+/* Só posição na linha · o visual da barra é do `ProgressBar` do DS e não se toca.
+   O track do DS é `width: 100%`, que num flex container cresceria sobre o label ·
+   por isso o wrapper, e não `flex` direto no componente. */
+.miniProgressBar {
   flex: 1;
-  height: 6px;
-  border-radius: var(--sl-radius-full);
-  background-color: var(--sl-gray-200);
-  overflow: hidden;
-}
-
-.miniProgressFill {
-  height: 100%;
-  border-radius: var(--sl-radius-full);
-  background-color: var(--sl-brand-500);
-  transition: width 0.3s ease;
-}
-
-/* Variante team · roxo para OKRs/KRs de time (usado no V4) */
-.miniProgressFillTeam {
-  background-color: var(--sl-color-componentcolors-purple-500);
+  min-width: 0;
 }
 
 .miniProgressLabel {

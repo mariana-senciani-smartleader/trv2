@@ -1,5 +1,5 @@
 import { CircleCheck, CircleAlert, Lock, TriangleAlert } from 'lucide-react';
-import { Checkbox, Input, Tooltip } from '@smartleader/ui';
+import { Checkbox, Input, ProgressBar, Tooltip } from '@smartleader/ui';
 import type { KeyResult } from '../types';
 import { useMetas } from '../../../../hooks/useMetas';
 import { useMetasViewProfile } from '../../../../hooks/useMetasViewProfile';
@@ -8,7 +8,6 @@ import type { SiblingTargetDrafts, SubKrAllocation } from '../logic/subKrAllocat
 import { formatNumberBR, truncate } from '../logic/format';
 import { unitInputAddons } from '../logic/unitInputAddons';
 import { selectOnFocus } from '../logic/selectOnFocus';
-import MiniProgress from './MiniProgress';
 import styles from '../styles/subKrAllocation.module.css';
 
 const TITLE_MAX = 32;
@@ -189,7 +188,7 @@ export default function SubKrAllocationPanel({
         {/* Barra = quanto da meta do pai já foi distribuída. Passar de 100% é o
             caso de excesso · o MiniProgress trava o preenchimento e o número real
             aparece na linha de situação. */}
-        <MiniProgress value={coverage} hideLabel />
+        <ProgressBar value={coverage} size="sm" label={`${Math.round(coverage)}%`} />
         <div className={styles.totalRow}>
           <span className={styles.totalLabel}>Consolidado dos sub-KRs</span>
           <span className={`${styles.totalValue} ${CONSOLIDATED_CLASS[status]}`.trim()}>

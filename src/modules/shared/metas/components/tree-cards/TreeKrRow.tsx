@@ -21,7 +21,6 @@ interface TreeKrRowProps {
   kr: KeyResult;
   okrs: OKR[];
   krs: KeyResult[];
-  variant?: 'kr' | 'kr-team';
   selectedKrIds: Set<string>;
   toggleKrSelection: (id: string) => void;
   onEditKr: (kr: KeyResult) => void;
@@ -51,7 +50,6 @@ export default function TreeKrRow({
   kr,
   okrs,
   krs,
-  variant = 'kr',
   selectedKrIds,
   toggleKrSelection,
   onEditKr,
@@ -88,7 +86,6 @@ export default function TreeKrRow({
     action();
   };
 
-  const isTeam = variant === 'kr-team';
   const manager = getManagerForKr(kr, okrs, krs);
   const progress = calculateKRProgress(kr);
   const hasSurplus = krTreeHasSurplus(kr.id, krs);
@@ -253,7 +250,6 @@ export default function TreeKrRow({
           <MiniProgress
             value={progress}
             label={label}
-            tone={isTeam ? 'team' : 'brand'}
             labelWeight={400}
             labelColor="var(--sl-text-primary)"
           />
@@ -368,7 +364,6 @@ export default function TreeKrRow({
                 <MiniProgress
                   value={childProgress}
                   label={formatKrValue(child.currentValue, child.targetValue, child.unit)}
-                  tone={isTeam ? 'team' : 'brand'}
                   labelWeight={400}
                 />
               </div>

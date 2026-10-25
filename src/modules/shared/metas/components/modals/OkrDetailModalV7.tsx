@@ -1,11 +1,10 @@
-import { Avatar, Button, Modal, Tag } from '@smartleader/ui';
+import { Avatar, Button, Modal, ProgressBar, Tag } from '@smartleader/ui';
 import { ChevronRight } from 'lucide-react';
 import type { KeyResult, OKR } from '../../types';
 import { calculateOKRProgress, okrTreeHasSurplus } from '../../logic/progress';
 import { getAvatarUrl } from '../../logic/avatars';
 import { getInitials } from '../../logic/format';
 import { getTeamLabel } from '../../logic/teams';
-import MiniProgress from '../MiniProgress';
 import SurplusBadge from '../SurplusBadge';
 import krStyles from '../../styles/kr.module.css';
 import formStyles from '../../styles/forms.module.css';
@@ -155,8 +154,8 @@ function OkrDetailModalV7Body({
           </div>
         </div>
 
-        {/* Barra sempre azul (brand) · a % vive na grade (campo Progresso), não no bar. */}
-        <MiniProgress value={progress} hideLabel tone="brand" />
+        {/* A % vive na grade (campo Progresso), não na barra. */}
+        <ProgressBar value={progress} size="sm" label={`${progress}%`} />
 
         {okr.description && (
           <div>

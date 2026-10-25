@@ -263,7 +263,6 @@ export default function TreeOkrCard(props: TreeOkrCardProps) {
             <MiniProgress
               value={progress}
               label={`${progress}%`}
-              tone={isTeam ? 'team' : 'brand'}
               labelWeight={600}
               labelColor="var(--sl-text-primary)"
             />
@@ -296,7 +295,6 @@ export default function TreeOkrCard(props: TreeOkrCardProps) {
               kr={kr}
               okrs={cycleOkrs}
               krs={cycleKrs}
-              variant={isTeam ? 'kr-team' : 'kr'}
               selectedKrIds={selectedKrIds}
               toggleKrSelection={toggleKrSelection}
               onEditKr={props.onEditKr}

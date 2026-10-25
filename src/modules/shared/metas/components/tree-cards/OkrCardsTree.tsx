@@ -100,7 +100,6 @@ export default function OkrCardsTree({
               kr={kr}
               okrs={cycleOkrs}
               krs={cycleKrs}
-              variant="kr"
               selectedKrIds={selectedKrIds}
               toggleKrSelection={toggleKrSelection}
               onEditKr={rest.onEditKr}

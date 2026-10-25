@@ -1,10 +1,9 @@
 import { useState } from 'react';
-import { Button, Tag } from '@smartleader/ui';
+import { Button, ProgressBar, Tag } from '@smartleader/ui';
 import { AlertTriangle } from 'lucide-react';
 import type { KeyResult, OKR } from '../types';
 import { calculateKRProgress } from '../logic/progress';
 import { daysSince, formatKrValue } from '../logic/format';
-import MiniProgress from './MiniProgress';
 import PersonIdentity from './PersonIdentity';
 import styles from '../styles/overview.module.css';
 
@@ -99,7 +98,7 @@ export default function PendingKrCard({
       <div className={styles.pendingRight}>
         <div className={styles.pendingProgressGroup}>
           <div className={styles.pendingProgressWrap}>
-            <MiniProgress value={progress} hideLabel />
+            <ProgressBar value={progress} size="sm" label={`${progress}%`} />
           </div>
           <span className={styles.pendingPercent}>{progress}%</span>
         </div>

@@ -773,8 +773,6 @@ function KrDetailModalV7Body({
   const [treeOpen, setTreeOpen] = useState(false);
 
   const directOkr = okrs.find(o => o.id === kr.okrId);
-  // Barra de progresso dentro do modal é sempre azul (brand), mesmo em OKR de time.
-  const progressTone = 'brand' as const;
   const manager = getManagerForKr(kr, okrs, krs);
   const progress = calculateKRProgress(kr);
 
@@ -964,7 +962,7 @@ function KrDetailModalV7Body({
           </div>
         </div>
 
-        <MiniProgress value={progress} tone={progressTone} />
+        <MiniProgress value={progress} />
 
         {/* Confiança declarada · leitura qualitativa ao lado do progresso, no formato
             de histórico (a evolução do status é o que interessa ao gestor). A pill de
