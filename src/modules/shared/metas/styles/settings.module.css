@@ -234,7 +234,7 @@
 .shellV5 {
   display: flex;
   flex-direction: column;
-  /* sem max-width · ocupa a largura disponível do MetasModuleContent */
+  /* sem max-width · ocupa a largura disponível do container da aba */
   /* Espaço pra barra de ações fixa não cobrir a última configuração. */
   padding-bottom: var(--sl-spacing-8xl);
 }

@@ -11,7 +11,7 @@
   border-radius: var(--sl-radius-full);
   background-color: var(--sl-success-100);
   color: var(--sl-success-700);
-  font-size: 10px;
+  font-size: var(--sl-text-xs);
   font-weight: 600;
   line-height: 16px;
   white-space: nowrap;

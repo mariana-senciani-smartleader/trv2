@@ -11,7 +11,7 @@
   /* Borda transparente por padrão · a versão clicável só troca a cor, então o
      tamanho da pill não muda entre o selo de status e o botão. */
   border: 1px solid transparent;
-  font-size: 10px;
+  font-size: var(--sl-text-xs);
   font-weight: 600;
   line-height: 16px;
   white-space: nowrap;
