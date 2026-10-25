@@ -116,7 +116,9 @@ function buildAncestryCrumbs(
       pillColor: isTeam ? 'purple' : 'brand',
       pillLabel: isTeam ? 'TIME' : 'ORG',
       title: okr.title,
-      responsible: okr.owner,
+      /* `responsible ?? owner` como no resto do módulo · lendo `owner` cru, o
+         breadcrumb de OKR de Organização mostrava "Organização" no lugar da pessoa. */
+      responsible: okr.responsible ?? okr.owner,
     });
   }
   // KRs da raiz pra folha (KR atual). KR com parentKrId usa o label configurável

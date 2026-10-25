@@ -22,6 +22,10 @@ interface OkrFormModalProps {
   onSaved?: () => void;
 }
 
+/* Dono de OKR Organizacional · é um PLACEHOLDER, não uma pessoa. O contrato dos
+   dados é: `responsible` é sempre a pessoa, nos dois tipos; `owner` repete a pessoa
+   no OKR de Time e vale 'Organização' no de Organização. Quase todo consumidor lê
+   `responsible ?? owner`, e o `owner` sobrevive só como fallback de dado antigo. */
 const ORG_RESPONSIBLE = 'Organização';
 
 function OkrFormBody({
@@ -42,11 +46,15 @@ function OkrFormBody({
   const [error, setError] = useState<string | null>(null);
   const [showConvertWarning, setShowConvertWarning] = useState(false);
   const [title, setTitle] = useState(editing?.title ?? '');
+  /* Lê `responsible`, não `owner` · em OKR de Organização o `owner` é o placeholder
+     'Organização', e o campo abria VAZIO justamente nos OKRs que mais se edita. Pior
+     que o branco: o Salvar exige responsável, então quem só queria corrigir o título
+     tinha de reescolher a pessoa, e escolher errado trocava o responsável sem aviso.
+     O fallback pro `owner` fica pra dado antigo sem `responsible` (OKR de Time, onde
+     os dois são a mesma pessoa). */
   const [responsible, setResponsible] = useState(
     editing
-      ? editing.owner && editing.owner !== ORG_RESPONSIBLE
-        ? editing.owner
-        : ''
+      ? (editing.responsible ?? (editing.owner !== ORG_RESPONSIBLE ? editing.owner : ''))
       : currentUserName(viewProfile),
   );
   const [ownerType, setOwnerType] = useState<'organization' | 'team'>(
@@ -104,7 +112,10 @@ function OkrFormBody({
       cycleId,
       title: title.trim(),
       description: description.trim() || undefined,
-      owner: responsible.trim(),
+      /* OKR de Organização tem a organização como dono · gravar a pessoa aqui
+         quebraria o contrato de `owner` e faria o OKR recém-criado ler diferente
+         dos do seed. A pessoa vai no `responsible`, que é onde todo mundo procura. */
+      owner: ownerType === 'organization' ? ORG_RESPONSIBLE : responsible.trim(),
       ownerType,
       responsible: responsible.trim(),
       sector: ownerType === 'team' ? sector || undefined : undefined,
