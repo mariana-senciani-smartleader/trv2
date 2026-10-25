@@ -1,11 +1,11 @@
 import { useId, useMemo, useState } from 'react';
-import { Button, DatePicker, Icon, Input, Modal } from '@smartleader/ui';
+import { Button, Icon, Input, Modal } from '@smartleader/ui';
 import { useMetas } from '../../../../../hooks/useMetas';
+import MonthPicker from '../MonthPicker';
 import SiaTextarea from '../SiaTextarea';
 import type { Cycle } from '../../types';
 import {
   getAdjustmentDeadline,
-  isLastDayOfMonth,
   validateCycleDates,
   type CycleValidationMode,
 } from '../../logic/cycles';
@@ -87,10 +87,10 @@ function CycleFormBody({
       ? getAdjustmentDeadline(period.start.toISOString())
       : getAdjustmentDeadline(nextDay.toISOString());
     return (
-      `O ciclo cobre meses inteiros, na duração que sua empresa usa · o calendário só ` +
-      `oferece o dia 1 no início e o último dia do mês no fim. O ciclo anterior ` +
-      `(${referenceCycle.name}) termina em ${formatDateBR(referenceCycle.endDate)} · essa ` +
-      `data e tudo antes dela estão bloqueados, e o novo começa em ` +
+      `O ciclo cobre meses inteiros, na duração que sua empresa usa · escolha o mês de ` +
+      `início e o de fim. O ciclo anterior ` +
+      `(${referenceCycle.name}) termina em ${formatDateBR(referenceCycle.endDate)} · os ` +
+      `meses que ele cobre aparecem em cinza, e o novo começa em ` +
       `${formatDateBR(nextDay.toISOString())} · o primeiro mês dele é a janela de ajuste do ` +
       `${referenceCycle.name}, que segue ajustável até ${formatDateBR(adjustmentEnd.toISOString())}.`
     );
@@ -148,32 +148,31 @@ function CycleFormBody({
           setError(null);
         }}
       />
-      {/* Dois `DatePicker` do DS no lugar de um range picker próprio (25/10/2026).
-          O DS não tem seletor de intervalo, e o que o ciclo precisa não é bem um:
-          `isDateDisabled` deixa clicável só o dia 1 no início e só o último dia do mês
-          no fim, que é a regra de negócio · ela saiu de erro no Salvar e virou clique
-          impossível. O `minDate`/`maxDate` cruzado mantém início ≤ fim. */}
+      {/* Dois seletores de MÊS, não de dia · o ciclo cobre meses inteiros, então o
+          `edge` commita a borda certa (dia 1 no início, último dia no fim) e a regra
+          de meses redondos vira estrutural: não há como escolher 7 a 23. O `minMonth`
+          pinta de cinza o que o ciclo anterior já cobre, SEM esconder · navegar pra
+          trás e ver o bloqueio é o que explica por que o novo começa onde começa. */}
       <div className={formStyles.formGrid2}>
-        <DatePicker
+        <MonthPicker
           id={startId}
           label="Início"
           required
+          edge="start"
           value={period.start}
-          minDate={minStart}
-          maxDate={period.end ?? undefined}
-          isDateDisabled={date => date.getDate() !== 1}
+          minMonth={minStart}
           onChange={start => {
             setPeriod(prev => ({ ...prev, start }));
             setError(null);
           }}
         />
-        <DatePicker
+        <MonthPicker
           id={endId}
           label="Fim"
           required
+          edge="end"
           value={period.end}
-          minDate={period.start ?? minStart}
-          isDateDisabled={date => !isLastDayOfMonth(date)}
+          minMonth={period.start ?? minStart}
           onChange={end => {
             setPeriod(prev => ({ ...prev, end }));
             setError(null);

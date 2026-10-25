@@ -1,0 +1,88 @@
+/* ============================================================
+   MonthPicker · grade de doze meses (ver components/MonthPicker.tsx)
+   ============================================================ */
+
+/* O painel vem do `Popover` do DS · aqui só a largura, que o default (320px)
+   não precisa pra três colunas de mês. */
+.panel {
+  width: 260px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--sl-spacing-md);
+}
+
+.year {
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  font-weight: 600;
+  color: var(--sl-text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Sem teto de navegação · o mês bloqueado precisa ficar alcançável, senão o
+   cinza nunca aparece e some a explicação de por que o ciclo começa onde começa. */
+.navBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: var(--sl-radius-md);
+  background: transparent;
+  color: var(--sl-text-secondary);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.navBtn:hover {
+  background-color: var(--sl-bg-secondary);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--sl-spacing-sm);
+}
+
+.month {
+  padding: var(--sl-spacing-sm) 0;
+  border: none;
+  border-radius: var(--sl-radius-md);
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+/* Disponível · a faixa azul clara diz "este mês serve", sem precisar de legenda. */
+.monthEligible {
+  background-color: var(--sl-brand-50);
+  color: var(--sl-brand-700);
+}
+
+.monthEligible:hover {
+  background-color: var(--sl-brand-100);
+}
+
+/* Coberto pelo ciclo anterior · visível e navegável de propósito. */
+.monthBlocked {
+  background-color: var(--sl-gray-100);
+  color: var(--sl-text-quaternary);
+  cursor: not-allowed;
+}
+
+.monthSelected {
+  background-color: var(--sl-brand-600);
+  color: var(--sl-color-white);
+}
+
+/* Dark mode sai de graça · os tokens usados aqui (brand-50/100/600/700, gray-100 e
+   text-quaternary) já viram no tema escuro · conferido em 25/10/2026, nenhum deles
+   fica sem valor como o `--sl-text-disabled`, que o Nutshell não carrega. */
