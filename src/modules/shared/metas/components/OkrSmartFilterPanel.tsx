@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Button, Checkbox, Input, SmartFilter } from '@smartleader/ui';
-import { ArrowLeft, ChevronRight, RotateCcw, Search } from 'lucide-react';
+import { Button, Checkbox, Icon, Input, SmartFilter } from '@smartleader/ui';
 import type { KeyResult } from '../types';
 import {
   availableDimensions,
@@ -130,7 +129,7 @@ export default function OkrSmartFilterPanel({
             <Button
               variant="secondary"
               size="md"
-              iconLeading={<RotateCcw size={15} aria-hidden="true" />}
+              iconLeading={<Icon name="refresh-ccw-01" size={15} aria-hidden="true" />}
               onClick={clear}
             >
               Limpar filtro
@@ -173,7 +172,7 @@ export default function OkrSmartFilterPanel({
                   {/* A contagem viaja com a dimensão · é o que responde "o que está
                       filtrado" sem precisar entrar em cada uma. */}
                   {marked > 0 && <span className={styles.count}>{marked}</span>}
-                  <ChevronRight size={16} className={styles.chevron} aria-hidden="true" />
+                  <Icon name="chevron-right" size={16} className={styles.chevron} aria-hidden="true" />
                 </button>
               </li>
             );
@@ -182,14 +181,14 @@ export default function OkrSmartFilterPanel({
       ) : (
         <div className={styles.level2}>
           <button type="button" className={styles.back} onClick={() => setOpen(null)}>
-            <ArrowLeft size={15} aria-hidden="true" />
+            <Icon name="arrow-left" size={15} aria-hidden="true" />
             Volta para lista
           </button>
 
           <Input
             id={`okr-smart-filter-${openDimension.id}`}
             placeholder={`Buscar ${openDimension.searchLabel}`}
-            iconLeading={<Search size={16} aria-hidden="true" />}
+            iconLeading={<Icon name="search-md" size={16} aria-hidden="true" />}
             value={search}
             onChange={event => setSearch(event.target.value)}
           />

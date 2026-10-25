@@ -1,5 +1,4 @@
-import { AlertTriangle } from 'lucide-react';
-import { Button, Modal, Tag } from '@smartleader/ui';
+import { Button, Icon, Modal, Tag } from '@smartleader/ui';
 import type { KeyResult, OKR } from '../../types';
 import { calculateKRProgress } from '../../logic/progress';
 import { daysSince, formatKrValue } from '../../logic/format';
@@ -104,7 +103,7 @@ export default function ResponsibleDetailModal({
                   <span
                     className={`${overviewStyles.daysBadge} ${isLate ? overviewStyles.daysBadgeLate : ''}`}
                   >
-                    <AlertTriangle size={14} strokeWidth={2.2} aria-hidden="true" />
+                    <Icon name="alert-triangle" size={14} strokeWidth={2.2} aria-hidden="true" />
                     {days} {days === 1 ? 'dia' : 'dias'}
                   </span>
                 </span>

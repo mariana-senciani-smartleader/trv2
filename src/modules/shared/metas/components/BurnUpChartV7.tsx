@@ -1,6 +1,5 @@
 import { useEffect, useState, type CSSProperties, type MouseEvent } from 'react';
-import { Button } from '@smartleader/ui';
-import { ArrowLeft, X } from 'lucide-react';
+import { Button, Icon } from '@smartleader/ui';
 import { useMetas } from '../../../../hooks/useMetas';
 import type { Cycle } from '../types';
 import { computeBurnUpData, computeWeekDailyBurnUp } from '../logic/overview';
@@ -239,7 +238,7 @@ export default function BurnUpChartV7({
             <Button
               variant="tertiary"
               size="sm"
-              iconLeading={<ArrowLeft size={16} strokeWidth={2} />}
+              iconLeading={<Icon name="arrow-left" size={16} strokeWidth={2} />}
               onClick={closeZoom}
             >
               Voltar ao ciclo
@@ -275,7 +274,7 @@ export default function BurnUpChartV7({
                 onClick={() => onZoomDay(null)}
                 aria-label={`Remover o filtro do dia ${daily.longLabels[zoomDay]}`}
               >
-                <X size={14} strokeWidth={2.5} aria-hidden="true" />
+                <Icon name="x-close" size={14} strokeWidth={2.5} aria-hidden="true" />
               </button>
             </span>
           )}

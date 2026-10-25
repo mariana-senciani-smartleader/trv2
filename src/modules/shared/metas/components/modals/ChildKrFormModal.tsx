@@ -1,6 +1,5 @@
 import { useId, useState } from 'react';
-import { Type } from 'lucide-react';
-import { Button, Checkbox, Input, Modal, Select } from '@smartleader/ui';
+import { Button, Checkbox, Icon, Input, Modal, Select } from '@smartleader/ui';
 import type { KeyResult, KRType } from '../../types';
 import { useMetas } from '../../../../../hooks/useMetas';
 import { useMetasViewProfile } from '../../../../../hooks/useMetasViewProfile';
@@ -219,7 +218,7 @@ function ChildKrFormBody({
       <Input
         label="Nome"
         required
-        iconLeading={<Type size={16} />}
+        iconLeading={<Icon name="type-01" size={16} />}
         value={title}
         maxLength={200}
         onChange={e => setTitle(e.target.value)}

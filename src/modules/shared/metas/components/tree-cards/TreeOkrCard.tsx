@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Avatar, DropdownMenu, Tooltip } from '@smartleader/ui';
-import { ChevronDown, Flag, Plus, Target, Trash2 } from 'lucide-react';
+import { Avatar, DropdownMenu, Icon, Tooltip } from '@smartleader/ui';
 import type { KeyResult, OKR } from '../../types';
 import { calculateOKRProgress, okrTreeHasSurplus } from '../../logic/progress';
 import { isOkrComplete } from '../../logic/completeness';
@@ -226,7 +225,7 @@ export default function TreeOkrCard(props: TreeOkrCardProps) {
         }}
       >
         <span className={styles.okrIcon}>
-          <Target size={isTeam ? 16 : 18} strokeWidth={2} aria-hidden="true" />
+          <Icon name="target-01" size={isTeam ? 16 : 18} strokeWidth={2} aria-hidden="true" />
         </span>
         <div className={styles.okrText}>
           <p className={styles.okrTitle}>{okr.title}</p>
@@ -235,13 +234,13 @@ export default function TreeOkrCard(props: TreeOkrCardProps) {
             {hasSurplus && <SurplusBadge variant="contains" />}
             {isClosedOnly && (
               <span className={styles.closedBadge}>
-                <Flag size={10} strokeWidth={2.2} aria-hidden="true" />
+                <Icon name="flag-01" size={10} strokeWidth={2.2} aria-hidden="true" />
                 Encerrado
               </span>
             )}
             {isExcluded && (
               <span className={styles.excludedBadge}>
-                <Trash2 size={10} strokeWidth={2.2} aria-hidden="true" />
+                <Icon name="trash-02" size={10} strokeWidth={2.2} aria-hidden="true" />
                 Excluído
               </span>
             )}
@@ -334,7 +333,7 @@ export default function TreeOkrCard(props: TreeOkrCardProps) {
                 setCreatingKr(true);
               })}
             >
-              <Plus size={15} strokeWidth={2} aria-hidden="true" />
+              <Icon name="plus" size={15} strokeWidth={2} aria-hidden="true" />
               Criar Key Result
             </button>
           )}
@@ -363,7 +362,7 @@ export default function TreeOkrCard(props: TreeOkrCardProps) {
             }}
           >
             {okrKrs.length} {okrKrs.length === 1 ? 'KR' : 'KRs'}
-            <ChevronDown size={12} strokeWidth={2} className={styles.toggleChevron} aria-hidden="true" />
+            <Icon name="chevron-down" size={12} strokeWidth={2} className={styles.toggleChevron} aria-hidden="true" />
           </button>
         )}
         {showTeamChip && (
@@ -387,7 +386,7 @@ export default function TreeOkrCard(props: TreeOkrCardProps) {
             }}
           >
             {teamChildren.length} {teamChildren.length === 1 ? 'OKR de time' : 'OKRs de time'}
-            <ChevronDown size={12} strokeWidth={2} className={styles.toggleChevron} aria-hidden="true" />
+            <Icon name="chevron-down" size={12} strokeWidth={2} className={styles.toggleChevron} aria-hidden="true" />
           </button>
         )}
       </div>
@@ -436,7 +435,7 @@ export default function TreeOkrCard(props: TreeOkrCardProps) {
               className={`${styles.createRow} ${styles.createTeamOkr}`}
               onClick={guardWrite(() => setCreatingTeamOkr(true))}
             >
-              <Plus size={15} strokeWidth={2} aria-hidden="true" />
+              <Icon name="plus" size={15} strokeWidth={2} aria-hidden="true" />
               Criar OKR de Time vinculado
             </button>
           )}

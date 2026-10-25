@@ -1,7 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
-import { Calendar, ChevronLeft, ChevronRight } from 'lucide-react';
-import { Button, Input } from '@smartleader/ui';
+import { Button, Icon, Input } from '@smartleader/ui';
 
 /**
  * Seletor de período (date range) · portado do DatePicker/CalendarView do NutBook
@@ -153,13 +152,13 @@ function CalendarView({
         }}
       >
         <button type="button" onClick={() => onNavigate(-1)} style={navButtonStyle} aria-label="Mês anterior">
-          <ChevronLeft size={16} />
+          <Icon name="chevron-left" size={16} />
         </button>
         <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--sl-text-secondary)' }}>
           {monthLabel}
         </span>
         <button type="button" onClick={() => onNavigate(1)} style={navButtonStyle} aria-label="Próximo mês">
-          <ChevronRight size={16} />
+          <Icon name="chevron-right" size={16} />
         </button>
       </div>
 
@@ -371,7 +370,7 @@ export default function MetasPeriodPicker({
         required={required}
         readOnly
         placeholder="Selecione um período"
-        iconTrailing={<Calendar size={16} />}
+        iconTrailing={<Icon name="calendar" size={16} />}
         value={display}
         onClick={() => !disabled && setOpen(true)}
         hint={hint}

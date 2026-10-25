@@ -1,6 +1,5 @@
 import { useId, useState } from 'react';
-import { HelpCircle, Type } from 'lucide-react';
-import { Button, Checkbox, Input, Modal, Select, Tooltip } from '@smartleader/ui';
+import { Button, Checkbox, Icon, Input, Modal, Select, Tooltip } from '@smartleader/ui';
 import type { KeyResult, KRType } from '../../types';
 import { useMetas } from '../../../../../hooks/useMetas';
 import { useMetasViewProfile } from '../../../../../hooks/useMetasViewProfile';
@@ -51,7 +50,7 @@ function FieldLockHint({ label, tooltip }: { label: string; tooltip: string }) {
     >
       {label}
       <Tooltip text={tooltip} side="top">
-        <HelpCircle
+        <Icon name="help-circle"
           size={13}
           aria-label="Por que este campo está travado"
           style={{ cursor: 'help', flexShrink: 0 }}
@@ -213,7 +212,7 @@ function KrFormBody({
         <Input
           label="Nome"
           required
-          iconLeading={<Type size={16} />}
+          iconLeading={<Icon name="type-01" size={16} />}
           value={title}
           maxLength={200}
           onChange={e => setTitle(e.target.value)}
@@ -244,7 +243,7 @@ function KrFormBody({
                 supportingText="Alterar o tipo remove os sub-KRs (perfil incompatível) e a meta não pode ficar abaixo da soma das metas dos sub-KRs."
                 side="top"
               >
-                <HelpCircle
+                <Icon name="help-circle"
                   size={14}
                   aria-label="Mais informações sobre a decomposição em sub-KRs"
                   style={{ cursor: 'help', flexShrink: 0 }}

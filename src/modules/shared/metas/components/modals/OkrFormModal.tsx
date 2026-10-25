@@ -1,6 +1,5 @@
 import { useId, useState } from 'react';
-import { Type } from 'lucide-react';
-import { Button, HelpIcon, Input, Modal, Select } from '@smartleader/ui';
+import { Button, HelpIcon, Icon, Input, Modal, Select } from '@smartleader/ui';
 import type { OKR } from '../../types';
 import { SECTORS } from '../../logic/constants';
 import { validateOkrCreation } from '../../logic/okrs';
@@ -131,7 +130,7 @@ function OkrFormBody({
       <Input
         label="Nome"
         required
-        iconLeading={<Type size={16} />}
+        iconLeading={<Icon name="type-01" size={16} />}
         value={title}
         maxLength={200}
         onChange={e => {

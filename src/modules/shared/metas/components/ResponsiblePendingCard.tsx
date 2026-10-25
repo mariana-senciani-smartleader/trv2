@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { Button } from '@smartleader/ui';
-import { AlertTriangle } from 'lucide-react';
+import { Button, Icon } from '@smartleader/ui';
 import type { ResponsibleEntry } from '../logic/overview';
 import PersonIdentity from './PersonIdentity';
 import styles from '../styles/overview.module.css';
@@ -45,7 +44,7 @@ export default function ResponsiblePendingCard({
       <span
         className={`${styles.daysBadge} ${isLate ? styles.daysBadgeLate : ''} ${styles.responsibleDays}`}
       >
-        <AlertTriangle size={14} strokeWidth={2.2} aria-hidden="true" />
+        <Icon name="alert-triangle" size={14} strokeWidth={2.2} aria-hidden="true" />
         {days} {days === 1 ? 'dia' : 'dias'} sem atualização
       </span>
       <div className={styles.responsibleRight}>

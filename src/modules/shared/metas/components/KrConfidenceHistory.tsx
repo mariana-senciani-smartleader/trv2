@@ -1,5 +1,5 @@
+import { Icon } from '@smartleader/ui';
 import { useState } from 'react';
-import { ChevronDown, Gauge } from 'lucide-react';
 import type { KrConfidence } from '../types';
 import { formatDateBR } from '../logic/format';
 import ConfidencePill from './ConfidencePill';
@@ -47,10 +47,10 @@ export default function KrConfidenceHistory({ entries, onEdit }: KrConfidenceHis
                 : 'Ver níveis de confiança anteriores'
             }
           >
-            <Gauge size={11} strokeWidth={2} aria-hidden="true" />
+            <Icon name="speedometer-01" size={11} strokeWidth={2} aria-hidden="true" />
             {/* Sempre plural · a pill só existe com 2+ declarações. */}
             {entries.length} declarados
-            <ChevronDown
+            <Icon name="chevron-down"
               size={11}
               strokeWidth={2}
               className={styles.countToggleChevron}
@@ -100,7 +100,7 @@ function ConfidenceHistoryItem({
           }
         }}
       >
-        <ChevronDown size={12} className={krStyles.historyItemChevron} aria-hidden="true" />
+        <Icon name="chevron-down" size={12} className={krStyles.historyItemChevron} aria-hidden="true" />
         <ConfidencePill
           confidence={entry}
           onClick={onEdit ? () => onEdit(entry) : undefined}

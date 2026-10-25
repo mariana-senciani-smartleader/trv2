@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft } from 'lucide-react';
-import { Button, Notification, Toggle } from '@smartleader/ui';
+import { Button, Icon, Notification, Toggle } from '@smartleader/ui';
 import { useMetas } from '../../../../hooks/useMetas';
 import SettingsFrequencySection from '../components/SettingsFrequencySection';
 import SettingsKrEditRolesSection from '../components/SettingsKrEditRolesSection';
@@ -286,7 +285,7 @@ export default function OkrsSettingsTab({ onBack }: OkrsSettingsTabProps) {
         <Button
           variant="secondary"
           size="md"
-          iconLeading={<ArrowLeft size={16} strokeWidth={2} />}
+          iconLeading={<Icon name="arrow-left" size={16} strokeWidth={2} />}
           onClick={onBack}
         >
           Voltar

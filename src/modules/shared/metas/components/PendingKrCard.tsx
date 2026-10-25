@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { Button, ProgressBar, Tag } from '@smartleader/ui';
-import { AlertTriangle } from 'lucide-react';
+import { Button, Icon, ProgressBar, Tag } from '@smartleader/ui';
 import type { KeyResult, OKR } from '../types';
 import { calculateKRProgress } from '../logic/progress';
 import { daysSince, formatKrValue } from '../logic/format';
@@ -92,7 +91,7 @@ export default function PendingKrCard({
       <span
         className={`${styles.daysBadge} ${isLate ? styles.daysBadgeLate : ''} ${styles.pendingDays}`}
       >
-        <AlertTriangle size={14} strokeWidth={2.2} aria-hidden="true" />
+        <Icon name="alert-triangle" size={14} strokeWidth={2.2} aria-hidden="true" />
         {days} {days === 1 ? 'dia' : 'dias'} sem atualização
       </span>
       <div className={styles.pendingRight}>

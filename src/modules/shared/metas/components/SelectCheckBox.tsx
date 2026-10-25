@@ -1,4 +1,4 @@
-import { Check, Minus } from 'lucide-react';
+import { Icon } from '@smartleader/ui';
 import styles from './multi-select-filter.module.css';
 
 interface SelectCheckBoxProps {
@@ -18,9 +18,9 @@ export default function SelectCheckBox({ checked, indeterminate }: SelectCheckBo
   return (
     <span className={`${styles.box} ${on ? styles.boxChecked : ''}`.trim()} aria-hidden="true">
       {indeterminate ? (
-        <Minus size={12} strokeWidth={3} />
+        <Icon name="minus" size={12} strokeWidth={3} />
       ) : checked ? (
-        <Check size={12} strokeWidth={3} />
+        <Icon name="check" size={12} strokeWidth={3} />
       ) : null}
     </span>
   );

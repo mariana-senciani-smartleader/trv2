@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { Button, ProgressBar, Tag } from '@smartleader/ui';
-import { CheckCircle2 } from 'lucide-react';
+import { Button, Icon, ProgressBar, Tag } from '@smartleader/ui';
 import type { CheckIn, KeyResult, OKR } from '../types';
 import { calculateKRProgress } from '../logic/progress';
 import { formatKrValue } from '../logic/format';
@@ -95,7 +94,7 @@ export default function UpdatedKrCard({
         )}
       </div>
       <span className={`${styles.updatedBadge} ${styles.pendingDays}`}>
-        <CheckCircle2 size={14} strokeWidth={2.2} aria-hidden="true" />
+        <Icon name="check-circle" size={14} strokeWidth={2.2} aria-hidden="true" />
         {dayLabel}
         {count > 1 && (
           <span className={styles.updatedCount}>

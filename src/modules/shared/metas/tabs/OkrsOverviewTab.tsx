@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Button, Input, Notification, Pagination, Popover } from '@smartleader/ui';
-import { Funnel, Search, X } from 'lucide-react';
+import { Button, Icon, Input, Notification, Pagination, Popover } from '@smartleader/ui';
 import { useMetas } from '../../../../hooks/useMetas';
 import { useMetasViewProfile } from '../../../../hooks/useMetasViewProfile';
 import type { KeyResult } from '../types';
@@ -475,7 +474,7 @@ export default function OkrsOverviewTab({ onCycleCreated }: OkrsOverviewTabProps
               value={search}
               onChange={event => setSearch(event.target.value)}
               placeholder="Buscar por KR, responsável, gestor ou time"
-              iconLeading={<Search size={18} strokeWidth={2} />}
+              iconLeading={<Icon name="search-md" size={18} strokeWidth={2} />}
               aria-label="Buscar na Overview"
             />
           </div>
@@ -499,7 +498,7 @@ export default function OkrsOverviewTab({ onCycleCreated }: OkrsOverviewTabProps
                       : `Remover o filtro do setor ${teamFilter}`
                   }
                 >
-                  <X size={14} strokeWidth={2.5} aria-hidden="true" />
+                  <Icon name="x-close" size={14} strokeWidth={2.5} aria-hidden="true" />
                 </button>
               </span>
             )}
@@ -513,7 +512,7 @@ export default function OkrsOverviewTab({ onCycleCreated }: OkrsOverviewTabProps
                   <Button
                     variant={smartFilterCount > 0 ? 'primary' : 'secondary'}
                     size="sm"
-                    iconLeading={<Funnel size={16} strokeWidth={2} />}
+                    iconLeading={<Icon name="filter-funnel-01" size={16} strokeWidth={2} />}
                   >
                     {/* O contador vive no rótulo · o recorte do Filtro Smart não tem
                         chip próprio na toolbar (seriam onze), então é aqui que ele

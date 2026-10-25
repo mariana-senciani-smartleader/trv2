@@ -1,18 +1,5 @@
 import { useRef, useState } from 'react';
-import { Button, Checkbox, Input, Modal, Tag, Tooltip } from '@smartleader/ui';
-import {
-  AlertTriangle,
-  ChevronDown,
-  ChevronRight,
-  Gauge,
-  HelpCircle,
-  MessageSquare,
-  MessageSquarePlus,
-  Paperclip,
-  Pencil,
-  Trash2,
-  X,
-} from 'lucide-react';
+import { Button, Checkbox, Icon, Input, Modal, Tag, Tooltip } from '@smartleader/ui';
 import type {
   CheckIn,
   CheckInAttachment,
@@ -321,7 +308,7 @@ function CheckInHistoryItem({
         onClick={toggleExpanded}
         aria-expanded={expanded}
       >
-        <ChevronDown size={12} className={krStyles.historyItemChevron} aria-hidden="true" />
+        <Icon name="chevron-down" size={12} className={krStyles.historyItemChevron} aria-hidden="true" />
         <span className={krStyles.historyDate}>{formatDateBR(checkIn.createdAt)}</span>
         {sourceLabel && (
           <span className={krStyles.historySource} title={sourceLabel}>
@@ -336,7 +323,7 @@ function CheckInHistoryItem({
               title="Resultado não aceito"
               aria-label="Resultado não aceito"
             >
-              <AlertTriangle size={12} strokeWidth={2} aria-hidden="true" />
+              <Icon name="alert-triangle" size={12} strokeWidth={2} aria-hidden="true" />
             </span>
           )}
           {attachments.length > 0 && (
@@ -344,7 +331,7 @@ function CheckInHistoryItem({
               className={krStyles.historyMetaChip}
               title={`${attachments.length} ${attachments.length === 1 ? 'evidência' : 'evidências'}`}
             >
-              <Paperclip size={12} strokeWidth={2} aria-hidden="true" />
+              <Icon name="file-attachment-01" size={12} strokeWidth={2} aria-hidden="true" />
               {attachments.length}
             </span>
           )}
@@ -357,7 +344,7 @@ function CheckInHistoryItem({
                   : `${reviews.length} ${reviews.length === 1 ? 'comentário' : 'comentários'}`
               }
             >
-              <MessageSquare size={12} strokeWidth={2} aria-hidden="true" />
+              <Icon name="annotation" size={12} strokeWidth={2} aria-hidden="true" />
               {reviews.length}
             </span>
           )}
@@ -417,7 +404,7 @@ function CheckInHistoryItem({
                     aria-label="Editar valor do check-in"
                     title="Editar valor do check-in"
                   >
-                    <Pencil size={13} strokeWidth={2} aria-hidden="true" />
+                    <Icon name="edit-01" size={13} strokeWidth={2} aria-hidden="true" />
                   </button>
                 )}
               </div>
@@ -446,7 +433,7 @@ function CheckInHistoryItem({
                   <Button
                     variant="secondary"
                     size="sm"
-                    iconLeading={<Paperclip size={14} strokeWidth={2} aria-hidden="true" />}
+                    iconLeading={<Icon name="file-attachment-01" size={14} strokeWidth={2} aria-hidden="true" />}
                     onClick={() => fileInputRef.current?.click()}
                   >
                     Anexar
@@ -479,7 +466,7 @@ function CheckInHistoryItem({
                     aria-label="Editar observação"
                     title="Editar observação"
                   >
-                    <Pencil size={13} strokeWidth={2} aria-hidden="true" />
+                    <Icon name="edit-01" size={13} strokeWidth={2} aria-hidden="true" />
                   </button>
                 )}
               </div>
@@ -501,7 +488,7 @@ function CheckInHistoryItem({
                       download={att.name}
                       title={`Baixar ${att.name} · ${formatFileSize(att.size)}`}
                     >
-                      <Paperclip size={12} strokeWidth={2} aria-hidden="true" />
+                      <Icon name="file-attachment-01" size={12} strokeWidth={2} aria-hidden="true" />
                       <span className={krStyles.evidenceName}>{att.name}</span>
                     </a>
                     {canDeleteEvidence && (
@@ -512,7 +499,7 @@ function CheckInHistoryItem({
                         aria-label={`Excluir evidência ${att.name}`}
                         title="Excluir evidência"
                       >
-                        <X size={12} strokeWidth={2.5} aria-hidden="true" />
+                        <Icon name="x-close" size={12} strokeWidth={2.5} aria-hidden="true" />
                       </button>
                     )}
                   </span>
@@ -574,7 +561,7 @@ function CheckInHistoryItem({
                                 aria-label="Editar comentário"
                                 title="Editar comentário"
                               >
-                                <Pencil size={13} strokeWidth={2} aria-hidden="true" />
+                                <Icon name="edit-01" size={13} strokeWidth={2} aria-hidden="true" />
                               </button>
                               <button
                                 type="button"
@@ -583,7 +570,7 @@ function CheckInHistoryItem({
                                 aria-label="Excluir comentário"
                                 title="Excluir comentário"
                               >
-                                <Trash2 size={13} strokeWidth={2} aria-hidden="true" />
+                                <Icon name="trash-02" size={13} strokeWidth={2} aria-hidden="true" />
                               </button>
                             </span>
                           )}
@@ -657,7 +644,7 @@ function CheckInHistoryItem({
                         className={krStyles.reviewAddBtn}
                         onClick={() => setAddingReview(true)}
                       >
-                        <MessageSquarePlus size={14} strokeWidth={2} aria-hidden="true" />
+                        <Icon name="annotation-plus" size={14} strokeWidth={2} aria-hidden="true" />
                         Comentar
                       </button>
                     ))}
@@ -864,7 +851,7 @@ function KrDetailModalV7Body({
                 }
               >
                 {depth > 0 && (
-                  <ChevronRight
+                  <Icon name="chevron-right"
                     size={14}
                     strokeWidth={2}
                     className={krStyles.detailBreadcrumbChevron}
@@ -887,7 +874,7 @@ function KrDetailModalV7Body({
                     onClick={() => setTreeOpen(prev => !prev)}
                     aria-expanded={treeOpen}
                   >
-                    <ChevronDown
+                    <Icon name="chevron-down"
                       size={12}
                       className={`${krStyles.detailBreadcrumbToggleChevron} ${treeOpen ? krStyles.detailBreadcrumbToggleChevronOpen : ''}`}
                       aria-hidden="true"
@@ -927,7 +914,7 @@ function KrDetailModalV7Body({
               Gestor do KR
               {notifyTooltip && (
                 <Tooltip text="Notificações de check-in" supportingText={notifyTooltip} side="top">
-                  <HelpCircle
+                  <Icon name="help-circle"
                     size={12}
                     aria-label="Quando os gestores são notificados do check-in"
                     style={{ cursor: 'help', flexShrink: 0 }}
@@ -987,7 +974,7 @@ function KrDetailModalV7Body({
               onClick={() => setHistoryOpen(prev => !prev)}
               aria-expanded={historyOpen}
             >
-              <ChevronDown size={12} className={krStyles.historyChevron} aria-hidden="true" />
+              <Icon name="chevron-down" size={12} className={krStyles.historyChevron} aria-hidden="true" />
               {/* Nomear o histórico ficou obrigatório quando a confiança virou um
                   segundo bloco de histórico no mesmo modal · "Ver histórico" sozinho
                   passou a ser ambíguo. */}
@@ -1030,7 +1017,7 @@ function KrDetailModalV7Body({
           <Button
             variant="secondary"
             size="md"
-            iconLeading={<Gauge size={16} strokeWidth={2} aria-hidden="true" />}
+            iconLeading={<Icon name="speedometer-01" size={16} strokeWidth={2} aria-hidden="true" />}
             onClick={() => setConfidenceOpen(true)}
             disabled={disabled}
           >

@@ -1,16 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Sparkle } from '@smartleader/ui';
-import {
-  AlignJustify,
-  AlignLeft,
-  ArrowUp,
-  AudioLines,
-  Check,
-  ChevronRight,
-  Languages,
-  Sparkles,
-} from 'lucide-react';
+import { Icon, Sparkle } from '@smartleader/ui';
+import { AlignJustify, AlignLeft, AudioLines } from 'lucide-react';
 import formStyles from '../styles/forms.module.css';
 import styles from '../styles/sia-textarea.module.css';
 
@@ -212,7 +203,7 @@ export default function SiaTextarea({ id, value, onChange, maxLength, context = 
               disabled={prompt.trim() === ''}
               onClick={() => runAction('prompt')}
             >
-              <ArrowUp size={16} strokeWidth={2.5} />
+              <Icon name="arrow-up" size={16} strokeWidth={2.5} />
             </button>
           </div>
 
@@ -220,21 +211,21 @@ export default function SiaTextarea({ id, value, onChange, maxLength, context = 
             <li className={styles.section}>Sugerido</li>
             <li>
               <button type="button" className={styles.item} onClick={() => runAction('improve')}>
-                <Sparkles size={16} className={`${styles.itemIcon} ${styles.iconViolet}`} />
+                <Icon name="stars-01" size={16} className={`${styles.itemIcon} ${styles.iconViolet}`} />
                 Melhorar texto
               </button>
             </li>
             <li>
               <button type="button" className={styles.item} onClick={() => runAction('grammar')}>
-                <Check size={16} className={`${styles.itemIcon} ${styles.iconViolet}`} />
+                <Icon name="check" size={16} className={`${styles.itemIcon} ${styles.iconViolet}`} />
                 Corrigir gramática
               </button>
             </li>
             <li>
               <button type="button" className={styles.item} onClick={() => runAction('translate')}>
-                <Languages size={16} className={`${styles.itemIcon} ${styles.iconGreen}`} />
+                <Icon name="translate-01" size={16} className={`${styles.itemIcon} ${styles.iconGreen}`} />
                 Traduzir para
-                <ChevronRight size={16} className={styles.itemChevron} />
+                <Icon name="chevron-right" size={16} className={styles.itemChevron} />
               </button>
             </li>
             <li className={styles.separator} aria-hidden="true" />

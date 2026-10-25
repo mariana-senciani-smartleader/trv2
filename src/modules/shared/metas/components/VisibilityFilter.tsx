@@ -1,5 +1,6 @@
+import { Icon } from '@smartleader/ui';
 import { useEffect, useRef, useState } from 'react';
-import { ChevronDown, ListChecks, X } from 'lucide-react';
+import { ListChecks } from 'lucide-react';
 import SelectCheckBox from './SelectCheckBox';
 import styles from './multi-select-filter.module.css';
 
@@ -84,7 +85,7 @@ export default function VisibilityFilter({ value, onChange }: VisibilityFilterPr
                 aria-label="Remover Meus OKRs"
                 onClick={removeChip({ myOkrsOnly: false })}
               >
-                <X size={12} strokeWidth={2.4} aria-hidden="true" />
+                <Icon name="x-close" size={12} strokeWidth={2.4} aria-hidden="true" />
               </button>
             </span>
           ) : (
@@ -99,7 +100,7 @@ export default function VisibilityFilter({ value, onChange }: VisibilityFilterPr
                 aria-label="Remover Encerrados"
                 onClick={removeChip({ showClosed: false })}
               >
-                <X size={12} strokeWidth={2.4} aria-hidden="true" />
+                <Icon name="x-close" size={12} strokeWidth={2.4} aria-hidden="true" />
               </button>
             </span>
           )}
@@ -112,12 +113,12 @@ export default function VisibilityFilter({ value, onChange }: VisibilityFilterPr
                 aria-label="Remover Excluídos"
                 onClick={removeChip({ showDeleted: false })}
               >
-                <X size={12} strokeWidth={2.4} aria-hidden="true" />
+                <Icon name="x-close" size={12} strokeWidth={2.4} aria-hidden="true" />
               </button>
             </span>
           )}
         </div>
-        <ChevronDown size={16} strokeWidth={2} className={styles.chevron} aria-hidden="true" />
+        <Icon name="chevron-down" size={16} strokeWidth={2} className={styles.chevron} aria-hidden="true" />
       </div>
       {open && (
         <div className={styles.panel} role="menu">

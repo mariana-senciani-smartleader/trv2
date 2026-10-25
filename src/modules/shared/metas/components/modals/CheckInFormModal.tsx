@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { ArrowRight } from 'lucide-react';
-import { Button, FileUpload, Input, Modal, type UploadedFile } from '@smartleader/ui';
+import { Button, FileUpload, Icon, Input, Modal, type UploadedFile } from '@smartleader/ui';
 import type { CheckInAttachment, KeyResult } from '../../types';
 import { calculateKRProgress } from '../../logic/progress';
 import {
@@ -237,14 +236,14 @@ function CheckInFormBody({
             {kr.currentValue}
             {unitSuffix}
           </span>
-          <ArrowRight size={12} aria-hidden="true" />
+          <Icon name="arrow-right" size={12} aria-hidden="true" />
           <strong style={{ color: 'var(--sl-text-secondary)' }}>
             {parsedValue}
             {unitSuffix}
           </strong>
           <span>·</span>
           <span>{currentProgress}%</span>
-          <ArrowRight size={12} aria-hidden="true" />
+          <Icon name="arrow-right" size={12} aria-hidden="true" />
           <span>{projectedProgress}%</span>
           <span
             style={{

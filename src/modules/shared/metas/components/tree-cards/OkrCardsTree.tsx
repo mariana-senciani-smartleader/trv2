@@ -1,4 +1,4 @@
-import { Globe } from 'lucide-react';
+import { Icon } from '@smartleader/ui';
 import type { KeyResult, OKR } from '../../types';
 import TreeOkrCard from './TreeOkrCard';
 import TreeKrRow from './TreeKrRow';
@@ -78,7 +78,7 @@ export default function OkrCardsTree({
   return (
     <div className={styles.tree}>
       <div className={styles.sectionTag}>
-        <Globe size={15} strokeWidth={2} aria-hidden="true" />
+        <Icon name="globe-01" size={15} strokeWidth={2} aria-hidden="true" />
         OKRs da Organização
         <span className={styles.sectionCount}>{visibleOrgOkrs.length}</span>
       </div>

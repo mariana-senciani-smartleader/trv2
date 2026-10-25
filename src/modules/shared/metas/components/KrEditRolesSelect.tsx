@@ -1,5 +1,6 @@
+import { Icon } from '@smartleader/ui';
 import { useEffect, useRef, useState } from 'react';
-import { ChevronDown, ListChecks, X } from 'lucide-react';
+import { ListChecks } from 'lucide-react';
 import type { KrEditRole } from '../logic/visibility';
 import SelectCheckBox from './SelectCheckBox';
 import styles from './multi-select-filter.module.css';
@@ -95,12 +96,12 @@ export default function KrEditRolesSelect({ value, onChange }: KrEditRolesSelect
                 aria-label={`Remover ${r.label}`}
                 onClick={removeChip(r.value)}
               >
-                <X size={12} strokeWidth={2.4} aria-hidden="true" />
+                <Icon name="x-close" size={12} strokeWidth={2.4} aria-hidden="true" />
               </button>
             </span>
           ))}
         </div>
-        <ChevronDown size={16} strokeWidth={2} className={styles.chevron} aria-hidden="true" />
+        <Icon name="chevron-down" size={16} strokeWidth={2} className={styles.chevron} aria-hidden="true" />
       </div>
       {open && (
         <div className={styles.panel} role="menu">

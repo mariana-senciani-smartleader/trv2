@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { User } from 'lucide-react';
-import { Avatar, Input } from '@smartleader/ui';
+import { Avatar, Icon, Input } from '@smartleader/ui';
 import { isKnownCollaborator, searchCollaborators } from '../logic/collaborators';
 import { getAvatarUrl } from '../logic/avatars';
 import { getInitials } from '../logic/format';
@@ -78,7 +77,7 @@ export default function ResponsibleSelect({
       <Input
         label={label}
         required={required}
-        iconLeading={<User size={16} />}
+        iconLeading={<Icon name="user-01" size={16} />}
         hint={hint}
         placeholder={placeholder}
         value={query}

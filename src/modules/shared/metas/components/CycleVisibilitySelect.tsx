@@ -1,5 +1,6 @@
+import { Icon } from '@smartleader/ui';
 import { useEffect, useRef, useState } from 'react';
-import { ChevronDown, ListChecks, RotateCcw, X } from 'lucide-react';
+import { ListChecks } from 'lucide-react';
 import type { Cycle } from '../types';
 import SelectCheckBox from './SelectCheckBox';
 import styles from './multi-select-filter.module.css';
@@ -120,13 +121,13 @@ export default function CycleVisibilitySelect({
                     toggle(cycle.id);
                   }}
                 >
-                  <X size={12} strokeWidth={2.4} aria-hidden="true" />
+                  <Icon name="x-close" size={12} strokeWidth={2.4} aria-hidden="true" />
                 </button>
               </span>
             ))
           )}
         </div>
-        <ChevronDown size={16} strokeWidth={2} className={styles.chevron} aria-hidden="true" />
+        <Icon name="chevron-down" size={16} strokeWidth={2} className={styles.chevron} aria-hidden="true" />
       </div>
 
       {open && (
@@ -140,7 +141,7 @@ export default function CycleVisibilitySelect({
             disabled={selected.length === 0}
             onClick={restore}
           >
-            <RotateCcw size={16} strokeWidth={2} aria-hidden="true" />
+            <Icon name="refresh-ccw-01" size={16} strokeWidth={2} aria-hidden="true" />
             Reabilitar
             {selected.length > 0 && ` (${selected.length})`}
           </button>

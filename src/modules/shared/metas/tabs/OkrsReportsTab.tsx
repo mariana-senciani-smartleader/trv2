@@ -1,6 +1,5 @@
 import { useId, useState } from 'react';
-import { Button, Select } from '@smartleader/ui';
-import { ArrowLeft, Download, Search, SlidersHorizontal, Target } from 'lucide-react';
+import { Button, Icon, Select } from '@smartleader/ui';
 import { useMetas } from '../../../../hooks/useMetas';
 import { REPORT_TYPES } from '../logic/reports';
 import ReportTypesList from '../components/ReportTypesList';
@@ -73,13 +72,13 @@ export default function OkrsReportsTab() {
           className={styles.backButton}
           onClick={() => setSelectedType(null)}
         >
-          <ArrowLeft size={16} strokeWidth={2} aria-hidden="true" />
+          <Icon name="arrow-left" size={16} strokeWidth={2} aria-hidden="true" />
           Voltar
         </button>
         <div className={styles.levelHeaderRow}>
           <h2 className={styles.levelTitle}>
             <span className={styles.levelTitleIcon}>
-              <Target size={14} strokeWidth={2} aria-hidden="true" />
+              <Icon name="target-01" size={14} strokeWidth={2} aria-hidden="true" />
             </span>
             {currentType?.label}
           </h2>
@@ -88,7 +87,7 @@ export default function OkrsReportsTab() {
 
       <div className={styles.toolbar}>
         <div className={styles.toolbarSearchWrapper}>
-          <Search size={16} className={styles.toolbarSearchIcon} aria-hidden="true" />
+          <Icon name="search-md" size={16} className={styles.toolbarSearchIcon} aria-hidden="true" />
           <input
             type="search"
             className={styles.toolbarSearchInput}
@@ -119,7 +118,7 @@ export default function OkrsReportsTab() {
             do RELATÓRIO inteiro, não daquela tabela, e no header do card competiam com o
             título e a contagem de linhas. Aqui ficam na mesma linha dos outros controles
             de relatório (busca e ciclo), que é onde a pessoa já está operando. */}
-        <Button size="md" iconLeading={<Download size={16} strokeWidth={2} />}>
+        <Button size="md" iconLeading={<Icon name="download-01" size={16} strokeWidth={2} />}>
           Baixar Relatório
         </Button>
         <button
@@ -128,7 +127,7 @@ export default function OkrsReportsTab() {
           aria-label="Visibilidade das colunas"
           onClick={() => setColumnsModalOpen(true)}
         >
-          <SlidersHorizontal size={18} strokeWidth={2} />
+          <Icon name="sliders-01" size={18} strokeWidth={2} />
         </button>
       </div>
 

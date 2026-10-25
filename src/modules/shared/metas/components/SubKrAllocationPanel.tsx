@@ -1,5 +1,4 @@
-import { CircleCheck, CircleAlert, Lock, TriangleAlert } from 'lucide-react';
-import { Checkbox, Input, ProgressBar, Tooltip } from '@smartleader/ui';
+import { Checkbox, Icon, type IconName, Input, ProgressBar, Tooltip } from '@smartleader/ui';
 import type { KeyResult } from '../types';
 import { useMetas } from '../../../../hooks/useMetas';
 import { useMetasViewProfile } from '../../../../hooks/useMetasViewProfile';
@@ -35,11 +34,11 @@ const STATUS_CLASS = {
   exceeded: styles.exceeded,
 } as const;
 
-const STATUS_ICON = {
-  complete: CircleCheck,
-  short: CircleAlert,
-  exceeded: TriangleAlert,
-} as const;
+const STATUS_ICON: Record<'complete' | 'short' | 'exceeded', IconName> = {
+  complete: 'check-circle',
+  short: 'alert-circle',
+  exceeded: 'alert-triangle',
+};
 
 /* Cor do consolidado por situação · faltando distribuir fica na cor padrão (estado
    normal de uma decomposição em andamento, não merece alerta). */
@@ -77,7 +76,7 @@ export default function SubKrAllocationPanel({
 
   const unit = parentKr.unit ? ` ${parentKr.unit}` : '';
   const { rows, consolidated, parentTarget, remaining, status } = allocation;
-  const StatusIcon = STATUS_ICON[status];
+  const statusIcon = STATUS_ICON[status];
   const coverage = parentTarget === 0 ? 0 : (consolidated / parentTarget) * 100;
   const changedCount = rows.filter(row => row.isChanged).length;
 
@@ -174,7 +173,7 @@ export default function SubKrAllocationPanel({
                     side="top"
                   >
                     <span className={styles.rowLock}>
-                      <Lock size={12} aria-label="Sem permissão para editar" />
+                      <Icon name="lock-01" size={12} title="Sem permissão para editar" />
                     </span>
                   </Tooltip>
                 </span>
@@ -209,7 +208,7 @@ export default function SubKrAllocationPanel({
         className={`${styles.status} ${STATUS_CLASS[status]}`.trim()}
         role={status === 'exceeded' ? 'alert' : 'status'}
       >
-        <StatusIcon size={14} strokeWidth={2} className={styles.statusIcon} aria-hidden="true" />
+        <Icon name={statusIcon} size={14} strokeWidth={2} className={styles.statusIcon} aria-hidden="true" />
         {statusText}
       </p>
 
@@ -226,7 +225,8 @@ export default function SubKrAllocationPanel({
 
       {invalidSiblingIds.length > 0 && (
         <p className={`${styles.status} ${styles.exceeded}`.trim()} role="alert">
-          <TriangleAlert
+          <Icon
+            name="alert-triangle"
             size={14}
             strokeWidth={2}
             className={styles.statusIcon}

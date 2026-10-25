@@ -1,5 +1,4 @@
-import { Button, Modal } from '@smartleader/ui';
-import { Lock } from 'lucide-react';
+import { Button, Icon, Modal } from '@smartleader/ui';
 
 interface CycleLockedModalProps {
   open: boolean;
@@ -21,7 +20,7 @@ export default function CycleLockedModal({ open, onClose, cycleName }: CycleLock
       dismissible={false}
       closeButton={false}
       size="sm"
-      featuredIcon={<Lock size={24} strokeWidth={2} aria-hidden="true" />}
+      featuredIcon={<Icon name="lock-01" size={24} strokeWidth={2} aria-hidden="true" />}
       title="Ciclo encerrado"
       subtitle={
         <>

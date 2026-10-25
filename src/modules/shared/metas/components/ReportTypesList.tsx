@@ -1,4 +1,4 @@
-import { ChevronRight, Target } from 'lucide-react';
+import { Icon } from '@smartleader/ui';
 import { REPORT_TYPES } from '../logic/reports';
 import styles from '../styles/reports.module.css';
 
@@ -21,7 +21,7 @@ export default function ReportTypesList({ onSelect }: ReportTypesListProps) {
             onClick={() => onSelect(type.id)}
           >
             <span className={styles.typeButtonLeft}>
-              <Target
+              <Icon name="target-01"
                 size={16}
                 strokeWidth={2}
                 className={styles.typeButtonIcon}
@@ -29,7 +29,7 @@ export default function ReportTypesList({ onSelect }: ReportTypesListProps) {
               />
               {type.label}
             </span>
-            <ChevronRight
+            <Icon name="chevron-right"
               size={16}
               strokeWidth={2}
               className={styles.typeButtonArrow}

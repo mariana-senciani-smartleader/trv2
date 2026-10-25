@@ -1,6 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { Button, DropdownMenu, Notification, Popover, Select } from '@smartleader/ui';
-import { Flag, Funnel, Plus, Search } from 'lucide-react';
+import { Button, DropdownMenu, Icon, Notification, Popover, Select } from '@smartleader/ui';
 import { useMetas } from '../../../../hooks/useMetas';
 import { useMetasViewProfile } from '../../../../hooks/useMetasViewProfile';
 import type { Cycle, KeyResult, OKR } from '../types';
@@ -638,7 +637,7 @@ export default function OkrsHierarchyTab({ onCycleCreated }: OkrsHierarchyTabPro
           <Button
             variant="secondary"
             size="md"
-            iconLeading={<Plus size={16} strokeWidth={2} />}
+            iconLeading={<Icon name="plus" size={16} strokeWidth={2} />}
             onClick={() => {
               setEditingCycle(null);
               setCycleCopyFromId(null);
@@ -650,7 +649,7 @@ export default function OkrsHierarchyTab({ onCycleCreated }: OkrsHierarchyTabPro
           <Button
             variant="destructive-secondary"
             size="md"
-            iconLeading={<Flag size={16} strokeWidth={2} />}
+            iconLeading={<Icon name="flag-01" size={16} strokeWidth={2} />}
             onClick={() => setCloseConfirmOpen(true)}
             disabled={isCycleClosed}
           >
@@ -694,7 +693,7 @@ export default function OkrsHierarchyTab({ onCycleCreated }: OkrsHierarchyTabPro
   const toolbarMarkup = (
     <div className={`${hierarchyStyles.toolbar} ${hierarchyStyles.toolbarNova} ${isCycleClosed ? hierarchyStyles.dimmed : ''}`.trim().replace(/\s+/g, ' ')}>
       <div className={hierarchyStyles.toolbarSearchWrapper}>
-        <Search size={16} className={hierarchyStyles.toolbarSearchIcon} aria-hidden="true" />
+        <Icon name="search-md" size={16} className={hierarchyStyles.toolbarSearchIcon} aria-hidden="true" />
         <input
           type="search"
           className={hierarchyStyles.toolbarSearchInput}
@@ -712,7 +711,7 @@ export default function OkrsHierarchyTab({ onCycleCreated }: OkrsHierarchyTabPro
           <Button
             variant={smartFilterCount > 0 ? 'primary' : 'secondary'}
             size="md"
-            iconLeading={<Funnel size={16} strokeWidth={2} />}
+            iconLeading={<Icon name="filter-funnel-01" size={16} strokeWidth={2} />}
           >
             {/* O contador vive no rótulo · o recorte não tem chip próprio na toolbar
                 (seriam onze), então é aqui que ele anuncia que está escondendo coisa. */}
@@ -753,7 +752,7 @@ export default function OkrsHierarchyTab({ onCycleCreated }: OkrsHierarchyTabPro
         <Button
           variant="primary"
           size="md"
-          iconLeading={<Plus size={16} strokeWidth={2} />}
+          iconLeading={<Icon name="plus" size={16} strokeWidth={2} />}
           onClick={() => {
             if (isCycleClosed) {
               requestBlocked();

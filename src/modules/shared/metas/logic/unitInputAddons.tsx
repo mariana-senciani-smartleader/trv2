@@ -1,5 +1,5 @@
+import { Icon } from '@smartleader/ui';
 import type { ReactNode } from 'react';
-import { Hash } from 'lucide-react';
 
 interface UnitAddons {
   iconLeading?: ReactNode;
@@ -20,5 +20,5 @@ const CURRENCY_UNITS = new Set(['R$', 'U$']);
 export function unitInputAddons(unit: string): UnitAddons {
   if (CURRENCY_UNITS.has(unit)) return { prefix: unit };
   if (unit === '%') return { suffix: '%' };
-  return { iconLeading: <Hash size={16} />, suffix: unit || undefined };
+  return { iconLeading: <Icon name="hash-01" size={16} />, suffix: unit || undefined };
 }

@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { ChevronDown, EyeOff, Flag, KeyRound, Plus, Trash2 } from 'lucide-react';
-import { DropdownMenu, Tooltip } from '@smartleader/ui';
+import { DropdownMenu, Icon, Tooltip } from '@smartleader/ui';
 import type { KeyResult, OKR } from '../../types';
 import { calculateKRProgress, krTreeHasSurplus } from '../../logic/progress';
 import { isKrComplete } from '../../logic/completeness';
@@ -184,7 +183,7 @@ export default function TreeKrRow({
           }
         }}
       >
-        <KeyRound size={15} strokeWidth={2} className={styles.krIcon} aria-hidden="true" />
+        <Icon name="key-02" size={15} strokeWidth={2} className={styles.krIcon} aria-hidden="true" />
         <div className={styles.krText}>
           <p className={styles.krTitle} title={kr.title}>
             {truncate(kr.title, KR_TITLE_MAX_DISPLAY)}
@@ -195,13 +194,13 @@ export default function TreeKrRow({
               {hasSurplus && <SurplusBadge variant={progress > 100 ? 'source' : 'contains'} />}
               {isClosedOnly && (
                 <span className={styles.closedBadge}>
-                  <Flag size={10} strokeWidth={2.2} aria-hidden="true" />
+                  <Icon name="flag-01" size={10} strokeWidth={2.2} aria-hidden="true" />
                   Encerrado
                 </span>
               )}
               {isExcludedOnly && (
                 <span className={styles.excludedBadge}>
-                  <Trash2 size={10} strokeWidth={2.2} aria-hidden="true" />
+                  <Icon name="trash-02" size={10} strokeWidth={2.2} aria-hidden="true" />
                   Excluído
                 </span>
               )}
@@ -209,7 +208,7 @@ export default function TreeKrRow({
               {kr.restricted && (
                 <Tooltip text="Visibilidade restrita" side="top">
                   <span className={styles.krMeta} style={{ display: 'inline-flex', cursor: 'help' }}>
-                    <EyeOff size={12} aria-label="Visibilidade restrita" />
+                    <Icon name="eye-off" size={12} aria-label="Visibilidade restrita" />
                   </span>
                 </Tooltip>
               )}
@@ -225,7 +224,7 @@ export default function TreeKrRow({
                 side="top"
               >
                 <span className={styles.krMeta} style={{ display: 'inline-flex', cursor: 'help' }}>
-                  <EyeOff size={12} aria-label="Contém sub-KRs restritos" />
+                  <Icon name="eye-off" size={12} aria-label="Contém sub-KRs restritos" />
                 </span>
               </Tooltip>
             )}
@@ -239,9 +238,9 @@ export default function TreeKrRow({
                 toggleKrSelection(kr.id);
               }}
             >
-              <KeyRound size={11} strokeWidth={2} aria-hidden="true" />
+              <Icon name="key-02" size={11} strokeWidth={2} aria-hidden="true" />
               {allChildren.length} {allChildren.length === 1 ? 'sub-KR' : 'sub-KRs'}
-              <ChevronDown size={11} strokeWidth={2} className={styles.subToggleChevron} aria-hidden="true" />
+              <Icon name="chevron-down" size={11} strokeWidth={2} className={styles.subToggleChevron} aria-hidden="true" />
             </button>
           </div>
         )}
@@ -320,7 +319,7 @@ export default function TreeKrRow({
                 }
               }}
             >
-              <KeyRound size={13} strokeWidth={2} className={styles.krChildIcon} aria-hidden="true" />
+              <Icon name="key-02" size={13} strokeWidth={2} className={styles.krChildIcon} aria-hidden="true" />
               <div className={styles.krChildText}>
                 <p className={styles.krChildTitle} title={child.title}>
                   {truncate(child.title, KR_TITLE_MAX_DISPLAY)}
@@ -335,13 +334,13 @@ export default function TreeKrRow({
                     {childProgress > 100 && <SurplusBadge variant="source" />}
                     {childClosedOnly && (
                       <span className={styles.closedBadge}>
-                        <Flag size={10} strokeWidth={2.2} aria-hidden="true" />
+                        <Icon name="flag-01" size={10} strokeWidth={2.2} aria-hidden="true" />
                         Encerrado
                       </span>
                     )}
                     {childExcludedOnly && (
                       <span className={styles.excludedBadge}>
-                        <Trash2 size={10} strokeWidth={2.2} aria-hidden="true" />
+                        <Icon name="trash-02" size={10} strokeWidth={2.2} aria-hidden="true" />
                         Excluído
                       </span>
                     )}
@@ -349,7 +348,7 @@ export default function TreeKrRow({
                     {child.restricted && (
                       <Tooltip text="Visibilidade restrita" side="top">
                         <span className={styles.krMeta} style={{ display: 'inline-flex', cursor: 'help' }}>
-                          <EyeOff size={12} aria-label="Visibilidade restrita" />
+                          <Icon name="eye-off" size={12} aria-label="Visibilidade restrita" />
                         </span>
                       </Tooltip>
                     )}
@@ -398,7 +397,7 @@ export default function TreeKrRow({
           className={`${styles.createRow} ${styles.createSubKr}`}
           onClick={guardWrite(() => setCreatingChild(true))}
         >
-          <Plus size={14} strokeWidth={2} aria-hidden="true" />
+          <Icon name="plus" size={14} strokeWidth={2} aria-hidden="true" />
           Criar sub-KR
         </button>
       )}

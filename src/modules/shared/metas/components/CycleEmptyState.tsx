@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { Plus } from 'lucide-react';
-import { Button } from '@smartleader/ui';
+import { Button, Icon } from '@smartleader/ui';
 import { useMetasViewProfile } from '../../../../hooks/useMetasViewProfile';
 import CycleProgressRing from './CycleProgressRing';
 import CycleFormModal from './modals/CycleFormModal';
@@ -38,7 +37,7 @@ export default function CycleEmptyState({ onCreated }: CycleEmptyStateProps) {
         <Button
           variant="primary"
           size="md"
-          iconLeading={<Plus size={16} strokeWidth={2} />}
+          iconLeading={<Icon name="plus" size={16} strokeWidth={2} />}
           onClick={() => setCycleModalOpen(true)}
         >
           Criar ciclo

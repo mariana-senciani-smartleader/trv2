@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ChevronDown, Type } from 'lucide-react';
-import { Button, Input, Modal } from '@smartleader/ui';
+import { Button, Icon, Input, Modal } from '@smartleader/ui';
 import { useMetas } from '../../../../../hooks/useMetas';
 import MetasPeriodPicker, { type DateRange } from '../MetasPeriodPicker';
 import SiaTextarea from '../SiaTextarea';
@@ -125,7 +124,7 @@ function CycleFormBody({
       <Input
         label="Nome"
         required
-        iconLeading={<Type size={16} />}
+        iconLeading={<Icon name="type-01" size={16} />}
         value={name}
         onChange={e => {
           setName(e.target.value);
@@ -164,7 +163,7 @@ function CycleFormBody({
             onClick={() => setShowVersions(v => !v)}
             aria-expanded={showVersions}
           >
-            <ChevronDown
+            <Icon name="chevron-down"
               size={16}
               strokeWidth={2}
               className={formStyles.collapsibleChevron}

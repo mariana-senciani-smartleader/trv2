@@ -1,5 +1,4 @@
-import { Avatar, Button, Modal, ProgressBar, Tag } from '@smartleader/ui';
-import { ChevronRight } from 'lucide-react';
+import { Avatar, Button, Icon, Modal, ProgressBar, Tag } from '@smartleader/ui';
 import type { KeyResult, OKR } from '../../types';
 import { calculateOKRProgress, okrTreeHasSurplus } from '../../logic/progress';
 import { getAvatarUrl } from '../../logic/avatars';
@@ -113,7 +112,7 @@ function OkrDetailModalV7Body({
                 }
               >
                 {depth > 0 && (
-                  <ChevronRight
+                  <Icon name="chevron-right"
                     size={14}
                     strokeWidth={2}
                     className={krStyles.detailBreadcrumbChevron}
