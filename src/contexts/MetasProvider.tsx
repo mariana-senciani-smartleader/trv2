@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { MetasContext } from './MetasContext';
 import type {
   CheckIn,
@@ -115,11 +115,34 @@ function recomputeParents(krs: KeyResult[]): KeyResult[] {
   });
 }
 
+/**
+ * Estado do protótipo · vive FORA do componente pra sobreviver ao desmonte.
+ *
+ * Até 25/10/2026 este provider envolvia o `<App />` em `main.tsx` e nunca desmontava.
+ * Ele desceu pra dentro do `OkrsModule` (revisão de DS do Bruno · estado de um módulo
+ * não monta no app inteiro) e passou a montar e desmontar junto com a rota
+ * `/goals/okrs` · sem este cache, ir pro Início e voltar apagaria todo OKR, KR e
+ * check-in criados na sessão. Escopo de sessão, igual a antes: reseta no refresh e
+ * não vai pro localStorage.
+ *
+ * Escrever no cache DURANTE o render é o mesmo padrão latest-ref já usado aqui
+ * (`cyclesRef.current = cycles`) · idempotente, não dispara re-render e sobrevive ao
+ * render duplo do StrictMode. Os `useState` continuam literais de propósito: com um
+ * hook próprio o `react-hooks/exhaustive-deps` deixa de reconhecer os setters como
+ * estáveis e acusa 37 deps faltando.
+ */
+const sessionState: Record<string, unknown> = {};
+
+/** Valor guardado da sessão, ou o inicial na primeira montagem. */
+function restore<T>(key: string, initial: () => T): T {
+  return key in sessionState ? (sessionState[key] as T) : initial();
+}
+
 export function MetasProvider({ children }: { children: ReactNode }) {
-  const [cycles, setCycles] = useState<Cycle[]>(mockCycles);
-  const [okrs, setOkrs] = useState<OKR[]>(mockOKRs);
-  const [krs, setKrs] = useState<KeyResult[]>(() => recomputeParents(mockKRs));
-  const [checkIns, setCheckIns] = useState<CheckIn[]>(mockCheckIns);
+  const [cycles, setCycles] = useState<Cycle[]>(() => restore('cycles', () => mockCycles));
+  const [okrs, setOkrs] = useState<OKR[]>(() => restore('okrs', () => mockOKRs));
+  const [krs, setKrs] = useState<KeyResult[]>(() => restore('krs', () => recomputeParents(mockKRs)));
+  const [checkIns, setCheckIns] = useState<CheckIn[]>(() => restore('checkIns', () => mockCheckIns));
   // Configurações de notificação de check-in (Admin · Configurações) · a tela de
   // settings commita aqui no Salvar; o detalhe do KR lê pra montar o tooltip.
   // Config global · papéis autorizados a editar KR (Admin · Configurações). Default
@@ -132,13 +155,13 @@ export function MetasProvider({ children }: { children: ReactNode }) {
    * os mesmos e nenhum consumidor precisou mudar. Só a aba de Configurações sabe que
    * existem dois níveis, porque é ela que escolhe em qual escrever.
    */
-  const [accountSettings, setAccountSettings] = useState<UnitSettings>(DEFAULT_UNIT_SETTINGS);
-  const [unitOverrides, setUnitOverrides] = useState<UnitSettingsOverrides>({});
+  const [accountSettings, setAccountSettings] = useState<UnitSettings>(() => restore('accountSettings', () => DEFAULT_UNIT_SETTINGS));
+  const [unitOverrides, setUnitOverrides] = useState<UnitSettingsOverrides>(() => restore('unitOverrides', () => ({})));
   /* Delegação de configuração ao Administrador comum · vive SÓ no nível da conta e
      nunca em `UnitSettings`. Se fosse overridável por unidade, o Admin comum poderia
      se religar sozinho e a chave deixaria de ser uma chave. Nasce LIGADA porque é
      assim que o perfil foi introduzido · desligar é o ato deliberado. */
-  const [unitAdminCanConfigure, setUnitAdminCanConfigure] = useState(true);
+  const [unitAdminCanConfigure, setUnitAdminCanConfigure] = useState(() => restore('unitAdminCanConfigure', () => true));
 
   const { currentProfile } = useProfile();
   /* Unidade de quem ESTÁ OLHANDO · o Admin da conta não tem uma, e por isso lê o
@@ -202,25 +225,25 @@ export function MetasProvider({ children }: { children: ReactNode }) {
      fixo de 7 dias a partir do início do ciclo, então um ciclo que abria numa quarta
      produzia "semanas" de quarta a terça. Efeito imediato (sem Salvar), como as outras
      configs de exibição. */
-  const [weekConfig, setWeekConfig] = useState<WeekConfig>(DEFAULT_WEEK_CONFIG);
+  const [weekConfig, setWeekConfig] = useState<WeekConfig>(() => restore('weekConfig', () => DEFAULT_WEEK_CONFIG));
   /* Comentários de análise já lidos · chave `${persona}::${commentId}` (leitura é
      por pessoa). Marcado ao expandir o check-in · in-memory no protótipo. */
-  const [readCommentEntries, setReadCommentEntries] = useState<Set<string>>(() => new Set());
+  const [readCommentEntries, setReadCommentEntries] = useState<Set<string>>(() => restore('readCommentEntries', () => new Set<string>()));
   /* Check-ins já abertos (expandidos) por persona · chave `${persona}::${checkInId}`.
      Sinaliza ao gestor/Admin, no consolidado, o que ainda falta revisar. In-memory. */
-  const [seenCheckinEntries, setSeenCheckinEntries] = useState<Set<string>>(() => new Set());
-  const [activeCycleId, setActiveCycleId] = useState<string>(mockCycles[0]?.id ?? '');
+  const [seenCheckinEntries, setSeenCheckinEntries] = useState<Set<string>>(() => restore('seenCheckinEntries', () => new Set<string>()));
+  const [activeCycleId, setActiveCycleId] = useState<string>(() => restore('activeCycleId', () => mockCycles[0]?.id ?? ''));
   /* Ciclos escondidos só do dropdown de seleção · NÃO afeta os dados nem o relatório. */
-  const [hiddenDropdownCycleIds, setHiddenDropdownCycleIds] = useState<Set<string>>(new Set());
+  const [hiddenDropdownCycleIds, setHiddenDropdownCycleIds] = useState<Set<string>>(() => restore('hiddenDropdownCycleIds', () => new Set<string>()));
   /* Ciclos excluídos (soft-delete) · somem do dropdown E dos cálculos, mas permanecem
      no estado · espelha o "fica no banco pro histórico" (versionamento real é HU). */
-  const [deletedCycleIds, setDeletedCycleIds] = useState<Set<string>>(new Set());
+  const [deletedCycleIds, setDeletedCycleIds] = useState<Set<string>>(() => restore('deletedCycleIds', () => new Set<string>()));
   /* OKRs excluídos (soft-delete) · somem de toda a interface e dos cálculos, mas
      permanecem no estado · recuperáveis no backend (card OKR V2 · CRUD de OKR). */
-  const [deletedOkrIds, setDeletedOkrIds] = useState<Set<string>>(new Set());
+  const [deletedOkrIds, setDeletedOkrIds] = useState<Set<string>>(() => restore('deletedOkrIds', () => new Set<string>()));
   /* Data simulada · controla ativação por data (standby → ativo · Cen. 18) e
      auto-encerramento de sobreposição (Cen. 19). Reseta no refresh, como todo o estado. */
-  const [simulatedToday, setSimulatedToday] = useState<string>(() => new Date().toISOString());
+  const [simulatedToday, setSimulatedToday] = useState<string>(() => restore('simulatedToday', () => new Date().toISOString()));
 
   const advanceSimulatedDays = useCallback((days: number) => {
     setSimulatedToday(prev => new Date(new Date(prev).getTime() + days * DAY_MS).toISOString());
@@ -232,7 +255,35 @@ export function MetasProvider({ children }: { children: ReactNode }) {
 
   /* Log de auditoria de ciclo (card · DoD "criar/editar/excluir/copiar/encerrar
      registrados em log") · mais recente primeiro. In-memory · reseta no refresh. */
-  const [cycleAuditLog, setCycleAuditLog] = useState<CycleAuditEntry[]>([]);
+  const [cycleAuditLog, setCycleAuditLog] = useState<CycleAuditEntry[]>(() => restore('cycleAuditLog', () => []));
+
+  /* Espelha tudo no cache de sessão · ver a nota do `sessionState` no topo. Um bloco
+     só, logo abaixo das declarações, pra a lista de estados preservados caber numa
+     olhada: estado novo que precise sobreviver ao desmonte entra aqui também.
+
+     Em efeito e não em render porque escrever num objeto de módulo durante o render é
+     impuro (e a regra `react-hooks/immutability` acusa). Sem array de deps de propósito:
+     o que se quer é "depois de todo commit, fotografa o estado" · listar as 16 deps
+     diria a mesma coisa com mais ruído e um convite a esquecer uma. O efeito só copia
+     referências, não aloca nada. */
+  useEffect(() => {
+    sessionState.cycles = cycles;
+    sessionState.okrs = okrs;
+    sessionState.krs = krs;
+    sessionState.checkIns = checkIns;
+    sessionState.accountSettings = accountSettings;
+    sessionState.unitOverrides = unitOverrides;
+    sessionState.unitAdminCanConfigure = unitAdminCanConfigure;
+    sessionState.weekConfig = weekConfig;
+    sessionState.readCommentEntries = readCommentEntries;
+    sessionState.seenCheckinEntries = seenCheckinEntries;
+    sessionState.activeCycleId = activeCycleId;
+    sessionState.hiddenDropdownCycleIds = hiddenDropdownCycleIds;
+    sessionState.deletedCycleIds = deletedCycleIds;
+    sessionState.deletedOkrIds = deletedOkrIds;
+    sessionState.simulatedToday = simulatedToday;
+    sessionState.cycleAuditLog = cycleAuditLog;
+  });
 
   /* Refs "último valor" pra registrar auditoria sem inflar as deps das mutações: o
      nome do ciclo (lookup por id) e a data simulada (timestamp do evento). Atualizar

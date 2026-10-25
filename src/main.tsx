@@ -22,9 +22,6 @@ import { NewsPopProvider } from './contexts/NewsPopProvider';
 import { NotificationCentralProvider } from './contexts/NotificationCentralProvider';
 import { OnboardingProvider } from './contexts/OnboardingProvider';
 import { SiaBridge } from './contexts/SiaBridge';
-import { MetasProvider } from './contexts/MetasProvider';
-import { MetasLeaderViewProvider } from './contexts/MetasLeaderViewProvider';
-import { MetasCustomUnitsProvider } from './contexts/MetasCustomUnitsProvider';
 import { VisibilityFlagsProvider } from './modules/shared/hierarquia/context/VisibilityFlagsProvider';
 import App from './App.tsx';
 
@@ -50,16 +47,7 @@ createRoot(document.getElementById('root')!).render(
                                   quando o módulo está OFF. Persiste em localStorage. */}
                               <VisibilityFlagsProvider>
                                 <SiaBridge>
-                                  {/* Metas mais internos · o MetasProvider fica FORA do
-                                      MetasLeaderViewProvider de propósito (ele lê o perfil
-                                      direto, sem passar pelo leaderView). Não reordenar. */}
-                                  <MetasProvider>
-                                    <MetasLeaderViewProvider>
-                                      <MetasCustomUnitsProvider>
-                                        <App />
-                                      </MetasCustomUnitsProvider>
-                                    </MetasLeaderViewProvider>
-                                  </MetasProvider>
+                                  <App />
                                 </SiaBridge>
                               </VisibilityFlagsProvider>
                             </OnboardingProvider>
