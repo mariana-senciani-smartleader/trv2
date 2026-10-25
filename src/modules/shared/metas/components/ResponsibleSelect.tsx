@@ -1,9 +1,8 @@
 import { useEffect, useId, useRef } from 'react';
-import { Avatar, Icon, Select } from '@smartleader/ui';
-import { COLLABORATORS } from '../logic/collaborators';
+import { AvatarLabelGroup, Icon, Select } from '@smartleader/ui';
+import { COLLABORATORS, getCollaboratorMeta } from '../logic/collaborators';
 import { getAvatarUrl } from '../logic/avatars';
 import { getInitials } from '../logic/format';
-import styles from '../styles/select.module.css';
 
 interface ResponsibleSelectProps {
   value: string;
@@ -69,18 +68,29 @@ export default function ResponsibleSelect({
     };
   }, [onClose]);
 
-  const options = COLLABORATORS.map(name => ({
-    value: name,
-    label: (
-      <span className={styles.optionPerson}>
-        <Avatar size="xs" src={getAvatarUrl(name)} initials={getInitials(name)} alt={name} />
-        {name}
-      </span>
-    ),
-    /* O trigger é um input · sem isto ele fica vazio, porque o label é ReactNode. */
-    triggerText: name,
-    searchText: name,
-  }));
+  const options = COLLABORATORS.map(name => {
+    const meta = getCollaboratorMeta(name);
+    const cargoSetor = meta ? `${meta.role} · ${meta.sector}` : undefined;
+    return {
+      value: name,
+      /* Mesma anatomia do card de identidade logo abaixo do campo
+         (`ResponsibleIdentity`) · avatar, nome, cargo · setor. Só o nome não basta
+         pra escolher: há homônimo de cargo na lista e o setor do KR sai daqui. */
+      label: (
+        <AvatarLabelGroup
+          size="sm"
+          src={getAvatarUrl(name)}
+          initials={getInitials(name)}
+          title={name}
+          supportingText={cargoSetor}
+        />
+      ),
+      /* O trigger é um input · sem isto ele fica vazio, porque o label é ReactNode. */
+      triggerText: name,
+      /* Busca também por cargo e setor · "Marketing" acha quem é de Marketing. */
+      searchText: cargoSetor ? `${name} ${cargoSetor}` : name,
+    };
+  });
 
   return (
     <div ref={rootRef}>
