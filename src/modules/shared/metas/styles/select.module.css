@@ -7,82 +7,6 @@
   width: 100%;
 }
 
-.trigger {
-  display: inline-flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sl-spacing-md);
-  width: 100%;
-  height: 40px;
-  padding: 0 var(--sl-spacing-lg);
-  background-color: var(--sl-bg-primary);
-  border: 1px solid var(--sl-border-secondary);
-  border-radius: var(--sl-radius-md);
-  color: var(--sl-text-primary);
-  font-size: var(--sl-text-sm);
-  font-family: inherit;
-  cursor: pointer;
-  text-align: left;
-  transition: border-color 0.15s ease;
-}
-
-.trigger:hover:not(:disabled) {
-  border-color: var(--sl-border-primary);
-}
-
-.trigger:focus-visible {
-  outline: 2px solid var(--sl-brand-500);
-  outline-offset: 1px;
-  border-color: var(--sl-brand-500);
-}
-
-/* Modo searchable · o trigger vira wrapper de um input. Foco no input acende a
-   borda igual ao focus do botão. */
-.trigger:focus-within {
-  outline: 2px solid var(--sl-brand-500);
-  outline-offset: 1px;
-  border-color: var(--sl-brand-500);
-}
-
-.searchInput {
-  flex: 1;
-  min-width: 0;
-  border: 0;
-  background: transparent;
-  color: var(--sl-text-primary);
-  font-size: var(--sl-text-sm);
-  font-family: inherit;
-  padding: 0;
-  outline: none;
-}
-
-.searchInput::placeholder {
-  color: var(--sl-text-placeholder);
-}
-
-.searchInput:disabled {
-  cursor: not-allowed;
-  color: var(--sl-text-placeholder);
-}
-
-/* Empty state da busca · "Nenhum resultado". */
-.emptyState {
-  list-style: none;
-  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
-  color: var(--sl-text-placeholder);
-  font-size: var(--sl-text-sm);
-}
-
-.trigger:disabled {
-  background-color: var(--sl-bg-secondary);
-  color: var(--sl-text-placeholder);
-  cursor: not-allowed;
-}
-
-.placeholder {
-  color: var(--sl-text-placeholder);
-}
-
 .menu {
   position: absolute;
   top: calc(100% + 4px);
@@ -98,27 +22,6 @@
   padding: var(--sl-spacing-xs);
   list-style: none;
   margin: 0;
-}
-
-.option {
-  display: flex;
-  align-items: center;
-  width: 100%;
-  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
-  background: transparent;
-  border: 0;
-  border-radius: var(--sl-radius-sm);
-  color: var(--sl-text-primary);
-  font-size: var(--sl-text-sm);
-  font-family: inherit;
-  cursor: pointer;
-  text-align: left;
-  transition: background-color 0.1s ease;
-}
-
-.option:hover,
-.option[aria-selected='true'] {
-  background-color: var(--sl-bg-secondary);
 }
 
 /* Option de pessoa · avatar + nome (combobox de Responsável). */
@@ -142,30 +45,6 @@
 .optionPerson:hover,
 .optionPerson[aria-selected='true'] {
   background-color: var(--sl-bg-secondary);
-}
-
-.separator {
-  list-style: none;
-  height: 1px;
-  margin: var(--sl-spacing-xs) 0;
-  background-color: var(--sl-border-secondary);
-  opacity: 0.6;
-}
-
-/* Linha de option com ação de remover (X) · unidade customizada do Admin. */
-.optionRow {
-  display: flex;
-  align-items: center;
-}
-
-.optionRow > .option {
-  flex: 1;
-  min-width: 0;
-}
-
-.option[aria-selected='true'] {
-  color: var(--sl-brand-700);
-  font-weight: 500;
 }
 
 [data-theme='dark'] .menu {

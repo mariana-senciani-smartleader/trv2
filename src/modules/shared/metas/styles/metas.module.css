@@ -122,21 +122,6 @@
   white-space: nowrap;
 }
 
-.toastWrap {
-  position: fixed;
-  top: var(--sl-spacing-3xl);
-  right: var(--sl-spacing-3xl);
-  z-index: 1100;
-  pointer-events: none;
-}
-
-.toastWrap > * {
-  pointer-events: auto;
-  min-width: 280px;
-  max-width: 420px;
-  animation: metasToastEnter 0.2s ease-out;
-}
-
 @keyframes metasToastEnter {
   from {
     opacity: 0;

@@ -2,70 +2,6 @@
    KR rows, subsection header, mini progress, KR expanded panel
    ============================================================ */
 
-/* KR row */
-.krRow {
-  display: grid;
-  grid-template-columns: 1fr 100px 260px 40px;
-  align-items: center;
-  gap: var(--sl-spacing-xl);
-  padding: var(--sl-spacing-lg) var(--sl-spacing-xl);
-  cursor: pointer;
-  transition: background-color 0.15s ease;
-}
-
-.krRow:hover {
-  background-color: var(--sl-bg-secondary);
-}
-
-/* V2 · .krRow interno acompanha o radius do wrapper · sem isso o bg
-   de :hover / .krRowSelected pinta um retângulo que clipa os cantos.
-   Padrão idêntico ao .okrCardHeader em hierarchy.module.css. */
-.krRowCardV2 .krRow {
-  border-top-left-radius: var(--sl-radius-xl);
-  border-top-right-radius: var(--sl-radius-xl);
-}
-
-.krRowCardV2 .krRow:last-child {
-  border-bottom-left-radius: var(--sl-radius-xl);
-  border-bottom-right-radius: var(--sl-radius-xl);
-}
-
-.krIcon {
-  width: 16px;
-  height: 16px;
-  flex-shrink: 0;
-}
-
-.krTitle {
-  font-size: var(--sl-text-sm);
-  color: var(--sl-text-secondary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  margin: 0;
-}
-
-.krMeta {
-  font-size: var(--sl-text-xs);
-  color: var(--sl-text-quaternary);
-  margin: 2px 0 0;
-}
-
-/* Meta row do KR · pill de Superávit + contagem de filhos / badges, tudo INLINE numa
-   linha só abaixo do título (mesmo padrão da meta row do OKR de Org). Zera as margens
-   próprias dos filhos pra alinhar no centro do flex. */
-.krMetaRow {
-  display: flex;
-  align-items: center;
-  gap: var(--sl-spacing-sm);
-  margin-top: 4px;
-}
-
-.krMetaRow .krMeta,
-.krMetaRow .restrictedBadge {
-  margin-top: 0;
-}
-
 /* Mini progress */
 .miniProgress {
   display: flex;
@@ -205,11 +141,6 @@
   min-width: 64px;
 }
 
-.typeRow {
-  font-size: var(--sl-text-xs);
-  color: var(--sl-text-quaternary);
-}
-
 /* History collapsible */
 .historyToggle {
   display: inline-flex;
@@ -242,18 +173,6 @@
   flex-direction: column;
   gap: var(--sl-spacing-xs);
   margin-top: var(--sl-spacing-md);
-}
-
-.historyItem {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
-  gap: var(--sl-spacing-lg);
-  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
-  border-radius: var(--sl-radius-sm);
-  border: 1px solid var(--sl-border-secondary);
-  background-color: var(--sl-bg-primary);
-  font-size: var(--sl-text-xs);
 }
 
 .historyDate {
@@ -626,17 +545,6 @@
   font-weight: 600;
   color: var(--sl-text-secondary);
   font-variant-numeric: tabular-nums;
-}
-
-@media (max-width: 900px) {
-  .krRow {
-    grid-template-columns: 1fr auto;
-  }
-
-  .krRow > *:nth-child(2),
-  .krRow > *:nth-child(3) {
-    display: none;
-  }
 }
 
 /* KrDetailModalV7 · conteúdo flat sem card/box · só layout vertical */

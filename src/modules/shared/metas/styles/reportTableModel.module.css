@@ -84,10 +84,4 @@
   text-align: right;
 }
 
-/* Ações por row · lixeira + lápis. */
-.rowActions {
-  display: inline-flex;
-  gap: 2px;
-}
-
 /* Icon-button ao lado do CTA do card (abre o modal de visibilidade de colunas). */
