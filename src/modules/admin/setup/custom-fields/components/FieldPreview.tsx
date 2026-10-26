@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Checkbox, Icon, Input, SectionLabel, Select, type IconName } from '@smartleader/ui';
+import { Icon, Input, MultiselectField, Select, type IconName } from '@smartleader/ui';
 import type { FieldDraft } from '../rules/customFields';
 import type { FieldTypeId } from '../types';
 import styles from './FieldPreview.module.css';
@@ -38,23 +38,16 @@ export function FieldPreview({ draft }: { draft: FieldDraft }) {
     }
     if (draft.multiple) {
       return (
-        <div className={styles.group}>
-          <SectionLabel size="sm" title={label} required={draft.required} supportingText={hint} />
-          <div className={styles.checks}>
-            {options.map((option) => (
-              <Checkbox
-                key={option}
-                size="sm"
-                checked={multiple.includes(option)}
-                onChange={(checked) =>
-                  setMultiple((current) => (checked ? [...current, option] : current.filter((item) => item !== option)))
-                }
-              >
-                {option}
-              </Checkbox>
-            ))}
-          </div>
-        </div>
+        <MultiselectField
+          id="custom-field-preview-multiselect"
+          label={label}
+          required={draft.required}
+          hint={hint}
+          placeholder="Selecione as opções"
+          options={options.map((option) => ({ value: option, label: option }))}
+          value={multiple.filter((item) => options.includes(item))}
+          onChange={setMultiple}
+        />
       );
     }
     return (

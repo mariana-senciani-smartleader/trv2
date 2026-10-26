@@ -87,7 +87,7 @@ a prévia desce para depois do formulário.
 - **Opções de resposta** (Lista de opções): opções editáveis na ordem do perfil,
   mínimo 2, sem vazias nem repetidas; "Adicionar opção"; atalho "Preencher com
   Sim e Não"; chave "Permitir mais de uma resposta". Uma resposta vira Select no
-  perfil; várias viram checkboxes.
+  perfil; várias viram `MultiselectField` do DS.
 - **Preenchimento**: campo obrigatório. Não informado é o status de quem ainda
   não respondeu.
 - **Permissões**: seletor de acesso para **Líder** e **Colaborador** (Nenhum,

@@ -3,15 +3,3 @@
   font-size: var(--sl-text-sm);
   color: var(--sl-text-tertiary);
 }
-
-.group {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sl-spacing-md);
-}
-
-.checks {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sl-spacing-md);
-}
