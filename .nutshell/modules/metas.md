@@ -68,7 +68,10 @@ desatualizado.
 
 ## Template
 
-`public/templates/Template_Metas_SmartLeader_v2.xlsx` (arquivo real do card). Aba
+`public/templates/Template_Metas_SmartLeader.xlsx` (arquivo do card, renomeado de
+`..._v2.xlsx` em 26/10/2026). Linha 1 das duas abas traz a orientação de
+preenchimento de cada coluna/bloco, conferida com a validação real do backend
+(`GoalController@addGoal`). Aba
 **Metas** com header na **linha 2** e 42 colunas (`ID`, `ID_PAI`, `Emblema`,
 `Objetivo`, `Responsável`, `Tipo Meta`, `BSC`, ..., `Peso`, `Melhor-se`,
 `Range Min/Max`, interpolação, `JAN`..`DEZ`); aba **Lista** com os domínios dos

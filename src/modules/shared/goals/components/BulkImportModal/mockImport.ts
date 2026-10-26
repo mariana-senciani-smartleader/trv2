@@ -1,7 +1,7 @@
 /**
  * Mock da importação em massa · protótipo sem backend.
  *
- * O template real (`public/templates/Template_Metas_SmartLeader_v2.xlsx`) tem a
+ * O template real (`public/templates/Template_Metas_SmartLeader.xlsx`) tem a
  * aba "Metas" com header na linha 2 e 42 colunas, e a aba "Lista" com os
  * domínios. Os motivos abaixo são os que essas colunas realmente produzem, pra
  * o resultado não parecer inventado numa demo com o PO.
@@ -41,8 +41,8 @@ import type {
  *  PENDENTE COM O BACKEND: se o template passar a ser gerado por cliente (com
  *  responsáveis e objetivos daquele contrato já nos dropdowns), isto vira uma
  *  chamada com estado de carregando e ataca a causa dos erros de domínio. */
-export const TEMPLATE_PATH = '/templates/Template_Metas_SmartLeader_v2.xlsx';
-export const TEMPLATE_FILENAME = 'Template_Metas_SmartLeader_v2.xlsx';
+export const TEMPLATE_PATH = '/templates/Template_Metas_SmartLeader.xlsx';
+export const TEMPLATE_FILENAME = 'Template_Metas_SmartLeader.xlsx';
 
 /** Lista de destino · no sistema real vem da lista de onde o modal foi aberto. */
 export const GOAL_LIST_TARGET: GoalListTarget = {
