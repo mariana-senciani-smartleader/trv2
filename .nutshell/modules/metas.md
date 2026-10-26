@@ -69,13 +69,15 @@ desatualizado.
 ## Template
 
 `public/templates/Template_Metas_SmartLeader.xlsx` (arquivo do card, renomeado de
-`..._v2.xlsx` em 26/10/2026). Linha 1 das duas abas traz a orientação de
-preenchimento de cada coluna/bloco, conferida com a validação real do backend
-(`GoalController@addGoal`). Aba
+`..._v2.xlsx` em 26/10/2026). A linha 1 traz a orientação de preenchimento de
+cada coluna, conferida com a validação real do backend (`GoalController@addGoal`).
+A aba **Lista** saiu em 26/10/2026: nada na aba Metas dependia dela (as listas
+suspensas têm as opções inline) e ela era o de-para nome → id da carga manual,
+com ids de emblema e de listas de uma empresa específica. Quem resolve nome →
+registro na importação é o backend. Aba
 **Metas** com header na **linha 2** e 42 colunas (`ID`, `ID_PAI`, `Emblema`,
 `Objetivo`, `Responsável`, `Tipo Meta`, `BSC`, ..., `Peso`, `Melhor-se`,
-`Range Min/Max`, interpolação, `JAN`..`DEZ`); aba **Lista** com os domínios dos
-dropdowns. Primeira linha de dados é a **3** · os números de linha do relatório
+`Range Min/Max`, interpolação, `JAN`..`DEZ`). Primeira linha de dados é a **3** · os números de linha do relatório
 seguem isso.
 
 ## Lista de metas (reproducao da tela atual)

@@ -2,8 +2,9 @@
  * Mock da importação em massa · protótipo sem backend.
  *
  * O template real (`public/templates/Template_Metas_SmartLeader.xlsx`) tem a
- * aba "Metas" com header na linha 2 e 42 colunas, e a aba "Lista" com os
- * domínios. Os motivos abaixo são os que essas colunas realmente produzem, pra
+ * aba "Metas" com a orientação de preenchimento na linha 1, header na linha 2 e
+ * 42 colunas; os domínios das colunas de opção estão nas listas suspensas. Os
+ * motivos abaixo são os que essas colunas realmente produzem, pra
  * o resultado não parecer inventado numa demo com o PO.
  *
  * VOLUME REAL · o grupo de soma de pesos é gerado com dezenas de linhas de
@@ -112,7 +113,7 @@ function buildWeightSumGroup(rowCount: number, startLine: number): ImportIssueGr
   };
 }
 
-/* Coluna E (Responsável) · precisa casar com a aba "Lista". */
+/* Coluna E (Responsável) · precisa casar com um colaborador ativo do cadastro. */
 const OWNER_GROUP: ImportIssueGroup = {
   id: 'owner-not-found',
   outcome: 'error',
