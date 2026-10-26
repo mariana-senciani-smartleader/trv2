@@ -1,0 +1,53 @@
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+  padding-bottom: var(--sl-spacing-lg);
+  border-bottom: 1px solid var(--sl-border-secondary);
+}
+
+/* 36px = altura do botão `sm` do DS ao lado · o quadrado e o "Filtro Smart" fecham
+   a mesma linha, como no Smartleader atual. */
+.featuredIcon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-bg-secondary);
+  color: var(--sl-text-quaternary);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-lg);
+  font-weight: var(--sl-font-semibold);
+  line-height: 28px;
+  color: var(--sl-text-secondary);
+}
+
+.headerActions {
+  display: flex;
+  gap: var(--sl-spacing-lg);
+  margin-left: auto;
+}
+
+/* Relatório aberto · "Voltar" e o card logo abaixo do divisor do cabeçalho. */
+.report {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xl);
+  margin-top: var(--sl-spacing-xl);
+}
+
+.back {
+  display: flex;
+}
+
+/* As linhas são do ReportList (src/components/reports) · aqui só o respiro abaixo do cabeçalho. */
+.list {
+  margin-top: var(--sl-spacing-2xl);
+}

@@ -1,0 +1,112 @@
+.history {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xl);
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-spacing-lg);
+}
+
+.summary {
+  margin: 0;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  line-height: 20px;
+  color: var(--sl-text-tertiary);
+}
+
+.filter {
+  flex: 0 1 240px;
+  min-width: 180px;
+}
+
+/* Linha do tempo · traço vertical ligando os avatares. */
+.list {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xl);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sl-spacing-lg);
+}
+
+/* Liga o centro do avatar de 32px ao próximo item · some no último. */
+.item:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 36px;
+  bottom: calc(var(--sl-spacing-xl) * -1 + var(--sl-spacing-xs));
+  left: 15px;
+  width: 2px;
+  border-radius: var(--sl-radius-full);
+  background: var(--sl-border-secondary);
+}
+
+/* 32px = mesmo tamanho do avatar `sm`, pra linha do sistema alinhar com as pessoas. */
+.systemIcon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--sl-radius-full);
+  background: var(--sl-bg-secondary);
+  color: var(--sl-text-tertiary);
+}
+
+.content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--sl-spacing-xs);
+  min-width: 0;
+  padding-top: var(--sl-spacing-xs);
+}
+
+.text {
+  margin: 0;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  line-height: 20px;
+  color: var(--sl-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.item[data-system] .text {
+  color: var(--sl-text-tertiary);
+}
+
+.actor {
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.time {
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-xs);
+  line-height: 18px;
+  color: var(--sl-text-quaternary);
+}
+
+/* Partes importantes da frase (atividade, %, pessoas, datas) · pedido do Victor em
+   13/10/2026. Na linha do sistema o texto é mais apagado, o destaque acompanha. */
+.emphasis {
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.item[data-system] .emphasis {
+  color: var(--sl-text-secondary);
+}

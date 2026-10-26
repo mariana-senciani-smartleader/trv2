@@ -1,0 +1,155 @@
+/*
+ * Cabeçalho da pesquisa (`SurveyHeader`) · hero e cartão de abas · ESPELHO do
+ * `ModuleHeader` do DS (mesmos tokens e medidas de .hero, .heroContent, .leading,
+ * .titleRow e .tabsCard), mais a linha de metadados (Status, Cadência, Pulsos,
+ * Perguntas), que o componente não tem slot pra receber. A proposta do slot está em
+ * `.sml-ui-pending/2026-10-06-module-header-meta-slot.md` · quando publicar, este
+ * arquivo some e as duas telas (pesquisa ativa e construtor) passam a usar
+ * `<ModuleHeader meta={…} />`.
+ *
+ * Nada aqui mexe em classe de componente do pacote (invariante 12): é só a casca em
+ * volta de `Button`, `Badge`, `Tag` e `Tabs`.
+ */
+
+.hero {
+  margin: calc(var(--sl-spacing-4xl) * -1) calc(var(--sl-spacing-4xl) * -1) 0;
+  padding: var(--sl-spacing-3xl) var(--sl-spacing-4xl) var(--sl-spacing-6xl);
+  background-color: var(--sl-bg-primary);
+}
+
+.heroContent {
+  max-width: var(--sl-container-max-width);
+  margin: 0 auto;
+}
+
+.leading {
+  display: flex;
+  margin-bottom: var(--sl-spacing-xs);
+}
+
+/* Sem espaço pros botões (cinco na pesquisa ativa), eles descem pra linha de
+   baixo (alinhados à direita) em vez de espremer o título em duas linhas. */
+.titleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  min-width: 0;
+  font-family: var(--sl-font-family-display);
+  font-size: var(--sl-display-sm);
+  font-weight: var(--sl-font-semibold);
+  line-height: 38px;
+  color: var(--sl-text-secondary);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+/* Recuo de 12px em relação ao título, como no Smartleader atual. */
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: var(--sl-spacing-lg);
+  margin: var(--sl-spacing-lg) 0 0;
+  padding-left: var(--sl-spacing-lg);
+}
+
+.metaItem {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xs);
+  padding: 0 var(--sl-spacing-lg);
+}
+
+.metaItem:first-child {
+  padding-left: 0;
+}
+
+.metaItem + .metaItem {
+  border-left: 1px solid var(--sl-border-secondary);
+}
+
+.metaLabel {
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-medium);
+  line-height: 18px;
+  color: var(--sl-text-secondary);
+}
+
+/* 96px = largura mínima dos chips de Status e Cadência no Smartleader atual · o
+   grid estica o Tag até ela sem tocar no componente (item de grid ocupa a trilha). */
+.metaValue {
+  display: grid;
+  grid-template-columns: minmax(96px, max-content);
+  margin: 0;
+}
+
+/* Conteúdo dos dropdowns do Tag (o painel e o `role="listbox"` são do DS). */
+/* 240px = largura que cabe o período "16/03/2026 a 15/04/2026" sem quebrar. */
+.menu {
+  display: flex;
+  flex-direction: column;
+  min-width: 240px;
+}
+
+.menuOption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-spacing-md);
+  width: 100%;
+  padding: var(--sl-spacing-md);
+  border: none;
+  border-radius: var(--sl-radius-sm);
+  background: transparent;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  line-height: 20px;
+  color: var(--sl-text-secondary);
+  text-align: left;
+  cursor: pointer;
+}
+
+.menuOption:hover {
+  background: var(--sl-bg-secondary);
+}
+
+.menuOption:focus-visible {
+  outline: 2px solid var(--sl-brand-500);
+  outline-offset: -2px;
+}
+
+.menuOption[aria-selected='true'] {
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-primary);
+}
+
+.menuCheck {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--sl-brand-600);
+}
+
+.tabsCard {
+  max-width: var(--sl-container-max-width);
+  margin: calc(var(--sl-spacing-3xl) * -1) auto 0;
+}
+
+.tabsCardInner {
+  background-color: var(--sl-bg-primary);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+  padding: var(--sl-spacing-lg);
+}

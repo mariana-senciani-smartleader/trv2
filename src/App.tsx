@@ -1,5 +1,5 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
-import { Routes, Route, Navigate, useLocation } from 'react-router';
+import { Routes, Route, Navigate, useLocation, useParams } from 'react-router';
 import AppShell from './components/layout/AppShellConnector';
 import SuperAdminShell from './components/layout/superadmin/SuperAdminShell';
 import InicioModule from './modules/shared/inicio';
@@ -7,11 +7,15 @@ import HierarquiaModule from './modules/shared/hierarquia';
 import GoalsModule from './modules/shared/goals';
 import ProfileModule from './modules/shared/profile';
 import TeamModule from './modules/shared/team';
+import TurnoverModule from './modules/shared/turnover';
+import SurveysModule from './modules/shared/surveys';
 import SmartAppsModule from './modules/admin/smartapps';
 import TreinamentoModule from './modules/admin/treinamento';
 import UniversidadeCorporativaModule from './modules/admin/universidade-corporativa';
 import RecrutamentoModule from './modules/admin/recrutamento';
 import SmartboardingModule from './modules/admin/smartboarding';
+import PerformanceModule from './modules/admin/performance';
+import FeedbackModule from './modules/shared/feedback';
 import PdiModule from './modules/collaborator/pdi';
 import MarketplaceModule from './modules/collaborator/marketplace';
 import AdminMarketplaceModule from './modules/admin/marketplace';
@@ -30,8 +34,25 @@ import { MODULE_SLUGS, resolveUcStudioRoute } from './config/navigation/routes';
 import { useNavigation } from './hooks/useNavigation';
 
 /* Slugs com módulo próprio · não geram rota placeholder (têm <Route> explícito
-   abaixo · training/studio usam splat pras rotas internas). */
-const REAL_ROOTS = new Set(['home', 'org-chart', 'onboarding', 'smartapps', 'training', 'studio', 'goals']);
+   abaixo · training/studio usam splat pras rotas internas).
+ *
+ * ⚠️ UM SLUG POR LINHA, EM ORDEM ALFABÉTICA · não voltar pra lista numa linha só.
+ * Em linha única, todo módulo novo da main edita a MESMA linha que todo módulo
+ * novo de uma branch longa · esta linha sozinha conflitou três vezes na #22.
+ * Uma linha por slug deixa o git mesclar sem intervenção, e a ordem alfabética
+ * é a outra metade: sem ela todo mundo insere no fim e volta a colidir. */
+const REAL_ROOTS = new Set([
+  'feedback',
+  'goals',
+  'home',
+  'onboarding',
+  'org-chart',
+  'performance',
+  'smartapps',
+  'studio',
+  'surveys',
+  'training',
+]);
 
 /* Todo item de menu sem módulo dedicado renderiza o Início (preserva o default
    antigo do ModuleRouter), mas com URL própria · deep link e highlight do menu
@@ -61,9 +82,26 @@ function TrainingRoute() {
   return <TreinamentoModule />;
 }
 
+/* Desempenho · o admin gerencia os ciclos avaliativos (módulo com as abas do
+   legado, toda folha abre nele). Nos outros perfis, Avaliações é a Avaliação
+   Formal + PDI · líder = fluxo do Gestor (avaliando membro da equipe),
+   colaborador = Autoavaliação · e as demais folhas seguem no placeholder. O
+   líder ainda abre a dashboard da avaliação (`evaluations/:id/…`); o
+   colaborador não, como no Smartleader atual. */
+function PerformanceRoute() {
+  const { currentProfile } = useProfile();
+  const { '*': rest = '' } = useParams();
+  if (currentProfile === 'admin') return <PerformanceModule />;
+  if (rest === 'evaluations') {
+    return <PdiModule relation={currentProfile === 'leader' ? 'leader' : 'self'} />;
+  }
+  /* Gestor abre a dashboard da avaliação pelo "Acompanhar" da lista dele. */
+  if (currentProfile === 'leader' && rest.startsWith('evaluations/')) return <PerformanceModule viewer="leader" />;
+  return <InicioModule />;
+}
+
 /* Roteador de módulos · compartilhado pelo AppShell e pelo SuperAdminShell. */
 function ModuleRoutes() {
-  const { currentProfile } = useProfile();
   return (
     <Routes>
       <Route path="/" element={<Navigate to="/home" replace />} />
@@ -74,18 +112,18 @@ function ModuleRoutes() {
       <Route path="/goals" element={<GoalsModule />} />
       <Route path="/goals/:sub" element={<GoalsModule />} />
       <Route path="/team/employees" element={<TeamModule />} />
+      <Route path="/team/turnover" element={<TurnoverModule />} />
       <Route path="/team/org-chart" element={<HierarquiaModule />} />
       <Route path="/team/recruitment" element={<RecrutamentoModule />} />
       <Route path="/training/*" element={<TrainingRoute />} />
       <Route path="/studio/*" element={<UniversidadeCorporativaModule />} />
       <Route path="/onboarding" element={<SmartboardingModule />} />
+      {/* Pesquisas · só o relatório e-NPS "Resultados com comentários" por ora. */}
+      <Route path="/surveys/*" element={<SurveysModule />} />
       <Route path="/smartapps" element={<SmartAppsModule />} />
-      {/* Avaliação Formal + PDI (Desempenho). Líder = fluxo do Gestor
-          (avaliando membro da equipe); colaborador = Autoavaliação. */}
-      <Route
-        path="/performance/evaluations"
-        element={<PdiModule relation={currentProfile === 'leader' ? 'leader' : 'self'} />}
-      />
+      <Route path="/performance/*" element={<PerformanceRoute />} />
+      {/* Feedback · todos os perfis, abas do menu de cada um (módulo único, um assunto por pasta). */}
+      <Route path="/feedback/*" element={<FeedbackModule />} />
       <Route path="/gamification/marketplace" element={<MarketplaceRoute />} />
       {PLACEHOLDER_PATHS.map((path) => (
         <Route key={path} path={path} element={<InicioModule />} />

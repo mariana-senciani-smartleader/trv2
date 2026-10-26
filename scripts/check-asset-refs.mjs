@@ -24,7 +24,7 @@
  * Roda em `predev` e `prebuild`.
  */
 import { readdirSync, readFileSync, statSync, existsSync } from 'node:fs';
-import { join, extname, dirname } from 'node:path';
+import { join, extname, dirname, sep } from 'node:path';
 import { spawnSync } from 'node:child_process';
 
 const SOURCE_DIRS = ['src', 'public'];
@@ -68,7 +68,9 @@ for (const dir of SOURCE_DIRS) {
         continue;
       }
 
-      const onDisk = join('public', decodeURIComponent(ref));
+      /* `/` sempre · o `git check-ignore` não casa o caminho com `\` que o `join`
+         devolve no Windows, e toda ausência deliberada viraria quebra. */
+      const onDisk = join('public', decodeURIComponent(ref)).split(sep).join('/');
       if (!existsSync(onDisk)) {
         const line = source.slice(0, m.index).split('\n').length;
         missing.push({ file, line, ref, onDisk });
