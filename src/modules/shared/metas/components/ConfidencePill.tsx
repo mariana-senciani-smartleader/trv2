@@ -1,11 +1,18 @@
-import { Tooltip } from '@smartleader/ui';
-import type { KrConfidence } from '../types';
+import { Badge, Icon, Tooltip, type BadgeColor } from '@smartleader/ui';
+import type { ConfidenceLevel, KrConfidence } from '../types';
 import { confidenceOption } from '../logic/confidence';
 import { formatDateBR, truncate } from '../logic/format';
 import styles from '../styles/confidence.module.css';
 
 /** Justificativa longa vira tooltip · corta pra não virar um parágrafo flutuante. */
 const TOOLTIP_JUSTIFICATION_MAX = 160;
+
+/** Escala verde → âmbar → vermelho, nas paletas do `Badge`. */
+const LEVEL_COLOR: Record<ConfidenceLevel, BadgeColor> = {
+  high: 'success',
+  medium: 'warning',
+  low: 'error',
+};
 
 interface ConfidencePillProps {
   confidence: KrConfidence;
@@ -16,36 +23,41 @@ interface ConfidencePillProps {
   className?: string;
 }
 
-const LEVEL_CLASS = {
-  high: styles.high,
-  medium: styles.medium,
-  low: styles.low,
-} as const;
-
 /**
- * Pill de nível de confiança do KR · ícone + legenda, escala verde/âmbar/vermelho.
- * O tooltip carrega a justificativa e a assinatura (quem declarou e quando) · a pill
- * sozinha é o sinal rápido no card, o resto é sob demanda. Pra quem pode declarar,
- * ela é o atalho de edição: clicar reabre o modal (dentro do card, sem abrir o
+ * Selo de nível de confiança do KR · ícone + legenda, escala verde/âmbar/vermelho.
+ * O tooltip carrega a justificativa e a assinatura (quem declarou e quando) · o selo
+ * sozinho é o sinal rápido no card, o resto é sob demanda. Pra quem pode declarar,
+ * ele é o atalho de edição: clicar reabre o modal (dentro do card, sem abrir o
  * detalhe · por isso o clique para de propagar pra linha).
+ *
+ * É o `Badge` do DS em `pill-color`, que é a mesma receita que a pill própria
+ * desenhava à mão (fundo no tom 100, texto no `on-tint`, raio full) · a versão local
+ * saiu em 26/10/2026. O componente continua existindo porque o que ele resolve não é
+ * o desenho: é traduzir `KrConfidence` em cor, rótulo, ícone e tooltip assinado, e
+ * isso aparece em três lugares que precisam ler igual.
+ *
+ * O clicável é um `<button>` POR FORA do Badge · o Badge é um `<span>`, e pendurar
+ * `onClick` nele daria um alvo sem foco nem teclado. O botão não repinta nada do
+ * pacote, só zera a própria moldura.
  */
 export default function ConfidencePill({
   confidence,
   onClick,
   className = '',
 }: ConfidencePillProps) {
-  const { label, Icon } = confidenceOption(confidence.level);
+  const { label, icon } = confidenceOption(confidence.level);
   const signature = `${confidence.declaredBy} · ${formatDateBR(confidence.declaredAt)}`;
-  const pillClass = `${styles.confidencePill} ${LEVEL_CLASS[confidence.level]} ${
-    onClick ? styles.confidencePillAction : ''
-  } ${className}`
-    .replace(/\s+/g, ' ')
-    .trim();
-  const content = (
-    <>
-      <Icon size={11} strokeWidth={2.4} aria-hidden="true" />
+
+  const badge = (
+    <Badge
+      size="sm"
+      type="pill-color"
+      color={LEVEL_COLOR[confidence.level]}
+      icon="icon-leading"
+      iconLeading={<Icon name={icon} size={11} strokeWidth={2.4} />}
+    >
       {label}
-    </>
+    </Badge>
   );
 
   return (
@@ -63,7 +75,7 @@ export default function ConfidencePill({
       {onClick ? (
         <button
           type="button"
-          className={pillClass}
+          className={`${styles.pillButton} ${className}`.trim()}
           aria-label={`${label} · alterar nível de confiança`}
           onClick={event => {
             // A pill vive dentro da linha do KR (que abre o detalhe no clique) e
@@ -72,10 +84,10 @@ export default function ConfidencePill({
             onClick();
           }}
         >
-          {content}
+          {badge}
         </button>
       ) : (
-        <span className={pillClass}>{content}</span>
+        <span className={className || undefined}>{badge}</span>
       )}
     </Tooltip>
   );

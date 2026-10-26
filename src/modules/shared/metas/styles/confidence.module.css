@@ -1,64 +1,27 @@
-/* Nível de confiança · pill do card do KR e bloco do detalhe.
-   Mesma linguagem visual do SurplusBadge (pill arredondada, 10px, ícone à esquerda)
-   · muda só a escala de cor por nível. Token-only · dark-mode safe. */
-.confidencePill {
+/* Botão que embrulha o selo de confiança clicável · o desenho é do `Badge` do DS,
+   aqui só se zera a moldura do <button> pra ele não competir com a pílula. O `<button>`
+   existe porque o Badge é um <span>: pendurar onClick nele daria alvo sem foco nem
+   teclado. */
+.pillButton {
   display: inline-flex;
-  align-items: center;
-  gap: var(--sl-spacing-xs);
-  flex-shrink: 0;
-  padding: 2px var(--sl-spacing-sm);
-  border-radius: var(--sl-radius-full);
-  /* Borda transparente por padrão · a versão clicável só troca a cor, então o
-     tamanho da pill não muda entre o selo de status e o botão. */
-  border: 1px solid transparent;
-  font-size: var(--sl-text-xs);
-  font-weight: 600;
-  line-height: 16px;
-  white-space: nowrap;
-}
-
-/* Pill clicável (só no modal de detalhe) · a BORDA é o que diferencia do selo de
-   status do card, que é leitura pura. */
-.confidencePillAction {
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  color: inherit;
   cursor: pointer;
-  font-family: inherit;
+  flex-shrink: 0;
+  border-radius: var(--sl-radius-full);
   transition: filter 0.1s ease;
 }
 
-.confidencePillAction:hover {
+.pillButton:hover {
   filter: brightness(0.95);
 }
 
-.confidencePillAction:focus-visible {
+.pillButton:focus-visible {
   outline: 2px solid var(--sl-brand-500);
   outline-offset: 1px;
-}
-
-.high {
-  background-color: var(--sl-success-100);
-  color: var(--sl-success-700);
-}
-
-.confidencePillAction.high {
-  border-color: var(--sl-success-300);
-}
-
-.medium {
-  background-color: var(--sl-warning-100);
-  color: var(--sl-warning-700);
-}
-
-.confidencePillAction.medium {
-  border-color: var(--sl-warning-300);
-}
-
-.low {
-  background-color: var(--sl-error-100);
-  color: var(--sl-error-700);
-}
-
-.confidencePillAction.low {
-  border-color: var(--sl-error-300);
 }
 
 /* ─── Bloco de confiança no detalhe do KR ───

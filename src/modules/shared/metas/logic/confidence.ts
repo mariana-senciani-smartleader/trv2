@@ -1,4 +1,4 @@
-import { CircleAlert, CircleCheck, TriangleAlert, type LucideIcon } from 'lucide-react';
+import type { IconName } from '@smartleader/ui';
 import type { ConfidenceLevel, KeyResult, KrConfidence } from '../types';
 import { justificationContentError } from './justification';
 
@@ -11,7 +11,8 @@ export interface ConfidenceOption {
   value: ConfidenceLevel;
   /** Rótulo único · serve pro dropdown e pra pill do card (mesma palavra em todo lugar). */
   label: string;
-  Icon: LucideIcon;
+  /** Nome canônico do `Icon` do DS · a cor vem do contexto, não daqui. */
+  icon: IconName;
   /** Frase de apoio no dropdown · traduz o nível em expectativa de entrega. */
   hint: string;
 }
@@ -22,19 +23,19 @@ export const CONFIDENCE_OPTIONS: readonly ConfidenceOption[] = [
   {
     value: 'high',
     label: 'Confiança alta',
-    Icon: CircleCheck,
+    icon: 'check-circle',
     hint: 'A meta será atingida no ritmo atual.',
   },
   {
     value: 'medium',
     label: 'Confiança média',
-    Icon: CircleAlert,
+    icon: 'alert-circle',
     hint: 'A meta é atingível, mas depende de ajustes no ritmo.',
   },
   {
     value: 'low',
     label: 'Confiança baixa',
-    Icon: TriangleAlert,
+    icon: 'alert-triangle',
     hint: 'A meta está em risco e precisa de ação do gestor.',
   },
 ];

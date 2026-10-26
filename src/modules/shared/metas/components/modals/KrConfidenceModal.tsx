@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, CharCounter, Modal, Select } from '@smartleader/ui';
+import { Button, CharCounter, Icon, Modal, Select } from '@smartleader/ui';
 import type { ConfidenceLevel, KeyResult, KrConfidence } from '../../types';
 import {
   CONFIDENCE_JUSTIFICATION_MAX,
@@ -161,11 +161,11 @@ function KrConfidenceModalBody({
         triggerText={selected ? selected.label : undefined}
         iconLeading={
           selected ? (
-            <selected.Icon
+            <Icon
+              name={selected.icon}
               size={16}
               strokeWidth={2}
               className={ICON_CLASS[selected.value]}
-              aria-hidden="true"
             />
           ) : undefined
         }
@@ -174,11 +174,11 @@ function KrConfidenceModalBody({
           searchText: option.label,
           label: (
             <span className={styles.option}>
-              <option.Icon
+              <Icon
+                name={option.icon}
                 size={16}
                 strokeWidth={2}
                 className={ICON_CLASS[option.value]}
-                aria-hidden="true"
               />
               <span className={styles.optionText}>
                 <span className={styles.optionLabel}>{option.label}</span>
