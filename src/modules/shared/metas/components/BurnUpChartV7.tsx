@@ -61,11 +61,26 @@ function zoomDomain(values: number[]): { min: number; max: number } {
 }
 
 /**
- * V7 · réplica fiel do LineChart do DS (mesma fonte, espaçamento, tooltip,
- * crosshair e marcadores, via os mesmos tokens), mas com a linha Realizado
- * "desenhada" da esquerda pra direita ao longo da diagonal real
- * (stroke-dashoffset). Referência (azul, cheia 0→100%) e eixos ficam estáticos.
- * Respeita prefers-reduced-motion.
+ * Réplica fiel do LineChart do DS (mesma fonte, espaçamento, tooltip, crosshair e
+ * marcadores, via os mesmos tokens), mas com a linha Realizado "desenhada" da
+ * esquerda pra direita ao longo da diagonal real (stroke-dashoffset). Referência
+ * (azul, cheia 0→100%) e eixos ficam estáticos. Respeita prefers-reduced-motion.
+ *
+ * ⚠️ **Não migra pro `LineChart` do DS hoje** · analisado em 26/10/2026. Faltam três
+ * ganchos, e os três são bloqueantes:
+ *
+ * 1. **Clique no ponto.** Este gráfico É a navegação da Overview (ciclo → semana →
+ *    dia): clicar troca a lista de baixo, colapsa o bloco da semana e reescreve os
+ *    títulos. O `LineChart` não tem nenhuma API de clique.
+ * 2. **Domínio Y.** Ele deriva de `0..max`; a semana aberta vive entre 5% e 30%, e
+ *    num eixo 0-100 viram duas retas coladas · ver `zoomDomain` aqui embaixo.
+ * 3. **Posição X.** Ele distribui os rótulos uniformemente; aqui a posição sai do
+ *    DIA ACUMULADO, porque a primeira e a última semana do ciclo são parciais · é o
+ *    que faz a Referência ser a diagonal real e o clique acertar a semana certa.
+ *
+ * E o `ChartShell` (casca de grid/eixos/legenda) não é exportado, então não existe
+ * meio-termo de reusar o layout. Proposta em
+ * `.sml-ui-pending/2026-10-26-linechart-drilldown-e-dominio.md`.
  */
 export default function BurnUpChartV7({
   cycle,
