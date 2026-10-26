@@ -43,10 +43,16 @@ interface MonthPickerProps {
  * propósito · esconder o passado não explica por que ele não serve.
  *
  * Substituiu o `MetasPeriodPicker` (443 linhas, portal à mão) e depois o
- * `DatePicker` do DS, que resolve data única mas não tem como pintar a faixa do
- * mês · ver `.sml-ui-pending/`. Daqui pro DS só falta embalagem: o painel é o
- * `Popover` do pacote (portal, click-outside, Esc e posicionamento) e o campo é
- * o `Input`, então o que mora aqui é a grade.
+ * `DatePicker` do DS, que resolve data única mas não tem granularidade de mês nem
+ * como pintar a faixa. Daqui pro DS só falta embalagem: o painel é o `Popover` do
+ * pacote (portal, click-outside, Esc e posicionamento) e o campo é o `Input`,
+ * então o que mora aqui é a grade.
+ *
+ * ⚠️ **É interino.** A capacidade certa é PERÍODO no DS (intervalo + granularidade
+ * de mês), proposta em `.sml-ui-pending/2026-10-26-date-range-picker.md`. Houve uma
+ * versão local de intervalo num campo só, com faixa entre as bordas · descartada em
+ * 26/10/2026 por decisão do PO: melhor um campo simples aqui e o intervalo feito
+ * uma vez no pacote do que um range picker próprio que ninguém mais herda.
  */
 export default function MonthPicker({
   id,
