@@ -145,7 +145,7 @@
 
 /* Hover · eleva o card com a sombra dos cards do Overview (token dark-safe). */
 .okrCard:hover {
-  box-shadow: var(--sl-shadow-card-hover);
+  box-shadow: var(--sl-shadow-md);
 }
 
 .okrCardClosed {

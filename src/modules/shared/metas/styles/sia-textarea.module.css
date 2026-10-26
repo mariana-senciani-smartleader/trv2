@@ -116,12 +116,12 @@
   cursor: default;
 }
 
-/* Elevação de POPOVER, não de card · por isso não usa `--sl-shadow-card-hover`,
-   que é a sombra rasa dos cards da Overview. O par certo seria `--sl-shadow-xl` do
-   DS, mas a escala dele é light-only (ver
-   `.sml-ui-pending/2026-10-26-shadow-scale-dark-mode.md`) e aqui o menu flutua sobre
-   fundo escuro · o valor fica cru, com o par dark logo abaixo, até o DS ganhar o
-   bloco `[data-theme="dark"]`. */
+/* ⚠️ Sombra da SIA NÃO é a elevação neutra do DS · a superfície da SIA tem família
+   de token própria (`--sl-sia-*`) e, no `.inputRow` logo acima, a sombra é o BRILHO
+   tingido (`--sl-sia-glow-soft`), não uma sombra cinza. `--sl-shadow-xl` tem outra
+   geometria (`0 20px 26px -4px` contra `0 8px 24px`) e apagaria essa identidade.
+   Por isso o valor fica cru aqui, com o par dark logo abaixo · os dois temas já
+   estão cobertos, e isto não é o caso de token inventado. */
 .menu {
   background-color: var(--sl-sia-bg-card);
   border: 1px solid var(--sl-sia-border-default);

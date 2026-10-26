@@ -555,7 +555,7 @@
   background: var(--sl-bg-primary);
   border: 1px solid var(--sl-border-secondary);
   border-radius: var(--sl-radius-md);
-  box-shadow: var(--sl-shadow-card-hover);
+  box-shadow: var(--sl-shadow-md);
   font-family: var(--sl-font-family-body);
   font-size: 12px;
   line-height: 18px;
@@ -690,14 +690,11 @@
   gap: var(--sl-spacing-xl);
 }
 
-/* Sombra de hover dos cards · `--sl-shadow-card-hover` e não a escala do DS
-   (`--sl-shadow-xs`…`-3xl`) porque aquela é LIGHT-ONLY: o `legacy-tokens.css` do
-   `@smartleader/ui-tokens` não tem bloco `[data-theme="dark"]`, então no escuro ela
-   resolve para um rgba de tema claro e a sombra some. Ver
-   `.sml-ui-pending/2026-10-26-shadow-scale-dark-mode.md` · quando o DS ganhar o dark,
-   este token local sai. */
+/* Escala do DS · o dark vem do bloco de elevação em `src/styles/tokens.css`, que
+   espelha o `@smartleader/ui-tokens/tokens.css` enquanto o `main.tsx` importar só o
+   legacy (light-only). Sem aquele bloco, esta linha some no escuro. */
 .pendingCard:hover {
-  box-shadow: var(--sl-shadow-card-hover);
+  box-shadow: var(--sl-shadow-md);
 }
 
 .pendingCardLeft {
@@ -835,7 +832,7 @@
 
 /* Hover · mesma sombra dos boxes de KRs sem atualização. */
 .responsibleCard:hover {
-  box-shadow: var(--sl-shadow-card-hover);
+  box-shadow: var(--sl-shadow-md);
 }
 
 /* Dias centralizado dentro da própria coluna fixa · mesmo x entre linhas. */
@@ -929,7 +926,7 @@
    MESMA informação de KR pendente, só dentro do modal, então a linha sob o cursor tem que
    responder igual. */
 .modalKrCard:hover {
-  box-shadow: var(--sl-shadow-card-hover);
+  box-shadow: var(--sl-shadow-md);
 }
 
 .modalKrHeader {

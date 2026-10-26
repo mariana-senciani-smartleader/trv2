@@ -1,8 +1,33 @@
 ---
 date: 2026-06-03
+revalidado: 2026-10-26 · contra @smartleader/ui 0.30.1 e @smartleader/ui-tokens 0.27.1
 target: packages/tokens (@smartleader/ui-tokens) · sincronizar versão com @smartleader/ui + gerar dark
-summary: ui-tokens linkado está descasado do ui · ~77 tokens --sl-color-* referenciados pelos componentes não existem; e legacy-tokens.css é light-only
+summary: legacy-tokens.css segue light-only e sem 38 dos --sl-color-* que o CSS do ui consome · MAS o tokens.css canônico já resolve, e o Nutshell é que não o importa
 ---
+
+## ⚠️ Revalidação de 26/10/2026 · leia isto antes do resto
+
+A revisão de DS do PR #22 pediu para revalidar este documento contra a 0.30. Feito, e
+**metade dele mudou de dono**:
+
+**Elevação / sombra · RESOLVIDO no DS, pendente no Nutshell.** O
+`packages/tokens/src/nutshell/tokens.css` já tem o bloco
+`:root[data-theme='dark']` com a escala `--sl-shadow-xs`…`-xl` em preto puro, e ele é
+publicado em `@smartleader/ui-tokens/tokens.css` desde a 0.27.1 · com um comentário que
+explica exatamente o mesmo problema. **Não abrir PR no sml-ui por isto.** O que falta é
+do lado de cá: `src/main.tsx` importa `@smartleader/ui-tokens/legacy-tokens.css` e
+**não importa o `tokens.css` canônico**, então a escala chega pelo legacy (light-only) e
+o bloco dark nunca entra. Enquanto esse import não acontece, `src/styles/tokens.css`
+carrega um espelho do bloco, marcado para apagar.
+
+**Cores · continua valendo, e pior do que o doc dizia.** Medido no app rodando: dos
+**60** `--sl-color-*` que o `dist/index.css` do `@smartleader/ui` consome, o
+`ui-tokens` **não emite 38**, e **36 resolvem VAZIO**. A "ponte" descrita na seção de
+workaround abaixo não cobre mais essas famílias. E `legacy-tokens.css` segue com zero
+blocos `[data-theme="dark"]`.
+
+Os números do corpo original (v0.10, v0.1, ~77 tokens) são de junho e ficam como
+histórico.
 
 ## Problema
 
