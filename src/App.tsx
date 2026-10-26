@@ -14,6 +14,7 @@ import UniversidadeCorporativaModule from './modules/admin/universidade-corporat
 import RecrutamentoModule from './modules/admin/recrutamento';
 import SmartboardingModule from './modules/admin/smartboarding';
 import PerformanceModule from './modules/admin/performance';
+import MassEvaluationTracking from './modules/admin/mass-evaluation/tracking';
 import FeedbackModule from './modules/shared/feedback';
 import PdiModule from './modules/collaborator/pdi';
 import MarketplaceModule from './modules/collaborator/marketplace';
@@ -115,6 +116,8 @@ function ModuleRoutes() {
       {/* Pesquisas · só o relatório e-NPS "Resultados com comentários" por ora. */}
       <Route path="/surveys/*" element={<SurveysModule />} />
       <Route path="/smartapps" element={<SmartAppsModule />} />
+      {/* Acompanhamento da Avaliação em Massa · todos os perfis, recorte por papel no próprio módulo. */}
+      <Route path="/performance/mass-evaluation/:id/*" element={<MassEvaluationTracking />} />
       <Route path="/performance/*" element={<PerformanceRoute />} />
       {/* Feedback · todos os perfis, abas do menu de cada um (módulo único, um assunto por pasta). */}
       <Route path="/feedback/*" element={<FeedbackModule />} />

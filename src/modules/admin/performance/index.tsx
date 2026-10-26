@@ -2,6 +2,7 @@ import { Navigate, Route, Routes, useNavigate, useParams } from 'react-router';
 import { ContentContainer, ModuleHeader, SubHeader } from '@smartleader/ui';
 import { useNavigation } from '../../../hooks/useNavigation';
 import { EvaluationCyclesPanel } from './components/EvaluationCyclesPanel';
+import { MassEvaluationsPanel } from './components/MassEvaluationsPanel';
 import { NotMigrated } from './components/NotMigrated';
 import {
   EVALUATIONS_TABS,
@@ -65,6 +66,10 @@ function PerformanceHome({ evaluationsTab = 'cycle' }: { evaluationsTab?: Evalua
               <NotMigrated name={EVALUATIONS_TAB_LABELS[evaluationsTab]} />
             )}
           </SubHeader>
+        ) : tab === 'mass-evaluation' ? (
+          <ContentContainer>
+            <MassEvaluationsPanel />
+          </ContentContainer>
         ) : (
           <ContentContainer>
             <NotMigrated name={PERFORMANCE_TAB_LABELS[tab]} />
