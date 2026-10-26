@@ -1,6 +1,6 @@
 import { useProfile } from './useProfile';
 import { useMetasViewSelection } from './useMetasViewSelection';
-import { resolveViewProfile, type MetasViewProfile } from '../modules/shared/metas/logic/visibility';
+import { resolveViewProfile, type MetasViewProfile } from '../modules/shared/okrs/logic/visibility';
 
 /**
  * Perfil de visualização efetivo do módulo Metas: combina o perfil global do

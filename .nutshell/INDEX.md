@@ -54,7 +54,7 @@ Para entender como essa pasta funciona, leia [README.md](README.md). Para o prot
 ## Modules · conhecimento por módulo do produto
 
 - [Início](modules/inicio.md) · feed + agenda + vagas · dispatcher por role (admin/leader/collaborator)
-- [Metas](modules/metas.md) · OKRs portados do Lovable · 4 inner-tabs (Overview · Hierarchy · Reports · Settings) · 13 modais · MetasContext com 12 CRUD · dispatcher por role
+- [OKR](modules/okrs.md) · `src/modules/shared/okrs` · chamava-se Metas até 26/10/2026, renomeado para não colidir com o módulo de Metas (`shared/goals`, PR #83) · OKRs portados do Lovable · 4 inner-tabs (Overview · Hierarchy · Reports · Settings) · 13 modais · MetasContext com 12 CRUD · dispatcher por role
 - [Recrutamento](modules/recrutamento.md) · Admin · listagem de vagas · search + smartfilter + kebab + bulk panel · primeira tela
 - [Smart Connector](modules/smart-connector.md) · panels pós contratação + EndpointDetailModal interativo
 - [Smart Connector · cobrança](modules/smart-connector-billing.md) · modelo por registro · entidade de primeira classe × peso · auto-CAP configurável · base pra responder TI

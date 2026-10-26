@@ -1,6 +1,7 @@
 ---
-title: Módulo Metas
-updated: 2026-05-18
+title: Módulo OKR
+renamed: 2026-10-26 · era "Módulo Metas" (`shared/metas`) · "Metas" agora é o módulo do PR #83 (`shared/goals`)
+updated: 2026-10-26
 author: Heverton Andrade + Claude
 tags: [modules, metas, okr, roles, profile, ports]
 related:
@@ -21,7 +22,7 @@ A top-tab `OKRs` é o conteúdo migrado. As top-tabs `Metas` e `Plano de metas` 
 ## Estrutura de pastas
 
 ```
-src/modules/shared/metas/
+src/modules/shared/okrs/
 ├── index.tsx                              · dispatcher · lê useProfile, renderiza a view do role ativo
 ├── types.ts                               · domain model (Cycle, OKR, KeyResult, CheckIn)
 ├── data.ts                                · seed (4 ciclos = trimestres de calendário · 7 OKRs · 21 KRs · 5 check-ins à mão + ~90 gerados)
@@ -487,7 +488,7 @@ Spec completo da pendência: [`.sml-ui-pending/2026-05-18-dropdown-select-metas.
 Quando subir Select/Dropdown no DS, basta:
 
 ```bash
-grep -rn "MetasSelect\|MetasDropdownMenu" src/modules/shared/metas
+grep -rn "MetasSelect\|MetasDropdownMenu" src/modules/shared/okrs
 ```
 
 trocar pelos imports do pacote e deletar os 4 arquivos locais.

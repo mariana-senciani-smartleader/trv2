@@ -11,34 +11,34 @@ import type {
   CycleVersion,
   KeyResult,
   OKR,
-} from '../modules/shared/metas/types';
+} from '../modules/shared/okrs/types';
 import {
   mockCheckIns,
   mockCycles,
   mockKRs,
   mockOKRs,
-} from '../modules/shared/metas/data';
-import { withEffectiveStatus } from '../modules/shared/metas/logic/cycles';
-import { krProgressFraction } from '../modules/shared/metas/logic/progress';
+} from '../modules/shared/okrs/data';
+import { withEffectiveStatus } from '../modules/shared/okrs/logic/cycles';
+import { krProgressFraction } from '../modules/shared/okrs/logic/progress';
 import {
   DEFAULT_WEEK_CONFIG,
   type WeekConfig,
-} from '../modules/shared/metas/logic/overview';
-import { personaForViewProfile, type KrEditRole } from '../modules/shared/metas/logic/visibility';
-import { collaboratorUnit } from '../modules/shared/metas/logic/collaborators';
+} from '../modules/shared/okrs/logic/overview';
+import { personaForViewProfile, type KrEditRole } from '../modules/shared/okrs/logic/visibility';
+import { collaboratorUnit } from '../modules/shared/okrs/logic/collaborators';
 import {
   DEFAULT_UNIT_SETTINGS,
   resolveUnitSettings,
   type UnitSettings,
   type UnitSettingsOverrides,
-} from '../modules/shared/metas/logic/unitSettings';
+} from '../modules/shared/okrs/logic/unitSettings';
 import { useMetasViewProfile } from '../hooks/useMetasViewProfile';
 import {
   type NotificationSettings,
-} from '../modules/shared/metas/logic/settings';
+} from '../modules/shared/okrs/logic/settings';
 import {
   type ConfidenceSettings,
-} from '../modules/shared/metas/logic/confidence';
+} from '../modules/shared/okrs/logic/confidence';
 
 const DAY_MS = 86_400_000;
 
