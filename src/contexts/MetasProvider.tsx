@@ -32,7 +32,7 @@ import {
   type UnitSettings,
   type UnitSettingsOverrides,
 } from '../modules/shared/metas/logic/unitSettings';
-import { useProfile } from '../hooks/useProfile';
+import { useMetasViewProfile } from '../hooks/useMetasViewProfile';
 import {
   type NotificationSettings,
 } from '../modules/shared/metas/logic/settings';
@@ -163,19 +163,18 @@ export function MetasProvider({ children }: { children: ReactNode }) {
      assim que o perfil foi introduzido · desligar é o ato deliberado. */
   const [unitAdminCanConfigure, setUnitAdminCanConfigure] = useState(() => restore('unitAdminCanConfigure', () => true));
 
-  const { currentProfile } = useProfile();
+  const viewProfile = useMetasViewProfile();
   /* Unidade de quem ESTÁ OLHANDO · o Admin da conta não tem uma, e por isso lê o
      padrão. Resolver pelo leitor (e não pela unidade do KR) mantém uma regra só:
      a tela inteira fala do mesmo conjunto de configurações.
 
-     ⚠️ Lê `currentProfile` DIRETO, sem `resolveViewProfile`: aquela função pede o
-     `leaderView`, cujo provider é FILHO deste · chamar o hook dele aqui quebra a
-     árvore de contexto. E não faz falta, porque a sub-escolha de líder não muda nada
-     para o perfil de unidade. */
+     ⚠️ Depende do `MetasViewSelectionProvider`, que por isso é PAI deste na árvore
+     (`modules/shared/okrs/index.tsx`) · o Administrador comum é uma sub-escolha do
+     perfil Admin, não um perfil global, então não dá pra ler de `useProfile`. */
   const viewerUnit = useMemo(() => {
-    if (currentProfile !== 'admin-unit') return null;
+    if (viewProfile !== 'admin-unit') return null;
     return collaboratorUnit(personaForViewProfile('admin-unit')) ?? null;
-  }, [currentProfile]);
+  }, [viewProfile]);
 
   const effectiveSettings = useMemo(
     () => resolveUnitSettings(accountSettings, unitOverrides, viewerUnit),

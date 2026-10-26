@@ -1,6 +1,6 @@
 import type { OKR, KeyResult, CheckIn, CheckInManagerComment } from '../types';
 import type { ProfileRole } from '../../../../contexts/ProfileContext';
-import type { MetasLeaderView } from '../../../../contexts/MetasLeaderViewContext';
+import type { MetasLeaderView, MetasAdminView } from '../../../../contexts/MetasViewSelectionContext';
 import { getManagerForKr } from './managers';
 import { collaboratorUnit } from './collaborators';
 
@@ -8,10 +8,12 @@ import { collaboratorUnit } from './collaborators';
  * Visibilidade do módulo Metas por perfil de visualização.
  *
  * O perfil global do Nutshell (admin/leader/collaborator) é resolvido aqui num
- * "view profile" mais granular: quando é Líder, um sub-seletor escolhe entre
- * Líder de OKR de Org e Líder de OKR de Time.
+ * "view profile" mais granular: um sub-seletor no topo do módulo desdobra Líder em
+ * Líder de OKR de Org e Líder de OKR de Time, e Admin em Administrador da conta e
+ * Administrador comum (o que administra só a própria unidade).
  *
  * Como o perfil não guarda identidade, fixamos uma persona por perfil (Opção B):
+ *   - admin-unit   → Tatiane Ramos (Curitiba · Batel)
  *   - leader-org   → Roberta Souza (responsável do OKR de Org okr-2, com 2 OKRs de Time abaixo)
  *   - leader-team  → Mariana Costa (responsável do OKR de Time okr-3 · Marketing)
  *   - collaborator → Fernanda Alves (responsável do sub-KR kr-7)
@@ -58,12 +60,25 @@ const VIEW_PERSONA: Partial<Record<MetasViewProfile, string>> = {
   collaborator: 'Fernanda Alves',
 };
 
-/** Resolve o perfil global + sub-escolha de líder no perfil de visualização do Metas. */
-export function resolveViewProfile(profile: ProfileRole, leaderView: MetasLeaderView): MetasViewProfile {
+/**
+ * Resolve o perfil global + a sub-escolha do topo no perfil de visualização do Metas.
+ *
+ * `admin-unit` nasce aqui, de `adminView`, e NÃO de um perfil global · "Administrador
+ * comum" é recorte de dado dentro de OKR, não repertório de telas. Criá-lo como
+ * `ProfileRole` daria a ele o menu inteiro do Admin sem que o resto do app soubesse
+ * atendê-lo. Ver a ressalva de produção no `MetasViewSelectionContext`.
+ *
+ * O superadmin não desdobra · ele é operação interna e lê como Admin da conta.
+ */
+export function resolveViewProfile(
+  profile: ProfileRole,
+  leaderView: MetasLeaderView,
+  adminView: MetasAdminView,
+): MetasViewProfile {
   if (profile === 'leader') return leaderView === 'team' ? 'leader-team' : 'leader-org';
   if (profile === 'collaborator') return 'collaborator';
-  if (profile === 'admin-unit') return 'admin-unit';
-  return 'admin'; // admin + superadmin
+  if (profile === 'admin') return adminView === 'unit' ? 'admin-unit' : 'admin';
+  return 'admin'; // superadmin
 }
 
 export function personaForViewProfile(view: MetasViewProfile): string | null {

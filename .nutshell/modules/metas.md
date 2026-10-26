@@ -795,14 +795,28 @@ Perfil novo entre o **Administrador** (conta inteira) e o **Líder**: administra
 - ⚠️ **A aba Configurações ele TEM**, com escopo de unidade, desde que a conta mantenha `unitAdminCanConfigure` ligado · ver a seção "Configurações em dois níveis". Esta linha já disse o contrário; se reaparecer assim em algum doc, está velha.
 - ⚠️ **O card de status organizacional restrito some para ele também** (`viewProfile === 'admin'` em `OkrsOverviewTab`), apesar de ser ele quem liga e desliga esse toggle para a unidade. Incoerência conhecida, aguardando decisão do PO · o card [86ake92ej](https://app.clickup.com/t/86ake92ej) diz "perfis administradores".
 - **Ele ANALISA check-in dentro da unidade** (20/09/2026 · decisão do PO): marca "Resultado não aceito" e comenta na thread, como o Gestor que gerencia o KR. `canReviewCheckIn` ganhou um ramo próprio, recortado pela unidade do RESPONSÁVEL · o mesmo critério da árvore e da Overview, senão ele analisaria KR que a tela dele nem lista. A gestão é em camadas: ele responde pela unidade como o Admin da conta responde por todas. ⚠️ **As camadas se cruzam, não se aninham** · ele alcança um KR de Organização cujo gestor é a Diretoria, de outra unidade, porque o alcance vem do responsável e não do gestor. Antes ele caía no corte "só líderes analisam" e ficava sem porta, o que era incoerente com ele já DECLARAR nível de confiança nos mesmos KRs (`canCheckInKr` sempre o liberou).
-- **Fora do módulo ele espelha o Admin** · mesmo menu (`navigation/index.ts`) e mesmo catálogo da SIA. A diferença dele é de ESCOPO DE DADO, não de repertório de telas.
 - **"Administrador comum" entrou em "Quem pode editar KRs"**, marcado por padrão e desmarcável · é administração delegada, e nem toda organização quer que ele mexa em KR. O "Administrador" da conta segue fixo.
 
-⚠️ **Duas armadilhas encontradas ao introduzir o perfil**, ambas corrigidas · quem for criar o próximo perfil passa pelas mesmas:
+### ⚠️ Ele é um PONTO DE VISTA do módulo, não um perfil global (26/10/2026)
 
-1. **`getStoredProfile` tinha uma lista fixa de perfis** e engolia em silêncio qualquer valor fora dela, devolvendo `admin`. O perfil novo "funcionava" mas nunca era assumido. Agora valida contra `ALL_PROFILES`.
-2. **Havia QUATRO declarações locais de `ProfileRole`** copiadas à mão (`ProfileSwitchModal`, `DevFloatingBar`, `WhiteboardWelcomeModal` e `navigation/index.ts`), sombreando a canônica do `ProfileContext`. As três primeiras agora importam a de verdade.
-3. **`WhiteboardWelcomeModal` tem a própria lista de perfis, escrita à mão** · não deriva de `ALL_PROFILES` como o `ProfileSwitchModal`. O perfil novo aparecia no trocador mas não na porta de entrada do dev mode, então quem chegava pelo Whiteboard não conseguia escolhê-lo. Corrigido acrescentando a entrada lá também · a lista continua manual porque ela carrega ícone e descrição próprios, então **todo perfil novo precisa ser adicionado nos DOIS lugares**.
+Até 26/10 ele era um `ProfileRole` de verdade: entrava no `ProfileContext`, recebia **o menu inteiro do Admin** (`navigation/index.ts`), o catálogo da SIA e as três listas de troca de perfil. **Foi desfeito.** Hoje ele nasce do seletor no topo do módulo, ao lado de onde o Líder escolhe Org/Time:
+
+- `MetasViewSelectionContext` guarda os dois eixos · `leaderView` (`org`/`team`) e `adminView` (`account`/`unit`). Nunca aparecem juntos: o seletor troca de conjunto conforme o perfil global.
+- `resolveViewProfile(profile, leaderView, adminView)` é quem cria `'admin-unit'`, e ele só existe como `MetasViewProfile`. O resto do app não sabe que existe.
+
+**Por que desfizemos.** Perfil global dirige o MENU, e o menu do Admin leva a telas que o app inteiro resolve com `=== 'admin'` · Loja, Treinamento/Studio, Desempenho, Início, Configurações da Organização, Central de Notificações, Feedback, Pesquisas. Com o perfil global, metade do menu dele abria tela de colaborador ou nada, e consertar isso é **decisão de produto para o app todo**, não do módulo de OKR. Virou view: o perfil global continua `admin`, aqueles gates voltam a responder `true` e a pergunta deixa de existir.
+
+**Efeito colateral que isso cobra**, e que também foi desfeito: o Turnover tinha ganhado `admin-unit` em `TurnoverViewerProfile` **só** porque o menu do Admin o colocava lá, lendo a conta inteira (o módulo não tem unidade no modelo de dados). Sem o perfil global, a pergunta não se faz.
+
+⚠️ **Na produção, "Administrador comum" É um perfil de verdade.** Aqui ele é seletor pelo mesmo motivo do Líder de Org/Time: o protótipo não tem identidade, então não dá para derivar a unidade de quem entrou. Quem implementar cria o perfil para valer, resolve a unidade pelo usuário autenticado, **e aí precisa responder aos 8 gates `=== 'admin'` acima** · o seletor some.
+
+⚠️ **Trocar de visão NÃO remonta o módulo** (antes, trocar de perfil remontava). A aba Configurações leva `key={viewProfile}` por isso: o rascunho dela nasce do contexto uma vez só, e sem a chave o Administrador comum herdaria o rascunho pela metade do Administrador.
+
+**Se um dia virar perfil global mesmo**, três armadilhas que já pegamos uma vez:
+
+1. **`getStoredProfile` tem uma lista fixa de perfis** e engole em silêncio qualquer valor fora dela, devolvendo `admin`. O perfil novo "funciona" mas nunca é assumido.
+2. **Há QUATRO declarações locais de `ProfileRole`** copiadas à mão (`ProfileSwitchModal`, `DevFloatingBar`, `WhiteboardWelcomeModal` e `navigation/index.ts`), sombreando a canônica do `ProfileContext`.
+3. **`WhiteboardWelcomeModal` tem a própria lista de perfis, escrita à mão** · não deriva de `ALL_PROFILES` como o `ProfileSwitchModal`, então todo perfil novo precisa ser acrescentado nos DOIS lugares.
 
 ## Justificativa mínima do nível de confiança (15/09/2026)
 
@@ -845,7 +859,7 @@ O **Administrador comum** tem a aba Configurações, mas o que ele muda vale só
 - ⚠️ **Fica FORA do rascunho do Salvar**, ao contrário de todo o resto da aba · é chave de acesso, não configuração de operação. Enfileirá-la deixaria a tela em estado "vou perder o acesso quando salvar".
 - O toggle não aparece para o próprio Admin comum · seria a chave da própria porta, e desligá-la o trancaria do lado de fora sem conseguir voltar.
 
-⚠️ **`MetasProvider` fica FORA do `MetasLeaderViewProvider`** (ver `main.tsx`) · por isso o `viewerUnit` lê `currentProfile` direto em vez de passar por `resolveViewProfile`, que pediria o `leaderView`. Chamar o hook do filho dentro do pai quebra a árvore de contexto. Não "simplificar" isso de volta.
+⚠️ **`MetasProvider` fica DENTRO do `MetasViewSelectionProvider`** (ver `src/modules/shared/okrs/index.tsx`) · o `viewerUnit` depende do `viewProfile`, e o Administrador comum é uma sub-escolha do perfil Admin, não um perfil global · não dá pra ler de `useProfile`. A ordem inverteu em 26/10/2026, quando ele deixou de ser `ProfileRole`; o doc antigo dizia o contrário por isso. Não reordenar.
 
 ## Relatórios · toolbar e ações (08/09/2026)
 

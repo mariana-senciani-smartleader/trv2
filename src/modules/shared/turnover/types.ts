@@ -84,15 +84,5 @@ export interface EmployeeSort {
   direction: SortDirection;
 }
 
-/** Perfil de quem abre a tela · decide o acesso (`rules/access.ts`).
- *
- * `admin-unit` (Administrador comum) entrou com o perfil novo · ele usa o MESMO
- * menu do Admin (`navigation/index.ts`), então Turnover já aparece pra ele e
- * negar o acesso deixaria item morto no menu.
- *
- * ⚠️ **O dado aqui NÃO é recortado por unidade** · o módulo não tem essa noção
- * em lugar nenhum. Ou seja, o Administrador comum enxerga o turnover da conta
- * inteira, e não só o da unidade dele · ao contrário do que vale pra ele no
- * resto do produto. Recortar exige unidade no modelo de dados do Turnover.
- * Pendência do time dono do módulo. */
-export type TurnoverViewerProfile = 'superadmin' | 'admin' | 'admin-unit' | 'leader' | 'collaborator';
+/** Perfil de quem abre a tela · decide o acesso (`rules/access.ts`). */
+export type TurnoverViewerProfile = 'superadmin' | 'admin' | 'leader' | 'collaborator';

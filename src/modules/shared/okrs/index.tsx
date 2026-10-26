@@ -1,5 +1,5 @@
 import { MetasProvider } from '../../../contexts/MetasProvider';
-import { MetasLeaderViewProvider } from '../../../contexts/MetasLeaderViewProvider';
+import { MetasViewSelectionProvider } from '../../../contexts/MetasViewSelectionProvider';
 import { MetasCustomUnitsProvider } from '../../../contexts/MetasCustomUnitsProvider';
 import OkrsModuleContent from '../metas/components/OkrsModuleContent';
 
@@ -15,18 +15,19 @@ import OkrsModuleContent from '../metas/components/OkrsModuleContent';
  * que fazer montado no app inteiro. Nenhum consumidor vive fora de
  * `shared/metas`, então o escopo da rota basta.
  *
- * ⚠️ **A ordem importa.** O `MetasProvider` fica FORA do `MetasLeaderViewProvider`
- * de propósito: ele lê o perfil direto (`useProfile`), sem passar pelo leaderView,
- * e inverter a ordem quebra a árvore de contexto. Não reordenar.
+ * ⚠️ **A ordem importa.** O `MetasViewSelectionProvider` fica POR FORA porque o
+ * `MetasProvider` depende dele: o Administrador comum é uma sub-escolha do perfil
+ * Admin (o seletor do topo), e é ela que define a unidade cujas configurações o
+ * provider lê e grava. Não reordenar.
  */
 export default function OkrsModule() {
   return (
-    <MetasProvider>
-      <MetasLeaderViewProvider>
+    <MetasViewSelectionProvider>
+      <MetasProvider>
         <MetasCustomUnitsProvider>
           <OkrsModuleContent />
         </MetasCustomUnitsProvider>
-      </MetasLeaderViewProvider>
-    </MetasProvider>
+      </MetasProvider>
+    </MetasViewSelectionProvider>
   );
 }

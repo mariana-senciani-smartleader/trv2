@@ -112,8 +112,15 @@
   flex-wrap: nowrap;
 }
 
-.versionSelectWrap {
-  width: 140px;
+/* Seletor de ponto de vista · o conjunto de opções muda com o perfil, e o popover
+   do Select herda a largura DAQUI, e tanto o trigger (que divide a linha com o
+   chevron) quanto cada opção (que reserva a coluna do check mesmo desmarcada)
+   saem menores que ela · então é esta medida que decide se o rótulo trunca no
+   trigger ou quebra em duas linhas na lista. 220px é medido no maior rótulo,
+   "Administrador comum" (146px de texto). Com os 140px anteriores, dimensionados
+   para "Líder de Time", ele fazia as duas coisas. */
+.viewSelectWrap {
+  width: 220px;
   flex-shrink: 0;
 }
 

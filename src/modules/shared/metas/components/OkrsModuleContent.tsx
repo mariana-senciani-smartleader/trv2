@@ -2,9 +2,10 @@ import { useId, useMemo, useState } from 'react';
 import { ModuleHeader, Select, type ModuleHeaderTab } from '@smartleader/ui';
 import { useMetas } from '../../../../hooks/useMetas';
 import { useProfile } from '../../../../hooks/useProfile';
-import { useMetasLeaderView } from '../../../../hooks/useMetasLeaderView';
+import { useMetasViewSelection } from '../../../../hooks/useMetasViewSelection';
 import { useMetasViewProfile } from '../../../../hooks/useMetasViewProfile';
-import type { MetasLeaderView } from '../../../../contexts/MetasLeaderViewContext';
+import type { MetasViewProfile } from '../logic/visibility';
+import type { MetasLeaderView, MetasAdminView } from '../../../../contexts/MetasViewSelectionContext';
 import CycleClosedBanner from './CycleClosedBanner';
 import CycleStandbyBanner from './CycleStandbyBanner';
 import OkrsOverviewTab from '../tabs/OkrsOverviewTab';
@@ -27,7 +28,26 @@ const LEADER_VIEW_OPTIONS = [
   { value: 'team', label: 'Líder de Time' },
 ];
 
-function renderTab(tab: OkrTab, onCycleCreated: () => void, onLeaveSettings: () => void) {
+/* Os dois rótulos são os termos do próprio produto, como estão no catálogo de
+   perfis (`ALL_PROFILES`) · não inventar um terceiro ("Administrador da conta")
+   só porque o seletor põe os dois lado a lado. */
+const ADMIN_VIEW_OPTIONS = [
+  { value: 'account', label: 'Administrador' },
+  { value: 'unit', label: 'Administrador comum' },
+];
+
+/* `viewProfile` entra como KEY da aba de Configurações, não como prop: o rascunho
+   dela nasce do contexto UMA vez (ver o docblock do `draft` em OkrsSettingsTab), e
+   trocar de ponto de vista troca o conjunto de configurações embaixo dele · sem
+   remontar, o Administrador comum veria o rascunho que o Administrador deixou pela
+   metade. Antes isso não acontecia porque trocar de administrador era trocar de
+   PERFIL, o que remontava o módulo inteiro. */
+function renderTab(
+  tab: OkrTab,
+  viewProfile: MetasViewProfile,
+  onCycleCreated: () => void,
+  onLeaveSettings: () => void,
+) {
   switch (tab) {
     case 'overview':
       return <OkrsOverviewTab onCycleCreated={onCycleCreated} />;
@@ -36,14 +56,14 @@ function renderTab(tab: OkrTab, onCycleCreated: () => void, onLeaveSettings: () 
     case 'reports':
       return <OkrsReportsTab />;
     case 'settings':
-      return <OkrsSettingsTab onBack={onLeaveSettings} />;
+      return <OkrsSettingsTab key={viewProfile} onBack={onLeaveSettings} />;
   }
 }
 
 export default function OkrsModuleContent() {
   const { activeCycle, reopenCycle, unitAdminCanConfigure } = useMetas();
   const { currentProfile } = useProfile();
-  const { leaderView, setLeaderView } = useMetasLeaderView();
+  const { leaderView, setLeaderView, adminView, setAdminView } = useMetasViewSelection();
   const viewProfile = useMetasViewProfile();
   /* `isAdmin` aqui é o Admin da CONTA · governa reabrir ciclo, que é ação de conta.
      A aba Configurações tem gate próprio (`canConfigure`) porque o Administrador comum
@@ -54,8 +74,26 @@ export default function OkrsModuleContent() {
   const canConfigure =
     viewProfile === 'admin' || (viewProfile === 'admin-unit' && unitAdminCanConfigure);
   const isCollaborator = viewProfile === 'collaborator';
-  // Sub-seletor de tipo de líder só aparece quando o perfil global é "Líder".
-  const showLeaderViewSelect = currentProfile === 'leader';
+  /* Sub-seletor de ponto de vista · desdobra o perfil global em recortes que o
+     protótipo não consegue derivar sozinho (não há identidade). Líder e Admin nunca
+     coexistem, então é UM seletor que troca de conjunto conforme o perfil. O
+     superadmin não entra: ele lê como Admin da conta e não administra unidade. */
+  const viewSelect =
+    currentProfile === 'leader'
+      ? {
+          value: leaderView,
+          options: LEADER_VIEW_OPTIONS,
+          onChange: (v: string) => setLeaderView(v as MetasLeaderView),
+          ariaLabel: 'Selecionar tipo de líder',
+        }
+      : currentProfile === 'admin'
+        ? {
+            value: adminView,
+            options: ADMIN_VIEW_OPTIONS,
+            onChange: (v: string) => setAdminView(v as MetasAdminView),
+            ariaLabel: 'Selecionar tipo de administrador',
+          }
+        : null;
   const [activeTab, setActiveTab] = useState<OkrTab>('overview');
   /* Aba de origem do acesso a Configurações · destino do "Voltar" do rodapé.
      Nasce em 'overview' porque é onde o módulo abre: quem chega em Configurações
@@ -100,21 +138,22 @@ export default function OkrsModuleContent() {
     setActiveTab(next);
   };
 
-  const leaderViewId = useId();
+  const viewSelectId = useId();
 
   const headerActions = (
     <div className={styles.headerActions}>
-      {/* Sub-seletor de tipo de líder · só quando o perfil global é "Líder". */}
-      {showLeaderViewSelect && (
-        <div className={styles.versionSelectWrap}>
+      {viewSelect && (
+        <div className={styles.viewSelectWrap}>
           <Select
-            id={leaderViewId}
+            id={viewSelectId}
             searchable={false}
-            value={leaderView}
-            onChange={v => setLeaderView(v as MetasLeaderView)}
-            options={LEADER_VIEW_OPTIONS}
-            triggerText={LEADER_VIEW_OPTIONS.find(opt => opt.value === leaderView)?.label ?? leaderView}
-            ariaLabel="Selecionar tipo de líder"
+            value={viewSelect.value}
+            onChange={viewSelect.onChange}
+            options={viewSelect.options}
+            triggerText={
+              viewSelect.options.find(opt => opt.value === viewSelect.value)?.label ?? viewSelect.value
+            }
+            ariaLabel={viewSelect.ariaLabel}
           />
         </div>
       )}
@@ -147,7 +186,7 @@ export default function OkrsModuleContent() {
 
       <div className={styles.body}>
         <div className={styles.okrsPanel}>
-          {renderTab(effectiveTab, () => setActiveTab('hierarchy'), () => setActiveTab(tabBeforeSettings))}
+          {renderTab(effectiveTab, viewProfile, () => setActiveTab('hierarchy'), () => setActiveTab(tabBeforeSettings))}
         </div>
       </div>
 
