@@ -116,6 +116,12 @@
   cursor: default;
 }
 
+/* Elevação de POPOVER, não de card · por isso não usa `--sl-shadow-card-hover`,
+   que é a sombra rasa dos cards da Overview. O par certo seria `--sl-shadow-xl` do
+   DS, mas a escala dele é light-only (ver
+   `.sml-ui-pending/2026-10-26-shadow-scale-dark-mode.md`) e aqui o menu flutua sobre
+   fundo escuro · o valor fica cru, com o par dark logo abaixo, até o DS ganhar o
+   bloco `[data-theme="dark"]`. */
 .menu {
   background-color: var(--sl-sia-bg-card);
   border: 1px solid var(--sl-sia-border-default);

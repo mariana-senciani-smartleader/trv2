@@ -690,8 +690,14 @@
   gap: var(--sl-spacing-xl);
 }
 
+/* Sombra de hover dos cards · `--sl-shadow-card-hover` e não a escala do DS
+   (`--sl-shadow-xs`…`-3xl`) porque aquela é LIGHT-ONLY: o `legacy-tokens.css` do
+   `@smartleader/ui-tokens` não tem bloco `[data-theme="dark"]`, então no escuro ela
+   resolve para um rgba de tema claro e a sombra some. Ver
+   `.sml-ui-pending/2026-10-26-shadow-scale-dark-mode.md` · quando o DS ganhar o dark,
+   este token local sai. */
 .pendingCard:hover {
-  box-shadow: 0 4px 12px rgba(16, 24, 40, 0.06);
+  box-shadow: var(--sl-shadow-card-hover);
 }
 
 .pendingCardLeft {
@@ -829,7 +835,7 @@
 
 /* Hover · mesma sombra dos boxes de KRs sem atualização. */
 .responsibleCard:hover {
-  box-shadow: 0 4px 12px rgba(16, 24, 40, 0.06);
+  box-shadow: var(--sl-shadow-card-hover);
 }
 
 /* Dias centralizado dentro da própria coluna fixa · mesmo x entre linhas. */
@@ -921,10 +927,9 @@
 
 /* Mesma sombra de hover dos cards da Overview (`.pendingCard`/`.responsibleCard`) · é a
    MESMA informação de KR pendente, só dentro do modal, então a linha sob o cursor tem que
-   responder igual. Terceira repetição do valor no arquivo · candidato a virar custom
-   property local se aparecer uma quarta. */
+   responder igual. */
 .modalKrCard:hover {
-  box-shadow: 0 4px 12px rgba(16, 24, 40, 0.06);
+  box-shadow: var(--sl-shadow-card-hover);
 }
 
 .modalKrHeader {
