@@ -51,6 +51,15 @@ export function typeChangeLosesAnswers(field: CustomField, nextType: FieldTypeId
   return !(TEXT_TYPES.includes(field.type) && TEXT_TYPES.includes(nextType));
 }
 
+/**
+ * Lista com exatamente Sim e Não, em qualquer ordem · as duas respostas se
+ * excluem, então o campo não aceita marcar mais de uma.
+ */
+export function isYesNoOptions(options: string[]): boolean {
+  const normalized = options.map((option) => option.trim().toLocaleLowerCase('pt-BR')).sort();
+  return normalized.length === 2 && normalized[0] === 'não' && normalized[1] === 'sim';
+}
+
 export function optionsSummary(field: CustomField): string {
   const count = `${field.options.length} ${field.options.length === 1 ? 'opção' : 'opções'}`;
   return field.multiple ? `${count} · várias respostas` : `${count} · uma resposta`;

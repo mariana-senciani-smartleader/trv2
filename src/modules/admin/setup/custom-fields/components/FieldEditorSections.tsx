@@ -1,8 +1,8 @@
-import { Button, Icon, Input, SectionLabel, Select, Toggle } from '@smartleader/ui';
+import { Button, Icon, Input, SectionLabel, Select, Toggle, Tooltip } from '@smartleader/ui';
 import { accessFlags, accessLevel, isAccessLevel, type AccessRole } from '../../../../shared/custom-fields/access';
 import { ACCESS_LEVEL_OPTIONS, ACCESS_ROLES, FILTER_COLUMN } from '../data/flags';
 import { FIELD_TYPES, YES_NO_OPTIONS } from '../../../../shared/custom-fields/seed';
-import type { FieldDraft } from '../rules/customFields';
+import { isYesNoOptions, type FieldDraft } from '../rules/customFields';
 import { FieldPreview } from './FieldPreview';
 import type { FieldEditor } from '../hooks/useFieldEditor';
 import styles from './FieldEditorSections.module.css';
@@ -134,13 +134,28 @@ export function FieldEditorSections({ editor, formId }: FieldEditorSectionsProps
             </Button>
           </div>
           </div>
-          <Toggle
-            size="sm"
-            checked={draft.multiple}
-            onChange={(multiple) => update({ multiple })}
-            label="Permitir mais de uma resposta"
-            supportingText="Ligado, o colaborador marca quantas opções quiser. Desligado, escolhe uma só."
-          />
+          {isYesNoOptions(draft.options) ? (
+            <Tooltip
+              text="Sim e Não se excluem mutuamente"
+              supportingText='A opção "Permitir mais de uma resposta" não pode ser habilitada.'
+            >
+              <Toggle
+                size="sm"
+                checked={false}
+                disabled
+                label="Permitir mais de uma resposta"
+                supportingText="Ligado, o colaborador marca quantas opções quiser. Desligado, escolhe uma só."
+              />
+            </Tooltip>
+          ) : (
+            <Toggle
+              size="sm"
+              checked={draft.multiple}
+              onChange={(multiple) => update({ multiple })}
+              label="Permitir mais de uma resposta"
+              supportingText="Ligado, o colaborador marca quantas opções quiser. Desligado, escolhe uma só."
+            />
+          )}
         </section>
       )}
 

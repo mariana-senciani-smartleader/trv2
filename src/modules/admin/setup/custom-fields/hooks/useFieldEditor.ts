@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { hasDraftErrors, isFieldTypeId, validateDraft, type DraftErrors, type FieldDraft } from '../rules/customFields';
+import { hasDraftErrors, isFieldTypeId, isYesNoOptions, validateDraft, type DraftErrors, type FieldDraft } from '../rules/customFields';
 import type { CustomField } from '../../../../shared/custom-fields/types';
 
 export interface FieldEditor {
@@ -26,7 +26,12 @@ export function useFieldEditor(
   const [showErrors, setShowErrors] = useState(false);
   const errors = showErrors ? validateDraft(fields, draft, field?.id) : {};
 
-  const update = (next: Partial<FieldDraft>) => setDraft((current) => ({ ...current, ...next }));
+  /* Sim e Não se excluem · a lista volta a uma resposta assim que fica com só esses dois. */
+  const update = (next: Partial<FieldDraft>) =>
+    setDraft((current) => {
+      const merged = { ...current, ...next };
+      return isYesNoOptions(merged.options) ? { ...merged, multiple: false } : merged;
+    });
   const setOption = (index: number, value: string) =>
     update({ options: draft.options.map((option, position) => (position === index ? value : option)) });
   const removeOption = (index: number) => update({ options: draft.options.filter((_, position) => position !== index) });
