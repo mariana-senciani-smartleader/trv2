@@ -5,7 +5,19 @@
  *
  * Para sincronizar quando o NutBook ganhar fotos novas:
  *   cp -R ../../sml-ui/apps/nutbook/public/assets/avatars/. public/assets/avatars/
+ *   magick mogrify -resize '320x320^' -strip -interlace Plane -quality 82 \
+ *     public/assets/avatars/*.jpg
  *   ls public/assets/avatars/ | sed 's/\.jpg$//' | sort
+ *
+ * ⚠️ O reencode não é opcional. As fotos do NutBook vêm em 640x640 e 800x1100; o
+ * maior `Avatar` do DS tem 128px, então a cópia crua guardava ~7x os pixels que a
+ * tela mostra (4 MB a mais no `public/`, que já é o gargalo · ver
+ * `.nutshell/conventions/assets.md`). 320px no lado MENOR dá 2,5x de folga sobre o
+ * 128px, e o lado menor é o que importa: a foto é recortada num círculo.
+ *
+ * Reencodar, nunca renomear nem apagar. O caminho é montado em template literal
+ * (`/assets/avatars/${slug}.jpg`), então detector de arquivo órfão por nome mente
+ * aqui · e o `public/` é compartilhado por todas as branches.
  */
 export const AVATAR_SLUGS: readonly string[] = [
   'abby-smith',
