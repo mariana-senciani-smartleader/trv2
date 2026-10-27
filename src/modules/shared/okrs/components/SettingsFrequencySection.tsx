@@ -41,7 +41,7 @@ export default function SettingsFrequencySection({
         {FREQUENCY_OPTIONS.map(option => {
           const selected = option.value === value;
           const inputId = `${groupName}-${option.value}`;
-          const optionClass = `${styles.frequencyOptionV5} ${selected ? styles.frequencyOptionV5Selected : ''}`;
+          const optionClass = `${styles.frequencyOption} ${selected ? styles.frequencyOptionSelected : ''}`;
           return (
             <label key={option.value} htmlFor={inputId} className={optionClass}>
               <input

@@ -50,7 +50,7 @@
   overflow: hidden;
 }
 
-/* Preenchimento com a MESMA animação das barras da Overview (`teamFillV7`) · mesma
+/* Preenchimento com a MESMA animação das barras da Overview (`teamFill`) · mesma
    duração e mesma curva. São a mesma leitura ("quanto do KR está feito") em telas
    diferentes, e com `0.3s ease` a barra do check-in chegava pronta enquanto a da Overview
    enchia · duas gramáticas para o mesmo dado.
@@ -194,7 +194,12 @@
 }
 
 /* Pill de evidência (V7) · área de download (esquerda) + X de excluir (direita).
-   Container em vez de <a> único · o X é um <button> irmão (HTML válido). */
+   Container em vez de <a> único · o X é um <button> irmão (HTML válido).
+
+   ⚠️ Não é `Badge`. O `Badge` tem UM slot de texto mais um X opcional; aqui a metade
+   esquerda é um `<a download>` com ícone, nome truncado e title, e a direita um botão
+   de excluir com confirmação. São dois alvos de clique com destinos diferentes dentro
+   da mesma casca · isso é um chip de arquivo, não uma chapa de estado. */
 .evidencePill {
   display: inline-flex;
   align-items: center;
@@ -535,22 +540,12 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* KrDetailModalV7 · conteúdo flat sem card/box · só layout vertical */
+/* KrDetailModal · conteúdo flat sem card/box · só layout vertical */
 .detailCard {
   display: flex;
   flex-direction: column;
   gap: var(--sl-spacing-lg);
 }
-
-/* V5 · modais ligeiramente maiores que o xl nativo (720) */
-.modalLargeV5 {
-  max-width: 760px !important;
-}
-
-/* V5 · chevron clicável (toggle expand) · sem aparência de botão */
-
-/* V5 · linha do KR/ChildKR inteira é clicável (row tem role=button) ·
-   ::title não precisa de underline pra indicar clicabilidade */
 
 .detailBreadcrumb {
   display: flex;

@@ -378,7 +378,7 @@ export default function ChildKrFormModal({
         title={editing ? 'Editar sub-KR' : 'Criar sub-KR'}
         size="xl"
         maxHeight="viewport"
-        className={krStyles.modalLargeV5}
+        maxWidth={760}
       >
         {open && (
           <ChildKrFormBody

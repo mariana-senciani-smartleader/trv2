@@ -581,7 +581,7 @@ export function rootKrIdsOf(krIds: Iterable<string>, cycleKrs: KeyResult[]): Set
   return roots;
 }
 
-export function computeTeamStatsV7(
+export function computeTeamStats(
   cycleOkrs: OKR[],
   parentKrs: KeyResult[],
   /**

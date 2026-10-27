@@ -8,7 +8,7 @@ import SurplusBadge from '../SurplusBadge';
 import krStyles from '../../styles/kr.module.css';
 import formStyles from '../../styles/forms.module.css';
 
-interface OkrDetailModalV7Props {
+interface OkrDetailModalProps {
   open: boolean;
   onClose: () => void;
   okr: OKR | null;
@@ -74,7 +74,7 @@ function OkrDetailHeaderTitle({ okr, okrs, krs }: { okr: OKR; okrs: OKR[]; krs: 
   );
 }
 
-function OkrDetailModalV7Body({
+function OkrDetailModalBody({
   okr,
   okrs,
   krs,
@@ -173,7 +173,7 @@ function OkrDetailModalV7Body({
   );
 }
 
-export default function OkrDetailModalV7({ open, onClose, okr, okrs, krs, className }: OkrDetailModalV7Props) {
+export default function OkrDetailModal({ open, onClose, okr, okrs, krs, className }: OkrDetailModalProps) {
   return (
     <Modal
       open={open}
@@ -181,10 +181,11 @@ export default function OkrDetailModalV7({ open, onClose, okr, okrs, krs, classN
       dismissible={false}
       title={okr ? <OkrDetailHeaderTitle okr={okr} okrs={okrs} krs={krs} /> : 'Detalhe do OKR'}
       size="xl"
-      className={`${krStyles.modalLargeV5} ${className ?? ''}`.trim()}
+      className={className}
+      maxWidth={760}
     >
       {open && okr && (
-        <OkrDetailModalV7Body
+        <OkrDetailModalBody
           key={okr.id}
           okr={okr}
           okrs={okrs}

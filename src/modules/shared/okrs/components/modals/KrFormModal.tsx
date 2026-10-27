@@ -420,7 +420,7 @@ export default function KrFormModal({
         title={editing ? 'Editar KR' : 'Criar KR'}
         size="xl"
         maxHeight="viewport"
-        className={krStyles.modalLargeV5}
+        maxWidth={760}
       >
         {open && (
           <KrFormBody

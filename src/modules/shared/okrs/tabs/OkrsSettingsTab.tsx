@@ -57,7 +57,7 @@ function SettingsGroup({
   children: React.ReactNode;
 }) {
   return (
-    <section className={`${styles.groupV5} ${first ? styles.groupV5First : ''}`.trim()}>
+    <section className={`${styles.group} ${first ? styles.groupFirst : ''}`.trim()}>
       <div className={styles.groupLabel}>
         <h2 className={styles.groupTitle}>{title}</h2>
         <p className={styles.groupDesc}>{description}</p>
@@ -150,7 +150,7 @@ export default function OkrsSettingsTab({ onBack }: OkrsSettingsTabProps) {
   }, [toast]);
 
   return (
-    <div className={styles.shellV5}>
+    <div className={styles.shell}>
       {/* Três grupos, não seis cabeçalhos de um item cada.
           Antes cada configuração tinha o seu próprio <h2>, o que é lista com divisória e
           não agrupamento: a pessoa lia seis títulos pra encontrar um controle, e nada

@@ -350,7 +350,7 @@ export default function CheckInFormModal({
       dismissible={false}
       title="Check-in"
       size={wide ? 'xl' : 'md'}
-      className={wide ? krStyles.modalLargeV5 : undefined}
+      maxWidth={wide ? 760 : undefined}
     >
       {open && kr && (
         <CheckInFormBody

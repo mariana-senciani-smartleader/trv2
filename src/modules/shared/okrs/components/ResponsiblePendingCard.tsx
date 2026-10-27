@@ -42,7 +42,7 @@ export default function ResponsiblePendingCard({
         <PersonIdentity name={name} size="sm" />
       </div>
       <span
-        className={`${styles.daysBadge} ${isLate ? styles.daysBadgeLate : ''} ${styles.responsibleDays}`}
+        className={`${styles.stalenessNote} ${isLate ? styles.stalenessNoteLate : ''} ${styles.responsibleDays}`}
       >
         <Icon name="alert-triangle" size={14} strokeWidth={2.2} aria-hidden="true" />
         {days} {days === 1 ? 'dia' : 'dias'} sem atualização

@@ -101,7 +101,7 @@ export default function ResponsibleDetailModal({
                     </Tag>
                   )}
                   <span
-                    className={`${overviewStyles.daysBadge} ${isLate ? overviewStyles.daysBadgeLate : ''}`}
+                    className={`${overviewStyles.stalenessNote} ${isLate ? overviewStyles.stalenessNoteLate : ''}`}
                   >
                     <Icon name="alert-triangle" size={14} strokeWidth={2.2} aria-hidden="true" />
                     {days} {days === 1 ? 'dia' : 'dias'}

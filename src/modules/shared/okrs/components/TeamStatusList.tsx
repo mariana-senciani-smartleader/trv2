@@ -62,30 +62,30 @@ export default function TeamStatusList({
         >
           <p className={styles.teamName}>{team}</p>
           <div className={styles.teamProgress}>
-            <div className={`${styles.chartV7Tooltip} ${styles.rowTooltip}`} role="tooltip">
-              <span className={styles.chartV7TooltipTitle}>{team}</span>
+            <div className={`${styles.chartTooltip} ${styles.rowTooltip}`} role="tooltip">
+              <span className={styles.chartTooltipTitle}>{team}</span>
               {total > 0 ? (
                 <>
-                  <div className={styles.chartV7TooltipRow}>
-                    <span className={styles.chartV7TooltipLabel}>Atualizados</span>
-                    <span className={styles.chartV7TooltipValue}>
+                  <div className={styles.chartTooltipRow}>
+                    <span className={styles.chartTooltipLabel}>Atualizados</span>
+                    <span className={styles.chartTooltipValue}>
                       {updated} de {total} {total === 1 ? 'KR' : 'KRs'}
                     </span>
                   </div>
-                  <div className={styles.chartV7TooltipRow}>
-                    <span className={styles.chartV7TooltipLabel}>Pendentes</span>
-                    <span className={styles.chartV7TooltipValue}>{total - updated}</span>
+                  <div className={styles.chartTooltipRow}>
+                    <span className={styles.chartTooltipLabel}>Pendentes</span>
+                    <span className={styles.chartTooltipValue}>{total - updated}</span>
                   </div>
                 </>
               ) : (
-                <div className={styles.chartV7TooltipRow}>
-                  <span className={styles.chartV7TooltipLabel}>Sem KRs neste time</span>
+                <div className={styles.chartTooltipRow}>
+                  <span className={styles.chartTooltipLabel}>Sem KRs neste time</span>
                 </div>
               )}
             </div>
             <div className={styles.teamProgressTrack}>
               <div
-                className={`${styles.teamProgressFill} ${TONE_FILL_CLASS[tone]} ${animate ? styles.teamProgressFillV7 : ''}`.trim()}
+                className={`${styles.teamProgressFill} ${TONE_FILL_CLASS[tone]} ${animate ? styles.teamProgressFillAnimated : ''}`.trim()}
                 style={{
                   width: `${Math.min(100, percent)}%`,
                   ...(animate ? { animationDelay: `${index * 0.08}s` } : {}),

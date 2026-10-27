@@ -35,8 +35,8 @@ import ConfirmDeleteOkrModal from '../components/modals/ConfirmDeleteOkrModal';
 import ConfirmDeleteKrModal from '../components/modals/ConfirmDeleteKrModal';
 import ConfirmCloseOkrModal from '../components/modals/ConfirmCloseOkrModal';
 import ConfirmCloseKrModal from '../components/modals/ConfirmCloseKrModal';
-import KrDetailModalV7 from '../components/modals/KrDetailModalV7';
-import OkrDetailModalV7 from '../components/modals/OkrDetailModalV7';
+import KrDetailModal from '../components/modals/KrDetailModal';
+import OkrDetailModal from '../components/modals/OkrDetailModal';
 import hierarchyStyles from '../styles/hierarchy.module.css';
 
 interface OkrsHierarchyTabProps {
@@ -497,7 +497,7 @@ export default function OkrsHierarchyTab({ onCycleCreated }: OkrsHierarchyTabPro
     else setLockedModalOpen(true);
   };
 
-  /* Criação acontece via quick-add inline; edição inline dentro do KrDetailModalV7;
+  /* Criação acontece via quick-add inline; edição inline dentro do KrDetailModal;
      KrFormModal/ChildKrFormModal continuam sendo usados pelo menu três-pontos do row. */
   const handleCheckInFromDetail = (kr: KeyResult) => {
     const prevId = detailKr?.id ?? null;
@@ -955,7 +955,7 @@ export default function OkrsHierarchyTab({ onCycleCreated }: OkrsHierarchyTabPro
       />
 
       {/* Detalhe e check-in via modal · criação acontece inline em OkrCard/KrRow */}
-      <KrDetailModalV7
+      <KrDetailModal
         open={detailKr !== null}
         onClose={() => setDetailKr(null)}
         kr={liveDetailKr}
@@ -971,7 +971,7 @@ export default function OkrsHierarchyTab({ onCycleCreated }: OkrsHierarchyTabPro
         kr={liveCheckInKr}
         onSaved={() => showSuccessToast('Check-in realizado com sucesso.')}
       />
-      <OkrDetailModalV7
+      <OkrDetailModal
         open={detailOkr !== null}
         onClose={() => setDetailOkr(null)}
         okr={detailOkr}

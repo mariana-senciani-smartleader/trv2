@@ -5,7 +5,7 @@ import type { Cycle } from '../types';
 import { computeBurnUpData, computeWeekDailyBurnUp } from '../logic/overview';
 import styles from '../styles/overview.module.css';
 
-interface BurnUpChartV7Props {
+interface BurnUpChartProps {
   cycle: Cycle;
   /** Progresso real do ciclo · vira o último ponto da linha "Realizado". */
   currentProgress?: number;
@@ -82,14 +82,14 @@ function zoomDomain(values: number[]): { min: number; max: number } {
  * meio-termo de reusar o layout. Proposta em
  * `.sml-ui-pending/2026-10-26-linechart-drilldown-e-dominio.md`.
  */
-export default function BurnUpChartV7({
+export default function BurnUpChart({
   cycle,
   currentProgress,
   zoomWeek,
   onZoomWeek,
   zoomDay,
   onZoomDay,
-}: BurnUpChartV7Props) {
+}: BurnUpChartProps) {
   const { simulatedToday, checkIns, weekConfig } = useMetas();
   const [hover, setHover] = useState<number | null>(null);
   const simulatedTodayMs = new Date(simulatedToday).getTime();
@@ -241,14 +241,14 @@ export default function BurnUpChartV7({
       : null;
 
   return (
-    <div className={styles.chartV7}>
+    <div className={styles.chart}>
       {/* "Voltar ao ciclo" na MESMA linha da legenda · ele é a saída do zoom, e a linha da
           legenda é a única que existe nos dois níveis do gráfico. Numa faixa própria ele
           empurrava o plot pra baixo só no zoom, e o gráfico mudava de altura ao entrar e
           sair. Grid de 3 colunas (`1fr auto 1fr`) mantém a legenda centrada com ou sem
           botão · quem posiciona é a célula, então o Button do DS não recebe estilo local. */}
-      <div className={styles.chartV7Header}>
-        <div className={styles.chartV7HeaderStart}>
+      <div className={styles.chartHeader}>
+        <div className={styles.chartHeaderStart}>
           {daily && (
             <Button
               variant="tertiary"
@@ -260,21 +260,21 @@ export default function BurnUpChartV7({
             </Button>
           )}
         </div>
-        <ul className={styles.chartV7Legend}>
-          <li className={styles.chartV7LegendItem}>
-            <span className={styles.chartV7Dot} style={{ backgroundColor: 'var(--sl-brand-500)' }} />
-            <span className={styles.chartV7LegendLabel}>Referência</span>
+        <ul className={styles.chartLegend}>
+          <li className={styles.chartLegendItem}>
+            <span className={styles.chartDot} style={{ backgroundColor: 'var(--sl-brand-500)' }} />
+            <span className={styles.chartLegendLabel}>Referência</span>
           </li>
-          <li className={styles.chartV7LegendItem}>
-            <span className={styles.chartV7Dot} style={{ backgroundColor: 'var(--sl-success-500)' }} />
-            <span className={styles.chartV7LegendLabel}>Realizado</span>
+          <li className={styles.chartLegendItem}>
+            <span className={styles.chartDot} style={{ backgroundColor: 'var(--sl-success-500)' }} />
+            <span className={styles.chartLegendLabel}>Realizado</span>
           </li>
         </ul>
       </div>
 
       {daily && (
-        <div className={styles.chartV7ZoomBar}>
-          <span className={styles.chartV7ZoomTitle}>
+        <div className={styles.chartZoomBar}>
+          <span className={styles.chartZoomTitle}>
             {daily.weekLabel} · {daily.rangeLabel}
           </span>
           {/* Chip do dia recortado · o MESMO `.scopeChip` do filtro de setor, porque é a
@@ -294,20 +294,20 @@ export default function BurnUpChartV7({
             </span>
           )}
           {!daily.hasCheckIns && (
-            <span className={styles.chartV7ZoomNote}>
+            <span className={styles.chartZoomNote}>
               Nenhum check-in nesta semana · o avanço aparece distribuído entre os dias
             </span>
           )}
         </div>
       )}
 
-      <div className={styles.chartV7PlotColumn}>
-        <div className={styles.chartV7PlotArea}>
-          <div className={styles.chartV7YAxis}>
+      <div className={styles.chartPlotColumn}>
+        <div className={styles.chartPlotArea}>
+          <div className={styles.chartYAxis}>
             {yTicks.map(tick => (
-              <div key={tick} className={styles.chartV7YAxisRow} style={{ top: `${100 - pct(tick)}%` }}>
-                <span className={styles.chartV7YAxisValue}>{tick}%</span>
-                <span className={styles.chartV7YAxisLine} />
+              <div key={tick} className={styles.chartYAxisRow} style={{ top: `${100 - pct(tick)}%` }}>
+                <span className={styles.chartYAxisValue}>{tick}%</span>
+                <span className={styles.chartYAxisLine} />
               </div>
             ))}
           </div>
@@ -319,15 +319,15 @@ export default function BurnUpChartV7({
           <div
             key={daily ? `zoom-${zoomWeek}` : 'zoom-cycle'}
             style={{ '--zoom-origin': `${zoomOrigin}%` } as CSSProperties}
-            className={`${styles.chartV7PlotInner} ${styles.chartV7PlotInnerZoomable} ${
-              daily ? styles.chartV7ZoomIn : styles.chartV7ZoomOut
+            className={`${styles.chartPlotInner} ${styles.chartPlotInnerZoomable} ${
+              daily ? styles.chartZoomIn : styles.chartZoomOut
             }`}
             onMouseMove={handleMove}
             onMouseLeave={() => setHover(null)}
             /* Clicar em qualquer ponto do plot age no ponto sob o cursor · no ciclo abre a
                semana, no zoom recorta o dia. O plot é clicável nos DOIS níveis agora: antes
                ele parava de responder ao entrar no zoom, e a mão de clique desaparecia junto
-               (`chartV7PlotInnerZoomable` era condicional). O caminho por teclado são os
+               (`chartPlotInnerZoomable` era condicional). O caminho por teclado são os
                rótulos do eixo X, que viram botões nos dois níveis. */
             onClick={e => {
               const index = indexFromEvent(e);
@@ -342,7 +342,7 @@ export default function BurnUpChartV7({
             }}
           >
             <svg
-              className={styles.chartV7Plot}
+              className={styles.chartPlot}
               viewBox={`0 0 ${VB_W} ${VB_H}`}
               preserveAspectRatio="none"
               role="img"
@@ -354,7 +354,7 @@ export default function BurnUpChartV7({
             >
               <polyline
                 points={toPoints(reference)}
-                className={styles.chartV7RefLine}
+                className={styles.chartRefLine}
                 vectorEffect="non-scaling-stroke"
               />
               {/* `key` remonta a linha ao entrar/sair do zoom · sem isso a animação
@@ -362,13 +362,13 @@ export default function BurnUpChartV7({
               <polyline
                 key={zoomWeek ?? 'cycle'}
                 points={toPoints(realized)}
-                className={styles.chartV7RealizedLine}
+                className={styles.chartRealizedLine}
                 pathLength={1}
                 vectorEffect="non-scaling-stroke"
               />
               {showToday && (
                 <line
-                  className={styles.chartV7TodayLine}
+                  className={styles.chartTodayLine}
                   x1={xAt(todayIndex).toFixed(2)}
                   y1={0}
                   x2={xAt(todayIndex).toFixed(2)}
@@ -381,7 +381,7 @@ export default function BurnUpChartV7({
                   DOM porque o crosshair é hover e deve desenhar por cima. */}
               {daily && zoomDay != null && (
                 <line
-                  className={styles.chartV7SelectedDayLine}
+                  className={styles.chartSelectedDayLine}
                   x1={xAt(zoomDay).toFixed(2)}
                   y1={0}
                   x2={xAt(zoomDay).toFixed(2)}
@@ -391,7 +391,7 @@ export default function BurnUpChartV7({
               )}
               {hover !== null && (
                 <line
-                  className={styles.chartV7Crosshair}
+                  className={styles.chartCrosshair}
                   x1={xAt(hover).toFixed(2)}
                   y1={0}
                   x2={xAt(hover).toFixed(2)}
@@ -403,7 +403,7 @@ export default function BurnUpChartV7({
 
             {showToday && (
               <span
-                className={styles.chartV7TodayLabel}
+                className={styles.chartTodayLabel}
                 style={{ left: `${todayPct}%`, transform: todayAlign }}
                 aria-hidden="true"
               >
@@ -414,7 +414,7 @@ export default function BurnUpChartV7({
             {hover !== null && hoverInfo && (
               <>
                 <span
-                  className={styles.chartV7HoverDot}
+                  className={styles.chartHoverDot}
                   style={{
                     left: `${hoverInfo.k}%`,
                     top: `${100 - pct(reference[hover])}%`,
@@ -424,7 +424,7 @@ export default function BurnUpChartV7({
                 />
                 {hoverInfo.hasReal && (
                   <span
-                    className={styles.chartV7HoverDot}
+                    className={styles.chartHoverDot}
                     style={{
                       left: `${hoverInfo.k}%`,
                       top: `${100 - pct(realized[hover])}%`,
@@ -434,7 +434,7 @@ export default function BurnUpChartV7({
                   />
                 )}
                 <div
-                  className={styles.chartV7Tooltip}
+                  className={styles.chartTooltip}
                   style={
                     {
                       left: `${hoverInfo.k}%`,
@@ -443,33 +443,33 @@ export default function BurnUpChartV7({
                     } as CSSProperties
                   }
                 >
-                  <span className={styles.chartV7TooltipTitle}>
+                  <span className={styles.chartTooltipTitle}>
                     {daily ? daily.longLabels[hover] : xLabels[hover]}
                   </span>
-                  <div className={styles.chartV7TooltipRow}>
-                    <span className={styles.chartV7Dot} style={{ backgroundColor: 'var(--sl-brand-500)' }} />
-                    <span className={styles.chartV7TooltipLabel}>Referência</span>
+                  <div className={styles.chartTooltipRow}>
+                    <span className={styles.chartDot} style={{ backgroundColor: 'var(--sl-brand-500)' }} />
+                    <span className={styles.chartTooltipLabel}>Referência</span>
                     {/* Arredonda AQUI, não na série · a Referência é uma reta contínua, e
                     arredondá-la na origem é o que fazia a linha ganhar joelho (ver
                     `referenceAt`). O tooltip mostra inteiro porque ninguém lê 17,58%. */}
-                <span className={styles.chartV7TooltipValue}>
+                <span className={styles.chartTooltipValue}>
                   {Math.round(reference[hover])}%
                 </span>
                   </div>
                   {hoverInfo.hasReal && (
-                    <div className={styles.chartV7TooltipRow}>
-                      <span className={styles.chartV7Dot} style={{ backgroundColor: 'var(--sl-success-500)' }} />
-                      <span className={styles.chartV7TooltipLabel}>Realizado</span>
-                      <span className={styles.chartV7TooltipValue}>
+                    <div className={styles.chartTooltipRow}>
+                      <span className={styles.chartDot} style={{ backgroundColor: 'var(--sl-success-500)' }} />
+                      <span className={styles.chartTooltipLabel}>Realizado</span>
+                      <span className={styles.chartTooltipValue}>
                   {Math.round(realized[hover])}%
                 </span>
                     </div>
                   )}
                   {!daily && hover >= 1 && (
-                    <span className={styles.chartV7TooltipHint}>Clique para ver os dias</span>
+                    <span className={styles.chartTooltipHint}>Clique para ver os dias</span>
                   )}
                   {daily && (
-                    <span className={styles.chartV7TooltipHint}>
+                    <span className={styles.chartTooltipHint}>
                       {zoomDay === hover
                         ? 'Clique para ver a semana toda'
                         : 'Clique para filtrar a lista por este dia'}
@@ -483,7 +483,7 @@ export default function BurnUpChartV7({
 
         {/* O eixo troca de conteúdo junto (semanas ↔ dias) · sem o fade ele pisca com os
             rótulos novos enquanto o plot ainda está se abrindo. */}
-        <div key={daily ? `axis-${zoomWeek}` : 'axis-cycle'} className={`${styles.chartV7XAxis} ${styles.chartV7AxisFade}`}>
+        <div key={daily ? `axis-${zoomWeek}` : 'axis-cycle'} className={`${styles.chartXAxis} ${styles.chartAxisFade}`}>
           {xLabels.map((label, i) => {
             const position: CSSProperties = {
               left: `${n > 1 ? posAt(i) * 100 : 0}%`,
@@ -494,7 +494,7 @@ export default function BurnUpChartV7({
                dia. Só S0 fica inerte: é o início do ciclo, não uma semana. */
             if (i === 0 && !daily) {
               return (
-                <span key={label} className={styles.chartV7XAxisTick} style={position}>
+                <span key={label} className={styles.chartXAxisTick} style={position}>
                   {label}
                 </span>
               );
@@ -505,8 +505,8 @@ export default function BurnUpChartV7({
                 <button
                   key={label}
                   type="button"
-                  className={`${styles.chartV7XAxisTick} ${styles.chartV7XAxisTickButton} ${
-                    selected ? styles.chartV7XAxisTickSelected : ''
+                  className={`${styles.chartXAxisTick} ${styles.chartXAxisTickButton} ${
+                    selected ? styles.chartXAxisTickSelected : ''
                   }`.trim()}
                   style={position}
                   onClick={() => toggleDay(i)}
@@ -524,7 +524,7 @@ export default function BurnUpChartV7({
               <button
                 key={label}
                 type="button"
-                className={`${styles.chartV7XAxisTick} ${styles.chartV7XAxisTickButton}`}
+                className={`${styles.chartXAxisTick} ${styles.chartXAxisTickButton}`}
                 style={position}
                 onClick={() => openWeek(i)}
                 aria-label={`Ver os dias da semana ${label}`}

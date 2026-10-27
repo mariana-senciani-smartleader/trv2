@@ -314,7 +314,7 @@ export default function OkrFormModal({
       title={editing ? 'Editar OKR' : 'Criar OKR'}
       size="xl"
       maxHeight="viewport"
-      className={krStyles.modalLargeV5}
+      maxWidth={760}
     >
       {open && (
         <OkrFormBody

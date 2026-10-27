@@ -55,29 +55,29 @@ export default function ConsolidatedGoalsChart({ entries }: ConsolidatedGoalsCha
               )}
             </p>
             <div className={styles.teamProgress}>
-              <div className={`${styles.chartV7Tooltip} ${styles.rowTooltip}`} role="tooltip">
-                <span className={styles.chartV7TooltipTitle}>
+              <div className={`${styles.chartTooltip} ${styles.rowTooltip}`} role="tooltip">
+                <span className={styles.chartTooltipTitle}>
                   {name}
                   {isSelf && ' · Você'}
                 </span>
-                <div className={styles.chartV7TooltipRow}>
-                  <span className={styles.chartV7TooltipLabel}>Base</span>
-                  <span className={styles.chartV7TooltipValue}>
+                <div className={styles.chartTooltipRow}>
+                  <span className={styles.chartTooltipLabel}>Base</span>
+                  <span className={styles.chartTooltipValue}>
                     {directCount + indirectCount} {directCount + indirectCount === 1 ? 'KR' : 'KRs'}
                   </span>
                 </div>
-                <div className={styles.chartV7TooltipRow}>
-                  <span className={styles.chartV7TooltipLabel}>Diretos</span>
-                  <span className={styles.chartV7TooltipValue}>{directCount}</span>
+                <div className={styles.chartTooltipRow}>
+                  <span className={styles.chartTooltipLabel}>Diretos</span>
+                  <span className={styles.chartTooltipValue}>{directCount}</span>
                 </div>
-                <div className={styles.chartV7TooltipRow}>
-                  <span className={styles.chartV7TooltipLabel}>Indiretos</span>
-                  <span className={styles.chartV7TooltipValue}>{indirectCount}</span>
+                <div className={styles.chartTooltipRow}>
+                  <span className={styles.chartTooltipLabel}>Indiretos</span>
+                  <span className={styles.chartTooltipValue}>{indirectCount}</span>
                 </div>
               </div>
               <div className={styles.teamProgressTrack}>
                 <div
-                  className={`${styles.teamProgressFill} ${styles.consolidatedFill} ${styles.teamProgressFillV7}`}
+                  className={`${styles.teamProgressFill} ${styles.consolidatedFill} ${styles.teamProgressFillAnimated}`}
                   style={{ width: `${Math.min(100, percent)}%`, animationDelay: `${index * 0.08}s` }}
                 />
               </div>

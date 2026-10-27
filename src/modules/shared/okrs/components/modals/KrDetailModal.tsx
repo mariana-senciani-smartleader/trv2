@@ -44,7 +44,7 @@ function formatFileSize(bytes: number): string {
 }
 import formStyles from '../../styles/forms.module.css';
 
-interface KrDetailModalV7Props {
+interface KrDetailModalProps {
   open: boolean;
   onClose: () => void;
   kr: KeyResult | null;
@@ -718,7 +718,7 @@ function KrDetailHeaderTitle({ kr, okrs, krs }: { kr: KeyResult; okrs: OKR[]; kr
   );
 }
 
-function KrDetailModalV7Body({
+function KrDetailModalBody({
   kr,
   okrs,
   krs,
@@ -1051,7 +1051,7 @@ function KrDetailModalV7Body({
   );
 }
 
-export default function KrDetailModalV7({
+export default function KrDetailModal({
   open,
   onClose,
   kr,
@@ -1061,7 +1061,7 @@ export default function KrDetailModalV7({
   disabled,
   className,
   childKrPillLabel = 'KR F',
-}: KrDetailModalV7Props) {
+}: KrDetailModalProps) {
   return (
     <Modal
       open={open}
@@ -1069,10 +1069,11 @@ export default function KrDetailModalV7({
       dismissible={false}
       title={kr ? <KrDetailHeaderTitle kr={kr} okrs={okrs} krs={krs} /> : 'Detalhe do KR'}
       size="xl"
-      className={`${krStyles.modalLargeV5} ${className ?? ''}`.trim()}
+      className={className}
+      maxWidth={760}
     >
       {open && kr && (
-        <KrDetailModalV7Body
+        <KrDetailModalBody
           key={kr.id}
           kr={kr}
           okrs={okrs}

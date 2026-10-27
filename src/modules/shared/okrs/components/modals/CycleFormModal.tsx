@@ -253,7 +253,7 @@ export default function CycleFormModal({ open, onClose, onSaved, copyFromCycleId
       dismissible={false}
       title={title}
       size="xl"
-      className={krStyles.modalLargeV5}
+      maxWidth={760}
     >
       {open && (
         <CycleFormBody

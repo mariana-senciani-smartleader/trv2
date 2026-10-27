@@ -128,7 +128,7 @@
 }
 
 /* ============ V5 · inline rows · fullwidth · sem cards / ícones ============ */
-.shellV5 {
+.shell {
   display: flex;
   flex-direction: column;
   /* sem max-width · ocupa a largura disponível do container da aba */
@@ -144,7 +144,7 @@
    largura toda porque ela pertence à janela, não ao painel. O `padding-right`
    maior que o esquerdo é o que traz o Salvar pra mesma margem visual do conteúdo.
 
-   ⚠️ O `.shellV5` ganha `padding-bottom` do tamanho da barra · sem ele a última
+   ⚠️ O `.shell` ganha `padding-bottom` do tamanho da barra · sem ele a última
    configuração fica escondida atrás dela, e é justamente a que a pessoa acabou de
    mexer antes de salvar. */
 .footerBar {
@@ -172,7 +172,7 @@
    grupo o controle pertence assim que o cabeçalho sai do topo. Na coluna ele
    acompanha o grupo inteiro. A descrição existe pelo mesmo motivo do subtítulo dos
    cards: "Ciclo" sozinho não diz o que está em jogo ali. */
-.groupV5 {
+.group {
   display: grid;
   grid-template-columns: 240px 1fr;
   gap: var(--sl-spacing-7xl);
@@ -181,7 +181,7 @@
 }
 
 /* O primeiro grupo não leva o respiro de cima · ele encosta no topo da aba. */
-.groupV5First {
+.groupFirst {
   padding-top: 0;
 }
 
@@ -213,8 +213,8 @@
 }
 
 /* Linha de controle · o TOGGLE lidera, o texto vem depois.
-   Invertido em relação ao `.sectionRowV5` (que ancorava o toggle à direita num
-   `space-between`): com os controles agora numa coluna mais estreita, o toggle na
+   Invertido em relação ao layout anterior, que ancorava o toggle à direita num
+   `space-between`: com os controles agora numa coluna mais estreita, o toggle na
    ponta direita ficava longe do rótulo que ele governa, e a distância variava com o
    tamanho do texto. Liderando, a coluna de toggles fica alinhada e o olho desce por
    ela lendo só os estados. */
@@ -242,7 +242,7 @@
   gap: var(--sl-spacing-md);
 }
 
-.frequencyOptionV5 {
+.frequencyOption {
   display: flex;
   align-items: flex-start;
   gap: var(--sl-spacing-md);
@@ -253,7 +253,7 @@
   cursor: pointer;
 }
 
-.frequencyOptionV5Selected .frequencyOptionLabel {
+.frequencyOptionSelected .frequencyOptionLabel {
   color: var(--sl-brand-700);
   font-weight: 600;
 }

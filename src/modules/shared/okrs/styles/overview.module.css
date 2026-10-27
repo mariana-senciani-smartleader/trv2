@@ -157,17 +157,6 @@
   margin: 2px 0 0;
 }
 
-.cyclePill {
-  display: inline-flex;
-  align-items: center;
-  padding: var(--sl-spacing-xs) var(--sl-spacing-md);
-  border-radius: var(--sl-radius-full);
-  background-color: var(--sl-brand-50);
-  color: var(--sl-brand-700);
-  font-size: var(--sl-text-xs);
-  font-weight: 500;
-}
-
 /* Team status list */
 .teamList {
   display: flex;
@@ -238,20 +227,20 @@
 
 /* Barra de time · preenche da esquerda (0 → valor atual). O `to` da keyframe
    herda a largura inline (width: X%), então cada barra para no seu valor. */
-@keyframes teamFillV7 {
+@keyframes teamFill {
   from { width: 0; }
 }
-.teamProgressFillV7 {
-  animation: teamFillV7 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+.teamProgressFillAnimated {
+  animation: teamFill 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 /* ============================================================
-   Gráfico próprio de Saúde do Ciclo (BurnUpChartV7) · réplica fiel do
+   Gráfico próprio de Saúde do Ciclo (BurnUpChart) · réplica fiel do
    LineChart do @smartleader/ui (HTML pros eixos/legenda/grid · SVG só pro
    plot), com a linha Realizado desenhada via stroke-dashoffset. Valores
    espelhados do ChartShell do DS (mesmos tokens · fonte/espaçamento idênticos).
    ============================================================ */
-.chartV7 {
+.chart {
   display: flex;
   flex-direction: column;
   gap: calc(var(--sl-spacing-2xl) + 15px);
@@ -262,7 +251,7 @@
   flex: 1;
   min-height: 0;
 }
-.chartV7Legend {
+.chartLegend {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -271,52 +260,52 @@
   padding: 0;
   list-style: none;
 }
-.chartV7LegendItem {
+.chartLegendItem {
   display: inline-flex;
   align-items: center;
   gap: var(--sl-spacing-sm);
 }
-.chartV7Dot {
+.chartDot {
   width: 8px;
   height: 8px;
   border-radius: 50%;
   flex-shrink: 0;
 }
-.chartV7LegendLabel {
+.chartLegendLabel {
   font-family: var(--sl-font-family-body);
   font-size: var(--sl-text-sm);
   font-weight: var(--sl-font-medium);
   color: var(--sl-text-secondary);
 }
 /* Barra do zoom · aparece só na visão diária, entre a legenda e o plot. */
-.chartV7ZoomBar {
+.chartZoomBar {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: var(--sl-spacing-sm) var(--sl-spacing-md);
 }
 
-.chartV7ZoomTitle {
+.chartZoomTitle {
   font-family: var(--sl-font-family-body);
   font-size: var(--sl-text-sm);
   font-weight: 600;
   color: var(--sl-text-primary);
 }
 
-.chartV7ZoomNote {
+.chartZoomNote {
   font-family: var(--sl-font-family-body);
   font-size: var(--sl-text-xs);
   color: var(--sl-text-quaternary);
 }
 
-.chartV7PlotColumn {
+.chartPlotColumn {
   display: flex;
   flex-direction: column;
   min-width: 0;
   flex: 1;
   min-height: 0;
 }
-.chartV7PlotArea {
+.chartPlotArea {
   position: relative;
   width: 100%;
   /* Cresce com o card · 280px vira PISO, não teto (o SVG usa
@@ -325,12 +314,12 @@
   flex: 1;
   min-height: 280px;
 }
-.chartV7YAxis {
+.chartYAxis {
   position: absolute;
   inset: 0;
   pointer-events: none;
 }
-.chartV7YAxisRow {
+.chartYAxisRow {
   position: absolute;
   left: 0;
   right: 0;
@@ -340,7 +329,7 @@
   height: 18px;
   transform: translateY(-50%);
 }
-.chartV7YAxisValue {
+.chartYAxisValue {
   width: 40px;
   flex-shrink: 0;
   text-align: right;
@@ -350,7 +339,7 @@
   font-variant-numeric: tabular-nums;
   line-height: 18px;
 }
-.chartV7YAxisLine {
+.chartYAxisLine {
   flex: auto;
   height: 1px;
   background-image: linear-gradient(
@@ -365,12 +354,12 @@
 }
 /* Wrapper em div (não replaced element) · honra o inset corretamente. O SVG
    preenche o div com width/height 100% pra não vazar pela altura intrínseca. */
-.chartV7PlotInner {
+.chartPlotInner {
   position: absolute;
   inset: 0 0 0 56px;
 }
 /* Só no nível do ciclo · no zoom não há pra onde descer. */
-.chartV7PlotInnerZoomable {
+.chartPlotInnerZoomable {
   cursor: pointer;
 }
 
@@ -381,54 +370,54 @@
    posição x da semana (`--zoom-origin`, inline), então o movimento sai de onde a pessoa
    clicou · sem ela, o zoom viria sempre do meio.
    Só o eixo X é escalado: o Y é a régua, e esticá-lo faria os rótulos mentirem no caminho. */
-@keyframes chartZoomIn {
+@keyframes plotZoomIn {
   from {
     transform: scaleX(0.14);
     opacity: 0;
   }
 }
 
-@keyframes chartZoomOut {
+@keyframes plotZoomOut {
   from {
     transform: scaleX(1.9);
     opacity: 0;
   }
 }
 
-.chartV7ZoomIn {
+.chartZoomIn {
   transform-origin: var(--zoom-origin, 50%) center;
-  animation: chartZoomIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation: plotZoomIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
-.chartV7ZoomOut {
+.chartZoomOut {
   transform-origin: var(--zoom-origin, 50%) center;
-  animation: chartZoomOut 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation: plotZoomOut 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
-@keyframes chartAxisFade {
+@keyframes axisFadeIn {
   from {
     opacity: 0;
   }
 }
 
-.chartV7AxisFade {
-  animation: chartAxisFade 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+.chartAxisFade {
+  animation: axisFadeIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
-.chartV7Plot {
+.chartPlot {
   display: block;
   width: 100%;
   height: 100%;
 }
 /* Eixo X alinhado aos pontos · cada tick posicionado em i/(n-1) (mesma fração
    dos pontos do plot), em vez de space-between (que desalinhava dos pontos). */
-.chartV7XAxis {
+.chartXAxis {
   position: relative;
   height: 18px;
   margin: var(--sl-spacing-sm) 0 0 56px;
 }
 /* Rótulo do eixo X como botão · caminho de teclado pro drill-down da semana.
-   Herda tudo de .chartV7XAxisTick e zera só a casca de <button>. */
-.chartV7XAxisTickButton {
+   Herda tudo de .chartXAxisTick e zera só a casca de <button>. */
+.chartXAxisTickButton {
   padding: 0;
   border: 0;
   background: transparent;
@@ -437,12 +426,12 @@
   transition: color 0.15s ease;
 }
 
-.chartV7XAxisTickButton:hover {
+.chartXAxisTickButton:hover {
   color: var(--sl-text-primary);
   text-decoration: underline;
 }
 
-.chartV7XAxisTickButton:focus-visible {
+.chartXAxisTickButton:focus-visible {
   outline: 2px solid var(--sl-brand-500);
   outline-offset: 2px;
 }
@@ -450,13 +439,13 @@
 /* Dia RECORTADO no zoom · o rótulo é o próprio controle do filtro, então ele carrega o
    estado (não só a linha no plot). Brand + peso, sem pill: o eixo é denso e um fundo
    arredondado em cima de um tick de 3 caracteres briga com os vizinhos. */
-.chartV7XAxisTickSelected {
+.chartXAxisTickSelected {
   color: var(--sl-brand-600);
   font-weight: 600;
   text-decoration: underline;
 }
 
-.chartV7XAxisTick {
+.chartXAxisTick {
   position: absolute;
   top: 0;
   font-family: var(--sl-font-family-body);
@@ -466,7 +455,7 @@
   line-height: 18px;
   white-space: nowrap;
 }
-.chartV7RefLine {
+.chartRefLine {
   fill: none;
   stroke: var(--sl-brand-500);
   stroke-width: 2;
@@ -476,10 +465,10 @@
 
 /* Linha Realizado · desenhada da esquerda pra direita ao longo da diagonal real
    (pathLength normalizado · stroke-dashoffset 1 → 0) em ~3s. */
-@keyframes drawRealizedV7 {
+@keyframes drawRealized {
   to { stroke-dashoffset: 0; }
 }
-.chartV7RealizedLine {
+.chartRealizedLine {
   fill: none;
   stroke: var(--sl-success-500);
   stroke-width: 2;
@@ -487,12 +476,12 @@
   stroke-linejoin: round;
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
-  animation: drawRealizedV7 3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  animation: drawRealized 3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
 }
 
 /* Tooltip · réplica do tooltip do LineChart do DS. */
 /* Crosshair vertical (pontilhado) e marcadores (círculos) no ponto sob o hover. */
-.chartV7Crosshair {
+.chartCrosshair {
   stroke: var(--sl-border-primary);
   stroke-width: 1;
   stroke-dasharray: 3 4;
@@ -502,7 +491,7 @@
 /* Marcador persistente "Hoje" · onde a linha Realizado termina. Tracejado mais
    marcado que o crosshair (que é só hover) e em cinza neutro pra não competir
    com as linhas Referência/Realizado. */
-.chartV7TodayLine {
+.chartTodayLine {
   stroke: var(--sl-gray-300);
   stroke-width: 1;
   stroke-dasharray: 4 4;
@@ -511,14 +500,14 @@
 /* Marcador do dia recortado · brand e mais cheio que o "Hoje" (cinza, tracejado) porque
    um é FILTRO ativo e o outro é informação. Sem rótulo próprio: quem nomeia o dia é o chip
    na barra do zoom e o rótulo destacado no eixo. */
-.chartV7SelectedDayLine {
+.chartSelectedDayLine {
   stroke: var(--sl-brand-500);
   stroke-width: 1;
   stroke-dasharray: 6 3;
   pointer-events: none;
 }
 
-.chartV7TodayLabel {
+.chartTodayLabel {
   position: absolute;
   top: 0;
   padding: 1px 8px;
@@ -532,7 +521,7 @@
   white-space: nowrap;
   pointer-events: none;
 }
-.chartV7HoverDot {
+.chartHoverDot {
   position: absolute;
   box-sizing: border-box;
   width: 10px;
@@ -544,7 +533,7 @@
   pointer-events: none;
 }
 
-.chartV7Tooltip {
+.chartTooltip {
   position: absolute;
   z-index: 10;
   display: flex;
@@ -562,30 +551,30 @@
   white-space: nowrap;
   pointer-events: none;
 }
-.chartV7TooltipTitle {
+.chartTooltipTitle {
   margin-bottom: 2px;
   font-weight: var(--sl-font-semibold);
   color: var(--sl-text-primary);
 }
-.chartV7TooltipRow {
+.chartTooltipRow {
   display: flex;
   align-items: center;
   gap: 6px;
 }
-.chartV7TooltipLabel {
+.chartTooltipLabel {
   flex: auto;
   min-width: 0;
   color: var(--sl-text-tertiary);
   font-weight: var(--sl-font-medium);
 }
 /* Dica de drill-down no rodapé do tooltip · só no nível do ciclo. */
-.chartV7TooltipHint {
+.chartTooltipHint {
   display: block;
   margin-top: var(--sl-spacing-xxs);
   color: var(--sl-text-quaternary);
   font-size: var(--sl-text-xs);
 }
-.chartV7TooltipValue {
+.chartTooltipValue {
   flex-shrink: 0;
   color: var(--sl-text-primary);
   font-weight: var(--sl-font-semibold);
@@ -593,7 +582,7 @@
 }
 
 /* Tooltip de linha (Status por time · Meta consolidada) · reaproveita a caixa do
-   tooltip da Saúde do Ciclo (.chartV7Tooltip*), só muda ancoragem e reveal no
+   tooltip da Saúde do Ciclo (.chartTooltip*), só muda ancoragem e reveal no
    hover da linha. CSS-only · sem estado (invariante #10).
    Ancorado em .teamProgress (container da barra) e centralizado sobre ela. */
 .teamRow,
@@ -615,15 +604,15 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .teamProgressFillV7 {
+  .teamProgressFillAnimated {
     animation: none;
   }
-  .chartV7ZoomIn,
-  .chartV7ZoomOut,
-  .chartV7AxisFade {
+  .chartZoomIn,
+  .chartZoomOut,
+  .chartAxisFade {
     animation: none;
   }
-  .chartV7RealizedLine {
+  .chartRealizedLine {
     stroke-dashoffset: 0;
     animation: none;
   }
@@ -784,7 +773,13 @@
   gap: var(--sl-spacing-md);
 }
 
-.daysBadge {
+/* Chamavam-se `.daysBadge`/`.updatedBadge` e a revisão de DS pediu que virassem
+   `Badge`. Não são badge: não têm fundo, borda, padding nem raio · são uma LINHA de
+   texto com ícone, e o card já usa o `Tag` do DS logo acima pra chapa de verdade.
+   Envolver num `Badge` poria uma pílula colorida em volta de "3 dias sem atualização",
+   que é mudança de desenho, não adoção de componente. Renomeados pra parar de prometer
+   chapa. */
+.stalenessNote {
   display: inline-flex;
   align-items: center;
   white-space: nowrap;
@@ -794,7 +789,7 @@
   color: var(--sl-warning-700);
 }
 
-.daysBadgeLate {
+.stalenessNoteLate {
   color: var(--sl-error-600);
 }
 
@@ -1048,8 +1043,8 @@
    o miolo, porque as duas listas ocupam o MESMO card e trocar a estrutura faria a
    troca parecer navegação em vez de troca de pergunta. */
 
-/* Gêmeo positivo do `.daysBadge` · mesma métrica, cor de sucesso. */
-.updatedBadge {
+/* Gêmeo positivo do `.stalenessNote` · mesma métrica, cor de sucesso. */
+.freshnessNote {
   display: inline-flex;
   align-items: center;
   gap: var(--sl-spacing-xs);
@@ -1111,14 +1106,14 @@
    `1fr auto 1fr` mantém a legenda centrada com ou sem o botão · a célula do meio
    não se move quando a da esquerda ganha conteúdo, então entrar e sair do zoom não
    desloca a legenda nem muda a altura do gráfico. */
-.chartV7Header {
+.chartHeader {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: var(--sl-spacing-md);
 }
 
-.chartV7HeaderStart {
+.chartHeaderStart {
   display: flex;
   justify-self: start;
   align-items: center;
@@ -1128,13 +1123,13 @@
 /* No estreito o botão sai de linha e a legenda volta a ocupar a largura toda ·
    três colunas num container curto deixariam a legenda com espaço pra uma coluna. */
 @media (max-width: 700px) {
-  .chartV7Header {
+  .chartHeader {
     grid-template-columns: 1fr;
     justify-items: center;
     gap: var(--sl-spacing-sm);
   }
 
-  .chartV7HeaderStart {
+  .chartHeaderStart {
     justify-self: center;
   }
 }
@@ -1215,7 +1210,15 @@
 }
 
 /* Chip "Setor: X" na toolbar · o recorte tem que se anunciar fora do gráfico que o
-   ligou, senão rolar a página esconde o motivo de a lista estar curta. */
+   ligou, senão rolar a página esconde o motivo de a lista estar curta.
+
+   ⚠️ Local de propósito, até o DS liberar. É um `Badge type="pill-color" color="brand"
+   icon="x-close"` em tudo · menos no rótulo do X: o `Badge` escreve `aria-label="Remove"`
+   fixo, em inglês, sem prop pra trocar. Aqui o X diz "Remover o filtro do setor Vendas".
+   Trocar agora rebaixaria o leitor de tela de uma frase específica em português pra uma
+   palavra genérica em inglês. Pendência registrada em
+   `.sml-ui-pending/2026-10-27-badge-close-label.md` · quando o `closeLabel` sair numa
+   release, esta classe e `.scopeChipClear` morrem e os dois usos viram `Badge`. */
 .scopeChip {
   display: inline-flex;
   align-items: center;

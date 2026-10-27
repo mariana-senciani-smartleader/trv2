@@ -89,7 +89,7 @@ export default function PendingKrCard({
         )}
       </div>
       <span
-        className={`${styles.daysBadge} ${isLate ? styles.daysBadgeLate : ''} ${styles.pendingDays}`}
+        className={`${styles.stalenessNote} ${isLate ? styles.stalenessNoteLate : ''} ${styles.pendingDays}`}
       >
         <Icon name="alert-triangle" size={14} strokeWidth={2.2} aria-hidden="true" />
         {days} {days === 1 ? 'dia' : 'dias'} sem atualização

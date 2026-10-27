@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Button, Icon, Input, Notification, Pagination, Popover } from '@smartleader/ui';
+import { Badge, Button, Icon, Input, Notification, Pagination, Popover } from '@smartleader/ui';
 import { useMetas } from '../../../../hooks/useMetas';
 import { useMetasViewProfile } from '../../../../hooks/useMetasViewProfile';
 import type { KeyResult } from '../types';
@@ -7,7 +7,7 @@ import {
   createOverviewMatcher,
   computePendingKrs,
   computeResponsibleMap,
-  computeTeamStatsV7,
+  computeTeamStats,
   computeCycleProgress,
   computeWeekUpdates,
   rootKrIdsOf,
@@ -28,7 +28,7 @@ import {
 import OkrSmartFilterPanel from '../components/OkrSmartFilterPanel';
 import { getTeamLabel, ORG_GROUP_LABEL } from '../logic/teams';
 import { getManagerForKr } from '../logic/managers';
-import BurnUpChartV7 from '../components/BurnUpChartV7';
+import BurnUpChart from '../components/BurnUpChart';
 import OverviewSection from '../components/OverviewSection';
 import CycleEmptyState from '../components/CycleEmptyState';
 import PendingKrCard from '../components/PendingKrCard';
@@ -38,7 +38,7 @@ import ConsolidatedGoalsChart from '../components/ConsolidatedGoalsChart';
 import TeamStatusList from '../components/TeamStatusList';
 import OverviewSortToggle from '../components/OverviewSortToggle';
 import CheckInFormModal from '../components/modals/CheckInFormModal';
-import KrDetailModalV7 from '../components/modals/KrDetailModalV7';
+import KrDetailModal from '../components/modals/KrDetailModal';
 import ResponsibleDetailModal from '../components/modals/ResponsibleDetailModal';
 import BlockedActionModal from '../components/modals/BlockedActionModal';
 import CycleLockedModal from '../components/modals/CycleLockedModal';
@@ -84,7 +84,7 @@ export default function OkrsOverviewTab({ onCycleCreated }: OkrsOverviewTabProps
   const [search, setSearch] = useState('');
   const [responsiblesPage, setResponsiblesPage] = useState(0);
   /**
-   * Semana aberta no burn-up · subiu do `BurnUpChartV7` porque a Overview inteira reage a
+   * Semana aberta no burn-up · subiu do `BurnUpChart` porque a Overview inteira reage a
    * ela (os cards de pessoas escorregam pra cima e a lista de baixo troca de pergunta).
    *
    * Guarda o `cycleId` JUNTO da semana, e o zoom é derivado na renderização: trocar de
@@ -252,7 +252,7 @@ export default function OkrsOverviewTab({ onCycleCreated }: OkrsOverviewTabProps
         cycleKrs,
       )
     : undefined;
-  const teamStats = computeTeamStatsV7(cycleOkrs, parentKrs, periodUpdatedRootKrIds);
+  const teamStats = computeTeamStats(cycleOkrs, parentKrs, periodUpdatedRootKrIds);
 
   /* "Organização" sai da lista de times e ganha card próprio acima. São duas
      leituras diferentes: o compromisso da empresa (uma barra só) e a saúde de
@@ -540,11 +540,11 @@ export default function OkrsOverviewTab({ onCycleCreated }: OkrsOverviewTabProps
           <OverviewSection
             title="Saúde do Ciclo"
             subtitle="Média de OKRs organizacionais"
-            trailing={<span className={styles.cyclePill}>{activeCycle.name}</span>}
+            trailing={<Badge color="brand">{activeCycle.name}</Badge>}
           />
           {/* `key` reseta o zoom da semana ao trocar de ciclo · sem ele o
               gráfico abriria o ciclo novo já dentro de uma semana do anterior. */}
-          <BurnUpChartV7
+          <BurnUpChart
               key={activeCycle.id}
               cycle={activeCycle}
               currentProgress={cycleProgress}
@@ -789,7 +789,7 @@ export default function OkrsOverviewTab({ onCycleCreated }: OkrsOverviewTabProps
           />
         </div>
       )}
-      <KrDetailModalV7
+      <KrDetailModal
         open={detailKr !== null}
         onClose={() => setDetailKr(null)}
         kr={detailKrFresh}

@@ -93,7 +93,7 @@ export default function UpdatedKrCard({
           </Tag>
         )}
       </div>
-      <span className={`${styles.updatedBadge} ${styles.pendingDays}`}>
+      <span className={`${styles.freshnessNote} ${styles.pendingDays}`}>
         <Icon name="check-circle" size={14} strokeWidth={2.2} aria-hidden="true" />
         {dayLabel}
         {count > 1 && (
