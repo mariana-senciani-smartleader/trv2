@@ -168,6 +168,10 @@
   pointer-events: none;
 }
 
+/* Recuo à esquerda = padding normal + 24px, a largura do ícone de busca que fica
+   sobreposto ao campo (`.toolbarSearchIcon`, `position: absolute`). Geometria da peça,
+   não degrau de espaçamento: o número tem que bater com o tamanho do ícone, então
+   trocá-lo por um token faria o texto nascer por baixo da lupa. */
 .toolbarSearchInput {
   width: 100%;
   height: 40px;

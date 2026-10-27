@@ -75,7 +75,7 @@
 }
 
 .frequencyRadio {
-  margin: 2px 0 0;
+  margin: var(--sl-spacing-xxs) 0 0;
   accent-color: var(--sl-brand-600);
   flex-shrink: 0;
 }
@@ -83,7 +83,7 @@
 .frequencyOptionText {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--sl-spacing-xxs);
   min-width: 0;
 }
 

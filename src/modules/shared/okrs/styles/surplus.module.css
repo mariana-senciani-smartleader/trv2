@@ -7,7 +7,7 @@
   align-items: center;
   gap: var(--sl-spacing-xs);
   flex-shrink: 0;
-  padding: 2px var(--sl-spacing-sm);
+  padding: var(--sl-spacing-xxs) var(--sl-spacing-sm);
   border-radius: var(--sl-radius-full);
   background-color: var(--sl-success-100);
   color: var(--sl-success-700);

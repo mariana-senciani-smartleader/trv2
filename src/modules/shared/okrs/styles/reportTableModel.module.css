@@ -4,7 +4,7 @@
 
 .teamTags {
   display: flex;
-  gap: 4px;
+  gap: var(--sl-spacing-xs);
   flex-wrap: wrap;
 }
 
@@ -21,7 +21,7 @@
   z-index: 1000;
   transform: translate(-50%, calc(-100% - 8px));
   display: flex;
-  gap: 4px;
+  gap: var(--sl-spacing-xs);
   flex-wrap: wrap;
   max-width: 260px;
   padding: var(--sl-spacing-sm);

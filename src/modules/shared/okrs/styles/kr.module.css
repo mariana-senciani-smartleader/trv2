@@ -219,7 +219,7 @@
   align-items: center;
   gap: var(--sl-spacing-xs);
   min-width: 0;
-  padding: 2px var(--sl-spacing-sm);
+  padding: var(--sl-spacing-xxs) var(--sl-spacing-sm);
   color: var(--sl-text-secondary);
   text-decoration: none;
   transition: color 0.1s ease;
@@ -241,8 +241,8 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  padding: 2px;
-  margin-right: 2px;
+  padding: var(--sl-spacing-xxs);
+  margin-right: var(--sl-spacing-xxs);
   background: transparent;
   border: 0;
   border-radius: var(--sl-radius-sm);
@@ -304,7 +304,7 @@
 .historyMetaChip {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
+  gap: var(--sl-spacing-xxs);
   font-variant-numeric: tabular-nums;
 }
 
@@ -418,7 +418,7 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  padding: 2px;
+  padding: var(--sl-spacing-xxs);
   background: transparent;
   border: 0;
   border-radius: var(--sl-radius-sm);
@@ -467,7 +467,7 @@
 .reviewComment {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--sl-spacing-xxs);
   padding: var(--sl-spacing-sm) var(--sl-spacing-md);
   border-radius: var(--sl-radius-sm);
   background-color: var(--sl-bg-secondary);
@@ -492,7 +492,7 @@
 .reviewActions {
   margin-left: auto;
   display: inline-flex;
-  gap: 2px;
+  gap: var(--sl-spacing-xxs);
 }
 
 .reviewText {
@@ -624,7 +624,7 @@
 .detailKrTitleBlock {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--sl-spacing-xxs);
 }
 
 .detailKrTitle {

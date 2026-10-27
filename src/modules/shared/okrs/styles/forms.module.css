@@ -69,7 +69,7 @@
 .checkboxField {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--sl-spacing-xxs);
 }
 
 /* Rótulo do checkbox com o MESMO peso dos labels de campo (`.formLabel`, 500) · o
@@ -223,7 +223,7 @@
 .versionRow {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--sl-spacing-xxs);
   padding: var(--sl-spacing-md);
   border-radius: var(--sl-radius-md);
   border: 1px solid var(--sl-border-secondary);
