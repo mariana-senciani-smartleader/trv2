@@ -16,14 +16,13 @@ import { useToast } from '../../../collaborator/pdi/hooks/useToast';
 import { DeleteFieldModal } from './components/DeleteFieldModal';
 import { FlagHeader } from './components/FlagHeader';
 import { TypeChangeModal, type PendingTypeChange } from './components/TypeChangeModal';
-import { ACCESS_LEVEL_OPTIONS, ACCESS_ROLES, FILTER_COLUMN, type AccessLevel, type AccessRole } from './data/flags';
-import { NEW_FIELD_FLAGS, SEED_FIELDS } from './data/seed';
+import { accessFlags, accessLevel, isAccessLevel, type AccessLevel, type AccessRole } from '../../../shared/custom-fields/access';
+import { ACCESS_LEVEL_OPTIONS, ACCESS_ROLES, FILTER_COLUMN } from './data/flags';
+import { NEW_FIELD_FLAGS } from '../../../shared/custom-fields/seed';
+import { setCustomFields, useCustomFields } from '../../../shared/custom-fields/store';
 import {
   PAGE_SIZE,
-  accessFlags,
-  accessLevel,
   fieldTypeLabel,
-  isAccessLevel,
   filterFields,
   optionsSummary,
   rangeLabel,
@@ -32,7 +31,7 @@ import {
   typeChangeLosesAnswers,
   type FieldDraft,
 } from './rules/customFields';
-import type { CustomField, CustomFieldFlag, SortDirection } from './types';
+import type { CustomField, CustomFieldFlag, SortDirection } from '../../../shared/custom-fields/types';
 import { FieldEditorModal } from './components/FieldEditorModal';
 import styles from './CustomFieldsList.module.css';
 
@@ -102,7 +101,9 @@ interface EditorState {
  */
 export default function CustomFieldsList() {
   const toast = useToast();
-  const [fields, setFields] = useState<CustomField[]>(SEED_FIELDS);
+  /* Estado compartilhado com o onboarding · o que muda aqui aparece lá. */
+  const fields = useCustomFields();
+  const setFields = setCustomFields;
   const [query, setQuery] = useState('');
   const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
   const [page, setPage] = useState(1);

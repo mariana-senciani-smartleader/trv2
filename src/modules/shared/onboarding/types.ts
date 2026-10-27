@@ -41,6 +41,7 @@ export type OnboardingStepKind =
   | 'checklist'
   | 'training'
   | 'personal-fields'
+  | 'custom-fields'
   | (string & {});
 
 export type StepCategory = 'canonical-required' | 'canonical-optional';

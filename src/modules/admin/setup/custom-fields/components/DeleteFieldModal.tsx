@@ -1,5 +1,5 @@
 import { Button, Icon, Modal } from '@smartleader/ui';
-import type { CustomField } from '../types';
+import type { CustomField } from '../../../../shared/custom-fields/types';
 
 interface DeleteFieldModalProps {
   field: CustomField | null;

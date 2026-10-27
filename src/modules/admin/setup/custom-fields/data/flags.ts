@@ -1,10 +1,10 @@
+import type { AccessLevel, AccessRole } from '../../../../shared/custom-fields/access';
+
 /* --- Acesso por perfil ----------------------------------------------------
  * As quatro chaves de bloquear/visível da produção viram um nível por perfil. O backend
  * continua com as quatro colunas; o nível é só a leitura combinada delas
- * (ver `accessLevel` / `accessFlags` em rules/customFields.ts). */
+ * (ver `shared/custom-fields/access.ts`). */
 
-export type AccessRole = 'leader' | 'collaborator';
-export type AccessLevel = 'none' | 'view' | 'edit';
 
 const ACCESS_LEVEL_LABELS: Record<AccessLevel, string> = {
   none: 'Nenhum',

@@ -1,6 +1,5 @@
-import type { AccessLevel, AccessRole } from '../data/flags';
-import { FIELD_TYPES } from '../data/seed';
-import type { CustomField, CustomFieldFlag, FieldTypeId, SortDirection } from '../types';
+import { FIELD_TYPES } from '../../../../shared/custom-fields/seed';
+import type { CustomField, CustomFieldFlag, FieldTypeId, SortDirection } from '../../../../shared/custom-fields/types';
 
 /** Fixo, como o `per-page` do vuetable na produção. */
 export const PAGE_SIZE = 10;
@@ -92,28 +91,4 @@ export function validateDraft(fields: CustomField[], draft: FieldDraft, editingI
 
 export function hasDraftErrors(errors: DraftErrors): boolean {
   return Object.keys(errors).length > 0;
-}
-
-/* --- Acesso por perfil ---------------------------------------------------- */
-
-const ROLE_FLAGS: Record<AccessRole, { visible: CustomFieldFlag; blocked: CustomFieldFlag }> = {
-  leader: { visible: 'visibleLeader', blocked: 'blockedLeader' },
-  collaborator: { visible: 'visibleCollaborator', blocked: 'blockedCollaborator' },
-};
-
-export function isAccessLevel(value: string): value is AccessLevel {
-  return value === 'none' || value === 'view' || value === 'edit';
-}
-
-/** Nível de acesso lido das chaves · sem visibilidade, o bloqueio não importa. */
-export function accessLevel(flags: Record<CustomFieldFlag, boolean>, role: AccessRole): AccessLevel {
-  const { visible, blocked } = ROLE_FLAGS[role];
-  if (!flags[visible]) return 'none';
-  return flags[blocked] ? 'view' : 'edit';
-}
-
-/** Chaves que o nível escolhido grava · Nenhum zera também o bloqueio. */
-export function accessFlags(role: AccessRole, level: AccessLevel): Partial<Record<CustomFieldFlag, boolean>> {
-  const { visible, blocked } = ROLE_FLAGS[role];
-  return { [visible]: level !== 'none', [blocked]: level === 'view' };
 }

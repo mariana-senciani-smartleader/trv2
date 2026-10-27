@@ -11,6 +11,8 @@ import type {
   ItemConfig,
 } from '../types';
 import { CANONICAL_STEPS } from '../registry';
+import { getCustomFields } from '../../custom-fields/store';
+import { editableByCollaborator } from '../../custom-fields/access';
 import { ChecklistStep } from '../steps/checklist';
 import { TrainingStep } from '../steps/training';
 
@@ -32,6 +34,7 @@ function resolveItemConfig(
    Component roda sem wrapper (evita re-render extra à toa). */
 const CONFIG_DRIVEN_KINDS: ReadonlySet<string> = new Set([
   'personal-fields',
+  'custom-fields',
   'digital-signature',
   'document-upload',
 ]);
@@ -135,7 +138,10 @@ export function buildFlowFromProcess(
   const resolved: ResolvedStep[] = [];
   const validItems = process.itemIds
     .map((id) => byId.get(id))
-    .filter((item): item is OnboardingItem => Boolean(item));
+    .filter((item): item is OnboardingItem => Boolean(item))
+    /* Complemento de "Sobre você" sem nenhum campo que o colaborador possa
+       editar · a etapa sairia vazia, então não entra no fluxo. */
+    .filter((item) => item.kind !== 'custom-fields' || editableByCollaborator(getCustomFields()).length > 0);
   const totalSteps = validItems.length;
 
   validItems.forEach((item, idx) => {

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Icon, Input, MultiselectField, Select, type IconName } from '@smartleader/ui';
 import type { FieldDraft } from '../rules/customFields';
-import type { FieldTypeId } from '../types';
+import type { FieldTypeId } from '../../../../shared/custom-fields/types';
 import styles from './FieldPreview.module.css';
 
 /* Como cada tipo aparece pra quem preenche o perfil · máscara e ícone seguem o

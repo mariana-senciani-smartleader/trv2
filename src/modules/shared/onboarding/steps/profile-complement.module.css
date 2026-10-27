@@ -1,0 +1,20 @@
+/* Complementa o personal-fields.module.css · o visual dos campos é o mesmo da
+   etapa "Sobre você", aqui só entram obrigatoriedade, ajuda e erro. */
+
+.required {
+  color: var(--sl-brand-600);
+}
+
+.help {
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}
+
+.error {
+  font-size: var(--sl-text-sm);
+  color: var(--sl-error-600);
+}
+
+.invalid {
+  border-color: var(--sl-error-600);
+}

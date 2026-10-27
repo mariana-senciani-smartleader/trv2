@@ -1,6 +1,6 @@
 import { Button, Icon, Modal } from '@smartleader/ui';
 import { fieldTypeLabel } from '../rules/customFields';
-import type { CustomField, FieldTypeId } from '../types';
+import type { CustomField, FieldTypeId } from '../../../../shared/custom-fields/types';
 
 export interface PendingTypeChange {
   field: CustomField;

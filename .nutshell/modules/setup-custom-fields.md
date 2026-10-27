@@ -45,6 +45,12 @@ Branch `feat/setup-custom-fields`, worktree `nutshell-wt-custom-fields`, porta
 - As outras telas do Setup encaixam como rota irmã em `setup/index.tsx`.
 
 ```
+src/modules/shared/custom-fields/      domínio compartilhado (Setup + onboarding)
+  types.ts                         CustomField, FieldTypeId, flags
+  seed.ts                          tipos, defaults de criação, seed (6 da produção + 2 listas)
+  access.ts                        nível de acesso por perfil e campos editáveis pelo colaborador
+  store.ts                         estado em memória (useCustomFields / setCustomFields)
+
 src/modules/admin/setup/
   index.tsx                          rotas do Setup
   custom-fields/
@@ -57,10 +63,8 @@ src/modules/admin/setup/
     components/DeleteFieldModal      confirmação de exclusão
     components/FlagHeader            cabeçalho de coluna com ajuda
     hooks/useFieldEditor             rascunho, validação e salvar do editor
-    types.ts                         CustomField, FieldTypeId, flags
-    data/seed.ts                     tipos, defaults de criação, seed (6 da produção + 2 listas)
-    data/flags.ts                    níveis de acesso por perfil e coluna de filtro
-    rules/customFields.ts            duplicado, busca, ordem, rascunho, troca de tipo, acesso
+    data/flags.ts                    rótulos dos níveis de acesso e da coluna de filtro
+    rules/customFields.ts            duplicado, busca, ordem, rascunho, troca de tipo
 ```
 
 ## Lista de campos
@@ -99,6 +103,26 @@ a prévia desce para depois do formulário.
   de perfis, "Trocar e apagar respostas") por cima do editor; Cancelar volta ao
   editor sem perder o rascunho. Texto simples e multi-linha trocam entre si sem
   aviso; campo sem resposta troca direto.
+
+## No onboarding (27/10/2026)
+
+Os campos com acesso **Ver e editar** para o Colaborador entram no onboarding
+como continuação de "Sobre você" (decisão do Raphael: não pode parecer uma
+etapa de "campos personalizados", destoaria do fluxo).
+
+- Etapa oficial `profile-complement` (kind `custom-fields`), logo depois de
+  `personal-fields`: título "Mais um pouco *sobre você*", mesmo visual dos
+  campos pessoais (reusa `personal-fields.module.css`). Lista com várias
+  respostas usa o `MultiselectField`. Obrigatórios com asterisco travam o
+  Continuar (erro no campo + aviso no rodapé). `canSkip: false`.
+- Sem campo editável pelo colaborador, a etapa sai do fluxo
+  (`buildFlowFromProcess`), para não aparecer vazia.
+- Catálogo do Smartboarding: item "Sobre você · complemento" em Admissão
+  Digital. Em estado já salvo, o backfill do item novo o insere uma única vez
+  depois de "Campos pessoais" em cada processo que tem esse item
+  (`AUTO_PLACE_AFTER` em `utils/storage.ts`); se o admin tirar, não volta.
+- Setup e onboarding leem o mesmo `shared/custom-fields/store.ts`: o que muda no
+  Setup aparece no onboarding sem recarregar.
 
 ## Regras herdadas da produção
 

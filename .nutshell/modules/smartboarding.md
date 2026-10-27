@@ -129,6 +129,11 @@ Base do configurador admin (fase 2). Cada step type tem `kind` que o player rend
 10. `communication-style` · 6 cenários (opcional)
 11. `psychosocial-pulse` · 5 itens Likert NR-1 (opcional · `rh-only`)
 12. `access-instructions` · 5 sistemas com links (opcional)
+
+Depois do MVP entraram `personal-fields` ("Conta um pouco sobre você") e, em
+27/10/2026, `profile-complement` (kind `custom-fields`): os campos
+personalizados da empresa que o colaborador pode editar, apresentados como
+continuação de "Sobre você". Detalhes em `setup-custom-fields.md`.
 13. `wrap-up` · resumo + finalizar
 
 ## Roadmap por fase

@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { hasDraftErrors, isFieldTypeId, validateDraft, type DraftErrors, type FieldDraft } from '../rules/customFields';
-import type { CustomField } from '../types';
+import type { CustomField } from '../../../../shared/custom-fields/types';
 
 export interface FieldEditor {
   draft: FieldDraft;

@@ -1,7 +1,7 @@
 import { Button, Modal } from '@smartleader/ui';
 import { FieldEditorSections, PreviewSection } from './FieldEditorSections';
 import type { FieldDraft } from '../rules/customFields';
-import type { CustomField } from '../types';
+import type { CustomField } from '../../../../shared/custom-fields/types';
 import { useFieldEditor } from '../hooks/useFieldEditor';
 import styles from './FieldEditorModal.module.css';
 

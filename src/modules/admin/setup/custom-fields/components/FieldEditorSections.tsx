@@ -1,7 +1,8 @@
 import { Button, Icon, Input, SectionLabel, Select, Toggle } from '@smartleader/ui';
-import { ACCESS_LEVEL_OPTIONS, ACCESS_ROLES, FILTER_COLUMN, type AccessRole } from '../data/flags';
-import { FIELD_TYPES, YES_NO_OPTIONS } from '../data/seed';
-import { accessFlags, accessLevel, isAccessLevel, type FieldDraft } from '../rules/customFields';
+import { accessFlags, accessLevel, isAccessLevel, type AccessRole } from '../../../../shared/custom-fields/access';
+import { ACCESS_LEVEL_OPTIONS, ACCESS_ROLES, FILTER_COLUMN } from '../data/flags';
+import { FIELD_TYPES, YES_NO_OPTIONS } from '../../../../shared/custom-fields/seed';
+import type { FieldDraft } from '../rules/customFields';
 import { FieldPreview } from './FieldPreview';
 import type { FieldEditor } from '../hooks/useFieldEditor';
 import styles from './FieldEditorSections.module.css';

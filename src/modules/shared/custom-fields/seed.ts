@@ -1,4 +1,4 @@
-import type { CustomField, CustomFieldFlags, FieldTypeId } from '../types';
+import type { CustomField, CustomFieldFlags, FieldTypeId } from './types';
 
 /** Ordem e rótulos do Smartleader atual (`fieldNames` do `CustomField.vue`). */
 const PRODUCTION_FIELD_TYPES: { id: FieldTypeId; label: string }[] = [

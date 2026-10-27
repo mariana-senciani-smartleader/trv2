@@ -92,6 +92,7 @@ const OFFICIAL_ITEM_GROUPS: Record<string, ItemGroup> = {
   'digital-signature': 'admissao-digital',
   'terms-of-acceptance': 'admissao-digital',
   'personal-fields': 'admissao-digital',
+  'profile-complement': 'admissao-digital',
   'personality-snapshot': 'onboarding',
   'communication-style': 'onboarding',
   'psychosocial-pulse': 'onboarding',
@@ -109,11 +110,17 @@ const OFFICIAL_ITEM_NAMES: Record<string, string> = {
   'digital-signature': 'Assinatura digital',
   'terms-of-acceptance': 'Termos de aceite',
   'personal-fields': 'Campos pessoais',
+  'profile-complement': 'Sobre você · complemento',
   'personality-snapshot': 'Personalidade · Big Five',
   'communication-style': 'Estilo de comunicação',
   'psychosocial-pulse': 'Pulso psicossocial · NR-1',
   'access-instructions': 'Instruções de acesso',
   'wrap-up': 'Fechamento',
+};
+
+/* Oficial novo → item depois do qual ele entra nos processos já salvos. */
+const AUTO_PLACE_AFTER: Record<string, string> = {
+  'profile-complement': 'personal-fields',
 };
 
 export function loadSmartboarding(): SmartboardingState | null {
@@ -306,7 +313,21 @@ export function loadOrInitSmartboarding(
       createdAt: now,
       updatedAt: now,
     }));
-    return { ...existing, items: [...normalizedItems, ...backfilled] };
+    /* Oficiais que entram também nos processos na primeira vez em que aparecem
+       (só no backfill · se o admin tirar depois, não voltam). O complemento de
+       "Sobre você" vai logo depois dele, onde ele estiver. */
+    const processes = existing.processes.map((process) => {
+      let itemIds = process.itemIds;
+      missing.forEach((step) => {
+        const after = AUTO_PLACE_AFTER[step.id];
+        if (!after || itemIds.includes(step.id)) return;
+        const anchor = itemIds.indexOf(after);
+        if (anchor === -1) return;
+        itemIds = [...itemIds.slice(0, anchor + 1), step.id, ...itemIds.slice(anchor + 1)];
+      });
+      return itemIds === process.itemIds ? process : { ...process, itemIds };
+    });
+    return { ...existing, items: [...normalizedItems, ...backfilled], processes };
   }
   const legacy = loadOverrides();
   return migrateLegacyToSmartboarding(canonicalSteps, legacy);

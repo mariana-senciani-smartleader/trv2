@@ -39,6 +39,7 @@ export const THEME_BY_KIND: Record<string, StepTheme> = {
   checklist: 'cultural',
   training: 'assessment',
   'personal-fields': 'admissao',
+  'custom-fields': 'admissao',
 };
 
 export const THEME_LABELS: Record<StepTheme, string> = {
@@ -78,6 +79,7 @@ export const ICON_BY_KIND: Record<string, IconName> = {
   checklist: 'list',
   training: 'graduation-hat-02',
   'personal-fields': 'user-circle',
+  'custom-fields': 'user-plus-01',
 };
 
 export const KIND_LABELS: Record<string, string> = {
@@ -94,6 +96,7 @@ export const KIND_LABELS: Record<string, string> = {
   checklist: 'Checklist',
   training: 'Treinamento',
   'personal-fields': 'Campos pessoais',
+  'custom-fields': 'Campos personalizados',
 };
 
 /* Campos pessoais · fonte única vive em shared/onboarding/personalFields.ts
