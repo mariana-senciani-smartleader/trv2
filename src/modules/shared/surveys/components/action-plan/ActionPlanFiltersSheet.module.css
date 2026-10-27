@@ -1,0 +1,144 @@
+/* EXCEÇÃO TEMPORÁRIA à invariante 12 (Victor, 19/10/2026): o Sheet do DS para em
+   560px (lg) e o Smart Filter pede ~720px. A regra do DS tem duas classes
+   (.sideLeft.sizeLg), por isso a classe dobrada. Sai quando o DS tiver size="xl" ·
+   .sml-ui-pending/2026-10-19-sheet-size-xl.md. */
+.wide.wide {
+  width: 720px;
+  max-width: 100%;
+}
+
+/* Duas colunas do painel · categorias à esquerda, opções da categoria à direita
+   (estrutura do Smart Filter). `position: relative` ancora o input absoluto do
+   Checkbox do DS aqui dentro, senão ele vaza do scroller do Sheet. */
+.layout {
+  position: relative;
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr); /* "Planos excluídos" numa linha só */
+  min-height: 100%;
+}
+
+/* Fica parada enquanto a lista da direita rola. */
+.categories {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-self: start;
+  padding-right: var(--sl-spacing-lg);
+}
+
+.category {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-spacing-md);
+  padding: var(--sl-spacing-lg) var(--sl-spacing-md);
+  border: 0;
+  border-radius: var(--sl-radius-md);
+  background: transparent;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-md);
+  line-height: 24px;
+  text-align: left;
+  color: var(--sl-text-secondary);
+  cursor: pointer;
+}
+
+.category:hover {
+  background: var(--sl-bg-secondary);
+}
+
+.category:focus-visible {
+  outline: 2px solid var(--sl-brand-500);
+  outline-offset: 2px;
+}
+
+/* Categoria aberta · só a cor da marca, sem faixa ao lado (pedido do Victor). */
+.category[data-active] {
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-brand-600);
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xl);
+  min-width: 0;
+  padding-left: var(--sl-spacing-xl);
+  border-left: 1px solid var(--sl-border-secondary);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Uma linha por opção, com divisor entre elas, como no Smart Filter · 12px em cima
+   e embaixo (19/10/2026: com 8px ficava apertado). */
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+  min-width: 0;
+  padding: var(--sl-spacing-lg) 0;
+  border-bottom: 1px solid var(--sl-border-secondary);
+}
+
+.row:last-child {
+  border-bottom: 0;
+}
+
+.person {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  min-width: 0;
+  cursor: pointer;
+}
+
+.personText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.personName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  line-height: 20px;
+  color: var(--sl-text-primary);
+}
+
+.personDetail {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-xs);
+  line-height: 18px;
+  color: var(--sl-text-tertiary);
+}
+
+.empty {
+  margin: 0;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  line-height: 20px;
+  color: var(--sl-text-tertiary);
+}
+
+/* Rodapé · "Limpar filtros" à esquerda, "Salvar" à direita. */
+.footer {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: var(--sl-spacing-lg);
+}

@@ -1,0 +1,29 @@
+/* Selo de aviso da validação (card 86ajjhzty). Só tokens. */
+
+/* Casca nossa que não encolhe · o Badge do DS com ícone tem largura mínima menor
+   que o conteúdo (o ícone não segura largura) e, espremido na célula, o texto
+   encostava na borda. Pendência no DS: .sml-ui-pending/2026-10-19-badge-icon-shrinks.md. */
+.slot {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+/* O selo recebe foco pelo teclado pra abrir o detalhe no tooltip do DS. */
+.flag:focus-visible {
+  outline: 2px solid var(--sl-brand-500);
+  outline-offset: 2px;
+  border-radius: var(--sl-radius-full);
+}
+
+/* Detalhe do aviso só pra leitor de tela · o tooltip mostra o mesmo texto na tela. */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
