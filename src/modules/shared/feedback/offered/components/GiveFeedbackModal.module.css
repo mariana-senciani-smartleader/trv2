@@ -21,89 +21,10 @@
   color: var(--sl-error-600);
 }
 
-/* Mesmo campo do ItemEditorModal · o Textarea do DS não sai na raiz do pacote. */
-.textarea {
-  width: 100%;
-  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
-  border: 1px solid var(--sl-border-primary);
-  border-radius: var(--sl-radius-md);
-  background: var(--sl-bg-primary);
-  color: var(--sl-text-primary);
-  font: inherit;
-  font-size: var(--sl-text-md);
-  resize: vertical;
-  outline: none;
-  transition: border-color 0.16s ease, box-shadow 0.16s ease;
-}
-
-.textarea::placeholder {
-  color: var(--sl-text-placeholder);
-}
-
-.textarea:focus {
-  border-color: var(--sl-brand-600);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sl-brand-600) 16%, transparent);
-}
-
-.textarea[data-invalid] {
-  border-color: var(--sl-error-600);
-}
-
-.badgeGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
-  gap: var(--sl-spacing-md);
+.badgeList {
   max-height: 320px;
   overflow-y: auto;
   padding: 2px;
-}
-
-.badgeOption {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--sl-spacing-xs);
-  padding: var(--sl-spacing-lg) var(--sl-spacing-sm);
-  border: 1px solid var(--sl-border-secondary);
-  border-radius: var(--sl-radius-lg);
-  background: var(--sl-bg-primary);
-  font: inherit;
-  cursor: pointer;
-}
-
-.badgeOption:hover {
-  background: var(--sl-bg-secondary);
-}
-
-.badgeOption[aria-checked='true'] {
-  border-color: var(--sl-brand-600);
-  box-shadow: 0 0 0 1px var(--sl-brand-600);
-}
-
-.badgeOption:focus-visible {
-  outline: 2px solid var(--sl-brand-600);
-  outline-offset: 1px;
-}
-
-.lock {
-  position: absolute;
-  top: var(--sl-spacing-sm);
-  right: var(--sl-spacing-sm);
-  display: inline-flex;
-  color: var(--sl-warning-600);
-}
-
-.badgeName {
-  font-size: var(--sl-text-sm);
-  font-weight: 500;
-  color: var(--sl-text-primary);
-  text-align: center;
-}
-
-.badgePoints {
-  font-size: var(--sl-text-xs);
-  color: var(--sl-text-tertiary);
 }
 
 .visibility {

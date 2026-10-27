@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { Avatar, Button, Checkbox, Tag } from '@smartleader/ui';
-import { ChevronDown, MessageCircle, Rocket, ThumbsUp } from 'lucide-react';
+import { Avatar, Button, Checkbox, Icon, Tag, Textarea } from '@smartleader/ui';
 import { useBadges } from '../../badges/data/badges';
 import {
   FEEDBACK_FIELD_LABELS,
@@ -14,6 +13,12 @@ import {
 } from '../data/feedbacks';
 import { BadgeArt } from '../../badges/components/BadgeArt';
 import styles from './FeedbackCard.module.css';
+
+/** "Bruno Cavalcanti" → "BC" · o mock do módulo não tem foto. */
+function initialsOf(name: string) {
+  const parts = name.split(' ').filter(Boolean);
+  return parts.length > 1 ? `${parts[0][0]}${parts[parts.length - 1][0]}` : (parts[0]?.[0] ?? '');
+}
 
 /**
  * Item da linha do tempo de Oferecidos · ícone do tipo à esquerda, card com
@@ -29,7 +34,6 @@ export function FeedbackCard({ feedback }: { feedback: GivenFeedback }) {
   const person = personById(feedback.personId);
   const badge = badges.find((item) => item.id === feedback.badgeId);
   const fields = FEEDBACK_TYPE_FIELDS[feedback.type].filter((key) => feedback.fields[key]);
-  const TypeIcon = feedback.type === 'improvement' ? Rocket : ThumbsUp;
 
   function sendComment() {
     if (!comment.trim()) return;
@@ -41,11 +45,11 @@ export function FeedbackCard({ feedback }: { feedback: GivenFeedback }) {
   return (
     <li className={styles.item} data-type={feedback.type}>
       <span className={styles.typeIcon} aria-hidden>
-        <TypeIcon size={24} strokeWidth={1.5} />
+        <Icon name={feedback.type === 'improvement' ? 'rocket-01' : 'thumbs-up'} size={24} strokeWidth={1.5} />
       </span>
 
       <article className={styles.card}>
-        <Avatar size="2xl" src={person?.avatarUrl} alt={person?.name} />
+        <Avatar size="2xl" initials={initialsOf(person?.name ?? '')} alt={person?.name} />
 
         <div className={styles.main}>
           <header className={styles.header}>
@@ -64,7 +68,9 @@ export function FeedbackCard({ feedback }: { feedback: GivenFeedback }) {
               aria-expanded={expanded}
               onClick={() => setExpanded((value) => !value)}
             >
-              <ChevronDown size={16} className={styles.chevron} data-expanded={expanded || undefined} />
+              <span className={styles.chevron} data-expanded={expanded || undefined}>
+                <Icon name="chevron-down" size={16} />
+              </span>
             </Button>
           </header>
 
@@ -132,13 +138,15 @@ export function FeedbackCard({ feedback }: { feedback: GivenFeedback }) {
               <div className={styles.commentArea}>
                 {commenting ? (
                   <>
-                    <textarea
-                      className={styles.textarea}
-                      rows={3}
-                      placeholder="Escreva um comentário"
-                      value={comment}
-                      onChange={(e) => setComment(e.target.value)}
-                    />
+                    <div className={styles.commentField}>
+                      <Textarea
+                        label="Comentário"
+                        rows={3}
+                        placeholder="Escreva um comentário"
+                        value={comment}
+                        onChange={(e) => setComment(e.target.value)}
+                      />
+                    </div>
                     <div className={styles.commentActions}>
                       <Button variant="secondary" size="sm" onClick={() => setCommenting(false)}>
                         Cancelar
@@ -152,7 +160,7 @@ export function FeedbackCard({ feedback }: { feedback: GivenFeedback }) {
                   <Button
                     variant="secondary"
                     size="sm"
-                    iconLeading={<MessageCircle size={16} />}
+                    iconLeading={<Icon name="message-circle-01" size={16} />}
                     onClick={() => setCommenting(true)}
                   >
                     Comentar

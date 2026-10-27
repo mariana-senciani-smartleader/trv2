@@ -37,40 +37,10 @@
   gap: var(--sl-spacing-lg);
 }
 
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sl-spacing-sm);
-}
-
 .label {
   font-size: var(--sl-text-sm);
   font-weight: 600;
   color: var(--sl-text-primary);
-}
-
-/* Mesmo campo do ItemEditorModal · o Textarea do DS não sai na raiz do pacote. */
-.textarea {
-  width: 100%;
-  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
-  border: 1px solid var(--sl-border-primary);
-  border-radius: var(--sl-radius-md);
-  background: var(--sl-bg-primary);
-  color: var(--sl-text-primary);
-  font: inherit;
-  font-size: var(--sl-text-md);
-  resize: vertical;
-  outline: none;
-  transition: border-color 0.16s ease, box-shadow 0.16s ease;
-}
-
-.textarea::placeholder {
-  color: var(--sl-text-placeholder);
-}
-
-.textarea:focus {
-  border-color: var(--sl-brand-600);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sl-brand-600) 16%, transparent);
 }
 
 .upload {

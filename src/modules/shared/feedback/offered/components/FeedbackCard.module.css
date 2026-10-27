@@ -21,7 +21,7 @@
   --feedback-tone: var(--sl-error-600);
 }
 
-.item[data-type='positive'] {
+.item[data-type='favorable'] {
   --feedback-tone: var(--sl-success-600);
 }
 
@@ -85,6 +85,7 @@
 }
 
 .chevron {
+  display: inline-flex;
   transform: rotate(-90deg);
   transition: transform 0.16s ease;
 }
@@ -201,25 +202,6 @@
   align-self: flex-end;
 }
 
-/* Mesmo campo do ItemEditorModal · o Textarea do DS não sai na raiz do pacote. */
-.textarea {
+.commentField {
   width: 100%;
-  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
-  border: 1px solid var(--sl-border-primary);
-  border-radius: var(--sl-radius-md);
-  background: var(--sl-bg-primary);
-  color: var(--sl-text-primary);
-  font: inherit;
-  font-size: var(--sl-text-sm);
-  resize: vertical;
-  outline: none;
-}
-
-.textarea::placeholder {
-  color: var(--sl-text-placeholder);
-}
-
-.textarea:focus {
-  border-color: var(--sl-brand-600);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sl-brand-600) 16%, transparent);
 }

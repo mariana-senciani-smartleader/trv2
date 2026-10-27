@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { Button, EmptyState, Select } from '@smartleader/ui';
-import { MessageCircle } from 'lucide-react';
+import { Button, EmptyState, Icon, Select } from '@smartleader/ui';
 import { FEEDBACK_TYPES, FEEDBACK_TYPE_LABELS, useGivenFeedbacks } from './data/feedbacks';
 import { FeedbackCard } from './components/FeedbackCard';
 import { GiveFeedbackModal } from './components/GiveFeedbackModal';
@@ -45,14 +44,14 @@ export function OfferedFeedbacksView() {
               onChange={setTypeFilter}
             />
           </div>
-          <Button variant="primary" iconLeading={<MessageCircle size={16} />} onClick={openGive}>
+          <Button variant="primary" iconLeading={<Icon name="message-circle-01" size={16} />} onClick={openGive}>
             Novo feedback
           </Button>
         </div>
       </div>
 
       {visible.length === 0 ? (
-        <EmptyState icon={<MessageCircle size={24} />} title="Nenhum feedback oferecido" />
+        <EmptyState icon={<Icon name="message-circle-01" size={24} />} title="Nenhum feedback oferecido" />
       ) : (
         <ul className={styles.timeline}>
           {visible.map((feedback) => (

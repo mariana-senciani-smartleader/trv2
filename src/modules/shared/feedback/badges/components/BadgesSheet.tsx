@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { Button, EmptyState, FolderTabs, Modal, Sheet, Tag, Tooltip } from '@smartleader/ui';
-import { Award, Info, Lock, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Button, EmptyState, FolderTabs, Icon, Modal, Sheet, Tag, Tooltip } from '@smartleader/ui';
 import {
   createBadge,
   deleteBadge,
@@ -55,7 +54,7 @@ export function BadgesSheet({ open, onClose }: { open: boolean; onClose: () => v
         open={open}
         onClose={onClose}
         side="right"
-        size="xl"
+        size="2xl"
         title="Emblemas"
         description="Emblemas concedidos junto com o feedback. Os restritos só aparecem para administradores."
         actions={
@@ -73,7 +72,7 @@ export function BadgesSheet({ open, onClose }: { open: boolean; onClose: () => v
           <div className={styles.panel}>
             {editable && (
               <div className={styles.toolbar}>
-                <Button variant="primary" size="sm" iconLeading={<Plus size={16} />} onClick={() => openForm({ mode: 'create' })}>
+                <Button variant="primary" size="sm" iconLeading={<Icon name="plus" size={16} />} onClick={() => openForm({ mode: 'create' })}>
                   Novo emblema
                 </Button>
               </div>
@@ -81,7 +80,7 @@ export function BadgesSheet({ open, onClose }: { open: boolean; onClose: () => v
 
             {visible.length === 0 ? (
               <EmptyState
-                icon={<Award size={24} />}
+                icon={<Icon name="award-01" size={24} />}
                 title="Nenhum emblema cadastrado"
                 subtitle="Crie emblemas para reconhecer comportamentos nos feedbacks."
               />
@@ -92,7 +91,7 @@ export function BadgesSheet({ open, onClose }: { open: boolean; onClose: () => v
                     <div className={styles.cardBody}>
                       {badge.adminOnly && (
                         <span className={styles.restricted}>
-                          <Tag size="sm" color="warning" leadingIcon={<Lock size={12} />}>
+                          <Tag size="sm" color="warning" leadingIcon={<Icon name="lock-01" size={12} />}>
                             Restrito
                           </Tag>
                         </span>
@@ -110,7 +109,7 @@ export function BadgesSheet({ open, onClose }: { open: boolean; onClose: () => v
                             aria-label={`Editar ${badge.name}`}
                             onClick={() => openForm({ mode: 'edit', badge })}
                           >
-                            <Pencil size={16} />
+                            <Icon name="edit-01" size={16} />
                           </Button>
                           <Button
                             variant="tertiary"
@@ -119,7 +118,7 @@ export function BadgesSheet({ open, onClose }: { open: boolean; onClose: () => v
                             aria-label={`Excluir ${badge.name}`}
                             onClick={() => setPendingDelete(badge)}
                           >
-                            <Trash2 size={16} />
+                            <Icon name="trash-01" size={16} />
                           </Button>
                         </>
                       )}
@@ -137,7 +136,7 @@ export function BadgesSheet({ open, onClose }: { open: boolean; onClose: () => v
                           iconOnly
                           aria-label={`Detalhes de ${badge.name}`}
                         >
-                          <Info size={16} />
+                          <Icon name="info-circle" size={16} />
                         </Button>
                       </Tooltip>
                     </div>
@@ -166,7 +165,7 @@ export function BadgesSheet({ open, onClose }: { open: boolean; onClose: () => v
         size="sm"
         title="Excluir emblema"
         subtitle={`O emblema "${pendingDelete?.name ?? ''}" deixa de estar disponível para novos feedbacks. Os feedbacks já concedidos não mudam.`}
-        featuredIcon={<Trash2 size={20} />}
+        featuredIcon={<Icon name="trash-01" size={20} />}
         featuredIconVariant="error"
         actionsType="horizontalRight"
         actions={

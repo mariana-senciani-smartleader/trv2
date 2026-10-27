@@ -31,5 +31,8 @@ Usada no seletor de emblema do "Oferecer feedback" (filtra a lista) e revalidada
 - Emblema novo usa a imagem enviada (`imageUrl`); os de exemplo usam ícone Lucide sobre círculo colorido.
 - Dados em store de módulo (`useSyncExternalStore`) pra sobreviver à troca de perfil sem reload. Recarregar a página volta ao seed.
 - Modais abertos sobre o `Sheet` usam `baseZIndex={200}` (overlay do Sheet é 100).
-- Descrição e mensagem usam `<textarea>` local: o `Textarea` do DS não sai na raiz do pacote. Toggle sem nome acessível registrado em `.sml-ui-pending/`.
-- Drawer de Emblemas usa `Sheet size="xl"` (1060px) com grade fixa de 5 por linha (21/10). O `xl` não está no DS publicado: vem da branch `feat/sheet-size-xl` do sml-ui (worktree `~/Projetos/sml-ui-wt-sheet-xl`, commit 3253a9a sobre origin/main) consumida via yalc. Antes de abrir PR do Nutshell, o sml-ui precisa publicar o `xl` e a worktree voltar ao pacote publicado (`npm run setup:clean`).
+- Campos de texto usam o `Textarea` do DS (revisão do Bruno no #105, 23/10). Toggle sem nome acessível registrado em `.sml-ui-pending/`.
+- Ícones vêm do `Icon` do DS; o `lucide-react` só fica no `BadgeArt`, como arte de exemplo.
+- Seletor de emblema do "Novo feedback" é o `RadioGroup` do DS em `iconCard` (setas e leitor de tela nativos), com a opção "Sem emblema" primeiro. O `type="card"` ignora o slot `badge` (a tag "Restrito" sumia): registrado em `.sml-ui-pending/2026-10-27-radiogroup-card-badge.md`.
+- Pessoas vêm do `EMPLOYEES` de `signatures/data/feedbacks.ts` (sem foto, avatar com iniciais) e o tipo usa o `FeedbackKind` (`favorable`/`improvement`).
+- Drawer de Emblemas usa `Sheet size="2xl"` (1060px) com grade fixa de 5 por linha. Na revisão do sml-ui#97 o Bruno fixou `xl` = 720px (igual ao Modal) e `2xl` = 1060px; abaixo de 1060px o `2xl` deixa 32px do conteúdo atrás visível. Conferido a 1440, 1200 e 1024px. Depende da release do sml-ui#97.

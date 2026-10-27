@@ -1,6 +1,5 @@
 import { useRef, useState } from 'react';
-import { Button, HelpIcon, Input, Modal, Toggle, Tooltip } from '@smartleader/ui';
-import { Info, Plus, Upload } from 'lucide-react';
+import { Button, HelpIcon, Icon, Input, Modal, Textarea, Toggle, Tooltip } from '@smartleader/ui';
 import { DEFAULT_BADGE_POINTS, type Badge, type BadgeDraft } from '../data/badges';
 import { BadgeArt } from './BadgeArt';
 import styles from './BadgeFormModal.module.css';
@@ -86,16 +85,13 @@ export function BadgeFormModal({ open, badge, onSave, onClose }: BadgeFormModalP
               error={nameError}
               onChange={(e) => setName(e.target.value)}
             />
-            <label className={styles.field}>
-              <span className={styles.label}>Descrição</span>
-              <textarea
-                className={styles.textarea}
-                rows={5}
-                placeholder="Ex: Este emblema é excelente para representar metas relacionadas ao futuro."
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-              />
-            </label>
+            <Textarea
+              label="Descrição"
+              rows={5}
+              placeholder="Ex: Este emblema é excelente para representar metas relacionadas ao futuro."
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+            />
           </div>
 
           <div className={styles.upload}>
@@ -106,7 +102,7 @@ export function BadgeFormModal({ open, badge, onSave, onClose }: BadgeFormModalP
               hidden
               onChange={(e) => handleFile(e.target.files?.[0])}
             />
-            <Button variant="primary" iconLeading={<Upload size={16} />} onClick={() => fileRef.current?.click()}>
+            <Button variant="primary" iconLeading={<Icon name="upload-01" size={16} />} onClick={() => fileRef.current?.click()}>
               Escolher emblema
             </Button>
           </div>
@@ -134,7 +130,7 @@ export function BadgeFormModal({ open, badge, onSave, onClose }: BadgeFormModalP
                 onChange={(e) => setPoints(e.target.value)}
               />
             </div>
-            <Button variant="secondary" iconLeading={<Plus size={16} />}>
+            <Button variant="secondary" iconLeading={<Icon name="plus" size={16} />}>
               Pontuações personalizadas
             </Button>
             <Tooltip text="Defina pontuações diferentes por grupo de colaboradores.">
@@ -143,7 +139,7 @@ export function BadgeFormModal({ open, badge, onSave, onClose }: BadgeFormModalP
                 iconOnly
                 aria-label="Sobre pontuações personalizadas"
               >
-                <Info size={16} />
+                <Icon name="info-circle" size={16} />
               </Button>
             </Tooltip>
           </div>

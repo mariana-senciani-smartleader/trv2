@@ -6,7 +6,7 @@ summary: input do Toggle sai sem nome acessível · ignora aria-label e não lig
 
 ## Motivo
 
-No "Adicionar emblema" do Feedback (`src/modules/shared/feedback/components/BadgeFormModal.tsx`),
+No "Adicionar emblema" do Feedback (`src/modules/shared/feedback/badges/components/BadgeFormModal.tsx`),
 o `Toggle` com `label="Restrito a administradores"` renderiza o input como
 `<input id="sl-toggle-…" role="switch" type="checkbox">`, sem `aria-label`,
 `aria-labelledby` nem `<label for>` apontando pra ele. O leitor de tela anuncia
