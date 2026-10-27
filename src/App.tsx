@@ -124,8 +124,15 @@ function ModuleRoutes() {
           como placeholder. `/goals` e as demais abas de Metas (list/cycles/
           pending) NÃO são registradas aqui: ficam com o GoalsModule do #83
           (decisão de 07/10/2026) e, até ele entrar na main, caem no placeholder
-          do Início como qualquer item de menu sem módulo próprio. */}
-      <Route path="/goals/okrs" element={<OkrsModule />} />
+          do Início como qualquer item de menu sem módulo próprio.
+
+          O `/*` existe porque as abas do módulo (Overview/OKR/Relatórios/
+          Configurações) vivem na URL · `/goals/okrs/overview` e companhia. Com 3
+          segmentos nenhum placeholder casa, então o splat é o único candidato; e
+          em `/goals/okrs` (splat vazio) o segmento estático ainda vence o
+          `/goals/:sub`. O `resolveNavFromPath` lê só os dois primeiros segmentos,
+          então o destaque do menu não muda com a aba. */}
+      <Route path="/goals/okrs/*" element={<OkrsModule />} />
       {/* Desempenho · a main consolidou Avaliação Formal e PDI atrás do
           PerformanceRoute · a rota /performance/evaluations desta branch saiu
           porque ele já a resolve internamente. */}

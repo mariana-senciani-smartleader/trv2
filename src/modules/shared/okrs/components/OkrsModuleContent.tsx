@@ -1,5 +1,7 @@
-import { useId, useMemo, useState } from 'react';
+import { useId, useMemo } from 'react';
+import { Navigate, useLocation, useNavigate, useParams } from 'react-router';
 import { ModuleHeader, Select, type ModuleHeaderTab } from '@smartleader/ui';
+import { pathForSub } from '../../../../config/navigation/routes';
 import { useMetas } from '../../../../hooks/useMetas';
 import { useProfile } from '../../../../hooks/useProfile';
 import { useMetasViewSelection } from '../../../../hooks/useMetasViewSelection';
@@ -14,7 +16,16 @@ import OkrsReportsTab from '../tabs/OkrsReportsTab';
 import OkrsSettingsTab from '../tabs/OkrsSettingsTab';
 import styles from '../styles/metas.module.css';
 
+/* Os valores são os SLUGS das abas na URL (`/goals/okrs/overview`, ...) · por isso
+   em inglês e numa palavra só, como a convenção de rotas pede. */
 type OkrTab = 'overview' | 'hierarchy' | 'reports' | 'settings';
+
+/* Caminho do módulo lido do registry, nunca escrito à mão · o segundo segmento é
+   do menu e muda lá. A aba é o TERCEIRO segmento e não entra no registry: ele
+   mapeia item de menu, e aba não é item de menu (o `resolveNavFromPath` nem a
+   enxerga, lê só os dois primeiros). */
+const MODULE_PATH = pathForSub('metas', 'okrs');
+const tabPath = (tab: OkrTab) => `${MODULE_PATH}/${tab}`;
 
 const TAB_OPTIONS: { value: OkrTab; label: string }[] = [
   { value: 'overview', label: 'Overview' },
@@ -94,11 +105,19 @@ export default function OkrsModuleContent() {
             ariaLabel: 'Selecionar tipo de administrador',
           }
         : null;
-  const [activeTab, setActiveTab] = useState<OkrTab>('overview');
-  /* Aba de origem do acesso a Configurações · destino do "Voltar" do rodapé.
-     Nasce em 'overview' porque é onde o módulo abre: quem chega em Configurações
-     por deep link não tem de onde voltar, e a Home é o fallback honesto. */
-  const [tabBeforeSettings, setTabBeforeSettings] = useState<OkrTab>('overview');
+  const navigate = useNavigate();
+  const location = useLocation();
+  /* A aba vem da URL · o React Router é a fonte de verdade (invariante 16). Antes
+     era `useState`, e por isso `/goals/okrs` abria sempre na Overview: o link pra
+     uma aba não existia, voltar não voltava de aba e recarregar perdia o lugar. */
+  const { '*': rest = '' } = useParams();
+  const tabFromUrl = rest.split('/')[0];
+  /* Aba de origem do acesso a Configurações · destino do "Voltar" do rodapé. Viaja
+     no state da navegação, não em `useState`: assim pertence à ENTRADA de histórico
+     que levou a Configurações. Quem chega por deep link não tem origem, e aí a
+     Overview é o fallback honesto. */
+  const tabBeforeSettings = (location.state as { from?: OkrTab } | null)?.from ?? 'overview';
+  const viewSelectId = useId();
 
   const tabOptions = useMemo(() => {
     let base = TAB_OPTIONS;
@@ -109,10 +128,14 @@ export default function OkrsModuleContent() {
     return base.map(opt => (opt.value === 'hierarchy' ? { ...opt, label: 'OKR' } : opt));
   }, [canConfigure, isCollaborator]);
 
-  /* Aba ativa cai pra "overview" se não estiver disponível no perfil/versão. */
-  const effectiveTab: OkrTab = tabOptions.some(o => o.value === activeTab)
-    ? activeTab
-    : 'overview';
+  /* Aba ativa é a da URL, desde que exista pra este perfil. URL sem aba, com aba
+     desconhecida ou com aba que o perfil não tem redireciona pra Overview em vez de
+     renderizar a Overview numa URL que diz outra coisa · senão o endereço mentiria o
+     conteúdo e um F5 levaria a lugar nenhum. `replace` pra não empilhar a URL ruim
+     no histórico. Todos os hooks já rodaram acima: este return é o primeiro. */
+  const matchedTab = tabOptions.find(o => o.value === tabFromUrl);
+  if (!matchedTab) return <Navigate to={tabPath('overview')} replace />;
+  const effectiveTab: OkrTab = matchedTab.value;
 
   const showCycleClosedBanner =
     (effectiveTab === 'hierarchy' || effectiveTab === 'overview') &&
@@ -134,11 +157,10 @@ export default function OkrsModuleContent() {
     /* Guarda de onde a pessoa VEIO ao entrar em Configurações · é pra lá que o "Voltar"
        do rodapé devolve. Só registra na ENTRADA (e nunca a própria settings), senão
        voltar de Configurações levaria a Configurações. */
-    if (next === 'settings' && activeTab !== 'settings') setTabBeforeSettings(activeTab);
-    setActiveTab(next);
+    const state =
+      next === 'settings' && effectiveTab !== 'settings' ? { from: effectiveTab } : undefined;
+    navigate(tabPath(next), { state });
   };
-
-  const viewSelectId = useId();
 
   const headerActions = (
     <div className={styles.headerActions}>
@@ -186,7 +208,12 @@ export default function OkrsModuleContent() {
 
       <div className={styles.body}>
         <div className={styles.okrsPanel}>
-          {renderTab(effectiveTab, viewProfile, () => setActiveTab('hierarchy'), () => setActiveTab(tabBeforeSettings))}
+          {renderTab(
+            effectiveTab,
+            viewProfile,
+            () => navigate(tabPath('hierarchy')),
+            () => navigate(tabPath(tabBeforeSettings)),
+          )}
         </div>
       </div>
 
