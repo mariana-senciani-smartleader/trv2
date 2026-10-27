@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
 import { AvatarLabelGroup, EmptyState, Icon, Input, Table, Tag } from '@smartleader/ui';
 import type { TableColumn } from '@smartleader/ui';
-import { Search } from 'lucide-react';
 import { initialsOf, photoSrc, personById } from '../../data/people';
 import { ACCESS_LABELS, RELATION_LABELS, countLabel, type Grant, type PersonAccessSummary } from '../../rules/share';
 import styles from './MatrixShareModal.module.css';
@@ -112,7 +111,7 @@ export function PeopleAccessTab({ summaries }: PeopleAccessTabProps) {
           <Input
             size="sm"
             placeholder="Buscar pessoa"
-            iconLeading={<Search size={16} />}
+            iconLeading={<Icon name="search-md" size={16} />}
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             aria-label="Buscar pessoa com acesso"

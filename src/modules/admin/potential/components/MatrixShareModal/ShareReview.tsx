@@ -1,5 +1,4 @@
 import { AvatarLabelGroup, EmptyState, Icon, Tag } from '@smartleader/ui';
-import { ArrowRight } from 'lucide-react';
 import { ADMINS, initialsOf, photoSrc, type Person } from '../../data/people';
 import {
   ACCESS_LABELS,
@@ -123,7 +122,7 @@ export function ShareReview({
               <li key={role} className={styles.ruleChange}>
                 <span className={styles.ruleChangeLabel}>{ROLE_LABELS[role]}</span>
                 <Tag size="sm">{ACCESS_LABELS[ruleBefore[role]]}</Tag>
-                <ArrowRight size={16} aria-hidden="true" className={styles.ruleChangeArrow} />
+                <Icon name="arrow-right" size={16} aria-hidden="true" className={styles.ruleChangeArrow} />
                 <Tag size="sm" color="brand">
                   {ACCESS_LABELS[ruleAfter[role]]}
                 </Tag>

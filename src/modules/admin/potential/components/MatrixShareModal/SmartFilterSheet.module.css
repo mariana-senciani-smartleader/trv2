@@ -1,5 +1,8 @@
-/* Smart Filter das exceções · duas colunas como na produção: categorias à
-   esquerda, busca e valores à direita. */
+/* Smart Filter das exceções · mesmo layout do Smart Filter das Indicações
+   (categorias com ícone à esquerda, título e valores à direita). Peculiaridades
+   daqui: busca em todas as categorias, opções com pessoa e a contagem de
+   avaliados encontrados no rodapé. Coluna de categorias em 200px (e não 240px)
+   para sobrar largura para as opções com avatar, nome e cargo. */
 .columns {
   display: grid;
   grid-template-columns: 200px minmax(0, 1fr);
@@ -23,7 +26,7 @@
   align-items: center;
   gap: var(--sl-spacing-sm);
   width: 100%;
-  padding: var(--sl-spacing-md);
+  padding: var(--sl-spacing-sm) var(--sl-spacing-md);
   border: none;
   border-radius: var(--sl-radius-md);
   background: transparent;
@@ -31,7 +34,6 @@
   text-align: left;
   font-family: var(--sl-font-family-body);
   font-size: var(--sl-text-sm);
-  font-weight: var(--sl-font-medium);
   color: var(--sl-text-secondary);
   transition: background-color 120ms ease;
 }
@@ -45,13 +47,16 @@
   outline-offset: -2px;
 }
 
-/* Categoria aberta na cor da marca, como na produção. */
+/* Categoria aberta · mesmo destaque do Smart Filter das Indicações. */
 .category[data-active] {
-  color: var(--sl-brand-600);
+  background: var(--sl-bg-secondary);
+  color: var(--sl-text-primary);
+  font-weight: var(--sl-font-medium);
 }
 
-.category[data-active] .categoryChevron {
-  color: var(--sl-brand-600);
+.categoryIcon {
+  flex-shrink: 0;
+  color: var(--sl-text-tertiary);
 }
 
 .categoryLabel {
@@ -61,7 +66,7 @@
 
 .categoryChevron {
   flex-shrink: 0;
-  color: var(--sl-text-quaternary);
+  color: var(--sl-text-tertiary);
 }
 
 /* --- Valores --------------------------------------------------------------- */
@@ -73,6 +78,13 @@
   min-width: 0;
   min-height: 0;
   padding-left: var(--sl-spacing-lg);
+}
+
+.valuesTitle {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
 }
 
 .selectAllRow {

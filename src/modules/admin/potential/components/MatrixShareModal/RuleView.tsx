@@ -1,6 +1,5 @@
-import { Button, SegmentedControl, Tag, Toggle } from '@smartleader/ui';
+import { Button, Icon, SegmentedControl, Tag, Toggle } from '@smartleader/ui';
 import type { SegmentedOption } from '@smartleader/ui';
-import { CornerDownRight, User, UserCheck, Users, UsersRound } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { PEOPLE } from '../../data/people';
 import {
@@ -17,10 +16,10 @@ import styles from './MatrixShareModal.module.css';
 const ROLES: ShareRole[] = ['self', 'leader', 'coleader', 'indirect'];
 
 const ROLE_ICONS: Record<ShareRole, ReactNode> = {
-  self: <User size={20} />,
-  leader: <UserCheck size={20} />,
-  coleader: <Users size={20} />,
-  indirect: <UsersRound size={20} />,
+  self: <Icon name="user-01" size={20} />,
+  leader: <Icon name="user-check-01" size={20} />,
+  coleader: <Icon name="users-01" size={20} />,
+  indirect: <Icon name="users-03" size={20} />,
 };
 
 const FULL_OPTIONS: SegmentedOption<Access>[] = (['none', 'view', 'calibrate'] as const).map((value) => ({
@@ -123,7 +122,7 @@ export function RuleView({
           </span>
         </div>
         <div className={styles.cardAction}>
-          <Button variant="secondary" size="sm" iconLeading={<CornerDownRight size={16} />} onClick={onOpenExceptions}>
+          <Button variant="secondary" size="sm" iconLeading={<Icon name="corner-down-right" size={16} />} onClick={onOpenExceptions}>
             Gerenciar exceções
           </Button>
         </div>

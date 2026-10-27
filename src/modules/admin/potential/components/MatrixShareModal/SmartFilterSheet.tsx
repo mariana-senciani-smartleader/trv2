@@ -138,6 +138,7 @@ export function SmartFilterSheet({
                   setSearch('');
                 }}
               >
+                <Icon name={category.icon} size={16} className={styles.categoryIcon} />
                 <span className={styles.categoryLabel}>{category.label}</span>
                 {picked > 0 && (
                   <Badge type="badge-color" color="brand" size="sm">
@@ -151,6 +152,7 @@ export function SmartFilterSheet({
         </div>
 
         <div className={styles.values}>
+          <p className={styles.valuesTitle}>{active.label}</p>
           <Input
             value={search}
             onChange={(event) => setSearch(event.target.value)}

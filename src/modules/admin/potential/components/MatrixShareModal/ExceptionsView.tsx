@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Alert, AvatarLabelGroup, Badge, Button, EmptyState, Icon, SegmentedControl, Select, Tooltip } from '@smartleader/ui';
 import type { SegmentedOption, SelectOption } from '@smartleader/ui';
-import { ChevronLeft, Trash2 } from 'lucide-react';
 import { PEOPLE, initialsOf, photoSrc, personById, type Person } from '../../data/people';
 import {
   ACCESS_LABELS,
@@ -176,7 +175,7 @@ export function ExceptionsView({
   return (
     <div className={styles.tabBody}>
       <div className={styles.backLink}>
-        <Button variant="link-gray" size="sm" underline="hover" iconLeading={<ChevronLeft size={16} />} onClick={onBack}>
+        <Button variant="link-gray" size="sm" underline="hover" iconLeading={<Icon name="chevron-left" size={16} />} onClick={onBack}>
           Voltar à regra
         </Button>
       </div>
@@ -278,7 +277,7 @@ export function ExceptionsView({
                       setSelectedEvaluateeId(null);
                     }}
                   >
-                    <Trash2 size={16} />
+                    <Icon name="trash-01" size={16} />
                   </Button>
                 </Tooltip>
               </div>

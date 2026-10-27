@@ -62,6 +62,9 @@
   display: flex;
   flex-direction: column;
   gap: var(--sl-spacing-3xl);
+  /* Container das regras de largura das exceções · o que manda é a largura do
+     modal (que encolhe 560px com o Smart Filter aberto), não a da tela. */
+  container-type: inline-size;
 }
 
 .lead {
@@ -75,74 +78,12 @@
   color: var(--sl-text-secondary);
 }
 
-.muted {
-  font-size: var(--sl-text-sm);
-  color: var(--sl-text-quaternary);
-}
-
 /* --- Resultado dos avaliados ------------------------------------------- */
-
-.toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sl-spacing-lg);
-  flex-wrap: wrap;
-}
-
-.search {
-  width: 360px;
-  max-width: 100%;
-}
-
-.bulkBar {
-  display: flex;
-  align-items: center;
-  gap: var(--sl-spacing-md);
-  flex-wrap: wrap;
-  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
-  border-radius: var(--sl-radius-lg);
-  background: var(--sl-bg-secondary);
-}
-
-.bulkLabel {
-  font-size: var(--sl-text-sm);
-  font-weight: var(--sl-font-semibold);
-  color: var(--sl-text-secondary);
-}
-
-.bulkSelect {
-  width: 200px;
-}
-
-.evaluatee {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--sl-spacing-xs);
-}
-
-.accessCell {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sl-spacing-xs);
-  min-width: 140px;
-}
-
-.alignStart {
-  align-self: flex-start;
-}
 
 .holderGroup {
   display: flex;
   flex-direction: column;
   gap: var(--sl-spacing-xs);
-}
-
-.holderRole {
-  font-size: var(--sl-text-xs);
-  font-weight: var(--sl-font-semibold);
-  color: var(--sl-text-tertiary);
 }
 
 .holderList {
@@ -205,12 +146,6 @@
 
 /* --- Revisão ---------------------------------------------------------- */
 
-.reviewTotals {
-  display: flex;
-  gap: var(--sl-spacing-sm);
-  flex-wrap: wrap;
-}
-
 .reviewList {
   display: flex;
   flex-direction: column;
@@ -254,12 +189,6 @@
   color: var(--sl-error-700);
 }
 
-.reviewAdmins {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sl-spacing-xs);
-}
-
 .reviewAdminsTitle {
   font-size: var(--sl-text-sm);
   font-weight: var(--sl-font-semibold);
@@ -274,7 +203,6 @@
 }
 
 /* --- Regra por papel ------------------------------------------------- */
-
 
 .ruleMain {
   display: flex;
@@ -364,9 +292,6 @@
   flex: none;
 }
 
-
-
-
 .metric {
   display: flex;
   flex-direction: column;
@@ -394,10 +319,6 @@
 .metricLose {
   color: var(--sl-error-700);
 }
-
-
-
-
 
 /* --- Exceções · lista e detalhe ------------------------------------- */
 
@@ -517,17 +438,19 @@
   justify-self: start;
 }
 
-/* Com o Smart Filter aberto o modal encolhe · a lista e a coluna Regra cedem
-   espaço para quem ocupa o papel não invadir a coluna ao lado. */
-@media (max-width: 1600px) {
-  .stageMainNarrow .exceptionsSplit {
+/* Exceções em área estreita (Smart Filter aberto ou tela menor): primeiro a lista
+   encolhe; abaixo de 720px lista e detalhe empilham, para quem ocupa o papel
+   nunca ficar sem largura e o seletor de acesso nunca cortar. */
+@container (max-width: 860px) {
+  .exceptionsSplit {
     grid-template-columns: 240px minmax(0, 1fr);
     gap: var(--sl-spacing-2xl);
   }
+}
 
-  .stageMainNarrow .roleGridHeader,
-  .stageMainNarrow .detailRole {
-    grid-template-columns: minmax(0, 1fr) 88px 238px;
+@container (max-width: 720px) {
+  .exceptionsSplit {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

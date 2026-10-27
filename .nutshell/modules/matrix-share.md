@@ -32,6 +32,8 @@ Modelo: `MatrixShareState = { rule, exceptions, admins, skipWithoutResult }`, co
 
 Rótulos de acesso (22/10/2026): "Não vê / Vê / Vê e calibra" viraram **Sem acesso / Visualiza / Calibra** (`ACCESS_LABELS` em `rules/share.ts`); a revisão diz "Passa a visualizar", "Passa a calibrar" e "Deixa de visualizar", e Por pessoa usa as colunas Visualiza e Calibra.
 
+Ícones: só o `Icon` do DS no módulo (sem lucide), pedido da revisão do #107.
+
 ## Premissas que dependem do backend
 
 - Guardar regra + exceções é um modelo novo. O backend guarda flags por avaliado; ou passa a guardar a regra, ou o front expande ao salvar (como o protótipo faz).
@@ -51,10 +53,11 @@ Duas portas: **busca** para um avaliado, **Filtro Smart** para um grupo.
   - Categorias da produção, com valores do mock (`rules/exceptionsFilter.ts`): Hierarquia (Colaborador · Líder = tem liderado direto), Colaboradores, Líderes (traz os liderados diretos), Cargos, Níveis de cargo, Áreas, Unidades, Regionais, Diretorias (Células e Turnos saíram a pedido do PO). As opções "Sem …" casam com o campo vazio. Cada categoria tem busca e "Selecionar tudo"; Colaboradores e Líderes mostram avatar, nome, cargo e área.
   - Dentro da categoria vale qualquer valor (OU); entre categorias, todas (E). O rodapé mostra ao vivo "N avaliados encontrados" (sem quem não tem resultado, se o toggle da regra estiver ligado). **Salvar** adiciona esses avaliados às exceções (quem já estava fica) e abre o primeiro novo no detalhe.
   - O filtro fica **aplicado** (estado no `MatrixShareModal`, contador no botão) e o drawer reabre com ele marcado. Exceção que entrou pelo filtro leva `source: 'filter'`: ao salvar outro filtro ou **Limpar Filtro** (que aplica na hora, sem precisar salvar), sai da lista quem veio do filtro anterior e não ganhou papel alterado. Quem foi adicionado pela busca, ou já tem papel alterado, fica. Salvar com tudo desmarcado equivale a limpar.
-  - Com o drawer aberto e tela até 1600px, a lista de avaliados cai para 240px (o placeholder da busca corta nesse estado) (a coluna Regra fica em 88px, onde "Sem acesso" cabe).
+  - Largura das exceções por **container query** no `.tabBody` (o que manda é a largura do modal, que encolhe 560px com o drawer aberto, não a da tela): até 860px a lista cai para 240px; abaixo de 720px lista e detalhe empilham (ex.: 1200px de tela com o filtro aberto). A coluna Regra fica sempre em 88px, onde "Sem acesso" cabe. Ajuste da revisão do Bruno no #107 (27/10/2026), que achou a coluna do papel em 0px a 1200px.
+  - Menu de categorias igual ao do Smart Filter das Indicações (ícone antes do título, categoria aberta com fundo secundário, título acima dos valores); peculiaridades daqui registradas em `.sml-ui-pending/2026-10-20-smart-filter-composite.md`.
 - Mock: `Person` ganhou `jobLevel`, `unit`, `region` e `directorate` (nível e região opcionais).
 
 ### Descartado
 
-- **V1 · busca com `MultiSelect`** (16 a 19/10/2026): seleção múltipla com "Selecionar todos", `chipOverflow="inline"` (primeiro chip + `+N`). Exigiu três mudanças no `MultiSelect` do sml-ui (branch `fix/multiselect-inline-first-chip`: chip que encolhe, `chipLabel`, busca que empurra os chips), que o protótipo não usa mais. Ficou um seletor V1 · V2 na linha das abas para comparar; o PO ficou com a V2 em 19/10/2026.
+- **V1 · busca com `MultiSelect`** (16 a 19/10/2026): seleção múltipla com "Selecionar todos", `chipOverflow="inline"` (primeiro chip + `+N`). Exigiu três mudanças no `MultiSelect` do sml-ui (chip que encolhe, `chipLabel`, busca que empurra os chips), que o protótipo não usa mais; viraram o sml-ui#100. Ficou um seletor V1 · V2 na linha das abas para comparar; o PO ficou com a V2 em 19/10/2026.
 - **Filtro Smart que só restringia a lista** (17 a 19/10/2026): Área e Líder direto, filtrando só quem já tinha exceção; com dois avaliados na lista, aplicar parecia não fazer nada.

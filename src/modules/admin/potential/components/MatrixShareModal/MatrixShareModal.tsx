@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Button, Modal, Tabs } from '@smartleader/ui';
-import { Share2 } from 'lucide-react';
+import { Button, Icon, Modal, Tabs } from '@smartleader/ui';
 import type { MatrixSummary } from '../../data/matrices';
 import { PEOPLE, personById } from '../../data/people';
 import {
@@ -117,10 +116,7 @@ export function MatrixShareModal({ matrix, saved, onClose, onSave }: MatrixShare
   return (
     <div className={styles.stage}>
       <div ref={setSheetHost} className={filterVisible ? styles.stageSideOpen : styles.stageSide} />
-      <div
-        ref={setModalHost}
-        className={filterVisible ? `${styles.stageMain} ${styles.stageMainNarrow}` : styles.stageMain}
-      />
+      <div ref={setModalHost} className={styles.stageMain} />
       {modalHost && (
     <Modal
       container={modalHost}
@@ -133,7 +129,7 @@ export function MatrixShareModal({ matrix, saved, onClose, onSave }: MatrixShare
           ? `${matrix.name} · verifique as alterações de acesso antes de salvar.`
           : `Defina quem pode ver e calibrar o resultado dos ${PEOPLE.length} avaliados desta matriz.`
       }
-      featuredIcon={reviewing ? <Share2 size={24} /> : undefined}
+      featuredIcon={reviewing ? <Icon name="share-07" size={24} /> : undefined}
       featuredIconShape="circle"
       maxWidth={reviewing ? 760 : 960}
       maxHeight="viewport"

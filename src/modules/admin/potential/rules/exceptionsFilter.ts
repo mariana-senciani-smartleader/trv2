@@ -1,3 +1,4 @@
+import type { IconName } from '@smartleader/ui';
 import { PEOPLE, personById, type Person } from '../data/people';
 
 /**
@@ -12,15 +13,7 @@ import { PEOPLE, personById, type Person } from '../data/people';
  */
 
 export type FilterCategoryId =
-  | 'hierarchy'
-  | 'people'
-  | 'leaders'
-  | 'jobTitles'
-  | 'jobLevels'
-  | 'departments'
-  | 'units'
-  | 'regions'
-  | 'directorates';
+  'hierarchy' | 'people' | 'leaders' | 'jobTitles' | 'jobLevels' | 'departments' | 'units' | 'regions' | 'directorates';
 
 export interface FilterOption {
   value: string;
@@ -32,6 +25,8 @@ export interface FilterOption {
 export interface FilterCategory {
   id: FilterCategoryId;
   label: string;
+  /** Ícone antes do título no menu de categorias, como nos outros Smart Filters. */
+  icon: IconName;
   options: FilterOption[];
 }
 
@@ -63,6 +58,7 @@ export const EXCEPTION_FILTER_CATEGORIES: FilterCategory[] = [
   {
     id: 'hierarchy',
     label: 'Hierarquia',
+    icon: 'layers-three-01',
     options: [
       { value: HIERARCHY_MEMBER, label: 'Colaborador' },
       { value: HIERARCHY_LEADER, label: 'Líder' },
@@ -71,21 +67,33 @@ export const EXCEPTION_FILTER_CATEGORIES: FilterCategory[] = [
   {
     id: 'people',
     label: 'Colaboradores',
+    icon: 'user-01',
     options: PEOPLE.map((person) => ({ value: person.id, label: person.name, personId: person.id })).sort(byLabel),
   },
   {
     id: 'leaders',
     label: 'Líderes',
+    icon: 'users-01',
     options: [...LEADER_IDS]
       .map((id) => ({ value: id, label: personById(id)?.name ?? id, personId: id }))
       .sort(byLabel),
   },
-  { id: 'jobTitles', label: 'Cargos', options: valuesOf((person) => person.jobTitle) },
-  { id: 'jobLevels', label: 'Níveis de cargo', options: valuesOf((person) => person.jobLevel, 'Sem nível de cargo') },
-  { id: 'departments', label: 'Áreas', options: valuesOf((person) => person.department) },
-  { id: 'units', label: 'Unidades', options: valuesOf((person) => person.unit, 'Sem unidade') },
-  { id: 'regions', label: 'Regionais', options: valuesOf((person) => person.region, 'Sem regional') },
-  { id: 'directorates', label: 'Diretorias', options: valuesOf((person) => person.directorate, 'Sem diretoria') },
+  { id: 'jobTitles', label: 'Cargos', icon: 'briefcase-01', options: valuesOf((person) => person.jobTitle) },
+  {
+    id: 'jobLevels',
+    label: 'Níveis de cargo',
+    icon: 'bar-chart-01',
+    options: valuesOf((person) => person.jobLevel, 'Sem nível de cargo'),
+  },
+  { id: 'departments', label: 'Áreas', icon: 'dataflow-03', options: valuesOf((person) => person.department) },
+  { id: 'units', label: 'Unidades', icon: 'building-07', options: valuesOf((person) => person.unit, 'Sem unidade') },
+  { id: 'regions', label: 'Regionais', icon: 'globe-01', options: valuesOf((person) => person.region, 'Sem regional') },
+  {
+    id: 'directorates',
+    label: 'Diretorias',
+    icon: 'building-05',
+    options: valuesOf((person) => person.directorate, 'Sem diretoria'),
+  },
 ];
 
 export function selectionOf(filters: ExceptionsFilter, category: FilterCategory): string[] {

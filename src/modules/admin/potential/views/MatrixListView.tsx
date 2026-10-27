@@ -11,7 +11,6 @@ import {
   TableCardHeader,
 } from '@smartleader/ui';
 import type { TableColumn } from '@smartleader/ui';
-import { Copy, Pencil, Plus, Search, Share2, Trash2 } from 'lucide-react';
 import { MATRICES, initialAdminShare, initialExceptions, initialRule, type MatrixSummary } from '../data/matrices';
 import { MatrixShareModal, type MatrixShareState } from '../components/MatrixShareModal/MatrixShareModal';
 import styles from './MatrixListView.module.css';
@@ -102,19 +101,19 @@ export function MatrixListView() {
         <DropdownMenu
           triggerLabel={`Ações da matriz ${matrix.name}`}
           items={[
-            { id: 'edit', label: 'Editar', icon: <Pencil size={16} /> },
+            { id: 'edit', label: 'Editar', icon: <Icon name="edit-02" size={16} /> },
             {
               id: 'share',
               label: 'Compartilhar',
-              icon: <Share2 size={16} />,
+              icon: <Icon name="share-07" size={16} />,
               onSelect: () => {
                 setToast(null);
                 setSharingId(matrix.id);
               },
             },
-            { id: 'copy', label: 'Copiar', icon: <Copy size={16} /> },
+            { id: 'copy', label: 'Copiar', icon: <Icon name="copy-01" size={16} /> },
             { type: 'separator' },
-            { id: 'remove', label: 'Remover', icon: <Trash2 size={16} />, destructive: true },
+            { id: 'remove', label: 'Remover', icon: <Icon name="trash-01" size={16} />, destructive: true },
           ]}
         />
       ),
@@ -141,13 +140,13 @@ export function MatrixListView() {
                       <Input
                         size="sm"
                         placeholder="Buscar pelo nome da matriz"
-                        iconLeading={<Search size={16} />}
+                        iconLeading={<Icon name="search-md" size={16} />}
                         value={search}
                         onChange={(event) => setSearch(event.target.value)}
                         aria-label="Buscar matriz"
                       />
                     </div>
-                    <Button size="sm" iconLeading={<Plus size={16} />}>
+                    <Button size="sm" iconLeading={<Icon name="plus" size={16} />}>
                       Criar matriz
                     </Button>
                   </div>
