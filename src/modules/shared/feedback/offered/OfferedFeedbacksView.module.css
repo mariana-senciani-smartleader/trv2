@@ -17,7 +17,7 @@
 .panelTitle {
   margin: 0;
   font-size: var(--sl-text-xl);
-  font-weight: 500;
+  font-weight: var(--sl-font-medium);
   color: var(--sl-text-primary);
 }
 

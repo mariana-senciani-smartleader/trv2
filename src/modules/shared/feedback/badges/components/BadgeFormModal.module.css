@@ -39,7 +39,7 @@
 
 .label {
   font-size: var(--sl-text-sm);
-  font-weight: 600;
+  font-weight: var(--sl-font-semibold);
   color: var(--sl-text-primary);
 }
 

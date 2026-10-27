@@ -12,7 +12,7 @@
 
 .label {
   font-size: var(--sl-text-sm);
-  font-weight: 500;
+  font-weight: var(--sl-font-medium);
   color: var(--sl-text-secondary);
 }
 

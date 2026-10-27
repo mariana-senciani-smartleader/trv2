@@ -12,7 +12,7 @@
 
 .grid {
   display: grid;
-  /* 5 por linha no Sheet xl (1060px) · 4 gaps de 16px cabem com folga. */
+  /* 5 por linha no Sheet 2xl (1060px) · 4 gaps de 16px cabem com folga. */
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: var(--sl-spacing-lg);
   margin: 0;
@@ -46,7 +46,7 @@
 
 .name {
   font-size: var(--sl-text-sm);
-  font-weight: 500;
+  font-weight: var(--sl-font-medium);
   color: var(--sl-text-primary);
   text-align: center;
 }

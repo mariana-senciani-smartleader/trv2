@@ -65,7 +65,7 @@
 .title {
   margin: 0 0 var(--sl-spacing-xs);
   font-size: var(--sl-text-lg);
-  font-weight: 500;
+  font-weight: var(--sl-font-medium);
   color: var(--sl-text-primary);
 }
 
@@ -76,7 +76,7 @@
 }
 
 .meta strong {
-  font-weight: 600;
+  font-weight: var(--sl-font-semibold);
   color: var(--sl-text-primary);
 }
 
@@ -139,7 +139,7 @@
 
 .fields dt {
   font-size: var(--sl-text-sm);
-  font-weight: 600;
+  font-weight: var(--sl-font-semibold);
   color: var(--sl-text-primary);
 }
 
@@ -164,7 +164,7 @@
 
 .rowLabel {
   font-size: var(--sl-text-xs);
-  font-weight: 600;
+  font-weight: var(--sl-font-semibold);
   color: var(--sl-text-primary);
 }
 
