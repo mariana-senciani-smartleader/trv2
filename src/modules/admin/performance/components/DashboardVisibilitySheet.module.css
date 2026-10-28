@@ -32,14 +32,14 @@
   list-style: none;
 }
 
-/* Título de bloco sem chave própria · mesma escala de texto do Toggle md. */
+/* Título de bloco sem chave própria · mesma escala de texto do Toggle sm. */
 .groupHeading {
   display: flex;
   flex-direction: column;
   gap: var(--sl-spacing-xs);
   font-family: var(--sl-font-family-body);
-  font-size: var(--sl-text-md);
-  line-height: 24px;
+  font-size: var(--sl-text-sm);
+  line-height: 20px;
 }
 
 .groupTitle {

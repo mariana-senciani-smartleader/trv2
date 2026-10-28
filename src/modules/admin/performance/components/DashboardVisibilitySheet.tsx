@@ -103,6 +103,7 @@ export function DashboardVisibilitySheet({
                   </div>
                 ) : (
                   <Toggle
+                    size="sm"
                     checked={blockOn}
                     label={block.label}
                     supportingText={block.description}
@@ -116,6 +117,7 @@ export function DashboardVisibilitySheet({
                     {block.items.map((item) => (
                       <li key={item.id}>
                         <Toggle
+                          size="sm"
                           checked={isToggledOn(visibility, item.id)}
                           label={item.label}
                           supportingText={item.description}
