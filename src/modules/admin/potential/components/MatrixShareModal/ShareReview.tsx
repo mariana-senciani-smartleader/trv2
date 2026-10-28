@@ -3,10 +3,10 @@ import { ADMINS, initialsOf, photoSrc, type Person } from '../../data/people';
 import {
   ACCESS_LABELS,
   ROLE_LABELS,
+  SHARE_ROLES,
   countLabel,
   type AccessChange,
   type AdminShare,
-  type ShareRole,
   type ShareRow,
 } from '../../rules/share';
 import styles from './MatrixShareModal.module.css';
@@ -22,7 +22,6 @@ const KIND_LABELS: Record<ChangeKind, string> = {
 };
 
 const KIND_ORDER: ChangeKind[] = ['gainCalibrate', 'upgradeCalibrate', 'gainView', 'loseCalibrate', 'loseView'];
-const ROLES: ShareRole[] = ['self', 'leader', 'coleader', 'indirect'];
 /** Nomes listados por linha antes do "e mais N". */
 const NAME_LIMIT = 3;
 
@@ -74,7 +73,7 @@ export function ShareReview({
   const people = [...byPerson.values()];
   const gaining = people.filter((entry) => entry.changes.some((change) => change.before === 'none')).length;
   const losing = people.filter((entry) => entry.changes.some((change) => change.after === 'none')).length;
-  const ruleChanges = ROLES.filter((role) => ruleBefore[role] !== ruleAfter[role]);
+  const ruleChanges = SHARE_ROLES.filter((role) => ruleBefore[role] !== ruleAfter[role]);
   const adminChanges = ADMINS.filter(
     (admin) => flagsLabel(adminsBefore[admin.id]) !== flagsLabel(adminsAfter[admin.id]),
   );

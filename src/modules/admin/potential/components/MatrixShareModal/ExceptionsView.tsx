@@ -5,6 +5,7 @@ import { PEOPLE, initialsOf, photoSrc, personById, type Person } from '../../dat
 import {
   ACCESS_LABELS,
   ROLE_LABELS,
+  SHARE_ROLES,
   countLabel,
   relationsOf,
   type Access,
@@ -18,7 +19,6 @@ import { activeFilterCount, type ExceptionsFilter } from '../../rules/exceptions
 import { SmartFilterSheet } from './SmartFilterSheet';
 import styles from './MatrixShareModal.module.css';
 
-const ROLES: ShareRole[] = ['self', 'leader', 'coleader', 'indirect'];
 
 
 const EVALUATEES = [...PEOPLE].sort((a, b) => a.name.localeCompare(b.name));
@@ -164,7 +164,7 @@ export function ExceptionsView({
     const entries =
       access === rule[role]
         ? others
-        : ROLES.flatMap((item) => {
+        : SHARE_ROLES.flatMap((item) => {
             if (item === role) return [{ role, access }];
             const found = others.find((entry) => entry.role === item);
             return found ? [found] : [];
@@ -286,7 +286,7 @@ export function ExceptionsView({
                 <span>Regra</span>
                 <span>Acesso</span>
               </div>
-              {ROLES.map((role) => (
+              {SHARE_ROLES.map((role) => (
                 <RoleRow
                   key={role}
                   person={selectedPerson}

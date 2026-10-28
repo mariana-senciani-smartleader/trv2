@@ -13,6 +13,9 @@ export type SelfAccess = 'none' | 'view';
 
 export type ShareRole = 'self' | 'leader' | 'coleader' | 'indirect';
 
+/** Os papéis na ordem da tela · fonte única para iterar sem `Object.keys` + cast. */
+export const SHARE_ROLES: readonly ShareRole[] = ['self', 'leader', 'coleader', 'indirect'];
+
 export interface ShareRow {
   self: SelfAccess;
   leader: Access;
@@ -97,7 +100,7 @@ export function computeGrants(rows: Record<string, ShareRow>, options: ShareOpti
     const row = rows[evaluatee.id];
     if (!row) continue;
     const relations = relationsOf(evaluatee);
-    (Object.keys(relations) as ShareRole[]).forEach((role) => {
+    SHARE_ROLES.forEach((role) => {
       const access: Access = row[role];
       if (access === 'none') return;
       for (const person of relations[role]) {

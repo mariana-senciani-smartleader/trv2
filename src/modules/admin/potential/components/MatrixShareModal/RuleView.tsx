@@ -5,6 +5,7 @@ import { PEOPLE } from '../../data/people';
 import {
   ACCESS_LABELS,
   ROLE_LABELS,
+  SHARE_ROLES,
   countLabel,
   roleCoverage,
   type Access,
@@ -13,7 +14,6 @@ import {
 } from '../../rules/share';
 import styles from './MatrixShareModal.module.css';
 
-const ROLES: ShareRole[] = ['self', 'leader', 'coleader', 'indirect'];
 
 const ROLE_ICONS: Record<ShareRole, ReactNode> = {
   self: <Icon name="user-01" size={20} />,
@@ -76,7 +76,7 @@ export function RuleView({
       </div>
 
       <div className={styles.card}>
-        {ROLES.map((role) => (
+        {SHARE_ROLES.map((role) => (
           <div key={role} className={styles.roleRow}>
             <span className={styles.roleIcon} aria-hidden="true">
               {ROLE_ICONS[role]}
