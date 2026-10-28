@@ -119,6 +119,32 @@ export interface PreviousCycle {
   leaderScopes: Record<'mine' | 'team', CycleSnapshot>;
 }
 
+/** Médias de referência do Comparativo do segmento (US-06), na ordem do PDF consolidado. */
+export type SegmentDimension = 'jobRole' | 'area' | 'unit' | 'board';
+
+export interface SegmentDimensionAverage {
+  dimension: SegmentDimension;
+  /** Valor da dimensão quando o segmento cabe em um só (ex.: a área "Produção"). */
+  group: string | null;
+  /** Quantos valores o segmento abrange nesta dimensão · mais de 1 não tem média única. */
+  groupCount: number;
+  /** Média de todos os avaliados do grupo, não só do segmento · `null` sem grupo único ou sem resultado. */
+  averagePercent: number | null;
+}
+
+/**
+ * Comparativo do segmento (US-06). A média da empresa é sempre da avaliação
+ * inteira, com ou sem filtro. Sem filtro, não há segmento para comparar.
+ */
+export interface SegmentComparison {
+  /** Descrição do filtro aplicado · `null` sem filtro. */
+  segmentLabel: string | null;
+  segmentPercent: number | null;
+  segmentCount: number;
+  companyPercent: number | null;
+  dimensions: SegmentDimensionAverage[];
+}
+
 export interface EvaluationDashboardData {
   startDate: string;
   endDate: string | null;
@@ -130,6 +156,8 @@ export interface EvaluationDashboardData {
   leaderScopes: Record<'mine' | 'team', ScopeSummary>;
   /** `null` quando não há ciclo anterior encerrado · os cards dizem que não há com o que comparar. */
   previousCycle: PreviousCycle | null;
+  /** `null` no módulo sem segmentação (`capabilities.segments`). */
+  segmentComparison: SegmentComparison | null;
   trend: { week: TrendBucket[]; month: TrendBucket[] };
   pending: { leader: PendingActionRow[]; collaborator: PendingActionRow[] };
   team: TeamPendingRow[];
@@ -162,7 +190,9 @@ const EVALUATORS: EvaluatorProgress[] = [
 const DASHBOARD: EvaluationDashboardData = {
   startDate: '2026-09-15',
   endDate: '2026-10-31',
-  capabilities: ALL_CAPABILITIES,
+  /* O filtro da Formal na `main` ainda é só visual · sem segmento para comparar. */
+  capabilities: { ...ALL_CAPABILITIES, segments: false },
+  segmentComparison: null,
   evaluators: EVALUATORS,
   scopes: {
     admin: {

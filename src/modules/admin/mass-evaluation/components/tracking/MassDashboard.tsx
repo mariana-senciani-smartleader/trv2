@@ -17,7 +17,13 @@ import { EMPLOYEES, findEmployee } from '../../data/employees';
 import { useMassEvaluations } from '../../hooks/useMassEvaluations';
 import { massDashboardData, previousCycleOf } from '../../rules/dashboard-data';
 import { todayIso } from '../../rules/format';
-import { applyFilters, emptyDashboardFilters, filterCount, type DashboardFilters } from '../../rules/tracking';
+import {
+  applyFilters,
+  describeFilters,
+  emptyDashboardFilters,
+  filterCount,
+  type DashboardFilters,
+} from '../../rules/tracking';
 import type { MassEvaluation } from '../../types';
 import { DashboardFiltersSheet } from './DashboardFiltersSheet';
 
@@ -58,6 +64,7 @@ export function MassDashboard({ evaluation, viewer, viewerIds, canConfigure }: M
         viewerIds,
         today,
         previous ? applyFilters(previous, filters, findEmployee) : null,
+        { full: evaluation, label: describeFilters(filters, findEmployee) },
       ),
     [evaluation, previous, filters, viewerIds, today],
   );

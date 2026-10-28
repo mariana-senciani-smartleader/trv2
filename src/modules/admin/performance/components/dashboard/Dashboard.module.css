@@ -461,3 +461,77 @@ button.legendRow:focus-visible {
 .deltaUp { color: var(--sl-success-600); }
 .deltaDown { color: var(--sl-error-600); }
 .deltaFlat { color: var(--sl-text-tertiary); }
+
+/* ---- Comparativo do segmento (US-06) ------------------------------------- */
+
+.segmentRows {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Rótulo · barra · valor · diferença para a empresa. */
+.segmentRow {
+  display: grid;
+  grid-template-columns: minmax(180px, 280px) minmax(120px, 1fr) 72px 96px;
+  align-items: center;
+  gap: var(--sl-spacing-xl);
+  padding: var(--sl-spacing-lg) 0;
+  border-top: 1px solid var(--sl-border-secondary);
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+}
+
+.segmentRow:first-child {
+  border-top: none;
+}
+
+.segmentRowEmphasis {
+  padding-bottom: var(--sl-spacing-xl);
+  border-bottom: 1px solid var(--sl-border-primary);
+}
+
+.segmentRowEmphasis + .segmentRow {
+  border-top: none;
+}
+
+.segmentLabel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xs);
+  min-width: 0;
+}
+
+.segmentName {
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-primary);
+}
+
+.segmentRowEmphasis .segmentName {
+  font-weight: var(--sl-font-semibold);
+}
+
+.segmentDetail {
+  overflow-wrap: anywhere;
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+}
+
+.segmentNote {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+}
+
+.segmentValue {
+  font-weight: var(--sl-font-semibold);
+  text-align: right;
+  color: var(--sl-text-primary);
+}
+
+.segmentDelta {
+  font-size: var(--sl-text-xs);
+  text-align: right;
+  color: var(--sl-text-tertiary);
+}

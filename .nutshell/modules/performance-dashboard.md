@@ -50,6 +50,18 @@ Um modelo só de dashboard e relatórios de Desempenho, preenchido com os dados 
 - **Na base fictícia** o ciclo anterior da me-1 é a "Avaliação 360 Comercial" (junho), com todos finalizando nos primeiros dias, então o engajamento mostra uma queda grande. É o dado, não um erro.
 - **Fora do protótipo, da HU:** cálculo da variação no backend, telemetria de visualização e de troca de segmentação.
 
+## US-06 · comparativo do segmento vs média geral (28/10/2026)
+
+- **Bloco novo, só do admin:** "Comparativo do segmento" (`segment-comparison`, `SegmentComparisonCard`), entre o Progresso detalhado e o Mapa de notas. Linhas com `ProgressBar` do DS: Segmento, Média da Empresa (referência), Média da Função, da Área, da Unidade e da Diretoria (as dimensões do PDF consolidado que existem no modelo da Massa). Cada linha mostra a diferença para a empresa em pp.
+- **Segmento = o filtro aplicado.** O nome vem de `describeFilters` ("Área: Produção · Cargos: Analista, Gerente"), com a contagem de avaliados. Sem filtro, o bloco mostra um estado vazio pedindo para usar Filtros.
+- **Média da Empresa sempre da avaliação inteira**, com ou sem filtro (DoD da HU). O adaptador recebe a avaliação sem filtro (`segment.full`).
+- **Média de dimensão:** só quando o segmento cabe em um valor dela (ex.: todo o segmento é da área Produção), e então é a média de todos os avaliados daquele valor, não só do segmento. Quando o segmento abrange vários valores, a linha diz "O segmento abrange 9 cargos" em vez de inventar uma média.
+- **Mesma conta do Percentual médio:** média da Porcentagem final de cada avaliado, com todos os avaliadores dele (como o PDF consolidado).
+- **Capability `segments`:** o bloco só existe no módulo com filtro que funciona. A Massa declara `true`; a Formal `false` até o Smart Filter entrar, então o bloco não aparece nem no controle de visualização dela.
+- **Fora do protótipo, da HU:** fonte unificada com o PDF consolidado no backend e o teste de regressão do PDF; telemetria da seção.
+
+Achado de passagem (não é desta frente): no tema escuro, a tabela do Mapa de notas (`CalibrationMapCard`, já na `main`) fica com linhas claras e o nome do avaliador quase ilegível.
+
 Fica para depois: a Formal ainda não tem filtro de verdade (o Smart Filter da produção). O menu "Ações" da Massa (exportações) não entrou no dashboard único; falta decidir onde ficam as exportações no modelo.
 
 ## Relação com a branch da réplica
@@ -123,4 +135,4 @@ O Overview da Formal serve de esqueleto. Para a Massa entrar:
 
 1. ~~Decidir a unidade de contagem da Massa e o formato único de Ritmo/Evolução.~~ Feito em 28/10
 2. ~~Adaptador da Massa para o contrato do dashboard da Formal, com Filtros e Configurações.~~ Feito em 28/10.
-3. ~~US-03.~~ Feito em 28/10. Seguem US-06 e US-07/08, nessa ordem.
+3. ~~US-03 e US-06.~~ Feitas em 28/10. Segue a US-07/08.

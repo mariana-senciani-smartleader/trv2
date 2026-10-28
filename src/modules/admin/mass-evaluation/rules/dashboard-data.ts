@@ -5,6 +5,8 @@ import type {
   EvaluatorProgress,
   PendingActionRow,
   ScopeSummary,
+  SegmentComparison,
+  SegmentDimension,
   TeamPendingRow,
   TrendBucket,
 } from '../../performance/data/dashboard';
@@ -286,6 +288,53 @@ function calibrationOf(evaluation: MassEvaluation, pairs: readonly Pair[], find:
   return { cycleAverage: mean([...given.values()].flat()) ?? 0, rows };
 }
 
+/** Campo do `Employee` de cada dimensão do Comparativo do segmento. */
+const SEGMENT_FIELDS: Record<SegmentDimension, 'jobRole' | 'department' | 'unit' | 'board'> = {
+  jobRole: 'jobRole',
+  area: 'department',
+  unit: 'unit',
+  board: 'board',
+};
+
+/** Média da Porcentagem final de um conjunto de avaliados · a mesma do Percentual médio. */
+function averageOf(evaluation: MassEvaluation, evaluated: readonly string[]): number | null {
+  return resultsOf(evaluation, evaluated).averagePercent;
+}
+
+/**
+ * Comparativo do segmento (US-06). O segmento é a avaliação filtrada; a empresa
+ * e as dimensões são calculadas sobre a avaliação inteira (`full`), senão a
+ * referência encolheria junto com o filtro.
+ */
+function segmentComparisonOf(
+  filtered: MassEvaluation,
+  full: MassEvaluation,
+  label: string | null,
+  find: Find,
+): SegmentComparison {
+  const everyone = [...new Set(full.relationships.map((r) => r.evaluatedId))];
+  const segment = [...new Set(filtered.relationships.map((r) => r.evaluatedId))];
+  const valueOf = (id: string, dimension: SegmentDimension) => find(id)?.[SEGMENT_FIELDS[dimension]] ?? 'Sem informação';
+  const dimensions = (Object.keys(SEGMENT_FIELDS) as SegmentDimension[]).map((dimension) => {
+    const groups = [...new Set(segment.map((id) => valueOf(id, dimension)))];
+    const group = groups.length === 1 ? groups[0] : null;
+    return {
+      dimension,
+      group,
+      groupCount: groups.length,
+      averagePercent:
+        group === null ? null : averageOf(full, everyone.filter((id) => valueOf(id, dimension) === group)),
+    };
+  });
+  return {
+    segmentLabel: label,
+    segmentPercent: averageOf(full, segment),
+    segmentCount: segment.length,
+    companyPercent: averageOf(full, everyone),
+    dimensions,
+  };
+}
+
 /**
  * Dados da Avaliação em Massa no formato do dashboard único. `previous` chega
  * com os mesmos filtros do ciclo atual aplicados (`previousCycleOf`).
@@ -296,6 +345,8 @@ export function massDashboardData(
   viewerIds: ViewerIds,
   today: string,
   previous: MassEvaluation | null = null,
+  /** Avaliação sem filtro e a descrição do filtro · base do Comparativo do segmento. */
+  segment: { full: MassEvaluation; label: string | null } | null = null,
 ): EvaluationDashboardData {
   const find: Find = (id) => employees.find((employee) => employee.id === id);
   const { all: pairs, mine, team, leader, collaborator } = pairsOf(evaluation, viewerIds, find);
@@ -305,7 +356,7 @@ export function massDashboardData(
   return {
     startDate: evaluation.startDate,
     endDate: evaluation.endDate,
-    capabilities: { steps: false, terminated: false },
+    capabilities: { steps: false, terminated: false, segments: true },
     evaluators: evaluatorRows(pairs, employees, find),
     scopes: {
       admin: summaryOf(evaluation, pairs),
@@ -326,6 +377,12 @@ export function massDashboardData(
             leaderScopes: { mine: snapshotOf(previous, before.mine, cutoff), team: snapshotOf(previous, before.team, cutoff) },
           }
         : null,
+    segmentComparison: segmentComparisonOf(
+      evaluation,
+      segment?.full ?? evaluation,
+      segment?.label ?? null,
+      find,
+    ),
     trend: trendOf(evaluation, pairs, today),
     pending: {
       leader: pendingRows(evaluation, pairs, viewerIds.leader, find),

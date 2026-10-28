@@ -31,6 +31,7 @@ import { CycleStatusDonut } from './CycleStatusDonut';
 import { DetailedProgressCard, type StatusFilter } from './DetailedProgressCard';
 import { KpiCards, type KpiItem } from './KpiCards';
 import { PendingActionsCard } from './PendingActionsCard';
+import { SegmentComparisonCard } from './SegmentComparisonCard';
 import { StepProgressCard } from './StepProgressCard';
 import { TerminatedCard } from './TerminatedCard';
 import styles from './Dashboard.module.css';
@@ -220,10 +221,12 @@ export function EvaluationDashboard({
   const showPending = !isAdmin && visible('cycle-progress.pending-actions');
   const showSteps = visible('step-progress');
   const showDetailed = visible('detailed-progress');
+  /* Só o admin compara com a média da empresa (US-06). */
+  const segmentComparison = isAdmin && visible('segment-comparison') ? data.segmentComparison : null;
   const showCalibration = visible('calibration');
   const showTerminated = visible('terminated');
   const nothingVisible =
-    visibleKpis.length === 0 && !showDonut && !showPace && !showPending && !showSteps && !showDetailed && !showCalibration && !showTerminated;
+    visibleKpis.length === 0 && !showDonut && !showPace && !showPending && !showSteps && !showDetailed && !segmentComparison && !showCalibration && !showTerminated;
 
   /* Legenda do donut leva ao Progresso detalhado por avaliador, já filtrado. */
   function goToDetailed(next: ProgressStatus) {
@@ -336,6 +339,8 @@ export function EvaluationDashboard({
           onStatusChange={setStatus}
         />
       )}
+
+      {segmentComparison && <SegmentComparisonCard comparison={segmentComparison} />}
 
       {showCalibration && <CalibrationMapCard cycleAverage={data.calibration.cycleAverage} rows={data.calibration.rows} />}
 

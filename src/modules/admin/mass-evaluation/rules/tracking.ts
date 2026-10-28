@@ -148,6 +148,30 @@ export function filterCount(filters: DashboardFilters): number {
   return Object.values(filters).reduce((sum, list) => sum + list.length, 0);
 }
 
+const FILTER_NAMES: Record<DashboardFilterKey, [singular: string, plural: string]> = {
+  jobRole: ['Cargo', 'Cargos'],
+  department: ['Área', 'Áreas'],
+  unit: ['Unidade', 'Unidades'],
+  regional: ['Regional', 'Regionais'],
+  board: ['Diretoria', 'Diretorias'],
+  jobLevel: ['Nível de cargo', 'Níveis de cargo'],
+  leaders: ['Líder', 'Líderes'],
+  evaluators: ['Avaliador', 'Avaliadores'],
+};
+
+/** "Área: Produção · Cargos: Analista, Gerente" · nome do segmento no Comparativo (US-06). `null` sem filtro. */
+export function describeFilters(filters: DashboardFilters, find: (id: string) => Employee | undefined): string | null {
+  const people = new Set<DashboardFilterKey>(['leaders', 'evaluators']);
+  const parts = (Object.keys(FILTER_NAMES) as DashboardFilterKey[]).flatMap((key) => {
+    const values = filters[key];
+    if (values.length === 0) return [];
+    const names = people.has(key) ? values.map((id) => find(id)?.name ?? id) : values;
+    const [singular, plural] = FILTER_NAMES[key];
+    return [`${names.length === 1 ? singular : plural}: ${names.join(', ')}`];
+  });
+  return parts.length > 0 ? parts.join(' · ') : null;
+}
+
 /** Aplica os filtros às relações · estrutura e líder olham o avaliado; "Avaliadores" olha o avaliador. */
 export function applyFilters(
   evaluation: MassEvaluation,

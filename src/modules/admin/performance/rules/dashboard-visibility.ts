@@ -175,6 +175,15 @@ export const DASHBOARD_BLOCKS: readonly DashboardBlock[] = [
     },
   },
   {
+    id: 'segment-comparison',
+    views: {
+      admin: {
+        label: 'Comparativo do segmento',
+        description: 'Compara o resultado do segmento filtrado com a média da empresa e das dimensões dele',
+      },
+    },
+  },
+  {
     id: 'calibration',
     views: { admin: { label: 'Mapa de notas por avaliador', description: 'Exibe a distribuição das notas dadas por cada avaliador, comparada à média do ciclo' } },
   },
@@ -209,15 +218,18 @@ export interface DashboardCapabilities {
   steps: boolean;
   /** Desligamento de avaliador e avaliado · Desligados no ciclo. */
   terminated: boolean;
+  /** Filtro que recorta a dashboard · Comparativo do segmento (US-06). */
+  segments: boolean;
 }
 
-/** Módulo com todos os dados · a Avaliação Formal. */
-export const ALL_CAPABILITIES: DashboardCapabilities = { steps: true, terminated: true };
+/** Módulo com todos os dados · padrão do controle de visualização. */
+export const ALL_CAPABILITIES: DashboardCapabilities = { steps: true, terminated: true, segments: true };
 
 /** Blocos que dependem de um dado do módulo · os demais existem em qualquer módulo. */
 const BLOCK_CAPABILITY: Readonly<Record<string, keyof DashboardCapabilities>> = {
   'step-progress': 'steps',
   terminated: 'terminated',
+  'segment-comparison': 'segments',
 };
 
 /** O módulo tem o dado de que o bloco (ou o bloco pai do sub-item) precisa? */

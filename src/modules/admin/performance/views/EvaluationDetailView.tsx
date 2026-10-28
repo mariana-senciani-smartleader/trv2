@@ -58,6 +58,7 @@ function OverviewTab({ evaluationId, viewer, today, canConfigure }: OverviewTabP
   const [visibility, setVisibility] = useState<DashboardVisibilityConfig>(() => loadDashboardVisibility(evaluationId));
   const [draft, setDraft] = useState<DashboardVisibilityConfig>(visibility);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const data = getEvaluationDashboard();
 
   function openSettings() {
     setDraft(visibility);
@@ -80,7 +81,7 @@ function OverviewTab({ evaluationId, viewer, today, canConfigure }: OverviewTabP
         key={`dashboard-${viewer}`}
         viewer={viewer}
         config={visibility}
-        data={getEvaluationDashboard()}
+        data={data}
         today={today}
         onConfigure={canConfigure ? openSettings : undefined}
       />
@@ -89,6 +90,7 @@ function OverviewTab({ evaluationId, viewer, today, canConfigure }: OverviewTabP
         <DashboardVisibilitySheet
           key={`settings-${viewer}`}
           defaultProfile={viewer}
+          capabilities={data.capabilities}
           open={settingsOpen}
           saved={visibility}
           draft={draft}
