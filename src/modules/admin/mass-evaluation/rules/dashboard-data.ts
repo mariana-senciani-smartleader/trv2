@@ -2,6 +2,7 @@ import type {
   CalibrationRow,
   CycleSnapshot,
   EvaluationDashboardData,
+  HistoryCycle,
   EvaluatorProgress,
   PendingActionRow,
   ScopeSummary,
@@ -133,19 +134,30 @@ function pairsOf(evaluation: MassEvaluation, viewerIds: ViewerIds, find: Find) {
   return { all, mine, team, leader: [...mine, ...team], collaborator };
 }
 
+/** Avaliação encerrada · concluída ou arquivada (o "finalizado" das HUs). */
+function isFinished(evaluation: MassEvaluation): boolean {
+  return evaluation.status === 'completed' || evaluation.status === 'archived';
+}
+
+/**
+ * Ciclos finalizados para o Histórico (US-07/08): as outras avaliações em massa
+ * encerradas, da mais recente à mais antiga.
+ */
+export function finishedCyclesOf(evaluation: MassEvaluation, all: readonly MassEvaluation[]): MassEvaluation[] {
+  return all
+    .filter((other) => other.id !== evaluation.id && isFinished(other))
+    .sort((a, b) => (b.endDate ?? '').localeCompare(a.endDate ?? ''));
+}
+
 /**
  * Ciclo anterior (US-03): a avaliação em massa mais recente já encerrada
  * (concluída ou arquivada) que terminou antes do início desta.
  */
 export function previousCycleOf(evaluation: MassEvaluation, all: readonly MassEvaluation[]): MassEvaluation | null {
-  const candidates = all.filter(
-    (other) =>
-      other.id !== evaluation.id &&
-      (other.status === 'completed' || other.status === 'archived') &&
-      other.endDate !== null &&
-      other.endDate < evaluation.startDate,
+  return (
+    finishedCyclesOf(evaluation, all).find((other) => other.endDate !== null && other.endDate < evaluation.startDate) ??
+    null
   );
-  return [...candidates].sort((a, b) => (b.endDate ?? '').localeCompare(a.endDate ?? ''))[0] ?? null;
 }
 
 function evaluatorRows(pairs: readonly Pair[], employees: readonly Employee[], find: Find): EvaluatorProgress[] {
@@ -335,18 +347,40 @@ function segmentComparisonOf(
   };
 }
 
-/**
- * Dados da Avaliação em Massa no formato do dashboard único. `previous` chega
- * com os mesmos filtros do ciclo atual aplicados (`previousCycleOf`).
- */
+/** Ciclo no Histórico · indicadores finais (no atual, os de agora) por recorte. */
+function historyCycleOf(evaluation: MassEvaluation, viewerIds: ViewerIds, find: Find): HistoryCycle {
+  const pairs = pairsOf(evaluation, viewerIds, find);
+  return {
+    id: evaluation.id,
+    name: evaluation.name,
+    startDate: evaluation.startDate,
+    endDate: evaluation.endDate,
+    scopes: {
+      admin: snapshotOf(evaluation, pairs.all, null),
+      leader: snapshotOf(evaluation, pairs.leader, null),
+      collaborator: snapshotOf(evaluation, pairs.collaborator, null),
+    },
+    leaderScopes: { mine: snapshotOf(evaluation, pairs.mine, null), team: snapshotOf(evaluation, pairs.team, null) },
+  };
+}
+
+/** O que a dashboard da Massa compara com o ciclo atual · tudo já com os filtros aplicados. */
+export interface MassDashboardContext {
+  /** Ciclo anterior (`previousCycleOf`) · variação da US-03. */
+  previous?: MassEvaluation | null;
+  /** Avaliação sem filtro e a descrição do filtro · base do Comparativo do segmento (US-06). */
+  segment?: { full: MassEvaluation; label: string | null };
+  /** Ciclos finalizados (`finishedCyclesOf`) · Histórico entre ciclos (US-07/08). */
+  finished?: readonly MassEvaluation[];
+}
+
+/** Dados da Avaliação em Massa no formato do dashboard único. */
 export function massDashboardData(
   evaluation: MassEvaluation,
   employees: readonly Employee[],
   viewerIds: ViewerIds,
   today: string,
-  previous: MassEvaluation | null = null,
-  /** Avaliação sem filtro e a descrição do filtro · base do Comparativo do segmento. */
-  segment: { full: MassEvaluation; label: string | null } | null = null,
+  { previous = null, segment, finished = [] }: MassDashboardContext = {},
 ): EvaluationDashboardData {
   const find: Find = (id) => employees.find((employee) => employee.id === id);
   const { all: pairs, mine, team, leader, collaborator } = pairsOf(evaluation, viewerIds, find);
@@ -377,6 +411,10 @@ export function massDashboardData(
             leaderScopes: { mine: snapshotOf(previous, before.mine, cutoff), team: snapshotOf(previous, before.team, cutoff) },
           }
         : null,
+    cycleHistory: {
+      current: historyCycleOf(evaluation, viewerIds, find),
+      finished: finished.map((cycle) => historyCycleOf(cycle, viewerIds, find)),
+    },
     segmentComparison: segmentComparisonOf(
       evaluation,
       segment?.full ?? evaluation,

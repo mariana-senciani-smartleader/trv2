@@ -119,6 +119,25 @@ export interface PreviousCycle {
   leaderScopes: Record<'mine' | 'team', CycleSnapshot>;
 }
 
+/**
+ * Um ciclo no Histórico entre ciclos (US-07/08) · indicadores finais (o atual,
+ * os de agora), nos mesmos recortes de perfil e filtros da dashboard.
+ */
+export interface HistoryCycle {
+  id: string;
+  name: string;
+  startDate: string;
+  endDate: string | null;
+  scopes: Record<DashboardProfile, CycleSnapshot>;
+  leaderScopes: Record<'mine' | 'team', CycleSnapshot>;
+}
+
+export interface CycleHistory {
+  current: HistoryCycle;
+  /** Ciclos finalizados do módulo, do mais recente ao mais antigo · o que o seletor lista. */
+  finished: HistoryCycle[];
+}
+
 /** Médias de referência do Comparativo do segmento (US-06), na ordem do PDF consolidado. */
 export type SegmentDimension = 'jobRole' | 'area' | 'unit' | 'board';
 
@@ -158,6 +177,7 @@ export interface EvaluationDashboardData {
   previousCycle: PreviousCycle | null;
   /** `null` no módulo sem segmentação (`capabilities.segments`). */
   segmentComparison: SegmentComparison | null;
+  cycleHistory: CycleHistory;
   trend: { week: TrendBucket[]; month: TrendBucket[] };
   pending: { leader: PendingActionRow[]; collaborator: PendingActionRow[] };
   team: TeamPendingRow[];
@@ -193,6 +213,70 @@ const DASHBOARD: EvaluationDashboardData = {
   /* O filtro da Formal na `main` ainda é só visual · sem segmento para comparar. */
   capabilities: { ...ALL_CAPABILITIES, segments: false },
   segmentComparison: null,
+  cycleHistory: {
+    current: {
+      id: 'current',
+      name: 'Avaliação anual de desempenho dos colaboradores',
+      startDate: '2026-09-15',
+      endDate: '2026-10-31',
+      scopes: {
+        admin: { finishedPercent: 56, averagePercent: 78.45, competencePercent: 74.2, behaviorPercent: 71.8 },
+        leader: { finishedPercent: 60, averagePercent: 81.2, competencePercent: 79.6, behaviorPercent: 77.1 },
+        collaborator: { finishedPercent: 33, averagePercent: 76, competencePercent: 74.5, behaviorPercent: 72 },
+      },
+      leaderScopes: {
+        mine: { finishedPercent: 57, averagePercent: 79.4, competencePercent: 77.9, behaviorPercent: 75 },
+        team: { finishedPercent: 64, averagePercent: 82.6, competencePercent: 81.4, behaviorPercent: 80.2 },
+      },
+    },
+    finished: [
+      {
+        id: 'h-2026-1',
+        name: 'Avaliação de Desempenho 2026 · 1º semestre',
+        startDate: '2026-03-02',
+        endDate: '2026-06-30',
+        scopes: {
+          admin: { finishedPercent: 96, averagePercent: 75.1, competencePercent: 72.6, behaviorPercent: 73.4 },
+          leader: { finishedPercent: 100, averagePercent: 78.3, competencePercent: 80.9, behaviorPercent: 76.2 },
+          collaborator: { finishedPercent: 100, averagePercent: 79, competencePercent: 74.5, behaviorPercent: 75.8 },
+        },
+        leaderScopes: {
+          mine: { finishedPercent: 100, averagePercent: 77.2, competencePercent: 76.4, behaviorPercent: 74.1 },
+          team: { finishedPercent: 100, averagePercent: 80.5, competencePercent: 82.7, behaviorPercent: 79.9 },
+        },
+      },
+      {
+        id: 'h-2025-2',
+        name: 'Avaliação de Desempenho 2025 · 2º semestre',
+        startDate: '2025-09-01',
+        endDate: '2025-12-12',
+        scopes: {
+          admin: { finishedPercent: 91, averagePercent: 72.4, competencePercent: 70.1, behaviorPercent: 69.8 },
+          leader: { finishedPercent: 95, averagePercent: 74.9, competencePercent: 76.2, behaviorPercent: 72.5 },
+          collaborator: { finishedPercent: 100, averagePercent: 73.5, competencePercent: 71, behaviorPercent: 72.2 },
+        },
+        leaderScopes: {
+          mine: { finishedPercent: 100, averagePercent: 73.8, competencePercent: 74.4, behaviorPercent: 70.9 },
+          team: { finishedPercent: 92, averagePercent: 76.1, competencePercent: 78.3, behaviorPercent: 74.6 },
+        },
+      },
+      {
+        id: 'h-2025-1',
+        name: 'Avaliação de Desempenho 2025 · 1º semestre',
+        startDate: '2025-03-03',
+        endDate: '2025-06-27',
+        scopes: {
+          admin: { finishedPercent: 88, averagePercent: 70.2, competencePercent: 68.5, behaviorPercent: 67.9 },
+          leader: { finishedPercent: 90, averagePercent: 72.1, competencePercent: 73.3, behaviorPercent: 70.4 },
+          collaborator: { finishedPercent: 100, averagePercent: 71.2, competencePercent: 69.4, behaviorPercent: 70.1 },
+        },
+        leaderScopes: {
+          mine: { finishedPercent: 100, averagePercent: 71.5, competencePercent: 72.2, behaviorPercent: 69 },
+          team: { finishedPercent: 85, averagePercent: 73, competencePercent: 74.8, behaviorPercent: 71.7 },
+        },
+      },
+    ],
+  },
   evaluators: EVALUATORS,
   scopes: {
     admin: {

@@ -535,3 +535,9 @@ button.legendRow:focus-visible {
   text-align: right;
   color: var(--sl-text-tertiary);
 }
+
+/* ---- Histórico entre ciclos (US-07/08) ----------------------------------- */
+
+.historySelect {
+  width: min(420px, 100%);
+}

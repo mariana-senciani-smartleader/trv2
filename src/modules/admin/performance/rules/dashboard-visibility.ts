@@ -175,6 +175,13 @@ export const DASHBOARD_BLOCKS: readonly DashboardBlock[] = [
     },
   },
   {
+    id: 'cycle-history',
+    views: {
+      admin: { label: 'Histórico entre ciclos', description: 'Compara o ciclo atual com ciclos finalizados escolhidos, com os filtros aplicados' },
+      leader: { label: 'Histórico entre ciclos', description: 'Compara o ciclo atual da equipe com ciclos finalizados escolhidos' },
+    },
+  },
+  {
     id: 'segment-comparison',
     views: {
       admin: {

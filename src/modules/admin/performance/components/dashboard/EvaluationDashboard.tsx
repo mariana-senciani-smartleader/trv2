@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Badge, Button, EmptyState, Icon, SegmentedControl, Tag } from '@smartleader/ui';
-import { VIEWER_IDS, type EvaluationDashboardData } from '../../data/dashboard';
+import { VIEWER_IDS, type EvaluationDashboardData, type HistoryCycle } from '../../data/dashboard';
 import {
   PANEL_SCOPE_LABELS,
   cyclePace,
@@ -27,6 +27,7 @@ import {
 import { DETAILED_PROGRESS_ID } from './anchors';
 import { CalibrationMapCard } from './CalibrationMapCard';
 import { CyclePaceCard } from './CyclePaceCard';
+import { CycleHistoryCard } from './CycleHistoryCard';
 import { CycleStatusDonut } from './CycleStatusDonut';
 import { DetailedProgressCard, type StatusFilter } from './DetailedProgressCard';
 import { KpiCards, type KpiItem } from './KpiCards';
@@ -221,12 +222,16 @@ export function EvaluationDashboard({
   const showPending = !isAdmin && visible('cycle-progress.pending-actions');
   const showSteps = visible('step-progress');
   const showDetailed = visible('detailed-progress');
+  /* Histórico (US-07/08) no mesmo recorte do resto da dashboard · admin e gestor. */
+  const showHistory = visible('cycle-history');
+  const historySnapshot = (cycle: HistoryCycle) =>
+    isLeader && panelScope !== 'all' ? cycle.leaderScopes[panelScope] : cycle.scopes[viewer];
   /* Só o admin compara com a média da empresa (US-06). */
   const segmentComparison = isAdmin && visible('segment-comparison') ? data.segmentComparison : null;
   const showCalibration = visible('calibration');
   const showTerminated = visible('terminated');
   const nothingVisible =
-    visibleKpis.length === 0 && !showDonut && !showPace && !showPending && !showSteps && !showDetailed && !segmentComparison && !showCalibration && !showTerminated;
+    visibleKpis.length === 0 && !showDonut && !showPace && !showPending && !showSteps && !showDetailed && !showHistory && !segmentComparison && !showCalibration && !showTerminated;
 
   /* Legenda do donut leva ao Progresso detalhado por avaliador, já filtrado. */
   function goToDetailed(next: ProgressStatus) {
@@ -339,6 +344,8 @@ export function EvaluationDashboard({
           onStatusChange={setStatus}
         />
       )}
+
+      {showHistory && <CycleHistoryCard history={data.cycleHistory} snapshotOf={historySnapshot} />}
 
       {segmentComparison && <SegmentComparisonCard comparison={segmentComparison} />}
 

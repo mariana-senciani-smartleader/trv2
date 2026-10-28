@@ -15,7 +15,7 @@ import {
 } from '../../../performance/rules/dashboard-visibility';
 import { EMPLOYEES, findEmployee } from '../../data/employees';
 import { useMassEvaluations } from '../../hooks/useMassEvaluations';
-import { massDashboardData, previousCycleOf } from '../../rules/dashboard-data';
+import { finishedCyclesOf, massDashboardData, previousCycleOf } from '../../rules/dashboard-data';
 import { todayIso } from '../../rules/format';
 import {
   applyFilters,
@@ -54,8 +54,9 @@ export function MassDashboard({ evaluation, viewer, viewerIds, canConfigure }: M
 
   const all = useMassEvaluations();
   const previous = useMemo(() => previousCycleOf(evaluation, all), [evaluation, all]);
+  const finished = useMemo(() => finishedCyclesOf(evaluation, all), [evaluation, all]);
 
-  /* Os filtros recortam o ciclo atual e o anterior, senão a variação compara populações diferentes. */
+  /* Os filtros recortam o ciclo atual e os comparados, senão as comparações juntam populações diferentes. */
   const data = useMemo(
     () =>
       massDashboardData(
@@ -63,10 +64,13 @@ export function MassDashboard({ evaluation, viewer, viewerIds, canConfigure }: M
         EMPLOYEES,
         viewerIds,
         today,
-        previous ? applyFilters(previous, filters, findEmployee) : null,
-        { full: evaluation, label: describeFilters(filters, findEmployee) },
+        {
+          previous: previous ? applyFilters(previous, filters, findEmployee) : null,
+          segment: { full: evaluation, label: describeFilters(filters, findEmployee) },
+          finished: finished.map((cycle) => applyFilters(cycle, filters, findEmployee)),
+        },
       ),
-    [evaluation, previous, filters, viewerIds, today],
+    [evaluation, previous, finished, filters, viewerIds, today],
   );
 
   function openSettings() {

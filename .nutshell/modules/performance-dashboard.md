@@ -60,6 +60,17 @@ Um modelo só de dashboard e relatórios de Desempenho, preenchido com os dados 
 - **Capability `segments`:** o bloco só existe no módulo com filtro que funciona. A Massa declara `true`; a Formal `false` até o Smart Filter entrar, então o bloco não aparece nem no controle de visualização dela.
 - **Fora do protótipo, da HU:** fonte unificada com o PDF consolidado no backend e o teste de regressão do PDF; telemetria da seção.
 
+## US-07/08 · histórico entre ciclos com seletor (28/10/2026)
+
+- **Bloco novo, admin e gestor:** "Histórico entre ciclos" (`cycle-history`, `CycleHistoryCard`), entre o Progresso detalhado e o Comparativo do segmento. `BarChart` do DS em barras agrupadas: um grupo por indicador (Resultado geral, Competências, Engajamento, a lista da HU) e uma barra por ciclo, do mais antigo ao atual.
+- **Seletor (US-08):** `MultiSelect` do DS com os ciclos finalizados do módulo, rotulados com nome e período. Na Massa, finalizado = concluída ou arquivada (`finishedCyclesOf`), da mais recente à mais antiga. Sem limite de quantidade; o seletor rola.
+- **O ciclo atual está sempre no gráfico**, marcado "(atual)", e não está no seletor (que só lista finalizados, como pede a HU). Por isso o "mínimo 2 ciclos" da HU vira "o atual e mais um": com nenhum finalizado escolhido, o estado vazio pede para escolher. Sem nenhum ciclo finalizado no módulo, o estado vazio diz que o histórico aparece quando outra avaliação for finalizada.
+- **Seleção padrão e da sessão:** começa com os dois finalizados mais recentes. A escolha fica em memória (`data/cycle-history-selection.ts`, por ciclo atual) e sobrevive a trocar de aba, de filtro e de perfil, como pede a US-08. Recarregar a página volta ao padrão.
+- **Mesmo recorte:** perfil (e Todos, Minhas, Minha equipe do gestor) e filtros valem para todos os ciclos do gráfico. Os indicadores dos finalizados são os finais; os do atual são os de agora, então o engajamento do atual em andamento fica abaixo dos encerrados por natureza.
+- **Formal:** o mock traz três ciclos finalizados; a seleção é guardada pelo id fixo do mock.
+- **Inferências da HU respondidas no protótipo:** barras agrupadas (não linhas), sem limite de ciclos, cálculo no front a partir dos dados de cada avaliação (no backend, endpoint dedicado com o filtro de status, como o DoD pede).
+- **Fora do protótipo, da HU:** endpoint histórico no backend e telemetria de visualização e de troca de ciclos.
+
 Achado de passagem (não é desta frente): no tema escuro, a tabela do Mapa de notas (`CalibrationMapCard`, já na `main`) fica com linhas claras e o nome do avaliador quase ilegível.
 
 Fica para depois: a Formal ainda não tem filtro de verdade (o Smart Filter da produção). O menu "Ações" da Massa (exportações) não entrou no dashboard único; falta decidir onde ficam as exportações no modelo.
@@ -135,4 +146,4 @@ O Overview da Formal serve de esqueleto. Para a Massa entrar:
 
 1. ~~Decidir a unidade de contagem da Massa e o formato único de Ritmo/Evolução.~~ Feito em 28/10
 2. ~~Adaptador da Massa para o contrato do dashboard da Formal, com Filtros e Configurações.~~ Feito em 28/10.
-3. ~~US-03 e US-06.~~ Feitas em 28/10. Segue a US-07/08.
+3. ~~US-03, US-06 e US-07/08.~~ Feitas em 28/10.
