@@ -1,19 +1,24 @@
 ---
 date: 2026-10-27
-target: packages/components/src/DatePicker (CalendarView) + packages/components/src/MonthPicker
-summary: a grade do DatePicker e a do MonthPicker não recebem foco ao abrir, não andam por seta e usam aria-pressed em vez de grid/aria-selected
-origin: sml-ui#103 (MonthPicker), revisão de DS do Bruno · dívida assumida, registrada a pedido dele
-status: dívida conhecida · não bloqueia a release do MonthPicker
+target: packages/components/src/DatePicker · CalendarView (dias) e MonthGridView (meses)
+summary: a grade de dias e a de meses não recebem foco ao abrir, não andam por seta e usam aria-pressed em vez de grid/aria-selected
+origin: sml-ui#103 (MonthPicker), revisão de DS do Bruno · dívida assumida, registrada a pedido dele. O #103 foi fechado e o seletor de mês virou o MonthGridView do sml-ui#106, que herdou a dívida inteira
+status: dívida conhecida · não bloqueia a release do DateRangePicker (sml-ui#106)
 ---
 
 ## O caso
 
-O `MonthPicker` nasceu copiando o padrão de teclado do `DatePicker`, inclusive
+O seletor de mês nasceu copiando o padrão de teclado do `DatePicker`, inclusive
 onde o `DatePicker` está devendo. A revisão aceitou manter (os dois se comportam
 igual, que é o pior cenário aceitável) com a condição de registrar, pra a dívida
 não virar "sempre foi assim".
 
-Três buracos, nos DOIS componentes:
+> Quando isto foi escrito, a grade de meses era o componente `MonthPicker` do
+> sml-ui#103. Aquele PR foi fechado e a grade virou o `MonthGridView`, que vive
+> dentro de `DatePicker/` e serve o `DateRangePicker` (sml-ui#106). A dívida
+> atravessou a troca sem mudar: é a mesma grade, no mesmo estado.
+
+Três buracos, nas DUAS grades:
 
 **1 · O foco não entra na grade ao abrir.** Abrir o popover não move o foco. Quem
 usa teclado abre a grade e continua com o foco no campo; pra chegar no primeiro
@@ -39,8 +44,9 @@ navegação:
 
 - `aria-label` no `role="dialog"` dos dois popovers · antes o diálogo abria sem
   nome.
-- Enter e Espaço no campo abrem a grade no `MonthPicker`. O campo é `readOnly` e
-  só abria no clique, então pelo teclado não havia como responder a pergunta.
+- Enter e Espaço no campo abrem a grade. O campo é `readOnly` e só abria no
+  clique, então pelo teclado não havia como responder a pergunta. Vale hoje no
+  `DatePicker` e no `DateRangePicker`.
 - `:focus-visible` no botão de navegação, que o `DatePicker` não tinha.
 
 ## Correção esperada no sml-ui
@@ -55,12 +61,14 @@ do `useTabListKeyboard` que já existe em `packages/components/src/hooks/`):
 3. Trocar `aria-pressed` por `role="grid"` + `role="row"`/`gridcell` +
    `aria-selected`.
 
-Os dois componentes compartilham a casca (`DatePicker/pickerShell.module.css`) e
-`dateUtils` desde sml-ui#103 · o hook é o terceiro pedaço do mesmo par, e corrigir
-só um deixaria o formulário com dois teclados diferentes.
+As duas grades compartilham a casca (`DatePicker/pickerShell.module.css`) e
+`dateUtils` desde sml-ui#103, e desde o #106 moram na mesma pasta · o hook é o
+terceiro pedaço do mesmo par, e corrigir só uma deixaria o formulário com dois
+teclados diferentes.
 
 ## Enquanto não entra
 
 Nada a contornar do lado do Nutshell: o caminho de mouse funciona e o Tab chega
-em tudo, só que devagar. Não usar o `MonthPicker` como única via de resposta num
-fluxo que precise ser operável só por teclado em poucas teclas.
+em tudo, só que devagar. Não usar o `DatePicker` nem o `DateRangePicker` como
+única via de resposta num fluxo que precise ser operável só por teclado em
+poucas teclas.
