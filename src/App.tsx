@@ -15,6 +15,7 @@ import UniversidadeCorporativaModule from './modules/admin/universidade-corporat
 import RecrutamentoModule from './modules/admin/recrutamento';
 import SmartboardingModule from './modules/admin/smartboarding';
 import PerformanceModule from './modules/admin/performance';
+import PotentialModule from './modules/admin/potential';
 import FeedbackModule from './modules/shared/feedback';
 import PdiModule from './modules/collaborator/pdi';
 import MarketplaceModule from './modules/collaborator/marketplace';
@@ -48,6 +49,7 @@ const REAL_ROOTS = new Set([
   'onboarding',
   'org-chart',
   'performance',
+  'potential',
   'smartapps',
   'studio',
   'surveys',
@@ -100,6 +102,14 @@ function PerformanceRoute() {
   return <InicioModule />;
 }
 
+/* Potencial · só o admin tem tela (compartilhamento das matrizes); os outros
+   perfis seguem no placeholder. */
+function PotentialRoute() {
+  const { currentProfile } = useProfile();
+  if (currentProfile === 'admin') return <PotentialModule />;
+  return <InicioModule />;
+}
+
 /* Roteador de módulos · compartilhado pelo AppShell e pelo SuperAdminShell. */
 function ModuleRoutes() {
   return (
@@ -120,6 +130,7 @@ function ModuleRoutes() {
       <Route path="/surveys/*" element={<SurveysModule />} />
       <Route path="/smartapps" element={<SmartAppsModule />} />
       <Route path="/performance/*" element={<PerformanceRoute />} />
+      <Route path="/potential/*" element={<PotentialRoute />} />
       {/* Feedback · todos os perfis, abas do menu de cada um (módulo único, um assunto por pasta). */}
       <Route path="/feedback/*" element={<FeedbackModule />} />
       <Route path="/gamification/marketplace" element={<MarketplaceRoute />} />
