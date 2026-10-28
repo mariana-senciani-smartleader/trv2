@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Badge, Button, Icon, Input, Notification, Pagination, Popover } from '@smartleader/ui';
+import { Badge, Button, Icon, Input, Notification, Pagination } from '@smartleader/ui';
 import { useMetas } from '../../../../hooks/useMetas';
 import { useMetasViewProfile } from '../../../../hooks/useMetasViewProfile';
 import type { KeyResult } from '../types';
@@ -25,7 +25,7 @@ import {
   type OkrFilterContext,
   type OkrScopeFilter,
 } from '../logic/smartFilter';
-import OkrSmartFilterPanel from '../components/OkrSmartFilterPanel';
+import OkrSmartFilterSheet from '../components/OkrSmartFilterSheet';
 import { getTeamLabel, ORG_GROUP_LABEL } from '../logic/teams';
 import { getManagerForKr } from '../logic/managers';
 import BurnUpChart from '../components/BurnUpChart';
@@ -503,34 +503,34 @@ export default function OkrsOverviewTab({ onCycleCreated }: OkrsOverviewTabProps
               </span>
             )}
             {viewProfile !== 'collaborator' && (
-              <Popover
-                open={smartFilterOpen}
-                onOpenChange={setSmartFilterOpen}
-                placement="bottom-end"
-                className={styles.smartFilterPopover}
-                trigger={
-                  <Button
-                    variant={smartFilterCount > 0 ? 'primary' : 'secondary'}
-                    size="sm"
-                    iconLeading={<Icon name="filter-funnel-01" size={16} strokeWidth={2} />}
-                  >
-                    {/* O contador vive no rótulo · o recorte do Filtro Smart não tem
-                        chip próprio na toolbar (seriam onze), então é aqui que ele
-                        anuncia que está escondendo coisa. */}
-                    {smartFilterCount > 0 ? `Filtro Smart · ${smartFilterCount}` : 'Filtro Smart'}
-                  </Button>
-                }
-              >
-                <OkrSmartFilterPanel
+              <>
+                {/* Gaveta, não dropdown · padrão do Smart Filter no sistema. */}
+                <Button
+                  variant={smartFilterCount > 0 ? 'primary' : 'secondary'}
+                  size="sm"
+                  iconLeading={<Icon name="filter-funnel-01" size={16} strokeWidth={2} />}
+                  onClick={() => setSmartFilterOpen(true)}
+                >
+                  {/* O contador vive no rótulo · o recorte não tem chip próprio na
+                      toolbar (seriam onze), então é aqui que ele anuncia que está
+                      escondendo coisa. */}
+                  {smartFilterCount > 0 ? `Smart Filter · ${smartFilterCount}` : 'Smart Filter'}
+                </Button>
+                <OkrSmartFilterSheet
+                  open={smartFilterOpen}
+                  onClose={() => setSmartFilterOpen(false)}
                   value={smartFilter}
-                  onChange={next => setSmartScope({ cycleId: activeCycle.id, filter: next })}
-                  onClear={() => setSmartScope(null)}
+                  onApply={next =>
+                    setSmartScope(
+                      countMarkedDimensions(next) === 0
+                        ? null
+                        : { cycleId: activeCycle.id, filter: next },
+                    )
+                  }
                   krs={teamScopedKrs}
                   ctx={smartFilterCtx}
-                  reach={scopedKrs.length}
-                  onClose={() => setSmartFilterOpen(false)}
                 />
-              </Popover>
+              </>
             )}
           </div>
         </div>

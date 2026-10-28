@@ -1263,19 +1263,6 @@
   outline-offset: 1px;
 }
 
-/* Popover do Filtro Smart · o default do DS é 320px com padding próprio, e o painel
-   traz a própria casca (`.sl-smart-filter`) com borda e fundo. Sem zerar os dois,
-   ficariam duas bordas concêntricas e um vão entre elas. A largura quem manda é o
-   `.panel` do `smartFilter.module.css`. */
-.smartFilterPopover {
-  width: auto;
-  max-width: none;
-  padding: 0;
-  border: none;
-  background: transparent;
-  box-shadow: none;
-}
-
 /* Cluster da direita da toolbar da Overview · chip do recorte + Filtro Smart.
    Existe porque a toolbar é `space-between`: como irmãos soltos, o chip e o botão
    se separavam e o chip terminava no meio da barra, longe do controle com que se

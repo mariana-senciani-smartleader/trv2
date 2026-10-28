@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { Button, DropdownMenu, Icon, Notification, Popover, Select } from '@smartleader/ui';
+import { Button, DropdownMenu, Icon, Notification, Select } from '@smartleader/ui';
 import { useMetas } from '../../../../hooks/useMetas';
 import { useMetasViewProfile } from '../../../../hooks/useMetasViewProfile';
 import type { Cycle, KeyResult, OKR } from '../types';
@@ -12,7 +12,7 @@ import CycleEmptyState from '../components/CycleEmptyState';
 import OkrCardsTree from '../components/tree-cards/OkrCardsTree';
 import VisibilityFilter from '../components/VisibilityFilter';
 import CycleVisibilitySelect from '../components/CycleVisibilitySelect';
-import OkrSmartFilterPanel from '../components/OkrSmartFilterPanel';
+import OkrSmartFilterSheet from '../components/OkrSmartFilterSheet';
 import {
   countMarkedDimensions,
   krMatchesOkrFilter,
@@ -702,35 +702,33 @@ export default function OkrsHierarchyTab({ onCycleCreated }: OkrsHierarchyTabPro
           onChange={e => setSearchQuery(e.target.value)}
         />
       </div>
-      <Popover
-        open={smartFilterOpen}
-        onOpenChange={setSmartFilterOpen}
-        placement="bottom-start"
-        className={hierarchyStyles.smartFilterPopover}
-        trigger={
-          <Button
-            variant={smartFilterCount > 0 ? 'primary' : 'secondary'}
-            size="md"
-            iconLeading={<Icon name="filter-funnel-01" size={16} strokeWidth={2} />}
-          >
-            {/* O contador vive no rótulo · o recorte não tem chip próprio na toolbar
-                (seriam onze), então é aqui que ele anuncia que está escondendo coisa. */}
-            {smartFilterCount > 0 ? `Smartfilter · ${smartFilterCount}` : 'Smartfilter'}
-          </Button>
-        }
+      {/* Gaveta, não dropdown · é o padrão do Smart Filter no sistema (ver a nota
+          em `OkrSmartFilterSheet.tsx`). O botão é só o gatilho. */}
+      <Button
+        variant={smartFilterCount > 0 ? 'primary' : 'secondary'}
+        size="md"
+        iconLeading={<Icon name="filter-funnel-01" size={16} strokeWidth={2} />}
+        onClick={() => setSmartFilterOpen(true)}
       >
-        <OkrSmartFilterPanel
-          value={smartFilter}
-          onChange={next =>
-            activeCycle && setSmartScope({ cycleId: activeCycle.id, filter: next })
-          }
-          onClear={() => setSmartScope(null)}
-          krs={cycleKrs}
-          ctx={smartFilterCtx}
-          reach={cycleKrs.filter(passesSmart).length}
-          onClose={() => setSmartFilterOpen(false)}
-        />
-      </Popover>
+        {/* O contador vive no rótulo · o recorte não tem chip próprio na toolbar
+            (seriam onze), então é aqui que ele anuncia que está escondendo coisa. */}
+        {smartFilterCount > 0 ? `Smart Filter · ${smartFilterCount}` : 'Smart Filter'}
+      </Button>
+      <OkrSmartFilterSheet
+        open={smartFilterOpen}
+        onClose={() => setSmartFilterOpen(false)}
+        value={smartFilter}
+        onApply={next => {
+          if (!activeCycle) return;
+          /* Salvar com nada marcado é limpar · guardar um recorte vazio deixaria a
+             toolbar anunciando filtro que não recorta nada. */
+          setSmartScope(
+            countMarkedDimensions(next) === 0 ? null : { cycleId: activeCycle.id, filter: next },
+          );
+        }}
+        krs={cycleKrs}
+        ctx={smartFilterCtx}
+      />
       {/* Seletor "Visibilidade" · multi-escolha do que aparece (inclui excluídos). */}
       <div className={hierarchyStyles.toolbarVisibility}>
         <span className={hierarchyStyles.toolbarVisibilityLabel}>Visibilidade</span>

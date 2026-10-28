@@ -239,19 +239,6 @@
    V4 · layout de tabela com seções separadas (ORG/TIME)
    ============================================================ */
 
-/* Popover do Filtro Smart · o default do DS é 320px com padding próprio, e o painel
-   traz a própria casca (`.sl-smart-filter`) com borda e fundo. Sem zerar os dois,
-   ficariam duas bordas concêntricas e um vão entre elas. A largura quem manda é o
-   `.panel` do `smartFilter.module.css`. Mesma regra da toolbar da Overview. */
-.smartFilterPopover {
-  width: auto;
-  max-width: none;
-  padding: 0;
-  border: none;
-  background: transparent;
-  box-shadow: none;
-}
-
 /* Rótulo de campo da barra de ciclo · serve tanto o seletor "Ciclos" (removidos)
    quanto o "Vigente" (o ciclo em uso). Mesma classe porque são o mesmo papel visual ·
    dois nomes para o mesmo estilo divergiriam na primeira mudança.
