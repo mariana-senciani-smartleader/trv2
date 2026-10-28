@@ -1,23 +1,17 @@
 import { useId, useMemo, useState } from 'react';
-import { Button, Icon, Input, Modal } from '@smartleader/ui';
+import { Button, DateRangePicker, Icon, Input, Modal, type DateRange } from '@smartleader/ui';
 import { useMetas } from '../../../../../hooks/useMetas';
-import MonthPicker from '../MonthPicker';
 import SiaTextarea from '../SiaTextarea';
 import type { Cycle } from '../../types';
 import {
   getAdjustmentDeadline,
+  getCycleStartMonthWindow,
   validateCycleDates,
   type CycleValidationMode,
 } from '../../logic/cycles';
 import { formatDateBR } from '../../logic/format';
 import formStyles from '../../styles/forms.module.css';
 import krStyles from '../../styles/kr.module.css';
-
-/** Período do ciclo · os dois campos de data do formulário. */
-interface DateRange {
-  start: Date | null;
-  end: Date | null;
-}
 
 interface CycleFormModalProps {
   open: boolean;
@@ -43,8 +37,7 @@ function CycleFormBody({
   editing?: Cycle | null;
 }) {
   const { cycles, deletedCycleIds, addCycle, copyCycle, updateCycle } = useMetas();
-  const startId = useId();
-  const endId = useId();
+  const periodId = useId();
   const [name, setName] = useState(editing?.name ?? '');
   const [period, setPeriod] = useState<DateRange>(
     editing
@@ -67,34 +60,41 @@ function CycleFormBody({
       new Date(c.endDate).getTime() > new Date(latest.endDate).getTime() ? c : latest,
     );
   }, [cycles, deletedCycleIds, editing]);
-  /* Primeiro dia que o ciclo novo pode ocupar · o dia seguinte ao fim do anterior.
-     Vira `minDate` dos dois calendários: o fim do ciclo anterior e tudo antes dele
-     ficam desabilitados, e a navegação nem volta pros meses já cobertos. Editando
-     não há referência (o ciclo já existe no lugar dele), então fica sem trava. */
-  const minStart = useMemo(() => {
+  /* Janela em que o ciclo novo pode COMEÇAR · a mesma conta da regra 5.3 de
+     `validateCycleDates`, lida de `logic/cycles` em vez de refeita aqui. Vira
+     `startRange`, então o que o Salvar recusaria já nasce desabilitado no seletor.
+
+     Corrige de passagem uma divergência: o campo antigo travava tudo antes de
+     `refEnd + 1 dia`, mas a regra aceita ANTECIPAR o início em até
+     `CYCLE_TRANSITION_DAYS`. O seletor era mais restrito que o sistema, e o usuário
+     não tinha como descobrir que a antecipação existia.
+
+     Editando não há janela · o ciclo já ocupa o lugar dele. */
+  const startWindow = useMemo(() => {
     if (mode === 'edit' || !referenceCycle) return undefined;
-    const refEnd = new Date(referenceCycle.endDate);
-    return new Date(refEnd.getFullYear(), refEnd.getMonth(), refEnd.getDate() + 1);
+    return getCycleStartMonthWindow(referenceCycle.endDate);
   }, [mode, referenceCycle]);
   /* Hint do período · além de onde o anterior termina, diz a data em que o novo pode
      começar e o que acontece no primeiro mês dele. A janela de ajuste é automática
      (regra de negócio), então o usuário cadastra o trimestre em meses redondos e não
      precisa mais esticar o ciclo pra 4 meses na mão pra ganhar a sobreposição. */
   const periodHint = useMemo(() => {
-    if (mode === 'edit' || !referenceCycle) return 'Selecione data de início e fim.';
-    const nextDay = minStart ?? new Date(referenceCycle.endDate);
-    const adjustmentEnd = period.start
-      ? getAdjustmentDeadline(period.start.toISOString())
-      : getAdjustmentDeadline(nextDay.toISOString());
+    if (mode === 'edit' || !referenceCycle || !startWindow) {
+      return 'O ciclo cobre meses inteiros · escolha o mês de início e o de fim.';
+    }
+    const adjustmentEnd = getAdjustmentDeadline(
+      (period.start ?? startWindow.to).toISOString(),
+    );
     return (
       `O ciclo cobre meses inteiros, na duração que sua empresa usa · escolha o mês de ` +
-      `início e o de fim. O ciclo anterior ` +
-      `(${referenceCycle.name}) termina em ${formatDateBR(referenceCycle.endDate)} · os ` +
-      `meses que ele cobre aparecem em cinza, e o novo começa em ` +
-      `${formatDateBR(nextDay.toISOString())} · o primeiro mês dele é a janela de ajuste do ` +
-      `${referenceCycle.name}, que segue ajustável até ${formatDateBR(adjustmentEnd.toISOString())}.`
+      `início e o de fim. O anterior (${referenceCycle.name}) termina em ` +
+      `${formatDateBR(referenceCycle.endDate)}, e o novo pode começar entre ` +
+      `${formatDateBR(startWindow.from.toISOString())} e ` +
+      `${formatDateBR(startWindow.to.toISOString())} · os meses fora dessa janela aparecem ` +
+      `em cinza. O primeiro mês do novo é a janela de ajuste do ${referenceCycle.name}, ` +
+      `que segue ajustável até ${formatDateBR(adjustmentEnd.toISOString())}.`
     );
-  }, [mode, referenceCycle, period.start, minStart]);
+  }, [mode, referenceCycle, period.start, startWindow]);
   /* Histórico de versões · cada edição salva empilha o estado prévio. A versão atual
      (estado vivo) é a quantidade de versões anteriores + 1. */
   const priorVersions = editing?.versions ?? [];
@@ -148,37 +148,31 @@ function CycleFormBody({
           setError(null);
         }}
       />
-      {/* Dois seletores de MÊS, não de dia · o ciclo cobre meses inteiros, então o
-          `edge` commita a borda certa (dia 1 no início, último dia no fim) e a regra
-          de meses redondos vira estrutural: não há como escolher 7 a 23. O `minMonth`
-          pinta de cinza o que o ciclo anterior já cobre, SEM esconder · navegar pra
-          trás e ver o bloqueio é o que explica por que o novo começa onde começa. */}
-      <div className={formStyles.formGrid2}>
-        <MonthPicker
-          id={startId}
-          label="Início"
-          required
-          edge="start"
-          value={period.start}
-          minMonth={minStart}
-          onChange={start => {
-            setPeriod(prev => ({ ...prev, start }));
-            setError(null);
-          }}
-        />
-        <MonthPicker
-          id={endId}
-          label="Fim"
-          required
-          edge="end"
-          value={period.end}
-          minMonth={period.start ?? minStart}
-          onChange={end => {
-            setPeriod(prev => ({ ...prev, end }));
-            setError(null);
-          }}
-        />
-      </div>
+      {/* UM campo de período com granularidade de mês, não dois de data · o ciclo
+          cobre meses inteiros, e o componente devolve as bordas (dia 1 no início,
+          último dia no fim), então a regra de meses redondos é estrutural: não há
+          como escolher 7 a 23.
+
+          O `startRange` carrega a janela de criação, e o `minDate` no piso dela
+          impede que a inversão das pontas (clicar o fim antes do início) produza um
+          início fora da janela. Os meses que sobram aparecem em cinza, não somem ·
+          ver o bloqueio é o que explica por que o novo começa onde começa.
+
+          A ordem das pontas o componente garante sozinho, então o `minMonth` cruzado
+          que os dois campos antigos trocavam entre si deixou de existir. */}
+      <DateRangePicker
+        id={periodId}
+        label="Período"
+        required
+        granularity="month"
+        value={period}
+        minDate={startWindow?.from}
+        startRange={startWindow}
+        onChange={next => {
+          setPeriod(next);
+          setError(null);
+        }}
+      />
       <p className={formStyles.fieldHint}>{periodHint}</p>
       <hr className={krStyles.detailDivider} />
       <div className={formStyles.formField}>

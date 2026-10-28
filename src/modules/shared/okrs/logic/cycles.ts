@@ -88,14 +88,50 @@ export function validateCycleDates(
       new Date(c.endDate).getTime() > new Date(latest.endDate).getTime() ? c : latest,
     );
     const refEnd = new Date(ref.endDate).getTime();
-    const windowStart = refEnd - CYCLE_TRANSITION_DAYS * DAY_MS;
-    const windowEnd = refEnd + DAY_MS;
+    /* A conta da janela saiu daqui pra `getCycleStartWindow` · é a MESMA regra que o
+       formulário usa pra desabilitar o que não serve, e duas cópias dela divergiriam
+       na primeira vez que alguém mexesse no prazo. */
+    const { from, to } = getCycleStartWindow(ref.endDate);
+    const windowStart = from.getTime();
+    const windowEnd = to.getTime();
     if (start > windowEnd || start < windowStart) {
       return `O novo ciclo deve iniciar entre ${formatDate(windowStart)} e ${formatDate(windowEnd)}. O ciclo anterior (${ref.name}) termina em ${formatDate(refEnd)}, e o período de transição máximo é de ${CYCLE_TRANSITION_DAYS} dias.`;
     }
   }
 
   return null;
+}
+
+/**
+ * Janela em que um ciclo novo pode COMEÇAR, contra o ciclo de maior data de fim.
+ *
+ * Do fim do anterior menos `CYCLE_TRANSITION_DAYS` (antecipar é permitido) até o dia
+ * seguinte a ele (o sucessor contíguo). Exportada porque é a mesma pergunta que o
+ * formulário faz pra desabilitar o que não serve · sem isso, a regra só aparece como
+ * erro DEPOIS do Salvar, e o usuário descobre o limite errando.
+ */
+export function getCycleStartWindow(referenceEndDate: string): { from: Date; to: Date } {
+  const refEnd = new Date(referenceEndDate).getTime();
+  return {
+    from: new Date(refEnd - CYCLE_TRANSITION_DAYS * DAY_MS),
+    to: new Date(refEnd + DAY_MS),
+  };
+}
+
+/**
+ * A mesma janela em MESES inteiros · o seletor de período commita o dia 1 do mês, então
+ * um mês só serve de início se o dia 1 DELE couber na janela.
+ *
+ * A diferença não é teórica: com o anterior terminando em 30/09, a janela abre em 31/08,
+ * e setembro inteiro seria oferecido enquanto 01/09 cai fora dela · o Salvar recusaria o
+ * que o calendário tinha acabado de permitir. Quando o recuo de 30 dias não cai num dia
+ * 1, o primeiro mês elegível é o seguinte.
+ */
+export function getCycleStartMonthWindow(referenceEndDate: string): { from: Date; to: Date } {
+  const { from, to } = getCycleStartWindow(referenceEndDate);
+  const firstEligible =
+    from.getDate() === 1 ? from : new Date(from.getFullYear(), from.getMonth() + 1, 1);
+  return { from: firstEligible, to };
 }
 
 /** Data pt-BR a partir de um timestamp · usada nas mensagens de validação. */
