@@ -349,7 +349,7 @@ function EvaluatorDetailSheet({
   ];
 
   return (
-    <Sheet open onClose={onClose} size="lg" title={evaluator.name} description={`${evaluator.jobRole} · ${rows.length} avaliados`}>
+    <Sheet open onClose={onClose} size="xl" title={evaluator.name} description={`${evaluator.jobRole} · ${rows.length} avaliados`}>
       <div className={styles.sheetStack}>
         <Table columns={columns} data={rows} rowKey={(r) => r.evaluated.id} size="sm" />
       </div>

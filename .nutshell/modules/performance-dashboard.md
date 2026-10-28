@@ -30,7 +30,7 @@ Um modelo só de dashboard e relatórios de Desempenho, preenchido com os dados 
 Esta branch sai antes da réplica, então é independente dela. Os arquivos copiados mantêm os mesmos caminhos para o merge futuro ser direto. Diferenças em relação à réplica, para resolver no merge:
 
 - `tracking.tsx` é novo (a réplica monta tudo pelo `index.tsx`).
-- `EvaluatedTab.tsx`, `EvaluatorTab.tsx` e `ProgressByPanel.tsx`: `Sheet size="xl"` virou `lg` e `stopRowClick` do `TableColumn` virou um `span` que segura o clique. Os dois recursos ainda não estão publicados no `@smartleader/ui` (a réplica usa o `sml-ui` local via yalc). Quando o DS publicar, voltar aos originais.
+- `EvaluatedTab.tsx`, `EvaluatorTab.tsx` e `ProgressByPanel.tsx`: `stopRowClick` do `TableColumn` virou um `span` que segura o clique, porque o recurso ainda não está publicado no `@smartleader/ui` (a réplica usa o `sml-ui` local via yalc). Quando o DS publicar, voltar ao original. O `Sheet size="xl"` já voltou ao original com o `@smartleader/ui` 0.31.0 (28/10/2026).
 
 ## Mapa de blocos (26/10/2026)
 

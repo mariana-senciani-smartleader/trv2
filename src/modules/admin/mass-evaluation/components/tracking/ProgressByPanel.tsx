@@ -242,7 +242,7 @@ function EvaluatorEvaluatedsSheet({
   ];
 
   return (
-    <Sheet open onClose={onClose} size="lg" title={evaluator.name} description="Avaliador">
+    <Sheet open onClose={onClose} size="xl" title={evaluator.name} description="Avaliador">
       <div className={styles.sheetStack}>
         <Input
           size="sm"
@@ -296,7 +296,7 @@ function GroupDetailSheet({
     <Sheet
       open
       onClose={onClose}
-      size="lg"
+      size="xl"
       title={group.label}
       actions={
         <>

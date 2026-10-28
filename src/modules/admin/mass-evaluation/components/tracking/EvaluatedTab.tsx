@@ -416,7 +416,7 @@ function EvaluatedDetailSheet({
   ];
 
   return (
-    <Sheet open onClose={onClose} size="lg" title={evaluated.name} description={`${evaluated.jobRole} · ${rows.length} avaliadores`}>
+    <Sheet open onClose={onClose} size="xl" title={evaluated.name} description={`${evaluated.jobRole} · ${rows.length} avaliadores`}>
       <div className={styles.sheetStack}>
         <Table columns={columns} data={rows} rowKey={(r) => r.evaluator.id} size="sm" />
       </div>
