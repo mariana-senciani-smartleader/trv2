@@ -1,5 +1,6 @@
 import type {
   CalibrationRow,
+  CycleSnapshot,
   EvaluationDashboardData,
   EvaluatorProgress,
   PendingActionRow,
@@ -12,7 +13,7 @@ import type { ViewerIds } from '../../performance/rules/dashboard';
 import type { Employee, MassEvaluation, Relationship } from '../types';
 import { answersOf } from './answering';
 import { pairStatus, type ProgressStatus } from './metrics';
-import { evaluatedScore, pairResult, type Score } from './scoring';
+import { entityScore, evaluatedScore, pairResult, type Score } from './scoring';
 
 /* Adaptador da Massa para o contrato do dashboard único de Desempenho
    (`performance/data/dashboard.ts`) · TS puro.
@@ -44,16 +45,36 @@ function mean(values: readonly number[]): number | null {
   return values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null;
 }
 
-/** Percentual médio · média da Porcentagem final dos avaliados (a "Média da Empresa" da produção). */
+/**
+ * Resultados do recorte (US-03) · por avaliado, com todos os avaliadores dele.
+ * - Percentual médio: média da Porcentagem final dos avaliados (a "Média da Empresa" da produção).
+ * - Competências e comportamental: média do resultado de cada competência e de cada
+ *   comportamento (`entityScore`, o `UpdateCompetencySummariesJob` da produção).
+ */
+function resultsOf(evaluation: MassEvaluation, evaluated: readonly string[]) {
+  const ids = new Set(evaluated);
+  const scoped = { ...evaluation, relationships: evaluation.relationships.filter((r) => ids.has(r.evaluatedId)) };
+  const percentOfEntity = (score: Score | null) => score?.percentage ?? null;
+  const present = (values: (number | null)[]) => values.filter((value): value is number => value !== null);
+  return {
+    averagePercent: mean(
+      evaluated
+        .map((id) => evaluatedScore(evaluation, id))
+        .filter((score): score is Score => score !== null)
+        .map((score) => score.percentage),
+    ),
+    competencePercent: mean(present(evaluation.competences.map((c) => percentOfEntity(entityScore(scoped, c))))),
+    behaviorPercent: mean(
+      present(evaluation.competences.flatMap((c) => c.behaviors.map((b) => percentOfEntity(entityScore(scoped, c, b.id))))),
+    ),
+  };
+}
+
 function summaryOf(evaluation: MassEvaluation, pairs: readonly Pair[]): ScopeSummary {
   const evaluated = [...new Set(pairs.map((pair) => pair.evaluatedId))];
-  const scores = evaluated
-    .map((id) => evaluatedScore(evaluation, id))
-    .filter((score): score is Score => score !== null)
-    .map((score) => score.percentage);
   return {
     evaluatedCount: evaluated.length,
-    averagePercent: mean(scores),
+    ...resultsOf(evaluation, evaluated),
     steps: [
       {
         id: 'evaluation',
@@ -63,6 +84,66 @@ function summaryOf(evaluation: MassEvaluation, pairs: readonly Pair[]): ScopeSum
       },
     ],
   };
+}
+
+/**
+ * Ponto do ciclo anterior equivalente a hoje no atual · mesma fração do prazo
+ * decorrida. `null` quando o atual já encerrou ou não tem prazo: aí vale o final.
+ */
+function equivalentDay(current: MassEvaluation, previous: MassEvaluation, today: string): number | null {
+  if (!current.endDate || !previous.endDate) return null;
+  const start = toUtcDay(current.startDate);
+  const end = toUtcDay(current.endDate);
+  const now = toUtcDay(today);
+  if (now >= end || end <= start) return null;
+  const fraction = Math.max(0, (now - start) / (end - start));
+  const previousStart = toUtcDay(previous.startDate);
+  return previousStart + fraction * (toUtcDay(previous.endDate) - previousStart);
+}
+
+/**
+ * Indicadores do ciclo anterior. O engajamento conta só o que tinha finalizado até
+ * `cutoff` (o mesmo ponto do prazo), senão um ciclo em andamento sempre "cai"
+ * contra um encerrado. Os resultados são os finais.
+ */
+function snapshotOf(evaluation: MassEvaluation, pairs: readonly Pair[], cutoff: number | null): CycleSnapshot {
+  const finished = pairs.filter((pair) => {
+    if (pair.status !== 'finished') return false;
+    if (cutoff === null) return true;
+    const day = finishedDay(evaluation, pair);
+    return day !== null && day <= cutoff;
+  }).length;
+  return {
+    finishedPercent: pairs.length > 0 ? (finished / pairs.length) * 100 : null,
+    ...resultsOf(evaluation, [...new Set(pairs.map((pair) => pair.evaluatedId))]),
+  };
+}
+
+/** Pares com status e os recortes de cada perfil · o gestor é ele e a equipe direta. */
+function pairsOf(evaluation: MassEvaluation, viewerIds: ViewerIds, find: Find) {
+  const all: Pair[] = evaluation.relationships.map((relationship) => ({
+    ...relationship,
+    status: pairStatus(evaluation, relationship.evaluatorId, relationship.evaluatedId),
+  }));
+  const mine = all.filter((pair) => pair.evaluatorId === viewerIds.leader);
+  const team = all.filter((pair) => find(pair.evaluatorId)?.leaderId === viewerIds.leader);
+  const collaborator = all.filter((pair) => pair.evaluatorId === viewerIds.collaborator);
+  return { all, mine, team, leader: [...mine, ...team], collaborator };
+}
+
+/**
+ * Ciclo anterior (US-03): a avaliação em massa mais recente já encerrada
+ * (concluída ou arquivada) que terminou antes do início desta.
+ */
+export function previousCycleOf(evaluation: MassEvaluation, all: readonly MassEvaluation[]): MassEvaluation | null {
+  const candidates = all.filter(
+    (other) =>
+      other.id !== evaluation.id &&
+      (other.status === 'completed' || other.status === 'archived') &&
+      other.endDate !== null &&
+      other.endDate < evaluation.startDate,
+  );
+  return [...candidates].sort((a, b) => (b.endDate ?? '').localeCompare(a.endDate ?? ''))[0] ?? null;
 }
 
 function evaluatorRows(pairs: readonly Pair[], employees: readonly Employee[], find: Find): EvaluatorProgress[] {
@@ -205,22 +286,21 @@ function calibrationOf(evaluation: MassEvaluation, pairs: readonly Pair[], find:
   return { cycleAverage: mean([...given.values()].flat()) ?? 0, rows };
 }
 
-/** Dados da Avaliação em Massa no formato do dashboard único. */
+/**
+ * Dados da Avaliação em Massa no formato do dashboard único. `previous` chega
+ * com os mesmos filtros do ciclo atual aplicados (`previousCycleOf`).
+ */
 export function massDashboardData(
   evaluation: MassEvaluation,
   employees: readonly Employee[],
   viewerIds: ViewerIds,
   today: string,
+  previous: MassEvaluation | null = null,
 ): EvaluationDashboardData {
   const find: Find = (id) => employees.find((employee) => employee.id === id);
-  const pairs: Pair[] = evaluation.relationships.map((relationship) => ({
-    ...relationship,
-    status: pairStatus(evaluation, relationship.evaluatorId, relationship.evaluatedId),
-  }));
-
-  const managerOf = (id: string) => find(id)?.leaderId ?? null;
-  const mine = pairs.filter((pair) => pair.evaluatorId === viewerIds.leader);
-  const team = pairs.filter((pair) => managerOf(pair.evaluatorId) === viewerIds.leader);
+  const { all: pairs, mine, team, leader, collaborator } = pairsOf(evaluation, viewerIds, find);
+  const before = previous ? pairsOf(previous, viewerIds, find) : null;
+  const cutoff = previous ? equivalentDay(evaluation, previous, today) : null;
 
   return {
     startDate: evaluation.startDate,
@@ -229,10 +309,23 @@ export function massDashboardData(
     evaluators: evaluatorRows(pairs, employees, find),
     scopes: {
       admin: summaryOf(evaluation, pairs),
-      leader: summaryOf(evaluation, [...mine, ...team]),
-      collaborator: summaryOf(evaluation, pairs.filter((pair) => pair.evaluatorId === viewerIds.collaborator)),
+      leader: summaryOf(evaluation, leader),
+      collaborator: summaryOf(evaluation, collaborator),
     },
     leaderScopes: { mine: summaryOf(evaluation, mine), team: summaryOf(evaluation, team) },
+    previousCycle:
+      previous && before
+        ? {
+            name: previous.name,
+            endDate: previous.endDate,
+            scopes: {
+              admin: snapshotOf(previous, before.all, cutoff),
+              leader: snapshotOf(previous, before.leader, cutoff),
+              collaborator: snapshotOf(previous, before.collaborator, cutoff),
+            },
+            leaderScopes: { mine: snapshotOf(previous, before.mine, cutoff), team: snapshotOf(previous, before.team, cutoff) },
+          }
+        : null,
     trend: trendOf(evaluation, pairs, today),
     pending: {
       leader: pendingRows(evaluation, pairs, viewerIds.leader, find),

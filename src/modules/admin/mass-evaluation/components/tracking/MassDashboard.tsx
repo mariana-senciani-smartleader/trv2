@@ -14,7 +14,8 @@ import {
   type DashboardVisibilityConfig,
 } from '../../../performance/rules/dashboard-visibility';
 import { EMPLOYEES, findEmployee } from '../../data/employees';
-import { massDashboardData } from '../../rules/dashboard-data';
+import { useMassEvaluations } from '../../hooks/useMassEvaluations';
+import { massDashboardData, previousCycleOf } from '../../rules/dashboard-data';
 import { todayIso } from '../../rules/format';
 import { applyFilters, emptyDashboardFilters, filterCount, type DashboardFilters } from '../../rules/tracking';
 import type { MassEvaluation } from '../../types';
@@ -45,9 +46,20 @@ export function MassDashboard({ evaluation, viewer, viewerIds, canConfigure }: M
   const [draft, setDraft] = useState<DashboardVisibilityConfig>(visibility);
   const [settingsOpen, setSettingsOpen] = useState(false);
 
+  const all = useMassEvaluations();
+  const previous = useMemo(() => previousCycleOf(evaluation, all), [evaluation, all]);
+
+  /* Os filtros recortam o ciclo atual e o anterior, senão a variação compara populações diferentes. */
   const data = useMemo(
-    () => massDashboardData(applyFilters(evaluation, filters, findEmployee), EMPLOYEES, viewerIds, today),
-    [evaluation, filters, viewerIds, today],
+    () =>
+      massDashboardData(
+        applyFilters(evaluation, filters, findEmployee),
+        EMPLOYEES,
+        viewerIds,
+        today,
+        previous ? applyFilters(previous, filters, findEmployee) : null,
+      ),
+    [evaluation, previous, filters, viewerIds, today],
   );
 
   function openSettings() {

@@ -88,7 +88,35 @@ export interface TerminatedRow {
 export interface ScopeSummary {
   evaluatedCount: number;
   averagePercent: number | null;
+  /** Média dos resultados por competência (US-03) · `null` sem resultado. */
+  competencePercent: number | null;
+  /** Média dos resultados por comportamento (US-03) · `null` sem resultado ou sem comportamentos. */
+  behaviorPercent: number | null;
   steps: StepProgressRow[];
+}
+
+/** Indicadores de um ciclo já encerrado, no mesmo recorte · base da variação (US-03). */
+export interface CycleSnapshot {
+  /**
+   * Avaliações finalizadas ÷ avaliações, em % (engajamento), no mesmo ponto do
+   * prazo em que o ciclo atual está · o final, se o atual já encerrou.
+   */
+  finishedPercent: number | null;
+  averagePercent: number | null;
+  competencePercent: number | null;
+  behaviorPercent: number | null;
+}
+
+/**
+ * Ciclo anterior (US-03): a avaliação mais recente do mesmo módulo, já
+ * encerrada, que terminou antes do início desta. Mesmos recortes de perfil e de
+ * filtro do ciclo atual, senão a variação compara populações diferentes.
+ */
+export interface PreviousCycle {
+  name: string;
+  endDate: string | null;
+  scopes: Record<DashboardProfile, CycleSnapshot>;
+  leaderScopes: Record<'mine' | 'team', CycleSnapshot>;
 }
 
 export interface EvaluationDashboardData {
@@ -100,6 +128,8 @@ export interface EvaluationDashboardData {
   scopes: Record<DashboardProfile, ScopeSummary>;
   /** Recortes do gestor no seletor do topo · `scopes.leader` é o "Todos". */
   leaderScopes: Record<'mine' | 'team', ScopeSummary>;
+  /** `null` quando não há ciclo anterior encerrado · os cards dizem que não há com o que comparar. */
+  previousCycle: PreviousCycle | null;
   trend: { week: TrendBucket[]; month: TrendBucket[] };
   pending: { leader: PendingActionRow[]; collaborator: PendingActionRow[] };
   team: TeamPendingRow[];
@@ -138,6 +168,8 @@ const DASHBOARD: EvaluationDashboardData = {
     admin: {
       evaluatedCount: 18,
       averagePercent: 78.45,
+      competencePercent: 74.2,
+      behaviorPercent: 71.8,
       steps: [
         { id: 'self', name: 'Autoavaliação', expected: 14, completed: 12 },
         { id: 'manager', name: 'Avaliação do gestor', expected: 14, completed: 8 },
@@ -148,6 +180,8 @@ const DASHBOARD: EvaluationDashboardData = {
     leader: {
       evaluatedCount: 6,
       averagePercent: 81.2,
+      competencePercent: 79.6,
+      behaviorPercent: 77.1,
       steps: [
         { id: 'self', name: 'Autoavaliação', expected: 5, completed: 4 },
         { id: 'manager', name: 'Avaliação do gestor', expected: 5, completed: 3 },
@@ -158,6 +192,8 @@ const DASHBOARD: EvaluationDashboardData = {
     collaborator: {
       evaluatedCount: 3,
       averagePercent: 76,
+      competencePercent: 74.5,
+      behaviorPercent: 72.0,
       steps: [
         { id: 'self', name: 'Autoavaliação', expected: 1, completed: 1 },
         { id: 'peers', name: 'Avaliação de pares', expected: 2, completed: 0 },
@@ -169,6 +205,8 @@ const DASHBOARD: EvaluationDashboardData = {
     mine: {
       evaluatedCount: 5,
       averagePercent: 79.4,
+      competencePercent: 77.9,
+      behaviorPercent: 75.0,
       steps: [
         { id: 'self', name: 'Autoavaliação', expected: 1, completed: 1 },
         { id: 'manager', name: 'Avaliação do gestor', expected: 3, completed: 2 },
@@ -180,12 +218,28 @@ const DASHBOARD: EvaluationDashboardData = {
     team: {
       evaluatedCount: 5,
       averagePercent: 82.6,
+      competencePercent: 81.4,
+      behaviorPercent: 80.2,
       steps: [
         { id: 'self', name: 'Autoavaliação', expected: 4, completed: 3 },
         { id: 'manager', name: 'Avaliação do gestor', expected: 2, completed: 1 },
         { id: 'peers', name: 'Avaliação de pares', expected: 2, completed: 1 },
         { id: 'consensus', name: 'Consenso', expected: 2, completed: 1 },
       ],
+    },
+  },
+  /* Engajamento no mesmo ponto do prazo do ciclo anterior; resultados finais. */
+  previousCycle: {
+    name: 'Avaliação de Desempenho 2026 · 1º semestre',
+    endDate: '2026-06-30',
+    scopes: {
+      admin: { finishedPercent: 61, averagePercent: 75.1, competencePercent: 72.6, behaviorPercent: 73.4 },
+      leader: { finishedPercent: 66, averagePercent: 78.3, competencePercent: 80.9, behaviorPercent: 76.2 },
+      collaborator: { finishedPercent: 67, averagePercent: 79, competencePercent: 74.5, behaviorPercent: 75.8 },
+    },
+    leaderScopes: {
+      mine: { finishedPercent: 75, averagePercent: 77.2, competencePercent: 76.4, behaviorPercent: 74.1 },
+      team: { finishedPercent: 58, averagePercent: 80.5, competencePercent: 82.7, behaviorPercent: 79.9 },
     },
   },
   trend: {

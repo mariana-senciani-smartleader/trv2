@@ -142,6 +142,15 @@ export function formatDelta(delta: number): string {
   return `${sign}${Math.abs(delta).toFixed(1)}pp`;
 }
 
+/**
+ * Variação vs ciclo anterior (US-03), em pontos percentuais com 1 casa · `null`
+ * quando um dos dois lados não tem valor (sem ciclo anterior ou sem resultado).
+ */
+export function cycleVariation(current: number | null, previous: number | null | undefined): number | null {
+  if (current === null || previous === null || previous === undefined) return null;
+  return Math.round((current - previous) * 10) / 10;
+}
+
 /** Ids de quem vê a dashboard como gestor e como colaborador (mock de sessão). */
 export interface ViewerIds {
   leader: string;

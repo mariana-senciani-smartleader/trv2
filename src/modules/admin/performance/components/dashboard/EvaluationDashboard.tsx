@@ -5,6 +5,7 @@ import {
   PANEL_SCOPE_LABELS,
   cyclePace,
   cyclePeriodLabel,
+  cycleVariation,
   daysRemainingLabel,
   evaluatorsInScope,
   formatAveragePercent,
@@ -33,6 +34,9 @@ import { PendingActionsCard } from './PendingActionsCard';
 import { StepProgressCard } from './StepProgressCard';
 import { TerminatedCard } from './TerminatedCard';
 import styles from './Dashboard.module.css';
+
+/** Cartões da linha de resultados (US-03) · os demais são do andamento do ciclo. */
+const RESULT_KPIS: ReadonlySet<string> = new Set(['average', 'competences', 'behaviors']);
 
 interface EvaluationDashboardProps {
   /** De quem é a tela · decide o recorte dos dados e quais blocos aparecem. */
@@ -80,6 +84,17 @@ export function EvaluationDashboard({
   const evaluators = evaluatorsInScope(data.evaluators, viewer, viewerIds, isLeader ? panelScope : 'all');
   const counts = statusCounts(evaluators);
   const scope = isLeader && panelScope !== 'all' ? data.leaderScopes[panelScope] : data.scopes[viewer];
+  /* Ciclo anterior no mesmo recorte do atual (US-03). */
+  const previous = data.previousCycle;
+  const previousScope = previous
+    ? isLeader && panelScope !== 'all'
+      ? previous.leaderScopes[panelScope]
+      : previous.scopes[viewer]
+    : null;
+  const variation = (current: number | null, pick: (snapshot: NonNullable<typeof previousScope>) => number | null) => ({
+    delta: cycleVariation(current, previousScope ? pick(previousScope) : null),
+    previousName: previous?.name ?? null,
+  });
   /* Em "Todos", a tabela nominal não mistura as duas listas · o pill local escolhe. */
   const detailedRows =
     isLeader && panelScope === 'all'
@@ -114,10 +129,15 @@ export function EvaluationDashboard({
           <Tag size="sm" color="success">{`${honestPercent(counts.finished, counts.total)}%`}</Tag>
         </>
       ),
+      /* Engajamento compara com o mesmo ponto do prazo do ciclo anterior, não com o final dele. */
+      variation: {
+        ...variation(counts.total > 0 ? (counts.finished / counts.total) * 100 : null, (p) => p.finishedPercent),
+        against: 'vs mesmo ponto do ciclo anterior',
+      },
       info: {
         description: 'Avaliações que já percorreram todas as etapas do ciclo.',
         formula: 'finalizadas / total de avaliações do ciclo',
-        note: 'Avaliação concluída por alguém que depois foi desligado continua contando aqui.',
+        note: 'Avaliação concluída por alguém que depois foi desligado continua contando aqui. A variação compara com o ciclo anterior no mesmo ponto do prazo.',
       },
     },
     {
@@ -154,14 +174,46 @@ export function EvaluationDashboard({
       icon: 'speedometer-03',
       tone: 'purple',
       value: formatAveragePercent(scope.averagePercent),
+      variation: variation(scope.averagePercent, (p) => p.averagePercent),
       info: {
         description: 'Média dos resultados finais (%) dos avaliados que já possuem resultado consolidado neste ciclo.',
         formula: 'média dos percentuais finais consolidados',
         note: 'Restrições de visibilidade da avaliação podem excluir alguns resultados da conta.',
       },
     },
+    {
+      id: 'competences',
+      blockId: 'indicators.competences',
+      label: 'Resultado de competências',
+      icon: 'target-04',
+      tone: 'brand',
+      value: formatAveragePercent(scope.competencePercent),
+      variation: variation(scope.competencePercent, (p) => p.competencePercent),
+      info: {
+        description: 'Média dos resultados (%) de cada competência avaliada neste ciclo.',
+        formula: 'média dos percentuais por competência',
+        note: 'A variação compara com o ciclo anterior encerrado, no mesmo recorte de perfil e filtros, em pontos percentuais.',
+      },
+    },
+    {
+      id: 'behaviors',
+      blockId: 'indicators.behaviors',
+      label: 'Resultado comportamental',
+      icon: 'user-check-01',
+      tone: 'success',
+      value: formatAveragePercent(scope.behaviorPercent),
+      variation: variation(scope.behaviorPercent, (p) => p.behaviorPercent),
+      info: {
+        description: 'Média dos resultados (%) de cada comportamento avaliado neste ciclo.',
+        formula: 'média dos percentuais por comportamento',
+        note: 'Ciclos sem comportamentos nas competências aparecem como "Sem resultado".',
+      },
+    },
   ];
   const visibleKpis = kpis.filter((kpi) => visible(kpi.blockId));
+  /* Duas linhas: andamento do ciclo e resultados (US-03) · cada uma se redistribui sozinha. */
+  const progressKpis = visibleKpis.filter((kpi) => !RESULT_KPIS.has(kpi.id));
+  const resultKpis = visibleKpis.filter((kpi) => RESULT_KPIS.has(kpi.id));
 
   const showDonut = visible('cycle-progress.status');
   const showPace = isAdmin && visible('cycle-progress.pace');
@@ -238,7 +290,8 @@ export function EvaluationDashboard({
         />
       )}
 
-      {visibleKpis.length > 0 && <KpiCards items={visibleKpis} />}
+      {progressKpis.length > 0 && <KpiCards items={progressKpis} label="Andamento do ciclo" />}
+      {resultKpis.length > 0 && <KpiCards items={resultKpis} label="Resultados do ciclo" />}
 
       {(showDonut || showPace || showPending) && (
         <div className={styles.row}>

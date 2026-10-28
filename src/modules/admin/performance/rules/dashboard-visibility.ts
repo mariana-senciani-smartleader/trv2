@@ -114,6 +114,22 @@ export const DASHBOARD_BLOCKS: readonly DashboardBlock[] = [
           collaborator: { label: 'Percentual médio', description: 'Exibe a média dos resultados finais já consolidados que o colaborador pode ver' },
         },
       },
+      {
+        id: 'indicators.competences',
+        views: {
+          admin: { label: 'Resultado de competências', description: 'Exibe a média dos resultados por competência do ciclo e a variação em relação ao ciclo anterior' },
+          leader: { label: 'Resultado de competências', description: 'Exibe a média dos resultados por competência da equipe e a variação em relação ao ciclo anterior' },
+          collaborator: { label: 'Resultado de competências', description: 'Exibe a média dos resultados por competência que o colaborador pode ver' },
+        },
+      },
+      {
+        id: 'indicators.behaviors',
+        views: {
+          admin: { label: 'Resultado comportamental', description: 'Exibe a média dos resultados por comportamento do ciclo e a variação em relação ao ciclo anterior' },
+          leader: { label: 'Resultado comportamental', description: 'Exibe a média dos resultados por comportamento da equipe e a variação em relação ao ciclo anterior' },
+          collaborator: { label: 'Resultado comportamental', description: 'Exibe a média dos resultados por comportamento que o colaborador pode ver' },
+        },
+      },
     ],
   },
   {

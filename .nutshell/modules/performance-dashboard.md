@@ -38,6 +38,18 @@ Um modelo só de dashboard e relatórios de Desempenho, preenchido com os dados 
 - **Mapa de notas na Massa:** percentual de cada par finalizado, por avaliador; a média do ciclo é a média desses pares.
 - **Pendências do gestor na Massa:** um item por avaliado dele; a coluna Etapa mostra o status (Não iniciada, Em progresso, Finalizada), porque só há uma etapa.
 
+## US-03 · indicadores com variação vs ciclo anterior (28/10/2026)
+
+- **Cards:** os indicadores viraram duas linhas. Andamento: Total de avaliados, Avaliações finalizadas, Pendentes, Dias restantes. Resultados: Percentual médio (a "média geral" da HU), Resultado de competências e Resultado comportamental (novos, `indicators.competences` e `indicators.behaviors` no controle de visualização).
+- **Taxa de engajamento** da HU é o card Avaliações finalizadas (finalizadas ÷ avaliações), não um card novo.
+- **Variação:** em pp com 1 casa (`cycleVariation`), seta verde para cima e vermelha para baixo. Só nos 4 indicadores percentuais; contagens e prazo não têm. Sem ciclo anterior: "Sem ciclo anterior para comparar". Sem valor de um dos lados: "Sem resultado para comparar".
+- **Ciclo anterior** (a inferência aberta da HU): a avaliação mais recente do mesmo módulo, já encerrada (concluída ou arquivada), que terminou antes do início desta (`previousCycleOf` na Massa). O nome dele fica no `title` da linha de variação.
+- **Mesmo recorte:** o ciclo anterior recebe o mesmo perfil (gestor: Todos, Minhas, Minha equipe) e os mesmos filtros do atual, senão a variação compara populações diferentes.
+- **Engajamento no mesmo ponto do prazo:** a variação do engajamento compara com o que o ciclo anterior tinha finalizado na mesma fração do prazo ("vs mesmo ponto do ciclo anterior"). Comparar com o final dele faria todo ciclo em andamento "cair". Se o atual já encerrou ou não tem prazo, vale o final. Os resultados comparam com os finais do anterior.
+- **Competências e comportamental na Massa:** média do `entityScore` de cada competência e de cada comportamento (`UpdateCompetencySummariesJob` da produção), no recorte de avaliados.
+- **Na base fictícia** o ciclo anterior da me-1 é a "Avaliação 360 Comercial" (junho), com todos finalizando nos primeiros dias, então o engajamento mostra uma queda grande. É o dado, não um erro.
+- **Fora do protótipo, da HU:** cálculo da variação no backend, telemetria de visualização e de troca de segmentação.
+
 Fica para depois: a Formal ainda não tem filtro de verdade (o Smart Filter da produção). O menu "Ações" da Massa (exportações) não entrou no dashboard único; falta decidir onde ficam as exportações no modelo.
 
 ## Relação com a branch da réplica
@@ -111,4 +123,4 @@ O Overview da Formal serve de esqueleto. Para a Massa entrar:
 
 1. ~~Decidir a unidade de contagem da Massa e o formato único de Ritmo/Evolução.~~ Feito em 28/10
 2. ~~Adaptador da Massa para o contrato do dashboard da Formal, com Filtros e Configurações.~~ Feito em 28/10.
-3. US-03, US-06, US-07/08, nessa ordem.
+3. ~~US-03.~~ Feito em 28/10. Seguem US-06 e US-07/08, nessa ordem.
