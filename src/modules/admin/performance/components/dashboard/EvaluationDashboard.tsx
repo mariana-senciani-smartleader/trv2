@@ -14,6 +14,7 @@ import {
   type PanelScope,
   type ProgressGrouping,
   type ProgressStatus,
+  type ViewerIds,
 } from '../../rules/dashboard';
 import {
   blocksForProfile,
@@ -37,6 +38,8 @@ interface EvaluationDashboardProps {
   viewer: DashboardProfile;
   config: DashboardVisibilityConfig;
   data: EvaluationDashboardData;
+  /** Quem é o gestor e o colaborador desta visão · cada módulo tem o seu quadro de pessoas. */
+  viewerIds?: ViewerIds;
   /** Hoje em ISO · injetado pra manter as regras puras. */
   today: string;
   /** Abre o controle de visualização desta avaliação · ausente pra quem não configura. */
@@ -48,7 +51,14 @@ interface EvaluationDashboardProps {
  * legado. Cada bloco só renderiza se a configuração de visibilidade do perfil
  * permitir (task 86ac49jh7); bloco oculto sai do fluxo, sem deixar buraco.
  */
-export function EvaluationDashboard({ viewer, config, data, today, onConfigure }: EvaluationDashboardProps) {
+export function EvaluationDashboard({
+  viewer,
+  config,
+  data,
+  viewerIds = VIEWER_IDS,
+  today,
+  onConfigure,
+}: EvaluationDashboardProps) {
   const [grouping, setGrouping] = useState<ProgressGrouping>('evaluator');
   const [status, setStatus] = useState<StatusFilter>('all');
   /* Seletor do topo do gestor e o recorte local de Progresso detalhado (legado:
@@ -59,13 +69,13 @@ export function EvaluationDashboard({ viewer, config, data, today, onConfigure }
   const visible = (id: string) => isBlockVisible(config, viewer, id);
   const isAdmin = viewer === 'admin';
   const isLeader = viewer === 'leader';
-  const evaluators = evaluatorsInScope(data.evaluators, viewer, VIEWER_IDS, isLeader ? panelScope : 'all');
+  const evaluators = evaluatorsInScope(data.evaluators, viewer, viewerIds, isLeader ? panelScope : 'all');
   const counts = statusCounts(evaluators);
   const scope = isLeader && panelScope !== 'all' ? data.leaderScopes[panelScope] : data.scopes[viewer];
   /* Em "Todos", a tabela nominal não mistura as duas listas · o pill local escolhe. */
   const detailedRows =
     isLeader && panelScope === 'all'
-      ? evaluatorsInScope(data.evaluators, viewer, VIEWER_IDS, detailScope)
+      ? evaluatorsInScope(data.evaluators, viewer, viewerIds, detailScope)
       : evaluators;
   const pace = cyclePace(data.startDate, data.endDate, today);
   const labelOf = (id: string) => blocksForProfile(viewer).find((block) => block.id === id)?.label ?? '';
@@ -148,10 +158,11 @@ export function EvaluationDashboard({ viewer, config, data, today, onConfigure }
   const showDonut = visible('cycle-progress.status');
   const showPace = isAdmin && visible('cycle-progress.pace');
   const showPending = !isAdmin && visible('cycle-progress.pending-actions');
-  const showSteps = visible('step-progress');
+  /* Etapas e desligados só existem no módulo que tem esses dados (a Massa não tem). */
+  const showSteps = data.capabilities.steps && visible('step-progress');
   const showDetailed = visible('detailed-progress');
   const showCalibration = visible('calibration');
-  const showTerminated = visible('terminated');
+  const showTerminated = data.capabilities.terminated && visible('terminated');
   const nothingVisible =
     visibleKpis.length === 0 && !showDonut && !showPace && !showPending && !showSteps && !showDetailed && !showCalibration && !showTerminated;
 

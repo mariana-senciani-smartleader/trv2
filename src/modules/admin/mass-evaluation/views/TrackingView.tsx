@@ -1,22 +1,29 @@
+import { useMemo, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
 import { ArrowLeft } from 'lucide-react';
 import { Tabs } from '@smartleader/ui';
 
 import { useProfile } from '../../../../hooks/useProfile';
+import { EvaluationDashboard } from '../../performance/components/dashboard/EvaluationDashboard';
+import { DEFAULT_DASHBOARD_VISIBILITY } from '../../performance/rules/dashboard-visibility';
 import { CompetenceResultsTab } from '../components/tracking/CompetenceResultsTab';
-import { DashboardTab } from '../components/tracking/DashboardTab';
 import { EvaluatedTab, type Mutate } from '../components/tracking/EvaluatedTab';
 import { EvaluatorTab } from '../components/tracking/EvaluatorTab';
 import { EMPLOYEES } from '../data/employees';
 import { updateEvaluation } from '../data/store';
-import { useMassEvaluation, useMassEvaluations } from '../hooks/useMassEvaluations';
+import { useMassEvaluation } from '../hooks/useMassEvaluations';
 import { BASE_PATH } from '../paths';
 import { evaluatorIdFor, isManager } from '../rules/current-evaluator';
 import { trackingSections, type TrackingSection } from '../rules/access';
+import { massDashboardData } from '../rules/dashboard-data';
+import { todayIso } from '../rules/format';
 import { scopeFor } from '../rules/tracking';
 import styles from '../styles/form.module.css';
 
 type Section = TrackingSection;
+
+/* Gestor e colaborador do dashboard único · as mesmas pessoas que os perfis viram no protótipo. */
+const VIEWER_IDS = { leader: evaluatorIdFor('leader'), collaborator: evaluatorIdFor('collaborator') };
 
 const SECTIONS: { id: Section; label: string }[] = [
   { id: 'dashboard', label: 'Dashboard' },
@@ -39,8 +46,12 @@ export function TrackingView() {
   const { id, section } = useParams();
   const navigate = useNavigate();
   const evaluation = useMassEvaluation(id);
-  const all = useMassEvaluations();
   const { currentProfile } = useProfile();
+  const [today] = useState(todayIso);
+  const dashboardData = useMemo(
+    () => (evaluation ? massDashboardData(evaluation, EMPLOYEES, VIEWER_IDS, today) : null),
+    [evaluation, today],
+  );
 
   if (!evaluation) return <Navigate to={BASE_PATH} replace />;
 
@@ -86,7 +97,17 @@ export function TrackingView() {
       </div>
 
       <div className={styles.bodyPlain}>
-        {current === 'dashboard' && <DashboardTab evaluation={scoped} all={all} manager={manager} viewerId={evaluatorIdFor(currentProfile)} />}
+        {/* Dashboard único de Desempenho (o da Formal) com os dados da Massa · o
+            colaborador não chega aqui (`trackingSections`). */}
+        {current === 'dashboard' && dashboardData && (
+          <EvaluationDashboard
+            viewer={manager ? 'admin' : 'leader'}
+            config={DEFAULT_DASHBOARD_VISIBILITY}
+            data={dashboardData}
+            viewerIds={VIEWER_IDS}
+            today={today}
+          />
+        )}
         {current === 'evaluated' && <EvaluatedTab evaluation={scoped} manager={manager} onMutate={onMutate} />}
         {current === 'evaluators' && <EvaluatorTab evaluation={scoped} manager={manager} onMutate={onMutate} />}
         {current === 'competences' && <CompetenceResultsTab evaluation={scoped} />}

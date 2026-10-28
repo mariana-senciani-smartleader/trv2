@@ -91,9 +91,21 @@ export interface ScopeSummary {
   steps: StepProgressRow[];
 }
 
+/**
+ * O que o módulo tem de dado (dashboard único de Formal e Massa). Bloco cujo dado
+ * o módulo não tem não aparece, nem vazio, nem na configuração de visibilidade.
+ */
+export interface DashboardCapabilities {
+  /** Workflow com mais de uma etapa · Progresso por etapa. */
+  steps: boolean;
+  /** Desligamento de avaliador e avaliado · Desligados no ciclo. */
+  terminated: boolean;
+}
+
 export interface EvaluationDashboardData {
   startDate: string;
   endDate: string | null;
+  capabilities: DashboardCapabilities;
   evaluators: EvaluatorProgress[];
   scopes: Record<DashboardProfile, ScopeSummary>;
   /** Recortes do gestor no seletor do topo · `scopes.leader` é o "Todos". */
@@ -130,6 +142,7 @@ const EVALUATORS: EvaluatorProgress[] = [
 const DASHBOARD: EvaluationDashboardData = {
   startDate: '2026-09-15',
   endDate: '2026-10-31',
+  capabilities: { steps: true, terminated: true },
   evaluators: EVALUATORS,
   scopes: {
     admin: {
