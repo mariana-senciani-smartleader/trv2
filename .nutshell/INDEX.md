@@ -102,6 +102,7 @@ Para entender como essa pasta funciona, leia [README.md](README.md). Para o prot
 - [Port handoff](conventions/port-handoff.md) · `PORT.md` e `api-contract.ts`, o que o protótipo entrega a quem implementa
 - [React hooks](conventions/react-hooks.md) · `useEffect`, refs, derived state, `setState` em effect (anti-pattern)
 - [Slash commands](conventions/slash-commands.md) · `/nutshell:wake` e `/nutshell:bye`, estrutura em `.claude/commands/`
+- [Pré-voo de PR no sml-ui](conventions/sml-ui-pr-preflight.md) · as sete perguntas da revisão de DS, extraídas dos PRs #100-#103 · rodar antes de marcar Ready for review
 
 ## Roadmap · fases e estado atual
 
