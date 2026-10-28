@@ -72,3 +72,8 @@
     padding: var(--sl-spacing-lg);
   }
 }
+
+/* Aba sem tela neste PR · EmptyState centralizado no painel. */
+.placeholder {
+  padding: var(--sl-spacing-5xl) var(--sl-spacing-2xl);
+}

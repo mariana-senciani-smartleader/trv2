@@ -60,7 +60,7 @@
 }
 
 .cardValue {
-  font-size: var(--sl-text-display-xs, 24px);
+  font-size: var(--sl-display-xs);
   font-weight: var(--sl-font-semibold);
   color: var(--sl-text-primary);
   line-height: 1.2;

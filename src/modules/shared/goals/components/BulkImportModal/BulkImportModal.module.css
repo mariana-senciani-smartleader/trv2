@@ -61,7 +61,7 @@
   outline-offset: 2px;
 }
 
-/* --- Header do resultado · título + seletor "Ver estado" na mesma linha ----- */
+/* --- Header · título + seletor ("Ver estado" ou "Estados de falha") na mesma linha */
 
 .resultHeader {
   display: flex;
@@ -239,19 +239,6 @@
 
 .alertActions > * {
   flex: 1 1 0;
-}
-
-/* --- Seletor de referência de falha (handoff) ----------------------------- */
-
-/* Botão flutuante FORA do modal, ancorado no canto superior direito da viewport.
-   z-index acima do overlay do modal (baseZIndex 100 do DS) pra receber o clique
-   mesmo com o modal aberto · é ferramenta de handoff pro dev/PO, não faz parte
-   do fluxo do usuário. */
-.failureRef {
-  position: fixed;
-  top: var(--sl-spacing-xl);
-  right: var(--sl-spacing-xl);
-  z-index: 1100;
 }
 
 /* --- Região aria-live ----------------------------------------------------- */

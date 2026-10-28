@@ -1,6 +1,7 @@
 import { useCallback, useDeferredValue, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { Badge, Button, Icon, Input, SubHeader, Tag } from '@smartleader/ui';
+import { Badge, Button, Icon, Input, Tag } from '@smartleader/ui';
+import { GoalsSubHeader } from '../components/GoalsSubHeader';
 import { ManageMenu } from '../components/ManageMenu';
 import { ExportMenu } from '../components/ExportMenu';
 import { ImportReportModal } from '../components/ImportReportModal';
@@ -33,15 +34,6 @@ import styles from './GoalsListView.module.css';
 const INITIAL_GOALS: Goal[] = [
   ...SEED_RECORDS.flatMap((r) => (r.created > 0 ? buildImportedGoals(r.created, r.id, r.stamp) : [])),
   ...SEED_GOALS,
-];
-
-/* Abas de segundo nível · decorativas neste starter point (ver o comentário de
-   escopo em `index.tsx`). A ativa é fixa, não guardada em state: rota em state
-   seria roteamento soft, proibido pelo invariante #16. */
-const SUB_TABS = [
-  { label: 'Lista', active: true },
-  { label: 'Ciclos', active: false },
-  { label: 'Pendências', active: false },
 ];
 
 /**
@@ -153,7 +145,7 @@ export function GoalsListView() {
 
   return (
     <div className={styles.body}>
-      <SubHeader variant="tabs" tabs={SUB_TABS}>
+      <GoalsSubHeader>
         <div className={styles.panel}>
           <div className={styles.toolbar}>
             <div className={styles.search}>
@@ -216,7 +208,7 @@ export function GoalsListView() {
           {/* `key` pelo lote · filtro novo volta pra página 1 e zera a seleção. */}
           <GoalsList key={batchIds.join(',')} goals={filtered} />
         </div>
-      </SubHeader>
+      </GoalsSubHeader>
 
       <BulkImportModal open={importOpen} onClose={handleCloseImport} onImported={handleImported} />
 

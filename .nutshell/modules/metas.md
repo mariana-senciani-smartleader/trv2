@@ -27,9 +27,21 @@ Gerenciar + Exportar + Nova Meta) **e a lista de metas em cards** (ver seção
 "Lista de metas"). O item novo do menu Gerenciar e a importação são o que tem
 comportamento real; o resto do header e os controles da lista são inertes.
 
-As abas têm a ativa fixa, sem state · rota em state é roteamento soft (invariante
-16). Ligar as abas ao registry é tarefa de quando as outras telas de Metas
-migrarem. "Plano de metas" ainda não tem slug em `config/navigation/routes.ts`.
+As abas derivam da URL e navegam (invariante 16), com os mesmos paths do #80:
+`/goals/list`, `/goals/cycles`, `/goals/pending`, `/goals/plan` e `/goals/okrs`
+(`data/tabs.ts`). O módulo é montado em `/goals/*` e resolve as sub-rotas dentro
+dele; só a Lista tem tela, as demais mostram um EmptyState até os PRs donos
+entrarem (#80 Plano de metas, #22 OKRs, que registra `/goals/okrs/*` no App.tsx e
+vence o splat).
+
+Visibilidade por perfil: importação, relatório e a categoria "Metas em massa" só
+aparecem para `admin`. O `superadmin` do Nutshell é a operação interna da
+Smartleader, com shell próprio (`SuperAdminShell`), e não abre o módulo de Metas,
+então não entra na regra.
+
+O seletor "Estados de falha" (ferramenta de handoff que força cada falha) só
+aparece no modo dev (`useDevMode().isDevMode`) e mora no header do modal, sem
+camada própria.
 
 ## Ponto de entrada
 

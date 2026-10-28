@@ -69,7 +69,7 @@ export function SmartFilterSheet({ open, onClose, onApply, applied, categories }
     <div className={styles.footer}>
       <Button
         variant="link-gray"
-        iconLeading={<Icon name="refresh-ccw-01" size={18} />}
+        iconLeading={<Icon name="refresh-ccw-01" size={20} />}
         onClick={() => setDraft(EMPTY_FILTERS)}
         disabled={totalCount === 0}
       >
@@ -106,7 +106,7 @@ export function SmartFilterSheet({ open, onClose, onApply, applied, categories }
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={`Buscar em ${active.label.toLowerCase()}`}
-            iconLeading={<Icon name="search-md" size={18} />}
+            iconLeading={<Icon name="search-md" size={20} />}
             aria-label={`Buscar em ${active.label}`}
           />
         )}

@@ -21,6 +21,7 @@ import {
   type ResultScenario,
 } from './mockImport';
 import { ALLOWED_EXTENSIONS, type ImportFailure, type ImportSummary } from './types';
+import { useDevMode } from '../../../../../hooks/useDevMode';
 import styles from './BulkImportModal.module.css';
 
 /* Regra de preenchimento da planilha modelo · texto do tooltip acessível pela
@@ -41,9 +42,9 @@ const MAX_WIDTH: Record<ImportStatus, number> = {
 
 /**
  * Seletor de referência (handoff) · força cada estado de falha no modal central,
- * sem provocar a falha no fluxo. Fica num dropdown flutuante no canto superior
- * direito, FORA do modal · é uma ferramenta pro dev/PO conferir o layout de cada
- * falha, não faz parte da experiência do usuário final.
+ * sem provocar a falha no fluxo. Fica num dropdown no header do modal, só no
+ * modo dev · é uma ferramenta pro dev/PO conferir o layout de cada falha, não
+ * faz parte da experiência do usuário final.
  *
  * "Subiu incompleto" saiu de propósito: uma carga que sobe parte das linhas já é
  * coberta pelo resultado da importação (contadores + linhas com erro no modal
@@ -202,6 +203,7 @@ export function BulkImportModal({ open, onClose, onImported }: BulkImportModalPr
     if (isScenario(value)) setScenarioOverride(value);
   };
 
+  const { isDevMode } = useDevMode();
   const isProcessing = status === 'processing';
   const hasIssues = summary ? summary.failed > 0 || summary.duplicated > 0 : false;
 
@@ -245,6 +247,27 @@ export function BulkImportModal({ open, onClose, onImported }: BulkImportModalPr
   if (baseProcessing) {
     title = 'Importando metas';
     subtitle = undefined;
+  }
+
+  /* Seletor de referência de falha (handoff) · só no modo dev, na linha do
+     título. Dentro do header do modal ele herda a camada do próprio Modal, sem
+     z-index avulso. Some no resultado: com as linhas com erro já na tela,
+     pré-visualizar falha não faz mais sentido. */
+  if (isDevMode && baseStatus !== 'result') {
+    title = (
+      <div className={styles.resultHeader}>
+        <span className={styles.resultTitle}>{title}</span>
+        <DropdownMenu
+          placement="bottom-end"
+          items={failureRefItems}
+          trigger={
+            <Button variant="secondary" size="sm" iconTrailing={<Icon name="chevron-down" size={16} />}>
+              Estados de falha
+            </Button>
+          }
+        />
+      </div>
+    );
   } else if (baseStatus === 'result') {
     subtitle = undefined;
     /* Título + seletor "Ver estado" na MESMA linha (space-between) · o seletor
@@ -351,7 +374,7 @@ export function BulkImportModal({ open, onClose, onImported }: BulkImportModalPr
                 className={styles.helpBtn}
                 aria-label="Como preencher a planilha modelo"
               >
-                <Icon name="help-circle" size={15} />
+                <Icon name="help-circle" size={16} />
               </button>
             </Tooltip>
           </span>
@@ -524,28 +547,6 @@ export function BulkImportModal({ open, onClose, onImported }: BulkImportModalPr
         {liveMessage}
       </span>
 
-      {/* Seletor de referência (handoff) · botão flutuante FORA do modal, no
-          canto superior direito. Clicar força um estado de falha (que aparece
-          empilhado) · ferramenta pro dev/PO, não faz parte do fluxo do usuário.
-          Some no resultado: uma vez que a importação rodou e as linhas com erro
-          já aparecem, pré-visualizar falha não faz mais sentido. */}
-      {open && status !== 'result' && (
-        <div className={styles.failureRef}>
-          <DropdownMenu
-            placement="bottom-end"
-            items={failureRefItems}
-            trigger={
-              <Button
-                variant="secondary"
-                size="sm"
-                iconTrailing={<Icon name="chevron-down" size={16} />}
-              >
-                Estados de falha
-              </Button>
-            }
-          />
-        </div>
-      )}
     </>
   );
 }

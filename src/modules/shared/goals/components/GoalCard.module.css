@@ -144,23 +144,6 @@
   background: var(--sl-bg-secondary);
 }
 
-.expandBtn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  border: none;
-  background: transparent;
-  border-radius: var(--sl-radius-sm);
-  color: var(--sl-text-tertiary);
-  cursor: pointer;
-}
-
-.expandBtn:hover {
-  background: var(--sl-bg-primary);
-}
-
 .chip {
   display: inline-flex;
   align-items: center;

@@ -187,20 +187,20 @@ export function ImportResultPanel({ summary, scenario }: ImportResultPanelProps)
       render: (row) => {
         if (row.outcome === 'created') {
           return (
-            <Badge size="md" color="success" icon="icon-leading" iconLeading={<Icon name="check" size={12} />}>
+            <Badge size="md" color="success" icon="icon-leading" iconLeading={<Icon name="check" size={16} />}>
               {row.reason}
             </Badge>
           );
         }
         if (row.outcome === 'error') {
           return (
-            <Badge size="md" color="error" icon="icon-leading" iconLeading={<Icon name="x" size={12} />}>
+            <Badge size="md" color="error" icon="icon-leading" iconLeading={<Icon name="x" size={16} />}>
               {row.reason}
             </Badge>
           );
         }
         return (
-          <Badge size="md" color="gray" icon="icon-leading" iconLeading={<Icon name="equal" size={12} />}>
+          <Badge size="md" color="gray" icon="icon-leading" iconLeading={<Icon name="equal" size={16} />}>
             {row.reason}
           </Badge>
         );

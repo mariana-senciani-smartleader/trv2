@@ -107,10 +107,8 @@ function ModuleRoutes() {
       <Route path="/" element={<Navigate to="/home" replace />} />
       <Route path="/home" element={<InicioModule />} />
       <Route path="/org-chart" element={<HierarquiaModule />} />
-      {/* Metas · starter point do fluxo de importacao em massa. As folhas
-          (list/cycles/pending/okrs) caem todas no mesmo modulo por ora. */}
-      <Route path="/goals" element={<GoalsModule />} />
-      <Route path="/goals/:sub" element={<GoalsModule />} />
+      {/* Metas · abas e sub-rotas resolvidas dentro do módulo. */}
+      <Route path="/goals/*" element={<GoalsModule />} />
       <Route path="/team/employees" element={<TeamModule />} />
       <Route path="/team/turnover" element={<TurnoverModule />} />
       <Route path="/team/org-chart" element={<HierarquiaModule />} />

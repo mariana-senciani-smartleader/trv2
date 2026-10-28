@@ -70,7 +70,7 @@ export const GoalCard = memo(function GoalCard({ goal, selected, onToggle }: Goa
             style={{ color: goal.iconColor, background: goal.iconBg }}
             aria-hidden="true"
           >
-            <Icon name={goal.icon} size={18} />
+            <Icon name={goal.icon} size={20} />
           </span>
           <div className={styles.descText}>
             <span className={styles.title} title={goal.title}>
@@ -88,13 +88,13 @@ export const GoalCard = memo(function GoalCard({ goal, selected, onToggle }: Goa
               )
             )}
             <div className={styles.rowActions}>
-              <Button variant="secondary" size="sm" iconLeading={<Icon name="edit-02" size={14} />}>
+              <Button variant="secondary" size="sm" iconLeading={<Icon name="edit-02" size={16} />}>
                 Editar
               </Button>
-              <Button variant="secondary" size="sm" iconLeading={<Icon name="eye" size={14} />}>
+              <Button variant="secondary" size="sm" iconLeading={<Icon name="eye" size={16} />}>
                 Consolidado
               </Button>
-              <Button variant="tertiary" size="sm" iconTrailing={<Icon name="chevron-down" size={14} />}>
+              <Button variant="tertiary" size="sm" iconTrailing={<Icon name="chevron-down" size={16} />}>
                 Mais
               </Button>
             </div>
@@ -121,44 +121,44 @@ export const GoalCard = memo(function GoalCard({ goal, selected, onToggle }: Goa
       {/* Barra de métricas do rodapé · uma linha só. A data de entrega e o
           resultado anual ficam ao lado de "Sem aceite" (à esquerda dele). */}
       <div className={styles.footer}>
-        <button type="button" className={styles.expandBtn} aria-label="Expandir detalhes">
+        <Button variant="tertiary" size="sm" iconOnly aria-label="Expandir detalhes">
           <Icon name="chevron-down" size={16} />
-        </button>
+        </Button>
         <span className={styles.chip}>
-          <Icon name="users-01" size={15} />
+          <Icon name="users-01" size={16} />
           {metric.people}
         </span>
         <span className={styles.chip}>
-          <Icon name="globe-01" size={15} />
+          <Icon name="globe-01" size={16} />
           {metric.unit}
         </span>
         <span className={styles.chip}>
-          <Icon name={metric.direction === 'up' ? 'trend-up-01' : 'trend-down-01'} size={15} />
+          <Icon name={metric.direction === 'up' ? 'trend-up-01' : 'trend-down-01'} size={16} />
         </span>
         <span className={styles.chip}>
-          <Icon name="scales-02" size={15} />
+          <Icon name="scales-02" size={16} />
           {metric.weight}
         </span>
         {/* Ciclo em azul · destaque do print. */}
         <span className={`${styles.chip} ${styles.chipCycle}`}>
-          <Icon name="refresh-cw-01" size={15} />
+          <Icon name="refresh-cw-01" size={16} />
           {metric.cycle}
         </span>
         {/* Range num pill bordado · como no print. */}
         <span className={styles.rangePill}>
-          <Icon name="target-04" size={15} />
+          <Icon name="target-04" size={16} />
           {metric.rangeMin}
-          <Icon name="target-04" size={15} className={styles.chipSecondIcon} />
+          <Icon name="target-04" size={16} className={styles.chipSecondIcon} />
           {metric.rangeMax}
         </span>
         {/* Data de entrega + resultado anual · ao lado de "Sem aceite". */}
         <span className={styles.chip}>
-          <Icon name="calendar" size={15} />
+          <Icon name="calendar" size={16} />
           {metric.dueDate}
         </span>
         <span className={styles.chipMuted}>Res. Anual: {metric.annualResult}</span>
         <span className={styles.chip}>
-          <Icon name="pencil-line" size={15} />
+          <Icon name="pencil-line" size={16} />
           {metric.accepted ? 'Aceito' : 'Sem aceite'}
         </span>
       </div>

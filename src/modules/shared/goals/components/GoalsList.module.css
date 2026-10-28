@@ -1,9 +1,9 @@
 /* Grade compartilhada entre o cabeçalho e os cards · [check] [descrição] [12 meses].
    Herdada pelos filhos via var, pra os meses alinharem coluna a coluna.
-   Descrição larga (cabe título + Editar/Consolidado/Mais numa linha) e meses
-   estreitos e fixos · o que não couber rola no `.tableScroll`. */
+   Descrição com mínimo de 280px e meses de 42px · cabe a 1200px sem rolar; abaixo
+   disso o `.tableScroll` rola. */
 .wrapper {
-  --goal-grid: 32px minmax(340px, 1fr) repeat(12, 46px);
+  --goal-grid: 32px minmax(280px, 1fr) repeat(12, 42px);
   display: flex;
   flex-direction: column;
   gap: var(--sl-spacing-xl);
@@ -28,7 +28,7 @@
 }
 
 .indicatorValue {
-  font-size: var(--sl-text-display-sm, 30px);
+  font-size: var(--sl-display-sm);
   font-weight: var(--sl-font-semibold);
   color: var(--sl-text-primary);
   line-height: 1.1;
@@ -64,47 +64,8 @@
   gap: var(--sl-spacing-sm);
 }
 
-/* Círculo cinza com o ícone · reproduz o botão de filtro por responsáveis do
-   print (não é componente do SML-UI). */
-.avatarFilter {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border: none;
-  border-radius: var(--sl-radius-full);
-  background: var(--sl-bg-secondary);
-  color: var(--sl-text-secondary);
-  cursor: pointer;
-  transition: background-color 120ms ease;
-}
-
-.avatarFilter:hover {
-  background: var(--sl-gray-200);
-}
-
 .orderSelect {
   min-width: 200px;
-}
-
-.sortBtn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  flex-shrink: 0;
-  border: 1px solid var(--sl-border-primary);
-  border-radius: var(--sl-radius-md);
-  background: var(--sl-bg-primary);
-  color: var(--sl-text-secondary);
-  cursor: pointer;
-}
-
-.sortBtn:hover {
-  background: var(--sl-bg-secondary);
 }
 
 /* --- Selecionar todas ------------------------------------------------------ */
@@ -127,12 +88,12 @@
 }
 
 /* Largura mínima da tabela · abaixo disso o `.tableScroll` rola em vez de
-   quebrar os elementos do card (32 check + 360 desc + 12×34 meses + gaps). */
+   quebrar os elementos do card (32 check + 280 desc + 12×42 meses + gaps e padding do card). */
 .tableInner {
   display: flex;
   flex-direction: column;
   gap: var(--sl-spacing-md);
-  min-width: 940px;
+  min-width: 880px;
 }
 
 /* --- Cabeçalho por mês ----------------------------------------------------- */

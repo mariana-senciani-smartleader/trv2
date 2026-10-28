@@ -1,5 +1,5 @@
 import { memo, useCallback, useMemo, useState } from 'react';
-import { Checkbox, EmptyState, Icon, Pagination, Select } from '@smartleader/ui';
+import { Button, Checkbox, EmptyState, Icon, Pagination, Select } from '@smartleader/ui';
 import { MONTHS, type Goal } from '../data/goals';
 import { GoalCard } from './GoalCard';
 import styles from './GoalsList.module.css';
@@ -86,14 +86,15 @@ export const GoalsList = memo(function GoalsList({ goals }: GoalsListProps) {
         ))}
       </div>
 
-      {/* Filtrar por responsáveis + ordenar · controles fora do SML-UI,
-          reproduzidos do print (ícone no círculo cinza + botão A-Z). */}
+      {/* Filtrar por responsáveis + ordenar · botões do DS só de ícone. O ícone
+          de ordenar A-Z não existe no set do DS · `arrow-down` fica até
+          ele entrar (ver `.sml-ui-pending/2026-10-28-icon-sort-a-z.md`). */}
       <div className={styles.controls}>
         <div className={styles.controlGroup}>
           <span className={styles.controlLabel}>Filtrar por Responsáveis</span>
-          <button type="button" className={styles.avatarFilter} aria-label="Filtrar por responsáveis">
-            <Icon name="user-edit" size={18} />
-          </button>
+          <Button variant="secondary" iconOnly aria-label="Filtrar por responsáveis">
+            <Icon name="user-edit" size={20} />
+          </Button>
         </div>
         <div className={styles.controlGroup}>
           <span className={styles.controlLabel}>Ordenar</span>
@@ -101,28 +102,9 @@ export const GoalsList = memo(function GoalsList({ goals }: GoalsListProps) {
             <div className={styles.orderSelect}>
               <Select id="goals-order" options={ORDER_OPTIONS} value={order} onChange={setOrder} />
             </div>
-            {/* Botão A-Z · o ícone arrow-down-a-z não existe no set do DS; como
-                este controle não é do SML-UI, reproduzimos o glifo do print
-                (flecha pra baixo + A/Z) por SVG inline. */}
-            <button type="button" className={styles.sortBtn} aria-label="Ordenar de A a Z">
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="m3 16 4 4 4-4" />
-                <path d="M7 20V4" />
-                <path d="M20 8h-5" />
-                <path d="M15 10V6.5a2.5 2.5 0 0 1 5 0V10" />
-                <path d="M15 14h5l-5 6h5" />
-              </svg>
-            </button>
+            <Button variant="secondary" iconOnly aria-label="Ordenar de A a Z">
+              <Icon name="arrow-down" size={20} />
+            </Button>
           </div>
         </div>
       </div>
@@ -148,7 +130,7 @@ export const GoalsList = memo(function GoalsList({ goals }: GoalsListProps) {
             <span className={styles.headCheck} aria-hidden="true" />
             <span className={styles.headDesc}>
               Descrição
-              <Icon name="star-01" size={14} className={styles.star} />
+              <Icon name="star-01" size={16} className={styles.star} />
             </span>
             {MONTHS.map((m) => (
               <span key={m} className={styles.headMonth}>
