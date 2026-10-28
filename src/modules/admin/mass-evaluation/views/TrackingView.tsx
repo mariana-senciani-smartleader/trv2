@@ -1,22 +1,19 @@
-import { useMemo, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
 import { ArrowLeft } from 'lucide-react';
 import { Tabs } from '@smartleader/ui';
 
 import { useProfile } from '../../../../hooks/useProfile';
-import { EvaluationDashboard } from '../../performance/components/dashboard/EvaluationDashboard';
-import { DEFAULT_DASHBOARD_VISIBILITY } from '../../performance/rules/dashboard-visibility';
+import { canConfigureDashboard } from '../../performance/rules/dashboard-visibility';
 import { CompetenceResultsTab } from '../components/tracking/CompetenceResultsTab';
 import { EvaluatedTab, type Mutate } from '../components/tracking/EvaluatedTab';
 import { EvaluatorTab } from '../components/tracking/EvaluatorTab';
+import { MassDashboard } from '../components/tracking/MassDashboard';
 import { EMPLOYEES } from '../data/employees';
 import { updateEvaluation } from '../data/store';
 import { useMassEvaluation } from '../hooks/useMassEvaluations';
 import { BASE_PATH } from '../paths';
 import { evaluatorIdFor, isManager } from '../rules/current-evaluator';
 import { trackingSections, type TrackingSection } from '../rules/access';
-import { massDashboardData } from '../rules/dashboard-data';
-import { todayIso } from '../rules/format';
 import { scopeFor } from '../rules/tracking';
 import styles from '../styles/form.module.css';
 
@@ -47,12 +44,6 @@ export function TrackingView() {
   const navigate = useNavigate();
   const evaluation = useMassEvaluation(id);
   const { currentProfile } = useProfile();
-  const [today] = useState(todayIso);
-  const dashboardData = useMemo(
-    () => (evaluation ? massDashboardData(evaluation, EMPLOYEES, VIEWER_IDS, today) : null),
-    [evaluation, today],
-  );
-
   if (!evaluation) return <Navigate to={BASE_PATH} replace />;
 
   const manager = isManager(currentProfile);
@@ -99,13 +90,13 @@ export function TrackingView() {
       <div className={styles.bodyPlain}>
         {/* Dashboard único de Desempenho (o da Formal) com os dados da Massa · o
             colaborador não chega aqui (`trackingSections`). */}
-        {current === 'dashboard' && dashboardData && (
-          <EvaluationDashboard
+        {current === 'dashboard' && (
+          <MassDashboard
+            key={evaluation.id}
+            evaluation={evaluation}
             viewer={manager ? 'admin' : 'leader'}
-            config={DEFAULT_DASHBOARD_VISIBILITY}
-            data={dashboardData}
             viewerIds={VIEWER_IDS}
-            today={today}
+            canConfigure={canConfigureDashboard(currentProfile)}
           />
         )}
         {current === 'evaluated' && <EvaluatedTab evaluation={scoped} manager={manager} onMutate={onMutate} />}

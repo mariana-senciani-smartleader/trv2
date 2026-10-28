@@ -24,19 +24,21 @@ Um modelo só de dashboard e relatórios de Desempenho, preenchido com os dados 
 
 - **Formal:** o dashboard que já está na `main` (`src/modules/admin/performance/`, Victor), com a configuração de visibilidade por perfil e por avaliação (card `86ac49jh7`).
 - **Massa:** só o acompanhamento (Dashboard, Avaliado, Avaliador, Competências), copiado da réplica em `feat/performance-mass-evaluation` (`nutshell-wt-mass-evaluation`). A lista da aba "Avaliação em Massa" é o `MassEvaluationsPanel` do Desempenho; o acompanhamento abre em `/performance/mass-evaluation/:id/dashboard`, montado pelo `App.tsx` via `mass-evaluation/tracking.tsx`. Criar, editar e avaliar seguem só na branch da réplica.
-- **Dashboard único (28/10/2026):** a aba Dashboard da Massa renderiza o `EvaluationDashboard` da Formal, alimentado pelo adaptador `mass-evaluation/rules/dashboard-data.ts` (`massDashboardData`). O `DashboardTab` antigo da Massa continua no código, sem uso, como fonte dos blocos que ainda vão entrar (resultado por grupo, Comparativo).
+- **Dashboard único (28/10/2026):** a aba Dashboard da Massa é o `MassDashboard` (`mass-evaluation/components/tracking/`), que renderiza o `EvaluationDashboard` da Formal alimentado pelo adaptador `mass-evaluation/rules/dashboard-data.ts` (`massDashboardData`), com Filtros e Configurações ligados. O `DashboardTab` antigo da Massa continua no código, sem uso, como fonte dos blocos que ainda vão entrar (resultado por grupo, Comparativo).
 
 ## Decisões do modelo (28/10/2026)
 
 - **Unidade de contagem:** a Massa conta por avaliação, igual à Formal. Avaliação = par avaliador → avaliado. Decisão do Raphael. Na Massa o avaliador finaliza todos os pares de uma vez, então todos os pares dele finalizam na mesma data.
 - **Ritmo do ciclo:** fica o formato da Formal (barras acumuladas por semana ou mês). A "Evolução da Avaliação" da Massa (linha por dia) sai.
 - **Percentual médio:** média da Porcentagem final dos avaliados, que é a "Média da Empresa" (`companyAverage`) da produção da Massa. A "Média das Avaliações" e a "Média de Engajamento" não viram cartão: a primeira é outra fórmula e a segunda é o mesmo número de Avaliações finalizadas.
-- **Blocos por dado do módulo:** `EvaluationDashboardData.capabilities` (`steps`, `terminated`). Com `false`, Progresso por etapa e Desligados no ciclo não aparecem, seja qual for a configuração de visibilidade. A Formal declara os dois `true`, a Massa os dois `false`.
+- **Blocos por dado do módulo:** `EvaluationDashboardData.capabilities` (`steps`, `terminated`; tipo e regra `moduleHasBlock` em `rules/dashboard-visibility.ts`). Com `false`, Progresso por etapa e Desligados no ciclo não aparecem, nem no dashboard nem no controle de visualização (`blocksForProfile(profile, capabilities)`). A Formal declara `ALL_CAPABILITIES`, a Massa os dois `false`.
+- **Configurações na Massa:** mesmo `DashboardVisibilitySheet` e mesma persistência por avaliação da Formal. O painel recebe `profiles` e lista só Administrador e Gestor, porque na Massa o colaborador não vê o dashboard.
+- **Filtros na Massa:** os 8 campos da produção (`DashboardFiltersSheet`, extraído do `DashboardTab`) recortam as relações antes do adaptador, então valem para todos os blocos. O `EvaluationDashboard` ganhou `onOpenFilters` e `activeFilterCount`; sem eles, o botão Filtros segue só visual, como na Formal da `main`.
 - **Quem é o gestor e o colaborador:** `viewerIds` virou prop do `EvaluationDashboard` (padrão: o mock da Formal), porque cada módulo tem seu quadro de pessoas.
 - **Mapa de notas na Massa:** percentual de cada par finalizado, por avaliador; a média do ciclo é a média desses pares.
 - **Pendências do gestor na Massa:** um item por avaliado dele; a coluna Etapa mostra o status (Não iniciada, Em progresso, Finalizada), porque só há uma etapa.
 
-Fica para depois: a Massa ainda não tem o botão Configurações (controle de visualização). O painel lista Progresso por etapa e Desligados, que a Massa não tem, então precisa filtrar pelas `capabilities` antes de ligar. Os filtros da Massa (8 campos) também ainda não estão no dashboard único, que na `main` tem o botão Filtros só visual.
+Fica para depois: a Formal ainda não tem filtro de verdade (o Smart Filter da produção). O menu "Ações" da Massa (exportações) não entrou no dashboard único; falta decidir onde ficam as exportações no modelo.
 
 ## Relação com a branch da réplica
 
@@ -108,5 +110,5 @@ O Overview da Formal serve de esqueleto. Para a Massa entrar:
 ## Próximos passos
 
 1. ~~Decidir a unidade de contagem da Massa e o formato único de Ritmo/Evolução.~~ Feito em 28/10
-2. ~~Adaptador da Massa para o contrato do dashboard da Formal.~~ Feito em 28/10. Falta: Configurações e Filtros na Massa.
+2. ~~Adaptador da Massa para o contrato do dashboard da Formal, com Filtros e Configurações.~~ Feito em 28/10.
 3. US-03, US-06, US-07/08, nessa ordem.

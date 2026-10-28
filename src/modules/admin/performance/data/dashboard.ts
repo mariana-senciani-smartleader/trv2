@@ -4,7 +4,7 @@
  * três recortes: o ciclo inteiro (admin), a equipe da gestora Marina Couto e o
  * colaborador Rafael Nunes. Nomes fictícios.
  */
-import type { DashboardProfile } from '../rules/dashboard-visibility';
+import { ALL_CAPABILITIES, type DashboardCapabilities, type DashboardProfile } from '../rules/dashboard-visibility';
 
 /** Uma linha do Progresso detalhado agrupado por Avaliador. */
 export interface EvaluatorProgress {
@@ -91,20 +91,10 @@ export interface ScopeSummary {
   steps: StepProgressRow[];
 }
 
-/**
- * O que o módulo tem de dado (dashboard único de Formal e Massa). Bloco cujo dado
- * o módulo não tem não aparece, nem vazio, nem na configuração de visibilidade.
- */
-export interface DashboardCapabilities {
-  /** Workflow com mais de uma etapa · Progresso por etapa. */
-  steps: boolean;
-  /** Desligamento de avaliador e avaliado · Desligados no ciclo. */
-  terminated: boolean;
-}
-
 export interface EvaluationDashboardData {
   startDate: string;
   endDate: string | null;
+  /** Blocos que o módulo pode mostrar · `ALL_CAPABILITIES` na Formal. */
   capabilities: DashboardCapabilities;
   evaluators: EvaluatorProgress[];
   scopes: Record<DashboardProfile, ScopeSummary>;
@@ -142,7 +132,7 @@ const EVALUATORS: EvaluatorProgress[] = [
 const DASHBOARD: EvaluationDashboardData = {
   startDate: '2026-09-15',
   endDate: '2026-10-31',
-  capabilities: { steps: true, terminated: true },
+  capabilities: ALL_CAPABILITIES,
   evaluators: EVALUATORS,
   scopes: {
     admin: {

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Button, Select, Sheet, Toggle } from '@smartleader/ui';
 import {
+  ALL_CAPABILITIES,
   DASHBOARD_PROFILES,
   DASHBOARD_PROFILE_LABELS,
   blocksForProfile,
@@ -8,20 +9,20 @@ import {
   isToggledOn,
   parseDashboardProfile,
   setBlockVisibility,
+  type DashboardCapabilities,
   type DashboardProfile,
   type DashboardVisibilityConfig,
 } from '../rules/dashboard-visibility';
 import styles from './DashboardVisibilitySheet.module.css';
 
-const PROFILE_OPTIONS = DASHBOARD_PROFILES.map((profile) => ({
-  value: profile,
-  label: DASHBOARD_PROFILE_LABELS[profile],
-}));
-
 export interface DashboardVisibilitySheetProps {
   open: boolean;
   /** Perfil selecionado ao montar · o que está em "Visualizar como" na dashboard. */
   defaultProfile?: DashboardProfile;
+  /** Perfis que veem a dashboard neste módulo · na Massa o colaborador não vê. */
+  profiles?: readonly DashboardProfile[];
+  /** Dado que o módulo tem · bloco sem o dado não entra na lista. */
+  capabilities?: DashboardCapabilities;
   /** Configuração salva · referência pra saber se o rascunho mudou algo. */
   saved: DashboardVisibilityConfig;
   /** Rascunho dos três perfis · o pai o recria a partir do salvo a cada abertura. */
@@ -40,6 +41,8 @@ export interface DashboardVisibilitySheetProps {
 export function DashboardVisibilitySheet({
   open,
   defaultProfile = 'admin',
+  profiles = DASHBOARD_PROFILES,
+  capabilities = ALL_CAPABILITIES,
   saved,
   draft,
   onDraftChange,
@@ -82,13 +85,13 @@ export function DashboardVisibilitySheet({
           id="dashboard-visibility-profile"
           label="Selecione o perfil"
           searchable={false}
-          options={PROFILE_OPTIONS}
+          options={profiles.map((value) => ({ value, label: DASHBOARD_PROFILE_LABELS[value] }))}
           value={profile}
           onChange={handleProfileChange}
         />
 
         <ul className={styles.blocks} aria-label={`Blocos da dashboard para ${DASHBOARD_PROFILE_LABELS[profile]}`}>
-          {blocksForProfile(profile).map((block) => {
+          {blocksForProfile(profile, capabilities).map((block) => {
             const blockOn = isToggledOn(visibility, block.id);
             return (
               <li key={block.id} className={styles.block}>

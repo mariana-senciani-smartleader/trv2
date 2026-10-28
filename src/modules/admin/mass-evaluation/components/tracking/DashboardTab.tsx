@@ -1,35 +1,17 @@
 import { useState } from 'react';
-import { ChevronDown, FileSignature, FileText, Filter, RotateCcw } from 'lucide-react';
-import { Badge, Button, DropdownMenu, MultiSelect, Sheet } from '@smartleader/ui';
+import { ChevronDown, FileSignature, FileText, Filter } from 'lucide-react';
+import { Badge, Button, DropdownMenu } from '@smartleader/ui';
 
 import { useToast } from '../../../../../hooks/useToast';
 import { EMPLOYEES, findEmployee } from '../../data/employees';
-import { optionsFor } from '../../rules/automation';
-import { evaluatorIds } from '../../rules/metrics';
-import {
-  applyFilters,
-  emptyDashboardFilters,
-  filterCount,
-  type DashboardFilterKey,
-  type DashboardFilters,
-} from '../../rules/tracking';
+import { applyFilters, emptyDashboardFilters, filterCount, type DashboardFilters } from '../../rules/tracking';
 import type { MassEvaluation } from '../../types';
 import styles from '../../styles/tracking.module.css';
+import { DashboardFiltersSheet } from './DashboardFiltersSheet';
 import { ComparisonPanel, EvolutionPanel, IndicatorsPanel } from './DashboardPanels';
 import { ProgressByPanel } from './ProgressByPanel';
 
 const EXPORT_TOAST = 'Seu arquivo está sendo gerado! Você será notificado quando estiver pronto para download.';
-
-const FILTER_FIELDS: { key: DashboardFilterKey; label: string }[] = [
-  { key: 'jobRole', label: 'Cargos' },
-  { key: 'department', label: 'Áreas' },
-  { key: 'unit', label: 'Unidades' },
-  { key: 'regional', label: 'Regionais' },
-  { key: 'board', label: 'Diretorias' },
-  { key: 'jobLevel', label: 'Níveis de Cargo' },
-  { key: 'leaders', label: 'Líderes' },
-  { key: 'evaluators', label: 'Avaliadores' },
-];
 
 interface DashboardTabProps {
   evaluation: MassEvaluation;
@@ -44,25 +26,10 @@ interface DashboardTabProps {
 export function DashboardTab({ evaluation, all, manager, viewerId }: DashboardTabProps) {
   const toast = useToast();
   const [filters, setFilters] = useState<DashboardFilters>(emptyDashboardFilters);
-  const [draft, setDraft] = useState<DashboardFilters>(filters);
   const [filtersOpen, setFiltersOpen] = useState(false);
 
   const filtered = applyFilters(evaluation, filters, findEmployee);
   const count = filterCount(filters);
-
-  const optionsOf = (key: DashboardFilterKey) => {
-    if (key === 'leaders') {
-      const leaderIds = new Set(EMPLOYEES.map((e) => e.leaderId).filter((id): id is string => id !== null));
-      return EMPLOYEES.filter((e) => leaderIds.has(e.id)).map((e) => ({ value: e.id, label: e.name }));
-    }
-    if (key === 'evaluators') {
-      return evaluatorIds(evaluation)
-        .map((id) => findEmployee(id))
-        .filter((e) => e !== undefined)
-        .map((e) => ({ value: e.id, label: e.name }));
-    }
-    return optionsFor(EMPLOYEES, key).map((v) => ({ value: v, label: v }));
-  };
 
   const exportItems = manager
     ? [
@@ -86,10 +53,7 @@ export function DashboardTab({ evaluation, all, manager, viewerId }: DashboardTa
           size="sm"
           variant="secondary"
           iconLeading={<Filter size={16} />}
-          onClick={() => {
-            setDraft(filters);
-            setFiltersOpen(true);
-          }}
+          onClick={() => setFiltersOpen(true)}
         >
           Filtros
           {count > 0 && (
@@ -124,52 +88,15 @@ export function DashboardTab({ evaluation, all, manager, viewerId }: DashboardTa
       <ComparisonPanel evaluation={filtered} all={all} />
 
       {filtersOpen && (
-        <Sheet
-          open
-          side="left"
-          size="md"
+        <DashboardFiltersSheet
+          evaluation={evaluation}
+          applied={filters}
+          onApply={(next) => {
+            setFilters(next);
+            setFiltersOpen(false);
+          }}
           onClose={() => setFiltersOpen(false)}
-          title="Filtros"
-          actions={
-            <>
-              <Button
-                variant="secondary"
-                iconLeading={<RotateCcw size={16} />}
-                onClick={() => {
-                  setDraft(emptyDashboardFilters());
-                  setFilters(emptyDashboardFilters());
-                  setFiltersOpen(false);
-                }}
-              >
-                Limpar Filtro
-              </Button>
-              <Button
-                variant="primary"
-                onClick={() => {
-                  setFilters(draft);
-                  setFiltersOpen(false);
-                }}
-              >
-                Aplicar
-              </Button>
-            </>
-          }
-        >
-          <div className={styles.sheetStack}>
-            {FILTER_FIELDS.map((f) => (
-              <MultiSelect
-                key={f.key}
-                id={`dashboard-filter-${f.key}`}
-                label={draft[f.key].length > 0 ? `${f.label}(${draft[f.key].length})` : f.label}
-                placeholder="Todos"
-                selectAll
-                options={optionsOf(f.key)}
-                value={draft[f.key]}
-                onChange={(values) => setDraft((d) => ({ ...d, [f.key]: values }))}
-              />
-            ))}
-          </div>
-        </Sheet>
+        />
       )}
     </div>
   );

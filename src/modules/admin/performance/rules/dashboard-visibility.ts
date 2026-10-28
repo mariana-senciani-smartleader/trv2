@@ -184,6 +184,33 @@ function availableTo(item: DashboardBlockItem, profile: DashboardProfile): boole
   return item.views[profile] !== undefined;
 }
 
+/**
+ * O que o módulo tem de dado (dashboard único de Formal e Massa). Bloco cujo dado
+ * o módulo não tem não aparece, nem vazio, nem no controle de visualização.
+ */
+export interface DashboardCapabilities {
+  /** Workflow com mais de uma etapa · Progresso por etapa. */
+  steps: boolean;
+  /** Desligamento de avaliador e avaliado · Desligados no ciclo. */
+  terminated: boolean;
+}
+
+/** Módulo com todos os dados · a Avaliação Formal. */
+export const ALL_CAPABILITIES: DashboardCapabilities = { steps: true, terminated: true };
+
+/** Blocos que dependem de um dado do módulo · os demais existem em qualquer módulo. */
+const BLOCK_CAPABILITY: Readonly<Record<string, keyof DashboardCapabilities>> = {
+  'step-progress': 'steps',
+  terminated: 'terminated',
+};
+
+/** O módulo tem o dado de que o bloco (ou o bloco pai do sub-item) precisa? */
+export function moduleHasBlock(capabilities: DashboardCapabilities, id: string): boolean {
+  const [blockId] = id.split('.');
+  const needed = BLOCK_CAPABILITY[blockId];
+  return needed === undefined || capabilities[needed];
+}
+
 /** Item resolvido na visão de um perfil · o que a configuração desse perfil lista. */
 export interface ProfileBlockItem extends BlockView {
   id: string;
@@ -200,8 +227,11 @@ function resolve(item: DashboardBlockItem, profile: DashboardProfile): ProfileBl
 }
 
 /** Blocos (e sub-itens) que existem na dashboard do perfil, com o rótulo da visão dele. */
-export function blocksForProfile(profile: DashboardProfile): ProfileBlock[] {
-  return DASHBOARD_BLOCKS.flatMap((block) =>
+export function blocksForProfile(
+  profile: DashboardProfile,
+  capabilities: DashboardCapabilities = ALL_CAPABILITIES,
+): ProfileBlock[] {
+  return DASHBOARD_BLOCKS.filter((block) => moduleHasBlock(capabilities, block.id)).flatMap((block) =>
     resolve(block, profile).map((resolved) => ({
       ...resolved,
       items: (block.items ?? []).flatMap((item) => resolve(item, profile)),

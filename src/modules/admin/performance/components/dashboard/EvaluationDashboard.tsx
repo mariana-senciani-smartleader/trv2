@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, EmptyState, Icon, SegmentedControl, Tag } from '@smartleader/ui';
+import { Badge, Button, EmptyState, Icon, SegmentedControl, Tag } from '@smartleader/ui';
 import { VIEWER_IDS, type EvaluationDashboardData } from '../../data/dashboard';
 import {
   PANEL_SCOPE_LABELS,
@@ -19,6 +19,7 @@ import {
 import {
   blocksForProfile,
   isBlockVisible,
+  moduleHasBlock,
   type DashboardProfile,
   type DashboardVisibilityConfig,
 } from '../../rules/dashboard-visibility';
@@ -44,6 +45,10 @@ interface EvaluationDashboardProps {
   today: string;
   /** Abre o controle de visualização desta avaliação · ausente pra quem não configura. */
   onConfigure?: () => void;
+  /** Abre os filtros do módulo · ausente, o botão Filtros fica só visual (Formal na `main`). */
+  onOpenFilters?: () => void;
+  /** Filtros aplicados · mostrado no botão quando maior que zero. */
+  activeFilterCount?: number;
 }
 
 /**
@@ -58,6 +63,8 @@ export function EvaluationDashboard({
   viewerIds = VIEWER_IDS,
   today,
   onConfigure,
+  onOpenFilters,
+  activeFilterCount = 0,
 }: EvaluationDashboardProps) {
   const [grouping, setGrouping] = useState<ProgressGrouping>('evaluator');
   const [status, setStatus] = useState<StatusFilter>('all');
@@ -66,7 +73,8 @@ export function EvaluationDashboard({
   const [panelScope, setPanelScope] = useState<PanelScope>('all');
   const [detailScope, setDetailScope] = useState<LocalScope>('mine');
 
-  const visible = (id: string) => isBlockVisible(config, viewer, id);
+  /* Bloco sem o dado do módulo (etapas e desligados, na Massa) nem entra na conta. */
+  const visible = (id: string) => moduleHasBlock(data.capabilities, id) && isBlockVisible(config, viewer, id);
   const isAdmin = viewer === 'admin';
   const isLeader = viewer === 'leader';
   const evaluators = evaluatorsInScope(data.evaluators, viewer, viewerIds, isLeader ? panelScope : 'all');
@@ -158,11 +166,10 @@ export function EvaluationDashboard({
   const showDonut = visible('cycle-progress.status');
   const showPace = isAdmin && visible('cycle-progress.pace');
   const showPending = !isAdmin && visible('cycle-progress.pending-actions');
-  /* Etapas e desligados só existem no módulo que tem esses dados (a Massa não tem). */
-  const showSteps = data.capabilities.steps && visible('step-progress');
+  const showSteps = visible('step-progress');
   const showDetailed = visible('detailed-progress');
   const showCalibration = visible('calibration');
-  const showTerminated = data.capabilities.terminated && visible('terminated');
+  const showTerminated = visible('terminated');
   const nothingVisible =
     visibleKpis.length === 0 && !showDonut && !showPace && !showPending && !showSteps && !showDetailed && !showCalibration && !showTerminated;
 
@@ -192,8 +199,18 @@ export function EvaluationDashboard({
               }))}
             />
           )}
-          <Button size="sm" variant="secondary" iconLeading={<Icon name="filter-lines" size={16} />}>
+          <Button
+            size="sm"
+            variant="secondary"
+            iconLeading={<Icon name="filter-lines" size={16} />}
+            onClick={onOpenFilters}
+          >
             Filtros
+            {activeFilterCount > 0 && (
+              <Badge size="sm" color="error">
+                {String(activeFilterCount).padStart(2, '0')}
+              </Badge>
+            )}
           </Button>
           {isAdmin && (
             <Button size="sm" variant="secondary" iconLeading={<Icon name="presentation-chart-01" size={16} />}>

@@ -1,0 +1,106 @@
+import { useMemo, useState } from 'react';
+
+import { DashboardVisibilitySheet } from '../../../performance/components/DashboardVisibilitySheet';
+import { EvaluationDashboard } from '../../../performance/components/dashboard/EvaluationDashboard';
+import {
+  loadDashboardVisibility,
+  recordDashboardVisibilityEvent,
+  saveDashboardVisibility,
+} from '../../../performance/data/dashboard-visibility';
+import type { ViewerIds } from '../../../performance/rules/dashboard';
+import {
+  buildSavedEvent,
+  type DashboardProfile,
+  type DashboardVisibilityConfig,
+} from '../../../performance/rules/dashboard-visibility';
+import { EMPLOYEES, findEmployee } from '../../data/employees';
+import { massDashboardData } from '../../rules/dashboard-data';
+import { todayIso } from '../../rules/format';
+import { applyFilters, emptyDashboardFilters, filterCount, type DashboardFilters } from '../../rules/tracking';
+import type { MassEvaluation } from '../../types';
+import { DashboardFiltersSheet } from './DashboardFiltersSheet';
+
+/* Na Massa o colaborador não vê o dashboard (`trackingSections`) · o controle de
+   visualização só lista admin e gestor. */
+const MASS_PROFILES: readonly DashboardProfile[] = ['admin', 'leader'];
+
+interface MassDashboardProps {
+  evaluation: MassEvaluation;
+  viewer: Extract<DashboardProfile, 'admin' | 'leader'>;
+  viewerIds: ViewerIds;
+  canConfigure: boolean;
+}
+
+/**
+ * Aba Dashboard da Massa no dashboard único de Desempenho · o `EvaluationDashboard`
+ * da Formal com os dados do adaptador. Os filtros da Massa recortam as relações
+ * antes do adaptador, então valem para todos os blocos. A configuração de
+ * visibilidade é desta avaliação, como na Formal.
+ */
+export function MassDashboard({ evaluation, viewer, viewerIds, canConfigure }: MassDashboardProps) {
+  const [today] = useState(todayIso);
+  const [filters, setFilters] = useState<DashboardFilters>(emptyDashboardFilters);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [visibility, setVisibility] = useState<DashboardVisibilityConfig>(() => loadDashboardVisibility(evaluation.id));
+  const [draft, setDraft] = useState<DashboardVisibilityConfig>(visibility);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+
+  const data = useMemo(
+    () => massDashboardData(applyFilters(evaluation, filters, findEmployee), EMPLOYEES, viewerIds, today),
+    [evaluation, filters, viewerIds, today],
+  );
+
+  function openSettings() {
+    setDraft(visibility);
+    setSettingsOpen(true);
+  }
+
+  function saveSettings() {
+    recordDashboardVisibilityEvent(buildSavedEvent(evaluation.id, visibility, draft));
+    saveDashboardVisibility(evaluation.id, draft);
+    setVisibility(draft);
+    setSettingsOpen(false);
+  }
+
+  return (
+    <>
+      {/* `key` prefixada pelo mesmo motivo da Formal · irmãos que trocam com o perfil. */}
+      <EvaluationDashboard
+        key={`dashboard-${viewer}`}
+        viewer={viewer}
+        config={visibility}
+        data={data}
+        viewerIds={viewerIds}
+        today={today}
+        onConfigure={canConfigure ? openSettings : undefined}
+        onOpenFilters={() => setFiltersOpen(true)}
+        activeFilterCount={filterCount(filters)}
+      />
+      {canConfigure && (
+        <DashboardVisibilitySheet
+          key={`settings-${viewer}`}
+          defaultProfile={viewer}
+          profiles={MASS_PROFILES}
+          capabilities={data.capabilities}
+          open={settingsOpen}
+          saved={visibility}
+          draft={draft}
+          onDraftChange={setDraft}
+          onSave={saveSettings}
+          onClose={() => setSettingsOpen(false)}
+        />
+      )}
+      {filtersOpen && (
+        <DashboardFiltersSheet
+          evaluation={evaluation}
+          applied={filters}
+          onApply={(next) => {
+            setFilters(next);
+            setFiltersOpen(false);
+          }}
+          onClose={() => setFiltersOpen(false)}
+        />
+      )}
+    </>
+  );
+}
