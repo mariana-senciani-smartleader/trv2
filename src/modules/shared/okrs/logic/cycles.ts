@@ -134,6 +134,43 @@ export function getCycleStartMonthWindow(referenceEndDate: string): { from: Date
   return { from: firstEligible, to };
 }
 
+/**
+ * Durações que a empresa pode configurar para um ciclo (card OKR V2 · Criação de
+ * Ciclo). A lista já aparecia escrita por extenso em dois comentários desta
+ * mesma regra · aqui ela deixa de ser prosa e passa a ser o que a tela oferece.
+ *
+ * Não é enum de banco nem campo do ciclo: o ciclo guarda datas, e a duração é só
+ * o caminho mais curto até elas. Duas empresas com "Trimestral" guardam o mesmo
+ * que quem escolheu os três meses na mão.
+ */
+export const CYCLE_DURATIONS: ReadonlyArray<{ label: string; months: number }> = [
+  { label: 'Mensal', months: 1 },
+  { label: 'Bimestral', months: 2 },
+  { label: 'Trimestral', months: 3 },
+  { label: 'Quadrimestral', months: 4 },
+  { label: 'Semestral', months: 6 },
+  { label: 'Anual', months: 12 },
+];
+
+/**
+ * Período de um ciclo de `months` meses a partir de `start` · do dia 1 ao ÚLTIMO
+ * dia do último mês, que é a forma que a regra de meses redondos exige.
+ *
+ * O fim sai de `new Date(ano, mês + months, 0)`: o dia 0 do mês seguinte ao último
+ * é o último dia dele. Fevereiro bissexto e a virada de ano saem certos daí, sem
+ * tabela de dias nem condicional de ano.
+ */
+export function cycleRangeFromDuration(
+  start: Date,
+  months: number,
+): { start: Date; end: Date } {
+  const primeiro = new Date(start.getFullYear(), start.getMonth(), 1);
+  return {
+    start: primeiro,
+    end: new Date(primeiro.getFullYear(), primeiro.getMonth() + months, 0),
+  };
+}
+
 /** Data pt-BR a partir de um timestamp · usada nas mensagens de validação. */
 function formatDate(ms: number): string {
   return new Date(ms).toLocaleDateString('pt-BR');

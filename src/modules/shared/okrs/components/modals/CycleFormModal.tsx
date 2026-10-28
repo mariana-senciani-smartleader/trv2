@@ -4,6 +4,8 @@ import { useMetas } from '../../../../../hooks/useMetas';
 import SiaTextarea from '../SiaTextarea';
 import type { Cycle } from '../../types';
 import {
+  CYCLE_DURATIONS,
+  cycleRangeFromDuration,
   getAdjustmentDeadline,
   getCycleStartMonthWindow,
   validateCycleDates,
@@ -95,6 +97,24 @@ function CycleFormBody({
       `que segue ajustável até ${formatDateBR(adjustmentEnd.toISOString())}.`
     );
   }, [mode, referenceCycle, period.start, startWindow]);
+  /* Atalhos de duração · a dica do campo já promete "na duração que sua empresa
+     usa", e a lista de durações já existia escrita por extenso nos comentários da
+     regra. Aqui ela vira o caminho curto: um clique monta o trimestre inteiro em
+     vez de dois cliques achando abril e junho na grade.
+
+     Ancoram no sucessor CONTÍGUO (o dia seguinte ao fim do anterior), que é onde o
+     ciclo novo cai por padrão. Quem quer ANTECIPAR o início escolhe os meses na
+     mão · é o caso raro, e deixar o atalho segui-lo faria a lista mudar de
+     significado a cada clique na grade. Editando, a âncora é o início que o ciclo
+     já tem, então o atalho troca a duração sem mover a largada. */
+  const durationPresets = useMemo(() => {
+    const inicio = startWindow?.to ?? period.start ?? new Date();
+    return CYCLE_DURATIONS.map(({ label, months }) => ({
+      label,
+      getRange: () => cycleRangeFromDuration(inicio, months),
+    }));
+  }, [startWindow, period.start]);
+
   /* Histórico de versões · cada edição salva empilha o estado prévio. A versão atual
      (estado vivo) é a quantidade de versões anteriores + 1. */
   const priorVersions = editing?.versions ?? [];
@@ -168,6 +188,7 @@ function CycleFormBody({
         value={period}
         minDate={startWindow?.from}
         startRange={startWindow}
+        presets={durationPresets}
         onChange={next => {
           setPeriod(next);
           setError(null);
