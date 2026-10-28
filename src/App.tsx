@@ -4,6 +4,7 @@ import AppShell from './components/layout/AppShellConnector';
 import SuperAdminShell from './components/layout/superadmin/SuperAdminShell';
 import InicioModule from './modules/shared/inicio';
 import HierarquiaModule from './modules/shared/hierarquia';
+import GoalsModule from './modules/shared/goals';
 import ProfileModule from './modules/shared/profile';
 import TeamModule from './modules/shared/team';
 import TurnoverModule from './modules/shared/turnover';
@@ -42,6 +43,7 @@ import { useNavigation } from './hooks/useNavigation';
  * é a outra metade: sem ela todo mundo insere no fim e volta a colidir. */
 const REAL_ROOTS = new Set([
   'feedback',
+  'goals',
   'home',
   'onboarding',
   'org-chart',
@@ -105,6 +107,8 @@ function ModuleRoutes() {
       <Route path="/" element={<Navigate to="/home" replace />} />
       <Route path="/home" element={<InicioModule />} />
       <Route path="/org-chart" element={<HierarquiaModule />} />
+      {/* Metas · abas e sub-rotas resolvidas dentro do módulo. */}
+      <Route path="/goals/*" element={<GoalsModule />} />
       <Route path="/team/employees" element={<TeamModule />} />
       <Route path="/team/turnover" element={<TurnoverModule />} />
       <Route path="/team/org-chart" element={<HierarquiaModule />} />
