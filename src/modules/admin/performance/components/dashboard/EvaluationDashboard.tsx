@@ -299,7 +299,6 @@ export function EvaluationDashboard({
       )}
 
       {progressKpis.length > 0 && <KpiCards items={progressKpis} label="Andamento do ciclo" />}
-      {resultKpis.length > 0 && <KpiCards items={resultKpis} label="Resultados do ciclo" />}
 
       {(showDonut || showPace || showPending) && (
         <div className={styles.row}>
@@ -329,6 +328,9 @@ export function EvaluationDashboard({
           )}
         </div>
       )}
+
+      {/* Resultados abaixo do andamento: primeiro como o ciclo anda, depois o que ele entrega. */}
+      {resultKpis.length > 0 && <KpiCards items={resultKpis} label="Resultados do ciclo" />}
 
       {showSteps && <StepProgressCard steps={scope.steps} canRemind={isAdmin} />}
 
