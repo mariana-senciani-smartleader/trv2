@@ -20,6 +20,7 @@ import FeedbackModule from './modules/shared/feedback';
 import PdiModule from './modules/collaborator/pdi';
 import MarketplaceModule from './modules/collaborator/marketplace';
 import AdminMarketplaceModule from './modules/admin/marketplace';
+import SetupModule from './modules/admin/setup';
 import { LoginPage } from './modules/shared/auth';
 import WhiteboardWelcomeModal from './components/devmode/WhiteboardWelcomeModal';
 import DevFloatingBar from './components/devmode/DevFloatingBar';
@@ -110,6 +111,13 @@ function PotentialRoute() {
   return <InicioModule />;
 }
 
+/* Setup · só o admin. Fora do registry de navegação: no legado ele abre pelo
+   avatar, não pelo menu lateral, e aqui também. */
+function SetupRoute() {
+  const { currentProfile } = useProfile();
+  return currentProfile === 'admin' ? <SetupModule /> : <Navigate to="/home" replace />;
+}
+
 /* Roteador de módulos · compartilhado pelo AppShell e pelo SuperAdminShell. */
 function ModuleRoutes() {
   return (
@@ -134,6 +142,7 @@ function ModuleRoutes() {
       {/* Feedback · todos os perfis, abas do menu de cada um (módulo único, um assunto por pasta). */}
       <Route path="/feedback/*" element={<FeedbackModule />} />
       <Route path="/gamification/marketplace" element={<MarketplaceRoute />} />
+      <Route path="/setup/*" element={<SetupRoute />} />
       {PLACEHOLDER_PATHS.map((path) => (
         <Route key={path} path={path} element={<InicioModule />} />
       ))}

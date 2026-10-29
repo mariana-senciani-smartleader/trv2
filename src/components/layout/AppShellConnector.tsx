@@ -1,6 +1,7 @@
 import { type CSSProperties, type ReactNode, useCallback, useState } from 'react';
 import {
   Compass,
+  GraduationCap,
   Key,
   LogOut,
   Settings,
@@ -208,7 +209,12 @@ export default function AppShellConnector({
   const avatarSecondaryItems = [
     /* Configuração da empresa · só admin (aparência global + padrões). */
     ...(currentProfile === 'admin'
-      ? [{ label: 'Configurações da Organização', icon: <Settings />, onClick: () => setCompanySettingsOpen(true) }]
+      ? [
+          { label: 'Configurações da Organização', icon: <Settings />, onClick: () => setCompanySettingsOpen(true) },
+          /* Setup do legado · só Escolaridade migrou. Rota fora do registry de
+             navegação (não é item do menu lateral), por isso `navigate` direto. */
+          { label: 'Escolaridade', icon: <GraduationCap />, onClick: () => navigate('/setup/education') },
+        ]
       : []),
     {
       label: 'Minhas Preferências',
