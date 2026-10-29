@@ -90,6 +90,10 @@
   max-width: 100%;
 }
 
+.toolbarPush {
+  margin-left: auto;
+}
+
 .toolbarSelect {
   width: 220px;
   max-width: 100%;
@@ -630,4 +634,50 @@ button.legendRow:focus-visible {
 .historySelect {
   width: min(420px, 100%);
   margin-left: auto;
+}
+
+/* ---- Pendências no ciclo · lista (sem cabeçalho de colunas), como na produção ---- */
+.pendingList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pendingRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+  padding: var(--sl-spacing-lg) 0;
+  border-bottom: 1px solid var(--sl-border-secondary);
+}
+
+.pendingRow:last-child {
+  border-bottom: 0;
+}
+
+.pendingRow > .person {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.pendingMeta {
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}
+
+/* Coluna da ação com largura fixa · os botões alinham entre as linhas. */
+.pendingAction {
+  display: flex;
+  justify-content: flex-end;
+  min-width: 112px;
+}
+
+.pendingPagination {
+  padding-top: var(--sl-spacing-lg);
+}
+
+.pendingEmpty {
+  padding: var(--sl-spacing-xl) 0;
 }
