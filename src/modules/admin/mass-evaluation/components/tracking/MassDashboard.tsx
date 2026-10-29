@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { ContentContainer } from '@smartleader/ui';
 
 import { DashboardVisibilitySheet } from '../../../performance/components/DashboardVisibilitySheet';
 import { EvaluationDashboard } from '../../../performance/components/dashboard/EvaluationDashboard';
@@ -87,18 +88,21 @@ export function MassDashboard({ evaluation, viewer, viewerIds, canConfigure }: M
 
   return (
     <>
-      {/* `key` prefixada pelo mesmo motivo da Formal · irmãos que trocam com o perfil. */}
-      <EvaluationDashboard
-        key={`dashboard-${viewer}`}
-        viewer={viewer}
-        config={visibility}
-        data={data}
-        viewerIds={viewerIds}
-        today={today}
-        onConfigure={canConfigure ? openSettings : undefined}
-        onOpenFilters={() => setFiltersOpen(true)}
-        activeFilterCount={filterCount(filters)}
-      />
+      {/* Dentro do container, como na Formal: os blocos não ficam soltos no fundo da página. */}
+      <ContentContainer>
+        {/* `key` prefixada pelo mesmo motivo da Formal · irmãos que trocam com o perfil. */}
+        <EvaluationDashboard
+          key={`dashboard-${viewer}`}
+          viewer={viewer}
+          config={visibility}
+          data={data}
+          viewerIds={viewerIds}
+          today={today}
+          onConfigure={canConfigure ? openSettings : undefined}
+          onOpenFilters={() => setFiltersOpen(true)}
+          activeFilterCount={filterCount(filters)}
+        />
+      </ContentContainer>
       {canConfigure && (
         <DashboardVisibilitySheet
           key={`settings-${viewer}`}
