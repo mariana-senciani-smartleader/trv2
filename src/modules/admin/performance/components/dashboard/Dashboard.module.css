@@ -345,7 +345,9 @@ button.legendRow:focus-visible {
   color: var(--sl-text-tertiary);
 }
 
+/* Respiro dobrado entre "N de M finalizadas" e o gráfico · o gap do card + o mesmo valor. */
 .trendHead {
+  margin-top: var(--sl-spacing-xl);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
