@@ -1,15 +1,21 @@
-import { Link, Navigate, useSearchParams } from 'react-router';
-import { EmptyState, FeaturedIcon, Icon, type FeaturedIconVariant, type IconName } from '@smartleader/ui';
-import { ToastProvider } from '../../../../../components/Toast/ToastProvider';
-import { REPORT_COMPETENCIES, REPORT_EVALUATIONS, REPORT_PEOPLE, REPORT_SIGNATURES } from '../../data/reports';
-import { VIEWER_IDS } from '../../data/dashboard';
-import { evaluationReportPath, evaluationResultsPath } from '../../paths';
+import {
+  Badge,
+  EmptyState,
+  FeaturedIcon,
+  Icon,
+  type BadgeColor,
+  type FeaturedIconVariant,
+  type IconName,
+} from '@smartleader/ui';
 import type { DashboardProfile } from '../../rules/dashboard-visibility';
-import { REPORT_ACCESS, inLeaderScope, reportsFor, showsAccessTag, type ReportId } from '../../rules/reports';
-import { AuditReport } from './AuditReport';
-import { EvaluationsReport } from './EvaluationsReport';
-import { AccessTag } from './ReportShell';
-import { CompetencyResultsReport, GroupingResultsReport, SignaturesReport } from './ResultsReports';
+import {
+  AUDIENCE_LABELS,
+  REPORT_ACCESS,
+  reportsFor,
+  showsAccessTag,
+  type ReportAudience,
+  type ReportId,
+} from '../../rules/reports';
 import styles from './EvaluationReports.module.css';
 
 interface CatalogEntry {
@@ -71,61 +77,42 @@ const CATALOG: Record<ReportId, CatalogEntry> = {
 };
 
 interface EvaluationReportsProps {
-  evaluationId: string;
   viewer: DashboardProfile;
-  /** Relatório aberto (`…/results/reports/{relatório}`) · sem ele, o catálogo. */
-  reportId?: ReportId;
+}
+
+const AUDIENCE_COLORS: Record<ReportAudience, BadgeColor> = {
+  master: 'purple',
+  common: 'brand',
+  leader: 'gray',
+};
+
+/** "Quem acessa:" com uma tag por perfil · só o Admin Master vê (`showsAccessTag`). */
+function AccessTag({ audience }: { audience: readonly ReportAudience[] }) {
+  return (
+    <span className={styles.audience}>
+      <span className={styles.audienceLabel}>
+        <Icon name="shield-tick" size={14} />
+        Quem acessa:
+      </span>
+      {audience.map((item) => (
+        <Badge key={item} size="sm" color={AUDIENCE_COLORS[item]}>
+          {AUDIENCE_LABELS[item]}
+        </Badge>
+      ))}
+    </span>
+  );
 }
 
 /**
  * Resultados > Relatórios da Avaliação Formal (`ReportsCatalog.vue`) · o
- * catálogo de relatórios do perfil e, com um relatório na URL, a página dele
- * (tabela, filtros no topo e Exportar). O relatório tem URL própria porque o
- * roteamento do Nutshell vem da URL; na produção ele troca no mesmo lugar.
+ * catálogo de relatórios do perfil, com o que cada um contém e quem acessa. O
+ * mock vai até aqui: os relatórios não abrem (selo "Em breve" no lugar do
+ * chevron, como no `ReportList`).
  */
-export function EvaluationReports({ evaluationId, viewer, reportId }: EvaluationReportsProps) {
+export function EvaluationReports({ viewer }: EvaluationReportsProps) {
   /* Mock: o ciclo libera competências para o líder (`leader_can_see_competencies`). */
   const available = reportsFor({ viewer, leaderCanSeeCompetencies: true });
   const showAccessTag = showsAccessTag(viewer);
-  /* Catálogo e relatórios mantêm o "Visualizar como" (`?view`) da página. */
-  const [searchParams] = useSearchParams();
-  const search = searchParams.toString();
-  const backTo = { pathname: evaluationResultsPath(evaluationId, 'reports'), search };
-
-  /* Relatório fora do catálogo do perfil volta para o catálogo, mantendo o "Visualizar como". */
-  if (reportId && !available.includes(reportId)) {
-    return <Navigate to={backTo} replace />;
-  }
-
-  if (reportId) {
-    /* O líder vê as avaliações da própria hierarquia (as que fez e as dos liderados). */
-    const rows =
-      viewer === 'leader'
-        ? REPORT_EVALUATIONS.filter(
-            (row) =>
-              row.evaluator.id === VIEWER_IDS.leader || inLeaderScope(row.evaluated, VIEWER_IDS.leader, REPORT_PEOPLE),
-          )
-        : REPORT_EVALUATIONS;
-    const common = { backTo, showAccessTag };
-    return (
-      <ToastProvider>
-        {(reportId === 'evaluations' || reportId === 'progress') && (
-          <EvaluationsReport key={reportId} mode={reportId} rows={rows} isAdmin={viewer === 'admin'} {...common} />
-        )}
-        {reportId === 'grouping-results' && <GroupingResultsReport rows={rows} {...common} />}
-        {reportId === 'competencies' && <CompetencyResultsReport competencies={REPORT_COMPETENCIES} {...common} />}
-        {reportId === 'signatures' && (
-          <SignaturesReport
-            signatures={REPORT_SIGNATURES.filter((row) =>
-              rows.some((evaluation) => evaluation.evaluated.id === row.evaluated.id),
-            )}
-            {...common}
-          />
-        )}
-        {reportId === 'audit' && <AuditReport {...common} />}
-      </ToastProvider>
-    );
-  }
 
   return (
     <section aria-labelledby="evaluation-reports-title" className={styles.section}>
@@ -150,21 +137,19 @@ export function EvaluationReports({ evaluationId, viewer, reportId }: Evaluation
           {available.map((id) => {
             const report = CATALOG[id];
             return (
-              <li key={id}>
-                <Link to={{ pathname: evaluationReportPath(evaluationId, id), search }} className={styles.card}>
-                  <FeaturedIcon shape="circle" variant={report.tone}>
-                    <Icon name={report.icon} size={20} />
-                  </FeaturedIcon>
-                  <span className={styles.body}>
-                    <span className={styles.cardTitle}>{report.title}</span>
-                    <span className={styles.description}>{report.description}</span>
-                    <span className={styles.contents}>Contém: {report.contents}</span>
-                    {showAccessTag && <AccessTag audience={REPORT_ACCESS[id]} />}
-                  </span>
-                  <span className={styles.chevron} aria-hidden="true">
-                    <Icon name="chevron-right" size={20} />
-                  </span>
-                </Link>
+              <li key={id} className={styles.card}>
+                <FeaturedIcon shape="circle" variant={report.tone}>
+                  <Icon name={report.icon} size={20} />
+                </FeaturedIcon>
+                <span className={styles.body}>
+                  <span className={styles.cardTitle}>{report.title}</span>
+                  <span className={styles.description}>{report.description}</span>
+                  <span className={styles.contents}>Contém: {report.contents}</span>
+                  {showAccessTag && <AccessTag audience={REPORT_ACCESS[id]} />}
+                </span>
+                <Badge color="gray" type="pill-color" size="sm">
+                  Em breve
+                </Badge>
               </li>
             );
           })}

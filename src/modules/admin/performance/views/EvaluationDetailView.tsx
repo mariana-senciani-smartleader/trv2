@@ -34,7 +34,6 @@ import {
   type DashboardProfile,
   type DashboardVisibilityConfig,
 } from '../rules/dashboard-visibility';
-import { parseReportId } from '../rules/reports';
 import styles from '../PerformanceModule.module.css';
 
 const VIEW_PARAM = 'view';
@@ -128,12 +127,7 @@ export default function EvaluationDetailView({ viewer: fixedViewer }: { viewer?:
   const [sectionParam, tabParam, extra] = rest.split('/').filter(Boolean);
   const section = parseEvaluationSection(sectionParam);
   const tab = section === 'results' ? parseResultsTab(tabParam) : undefined;
-  /* `results/reports/{relatório}` abre um relatório da Central; o resto não tem 3º segmento. */
-  const reportId = tab === 'reports' ? parseReportId(extra) : undefined;
-  const invalid =
-    !section ||
-    (extra !== undefined && !reportId) ||
-    (section === 'results' ? !tab : tabParam !== undefined);
+  const invalid = !section || extra !== undefined || (section === 'results' ? !tab : tabParam !== undefined);
   if (invalid) return <Navigate to={evaluationResultsPath(evaluation.id)} replace />;
 
   const viewer: DashboardProfile =
@@ -205,7 +199,7 @@ export default function EvaluationDetailView({ viewer: fixedViewer }: { viewer?:
                 canConfigure={canConfigureDashboard(currentProfile)}
               />
             ) : (
-              <EvaluationReports evaluationId={evaluation.id} viewer={viewer} reportId={reportId} />
+              <EvaluationReports viewer={viewer} />
             )}
           </SubHeader>
         ) : (
