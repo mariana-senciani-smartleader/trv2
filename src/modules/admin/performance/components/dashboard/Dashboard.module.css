@@ -182,9 +182,10 @@
   align-items: center;
   gap: var(--sl-spacing-md);
   font-family: var(--sl-font-family-display);
-  font-size: var(--sl-text-xl);
+  /* Número em destaque, como na produção · 30px. */
+  font-size: var(--sl-display-sm);
   font-weight: var(--sl-font-semibold);
-  line-height: 30px;
+  line-height: 38px;
   color: var(--sl-text-primary);
 }
 
@@ -360,7 +361,16 @@ button.legendRow:focus-visible {
 }
 
 /* 120px = altura útil das barras de tendência. */
+/* Setas dos períodos nas pontas, centradas na altura das barras. */
+.trendRow {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+}
+
 .trend {
+  flex: 1 1 auto;
+  min-width: 0;
   display: flex;
   align-items: flex-end;
   gap: var(--sl-spacing-xl);

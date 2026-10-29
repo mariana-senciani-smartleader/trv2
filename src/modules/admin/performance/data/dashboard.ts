@@ -373,11 +373,15 @@ const DASHBOARD: EvaluationDashboardData = {
     },
   },
   trend: {
+    /* Sete semanas do ciclo · o gráfico mostra quatro por vez e as setas andam pelos períodos. */
     week: [
-      { label: '15/09', cumulativePercent: 8, cumulative: 4, added: 4 },
-      { label: '22/09', cumulativePercent: 21, cumulative: 11, added: 7 },
-      { label: '29/09', cumulativePercent: 38, cumulative: 20, added: 9 },
-      { label: '06/10', cumulativePercent: 56, cumulative: 29, added: 9 },
+      { label: '15/09', cumulativePercent: 4, cumulative: 2, added: 2 },
+      { label: '22/09', cumulativePercent: 10, cumulative: 5, added: 3 },
+      { label: '29/09', cumulativePercent: 17, cumulative: 9, added: 4 },
+      { label: '06/10', cumulativePercent: 27, cumulative: 14, added: 5 },
+      { label: '13/10', cumulativePercent: 38, cumulative: 20, added: 6 },
+      { label: '20/10', cumulativePercent: 48, cumulative: 25, added: 5 },
+      { label: '27/10', cumulativePercent: 56, cumulative: 29, added: 4 },
     ],
     month: [
       { label: 'set/26', cumulativePercent: 38, cumulative: 20, added: 20 },
