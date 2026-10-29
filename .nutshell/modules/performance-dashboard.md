@@ -79,7 +79,7 @@ O bloco virou "Comparativo entre segmentos". Além do segmento filtrado contra a
 - **Do melhor ao pior**, com barra, resultado e diferença para a empresa em pp. Mostra 8 grupos e "Mostrar todos os N grupos".
 - **Anonimização (US-05):** grupo com menos de 3 avaliados (`MIN_GROUP_SIZE`) não entra no ranking. Os pequenos viram uma nota só com a contagem, sem nomes; listar 31 cargos poluía mais do que informava.
 - **Escolhido em vez de "Segmento A vs Segmento B"** montado à mão: dois filtros na mesma página repetiriam o problema do controle local, e quem compara quer achar onde está o problema, o que o ranking entrega sem montar nada.
-- **Backlog:** fora do critério da US-04 (bater com o PDF consolidado, que não tem ranking). Sugestão registrada: US nova no Épico 2.
+- **Backlog:** fora do critério da US-04 (bater com o PDF consolidado, que não tem ranking). Virou a US-10 no Épico 2 (17tt2gkarh4), sexta na ordem de desenvolvimento, depois da US-05.
 - Contrato: `SegmentComparison.groups: Record<ComparisonDimension, SegmentGroupResult[]>`; a Formal segue com `segmentComparison: null` (bloco escondido).
 
 ## Ordem dos blocos (29/10/2026, decisão do Raphael)
