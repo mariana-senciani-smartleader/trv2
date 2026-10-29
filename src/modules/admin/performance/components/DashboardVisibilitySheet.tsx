@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, Select, Sheet, Toggle } from '@smartleader/ui';
+import { Alert, Button, Select, Sheet, Toggle } from '@smartleader/ui';
 import {
   ALL_CAPABILITIES,
   DASHBOARD_PROFILES,
@@ -8,6 +8,7 @@ import {
   changedProfiles,
   isToggledOn,
   parseDashboardProfile,
+  sameVisibility,
   setBlockVisibility,
   type DashboardCapabilities,
   type DashboardProfile,
@@ -15,8 +16,17 @@ import {
 } from '../rules/dashboard-visibility';
 import styles from './DashboardVisibilitySheet.module.css';
 
+/**
+ * `global`: o padrão do módulo, no Configurações da lista de avaliações.
+ * `evaluation`: a exceção da avaliação aberta, que nasce do padrão.
+ */
+type SheetScope =
+  | { kind: 'global'; exceptionCount: number }
+  | { kind: 'evaluation'; globalConfig: DashboardVisibilityConfig };
+
 export interface DashboardVisibilitySheetProps {
   open: boolean;
+  scope: SheetScope;
   /** Perfil selecionado ao montar · o que está em "Visualizar como" na dashboard. */
   defaultProfile?: DashboardProfile;
   /** Perfis que veem a dashboard neste módulo · na Massa o colaborador não vê. */
@@ -32,14 +42,62 @@ export interface DashboardVisibilitySheetProps {
   onClose: () => void;
 }
 
+const DESCRIPTIONS: Record<SheetScope['kind'], string> = {
+  global:
+    'Escolha quais blocos cada perfil vê na dashboard das avaliações. É o padrão de todas; uma avaliação pode ter uma exceção.',
+  evaluation:
+    'Escolha quais blocos cada perfil vê na dashboard desta avaliação. Começa com o padrão das avaliações; salvar diferente cria uma exceção.',
+};
+
+/** Aviso do topo · no global, quantas avaliações não seguem o padrão; na avaliação, se ela segue ou é exceção. */
+function ScopeNotice({ scope, draft, onRestore }: { scope: SheetScope; draft: DashboardVisibilityConfig; onRestore: () => void }) {
+  if (scope.kind === 'global') {
+    if (scope.exceptionCount === 0) return null;
+    const many = scope.exceptionCount > 1;
+    return (
+      <Alert
+        color="gray"
+        size="full-width"
+        title={`${scope.exceptionCount} ${many ? 'avaliações têm exceção' : 'avaliação tem exceção'}`}
+        description={`${many ? 'Elas mantêm a configuração própria' : 'Ela mantém a configuração própria'}. As demais seguem este padrão.`}
+      />
+    );
+  }
+  if (sameVisibility(draft, scope.globalConfig)) {
+    return (
+      <Alert
+        color="gray"
+        size="full-width"
+        title="Segue o padrão das avaliações"
+        description="Mudanças no Configurações da lista de avaliações valem aqui também."
+      />
+    );
+  }
+  return (
+    <Alert
+      color="brand"
+      size="full-width"
+      title="Exceção desta avaliação"
+      description="Esta avaliação não segue o padrão das avaliações, e mudanças no padrão não chegam aqui."
+      actions={
+        <Button size="sm" variant="secondary" onClick={onRestore}>
+          Restaurar padrão
+        </Button>
+      }
+    />
+  );
+}
+
 /**
  * Controle de visualização da dashboard (task 86ac49jh7) · estrutura do painel
  * "Configurações" dos relatórios do Smartleader atual (seletor de perfil + blocos
- * com sub-itens) sobre o `Sheet` do DS. A configuração é da avaliação aberta. O
- * rascunho vale para os três perfis e só vira configuração no Salvar; fechar descarta.
+ * com sub-itens) sobre o `Sheet` do DS. Serve ao padrão global do módulo e à
+ * exceção de uma avaliação (`scope`). O rascunho vale para os três perfis e só
+ * vira configuração no Salvar; fechar descarta.
  */
 export function DashboardVisibilitySheet({
   open,
+  scope,
   defaultProfile = 'admin',
   profiles = DASHBOARD_PROFILES,
   capabilities = ALL_CAPABILITIES,
@@ -68,7 +126,7 @@ export function DashboardVisibilitySheet({
       onClose={onClose}
       size="lg"
       title="Controle de visualização da dashboard"
-      description="Escolha quais blocos cada perfil vê na dashboard desta avaliação."
+      description={DESCRIPTIONS[scope.kind]}
       actions={
         <>
           <Button variant="secondary" onClick={onClose}>
@@ -81,6 +139,11 @@ export function DashboardVisibilitySheet({
       }
     >
       <div className={styles.body}>
+        <ScopeNotice
+          scope={scope}
+          draft={draft}
+          onRestore={() => scope.kind === 'evaluation' && onDraftChange(scope.globalConfig)}
+        />
         <Select
           id="dashboard-visibility-profile"
           label="Selecione o perfil"

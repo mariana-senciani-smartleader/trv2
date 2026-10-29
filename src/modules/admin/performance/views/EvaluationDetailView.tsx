@@ -9,6 +9,7 @@ import { EvaluationReports } from '../components/reports/EvaluationReports';
 import { getEvaluationDashboard } from '../data/dashboard';
 import {
   loadDashboardVisibility,
+  loadGlobalDashboardVisibility,
   recordDashboardVisibilityEvent,
   saveDashboardVisibility,
 } from '../data/dashboard-visibility';
@@ -41,12 +42,13 @@ interface OverviewTabProps {
 }
 
 /**
- * Resultados > Overview com a configuração de visibilidade DESTA avaliação (cada
- * ciclo tem a sua). O botão Configurações da dashboard abre o painel direto; o
- * rascunho nasce do salvo a cada abertura e o salvo vale na hora pra dashboard.
+ * Resultados > Overview com a visibilidade DESTA avaliação: o padrão global da
+ * Formal (Configurações da lista) ou a exceção salva aqui. O botão Configurações
+ * da dashboard abre o painel direto; o rascunho nasce do salvo a cada abertura e
+ * o salvo vale na hora pra dashboard.
  */
 function OverviewTab({ evaluationId, viewer, today, canConfigure }: OverviewTabProps) {
-  const [visibility, setVisibility] = useState<DashboardVisibilityConfig>(() => loadDashboardVisibility(evaluationId));
+  const [visibility, setVisibility] = useState<DashboardVisibilityConfig>(() => loadDashboardVisibility('formal', evaluationId));
   const [draft, setDraft] = useState<DashboardVisibilityConfig>(visibility);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const data = useMemo(() => getEvaluationDashboard(evaluationId), [evaluationId]);
@@ -57,8 +59,8 @@ function OverviewTab({ evaluationId, viewer, today, canConfigure }: OverviewTabP
   }
 
   function saveSettings() {
-    recordDashboardVisibilityEvent(buildSavedEvent(evaluationId, visibility, draft));
-    saveDashboardVisibility(evaluationId, draft);
+    recordDashboardVisibilityEvent(buildSavedEvent('formal', evaluationId, visibility, draft));
+    saveDashboardVisibility('formal', evaluationId, draft);
     setVisibility(draft);
     setSettingsOpen(false);
   }
@@ -81,6 +83,7 @@ function OverviewTab({ evaluationId, viewer, today, canConfigure }: OverviewTabP
         <DashboardVisibilitySheet
           key={`settings-${viewer}`}
           defaultProfile={viewer}
+          scope={{ kind: 'evaluation', globalConfig: loadGlobalDashboardVisibility('formal') }}
           capabilities={data.capabilities}
           open={settingsOpen}
           saved={visibility}

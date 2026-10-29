@@ -4,6 +4,7 @@ import { DashboardVisibilitySheet } from '../../../performance/components/Dashbo
 import { EvaluationDashboard } from '../../../performance/components/dashboard/EvaluationDashboard';
 import {
   loadDashboardVisibility,
+  loadGlobalDashboardVisibility,
   recordDashboardVisibilityEvent,
   saveDashboardVisibility,
 } from '../../../performance/data/dashboard-visibility';
@@ -15,7 +16,12 @@ import {
 } from '../../../performance/rules/dashboard-visibility';
 import { EMPLOYEES, findEmployee } from '../../data/employees';
 import { useMassEvaluations } from '../../hooks/useMassEvaluations';
-import { finishedCyclesOf, massDashboardData, previousCycleOf } from '../../rules/dashboard-data';
+import {
+  MASS_DASHBOARD_PROFILES,
+  finishedCyclesOf,
+  massDashboardData,
+  previousCycleOf,
+} from '../../rules/dashboard-data';
 import { todayIso } from '../../rules/format';
 import {
   applyFilters,
@@ -29,7 +35,6 @@ import { DashboardFiltersSheet } from './DashboardFiltersSheet';
 
 /* Na Massa o colaborador não vê o dashboard (`trackingSections`) · o controle de
    visualização só lista admin e gestor. */
-const MASS_PROFILES: readonly DashboardProfile[] = ['admin', 'leader'];
 
 interface MassDashboardProps {
   evaluation: MassEvaluation;
@@ -61,7 +66,7 @@ export function MassDashboard({ evaluation, viewer, viewerIds, canConfigure }: M
   const [today] = useState(todayIso);
   const [filters, setFilters] = useState<DashboardFilters>(emptyDashboardFilters);
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const [visibility, setVisibility] = useState<DashboardVisibilityConfig>(() => loadDashboardVisibility(evaluation.id));
+  const [visibility, setVisibility] = useState<DashboardVisibilityConfig>(() => loadDashboardVisibility('mass', evaluation.id));
   const [draft, setDraft] = useState<DashboardVisibilityConfig>(visibility);
   const [settingsOpen, setSettingsOpen] = useState(false);
 
@@ -92,8 +97,8 @@ export function MassDashboard({ evaluation, viewer, viewerIds, canConfigure }: M
   }
 
   function saveSettings() {
-    recordDashboardVisibilityEvent(buildSavedEvent(evaluation.id, visibility, draft));
-    saveDashboardVisibility(evaluation.id, draft);
+    recordDashboardVisibilityEvent(buildSavedEvent('mass', evaluation.id, visibility, draft));
+    saveDashboardVisibility('mass', evaluation.id, draft);
     setVisibility(draft);
     setSettingsOpen(false);
   }
@@ -117,7 +122,8 @@ export function MassDashboard({ evaluation, viewer, viewerIds, canConfigure }: M
         <DashboardVisibilitySheet
           key={`settings-${viewer}`}
           defaultProfile={viewer}
-          profiles={MASS_PROFILES}
+          profiles={MASS_DASHBOARD_PROFILES}
+          scope={{ kind: 'evaluation', globalConfig: loadGlobalDashboardVisibility('mass') }}
           capabilities={data.capabilities}
           open={settingsOpen}
           saved={visibility}

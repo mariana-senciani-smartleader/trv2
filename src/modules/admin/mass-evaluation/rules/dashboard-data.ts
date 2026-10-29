@@ -16,6 +16,7 @@ import type {
 import { CALIBRATION_BANDS, MIN_GROUP_SIZE } from '../../performance/data/dashboard';
 import { hideResults, isTooSmall } from '../../performance/rules/anonymity';
 import type { ViewerIds } from '../../performance/rules/dashboard';
+import type { DashboardCapabilities, DashboardProfile } from '../../performance/rules/dashboard-visibility';
 import type { Employee, MassEvaluation, Relationship } from '../types';
 import { answersOf } from './answering';
 import { pairStatus, type ProgressStatus } from './metrics';
@@ -29,6 +30,12 @@ import { entityScore, evaluatedScore, pairResult, type Score } from './scoring';
    `capabilities`. */
 
 type Find = (id: string) => Employee | undefined;
+
+/** A Massa tem uma etapa só e não registra desligamento · Progresso por etapa e Desligados não existem. */
+export const MASS_CAPABILITIES: DashboardCapabilities = { steps: false, terminated: false, segments: true };
+
+/** Na Massa o colaborador não vê a dashboard. */
+export const MASS_DASHBOARD_PROFILES: readonly DashboardProfile[] = ['admin', 'leader'];
 
 interface Pair extends Relationship {
   status: ProgressStatus;
@@ -433,7 +440,7 @@ export function massDashboardData(
   const data: EvaluationDashboardData = {
     startDate: evaluation.startDate,
     endDate: evaluation.endDate,
-    capabilities: { steps: false, terminated: false, segments: true },
+    capabilities: MASS_CAPABILITIES,
     evaluators: evaluatorRows(pairs, employees, find),
     scopes: {
       admin: summaryOf(evaluation, pairs),

@@ -325,6 +325,13 @@ export function changedProfiles(saved: DashboardVisibilityConfig, draft: Dashboa
   );
 }
 
+export function sameVisibility(a: DashboardVisibilityConfig, b: DashboardVisibilityConfig): boolean {
+  return changedProfiles(a, b).length === 0;
+}
+
+/** Módulo dono da configuração · Formal e Massa têm padrões globais separados. */
+export type DashboardModule = 'formal' | 'mass';
+
 /** Cenário 3 do card: só o administrador configura a visibilidade da dashboard. */
 export function canConfigureDashboard(profile: ProfileRole): boolean {
   return profile === 'admin';
@@ -333,19 +340,22 @@ export function canConfigureDashboard(profile: ProfileRole): boolean {
 /** Evento de produto ao salvar (DoD do card) · leva ids de bloco, nunca dado pessoal. */
 export interface DashboardVisibilitySavedEvent {
   name: 'performance.dashboard_visibility.saved';
-  /** A configuração é de cada avaliação. */
-  evaluationId: string;
+  module: DashboardModule;
+  /** `null` no padrão global do módulo; o id quando é a exceção de uma avaliação. */
+  evaluationId: string | null;
   changedProfiles: DashboardProfile[];
   hiddenBlockIds: Record<DashboardProfile, string[]>;
 }
 
 export function buildSavedEvent(
-  evaluationId: string,
+  module: DashboardModule,
+  evaluationId: string | null,
   saved: DashboardVisibilityConfig,
   draft: DashboardVisibilityConfig,
 ): DashboardVisibilitySavedEvent {
   return {
     name: 'performance.dashboard_visibility.saved',
+    module,
     evaluationId,
     changedProfiles: changedProfiles(saved, draft),
     hiddenBlockIds: {
