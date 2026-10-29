@@ -1,0 +1,100 @@
+/* Sub-aba Relatórios da Formal · título + subtítulo e a lista de cards da produção. */
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-2xl);
+}
+
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xs);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-lg);
+  font-weight: var(--sl-font-semibold);
+  line-height: 28px;
+  color: var(--sl-text-primary);
+}
+
+.subtitle {
+  margin: 0;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  line-height: 20px;
+  color: var(--sl-text-tertiary);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-lg);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Ícone centralizado na altura do card, texto no meio, "Em breve" na ponta direita. */
+.card {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+  padding: var(--sl-spacing-xl);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+  background-color: var(--sl-bg-secondary);
+}
+
+.body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--sl-spacing-xs);
+  min-width: 0;
+}
+
+.cardTitle {
+  margin: 0;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-semibold);
+  line-height: 24px;
+  color: var(--sl-text-primary);
+}
+
+.description,
+.contents {
+  margin: 0;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  line-height: 20px;
+}
+
+.description {
+  color: var(--sl-text-secondary);
+}
+
+.contents {
+  color: var(--sl-text-tertiary);
+}
+
+.audience {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  margin-top: var(--sl-spacing-sm);
+}
+
+.audienceLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-xs);
+  line-height: 18px;
+  color: var(--sl-text-tertiary);
+}

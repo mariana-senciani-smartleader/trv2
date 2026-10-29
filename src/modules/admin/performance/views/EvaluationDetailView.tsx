@@ -5,6 +5,7 @@ import { useProfile } from '../../../../hooks/useProfile';
 import { DashboardVisibilitySheet } from '../components/DashboardVisibilitySheet';
 import { NotMigrated } from '../components/NotMigrated';
 import { EvaluationDashboard } from '../components/dashboard/EvaluationDashboard';
+import { EvaluationReports } from '../components/reports/EvaluationReports';
 import { getEvaluationDashboard } from '../data/dashboard';
 import {
   loadDashboardVisibility,
@@ -105,7 +106,8 @@ function OverviewTab({ evaluationId, viewer, today, canConfigure }: OverviewTabP
 
 /**
  * Página da avaliação ("Relatórios: {nome}") · `DashboardPage.vue` do legado.
- * Resultados > Overview é a dashboard; o resto abre o aviso de não migrado.
+ * Resultados > Overview é a dashboard e Relatórios é o catálogo da produção; o
+ * resto abre o aviso de não migrado.
  * "Visualizar como" (`?view=leader|collaborator`) mostra a dashboard na visão de
  * cada perfil, com a configuração de visibilidade salva aplicada.
  *
@@ -197,7 +199,7 @@ export default function EvaluationDetailView({ viewer: fixedViewer }: { viewer?:
                 canConfigure={canConfigureDashboard(currentProfile)}
               />
             ) : (
-              <NotMigrated name={RESULTS_TAB_LABELS[tab]} />
+              <EvaluationReports viewer={viewer} />
             )}
           </SubHeader>
         ) : (

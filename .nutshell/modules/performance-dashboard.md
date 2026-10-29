@@ -158,6 +158,7 @@ Base: o Overview da Formal na `main` (`components/dashboard/EvaluationDashboard.
 
 - Abas Avaliado e Avaliador existem nos dois. Na Formal da `main` ainda são "não migrado".
 - Relatórios (Central de Relatórios) só na Formal, e na `main` ainda "não migrado".
+- Formal · Resultados > Relatórios (29/10/2026): mock da sub-aba da produção em `components/reports/EvaluationReports.tsx`, com os 6 relatórios (avaliações, progresso por etapa, resultados por agrupamento, por competência, assinaturas, auditoria), o que cada um contém e quem acessa (Admin Master, Admin Comum, Líder). "Visualizar como" filtra pelo perfil. Abrir cada relatório não foi migrado: o card leva "Em breve" no lugar do chevron, como o `ReportList`. A Massa fica como está (lista simples com "Gerar").
 - Grupos de avaliador (relações) existem nos dois modelos de dados (`EvaluatorGroup` na Massa). O detalhamento por relação não é exclusivo da Formal.
 
 ### Consequência para o modelo
