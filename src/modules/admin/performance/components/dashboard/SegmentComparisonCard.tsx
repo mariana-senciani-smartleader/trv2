@@ -41,7 +41,7 @@ function Row({ label, detail, percent, company, note, emphasis }: RowProps) {
       {note ? (
         <span className={styles.segmentNote}>{note}</span>
       ) : (
-        <ProgressBar value={percent ?? 0} size="sm" label={`${label}: ${formatAveragePercent(percent)}`} />
+        <ProgressBar value={percent ?? 0} label={`${label}: ${formatAveragePercent(percent)}`} />
       )}
       <span className={styles.segmentValue}>{note ? '' : formatAveragePercent(percent)}</span>
       <span className={styles.segmentDelta}>
