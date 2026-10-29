@@ -667,11 +667,29 @@ button.legendRow:focus-visible {
   color: var(--sl-text-tertiary);
 }
 
-/* Coluna da ação com largura fixa · os botões alinham entre as linhas. */
+/* Coluna da ação com largura fixa · os botões têm todos a largura do maior ("Visualizar"/"Continuar"). */
 .pendingAction {
   display: flex;
   justify-content: flex-end;
-  min-width: 112px;
+  width: 112px;
+  flex-shrink: 0;
+}
+
+/* O Tooltip do DS embrulha o botão desativado · o embrulho também ocupa a coluna. */
+.pendingAction > * {
+  flex: 1 1 auto;
+}
+
+.pendingAction button {
+  width: 100%;
+  justify-content: center;
+}
+
+/* Minha equipe · "x/y concluídas" é a última coluna, alinhada à direita. */
+.pendingCount {
+  width: 112px;
+  flex-shrink: 0;
+  text-align: right;
 }
 
 .pendingPagination {

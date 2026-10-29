@@ -176,16 +176,16 @@ export function PendingActionsCard({ showTeam, forcedScope, mine, team, classNam
                   </div>
                   {row.inactive && <Tag size="sm">Inativo</Tag>}
                 </div>
-                <span className={styles.pendingMeta}>{`${row.done}/${row.total} concluídas`}</span>
-                <div className={styles.pendingAction}>
-                  {pending > 0 ? (
-                    <Tag size="sm" icon="dot" color="warning">{`${pending} pendentes`}</Tag>
-                  ) : (
-                    <Tag size="sm" icon="dot" color="success">
-                      Em dia
-                    </Tag>
-                  )}
-                </div>
+                {pending > 0 ? (
+                  <Tag size="sm" icon="dot" color="warning">{`${pending} pendentes`}</Tag>
+                ) : (
+                  <Tag size="sm" icon="dot" color="success">
+                    Em dia
+                  </Tag>
+                )}
+                <span className={[styles.pendingMeta, styles.pendingCount].join(' ')}>
+                  {`${row.done}/${row.total} concluídas`}
+                </span>
               </li>
             );
           })}
