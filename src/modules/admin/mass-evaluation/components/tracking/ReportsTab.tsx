@@ -1,4 +1,4 @@
-import { Button, ContentContainer, Icon, Table, type TableColumn } from '@smartleader/ui';
+import { Button, Icon, Table, type TableColumn } from '@smartleader/ui';
 
 import { useToast } from '../../../../../hooks/useToast';
 import styles from './ReportsTab.module.css';
@@ -31,8 +31,7 @@ interface ReportsTabProps {
 }
 
 /**
- * Aba Relatórios da Massa · ao lado do Dashboard, como o Relatórios ao lado do
- * Overview na Formal. Substitui o botão "Ações" do dashboard da produção: cada
+ * Sub-aba Resultados > Relatórios da Massa · ao lado do Overview, como na Formal. Substitui o botão "Ações" do dashboard da produção: cada
  * relatório vira uma linha com o seu "Gerar". A geração é assíncrona (toast).
  */
 export function ReportsTab({ manager }: ReportsTabProps) {
@@ -61,18 +60,16 @@ export function ReportsTab({ manager }: ReportsTabProps) {
   ];
 
   return (
-    <ContentContainer>
-      <section aria-labelledby="mass-reports-title" className={styles.section}>
-        <header className={styles.heading}>
-          <h2 id="mass-reports-title" className={styles.title}>
-            Relatórios
-          </h2>
-          <p className={styles.subtitle}>
-            Gere os relatórios da avaliação. O arquivo fica pronto em segundo plano e você é notificado para o download.
-          </p>
-        </header>
-        <Table size="sm" columns={columns} data={reports} rowKey="id" />
-      </section>
-    </ContentContainer>
+    <section aria-labelledby="mass-reports-title" className={styles.section}>
+      <header className={styles.heading}>
+        <h2 id="mass-reports-title" className={styles.title}>
+          Relatórios
+        </h2>
+        <p className={styles.subtitle}>
+          Gere os relatórios da avaliação. O arquivo fica pronto em segundo plano e você é notificado para o download.
+        </p>
+      </header>
+      <Table size="sm" columns={columns} data={reports} rowKey="id" />
+    </section>
   );
 }

@@ -1,6 +1,6 @@
 import { Navigate, useNavigate, useParams } from 'react-router';
 import { ArrowLeft } from 'lucide-react';
-import { Tabs } from '@smartleader/ui';
+import { SubHeader, Tabs } from '@smartleader/ui';
 
 import { useProfile } from '../../../../hooks/useProfile';
 import { canConfigureDashboard } from '../../performance/rules/dashboard-visibility';
@@ -24,11 +24,18 @@ type Section = TrackingSection;
 const VIEWER_IDS = { leader: evaluatorIdFor('leader'), collaborator: evaluatorIdFor('collaborator') };
 
 const SECTIONS: { id: Section; label: string }[] = [
-  { id: 'dashboard', label: 'Dashboard' },
-  { id: 'reports', label: 'Relatórios' },
+  { id: 'dashboard', label: 'Resultados' },
   { id: 'evaluated', label: 'Avaliado' },
   { id: 'evaluators', label: 'Avaliador' },
   { id: 'competences', label: 'Competências' },
+];
+
+/* Sub-abas de Resultados, como na Formal · o Overview é o dashboard. */
+type ResultsTab = 'overview' | 'reports';
+
+const RESULTS_TABS: { id: ResultsTab; label: string }[] = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'reports', label: 'Relatórios' },
 ];
 
 function isSection(value: string | undefined): value is Section {
@@ -37,6 +44,10 @@ function isSection(value: string | undefined): value is Section {
 
 function trackingPath(id: string, section: Section): string {
   return section === 'dashboard' ? `${BASE_PATH}/${id}/dashboard` : `${BASE_PATH}/${id}/dashboard/${section}`;
+}
+
+function resultsPath(id: string, tab: ResultsTab): string {
+  return tab === 'overview' ? trackingPath(id, 'dashboard') : `${BASE_PATH}/${id}/dashboard/${tab}`;
 }
 
 /* Acompanhamento (`BulkEvaluationDashboardPage` / `BulkEvaluationUserDashboard`).
@@ -51,7 +62,10 @@ export function TrackingView() {
   const manager = isManager(currentProfile);
   const isLeader = currentProfile === 'leader';
   const allowed = trackingSections(manager, isLeader, evaluation);
-  const current: Section | undefined = section === undefined ? 'dashboard' : isSection(section) ? section : undefined;
+  /* `dashboard/reports` é a sub-aba Relatórios de Resultados, não uma aba. */
+  const resultsTab: ResultsTab = section === 'reports' ? 'reports' : 'overview';
+  const current: Section | undefined =
+    section === undefined || section === 'reports' ? 'dashboard' : isSection(section) ? section : undefined;
 
   if (!current || !allowed.includes(current)) {
     return <Navigate to={trackingPath(evaluation.id, allowed[0])} replace />;
@@ -90,19 +104,31 @@ export function TrackingView() {
       </div>
 
       <div className={styles.bodyPlain}>
-        {/* Dashboard único de Desempenho (o da Formal) com os dados da Massa · o
-            colaborador não chega aqui (`trackingSections`). */}
+        {/* Resultados > Overview (dashboard único de Desempenho com os dados da
+            Massa) e Relatórios (no lugar do botão "Ações" da produção), como na
+            Formal · o colaborador não chega aqui (`trackingSections`). */}
         {current === 'dashboard' && (
-          <MassDashboard
-            key={evaluation.id}
-            evaluation={evaluation}
-            viewer={manager ? 'admin' : 'leader'}
-            viewerIds={VIEWER_IDS}
-            canConfigure={canConfigureDashboard(currentProfile)}
-          />
+          <SubHeader
+            variant="tabs"
+            tabs={RESULTS_TABS.map((t) => ({ label: t.label, active: t.id === resultsTab }))}
+            onTabClick={(label) => {
+              const next = RESULTS_TABS.find((t) => t.label === label);
+              if (next) navigate(resultsPath(evaluation.id, next.id));
+            }}
+          >
+            {resultsTab === 'overview' ? (
+              <MassDashboard
+                key={evaluation.id}
+                evaluation={evaluation}
+                viewer={manager ? 'admin' : 'leader'}
+                viewerIds={VIEWER_IDS}
+                canConfigure={canConfigureDashboard(currentProfile)}
+              />
+            ) : (
+              <ReportsTab manager={manager} />
+            )}
+          </SubHeader>
         )}
-        {/* No lugar do botão "Ações" do dashboard da produção, como o Relatórios ao lado do Overview na Formal. */}
-        {current === 'reports' && <ReportsTab manager={manager} />}
         {current === 'evaluated' && <EvaluatedTab evaluation={scoped} manager={manager} onMutate={onMutate} />}
         {current === 'evaluators' && <EvaluatorTab evaluation={scoped} manager={manager} onMutate={onMutate} />}
         {current === 'competences' && <CompetenceResultsTab evaluation={scoped} />}
