@@ -185,8 +185,8 @@ export const DASHBOARD_BLOCKS: readonly DashboardBlock[] = [
     id: 'segment-comparison',
     views: {
       admin: {
-        label: 'Comparativo do segmento',
-        description: 'Compara o resultado do segmento filtrado com a média da empresa e das dimensões dele',
+        label: 'Comparativo entre segmentos',
+        description: 'Ranking dos grupos de uma dimensão (área, cargo, líder...) e o segmento filtrado contra a média da empresa',
       },
     },
   },
@@ -225,7 +225,7 @@ export interface DashboardCapabilities {
   steps: boolean;
   /** Desligamento de avaliador e avaliado · Desligados no ciclo. */
   terminated: boolean;
-  /** Filtro que recorta a dashboard · Comparativo do segmento (US-06). */
+  /** Filtro que recorta a dashboard · Comparativo entre segmentos (US-06). */
   segments: boolean;
 }
 

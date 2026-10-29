@@ -6,12 +6,14 @@ import type {
   EvaluatorProgress,
   PendingActionRow,
   ScopeSummary,
+  ComparisonDimension,
   SegmentComparison,
   SegmentDimension,
+  SegmentGroupResult,
   TeamPendingRow,
   TrendBucket,
 } from '../../performance/data/dashboard';
-import { CALIBRATION_BANDS } from '../../performance/data/dashboard';
+import { CALIBRATION_BANDS, MIN_GROUP_SIZE } from '../../performance/data/dashboard';
 import type { ViewerIds } from '../../performance/rules/dashboard';
 import type { Employee, MassEvaluation, Relationship } from '../types';
 import { answersOf } from './answering';
@@ -300,7 +302,7 @@ function calibrationOf(evaluation: MassEvaluation, pairs: readonly Pair[], find:
   return { cycleAverage: mean([...given.values()].flat()) ?? 0, rows };
 }
 
-/** Campo do `Employee` de cada dimensão do Comparativo do segmento. */
+/** Campo do `Employee` de cada dimensão do Comparativo entre segmentos. */
 const SEGMENT_FIELDS: Record<SegmentDimension, 'jobRole' | 'department' | 'unit' | 'board'> = {
   jobRole: 'jobRole',
   area: 'department',
@@ -314,7 +316,7 @@ function averageOf(evaluation: MassEvaluation, evaluated: readonly string[]): nu
 }
 
 /**
- * Comparativo do segmento (US-06). O segmento é a avaliação filtrada; a empresa
+ * Comparativo entre segmentos (US-06). O segmento é a avaliação filtrada; a empresa
  * e as dimensões são calculadas sobre a avaliação inteira (`full`), senão a
  * referência encolheria junto com o filtro.
  */
@@ -338,12 +340,42 @@ function segmentComparisonOf(
         group === null ? null : averageOf(full, everyone.filter((id) => valueOf(id, dimension) === group)),
     };
   });
+  const groupOf: Record<ComparisonDimension, (id: string) => string> = {
+    area: (id) => valueOf(id, 'area'),
+    jobRole: (id) => valueOf(id, 'jobRole'),
+    unit: (id) => valueOf(id, 'unit'),
+    board: (id) => valueOf(id, 'board'),
+    regional: (id) => find(id)?.regional ?? 'Sem informação',
+    leader: (id) => {
+      const leaderId = find(id)?.leaderId;
+      return (leaderId && find(leaderId)?.name) || 'Sem líder';
+    },
+  };
+  /* Grupos dentro do recorte · a média de cada um é a dos avaliados dele no recorte. */
+  const groups = Object.fromEntries(
+    (Object.keys(groupOf) as ComparisonDimension[]).map((dimension) => {
+      const members = new Map<string, string[]>();
+      for (const id of segment) {
+        const group = groupOf[dimension](id);
+        members.set(group, [...(members.get(group) ?? []), id]);
+      }
+      return [
+        dimension,
+        [...members].map(([group, ids]) => ({
+          group,
+          count: ids.length,
+          averagePercent: ids.length < MIN_GROUP_SIZE ? null : averageOf(full, ids),
+        })),
+      ];
+    }),
+  ) as Record<ComparisonDimension, SegmentGroupResult[]>;
   return {
     segmentLabel: label,
     segmentPercent: averageOf(full, segment),
     segmentCount: segment.length,
     companyPercent: averageOf(full, everyone),
     dimensions,
+    groups,
   };
 }
 
@@ -368,7 +400,7 @@ function historyCycleOf(evaluation: MassEvaluation, viewerIds: ViewerIds, find: 
 export interface MassDashboardContext {
   /** Ciclo anterior (`previousCycleOf`) · variação da US-03. */
   previous?: MassEvaluation | null;
-  /** Avaliação sem filtro e a descrição do filtro · base do Comparativo do segmento (US-06). */
+  /** Avaliação sem filtro e a descrição do filtro · base do Comparativo entre segmentos (US-06). */
   segment?: { full: MassEvaluation; label: string | null };
   /** Ciclos finalizados (`finishedCyclesOf`) · Histórico entre ciclos (US-07/08). */
   finished?: readonly MassEvaluation[];

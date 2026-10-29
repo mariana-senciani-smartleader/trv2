@@ -462,7 +462,7 @@ button.legendRow:focus-visible {
 .deltaDown { color: var(--sl-error-600); }
 .deltaFlat { color: var(--sl-text-tertiary); }
 
-/* ---- Comparativo do segmento (US-06) ------------------------------------- */
+/* ---- Comparativo entre segmentos (US-06) ------------------------------------- */
 
 .segmentRows {
   display: flex;
@@ -496,6 +496,12 @@ button.legendRow:focus-visible {
 
 .segmentRowReference + .segmentRow {
   border-top: none;
+}
+
+/* Sem filtro a empresa é a única linha · o divisor do ranking logo abaixo já separa. */
+.segmentRowReference:last-child {
+  padding-bottom: var(--sl-spacing-lg);
+  border-bottom: none;
 }
 
 .segmentLabel {
@@ -560,6 +566,27 @@ button.legendRow:focus-visible {
   border-top: 1px solid var(--sl-border-secondary);
   font-size: var(--sl-text-xs);
   color: var(--sl-text-tertiary);
+}
+
+/* Ranking do "Comparar por" · separado da régua e do segmento por um respiro e um subtítulo. */
+.segmentRanking {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+  padding-top: var(--sl-spacing-xl);
+  border-top: 1px solid var(--sl-border-primary);
+}
+
+.segmentRankingTitle {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-secondary);
+}
+
+.segmentMore {
+  display: flex;
+  justify-content: center;
 }
 
 /* ---- Histórico entre ciclos (US-07/08) ----------------------------------- */

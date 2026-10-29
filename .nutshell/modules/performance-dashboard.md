@@ -52,7 +52,7 @@ Um modelo só de dashboard e relatórios de Desempenho, preenchido com os dados 
 
 ## US-06 · comparativo do segmento vs média geral (28/10/2026)
 
-- **Bloco novo, só do admin:** "Comparativo do segmento" (`segment-comparison`, `SegmentComparisonCard`), entre o Progresso detalhado e o Mapa de notas. Linhas com `ProgressBar` do DS: Segmento, Média da Empresa (referência), Média da Função, da Área, da Unidade e da Diretoria (as dimensões do PDF consolidado que existem no modelo da Massa). Cada linha mostra a diferença para a empresa em pp.
+- **Bloco novo, só do admin:** "Comparativo entre segmentos" (`segment-comparison`, `SegmentComparisonCard`), entre o Progresso detalhado e o Mapa de notas. Linhas com `ProgressBar` do DS: Segmento, Média da Empresa (referência), Média da Função, da Área, da Unidade e da Diretoria (as dimensões do PDF consolidado que existem no modelo da Massa). Cada linha mostra a diferença para a empresa em pp.
 - **Segmento = o filtro aplicado.** O nome vem de `describeFilters` ("Área: Produção · Cargos: Analista, Gerente"), com a contagem de avaliados. Sem filtro, o bloco mostra um estado vazio pedindo para usar Filtros.
 - **Média da Empresa sempre da avaliação inteira**, com ou sem filtro (DoD da HU). O adaptador recebe a avaliação sem filtro (`segment.full`).
 - **Média de dimensão:** só quando o segmento cabe em um valor dela (ex.: todo o segmento é da área Produção), e então é a média de todos os avaliados daquele valor, não só do segmento. Quando o segmento abrange vários valores, a linha diz "O segmento abrange 9 cargos" em vez de inventar uma média.
@@ -62,7 +62,7 @@ Um modelo só de dashboard e relatórios de Desempenho, preenchido com os dados 
 
 ## US-07/08 · histórico entre ciclos com seletor (28/10/2026)
 
-- **Bloco novo, admin e gestor:** "Histórico entre ciclos" (`cycle-history`, `CycleHistoryCard`), entre o Progresso detalhado e o Comparativo do segmento. `BarChart` do DS em barras agrupadas: um grupo por indicador (Resultado geral, Competências, Engajamento, a lista da HU) e uma barra por ciclo, do mais antigo ao atual.
+- **Bloco novo, admin e gestor:** "Histórico entre ciclos" (`cycle-history`, `CycleHistoryCard`), entre o Progresso detalhado e o Comparativo entre segmentos. `BarChart` do DS em barras agrupadas: um grupo por indicador (Resultado geral, Competências, Engajamento, a lista da HU) e uma barra por ciclo, do mais antigo ao atual.
 - **Seletor (US-08):** `MultiSelect` do DS com os ciclos finalizados do módulo, rotulados com nome e período. Na Massa, finalizado = concluída ou arquivada (`finishedCyclesOf`), da mais recente à mais antiga. Sem limite de quantidade; o seletor rola.
 - **O ciclo atual está sempre no gráfico**, marcado "(atual)", e não está no seletor (que só lista finalizados, como pede a HU). Por isso o "mínimo 2 ciclos" da HU vira "o atual e mais um": com nenhum finalizado escolhido, o estado vazio pede para escolher. Sem nenhum ciclo finalizado no módulo, o estado vazio diz que o histórico aparece quando outra avaliação for finalizada.
 - **Seleção padrão e da sessão:** começa com os dois finalizados mais recentes. A escolha fica em memória (`data/cycle-history-selection.ts`, por ciclo atual) e sobrevive a trocar de aba, de filtro e de perfil, como pede a US-08. Recarregar a página volta ao padrão.
@@ -70,6 +70,17 @@ Um modelo só de dashboard e relatórios de Desempenho, preenchido com os dados 
 - **Formal:** o mock traz três ciclos finalizados; a seleção é guardada pelo id fixo do mock.
 - **Inferências da HU respondidas no protótipo:** barras agrupadas (não linhas), sem limite de ciclos, cálculo no front a partir dos dados de cada avaliação (no backend, endpoint dedicado com o filtro de status, como o DoD pede).
 - **Fora do protótipo, da HU:** endpoint histórico no backend e telemetria de visualização e de troca de ciclos.
+
+## Comparar entre segmentos (29/10/2026, pedido do Raphael)
+
+O bloco virou "Comparativo entre segmentos". Além do segmento filtrado contra a empresa (US-04), mostra um ranking dos grupos de uma dimensão escolhida em **Comparar por** (Área, Cargo, Unidade, Diretoria, Regional, Líder), no padrão do "Agrupar por" do Progresso detalhado.
+
+- **Ranking respeita o filtro**, como o resto da dashboard: com Diretoria Comercial filtrada, "Comparar por Área" ordena as áreas dessa diretoria. A Média da Empresa continua sendo a avaliação inteira.
+- **Do melhor ao pior**, com barra, resultado e diferença para a empresa em pp. Mostra 8 grupos e "Mostrar todos os N grupos".
+- **Anonimização (US-05):** grupo com menos de 3 avaliados (`MIN_GROUP_SIZE`) não entra no ranking. Os pequenos viram uma nota só com a contagem, sem nomes; listar 31 cargos poluía mais do que informava.
+- **Escolhido em vez de "Segmento A vs Segmento B"** montado à mão: dois filtros na mesma página repetiriam o problema do controle local, e quem compara quer achar onde está o problema, o que o ranking entrega sem montar nada.
+- **Backlog:** fora do critério da US-04 (bater com o PDF consolidado, que não tem ranking). Sugestão registrada: US nova no Épico 2.
+- Contrato: `SegmentComparison.groups: Record<ComparisonDimension, SegmentGroupResult[]>`; a Formal segue com `segmentComparison: null` (bloco escondido).
 
 ## Ordem dos blocos (29/10/2026, decisão do Raphael)
 
@@ -80,12 +91,12 @@ A página tem dois momentos, sem título de seção (testado e descartado):
    - Faixa 2 · quanto já foi feito e o ritmo: Avaliações do ciclo (donut) e Ritmo do ciclo (ou Pendências, para gestor e colaborador).
    - Faixa 3 · o resultado gerado: Percentual médio, Resultado de competências, Resultado comportamental.
    - Faixa 4 · comparativo entre períodos: Histórico entre ciclos, logo abaixo dos cards, porque expande o "vs ciclo anterior" deles.
-   - Faixa 5 · comparativo entre recortes: Comparativo do segmento (só admin). É um número contra outro, não tabela, por isso saiu do meio das tabelas.
+   - Faixa 5 · comparativo entre recortes: Comparativo entre segmentos (só admin). É um número contra outro, não tabela, por isso saiu do meio das tabelas.
 2. **Análise detalhada**, com as tabelas: Progresso por etapa, Progresso detalhado, Mapa de notas por avaliador, Desligados no ciclo.
 
 Ao criar bloco novo, decidir primeiro em qual dos dois momentos ele entra. Resumo vai até a faixa 5; o resto é detalhe.
 
-**Comparativo do segmento não tem filtro próprio.** O recorte é o filtro da dashboard: sem recorte, o bloco é uma linha de convite com "Filtrar segmento"; com recorte, "Alterar filtros" no cabeçalho. Os dois abrem a mesma gaveta de Filtros do topo. Um filtro local que recalculasse a página inteira pediria aviso, e o aviso seria sinal de controle no lugar errado. As dimensões sem média única (o segmento abrange mais de um cargo, área etc.) viram uma nota só no rodapé, não uma linha vazia cada. Diferença zero aparece como "Igual à média". A Média da Empresa abre a lista, por ser a régua de todas as linhas; o segmento vem logo abaixo, em negrito.
+**Comparativo entre segmentos não tem filtro próprio.** O recorte é o filtro da dashboard: sem recorte, o bloco é uma linha de convite com "Filtrar segmento"; com recorte, "Alterar filtros" no cabeçalho. Os dois abrem a mesma gaveta de Filtros do topo. Um filtro local que recalculasse a página inteira pediria aviso, e o aviso seria sinal de controle no lugar errado. As dimensões sem média única (o segmento abrange mais de um cargo, área etc.) viram uma nota só no rodapé, não uma linha vazia cada. Diferença zero aparece como "Igual à média". A Média da Empresa abre a lista, por ser a régua de todas as linhas; o segmento vem logo abaixo, em negrito.
 
 Achado de passagem (não é desta frente): no tema escuro, a tabela do Mapa de notas (`CalibrationMapCard`, já na `main`) fica com linhas claras e o nome do avaliador quase ilegível.
 

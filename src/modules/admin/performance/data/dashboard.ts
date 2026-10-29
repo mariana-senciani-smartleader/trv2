@@ -138,7 +138,7 @@ export interface CycleHistory {
   finished: HistoryCycle[];
 }
 
-/** Médias de referência do Comparativo do segmento (US-06), na ordem do PDF consolidado. */
+/** Médias de referência do Comparativo entre segmentos (US-06), na ordem do PDF consolidado. */
 export type SegmentDimension = 'jobRole' | 'area' | 'unit' | 'board';
 
 export interface SegmentDimensionAverage {
@@ -151,9 +151,24 @@ export interface SegmentDimensionAverage {
   averagePercent: number | null;
 }
 
+/** Dimensões do "Comparar por" · um ranking com os grupos de cada uma. */
+export type ComparisonDimension = 'area' | 'jobRole' | 'unit' | 'board' | 'regional' | 'leader';
+
+/** Abaixo disso o grupo não mostra resultado · com 1 ou 2 avaliados a média identifica a pessoa (US-05). */
+export const MIN_GROUP_SIZE = 3;
+
+export interface SegmentGroupResult {
+  group: string;
+  /** Avaliados do grupo dentro do recorte. */
+  count: number;
+  /** `null` sem resultado ou quando o grupo é pequeno demais (`count < MIN_GROUP_SIZE`). */
+  averagePercent: number | null;
+}
+
 /**
- * Comparativo do segmento (US-06). A média da empresa é sempre da avaliação
- * inteira, com ou sem filtro. Sem filtro, não há segmento para comparar.
+ * Comparativo entre segmentos (US-06). A média da empresa é sempre da avaliação
+ * inteira, com ou sem filtro. Sem filtro, não há segmento único, mas o ranking
+ * por dimensão (`groups`) existe sempre e respeita o filtro, como o resto da dashboard.
  */
 export interface SegmentComparison {
   /** Descrição do filtro aplicado · `null` sem filtro. */
@@ -162,6 +177,7 @@ export interface SegmentComparison {
   segmentCount: number;
   companyPercent: number | null;
   dimensions: SegmentDimensionAverage[];
+  groups: Record<ComparisonDimension, SegmentGroupResult[]>;
 }
 
 export interface EvaluationDashboardData {
