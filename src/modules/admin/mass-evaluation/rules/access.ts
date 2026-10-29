@@ -16,16 +16,16 @@ export function evaluatorAction(evaluation: MassEvaluation, evaluatorId: string)
   return pendingCompetenceCount(evaluation, answers, order) === total ? 'start' : 'continue';
 }
 
-export type TrackingSection = 'dashboard' | 'evaluated' | 'evaluators' | 'competences';
+export type TrackingSection = 'dashboard' | 'reports' | 'evaluated' | 'evaluators' | 'competences';
 
-/** Abas do acompanhamento por perfil · Dashboard para admin e líder; Competências para admin ou líder com alguma visibilidade liberada. */
+/** Abas do acompanhamento por perfil · Dashboard e Relatórios para admin e líder; Competências para admin ou líder com alguma visibilidade liberada. */
 export function trackingSections(manager: boolean, isLeader: boolean, evaluation: MassEvaluation): TrackingSection[] {
   const v = evaluation.visibility;
   const leaderSeesCompetences =
     isLeader && (v.leaderCanViewSelf || v.leaderCanViewAllEmployeeEvaluations || v.leaderCanViewHierarchy);
-  const all: TrackingSection[] = ['dashboard', 'evaluated', 'evaluators', 'competences'];
+  const all: TrackingSection[] = ['dashboard', 'reports', 'evaluated', 'evaluators', 'competences'];
   return all.filter((id) => {
-    if (id === 'dashboard') return manager || isLeader;
+    if (id === 'dashboard' || id === 'reports') return manager || isLeader;
     if (id === 'competences') return manager || leaderSeesCompetences;
     return true;
   });

@@ -100,7 +100,7 @@ Ao criar bloco novo, decidir primeiro em qual dos dois momentos ele entra. Resum
 
 Achado de passagem (não é desta frente): no tema escuro, a tabela do Mapa de notas (`CalibrationMapCard`, já na `main`) fica com linhas claras e o nome do avaliador quase ilegível.
 
-Fica para depois: a Formal ainda não tem filtro de verdade (o Smart Filter da produção). O menu "Ações" da Massa (exportações) não entrou no dashboard único; falta decidir onde ficam as exportações no modelo.
+Fica para depois: a Formal ainda não tem filtro de verdade (o Smart Filter da produção). Exportações da Massa (decisão de 29/10/2026): o botão "Ações" do dashboard sai e os relatórios dele (Completo, Simplificado, Assinaturas Individuais e Consolidado; o líder recebe o Consolidado no lugar do Completo) vão para a aba **Relatórios**, ao lado do Dashboard, como o Relatórios ao lado do Overview na Formal (`components/tracking/ReportsTab.tsx`). Os relatórios ficam apartados por módulo: a Massa não entra na Central de Relatórios da Formal. Na lista, clicar na linha abre a dashboard (produção: menu ⋯ > Acompanhar).
 
 ## Relação com a branch da réplica
 
@@ -137,7 +137,7 @@ Base: o Overview da Formal na `main` (`components/dashboard/EvaluationDashboard.
 | Filtros | Botão só visual na main (Smart Filter existe na produção) | Funciona: 8 campos | Usar o da Massa como ponto de partida |
 | Recorte do gestor | Todos / Minhas / Minha equipe | Fixo em "Meu Progresso e da Minha Equipe" | Formal é mais completo |
 | Comparativo entre ciclos | Não existe no dashboard | "Comparativo das últimas avaliações" (resultado e engajamento) | É a base da US-07/08 |
-| Exportações | Fora do Overview (Relatórios) | Menu "Ações" no dashboard | Decidir onde ficam no modelo |
+| Exportações | Fora do Overview (Relatórios) | Menu "Ações" no dashboard | Aba Relatórios ao lado do Dashboard, por módulo (29/10) |
 
 ### Exclusivos da Formal
 

@@ -8,6 +8,7 @@ import { CompetenceResultsTab } from '../components/tracking/CompetenceResultsTa
 import { EvaluatedTab, type Mutate } from '../components/tracking/EvaluatedTab';
 import { EvaluatorTab } from '../components/tracking/EvaluatorTab';
 import { MassDashboard } from '../components/tracking/MassDashboard';
+import { ReportsTab } from '../components/tracking/ReportsTab';
 import { EMPLOYEES } from '../data/employees';
 import { updateEvaluation } from '../data/store';
 import { useMassEvaluation } from '../hooks/useMassEvaluations';
@@ -24,6 +25,7 @@ const VIEWER_IDS = { leader: evaluatorIdFor('leader'), collaborator: evaluatorId
 
 const SECTIONS: { id: Section; label: string }[] = [
   { id: 'dashboard', label: 'Dashboard' },
+  { id: 'reports', label: 'Relatórios' },
   { id: 'evaluated', label: 'Avaliado' },
   { id: 'evaluators', label: 'Avaliador' },
   { id: 'competences', label: 'Competências' },
@@ -99,6 +101,8 @@ export function TrackingView() {
             canConfigure={canConfigureDashboard(currentProfile)}
           />
         )}
+        {/* No lugar do botão "Ações" do dashboard da produção, como o Relatórios ao lado do Overview na Formal. */}
+        {current === 'reports' && <ReportsTab manager={manager} />}
         {current === 'evaluated' && <EvaluatedTab evaluation={scoped} manager={manager} onMutate={onMutate} />}
         {current === 'evaluators' && <EvaluatorTab evaluation={scoped} manager={manager} onMutate={onMutate} />}
         {current === 'competences' && <CompetenceResultsTab evaluation={scoped} />}
