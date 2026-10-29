@@ -8,8 +8,8 @@ import styles from './Dashboard.module.css';
 
 const TITLE_ID = 'dashboard-cycle-history';
 
-/** Ciclos já escolhidos quando a seleção nunca foi tocada · os dois finalizados mais recentes. */
-const DEFAULT_SELECTED = 2;
+/** Ciclos já escolhidos quando a seleção nunca foi tocada · só o imediatamente anterior ao atual. */
+const DEFAULT_SELECTED = 1;
 
 /** Indicadores do gráfico, na ordem da HU (resultado geral, competências, engajamento). */
 const METRICS: { label: string; pick: (snapshot: CycleSnapshot) => number | null }[] = [
