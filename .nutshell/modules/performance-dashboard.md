@@ -85,7 +85,7 @@ A página tem dois momentos, sem título de seção (testado e descartado):
 
 Ao criar bloco novo, decidir primeiro em qual dos dois momentos ele entra. Resumo vai até a faixa 5; o resto é detalhe.
 
-**Comparativo do segmento não tem filtro próprio.** O recorte é o filtro da dashboard: sem recorte, o bloco é uma linha de convite com "Filtrar segmento"; com recorte, "Alterar filtros" no cabeçalho. Os dois abrem a mesma gaveta de Filtros do topo. Um filtro local que recalculasse a página inteira pediria aviso, e o aviso seria sinal de controle no lugar errado. As dimensões sem média única (o segmento abrange mais de um cargo, área etc.) viram uma nota só no rodapé, não uma linha vazia cada. Diferença zero aparece como "Igual à média".
+**Comparativo do segmento não tem filtro próprio.** O recorte é o filtro da dashboard: sem recorte, o bloco é uma linha de convite com "Filtrar segmento"; com recorte, "Alterar filtros" no cabeçalho. Os dois abrem a mesma gaveta de Filtros do topo. Um filtro local que recalculasse a página inteira pediria aviso, e o aviso seria sinal de controle no lugar errado. As dimensões sem média única (o segmento abrange mais de um cargo, área etc.) viram uma nota só no rodapé, não uma linha vazia cada. Diferença zero aparece como "Igual à média". A Média da Empresa abre a lista, por ser a régua de todas as linhas; o segmento vem logo abaixo, em negrito.
 
 Achado de passagem (não é desta frente): no tema escuro, a tabela do Mapa de notas (`CalibrationMapCard`, já na `main`) fica com linhas claras e o nome do avaliador quase ilegível.
 

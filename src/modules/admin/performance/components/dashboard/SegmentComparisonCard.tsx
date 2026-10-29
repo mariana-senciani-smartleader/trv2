@@ -33,7 +33,15 @@ function Row({ label, detail, percent, company, note, emphasis }: RowProps) {
   const delta = company === undefined ? null : cycleVariation(percent, company);
   const tone = delta === null ? '' : delta > 0 ? styles.deltaUp : delta < 0 ? styles.deltaDown : styles.deltaFlat;
   return (
-    <li className={[styles.segmentRow, emphasis ? styles.segmentRowEmphasis : ''].filter(Boolean).join(' ')}>
+    <li
+      className={[
+        styles.segmentRow,
+        company === undefined ? styles.segmentRowReference : '',
+        emphasis ? styles.segmentRowEmphasis : '',
+      ]
+        .filter(Boolean)
+        .join(' ')}
+    >
       <div className={styles.segmentLabel}>
         <span className={styles.segmentName}>{label}</span>
         {detail && <span className={styles.segmentDetail}>{detail}</span>}
@@ -109,6 +117,8 @@ export function SegmentComparisonCard({
       ) : (
         <>
           <ul className={styles.segmentRows} aria-labelledby={TITLE_ID}>
+            {/* A empresa abre a lista porque é a régua · todas as linhas abaixo comparam contra ela. */}
+            <Row label="Média da Empresa" detail="Todos os avaliados da avaliação" percent={companyPercent} />
             <Row
               label="Segmento"
               detail={`${segmentLabel} · ${segmentCount} ${segmentCount === 1 ? 'avaliado' : 'avaliados'}`}
@@ -116,7 +126,6 @@ export function SegmentComparisonCard({
               company={companyPercent}
               emphasis
             />
-            <Row label="Média da Empresa" detail="Todos os avaliados da avaliação" percent={companyPercent} />
             {averaged.map(({ dimension, group, averagePercent }) => (
               <Row
                 key={dimension}

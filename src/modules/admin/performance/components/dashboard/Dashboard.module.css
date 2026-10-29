@@ -488,12 +488,13 @@ button.legendRow:focus-visible {
   border-top: none;
 }
 
-.segmentRowEmphasis {
+/* Linha da referência (empresa) · o divisor mais forte separa a régua do que é comparado com ela. */
+.segmentRowReference {
   padding-bottom: var(--sl-spacing-xl);
   border-bottom: 1px solid var(--sl-border-primary);
 }
 
-.segmentRowEmphasis + .segmentRow {
+.segmentRowReference + .segmentRow {
   border-top: none;
 }
 
