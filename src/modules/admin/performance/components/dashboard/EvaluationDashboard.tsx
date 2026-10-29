@@ -332,6 +332,9 @@ export function EvaluationDashboard({
       {/* Resultados abaixo do andamento: primeiro como o ciclo anda, depois o que ele entrega. */}
       {resultKpis.length > 0 && <KpiCards items={resultKpis} label="Resultados do ciclo" />}
 
+      {/* Logo abaixo dos resultados: expande o "vs ciclo anterior" dos cards. */}
+      {showHistory && <CycleHistoryCard history={data.cycleHistory} snapshotOf={historySnapshot} />}
+
       {showSteps && <StepProgressCard steps={scope.steps} canRemind={isAdmin} />}
 
       {showDetailed && (
@@ -346,8 +349,6 @@ export function EvaluationDashboard({
           onStatusChange={setStatus}
         />
       )}
-
-      {showHistory && <CycleHistoryCard history={data.cycleHistory} snapshotOf={historySnapshot} />}
 
       {segmentComparison && <SegmentComparisonCard comparison={segmentComparison} />}
 
