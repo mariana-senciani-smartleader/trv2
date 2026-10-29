@@ -1,29 +1,16 @@
-/* Aba Relatórios · título + subtítulo acima da tabela, como os painéis de Desempenho. */
-.section {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sl-spacing-2xl);
-}
-
-.heading {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sl-spacing-xs);
-}
-
+/* Título da aba com o divisor embaixo, como nas listas de relatórios do Smartleader atual. */
 .title {
   margin: 0;
+  padding-bottom: var(--sl-spacing-md);
+  border-bottom: 1px solid var(--sl-border-secondary);
   font-family: var(--sl-font-family-body);
-  font-size: var(--sl-text-lg);
+  font-size: var(--sl-text-xl);
   font-weight: var(--sl-font-semibold);
-  line-height: 28px;
+  line-height: 30px;
   color: var(--sl-text-primary);
 }
 
-.subtitle {
-  margin: 0;
-  font-family: var(--sl-font-family-body);
-  font-size: var(--sl-text-sm);
-  line-height: 20px;
-  color: var(--sl-text-tertiary);
+/* As linhas são do ReportList (src/components/reports) · aqui só o respiro abaixo do título. */
+.list {
+  margin-top: var(--sl-spacing-xl);
 }

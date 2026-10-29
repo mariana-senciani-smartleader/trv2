@@ -23,15 +23,18 @@
   transition: border-color 0.15s;
 }
 
-a.row {
+a.row,
+button.row {
   cursor: pointer;
 }
 
-a.row:hover {
+a.row:hover,
+button.row:hover {
   border-color: var(--sl-border-primary);
 }
 
-a.row:focus-visible {
+a.row:focus-visible,
+button.row:focus-visible {
   outline: 2px solid var(--sl-brand-500);
   outline-offset: 2px;
 }
