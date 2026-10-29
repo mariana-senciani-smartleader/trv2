@@ -563,6 +563,8 @@ button.legendRow:focus-visible {
 
 /* ---- Histórico entre ciclos (US-07/08) ----------------------------------- */
 
+/* O contêiner de ações estica no cabeçalho · `margin-left: auto` leva o seletor à ponta direita. */
 .historySelect {
   width: min(420px, 100%);
+  margin-left: auto;
 }
