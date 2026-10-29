@@ -204,7 +204,7 @@ export interface EvaluationDashboardData {
 /** Quem é a gestora e quem é o colaborador quando a dashboard é vista como eles. */
 export const VIEWER_IDS = { leader: 'p03', collaborator: 'p07' } as const;
 
-export const CALIBRATION_BANDS = ['0-20%', '21-40%', '41-60%', '61-80%', '81-100%'] as const;
+export const CALIBRATION_BANDS = ['0–20%', '20–40%', '40–60%', '60–80%', '80–100%'] as const;
 
 const EVALUATORS: EvaluatorProgress[] = [
   { id: 'p01', name: 'Ana Beatriz Souza', jobRole: 'Diretora de Operações', area: 'Operações', unit: 'São Paulo', board: 'Operações', region: 'Sudeste', jobLevel: 'Diretoria', isLeader: true, managerId: null, assigned: 6, finished: 6, inProgress: 0 },

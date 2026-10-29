@@ -277,7 +277,7 @@ function teamRows(pairs: readonly Pair[], leaderId: string, employees: readonly 
     });
 }
 
-/** Faixa do Mapa de notas · `CALIBRATION_BANDS` vai de 0-20% a 81-100%. */
+/** Faixa do Mapa de notas · `CALIBRATION_BANDS` vai de 0–20% a 80–100%. */
 function bandIndex(percentage: number): number {
   const index = Math.ceil(percentage / 20) - 1;
   return Math.min(CALIBRATION_BANDS.length - 1, Math.max(0, index));
