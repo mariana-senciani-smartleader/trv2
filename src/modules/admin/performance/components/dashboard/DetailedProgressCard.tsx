@@ -24,6 +24,7 @@ import {
   type ProgressStatus,
 } from '../../rules/dashboard';
 import { DETAILED_PROGRESS_ID } from './anchors';
+import { photoOf } from '../../data/avatars';
 import { BlockCard } from './BlockCard';
 import { initialsOf, matchesQuery, usePagedRows } from './table-helpers';
 import styles from './Dashboard.module.css';
@@ -51,7 +52,7 @@ const EVALUATOR_COLUMNS: TableColumn<EvaluatorProgress>[] = [
     header: 'Avaliador',
     render: (row) => (
       <div className={styles.person}>
-        <Avatar size="sm" initials={initialsOf(row.name)} alt="" />
+        <Avatar size="sm" src={photoOf(row.name)} initials={initialsOf(row.name)} alt="" />
         <div className={styles.stack}>
           <span className={styles.primaryText}>{row.name}</span>
           <span className={styles.secondaryText}>

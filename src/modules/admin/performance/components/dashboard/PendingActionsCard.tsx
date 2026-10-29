@@ -11,6 +11,7 @@ import {
   Tooltip,
 } from '@smartleader/ui';
 import type { PendingActionRow, TeamPendingRow } from '../../data/dashboard';
+import { photoOf } from '../../data/avatars';
 import { BlockCard } from './BlockCard';
 import { initialsOf, matchesQuery, usePagedRows } from './table-helpers';
 import styles from './Dashboard.module.css';
@@ -169,7 +170,7 @@ export function PendingActionsCard({ showTeam, forcedScope, mine, team, classNam
             return (
               <li key={row.id} className={styles.pendingRow}>
                 <div className={styles.person}>
-                  <Avatar size="sm" initials={initialsOf(row.name)} alt="" />
+                  <Avatar size="sm" src={photoOf(row.name)} initials={initialsOf(row.name)} alt="" />
                   <div className={styles.stack}>
                     <span className={styles.primaryText}>{row.name}</span>
                     <span className={styles.secondaryText}>{row.jobRole}</span>
@@ -202,7 +203,7 @@ export function PendingActionsCard({ showTeam, forcedScope, mine, team, classNam
           {minePager.pageRows.map((row) => (
             <li key={row.id} className={styles.pendingRow}>
               <div className={styles.person}>
-                <Avatar size="sm" initials={initialsOf(row.name)} alt="" />
+                <Avatar size="sm" src={photoOf(row.name)} initials={initialsOf(row.name)} alt="" />
                 <div className={styles.stack}>
                   <span className={styles.primaryText}>{row.name}</span>
                   <span className={styles.secondaryText}>
