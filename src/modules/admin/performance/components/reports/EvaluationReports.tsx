@@ -106,8 +106,8 @@ function AccessTag({ audience }: { audience: readonly ReportAudience[] }) {
 /**
  * Resultados > Relatórios da Avaliação Formal (`ReportsCatalog.vue`) · o
  * catálogo de relatórios do perfil, com o que cada um contém e quem acessa. O
- * mock vai até aqui: os relatórios não abrem (selo "Em breve" no lugar do
- * chevron, como no `ReportList`).
+ * mock vai até aqui: o chevron fica como na produção, mas o card não abre
+ * relatório (fora do escopo desta entrega).
  */
 export function EvaluationReports({ viewer }: EvaluationReportsProps) {
   /* Mock: o ciclo libera competências para o líder (`leader_can_see_competencies`). */
@@ -147,9 +147,9 @@ export function EvaluationReports({ viewer }: EvaluationReportsProps) {
                   <span className={styles.contents}>Contém: {report.contents}</span>
                   {showAccessTag && <AccessTag audience={REPORT_ACCESS[id]} />}
                 </span>
-                <Badge color="gray" type="pill-color" size="sm">
-                  Em breve
-                </Badge>
+                <span className={styles.chevron} aria-hidden="true">
+                  <Icon name="chevron-right" size={20} />
+                </span>
               </li>
             );
           })}

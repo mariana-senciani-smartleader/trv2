@@ -37,7 +37,7 @@
   list-style: none;
 }
 
-/* Card do relatório · ícone centralizado na altura, selo "Em breve" na ponta direita. */
+/* Card do relatório · ícone centralizado na altura, chevron na ponta direita (sem ação: fora do escopo). */
 .card {
   display: flex;
   align-items: center;
@@ -77,6 +77,12 @@
 
 .contents {
   color: var(--sl-text-tertiary);
+}
+
+.chevron {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--sl-text-quaternary);
 }
 
 .audience {
