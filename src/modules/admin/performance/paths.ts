@@ -98,5 +98,10 @@ export function evaluationResultsPath(evaluationId: string, tab: ResultsTab = 'o
   return `${evaluationSectionPath(evaluationId, 'results')}/${tab}`;
 }
 
+/** Relatório aberto da Central (Resultados > Relatórios > {relatório}). */
+export function evaluationReportPath(evaluationId: string, report: string): string {
+  return `${evaluationResultsPath(evaluationId, 'reports')}/${report}`;
+}
+
 /** Validação das indicações da avaliação · drawer de 100% na produção, página aqui. */
 export const evaluationIndicationsPath = indicationsValidationPath;

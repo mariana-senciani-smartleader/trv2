@@ -1,89 +1,65 @@
-import {
-  Badge,
-  EmptyState,
-  FeaturedIcon,
-  Icon,
-  type BadgeColor,
-  type FeaturedIconVariant,
-  type IconName,
-} from '@smartleader/ui';
+import { Link, Navigate, useSearchParams } from 'react-router';
+import { EmptyState, FeaturedIcon, Icon, type FeaturedIconVariant, type IconName } from '@smartleader/ui';
+import { ToastProvider } from '../../../../../components/Toast/ToastProvider';
+import { REPORT_COMPETENCIES, REPORT_EVALUATIONS, REPORT_PEOPLE, REPORT_SIGNATURES } from '../../data/reports';
+import { VIEWER_IDS } from '../../data/dashboard';
+import { evaluationReportPath, evaluationResultsPath } from '../../paths';
 import type { DashboardProfile } from '../../rules/dashboard-visibility';
+import { REPORT_ACCESS, inLeaderScope, reportsFor, showsAccessTag, type ReportId } from '../../rules/reports';
+import { AuditReport } from './AuditReport';
+import { EvaluationsReport } from './EvaluationsReport';
+import { AccessTag } from './ReportShell';
+import { CompetencyResultsReport, GroupingResultsReport, SignaturesReport } from './ResultsReports';
 import styles from './EvaluationReports.module.css';
 
-type ReportAudience = 'adminMaster' | 'adminCommon' | 'leader';
-
-const AUDIENCE_LABELS: Record<ReportAudience, string> = {
-  adminMaster: 'Admin Master',
-  adminCommon: 'Admin Comum',
-  leader: 'Líder',
-};
-
-const AUDIENCE_COLORS: Record<ReportAudience, BadgeColor> = {
-  adminMaster: 'purple',
-  adminCommon: 'blue',
-  leader: 'gray',
-};
-
-interface EvaluationReport {
-  id: string;
+interface CatalogEntry {
   title: string;
   description: string;
   contents: string;
   icon: IconName;
+  /** Na produção: brand, purple, success, warning, blue-light e gray · o FeaturedIcon do DS só tem brand, success, warning e default. */
   tone: FeaturedIconVariant;
-  audience: readonly ReportAudience[];
 }
 
-/* Catálogo da sub-aba Relatórios da produção (Formal), na ordem e com o texto de lá. */
-const REPORTS: readonly EvaluationReport[] = [
-  {
-    id: 'evaluations',
+/* Catálogo da sub-aba Relatórios da produção (`ReportsCatalog.vue`), na ordem e com o texto de lá. */
+const CATALOG: Record<ReportId, CatalogEntry> = {
+  evaluations: {
     title: 'Relatório de avaliações',
     description:
       'A base nominal do ciclo: cada avaliação com avaliado, avaliador, etapa e notas. No Exportar você escolhe entre resumido (com dados cadastrais opcionais em Configurar colunas) ou completo por competência.',
     contents: 'avaliado, avaliador, relação, etapa, situação, nota, percentual, escala e assinatura.',
     icon: 'file-06',
     tone: 'brand',
-    audience: ['adminMaster', 'adminCommon', 'leader'],
   },
-  {
-    id: 'step-progress',
+  progress: {
     title: 'Progresso por etapa',
     description: 'Onde cada avaliação está no workflow, com as linhas organizadas do jeito que você precisa.',
     contents: 'avaliado, avaliador, líderes, etapa atual, status, datas e nota.',
     icon: 'bar-chart-07',
     tone: 'brand',
-    audience: ['adminMaster', 'adminCommon', 'leader'],
   },
-  {
-    id: 'group-results',
+  'grouping-results': {
     title: 'Resultados por agrupamento',
     description: 'Nota média, percentual e engajamento consolidados por recorte organizacional.',
     contents: 'nome do grupo, nota média, percentual, escala e engajamento.',
     icon: 'pie-chart-03',
     tone: 'success',
-    audience: ['adminMaster', 'adminCommon'],
   },
-  {
-    id: 'competence-results',
+  competencies: {
     title: 'Resultados por competência',
     description: 'Resultado de cada competência no ciclo, da mais crítica para a melhor.',
     contents: 'competência, nota média, percentual, escala, distribuição pela escala e comportamentos.',
     icon: 'target-04',
     tone: 'warning',
-    audience: ['adminMaster', 'adminCommon', 'leader'],
   },
-  {
-    id: 'signatures',
+  signatures: {
     title: 'Relatório de assinaturas',
     description: 'Quem já assinou a avaliação, com os dados de assinante e avaliado.',
     contents: 'avaliação, assinante e seu líder, avaliado e seu líder, data da assinatura.',
     icon: 'pen-tool-02',
     tone: 'brand',
-    audience: ['adminMaster', 'adminCommon', 'leader'],
   },
-  {
-    id: 'audit',
+  audit: {
     title: 'Auditoria',
     description:
       'Os rastros do ciclo: transições de etapa, mudanças de configuração e de participantes. Escolha o tipo dentro do relatório.',
@@ -91,29 +67,65 @@ const REPORTS: readonly EvaluationReport[] = [
       'etapas (quem moveu, quando e por qual origem), configuração (campo a campo) e participantes (inclusões, remoções e transferências).',
     icon: 'clock-rewind',
     tone: 'default',
-    audience: ['adminMaster'],
   },
-];
-
-/** O perfil de "Visualizar como" vê só os relatórios a que tem acesso · o admin vê todos. */
-function visibleFor(viewer: DashboardProfile): readonly EvaluationReport[] {
-  if (viewer === 'admin') return REPORTS;
-  if (viewer === 'leader') return REPORTS.filter((report) => report.audience.includes('leader'));
-  return [];
-}
+};
 
 interface EvaluationReportsProps {
+  evaluationId: string;
   viewer: DashboardProfile;
+  /** Relatório aberto (`…/results/reports/{relatório}`) · sem ele, o catálogo. */
+  reportId?: ReportId;
 }
 
 /**
- * Resultados > Relatórios da Avaliação Formal · mock da sub-aba da produção: um
- * card por relatório com o que contém e quem acessa. Abrir cada relatório (a
- * tabela com o Exportar) ainda não foi migrado: no lugar do chevron da produção
- * vai o "Em breve", como no `ReportList` das Pesquisas e do Feedback.
+ * Resultados > Relatórios da Avaliação Formal (`ReportsCatalog.vue`) · o
+ * catálogo de relatórios do perfil e, com um relatório na URL, a página dele
+ * (tabela, filtros no topo e Exportar). O relatório tem URL própria porque o
+ * roteamento do Nutshell vem da URL; na produção ele troca no mesmo lugar.
  */
-export function EvaluationReports({ viewer }: EvaluationReportsProps) {
-  const reports = visibleFor(viewer);
+export function EvaluationReports({ evaluationId, viewer, reportId }: EvaluationReportsProps) {
+  /* Mock: o ciclo libera competências para o líder (`leader_can_see_competencies`). */
+  const available = reportsFor({ viewer, leaderCanSeeCompetencies: true });
+  const showAccessTag = showsAccessTag(viewer);
+  /* Catálogo e relatórios mantêm o "Visualizar como" (`?view`) da página. */
+  const [searchParams] = useSearchParams();
+  const search = searchParams.toString();
+  const backTo = { pathname: evaluationResultsPath(evaluationId, 'reports'), search };
+
+  /* Relatório fora do catálogo do perfil volta para o catálogo, mantendo o "Visualizar como". */
+  if (reportId && !available.includes(reportId)) {
+    return <Navigate to={backTo} replace />;
+  }
+
+  if (reportId) {
+    /* O líder vê as avaliações da própria hierarquia (as que fez e as dos liderados). */
+    const rows =
+      viewer === 'leader'
+        ? REPORT_EVALUATIONS.filter(
+            (row) =>
+              row.evaluator.id === VIEWER_IDS.leader || inLeaderScope(row.evaluated, VIEWER_IDS.leader, REPORT_PEOPLE),
+          )
+        : REPORT_EVALUATIONS;
+    const common = { backTo, showAccessTag };
+    return (
+      <ToastProvider>
+        {(reportId === 'evaluations' || reportId === 'progress') && (
+          <EvaluationsReport key={reportId} mode={reportId} rows={rows} isAdmin={viewer === 'admin'} {...common} />
+        )}
+        {reportId === 'grouping-results' && <GroupingResultsReport rows={rows} {...common} />}
+        {reportId === 'competencies' && <CompetencyResultsReport competencies={REPORT_COMPETENCIES} {...common} />}
+        {reportId === 'signatures' && (
+          <SignaturesReport
+            signatures={REPORT_SIGNATURES.filter((row) =>
+              rows.some((evaluation) => evaluation.evaluated.id === row.evaluated.id),
+            )}
+            {...common}
+          />
+        )}
+        {reportId === 'audit' && <AuditReport {...common} />}
+      </ToastProvider>
+    );
+  }
 
   return (
     <section aria-labelledby="evaluation-reports-title" className={styles.section}>
@@ -127,7 +139,7 @@ export function EvaluationReports({ viewer }: EvaluationReportsProps) {
         </p>
       </header>
 
-      {reports.length === 0 ? (
+      {available.length === 0 ? (
         <EmptyState
           icon={<Icon name="file-06" size={24} />}
           title="Nenhum relatório disponível"
@@ -135,32 +147,27 @@ export function EvaluationReports({ viewer }: EvaluationReportsProps) {
         />
       ) : (
         <ul className={styles.list}>
-          {reports.map((report) => (
-            <li key={report.id} className={styles.card}>
-              <FeaturedIcon shape="circle" variant={report.tone}>
-                <Icon name={report.icon} size={20} />
-              </FeaturedIcon>
-              <div className={styles.body}>
-                <h3 className={styles.cardTitle}>{report.title}</h3>
-                <p className={styles.description}>{report.description}</p>
-                <p className={styles.contents}>Contém: {report.contents}</p>
-                <div className={styles.audience}>
-                  <span className={styles.audienceLabel}>
-                    <Icon name="shield-tick" size={14} />
-                    Quem acessa:
+          {available.map((id) => {
+            const report = CATALOG[id];
+            return (
+              <li key={id}>
+                <Link to={{ pathname: evaluationReportPath(evaluationId, id), search }} className={styles.card}>
+                  <FeaturedIcon shape="circle" variant={report.tone}>
+                    <Icon name={report.icon} size={20} />
+                  </FeaturedIcon>
+                  <span className={styles.body}>
+                    <span className={styles.cardTitle}>{report.title}</span>
+                    <span className={styles.description}>{report.description}</span>
+                    <span className={styles.contents}>Contém: {report.contents}</span>
+                    {showAccessTag && <AccessTag audience={REPORT_ACCESS[id]} />}
                   </span>
-                  {report.audience.map((audience) => (
-                    <Badge key={audience} size="sm" color={AUDIENCE_COLORS[audience]}>
-                      {AUDIENCE_LABELS[audience]}
-                    </Badge>
-                  ))}
-                </div>
-              </div>
-              <Badge color="gray" type="pill-color" size="sm">
-                Em breve
-              </Badge>
-            </li>
-          ))}
+                  <span className={styles.chevron} aria-hidden="true">
+                    <Icon name="chevron-right" size={20} />
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
         </ul>
       )}
     </section>

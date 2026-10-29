@@ -1,0 +1,347 @@
+/* Relatório aberto da Central · casca, pílulas e células das tabelas. */
+.report {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xl);
+}
+
+.back {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  line-height: 20px;
+  color: var(--sl-text-secondary);
+  text-decoration: none;
+}
+
+.back:hover {
+  color: var(--sl-brand-600);
+}
+
+.back:focus-visible {
+  outline: 2px solid var(--sl-brand-500);
+  outline-offset: 2px;
+  border-radius: var(--sl-radius-sm);
+}
+
+.reportHeading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xs);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-lg);
+  font-weight: var(--sl-font-semibold);
+  line-height: 28px;
+  color: var(--sl-text-primary);
+}
+
+.subtitle {
+  margin: 0;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  line-height: 20px;
+  color: var(--sl-text-tertiary);
+}
+
+.audience {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  margin-top: var(--sl-spacing-xs);
+}
+
+.audienceLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-xs);
+  line-height: 18px;
+  color: var(--sl-text-tertiary);
+}
+
+/* Busca à esquerda, ações (Visualização, Exportar) na ponta direita. */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-spacing-lg);
+}
+
+.search {
+  width: 320px;
+  max-width: 100%;
+}
+
+.toolbarActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  margin-left: auto;
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sl-spacing-md);
+}
+
+.pill {
+  min-width: 200px;
+}
+
+.muted {
+  color: var(--sl-text-quaternary);
+}
+
+.stepPill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  padding: 2px var(--sl-spacing-md);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-full);
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-xs);
+  line-height: 18px;
+  color: var(--sl-text-secondary);
+  white-space: nowrap;
+}
+
+.stepDot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--sl-radius-full);
+}
+
+.percentBar {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  min-width: 160px;
+}
+
+.barTrack {
+  position: relative;
+  flex: 1 1 auto;
+  height: 8px;
+  border-radius: var(--sl-radius-full);
+  background: var(--sl-border-secondary);
+}
+
+.barFill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: var(--sl-radius-full);
+  background: var(--sl-brand-600);
+}
+
+.barMarker {
+  position: absolute;
+  top: -3px;
+  width: 2px;
+  height: 14px;
+  border-radius: var(--sl-radius-full);
+  background: var(--sl-text-primary);
+  transform: translateX(-1px);
+}
+
+.barValue {
+  min-width: 56px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--sl-text-secondary);
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Distribuição pela escala · barra segmentada, um tom por faixa. */
+.distribution {
+  display: flex;
+  width: 160px;
+  height: 10px;
+  overflow: hidden;
+  border-radius: var(--sl-radius-full);
+  gap: 2px;
+}
+
+.segment {
+  min-width: 4px;
+}
+
+.tone0 {
+  background: var(--sl-brand-200);
+}
+
+.tone1 {
+  background: var(--sl-brand-400);
+}
+
+.tone2 {
+  background: var(--sl-brand-600);
+}
+
+.tone3 {
+  background: var(--sl-brand-800);
+}
+
+.trend {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.trendDown {
+  color: var(--sl-error-600);
+}
+
+.trendUp {
+  color: var(--sl-success-600);
+}
+
+/* Drawer de detalhe · cards de número e seções. */
+.drill {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-2xl);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--sl-spacing-lg);
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xs);
+  padding: var(--sl-spacing-lg) var(--sl-spacing-xl);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+  background: var(--sl-bg-primary);
+}
+
+.statLabel {
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  line-height: 20px;
+  color: var(--sl-text-tertiary);
+}
+
+.statValue {
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-xl);
+  font-weight: var(--sl-font-semibold);
+  line-height: 30px;
+  color: var(--sl-text-primary);
+}
+
+.drillSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+}
+
+.sectionTitle {
+  margin: 0;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-semibold);
+  line-height: 24px;
+  color: var(--sl-text-primary);
+}
+
+.hint {
+  margin: 0;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  line-height: 20px;
+  color: var(--sl-text-tertiary);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sl-spacing-lg);
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-secondary);
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+}
+
+.legendDot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--sl-radius-full);
+}
+
+.competencyCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+  padding: var(--sl-spacing-xl);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+}
+
+.competencyHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+}
+
+.cellTitle {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cellSub {
+  font-size: var(--sl-text-xs);
+  line-height: 18px;
+  color: var(--sl-text-tertiary);
+}
+
+.drillMeta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}
+
+.drillFilters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sl-spacing-md);
+}
+
+.receipt {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+  color: var(--sl-brand-600);
+  font-weight: var(--sl-font-semibold);
+}
