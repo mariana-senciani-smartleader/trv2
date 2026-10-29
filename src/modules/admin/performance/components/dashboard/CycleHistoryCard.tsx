@@ -59,6 +59,7 @@ export function CycleHistoryCard({ history, snapshotOf }: CycleHistoryCardProps)
               placeholder="Escolha os ciclos"
               emptyMessage="Nenhum ciclo encontrado."
               chipOverflow="inline"
+              selectAll
               options={finished.map((cycle) => ({
                 value: cycle.id,
                 label: `${cycle.name} · ${cyclePeriodLabel(cycle.startDate, cycle.endDate)}`,
