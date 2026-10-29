@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
 import { Button, ContentContainer, Icon, ModuleHeader, SubHeader } from '@smartleader/ui';
 import { useProfile } from '../../../../hooks/useProfile';
@@ -49,7 +49,7 @@ function OverviewTab({ evaluationId, viewer, today, canConfigure }: OverviewTabP
   const [visibility, setVisibility] = useState<DashboardVisibilityConfig>(() => loadDashboardVisibility(evaluationId));
   const [draft, setDraft] = useState<DashboardVisibilityConfig>(visibility);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const data = getEvaluationDashboard();
+  const data = useMemo(() => getEvaluationDashboard(evaluationId), [evaluationId]);
 
   function openSettings() {
     setDraft(visibility);

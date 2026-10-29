@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Badge, Button, EmptyState, Icon, SegmentedControl, Tag } from '@smartleader/ui';
+import { Alert, Badge, Button, EmptyState, Icon, SegmentedControl, Tag } from '@smartleader/ui';
 import { VIEWER_IDS, type EvaluationDashboardData, type HistoryCycle } from '../../data/dashboard';
 import {
   PANEL_SCOPE_LABELS,
@@ -57,6 +57,9 @@ interface EvaluationDashboardProps {
   activeFilterCount?: number;
 }
 
+/** Tempo do skeleton simulado no Progresso detalhado. */
+const PROGRESS_LOAD_MS = 600;
+
 /**
  * Resultados > Overview da avaliação, na estrutura do `DashboardTab.vue` do
  * legado. Cada bloco só renderiza se a configuração de visibilidade do perfil
@@ -78,6 +81,18 @@ export function EvaluationDashboard({
      `kpiScope` começa em Todos, `progressLocalScope` em Minhas). */
   const [panelScope, setPanelScope] = useState<PanelScope>('all');
   const [detailScope, setDetailScope] = useState<LocalScope>('mine');
+  /* O mock responde na hora · a troca de recorte simula a ida ao servidor (skeleton da
+     Table) e `?simulate=progress-error` abre o estado de erro (US-01 e US-02). */
+  const [progressLoading, setProgressLoading] = useState(false);
+  const [progressError, setProgressError] = useState(
+    () => new URLSearchParams(window.location.search).get('simulate') === 'progress-error',
+  );
+
+  function reloadProgress() {
+    setProgressError(false);
+    setProgressLoading(true);
+    window.setTimeout(() => setProgressLoading(false), PROGRESS_LOAD_MS);
+  }
 
   /* Bloco sem o dado do módulo (etapas e desligados, na Massa) nem entra na conta. */
   const visible = (id: string) => moduleHasBlock(data.capabilities, id) && isBlockVisible(config, viewer, id);
@@ -228,7 +243,8 @@ export function EvaluationDashboard({
     isLeader && panelScope !== 'all' ? cycle.leaderScopes[panelScope] : cycle.scopes[viewer];
   /* Só o admin compara com a média da empresa (US-06). */
   const segmentComparison = isAdmin && visible('segment-comparison') ? data.segmentComparison : null;
-  const showCalibration = visible('calibration');
+  /* O mapa mostra as notas de cada avaliador · num recorte pequeno ele entregaria a nota de alguém. */
+  const showCalibration = visible('calibration') && !data.resultsHidden;
   const showTerminated = visible('terminated');
   const nothingVisible =
     visibleKpis.length === 0 && !showDonut && !showPace && !showPending && !showSteps && !showDetailed && !showHistory && !segmentComparison && !showCalibration && !showTerminated;
@@ -290,6 +306,15 @@ export function EvaluationDashboard({
         </div>
       </header>
 
+      {data.resultsHidden && (
+        <Alert
+          color="warning"
+          size="full-width"
+          title="Recorte com menos de 3 avaliados"
+          description="Para preservar o anonimato, notas e percentuais ficam ocultos neste recorte. O andamento das avaliações continua visível."
+        />
+      )}
+
       {nothingVisible && (
         <EmptyState
           icon={<Icon name="eye" size={24} />}
@@ -343,13 +368,31 @@ export function EvaluationDashboard({
       {showDetailed && (
         <DetailedProgressCard
           rows={detailedRows}
-          localScope={isLeader && panelScope === 'all' ? { value: detailScope, onChange: setDetailScope } : undefined}
+          localScope={
+            isLeader && panelScope === 'all'
+              ? {
+                  value: detailScope,
+                  onChange: (next) => {
+                    setDetailScope(next);
+                    reloadProgress();
+                  },
+                }
+              : undefined
+          }
           title={labelOf('detailed-progress')}
           isAdmin={isAdmin}
           grouping={isAdmin ? grouping : 'evaluator'}
-          onGroupingChange={setGrouping}
+          onGroupingChange={(next) => {
+            setGrouping(next);
+            reloadProgress();
+          }}
           status={status}
-          onStatusChange={setStatus}
+          onStatusChange={(next) => {
+            setStatus(next);
+            reloadProgress();
+          }}
+          loading={progressLoading}
+          onRetry={progressError ? reloadProgress : undefined}
         />
       )}
 

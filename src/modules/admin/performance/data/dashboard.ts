@@ -18,6 +18,8 @@ export interface EvaluatorProgress {
   jobLevel: string;
   isLeader: boolean;
   managerId: string | null;
+  /** Nome do gestor quando ele não está entre os avaliadores (agrupamento por Líder). */
+  managerName?: string;
   /** Avaliações que a pessoa precisa fazer no ciclo. */
   assigned: number;
   finished: number;
@@ -199,6 +201,8 @@ export interface EvaluationDashboardData {
   team: TeamPendingRow[];
   calibration: { cycleAverage: number; rows: CalibrationRow[] };
   terminated: { evaluators: TerminatedRow[]; evaluated: TerminatedRow[] };
+  /** Recorte com menos de `MIN_GROUP_SIZE` avaliados (US-05) · notas e percentuais ocultos (`hideResults`). */
+  resultsHidden?: boolean;
 }
 
 /** Quem é a gestora e quem é o colaborador quando a dashboard é vista como eles. */
@@ -434,6 +438,9 @@ const DASHBOARD: EvaluationDashboardData = {
   },
 };
 
-export function getEvaluationDashboard(): EvaluationDashboardData {
-  return DASHBOARD;
+/** O mock é o mesmo para toda Formal · o id do ciclo atual vira o da avaliação aberta,
+    senão a escolha do histórico (salva por id) vazaria entre avaliações. */
+export function getEvaluationDashboard(evaluationId: string): EvaluationDashboardData {
+  const { cycleHistory } = DASHBOARD;
+  return { ...DASHBOARD, cycleHistory: { ...cycleHistory, current: { ...cycleHistory.current, id: evaluationId } } };
 }

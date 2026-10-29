@@ -104,6 +104,10 @@ interface DetailedProgressCardProps {
   onStatusChange: (status: StatusFilter) => void;
   /** Pill Minhas / Minha equipe do gestor · só quando o seletor do topo está em "Todos". */
   localScope?: { value: LocalScope; onChange: (scope: LocalScope) => void };
+  /** Skeleton da Table enquanto o recorte carrega. */
+  loading?: boolean;
+  /** Presente quando a carga falhou · troca a tabela pelo erro com "Tentar novamente". */
+  onRetry?: () => void;
 }
 
 /** "Progresso detalhado" / "Meu progresso" · tabela nominal por avaliador ou grupo. */
@@ -116,6 +120,8 @@ export function DetailedProgressCard({
   status,
   onStatusChange,
   localScope,
+  loading = false,
+  onRetry,
 }: DetailedProgressCardProps) {
   const [query, setQuery] = useState('');
   const byEvaluator = grouping === 'evaluator';
@@ -222,12 +228,20 @@ export function DetailedProgressCard({
         )}
       </div>
 
-      {byEvaluator ? (
+      {onRetry ? (
+        <EmptyState
+          icon={<Icon name="alert-circle" size={24} />}
+          title="Não foi possível carregar o progresso."
+          subtitle="Verifique a conexão e tente novamente."
+          action={{ label: 'Tentar novamente', icon: <Icon name="refresh-cw-01" size={16} />, onClick: onRetry }}
+        />
+      ) : byEvaluator ? (
         <Table
           size="sm"
           columns={EVALUATOR_COLUMNS}
           data={evaluatorPager.pageRows}
           rowKey="id"
+          loading={loading}
           pagination={evaluatorPager.pagination}
           empty={empty}
         />
@@ -237,6 +251,7 @@ export function DetailedProgressCard({
           columns={GROUP_COLUMNS}
           data={groupPager.pageRows}
           rowKey="name"
+          loading={loading}
           pagination={groupPager.pagination}
           empty={empty}
         />

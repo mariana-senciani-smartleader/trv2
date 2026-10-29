@@ -14,6 +14,7 @@ import type {
   TrendBucket,
 } from '../../performance/data/dashboard';
 import { CALIBRATION_BANDS, MIN_GROUP_SIZE } from '../../performance/data/dashboard';
+import { hideResults, isTooSmall } from '../../performance/rules/anonymity';
 import type { ViewerIds } from '../../performance/rules/dashboard';
 import type { Employee, MassEvaluation, Relationship } from '../types';
 import { answersOf } from './answering';
@@ -142,24 +143,29 @@ function isFinished(evaluation: MassEvaluation): boolean {
 }
 
 /**
- * Ciclos finalizados para o Histórico (US-07/08): as outras avaliações em massa
- * encerradas, da mais recente à mais antiga.
+ * Ciclos finalizados para o Histórico (US-08/09): as outras avaliações em massa
+ * encerradas que terminaram antes do início desta, da mais recente à mais antiga.
+ * Ciclo posterior não entra · ao abrir uma avaliação já encerrada, o histórico
+ * olha para trás, como a variação dos cards.
  */
 export function finishedCyclesOf(evaluation: MassEvaluation, all: readonly MassEvaluation[]): MassEvaluation[] {
   return all
-    .filter((other) => other.id !== evaluation.id && isFinished(other))
+    .filter(
+      (other) =>
+        other.id !== evaluation.id &&
+        isFinished(other) &&
+        other.endDate !== null &&
+        other.endDate < evaluation.startDate,
+    )
     .sort((a, b) => (b.endDate ?? '').localeCompare(a.endDate ?? ''));
 }
 
 /**
- * Ciclo anterior (US-03): a avaliação em massa mais recente já encerrada
- * (concluída ou arquivada) que terminou antes do início desta.
+ * Ciclo anterior (US-06): o finalizado mais recente antes desta · o mesmo que o
+ * Histórico marca por padrão.
  */
 export function previousCycleOf(evaluation: MassEvaluation, all: readonly MassEvaluation[]): MassEvaluation | null {
-  return (
-    finishedCyclesOf(evaluation, all).find((other) => other.endDate !== null && other.endDate < evaluation.startDate) ??
-    null
-  );
+  return finishedCyclesOf(evaluation, all)[0] ?? null;
 }
 
 function evaluatorRows(pairs: readonly Pair[], employees: readonly Employee[], find: Find): EvaluatorProgress[] {
@@ -180,6 +186,7 @@ function evaluatorRows(pairs: readonly Pair[], employees: readonly Employee[], f
         jobLevel: employee.jobLevel,
         isLeader: employees.some((other) => other.leaderId === employee.id),
         managerId: employee.leaderId,
+        managerName: employee.leaderId === null ? undefined : find(employee.leaderId)?.name,
         assigned: mine.length,
         finished: mine.filter((pair) => pair.status === 'finished').length,
         inProgress: mine.filter((pair) => pair.status === 'in-progress').length,
@@ -336,8 +343,12 @@ function segmentComparisonOf(
       dimension,
       group,
       groupCount: groups.length,
-      averagePercent:
-        group === null ? null : averageOf(full, everyone.filter((id) => valueOf(id, dimension) === group)),
+      averagePercent: (() => {
+        if (group === null) return null;
+        const members = everyone.filter((id) => valueOf(id, dimension) === group);
+        /* Grupo da empresa com menos de 3 avaliados também não mostra média (US-05). */
+        return members.length < MIN_GROUP_SIZE ? null : averageOf(full, members);
+      })(),
     };
   });
   const groupOf: Record<ComparisonDimension, (id: string) => string> = {
@@ -419,7 +430,7 @@ export function massDashboardData(
   const before = previous ? pairsOf(previous, viewerIds, find) : null;
   const cutoff = previous ? equivalentDay(evaluation, previous, today) : null;
 
-  return {
+  const data: EvaluationDashboardData = {
     startDate: evaluation.startDate,
     endDate: evaluation.endDate,
     capabilities: { steps: false, terminated: false, segments: true },
@@ -462,4 +473,9 @@ export function massDashboardData(
     calibration: calibrationOf(evaluation, pairs, find),
     terminated: { evaluators: [], evaluated: [] },
   };
+  /* Anonimização (US-05) · filtro que deixa menos de 3 avaliados esconde os resultados em todos os blocos. */
+  const filtered = segment?.label != null;
+  return filtered && isTooSmall(new Set(evaluation.relationships.map((r) => r.evaluatedId)).size)
+    ? hideResults(data)
+    : data;
 }

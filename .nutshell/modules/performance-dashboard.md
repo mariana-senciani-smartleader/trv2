@@ -33,7 +33,7 @@ Um modelo só de dashboard e relatórios de Desempenho, preenchido com os dados 
 - **Percentual médio:** média da Porcentagem final dos avaliados, que é a "Média da Empresa" (`companyAverage`) da produção da Massa. A "Média das Avaliações" e a "Média de Engajamento" não viram cartão: a primeira é outra fórmula e a segunda é o mesmo número de Avaliações finalizadas.
 - **Blocos por dado do módulo:** `EvaluationDashboardData.capabilities` (`steps`, `terminated`; tipo e regra `moduleHasBlock` em `rules/dashboard-visibility.ts`). Com `false`, Progresso por etapa e Desligados no ciclo não aparecem, nem no dashboard nem no controle de visualização (`blocksForProfile(profile, capabilities)`). A Formal declara `ALL_CAPABILITIES`, a Massa os dois `false`.
 - **Configurações na Massa:** mesmo `DashboardVisibilitySheet` e mesma persistência por avaliação da Formal. O painel recebe `profiles` e lista só Administrador e Gestor, porque na Massa o colaborador não vê o dashboard.
-- **Filtros na Massa:** os 8 campos da produção (`DashboardFiltersSheet`, extraído do `DashboardTab`) recortam as relações antes do adaptador, então valem para todos os blocos. O `EvaluationDashboard` ganhou `onOpenFilters` e `activeFilterCount`; sem eles, o botão Filtros segue só visual, como na Formal da `main`.
+- **Filtros na Massa:** os 8 campos da produção (`DashboardFiltersSheet`, extraído do antigo `DashboardTab`, já removido) recortam as relações antes do adaptador, então valem para todos os blocos. O `EvaluationDashboard` ganhou `onOpenFilters` e `activeFilterCount`; sem eles, o botão Filtros segue só visual, como na Formal da `main`.
 - **Quem é o gestor e o colaborador:** `viewerIds` virou prop do `EvaluationDashboard` (padrão: o mock da Formal), porque cada módulo tem seu quadro de pessoas.
 - **Mapa de notas na Massa:** percentual de cada par finalizado, por avaliador; a média do ciclo é a média desses pares.
 - **Pendências do gestor na Massa:** um item por avaliado dele; a coluna Etapa mostra o status (Não iniciada, Em progresso, Finalizada), porque só há uma etapa.
@@ -77,7 +77,8 @@ O bloco virou "Comparativo entre segmentos". Além do segmento filtrado contra a
 
 - **Ranking respeita o filtro**, como o resto da dashboard: com Diretoria Comercial filtrada, "Comparar por Área" ordena as áreas dessa diretoria. A Média da Empresa continua sendo a avaliação inteira.
 - **Do melhor ao pior**, com barra, resultado e diferença para a empresa em pp. Mostra 8 grupos e "Mostrar todos os N grupos".
-- **Anonimização (US-05):** grupo com menos de 3 avaliados (`MIN_GROUP_SIZE`) não entra no ranking. Os pequenos viram uma nota só com a contagem, sem nomes; listar 31 cargos poluía mais do que informava.
+- **Anonimização (US-05):** grupo com menos de 3 avaliados (`MIN_GROUP_SIZE`) não entra no ranking nem na contagem do título. Os pequenos viram uma nota só com a contagem, sem nomes; listar 31 cargos poluía mais do que informava.
+- **Anonimização no recorte inteiro (29/10/2026):** filtro que deixa menos de 3 avaliados passa por `hideResults` (`rules/anonymity.ts`): percentuais dos cards, do ciclo anterior, do histórico e do comparativo viram "Sem resultado", o Mapa de notas sai (entregaria a nota de alguém) e um Alert no topo explica. O andamento (contagens, ritmo, pendências, progresso) continua visível. Média de dimensão com menos de 3 na empresa também fica nula.
 - **Escolhido em vez de "Segmento A vs Segmento B"** montado à mão: dois filtros na mesma página repetiriam o problema do controle local, e quem compara quer achar onde está o problema, o que o ranking entrega sem montar nada.
 - **Backlog:** fora do critério da US-04 (bater com o PDF consolidado, que não tem ranking). Virou a US-10 no Épico 2 (17tt2gkarh4), sexta na ordem de desenvolvimento, depois da US-05.
 - Contrato: `SegmentComparison.groups: Record<ComparisonDimension, SegmentGroupResult[]>`; a Formal segue com `segmentComparison: null` (bloco escondido).
@@ -170,6 +171,15 @@ O Overview da Formal serve de esqueleto. Para a Massa entrar:
 2. O bloco `step-progress` e o `terminated` ficam condicionados a "o módulo tem etapas" e "o módulo tem desligamento". Não aparecem como vazios.
 3. Ritmo e Evolução viram um bloco só.
 4. Resultado por grupo, Competências e Comparativo entram como blocos novos do modelo, para os dois módulos.
+
+## Lacunas fechadas contra a documentação (29/10/2026)
+
+- **Escopo do líder nos Filtros (Massa):** as opções da gaveta saem só das pessoas do recorte do gestor (avaliadores e avaliados em que ele é o avaliador ou o líder do avaliador).
+- **Histórico em avaliação encerrada (Massa):** ciclo anterior e finalizados são só os que terminaram antes do início da avaliação aberta, então uma avaliação antiga não compara com ciclos posteriores.
+- **Progresso detalhado:** troca de agrupamento, status ou Minhas/Minha equipe mostra o skeleton da Table (600 ms simulados); `?simulate=progress-error` abre o erro com "Tentar novamente". Agrupar por ganhou **Líder** (gestor direto; sem gestor vai para "Sem líder"). Célula e Turno não existem no mock.
+- **Histórico da Formal:** a escolha do seletor é salva pelo id da avaliação (o mock usava `'current'` e vazava entre avaliações).
+- **Catálogo da Formal:** o subtítulo não diz mais que os filtros do Overview valem, porque o filtro da Formal segue inerte (`segments: false`).
+- **Doc a atualizar no ClickUp:** o vazio do histórico pede "um ou mais" ciclos finalizados, porque o atual entra sempre; o filtro da Formal segue só visual.
 
 ## Próximos passos
 

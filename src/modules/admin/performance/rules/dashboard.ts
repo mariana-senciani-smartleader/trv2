@@ -193,10 +193,11 @@ export function evaluatorsInScope<T extends { id: string; managerId: string | nu
 }
 
 /** Agrupamentos do Progresso detalhado (só o admin troca · o gestor fica em Avaliador). */
-export type ProgressGrouping = 'evaluator' | 'jobRole' | 'area' | 'unit' | 'region' | 'board' | 'jobLevel';
+export type ProgressGrouping = 'evaluator' | 'leader' | 'jobRole' | 'area' | 'unit' | 'region' | 'board' | 'jobLevel';
 
 export const PROGRESS_GROUPING_LABELS: Record<ProgressGrouping, string> = {
   evaluator: 'Avaliador',
+  leader: 'Líder',
   jobRole: 'Cargo',
   area: 'Área',
   unit: 'Unidade',
@@ -216,13 +217,29 @@ export interface GroupProgress {
   finished: number;
 }
 
-type GroupedRow = Record<Exclude<ProgressGrouping, 'evaluator'>, string> & { assigned: number; finished: number };
+type GroupedRow = Record<Exclude<ProgressGrouping, 'evaluator' | 'leader'>, string> & {
+  id: string;
+  name: string;
+  managerId: string | null;
+  managerName?: string;
+  assigned: number;
+  finished: number;
+};
+
+const NO_LEADER = 'Sem líder';
+
+function leaderOf(row: GroupedRow, names: ReadonlyMap<string, string>): string {
+  if (row.managerId === null) return NO_LEADER;
+  return row.managerName ?? names.get(row.managerId) ?? NO_LEADER;
+}
 
 /** Soma das avaliações por grupo, do maior para o menor. */
 export function groupProgress(rows: readonly GroupedRow[], grouping: Exclude<ProgressGrouping, 'evaluator'>): GroupProgress[] {
   const groups = new Map<string, GroupProgress>();
+  const names = new Map(rows.map((row) => [row.id, row.name]));
   for (const row of rows) {
-    const name = row[grouping];
+    /* Líder agrupa pelo gestor direto · quem não tem gestor no recorte fica em "Sem líder". */
+    const name = grouping === 'leader' ? leaderOf(row, names) : row[grouping];
     const group = groups.get(name) ?? { name, people: 0, assigned: 0, finished: 0 };
     groups.set(name, {
       ...group,

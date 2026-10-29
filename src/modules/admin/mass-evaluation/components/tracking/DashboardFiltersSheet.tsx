@@ -26,26 +26,34 @@ interface DashboardFiltersSheetProps {
   applied: DashboardFilters;
   onApply: (filters: DashboardFilters) => void;
   onClose: () => void;
+  /**
+   * Gestor · só as pessoas da hierarquia dele (as avaliações que ele faz e as da
+   * equipe). As opções saem delas, para a lista não expor nomes e estruturas de
+   * fora do escopo (US-03, cenário 2). Sem ele (admin), a empresa inteira.
+   */
+  scopeIds?: ReadonlySet<string>;
 }
 
 /* Filtros do dashboard da Massa (`BulkEvaluationDashboardTab`) · montado só
    aberto, então o rascunho recomeça do aplicado. Células e Turnos da produção
    não existem no quadro mock. */
-export function DashboardFiltersSheet({ evaluation, applied, onApply, onClose }: DashboardFiltersSheetProps) {
+export function DashboardFiltersSheet({ evaluation, applied, onApply, onClose, scopeIds }: DashboardFiltersSheetProps) {
   const [draft, setDraft] = useState<DashboardFilters>(applied);
+  const people = scopeIds ? EMPLOYEES.filter((e) => scopeIds.has(e.id)) : EMPLOYEES;
 
   const optionsOf = (key: DashboardFilterKey) => {
     if (key === 'leaders') {
-      const leaderIds = new Set(EMPLOYEES.map((e) => e.leaderId).filter((id): id is string => id !== null));
+      const leaderIds = new Set(people.map((e) => e.leaderId).filter((id): id is string => id !== null));
       return EMPLOYEES.filter((e) => leaderIds.has(e.id)).map((e) => ({ value: e.id, label: e.name }));
     }
     if (key === 'evaluators') {
       return evaluatorIds(evaluation)
+        .filter((id) => !scopeIds || scopeIds.has(id))
         .map((id) => findEmployee(id))
         .filter((e) => e !== undefined)
         .map((e) => ({ value: e.id, label: e.name }));
     }
-    return optionsFor(EMPLOYEES, key).map((v) => ({ value: v, label: v }));
+    return optionsFor(people, key).map((v) => ({ value: v, label: v }));
   };
 
   return (

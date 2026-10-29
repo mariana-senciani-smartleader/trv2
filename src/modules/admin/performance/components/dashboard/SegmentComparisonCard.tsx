@@ -186,8 +186,8 @@ export function SegmentComparisonCard({
 
       <div className={styles.segmentRanking}>
         <h4 className={styles.segmentRankingTitle}>
-          Por {dimensionLabel.toLowerCase()} · {groups[dimension].length}{' '}
-          {groups[dimension].length === 1 ? dimensionLabel.toLowerCase() : plural}
+          Por {dimensionLabel.toLowerCase()} · {ranking.length}{' '}
+          {ranking.length === 1 ? dimensionLabel.toLowerCase() : plural}
         </h4>
         <ul className={styles.segmentRows}>
           {shown.map(({ group, count, averagePercent }) => (

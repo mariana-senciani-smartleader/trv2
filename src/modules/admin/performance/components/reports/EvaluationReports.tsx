@@ -120,10 +120,7 @@ export function EvaluationReports({ viewer }: EvaluationReportsProps) {
         <h2 id="evaluation-reports-title" className={styles.title}>
           Relatórios
         </h2>
-        <p className={styles.subtitle}>
-          Relatórios do ciclo de avaliação, com opções de geração e download em Excel. Os filtros aplicados no Overview
-          são considerados.
-        </p>
+        <p className={styles.subtitle}>Relatórios do ciclo de avaliação, com opções de geração e download em Excel.</p>
       </header>
 
       {available.length === 0 ? (

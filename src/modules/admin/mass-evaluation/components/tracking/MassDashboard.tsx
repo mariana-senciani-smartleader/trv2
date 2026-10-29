@@ -44,6 +44,19 @@ interface MassDashboardProps {
  * antes do adaptador, então valem para todos os blocos. A configuração de
  * visibilidade é desta avaliação, como na Formal.
  */
+/** Pessoas da hierarquia do gestor · as avaliações que ele faz e as feitas pela equipe dele. */
+function leaderScopeIds(evaluation: MassEvaluation, leaderId: string): ReadonlySet<string> {
+  const ids = new Set<string>();
+  for (const relationship of evaluation.relationships) {
+    const evaluator = findEmployee(relationship.evaluatorId);
+    if (relationship.evaluatorId === leaderId || evaluator?.leaderId === leaderId) {
+      ids.add(relationship.evaluatorId);
+      ids.add(relationship.evaluatedId);
+    }
+  }
+  return ids;
+}
+
 export function MassDashboard({ evaluation, viewer, viewerIds, canConfigure }: MassDashboardProps) {
   const [today] = useState(todayIso);
   const [filters, setFilters] = useState<DashboardFilters>(emptyDashboardFilters);
@@ -117,6 +130,7 @@ export function MassDashboard({ evaluation, viewer, viewerIds, canConfigure }: M
       {filtersOpen && (
         <DashboardFiltersSheet
           evaluation={evaluation}
+          scopeIds={viewer === 'leader' ? leaderScopeIds(evaluation, viewerIds.leader) : undefined}
           applied={filters}
           onApply={(next) => {
             setFilters(next);
