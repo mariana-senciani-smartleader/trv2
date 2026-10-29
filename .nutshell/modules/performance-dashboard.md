@@ -71,6 +71,19 @@ Um modelo só de dashboard e relatórios de Desempenho, preenchido com os dados 
 - **Inferências da HU respondidas no protótipo:** barras agrupadas (não linhas), sem limite de ciclos, cálculo no front a partir dos dados de cada avaliação (no backend, endpoint dedicado com o filtro de status, como o DoD pede).
 - **Fora do protótipo, da HU:** endpoint histórico no backend e telemetria de visualização e de troca de ciclos.
 
+## Ordem dos blocos (29/10/2026, decisão do Raphael)
+
+A página tem dois momentos, sem título de seção (testado e descartado):
+
+1. **Análise resumida**, nas quatro primeiras faixas:
+   - Faixa 1 · contexto geral: Total de avaliados, Avaliações finalizadas, Pendentes, Dias restantes.
+   - Faixa 2 · quanto já foi feito e o ritmo: Avaliações do ciclo (donut) e Ritmo do ciclo (ou Pendências, para gestor e colaborador).
+   - Faixa 3 · o resultado gerado: Percentual médio, Resultado de competências, Resultado comportamental.
+   - Faixa 4 · comparativo entre períodos: Histórico entre ciclos, logo abaixo dos cards, porque expande o "vs ciclo anterior" deles.
+2. **Análise detalhada**, com as tabelas: Progresso por etapa, Progresso detalhado, Comparativo do segmento, Mapa de notas por avaliador, Desligados no ciclo.
+
+Ao criar bloco novo, decidir primeiro em qual dos dois momentos ele entra. Resumo vai até a faixa 4; o resto é detalhe.
+
 Achado de passagem (não é desta frente): no tema escuro, a tabela do Mapa de notas (`CalibrationMapCard`, já na `main`) fica com linhas claras e o nome do avaliador quase ilegível.
 
 Fica para depois: a Formal ainda não tem filtro de verdade (o Smart Filter da produção). O menu "Ações" da Massa (exportações) não entrou no dashboard único; falta decidir onde ficam as exportações no modelo.
