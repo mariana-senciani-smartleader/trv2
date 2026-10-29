@@ -94,8 +94,11 @@ function PerformanceRoute() {
   if (rest === 'evaluations') {
     return <PdiModule relation={currentProfile === 'leader' ? 'leader' : 'self'} />;
   }
-  /* Gestor abre a dashboard da avaliação pelo "Acompanhar" da lista dele. */
+  /* Gestor e colaborador abrem a dashboard da avaliação na visão deles · a troca é pela dev-bar. */
   if (currentProfile === 'leader' && rest.startsWith('evaluations/')) return <PerformanceModule viewer="leader" />;
+  if (currentProfile === 'collaborator' && rest.startsWith('evaluations/')) {
+    return <PerformanceModule viewer="collaborator" />;
+  }
   return <InicioModule />;
 }
 

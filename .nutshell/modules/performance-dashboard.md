@@ -146,7 +146,7 @@ Base: o Overview da Formal na `main` (`components/dashboard/EvaluationDashboard.
 | Progresso por Etapa (`step-progress`) | A Massa não tem workflow: é uma etapa só (avaliar). Mostrado na Massa, viraria uma linha igual ao donut. |
 | Desligados no ciclo (`terminated`) | O `Employee` da Massa não tem desligamento. A confirmar se a produção da Massa trata desligado. |
 | Lembrete por etapa (`canRemind` no Progresso por Etapa) | Depende das etapas. |
-| Visualizar como colaborador | Na Massa o colaborador não vê o Dashboard (`trackingSections`); o líder vê. |
+| Visão do colaborador | Na Massa o colaborador não vê o Dashboard (`trackingSections`); o líder vê. |
 
 ### Exclusivos da Massa hoje (candidatos a entrar no modelo)
 
@@ -158,7 +158,8 @@ Base: o Overview da Formal na `main` (`components/dashboard/EvaluationDashboard.
 
 - Abas Avaliado e Avaliador existem nos dois. Na Formal da `main` ainda são "não migrado".
 - Relatórios (Central de Relatórios) só na Formal, e na `main` ainda "não migrado".
-- Formal · Resultados > Relatórios (29/10/2026): **o mock vai até o catálogo** (`results/reports`), decisão do Raphael. `components/reports/EvaluationReports.tsx` mostra os 6 relatórios da produção (`ReportsCatalog.vue`) com o que cada um contém e quem acessa, e o gating de lá (Agrupamento só admin, Competências do líder pela flag do ciclo, Auditoria e "Quem acessa" só Admin Master; o admin do protótipo é o Master); "Visualizar como" filtra. Os cards mantêm o chevron da produção mas não abrem relatório (botão sem ação, fora do escopo). A réplica dos 6 relatórios e o construtor de colunas/modelos ficaram na branch local `feat/performance-reports-builder`. A Massa usa a lista `ReportList` (título com divisor, uma linha por relatório que gera o arquivo).
+- Formal · página da avaliação (29/10/2026): o seletor "Visualizar como" (herdado da dashboard do Victor na `main`) saiu. A visão é a do perfil da dev-bar: admin (`PerformanceModule`), gestor e colaborador (`viewer` fixo; o colaborador passou a abrir `evaluations/{id}` também), com a configuração de visibilidade de cada perfil.
+- Formal · Resultados > Relatórios (29/10/2026): **o mock vai até o catálogo** (`results/reports`), decisão do Raphael. `components/reports/EvaluationReports.tsx` mostra os 6 relatórios da produção (`ReportsCatalog.vue`) com o que cada um contém e quem acessa, e o gating de lá (Agrupamento só admin, Competências do líder pela flag do ciclo, Auditoria e "Quem acessa" só Admin Master; o admin do protótipo é o Master); o perfil da dev-bar filtra. Os cards mantêm o chevron da produção mas não abrem relatório (botão sem ação, fora do escopo). A réplica dos 6 relatórios e o construtor de colunas/modelos ficaram na branch local `feat/performance-reports-builder`. A Massa usa a lista `ReportList` (título com divisor, uma linha por relatório que gera o arquivo).
 - Grupos de avaliador (relações) existem nos dois modelos de dados (`EvaluatorGroup` na Massa). O detalhamento por relação não é exclusivo da Formal.
 
 ### Consequência para o modelo
