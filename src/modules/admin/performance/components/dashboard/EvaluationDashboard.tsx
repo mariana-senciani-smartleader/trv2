@@ -335,6 +335,9 @@ export function EvaluationDashboard({
       {/* Logo abaixo dos resultados: expande o "vs ciclo anterior" dos cards. */}
       {showHistory && <CycleHistoryCard history={data.cycleHistory} snapshotOf={historySnapshot} />}
 
+      {/* Fecha a análise resumida: depois da comparação no tempo, a comparação entre recortes. */}
+      {segmentComparison && <SegmentComparisonCard comparison={segmentComparison} onOpenFilters={onOpenFilters} />}
+
       {showSteps && <StepProgressCard steps={scope.steps} canRemind={isAdmin} />}
 
       {showDetailed && (
@@ -349,8 +352,6 @@ export function EvaluationDashboard({
           onStatusChange={setStatus}
         />
       )}
-
-      {segmentComparison && <SegmentComparisonCard comparison={segmentComparison} />}
 
       {showCalibration && <CalibrationMapCard cycleAverage={data.calibration.cycleAverage} rows={data.calibration.rows} />}
 

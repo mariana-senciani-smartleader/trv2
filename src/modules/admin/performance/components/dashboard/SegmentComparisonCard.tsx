@@ -1,4 +1,4 @@
-import { EmptyState, Icon, ProgressBar } from '@smartleader/ui';
+import { Button, Icon, ProgressBar } from '@smartleader/ui';
 import type { SegmentComparison, SegmentDimension } from '../../data/dashboard';
 import { cycleVariation, formatAveragePercent, formatDelta } from '../../rules/dashboard';
 import { BlockCard } from './BlockCard';
@@ -6,12 +6,17 @@ import styles from './Dashboard.module.css';
 
 const TITLE_ID = 'dashboard-segment-comparison';
 
-const DIMENSION_LABELS: Record<SegmentDimension, { label: string; plural: string }> = {
-  jobRole: { label: 'Média da Função', plural: 'cargos' },
-  area: { label: 'Média da Área', plural: 'áreas' },
-  unit: { label: 'Média da Unidade', plural: 'unidades' },
-  board: { label: 'Média da Diretoria', plural: 'diretorias' },
+const DIMENSION_LABELS: Record<SegmentDimension, { label: string; noun: string; plural: string }> = {
+  jobRole: { label: 'Média da Função', noun: 'função', plural: 'cargos' },
+  area: { label: 'Média da Área', noun: 'área', plural: 'áreas' },
+  unit: { label: 'Média da Unidade', noun: 'unidade', plural: 'unidades' },
+  board: { label: 'Média da Diretoria', noun: 'diretoria', plural: 'diretorias' },
 };
+
+/** "a, b e c" · lista em português. */
+function joinList(items: string[]): string {
+  return items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} e ${items[items.length - 1]}`;
+}
 
 interface RowProps {
   label: string;
@@ -47,7 +52,7 @@ function Row({ label, detail, percent, company, note, emphasis }: RowProps) {
         ) : (
           <span className={[styles.delta, tone].join(' ')}>
             {delta !== 0 && <Icon name={delta > 0 ? 'arrow-up' : 'arrow-down'} size={14} />}
-            {formatDelta(delta)}
+            {delta === 0 ? 'Igual à média' : formatDelta(delta)}
           </span>
         )}
       </span>
@@ -59,51 +64,79 @@ function Row({ label, detail, percent, company, note, emphasis }: RowProps) {
  * Comparativo do segmento (US-06) · o resultado do segmento filtrado ao lado da
  * média da empresa (sempre a avaliação inteira) e das médias das dimensões em
  * que o segmento cabe num valor só, como no PDF consolidado.
+ *
+ * O recorte é o filtro da dashboard, não um filtro do bloco: os botões abrem a
+ * mesma gaveta de Filtros do topo. Um filtro local que recalculasse a página
+ * inteira surpreenderia quem o usasse.
  */
-export function SegmentComparisonCard({ comparison }: { comparison: SegmentComparison }) {
+export function SegmentComparisonCard({
+  comparison,
+  onOpenFilters,
+}: {
+  comparison: SegmentComparison;
+  onOpenFilters?: () => void;
+}) {
   const { segmentLabel, segmentPercent, segmentCount, companyPercent, dimensions } = comparison;
+  /* Dimensões em que o segmento abrange mais de um grupo · viram uma nota só em vez de uma linha vazia cada. */
+  const spread = dimensions.filter(({ group }) => group === null);
+  const averaged = dimensions.filter(({ group }) => group !== null);
   return (
     <BlockCard
       id={TITLE_ID}
       title="Comparativo do segmento"
       subtitle="Resultado do segmento filtrado ao lado da média da empresa. A diferença está em pontos percentuais."
+      actions={
+        segmentLabel !== null &&
+        onOpenFilters && (
+          <Button size="sm" variant="secondary" iconLeading={<Icon name="filter-lines" size={16} />} onClick={onOpenFilters}>
+            Alterar filtros
+          </Button>
+        )
+      }
     >
       {segmentLabel === null ? (
-        <EmptyState
-          icon={<Icon name="filter-lines" size={24} />}
-          title="Nenhum segmento selecionado"
-          subtitle="Use Filtros para escolher um cargo, uma área ou outro recorte e compará-lo com a média da empresa."
-        />
+        <div className={styles.segmentEmpty}>
+          <span className={styles.segmentEmptyText}>
+            Nenhum segmento selecionado. Filtre um cargo, uma área ou outro recorte para compará-lo com a média da
+            empresa.
+          </span>
+          {onOpenFilters && (
+            <Button size="sm" variant="secondary" iconLeading={<Icon name="filter-lines" size={16} />} onClick={onOpenFilters}>
+              Filtrar segmento
+            </Button>
+          )}
+        </div>
       ) : (
-        <ul className={styles.segmentRows} aria-labelledby={TITLE_ID}>
-          <Row
-            label="Segmento"
-            detail={`${segmentLabel} · ${segmentCount} ${segmentCount === 1 ? 'avaliado' : 'avaliados'}`}
-            percent={segmentPercent}
-            company={companyPercent}
-            emphasis
-          />
-          <Row label="Média da Empresa" detail="Todos os avaliados da avaliação" percent={companyPercent} />
-          {dimensions.map(({ dimension, group, groupCount, averagePercent }) => {
-            const { label, plural } = DIMENSION_LABELS[dimension];
-            return (
+        <>
+          <ul className={styles.segmentRows} aria-labelledby={TITLE_ID}>
+            <Row
+              label="Segmento"
+              detail={`${segmentLabel} · ${segmentCount} ${segmentCount === 1 ? 'avaliado' : 'avaliados'}`}
+              percent={segmentPercent}
+              company={companyPercent}
+              emphasis
+            />
+            <Row label="Média da Empresa" detail="Todos os avaliados da avaliação" percent={companyPercent} />
+            {averaged.map(({ dimension, group, averagePercent }) => (
               <Row
                 key={dimension}
-                label={label}
+                label={DIMENSION_LABELS[dimension].label}
                 detail={group ?? undefined}
                 percent={averagePercent}
                 company={companyPercent}
-                note={
-                  group === null
-                    ? `O segmento abrange ${groupCount} ${plural}`
-                    : averagePercent === null
-                      ? 'Sem resultado'
-                      : undefined
-                }
+                note={averagePercent === null ? 'Sem resultado' : undefined}
               />
-            );
-          })}
-        </ul>
+            ))}
+          </ul>
+          {spread.length > 0 && (
+            <p className={styles.segmentFootnote}>
+              Sem média por {joinList(spread.map(({ dimension }) => DIMENSION_LABELS[dimension].noun))}: o segmento
+              abrange{' '}
+              {joinList(spread.map(({ dimension, groupCount }) => `${groupCount} ${DIMENSION_LABELS[dimension].plural}`))}
+              . Essas médias aparecem quando o segmento tem um valor só em cada uma.
+            </p>
+          )}
+        </>
       )}
     </BlockCard>
   );

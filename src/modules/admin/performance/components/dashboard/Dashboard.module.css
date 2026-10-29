@@ -536,6 +536,31 @@ button.legendRow:focus-visible {
   color: var(--sl-text-tertiary);
 }
 
+/* Sem recorte · uma linha de convite em vez de um estado vazio de bloco inteiro. */
+.segmentEmpty {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-spacing-lg);
+  padding: var(--sl-spacing-lg) var(--sl-spacing-xl);
+  border: 1px dashed var(--sl-border-primary);
+  border-radius: var(--sl-radius-md);
+}
+
+.segmentEmptyText {
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}
+
+.segmentFootnote {
+  margin: 0;
+  padding-top: var(--sl-spacing-lg);
+  border-top: 1px solid var(--sl-border-secondary);
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+}
+
 /* ---- Histórico entre ciclos (US-07/08) ----------------------------------- */
 
 .historySelect {

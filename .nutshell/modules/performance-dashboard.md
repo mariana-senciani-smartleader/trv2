@@ -75,14 +75,17 @@ Um modelo só de dashboard e relatórios de Desempenho, preenchido com os dados 
 
 A página tem dois momentos, sem título de seção (testado e descartado):
 
-1. **Análise resumida**, nas quatro primeiras faixas:
+1. **Análise resumida**, nas cinco primeiras faixas:
    - Faixa 1 · contexto geral: Total de avaliados, Avaliações finalizadas, Pendentes, Dias restantes.
    - Faixa 2 · quanto já foi feito e o ritmo: Avaliações do ciclo (donut) e Ritmo do ciclo (ou Pendências, para gestor e colaborador).
    - Faixa 3 · o resultado gerado: Percentual médio, Resultado de competências, Resultado comportamental.
    - Faixa 4 · comparativo entre períodos: Histórico entre ciclos, logo abaixo dos cards, porque expande o "vs ciclo anterior" deles.
-2. **Análise detalhada**, com as tabelas: Progresso por etapa, Progresso detalhado, Comparativo do segmento, Mapa de notas por avaliador, Desligados no ciclo.
+   - Faixa 5 · comparativo entre recortes: Comparativo do segmento (só admin). É um número contra outro, não tabela, por isso saiu do meio das tabelas.
+2. **Análise detalhada**, com as tabelas: Progresso por etapa, Progresso detalhado, Mapa de notas por avaliador, Desligados no ciclo.
 
-Ao criar bloco novo, decidir primeiro em qual dos dois momentos ele entra. Resumo vai até a faixa 4; o resto é detalhe.
+Ao criar bloco novo, decidir primeiro em qual dos dois momentos ele entra. Resumo vai até a faixa 5; o resto é detalhe.
+
+**Comparativo do segmento não tem filtro próprio.** O recorte é o filtro da dashboard: sem recorte, o bloco é uma linha de convite com "Filtrar segmento"; com recorte, "Alterar filtros" no cabeçalho. Os dois abrem a mesma gaveta de Filtros do topo. Um filtro local que recalculasse a página inteira pediria aviso, e o aviso seria sinal de controle no lugar errado. As dimensões sem média única (o segmento abrange mais de um cargo, área etc.) viram uma nota só no rodapé, não uma linha vazia cada. Diferença zero aparece como "Igual à média".
 
 Achado de passagem (não é desta frente): no tema escuro, a tabela do Mapa de notas (`CalibrationMapCard`, já na `main`) fica com linhas claras e o nome do avaliador quase ilegível.
 
