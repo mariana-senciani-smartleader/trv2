@@ -4,6 +4,7 @@ import { ContentContainer, EmptyState, Icon, SubHeader } from '@smartleader/ui';
 import { useNavigation } from '../../../../hooks/useNavigation';
 import { useProfile } from '../../../../hooks/useProfile';
 import { ReportsPanel } from '../components/ReportsPanel';
+import { ActionPlanPanel } from '../components/action-plan/ActionPlanPanel';
 import { SurveyHero } from '../components/SurveyHero';
 import { SurveyUnavailable } from '../components/SurveyUnavailable';
 import { getSurveyDetail } from '../data/surveys';
@@ -27,18 +28,19 @@ function NotMigrated({ name }: { name: string }) {
     <EmptyState
       icon={<Icon name="tool-02" size={24} />}
       title={`${name} ainda não está no Nutshell`}
-      subtitle="Neste protótipo, só Resultados > Relatórios foi construído."
+      subtitle="Neste protótipo, só Resultados > Relatórios e Resultados > Plano de ação foram construídos."
     />
   );
 }
 
 /**
  * Tela da pesquisa (detalhe) · Resultados > Relatórios do Smartleader atual, com o
- * relatório novo no topo da lista e aberto dentro da própria aba. Aba, sub-aba e
- * relatório vêm da URL; o que não foi migrado abre um aviso no lugar do conteúdo.
+ * relatório novo no topo da lista e aberto dentro da própria aba, e Resultados >
+ * Plano de ação (card 86ajjn4zq). Aba, sub-aba, relatório e plano abertos vêm da
+ * URL; o que não foi migrado abre um aviso no lugar do conteúdo.
  */
 export default function SurveyDetailView() {
-  const { surveyId = '', section: sectionParam, tab: tabParam, reportId: reportParam } = useParams();
+  const { surveyId = '', section: sectionParam, tab: tabParam, itemId: itemParam } = useParams();
   const { currentProfile } = useProfile();
   const { navigateTo } = useNavigation();
   const navigate = useNavigate();
@@ -53,10 +55,12 @@ export default function SurveyDetailView() {
 
   const section = parseSurveySection(sectionParam);
   const tab = parseResultsTab(tabParam);
-  const reportId = parseReportId(reportParam);
-  /* Relatório aberto só existe dentro de Resultados > Relatórios, e só com id conhecido. */
-  const reportMisplaced = reportParam !== undefined && (section !== 'results' || tab !== 'reports' || !reportId);
-  if (!section || (section === 'results' && (!tab || !resultsTabs.includes(tab))) || reportMisplaced) {
+  /* O 4º segmento é o relatório aberto (Relatórios) ou o plano aberto (Plano de ação). */
+  const reportId = section === 'results' && tab === 'reports' ? parseReportId(itemParam) : undefined;
+  const planId = section === 'results' && tab === 'action-plan' ? itemParam : undefined;
+  /* Fora dessas duas abas, ou com relatório desconhecido, o segmento não vale. */
+  const itemMisplaced = itemParam !== undefined && !reportId && !planId;
+  if (!section || (section === 'results' && (!tab || !resultsTabs.includes(tab))) || itemMisplaced) {
     return <Navigate to={surveyResultsPath(surveyId, defaultTab)} replace />;
   }
 
@@ -87,6 +91,8 @@ export default function SurveyDetailView() {
           >
             {tab === 'reports' ? (
               <ReportsPanel surveyId={surveyId} reportId={reportId} />
+            ) : tab === 'action-plan' ? (
+              <ActionPlanPanel surveyId={surveyId} surveyName={detail.survey.name} planId={planId} />
             ) : (
               <NotMigrated name={RESULTS_TAB_LABELS[tab]} />
             )}
