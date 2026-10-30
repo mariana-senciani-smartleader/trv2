@@ -93,7 +93,6 @@ export interface EmployeeProfile {
   averageScore: string;
   about: string;
   registrationFields: ProfileField[];
-  customFields: ProfileField[];
   education: EducationEntry[];
   experience: ExperienceEntry[];
   attachments: AttachmentEntry[];
@@ -128,13 +127,6 @@ export const EMPLOYEE_PROFILE: EmployeeProfile = {
     { id: 'registration', label: 'Matrícula', value: 'CB-004510' },
   ],
 
-  customFields: [
-    { id: 'plr', label: 'Fator de PLR (Salários)', value: '1,5' },
-    { id: 'history', label: 'Histórico', value: '' },
-    { id: 'disc', label: 'Informações DISC', value: 'Perfil C · Conformidade' },
-    { id: 'new-field', label: 'Novo campo', value: '' },
-    { id: 'record', label: 'Prontuário do colaborador', value: '' },
-  ],
 
   education: [
     {

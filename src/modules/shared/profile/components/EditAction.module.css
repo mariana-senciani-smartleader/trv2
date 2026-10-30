@@ -1,0 +1,18 @@
+.iconAction {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: var(--sl-radius-sm);
+  background: none;
+  color: var(--sl-text-quaternary);
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.iconAction:hover {
+  background: var(--sl-gray-50);
+  color: var(--sl-text-secondary);
+}

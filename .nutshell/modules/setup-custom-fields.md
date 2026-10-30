@@ -124,6 +124,15 @@ etapa de "campos personalizados", destoaria do fluxo).
 - Setup e onboarding leem o mesmo `shared/custom-fields/store.ts`: o que muda no
   Setup aparece no onboarding sem recarregar.
 
+## No perfil do colaborador (30/10/2026)
+
+- O bloco **Campos Personalizados** do perfil (`/profile`, "Meu Perfil") lê os campos do Setup (`shared/custom-fields/store.ts`) e as respostas de `shared/custom-fields/answers.ts` (store compartilhado, seed com algumas vazias para mostrar Não informado).
+- Leitura em duas colunas (`ProfileFieldGrid`): lista de várias respostas vira "Inglês, Espanhol"; texto multi-linha mantém as quebras.
+- Quem olha define o acesso: admin vê e edita tudo; no próprio perfil vale o acesso do Colaborador; em `/profile/:employeeId` com perfil Líder, o do Líder. Nenhum esconde o campo, Apenas ver aparece desabilitado no modal. Sem campo visível o bloco some; sem campo editável o lápis some.
+- O lápis abre o modal da seção (`Modal` do DS, 960 px, duas colunas como na produção, Cancelar e Salvar à direita). Obrigatório vazio mostra "Campo obrigatório." e não salva.
+- O controle de cada tipo vive em `shared/custom-fields/CustomFieldControl.tsx` e é o mesmo da prévia do Setup (`Input`, `Textarea`, `Select`, `MultiselectField`).
+- O passo do onboarding começa das respostas já gravadas e grava nelas ao continuar.
+
 ## Regras herdadas da produção
 
 | Regra | Produção | Protótipo |

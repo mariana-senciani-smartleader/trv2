@@ -1,0 +1,13 @@
+/* Campos do modal em duas colunas, como na produção · uma só em tela estreita. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sl-spacing-xl) var(--sl-spacing-2xl);
+  align-items: start;
+}
+
+@media (max-width: 720px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

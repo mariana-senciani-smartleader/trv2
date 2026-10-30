@@ -1,80 +1,32 @@
 import { useState } from 'react';
-import { Icon, Input, MultiselectField, Select, type IconName } from '@smartleader/ui';
+import { CustomFieldControl } from '../../../../shared/custom-fields/CustomFieldControl';
+import type { CustomFieldAnswer } from '../../../../shared/custom-fields/answers';
 import type { FieldDraft } from '../rules/customFields';
-import type { FieldTypeId } from '../../../../shared/custom-fields/types';
 import styles from './FieldPreview.module.css';
-
-/* Como cada tipo aparece pra quem preenche o perfil · máscara e ícone seguem o
-   `CustomFieldsModal.vue` da produção (telefone, celular, hora) e a data ganha
-   o calendário. */
-const INPUT_LOOK: Record<Exclude<FieldTypeId, 'options'>, { placeholder: string; icon?: IconName; numeric?: boolean }> = {
-  input_single_line: { placeholder: 'Digite a resposta' },
-  only_numbers: { placeholder: '0', numeric: true },
-  input_multilines: { placeholder: 'Digite a resposta (aceita várias linhas)' },
-  phone_number: { placeholder: '(00) 0000-0000', icon: 'phone-01' },
-  cellphone_number: { placeholder: '(00) 00000-0000', icon: 'phone' },
-  date: { placeholder: 'dd/mm/aaaa', icon: 'calendar' },
-  time: { placeholder: '00:00', icon: 'clock' },
-};
 
 /**
  * Prévia do campo no perfil do colaborador · interativa, para o admin testar a
- * lista antes de salvar. Nada do que se marca aqui é gravado.
+ * lista antes de salvar. Nada do que se marca aqui é gravado. O controle é o
+ * mesmo do modal de edição do perfil.
  */
 export function FieldPreview({ draft }: { draft: FieldDraft }) {
-  const [single, setSingle] = useState('');
-  const [multiple, setMultiple] = useState<string[]>([]);
-  const label = draft.name.trim() || 'Nome do campo';
-  const hint = draft.description.trim() || undefined;
+  const [value, setValue] = useState<CustomFieldAnswer>('');
 
   if (draft.type === null) {
     return <p className={styles.empty}>Escolha o tipo de campo para ver como ele aparece no perfil.</p>;
   }
 
-  if (draft.type === 'options') {
-    const options = draft.options.map((option) => option.trim()).filter(Boolean);
-    if (options.length === 0) {
-      return <p className={styles.empty}>Adicione as opções para ver como a lista aparece no perfil.</p>;
-    }
-    if (draft.multiple) {
-      return (
-        <MultiselectField
-          id="custom-field-preview-multiselect"
-          label={label}
-          required={draft.required}
-          hint={hint}
-          placeholder="Selecione as opções"
-          options={options.map((option) => ({ value: option, label: option }))}
-          value={multiple.filter((item) => options.includes(item))}
-          onChange={setMultiple}
-        />
-      );
-    }
-    return (
-      <Select
-        id="custom-field-preview-select"
-        label={label}
-        required={draft.required}
-        hint={hint}
-        placeholder="Selecione uma opção"
-        searchable={false}
-        options={options.map((option) => ({ value: option, label: option }))}
-        value={options.includes(single) ? single : ''}
-        onChange={setSingle}
-      />
-    );
+  const options = draft.options.map((option) => option.trim()).filter(Boolean);
+  if (draft.type === 'options' && options.length === 0) {
+    return <p className={styles.empty}>Adicione as opções para ver como a lista aparece no perfil.</p>;
   }
 
-  const look = INPUT_LOOK[draft.type];
   return (
-    <Input
-      id="custom-field-preview-input"
-      label={label}
-      required={draft.required}
-      hint={hint}
-      placeholder={look.placeholder}
-      inputMode={look.numeric ? 'numeric' : undefined}
-      iconLeading={look.icon ? <Icon name={look.icon} size={20} /> : undefined}
+    <CustomFieldControl
+      id="custom-field-preview"
+      field={{ ...draft, type: draft.type, name: draft.name.trim() || 'Nome do campo', options }}
+      value={value}
+      onChange={setValue}
     />
   );
 }

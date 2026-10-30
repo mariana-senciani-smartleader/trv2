@@ -33,3 +33,10 @@ export function accessFlags(role: AccessRole, level: AccessLevel): Partial<Recor
 export function editableByCollaborator(fields: CustomField[]): CustomField[] {
   return fields.filter((field) => accessLevel(field, 'collaborator') === 'edit');
 }
+
+/** Quem abre o perfil · o administrador sempre vê e edita todos os campos. */
+export type ProfileViewer = AccessRole | 'admin';
+
+export function viewerAccess(field: CustomField, viewer: ProfileViewer): AccessLevel {
+  return viewer === 'admin' ? 'edit' : accessLevel(field, viewer);
+}

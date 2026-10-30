@@ -40,6 +40,8 @@
   line-height: 24px;
   color: var(--sl-text-primary);
   overflow-wrap: anywhere;
+  /* Texto multi-linha dos campos personalizados mantém as quebras. */
+  white-space: pre-line;
 }
 
 .valueEmpty {

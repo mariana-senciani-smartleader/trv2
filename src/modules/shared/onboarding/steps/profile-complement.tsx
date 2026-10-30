@@ -4,6 +4,7 @@ import { StepFrame } from '../player/StepFrame';
 import type { OnboardingStepProps } from '../types';
 import { editableByCollaborator } from '../../custom-fields/access';
 import { useCustomFields } from '../../custom-fields/store';
+import { getCustomFieldAnswers, isAnswered, saveCustomFieldAnswers } from '../../custom-fields/answers';
 import type { FieldTypeId } from '../../custom-fields/types';
 import pfStyles from './personal-fields.module.css';
 import styles from './profile-complement.module.css';
@@ -20,11 +21,6 @@ const PLACEHOLDER: Partial<Record<FieldTypeId, string>> = {
   cellphone_number: '(00) 00000-0000',
 };
 
-function isAnswered(value: string | string[] | undefined): boolean {
-  if (Array.isArray(value)) return value.length > 0;
-  return Boolean(value && value.trim() !== '');
-}
-
 /**
  * Continuação de "Sobre você" · coleta os campos personalizados da empresa que
  * o colaborador pode editar (Setup > Campos Personalizados). Para quem preenche,
@@ -33,7 +29,12 @@ function isAnswered(value: string | string[] | undefined): boolean {
  */
 export default function ProfileComplementStep(props: OnboardingStepProps<ProfileComplementValue>) {
   const fields = editableByCollaborator(useCustomFields());
-  const [values, setValues] = useState<ProfileComplementValue>(props.value ?? {});
+  /* Começa do que já está no perfil · o que for preenchido aqui volta pra lá. */
+  const [values, setValues] = useState<ProfileComplementValue>(() => {
+    if (props.value) return props.value;
+    const saved = getCustomFieldAnswers();
+    return Object.fromEntries(fields.filter((field) => field.id in saved).map((field) => [field.id, saved[field.id]]));
+  });
   const [showErrors, setShowErrors] = useState(false);
 
   const missing = fields.filter((field) => field.required && !isAnswered(values[field.id]));
@@ -54,6 +55,7 @@ export default function ProfileComplementStep(props: OnboardingStepProps<Profile
       setShowErrors(true);
       return;
     }
+    saveCustomFieldAnswers(values);
     props.onComplete(values);
   };
 
