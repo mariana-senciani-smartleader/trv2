@@ -1,0 +1,139 @@
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xl);
+  padding-top: var(--sl-spacing-md);
+}
+
+/* --- Cards de contador ---------------------------------------------------- */
+
+.summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--sl-spacing-lg);
+}
+
+/* Card de resumo · layout horizontal: featured icon + (número / label).
+   Fundo neutro + borda sutil · a cor semântica fica só no featured icon. */
+.card {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+  padding: var(--sl-spacing-lg) var(--sl-spacing-xl);
+  border-radius: var(--sl-radius-lg);
+  border: 1px solid var(--sl-border-secondary);
+  background: var(--sl-bg-primary);
+}
+
+/* Featured icon composto localmente · o DS não expõe um standalone. */
+.cardIcon {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--sl-radius-full);
+}
+
+.iconCreated {
+  background: var(--sl-success-100);
+  color: var(--sl-success-600);
+}
+
+.iconFailed {
+  background: var(--sl-error-100);
+  color: var(--sl-error-600);
+}
+
+/* Cinza de propósito · "já existe" não é erro. */
+.iconDuplicated {
+  background: var(--sl-gray-100);
+  color: var(--sl-gray-600);
+}
+
+.cardText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.cardValue {
+  font-size: var(--sl-display-xs);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+  line-height: 1.2;
+}
+
+.cardLabel {
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}
+
+/* Sem margem negativa · o subtítulo respira o gap `xl` do wrapper em vez de
+   grudar nos cards de cima. */
+.stamp {
+  margin: var(--sl-spacing-xs) 0 0;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}
+
+/* --- Filtro + tabela ------------------------------------------------------ */
+
+.tableSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-lg);
+}
+
+.tabHint {
+  margin: calc(var(--sl-spacing-md) * -1) 0 0;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}
+
+/* --- Células -------------------------------------------------------------- */
+
+.cellText {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Número de linha · tabular pra alinhar dígitos. */
+.mono {
+  display: block;
+  color: var(--sl-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Duas alturas na mesma célula · descrição em cima, detalhe embaixo. */
+.stackCell {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.primaryText {
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.secondaryText {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+  .summary {
+    grid-template-columns: 1fr;
+  }
+}

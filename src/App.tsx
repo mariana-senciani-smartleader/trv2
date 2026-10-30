@@ -5,6 +5,7 @@ import SuperAdminShell from './components/layout/superadmin/SuperAdminShell';
 import InicioModule from './modules/shared/inicio';
 import OkrsModule from './modules/shared/okrs';
 import HierarquiaModule from './modules/shared/hierarquia';
+import GoalsModule from './modules/shared/goals';
 import ProfileModule from './modules/shared/profile';
 import TeamModule from './modules/shared/team';
 import TurnoverModule from './modules/shared/turnover';
@@ -15,6 +16,7 @@ import UniversidadeCorporativaModule from './modules/admin/universidade-corporat
 import RecrutamentoModule from './modules/admin/recrutamento';
 import SmartboardingModule from './modules/admin/smartboarding';
 import PerformanceModule from './modules/admin/performance';
+import PotentialModule from './modules/admin/potential';
 import FeedbackModule from './modules/shared/feedback';
 import PdiModule from './modules/collaborator/pdi';
 import MarketplaceModule from './modules/collaborator/marketplace';
@@ -47,10 +49,12 @@ import { useNavigation } from './hooks/useNavigation';
  * é a outra metade: sem ela todo mundo insere no fim e volta a colidir. */
 const REAL_ROOTS = new Set([
   'feedback',
+  'goals',
   'home',
   'onboarding',
   'org-chart',
   'performance',
+  'potential',
   'smartapps',
   'studio',
   'surveys',
@@ -103,6 +107,14 @@ function PerformanceRoute() {
   return <InicioModule />;
 }
 
+/* Potencial · só o admin tem tela (compartilhamento das matrizes); os outros
+   perfis seguem no placeholder. */
+function PotentialRoute() {
+  const { currentProfile } = useProfile();
+  if (currentProfile === 'admin') return <PotentialModule />;
+  return <InicioModule />;
+}
+
 /* Roteador de módulos · compartilhado pelo AppShell e pelo SuperAdminShell. */
 function ModuleRoutes() {
   return (
@@ -110,6 +122,8 @@ function ModuleRoutes() {
       <Route path="/" element={<Navigate to="/home" replace />} />
       <Route path="/home" element={<InicioModule />} />
       <Route path="/org-chart" element={<HierarquiaModule />} />
+      {/* Metas · abas e sub-rotas resolvidas dentro do módulo. */}
+      <Route path="/goals/*" element={<GoalsModule />} />
       <Route path="/team/employees" element={<TeamModule />} />
       <Route path="/team/turnover" element={<TurnoverModule />} />
       <Route path="/team/org-chart" element={<HierarquiaModule />} />
@@ -137,6 +151,7 @@ function ModuleRoutes() {
           PerformanceRoute · a rota /performance/evaluations desta branch saiu
           porque ele já a resolve internamente. */}
       <Route path="/performance/*" element={<PerformanceRoute />} />
+      <Route path="/potential/*" element={<PotentialRoute />} />
       {/* Feedback · todos os perfis, abas do menu de cada um (módulo único, um assunto por pasta). */}
       <Route path="/feedback/*" element={<FeedbackModule />} />
       <Route path="/gamification/marketplace" element={<MarketplaceRoute />} />

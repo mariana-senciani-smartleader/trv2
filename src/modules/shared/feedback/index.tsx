@@ -4,7 +4,9 @@ import { Button, ContentContainer, EmptyState, Icon, ModuleHeader, SubHeader } f
 import { useNavigation } from '../../../hooks/useNavigation';
 import { useNavigationItems } from '../../../hooks/useNavigationItems';
 import { useProfile } from '../../../hooks/useProfile';
+import { BadgesSheet } from './badges/components/BadgesSheet';
 import { ReservedSheet } from './components/ReservedSheet';
+import { OfferedFeedbacksView } from './offered/OfferedFeedbacksView';
 import { ReportsPanel } from './reports/ReportsPanel';
 import { canManageFeedbackModule } from './rules/access';
 import {
@@ -23,6 +25,7 @@ import styles from './FeedbackModule.module.css';
  */
 const LEAF_SCREENS: Partial<Record<FeedbackLeaf, () => ReactNode>> = {
   'fb-relatorios': () => <ReportsPanel />,
+  'fb-oferecidos': () => <OfferedFeedbacksView />,
 };
 
 /** Gavetas do cabeçalho · valem pro módulo inteiro. */
@@ -124,7 +127,7 @@ function FeedbackHome() {
       {canManage && (
         <>
           <ReservedSheet open={openSheet === 'settings'} onClose={closeSheet} title="Configurações" />
-          <ReservedSheet open={openSheet === 'badges'} onClose={closeSheet} title="Emblemas" />
+          <BadgesSheet open={openSheet === 'badges'} onClose={closeSheet} />
         </>
       )}
     </>
