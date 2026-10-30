@@ -1,0 +1,522 @@
+.body {
+  display: flex;
+  flex-direction: column;
+  /* Respiro entre as abas e o conteúdo. */
+  gap: var(--sl-spacing-4xl);
+}
+
+/* "Voltar à regra" colado nas abas (16px, metade dos 32px do .body) e a
+   32px do título (24px do .tabBody + 8px). */
+.backLink {
+  display: flex;
+  margin-top: calc(var(--sl-spacing-xl) * -1);
+  margin-bottom: var(--sl-spacing-md);
+}
+
+/* Palco do modal · duas faixas para o drawer do Smart Filter abrir à
+   esquerda do modal (Modal e Sheet do DS com a prop container). Fica acima do
+   shell como o overlay padrão do Modal. */
+.stage {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+}
+
+.stageMain {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.stageSide,
+.stageSideOpen {
+  position: relative;
+  flex: none;
+  width: 0;
+  overflow: hidden;
+  transition: width 0.2s ease;
+}
+
+/* Mesma largura do Sheet size="lg" do DS. */
+.stageSideOpen {
+  width: 560px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stageSide,
+  .stageSideOpen {
+    transition: none;
+  }
+}
+
+/* Botão do Smart Filter · abaixo do subtítulo, na ponta direita. */
+.filterTrigger {
+  display: flex;
+  justify-content: flex-end;
+  align-self: stretch;
+  margin-top: var(--sl-spacing-md);
+}
+
+.tabBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-3xl);
+  /* Container das regras de largura das exceções · o que manda é a largura do
+     modal (que encolhe 560px com o Smart Filter aberto), não a da tela. */
+  container-type: inline-size;
+}
+
+.lead {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}
+
+.leadStrong {
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-secondary);
+}
+
+/* --- Resultado dos avaliados ------------------------------------------- */
+
+.holderGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xs);
+}
+
+.holderList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.holders {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+}
+
+/* --- Por pessoa com acesso -------------------------------------------- */
+
+.split {
+  display: grid;
+  /* Metade cada, menos 32px na lista (que vão pro detalhe). */
+  grid-template-columns: calc((100% - var(--sl-spacing-xl)) / 2 - 32px) minmax(0, 1fr);
+  gap: var(--sl-spacing-xl);
+  align-items: start;
+}
+
+.splitList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+}
+
+.splitDetail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-lg);
+  /* Acompanha a rolagem da lista · gruda no topo da área rolável do modal.
+     Detalhe mais alto que a área visível desliza junto no fim da lista (sticky
+     nativo), então nada fica inalcançável e não há barra interna espremendo a tabela. */
+  position: sticky;
+  top: 0;
+}
+
+.detailHeader {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-sm);
+}
+
+.detailSummary {
+  margin: 0;
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.selectedRow {
+  background: var(--sl-brand-50);
+}
+
+/* --- Revisão ---------------------------------------------------------- */
+
+.reviewList {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-lg);
+}
+
+.reviewItem {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: var(--sl-spacing-xl);
+  padding: var(--sl-spacing-lg) var(--sl-spacing-xl);
+}
+
+.reviewItem + .reviewItem {
+  border-top: 1px solid var(--sl-border-secondary);
+}
+
+.reviewKinds {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xs);
+}
+
+.reviewKind {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-secondary);
+}
+
+.reviewGain {
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-success-700);
+}
+
+.reviewLose {
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-error-700);
+}
+
+.reviewAdminsTitle {
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+@media (max-width: 900px) {
+  .split,
+  .reviewItem {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* --- Regra por papel ------------------------------------------------- */
+
+.ruleMain {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-3xl);
+}
+
+.sectionHead {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sl-spacing-xs);
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+  background: var(--sl-bg-primary);
+}
+
+.cardPadded {
+  padding: var(--sl-spacing-2xl);
+}
+
+.roleRow {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-xl);
+  padding: var(--sl-spacing-2xl);
+}
+
+.roleRow + .roleRow {
+  border-top: 1px solid var(--sl-border-secondary);
+}
+
+.roleIcon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-md);
+  color: var(--sl-text-secondary);
+}
+
+.roleText {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.roleLabel {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.roleHint {
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}
+
+.exceptionsCard {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--sl-spacing-xl);
+}
+
+/* O botão não encolhe · com muitos nomes no texto ele quebrava e cortava o rótulo. */
+.cardAction {
+  flex: none;
+}
+
+.metric {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xs);
+  padding: var(--sl-spacing-lg);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-lg);
+}
+
+.metricValue {
+  font-size: var(--sl-text-xl);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.metricLabel {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+}
+
+.metricGain {
+  color: var(--sl-success-700);
+}
+
+.metricLose {
+  color: var(--sl-error-700);
+}
+
+/* --- Exceções · lista e detalhe ------------------------------------- */
+
+.exceptionsSplit {
+  display: grid;
+  /* 328px · o placeholder da busca ("Buscar por avaliado, cargo ou setor") cabe inteiro. */
+  grid-template-columns: 328px minmax(0, 1fr);
+  gap: var(--sl-spacing-3xl);
+  align-items: start;
+}
+
+.exceptionsList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-lg);
+}
+
+.personList {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+  overflow: hidden;
+}
+
+.personList li + li {
+  border-top: 1px solid var(--sl-border-secondary);
+}
+
+.personItem,
+.personItemActive {
+  display: flex;
+  width: 100%;
+  padding: var(--sl-spacing-lg) var(--sl-spacing-xl);
+  border: 0;
+  background: var(--sl-bg-primary);
+  text-align: left;
+  cursor: pointer;
+}
+
+.personItem > *,
+.personItemActive > * {
+  min-width: 0;
+}
+
+/* Cargo e setor em linhas próprias · cortam com reticências em vez de sumir na borda. */
+.personMeta {
+  display: block;
+  font-size: var(--sl-text-xs);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.personItem:hover {
+  background: var(--sl-bg-secondary);
+}
+
+.personItemActive {
+  background: var(--sl-brand-50);
+}
+
+.personItem:focus-visible,
+.personItemActive:focus-visible {
+  outline: 2px solid var(--sl-brand-600);
+  outline-offset: -2px;
+}
+
+.exceptionDetail {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+  background: var(--sl-bg-primary);
+}
+
+.exceptionDetailHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-spacing-lg);
+  padding: var(--sl-spacing-xl) var(--sl-spacing-2xl);
+}
+
+/* Papel · Regra · Acesso, mesma grade no cabeçalho e nas linhas. */
+.roleGridHeader,
+.detailRole {
+  display: grid;
+  /* Acesso = largura natural do SegmentedControl de três opções · a última opção
+     fica a 4px da borda, como a primeira. */
+  grid-template-columns: minmax(0, 1fr) 88px 238px;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+  padding: var(--sl-spacing-xl) var(--sl-spacing-2xl);
+}
+
+.roleGridHeader {
+  padding-top: var(--sl-spacing-md);
+  padding-bottom: var(--sl-spacing-md);
+  background: var(--sl-bg-secondary);
+  border-bottom: 1px solid var(--sl-border-secondary);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-tertiary);
+}
+
+.detailRule {
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}
+
+/* Sem esticar o controle · o do próprio avaliado (duas opções) fica no tamanho dele. */
+.detailRole > :last-child {
+  justify-self: start;
+}
+
+/* Exceções em área estreita (Smart Filter aberto ou tela menor): primeiro a lista
+   encolhe; abaixo de 720px lista e detalhe empilham, para quem ocupa o papel
+   nunca ficar sem largura e o seletor de acesso nunca cortar. */
+@container (max-width: 860px) {
+  .exceptionsSplit {
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: var(--sl-spacing-2xl);
+  }
+}
+
+@container (max-width: 720px) {
+  .exceptionsSplit {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.detailRole + .detailRole {
+  border-top: 1px solid var(--sl-border-secondary);
+}
+
+.detailRoleLabel,
+.detailRoleLabelMuted {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+/* Papel que segue a regra fica em segundo plano. */
+.detailRoleLabelMuted {
+  color: var(--sl-text-quaternary);
+}
+
+/* --- Exceções ------------------------------------------------------- */
+
+/* --- Revisão (complementos) ----------------------------------------- */
+
+.reviewMetrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sl-spacing-lg);
+}
+
+.reviewSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+}
+
+.ruleChange {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  padding: var(--sl-spacing-lg) var(--sl-spacing-xl);
+}
+
+.ruleChange + .ruleChange {
+  border-top: 1px solid var(--sl-border-secondary);
+}
+
+.ruleChangeLabel {
+  flex: 1 1 auto;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-secondary);
+}
+
+.ruleChangeArrow {
+  color: var(--sl-text-quaternary);
+}
+
+@media (max-width: 900px) {
+  .reviewMetrics {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .roleRow,
+  .exceptionsCard {
+    flex-wrap: wrap;
+  }
+}
