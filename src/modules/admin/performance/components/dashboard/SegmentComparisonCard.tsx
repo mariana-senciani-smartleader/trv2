@@ -8,7 +8,7 @@ import styles from './Dashboard.module.css';
 const TITLE_ID = 'dashboard-segment-comparison';
 
 const DIMENSION_LABELS: Record<SegmentDimension, { label: string; noun: string; plural: string }> = {
-  jobRole: { label: 'Média da Função', noun: 'função', plural: 'cargos' },
+  jobRole: { label: 'Média do Cargo', noun: 'cargo', plural: 'cargos' },
   area: { label: 'Média da Área', noun: 'área', plural: 'áreas' },
   unit: { label: 'Média da Unidade', noun: 'unidade', plural: 'unidades' },
   board: { label: 'Média da Diretoria', noun: 'diretoria', plural: 'diretorias' },

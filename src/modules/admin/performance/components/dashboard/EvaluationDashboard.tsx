@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router';
 import { Alert, Badge, Button, EmptyState, Icon, SegmentedControl, Tag } from '@smartleader/ui';
-import { VIEWER_IDS, type EvaluationDashboardData, type HistoryCycle } from '../../data/dashboard';
+import { MIN_GROUP_SIZE, VIEWER_IDS, type EvaluationDashboardData, type HistoryCycle } from '../../data/dashboard';
 import {
   PANEL_SCOPE_LABELS,
   cyclePace,
@@ -83,15 +84,18 @@ export function EvaluationDashboard({
   const [detailScope, setDetailScope] = useState<LocalScope>('mine');
   /* O mock responde na hora · a troca de recorte simula a ida ao servidor (skeleton da
      Table) e `?simulate=progress-error` abre o estado de erro (US-01 e US-02). */
+  const [searchParams] = useSearchParams();
   const [progressLoading, setProgressLoading] = useState(false);
-  const [progressError, setProgressError] = useState(
-    () => new URLSearchParams(window.location.search).get('simulate') === 'progress-error',
-  );
+  const [progressError, setProgressError] = useState(() => searchParams.get('simulate') === 'progress-error');
+  /* Uma carga por vez · a troca seguinte cancela o timer da anterior, senão ela tiraria o skeleton antes da hora. */
+  const progressTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(progressTimer.current), []);
 
   function reloadProgress() {
     setProgressError(false);
     setProgressLoading(true);
-    window.setTimeout(() => setProgressLoading(false), PROGRESS_LOAD_MS);
+    window.clearTimeout(progressTimer.current);
+    progressTimer.current = window.setTimeout(() => setProgressLoading(false), PROGRESS_LOAD_MS);
   }
 
   /* Bloco sem o dado do módulo (etapas e desligados, na Massa) nem entra na conta. */
@@ -310,7 +314,7 @@ export function EvaluationDashboard({
         <Alert
           color="warning"
           size="full-width"
-          title="Recorte com menos de 3 avaliados"
+          title={`Recorte com menos de ${MIN_GROUP_SIZE} avaliados`}
           description="Para preservar o anonimato, notas e percentuais ficam ocultos neste recorte. O andamento das avaliações continua visível."
         />
       )}

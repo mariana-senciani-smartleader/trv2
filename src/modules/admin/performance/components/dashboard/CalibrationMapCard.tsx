@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { EmptyState, Icon, Input, Select, Table, Tooltip, type TableColumn } from '@smartleader/ui';
+import { EmptyState, HelpIcon, Icon, Input, Select, Table, type TableColumn } from '@smartleader/ui';
 import { CALIBRATION_BANDS, type CalibrationRow } from '../../data/dashboard';
 import { calibrationBand, type CalibrationBand } from '../../rules/dashboard';
 import { BlockCard } from './BlockCard';
@@ -86,11 +86,9 @@ export function CalibrationMapCard({ cycleAverage, rows }: CalibrationMapCardPro
       render: (row: CalibrationRow) => {
         const count = row.bands[index] ?? 0;
         return (
-          <span
-            className={[styles.heat, heatClass(count, Math.max(...row.bands))].join(' ')}
-            aria-label={`${count} ${count === 1 ? 'nota' : 'notas'} entre ${band}`}
-          >
-            {count > 0 ? count : ''}
+          <span className={[styles.heat, heatClass(count, Math.max(...row.bands))].join(' ')}>
+            <span aria-hidden="true">{count > 0 ? count : ''}</span>
+            <span className={styles.visuallyHidden}>{`${count} ${count === 1 ? 'nota' : 'notas'} entre ${band}`}</span>
           </span>
         );
       },
@@ -167,11 +165,13 @@ export function CalibrationMapCard({ cycleAverage, rows }: CalibrationMapCardPro
         </div>
         <span className={styles.toolbarNote}>
           Média das notas dadas: <strong className={styles.toolbarNoteValue}>{cycleAverage.toFixed(2)}%</strong>
-          <Tooltip text="Média de todas as notas dadas no ciclo, em percentual da escala. É a referência do Δ de cada avaliador.">
-            <span className={styles.titleHelper} aria-label="Sobre a média das notas dadas">
-              <Icon name="info-circle" size={14} />
-            </span>
-          </Tooltip>
+          <HelpIcon
+            text="Média de todas as notas dadas no ciclo, em percentual da escala. É a referência do Δ de cada avaliador."
+            ariaLabel="Sobre a média das notas dadas"
+            size={14}
+            color="var(--sl-text-quaternary)"
+            className={styles.titleHelper}
+          />
         </span>
       </div>
 

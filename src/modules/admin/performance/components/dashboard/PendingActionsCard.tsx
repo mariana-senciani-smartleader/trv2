@@ -178,7 +178,7 @@ export function PendingActionsCard({ showTeam, forcedScope, mine, team, classNam
                   {row.inactive && <Tag size="sm">Inativo</Tag>}
                 </div>
                 {pending > 0 ? (
-                  <Tag size="sm" icon="dot" color="warning">{`${pending} pendentes`}</Tag>
+                  <Tag size="sm" icon="dot" color="warning">{`${pending} ${pending === 1 ? 'pendente' : 'pendentes'}`}</Tag>
                 ) : (
                   <Tag size="sm" icon="dot" color="success">
                     Em dia

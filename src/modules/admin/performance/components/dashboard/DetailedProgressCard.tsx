@@ -66,7 +66,7 @@ const EVALUATOR_COLUMNS: TableColumn<EvaluatorProgress>[] = [
   { key: 'board', header: 'Diretoria', render: (row) => row.board },
   { key: 'region', header: 'Regional', render: (row) => row.region },
   { key: 'leader', header: 'Líder', render: (row) => (row.isLeader ? 'Sim' : 'Não') },
-  { key: 'finished', header: 'Finalizadas', render: (row) => `${row.finished} de ${row.assigned} avaliações` },
+  { key: 'finished', header: 'Finalizadas', render: (row) => `${row.finished} de ${row.assigned} ${row.assigned === 1 ? 'avaliação' : 'avaliações'}` },
   {
     key: 'engagement',
     header: 'Engajamento',
@@ -85,7 +85,7 @@ const GROUP_COLUMNS: TableColumn<GroupProgress>[] = [
       </div>
     ),
   },
-  { key: 'finished', header: 'Finalizadas', render: (row) => `${row.finished} de ${row.assigned} avaliações` },
+  { key: 'finished', header: 'Finalizadas', render: (row) => `${row.finished} de ${row.assigned} ${row.assigned === 1 ? 'avaliação' : 'avaliações'}` },
   {
     key: 'engagement',
     header: 'Engajamento',

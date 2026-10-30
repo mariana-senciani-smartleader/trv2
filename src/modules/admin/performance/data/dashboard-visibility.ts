@@ -24,8 +24,12 @@ export function loadGlobalDashboardVisibility(module: DashboardModule): Dashboar
   return globals.get(module) ?? DEFAULT_DASHBOARD_VISIBILITY;
 }
 
+/** Exceção que ficou igual ao novo padrão deixa de ser exceção · volta a acompanhar o global. */
 export function saveGlobalDashboardVisibility(module: DashboardModule, config: DashboardVisibilityConfig): void {
   globals.set(module, config);
+  for (const [key, exception] of exceptions) {
+    if (key.startsWith(`${module}:`) && sameVisibility(exception, config)) exceptions.delete(key);
+  }
 }
 
 /** A exceção da avaliação, ou o padrão do módulo quando ela não tem. */

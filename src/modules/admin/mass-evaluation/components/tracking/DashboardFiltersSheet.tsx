@@ -79,7 +79,7 @@ export function DashboardFiltersSheet({ evaluation, applied, onApply, onClose, s
           <MultiSelect
             key={f.key}
             id={`dashboard-filter-${f.key}`}
-            label={draft[f.key].length > 0 ? `${f.label}(${draft[f.key].length})` : f.label}
+            label={draft[f.key].length > 0 ? `${f.label} (${draft[f.key].length})` : f.label}
             placeholder="Todos"
             selectAll
             options={optionsOf(f.key)}

@@ -183,10 +183,12 @@ function seededAnswers(
   const lastIndex = evaluation.scales.length - 1;
   buildSteps(evaluation)
     .slice(0, stepCount)
-    .forEach((step) => {
+    .forEach((step, stepIndex) => {
       const row: Record<string, string> = {};
       for (const id of order) {
-        const bucket = SCALE_BIAS[hash(`${evaluation.id}|${evaluatorId}|${id}|${step.key}`) % SCALE_BIAS.length];
+        /* A posição da etapa, não `step.key`: a chave carrega o id do comportamento,
+           que sai de `Date.now()` e mudaria as notas a cada carga. */
+        const bucket = SCALE_BIAS[hash(`${evaluation.id}|${evaluatorId}|${id}|${stepIndex}`) % SCALE_BIAS.length];
         row[id] = evaluation.scales[Math.min(bucket, lastIndex)].id;
       }
       allocations[step.key] = row;

@@ -12,7 +12,7 @@ import { ReportsTab } from '../components/tracking/ReportsTab';
 import { EMPLOYEES } from '../data/employees';
 import { updateEvaluation } from '../data/store';
 import { useMassEvaluation } from '../hooks/useMassEvaluations';
-import { BASE_PATH } from '../paths';
+import { BASE_PATH, MEMBER_LIST_PATH } from '../paths';
 import { evaluatorIdFor, isManager } from '../rules/current-evaluator';
 import { trackingSections, type TrackingSection } from '../rules/access';
 import { scopeFor } from '../rules/tracking';
@@ -57,9 +57,10 @@ export function TrackingView() {
   const navigate = useNavigate();
   const evaluation = useMassEvaluation(id);
   const { currentProfile } = useProfile();
-  if (!evaluation) return <Navigate to={BASE_PATH} replace />;
-
   const manager = isManager(currentProfile);
+  const listPath = manager ? BASE_PATH : MEMBER_LIST_PATH;
+  if (!evaluation) return <Navigate to={listPath} replace />;
+
   const isLeader = currentProfile === 'leader';
   const allowed = trackingSections(manager, isLeader, evaluation);
   /* `dashboard/reports` é a sub-aba Relatórios de Resultados, não uma aba. */
@@ -79,7 +80,7 @@ export function TrackingView() {
     <div>
       <div className={styles.hero}>
         <div className={styles.heroContent}>
-          <button type="button" className={styles.back} onClick={() => navigate(BASE_PATH)}>
+          <button type="button" className={styles.back} onClick={() => navigate(listPath)}>
             <ArrowLeft size={16} />
             Voltar para a lista de avaliações em massa
           </button>

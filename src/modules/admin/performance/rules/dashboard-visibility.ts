@@ -332,9 +332,9 @@ export function sameVisibility(a: DashboardVisibilityConfig, b: DashboardVisibil
 /** Módulo dono da configuração · Formal e Massa têm padrões globais separados. */
 export type DashboardModule = 'formal' | 'mass';
 
-/** Cenário 3 do card: só o administrador configura a visibilidade da dashboard. */
+/** Cenário 3 do card: só o administrador (e o superadmin) configura a visibilidade da dashboard. */
 export function canConfigureDashboard(profile: ProfileRole): boolean {
-  return profile === 'admin';
+  return profile === 'admin' || profile === 'superadmin';
 }
 
 /** Evento de produto ao salvar (DoD do card) · leva ids de bloco, nunca dado pessoal. */

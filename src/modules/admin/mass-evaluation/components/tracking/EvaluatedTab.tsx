@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ArrowLeftRight, Bell, ChevronDown, FileSpreadsheet, MoreVertical, RefreshCw, RotateCcw, Search, Settings2 } from 'lucide-react';
+import { ArrowLeftRight, Bell, ChevronDown, FileSpreadsheet, RefreshCw, RotateCcw, Search, Settings2 } from 'lucide-react';
 import {
   Button,
   DropdownMenu,
@@ -404,7 +404,7 @@ function EvaluatedDetailSheet({
               const items = menu(r);
               return items.length > 0 ? (
                 <span onClick={(e) => e.stopPropagation()}>
-                  <DropdownMenu placement="bottom-end" trigger={<MoreVertical size={18} />} triggerLabel="Opções" items={items} />
+                  <DropdownMenu placement="bottom-end" triggerLabel="Opções" items={items} />
                 </span>
               ) : (
                 '--'

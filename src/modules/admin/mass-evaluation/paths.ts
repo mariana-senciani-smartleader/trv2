@@ -3,6 +3,9 @@
    abaixo dela são internas e não precisam de slug. */
 export const BASE_PATH = '/performance/mass-evaluation';
 
+/** Lista do Gestor e do Colaborador · Avaliações do Desempenho, não a gestão da Massa (só admin). */
+export const MEMBER_LIST_PATH = '/performance/evaluations';
+
 export type FormTab = 'configuration' | 'competences' | 'participants';
 
 export function formPath(id: string, tab: FormTab = 'configuration'): string {

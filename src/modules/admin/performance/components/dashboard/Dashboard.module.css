@@ -125,7 +125,26 @@
   display: inline-flex;
   margin-left: var(--sl-spacing-sm);
   vertical-align: middle;
-  color: var(--sl-text-quaternary);
+}
+
+/* Título do bloco com a ajuda ao lado, fora do h3. */
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+}
+
+/* Texto só para leitor de tela · ex.: contagem por faixa do mapa de notas, célula vazia quando é zero. */
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 /* ---- Indicadores -------------------------------------------------------- */
@@ -679,15 +698,8 @@ button.legendRow:focus-visible {
   flex-shrink: 0;
 }
 
-/* O Tooltip do DS embrulha o botão desativado · o embrulho também ocupa a coluna. */
-.pendingAction > * {
-  flex: 1 1 auto;
-}
-
-.pendingAction button {
-  width: 100%;
-  justify-content: center;
-}
+/* Botões com a mesma largura dependem do `fullWidth` do Button no sml-ui
+   (.sml-ui-pending/2026-10-30-button-full-width.md) · sem override local. */
 
 /* Minha equipe · "x/y concluídas" é a última coluna, alinhada à direita. */
 .pendingCount {

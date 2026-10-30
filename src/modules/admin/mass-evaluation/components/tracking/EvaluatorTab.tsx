@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ArrowLeftRight, Bell, CalendarDays, ChevronDown, FileSpreadsheet, MoreVertical, RotateCcw, Search, Settings2 } from 'lucide-react';
+import { ArrowLeftRight, Bell, CalendarDays, ChevronDown, FileSpreadsheet, RotateCcw, Search, Settings2 } from 'lucide-react';
 import {
   Button,
   DropdownMenu,
@@ -102,7 +102,7 @@ export function EvaluatorTab({ evaluation, manager, onMutate }: EvaluatorTabProp
     ...(['department', 'jobRole', 'jobLevel', 'board', 'regional', 'unit'] as const).filter(show).map((field) => ({
       key: field,
       header: MAIN_COLUMNS.find((c) => c.key === field)?.label ?? field,
-      render: (r: EvaluatorRow) => r.employee[field] ?? 'Sem unidade',
+      render: (r: EvaluatorRow) => r.employee[field] ?? (field === 'unit' ? 'Sem unidade' : '--'),
     })),
     ...(show('extra')
       ? [
@@ -142,7 +142,7 @@ export function EvaluatorTab({ evaluation, manager, onMutate }: EvaluatorTabProp
               const items = menu(r);
               return items.length > 0 ? (
                 <span onClick={(e) => e.stopPropagation()}>
-                  <DropdownMenu placement="bottom-end" trigger={<MoreVertical size={18} />} triggerLabel="Ações" items={items} />
+                  <DropdownMenu placement="bottom-end" triggerLabel="Ações" items={items} />
                 </span>
               ) : (
                 '--'
@@ -201,7 +201,9 @@ export function EvaluatorTab({ evaluation, manager, onMutate }: EvaluatorTabProp
                 onSelect: () =>
                   toast.show({ message: 'Seu arquivo está sendo gerado! Você será notificado quando estiver pronto para download.' }),
               },
-              { id: 'notify', label: 'Notificar pendentes', icon: <Bell size={16} />, onSelect: () => toast.show({ message: 'Os avaliadores foram notificados.' }) },
+              ...(hasNotification(evaluation)
+                ? [{ id: 'notify', label: 'Notificar pendentes', icon: <Bell size={16} />, onSelect: () => toast.show({ message: 'Os avaliadores foram notificados.' }) }]
+                : []),
             ]}
           />
         )}
@@ -337,7 +339,7 @@ function EvaluatorDetailSheet({
               const items = menu(r);
               return items.length > 0 ? (
                 <span onClick={(e) => e.stopPropagation()}>
-                  <DropdownMenu placement="bottom-end" trigger={<MoreVertical size={18} />} triggerLabel="Opções" items={items} />
+                  <DropdownMenu placement="bottom-end" triggerLabel="Opções" items={items} />
                 </span>
               ) : (
                 '--'

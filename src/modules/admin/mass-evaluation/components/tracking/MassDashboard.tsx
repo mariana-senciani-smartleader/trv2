@@ -43,12 +43,6 @@ interface MassDashboardProps {
   canConfigure: boolean;
 }
 
-/**
- * Aba Dashboard da Massa no dashboard único de Desempenho · o `EvaluationDashboard`
- * da Formal com os dados do adaptador. Os filtros da Massa recortam as relações
- * antes do adaptador, então valem para todos os blocos. A configuração de
- * visibilidade é desta avaliação, como na Formal.
- */
 /** Pessoas da hierarquia do gestor · as avaliações que ele faz e as feitas pela equipe dele. */
 function leaderScopeIds(evaluation: MassEvaluation, leaderId: string): ReadonlySet<string> {
   const ids = new Set<string>();
@@ -62,6 +56,12 @@ function leaderScopeIds(evaluation: MassEvaluation, leaderId: string): ReadonlyS
   return ids;
 }
 
+/**
+ * Aba Dashboard da Massa no dashboard único de Desempenho · o `EvaluationDashboard`
+ * da Formal com os dados do adaptador. Os filtros da Massa recortam as relações
+ * antes do adaptador, então valem para todos os blocos. A visibilidade segue o
+ * padrão da Massa ou a exceção desta avaliação, como na Formal.
+ */
 export function MassDashboard({ evaluation, viewer, viewerIds, canConfigure }: MassDashboardProps) {
   const [today] = useState(todayIso);
   const [filters, setFilters] = useState<DashboardFilters>(emptyDashboardFilters);

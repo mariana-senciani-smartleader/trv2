@@ -69,13 +69,15 @@ function resultsOf(evaluation: MassEvaluation, evaluated: readonly string[]) {
   const scoped = { ...evaluation, relationships: evaluation.relationships.filter((r) => ids.has(r.evaluatedId)) };
   const percentOfEntity = (score: Score | null) => score?.percentage ?? null;
   const present = (values: (number | null)[]) => values.filter((value): value is number => value !== null);
+  const scores = evaluated
+    .map((id) => evaluatedScore(evaluation, id))
+    .filter((score): score is Score => score !== null);
+  /* Anonimização (US-05) em todo recorte · perfil, filtro e ciclo comparado. Conta
+     quem tem resultado, não quem está no recorte: 5 avaliados com 1 nota ainda
+     mostrariam a nota dessa pessoa. */
+  if (isTooSmall(scores.length)) return { averagePercent: null, competencePercent: null, behaviorPercent: null };
   return {
-    averagePercent: mean(
-      evaluated
-        .map((id) => evaluatedScore(evaluation, id))
-        .filter((score): score is Score => score !== null)
-        .map((score) => score.percentage),
-    ),
+    averagePercent: mean(scores.map((score) => score.percentage)),
     competencePercent: mean(present(evaluation.competences.map((c) => percentOfEntity(entityScore(scoped, c))))),
     behaviorPercent: mean(
       present(evaluation.competences.flatMap((c) => c.behaviors.map((b) => percentOfEntity(entityScore(scoped, c, b.id))))),
@@ -370,23 +372,26 @@ function segmentComparisonOf(
     },
   };
   /* Grupos dentro do recorte · a média de cada um é a dos avaliados dele no recorte. */
-  const groups = Object.fromEntries(
-    (Object.keys(groupOf) as ComparisonDimension[]).map((dimension) => {
-      const members = new Map<string, string[]>();
-      for (const id of segment) {
-        const group = groupOf[dimension](id);
-        members.set(group, [...(members.get(group) ?? []), id]);
-      }
-      return [
-        dimension,
-        [...members].map(([group, ids]) => ({
-          group,
-          count: ids.length,
-          averagePercent: ids.length < MIN_GROUP_SIZE ? null : averageOf(full, ids),
-        })),
-      ];
-    }),
-  ) as Record<ComparisonDimension, SegmentGroupResult[]>;
+  const groupsBy = (dimension: ComparisonDimension): SegmentGroupResult[] => {
+    const members = new Map<string, string[]>();
+    for (const id of segment) {
+      const group = groupOf[dimension](id);
+      members.set(group, [...(members.get(group) ?? []), id]);
+    }
+    return [...members].map(([group, ids]) => ({
+      group,
+      count: ids.length,
+      averagePercent: ids.length < MIN_GROUP_SIZE ? null : averageOf(full, ids),
+    }));
+  };
+  const groups: Record<ComparisonDimension, SegmentGroupResult[]> = {
+    area: groupsBy('area'),
+    jobRole: groupsBy('jobRole'),
+    unit: groupsBy('unit'),
+    board: groupsBy('board'),
+    regional: groupsBy('regional'),
+    leader: groupsBy('leader'),
+  };
   return {
     segmentLabel: label,
     segmentPercent: averageOf(full, segment),

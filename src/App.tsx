@@ -88,9 +88,9 @@ function TrainingRoute() {
 /* Desempenho · o admin gerencia os ciclos avaliativos (módulo com as abas do
    legado, toda folha abre nele). Nos outros perfis, Avaliações é a Avaliação
    Formal + PDI · líder = fluxo do Gestor (avaliando membro da equipe),
-   colaborador = Autoavaliação · e as demais folhas seguem no placeholder. O
-   líder ainda abre a dashboard da avaliação (`evaluations/:id/…`); o
-   colaborador não, como no Smartleader atual. */
+   colaborador = Autoavaliação · e as demais folhas seguem no placeholder.
+   Líder e colaborador também abrem a dashboard da avaliação
+   (`evaluations/:id/…`), cada um na própria visão. */
 function PerformanceRoute() {
   const { currentProfile } = useProfile();
   const { '*': rest = '' } = useParams();
