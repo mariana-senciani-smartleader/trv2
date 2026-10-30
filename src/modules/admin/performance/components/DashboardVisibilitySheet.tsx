@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Alert, Button, Select, Sheet, Toggle } from '@smartleader/ui';
 import {
   ALL_CAPABILITIES,
-  DASHBOARD_PROFILES,
+  configurableProfiles,
   DASHBOARD_PROFILE_LABELS,
   blocksForProfile,
   changedProfiles,
@@ -29,8 +29,6 @@ export interface DashboardVisibilitySheetProps {
   scope: SheetScope;
   /** Perfil selecionado ao montar · o que está em "Visualizar como" na dashboard. */
   defaultProfile?: DashboardProfile;
-  /** Perfis que veem a dashboard neste módulo · na Massa o colaborador não vê. */
-  profiles?: readonly DashboardProfile[];
   /** Dado que o módulo tem · bloco sem o dado não entra na lista. */
   capabilities?: DashboardCapabilities;
   /** Configuração salva · referência pra saber se o rascunho mudou algo. */
@@ -99,7 +97,6 @@ export function DashboardVisibilitySheet({
   open,
   scope,
   defaultProfile = 'admin',
-  profiles = DASHBOARD_PROFILES,
   capabilities = ALL_CAPABILITIES,
   saved,
   draft,
@@ -108,6 +105,8 @@ export function DashboardVisibilitySheet({
   onClose,
 }: DashboardVisibilitySheetProps) {
   const [profile, setProfile] = useState<DashboardProfile>(defaultProfile);
+  /* Perfis com algum bloco no módulo · na Massa o colaborador entra só pela Aba Avaliado. */
+  const profiles = configurableProfiles(capabilities);
   const visibility = draft[profile];
   const dirty = changedProfiles(saved, draft).length > 0;
 

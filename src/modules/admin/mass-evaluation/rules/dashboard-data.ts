@@ -16,7 +16,7 @@ import type {
 import { CALIBRATION_BANDS, MIN_GROUP_SIZE } from '../../performance/data/dashboard';
 import { hideResults, isTooSmall } from '../../performance/rules/anonymity';
 import type { ViewerIds } from '../../performance/rules/dashboard';
-import type { DashboardCapabilities, DashboardProfile } from '../../performance/rules/dashboard-visibility';
+import type { DashboardCapabilities } from '../../performance/rules/dashboard-visibility';
 import type { Employee, MassEvaluation, Relationship } from '../types';
 import { answersOf } from './answering';
 import { pairStatus, type ProgressStatus } from './metrics';
@@ -31,11 +31,18 @@ import { entityScore, evaluatedScore, pairResult, type Score } from './scoring';
 
 type Find = (id: string) => Employee | undefined;
 
-/** A Massa tem uma etapa só e não registra desligamento · Progresso por etapa e Desligados não existem. */
-export const MASS_CAPABILITIES: DashboardCapabilities = { steps: false, terminated: false, segments: true };
-
-/** Na Massa o colaborador não vê a dashboard. */
-export const MASS_DASHBOARD_PROFILES: readonly DashboardProfile[] = ['admin', 'leader'];
+/**
+ * A Massa tem uma etapa só e não registra desligamento · Progresso por etapa e
+ * Desligados não existem. O colaborador não vê a dashboard, mas tem a aba Avaliado,
+ * então só a Aba Avaliado aparece no controle para ele.
+ */
+export const MASS_CAPABILITIES: DashboardCapabilities = {
+  steps: false,
+  terminated: false,
+  segments: true,
+  evaluatedTab: true,
+  dashboardProfiles: ['admin', 'leader'],
+};
 
 interface Pair extends Relationship {
   status: ProgressStatus;

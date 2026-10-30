@@ -4,7 +4,7 @@ import { EmptyState, Icon, Input, Pagination, Table, type TableColumn } from '@s
 import { StatusTag } from '../../mass-evaluation/components/StatusTag';
 import { useMassEvaluations } from '../../mass-evaluation/hooks/useMassEvaluations';
 import { BASE_PATH as MASS_BASE_PATH } from '../../mass-evaluation/paths';
-import { MASS_CAPABILITIES, MASS_DASHBOARD_PROFILES } from '../../mass-evaluation/rules/dashboard-data';
+import { MASS_CAPABILITIES } from '../../mass-evaluation/rules/dashboard-data';
 import { formatDate } from '../../mass-evaluation/rules/format';
 import type { MassEvaluation } from '../../mass-evaluation/types';
 import styles from './EvaluationCyclesPanel.module.css';
@@ -75,11 +75,7 @@ export function MassEvaluationsPanel() {
           <p className={styles.subtitle}>Acompanhe o andamento e os resultados das avaliações em massa.</p>
         </div>
         <div className={styles.actions}>
-          <GlobalVisibilitySettings
-            module="mass"
-            profiles={MASS_DASHBOARD_PROFILES}
-            capabilities={MASS_CAPABILITIES}
-          />
+          <GlobalVisibilitySettings module="mass" capabilities={MASS_CAPABILITIES} />
         </div>
       </header>
 

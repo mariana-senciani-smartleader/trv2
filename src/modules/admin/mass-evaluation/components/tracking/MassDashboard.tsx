@@ -17,7 +17,6 @@ import {
 import { EMPLOYEES, findEmployee } from '../../data/employees';
 import { useMassEvaluations } from '../../hooks/useMassEvaluations';
 import {
-  MASS_DASHBOARD_PROFILES,
   finishedCyclesOf,
   massDashboardData,
   previousCycleOf,
@@ -122,7 +121,6 @@ export function MassDashboard({ evaluation, viewer, viewerIds, canConfigure }: M
         <DashboardVisibilitySheet
           key={`settings-${viewer}`}
           defaultProfile={viewer}
-          profiles={MASS_DASHBOARD_PROFILES}
           scope={{ kind: 'evaluation', globalConfig: loadGlobalDashboardVisibility('mass') }}
           capabilities={data.capabilities}
           open={settingsOpen}

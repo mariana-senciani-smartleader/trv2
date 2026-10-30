@@ -7,19 +7,15 @@ import {
   saveGlobalDashboardVisibility,
 } from '../data/dashboard-visibility';
 import {
-  DASHBOARD_PROFILES,
   buildSavedEvent,
   type DashboardCapabilities,
   type DashboardModule,
-  type DashboardProfile,
   type DashboardVisibilityConfig,
 } from '../rules/dashboard-visibility';
 import { DashboardVisibilitySheet } from './DashboardVisibilitySheet';
 
 interface GlobalVisibilitySettingsProps {
   module: DashboardModule;
-  /** Perfis que veem a dashboard no módulo · na Massa o colaborador não vê. */
-  profiles?: readonly DashboardProfile[];
   capabilities: DashboardCapabilities;
 }
 
@@ -28,11 +24,7 @@ interface GlobalVisibilitySettingsProps {
  * da dashboard de todas as avaliações do módulo. Cada avaliação nasce com ele e
  * pode ter uma exceção no Configurações da própria dashboard.
  */
-export function GlobalVisibilitySettings({
-  module,
-  profiles = DASHBOARD_PROFILES,
-  capabilities,
-}: GlobalVisibilitySettingsProps) {
+export function GlobalVisibilitySettings({ module, capabilities }: GlobalVisibilitySettingsProps) {
   const [open, setOpen] = useState(false);
   const [saved, setSaved] = useState<DashboardVisibilityConfig>(() => loadGlobalDashboardVisibility(module));
   const [draft, setDraft] = useState<DashboardVisibilityConfig>(saved);
@@ -61,7 +53,6 @@ export function GlobalVisibilitySettings({
       <DashboardVisibilitySheet
         open={open}
         scope={{ kind: 'global', exceptionCount }}
-        profiles={profiles}
         capabilities={capabilities}
         saved={saved}
         draft={draft}

@@ -227,8 +227,8 @@ const EVALUATORS: EvaluatorProgress[] = [
   { id: 'p14', name: 'Patrícia Gomes', jobRole: 'Analista Financeira', area: 'Financeiro', unit: 'São Paulo', board: 'Financeiro', region: 'Sudeste', jobLevel: 'Pleno', isLeader: false, managerId: 'p01', assigned: 3, finished: 1, inProgress: 0 },
 ];
 
-/** O filtro da Formal na `main` ainda é só visual · sem segmento para comparar. */
-export const FORMAL_CAPABILITIES: DashboardCapabilities = { ...ALL_CAPABILITIES, segments: false };
+/** O filtro da Formal na `main` ainda é só visual · sem segmento para comparar. A aba Avaliado com notas é da Massa. */
+export const FORMAL_CAPABILITIES: DashboardCapabilities = { ...ALL_CAPABILITIES, segments: false, evaluatedTab: false };
 
 const DASHBOARD: EvaluationDashboardData = {
   startDate: '2026-09-15',

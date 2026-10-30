@@ -58,15 +58,27 @@ const MAIN_COLUMNS: ColumnOption[] = [
 
 const DEFAULT_VISIBLE = ['status', 'average', 'final', 'scale', 'percentage'];
 
+/** O que o perfil vê de nota · vem do controle de visualização (Aba Avaliado). */
+export interface EvaluatedScoreAccess {
+  /** Nota Final, Escala, Porcentagem e os filtros por nota e escala. */
+  final: boolean;
+  /** Nota de cada avaliador no detalhe do avaliado. */
+  byEvaluator: boolean;
+}
+
+/** Colunas que expõem a nota final · saem da tabela e do Configurar Tabela sem acesso. */
+const SCORE_COLUMNS = ['average', 'final', 'scale', 'percentage'];
+
 interface EvaluatedTabProps {
   evaluation: MassEvaluation;
   manager: boolean;
+  scores: EvaluatedScoreAccess;
   onMutate: Mutate;
 }
 
 /* Aba "Avaliado" (`BulkEvaluationEvaluatedReviewTab`) · a linha expansível da
    produção abre aqui um painel lateral com os avaliadores daquele avaliado. */
-export function EvaluatedTab({ evaluation, manager, onMutate }: EvaluatedTabProps) {
+export function EvaluatedTab({ evaluation, manager, scores, onMutate }: EvaluatedTabProps) {
   const toast = useToast();
   const [leader, setLeader] = useState(ALL);
   const [query, setQuery] = useState('');
@@ -112,7 +124,8 @@ export function EvaluatedTab({ evaluation, manager, onMutate }: EvaluatedTabProp
     .map((id) => findEmployee(id))
     .filter((e): e is Employee => e !== undefined);
 
-  const show = (key: string) => visible.includes(key);
+  const show = (key: string) => visible.includes(key) && (scores.final || !SCORE_COLUMNS.includes(key));
+  const columnOptions = scores.final ? MAIN_COLUMNS : MAIN_COLUMNS.filter((c) => !SCORE_COLUMNS.includes(c.key));
 
   const columns: TableColumn<EvaluatedRow>[] = [
     { key: 'name', header: 'Avaliado', render: (r) => <PersonCell employee={r.employee} /> },
@@ -188,46 +201,51 @@ export function EvaluatedTab({ evaluation, manager, onMutate }: EvaluatedTabProp
             onChange={setStatus}
           />
         </div>
-        <div className={styles.filterSmall}>
-          <Select
-            id="evaluated-note-target"
-            ariaLabel="Filtrar por"
-            options={[
-              { value: 'average', label: 'Média' },
-              { value: 'final', label: 'Nota' },
-            ]}
-            value={target}
-            onChange={(v) => setTarget(v === 'final' ? 'final' : 'average')}
-          />
-        </div>
-        <div className={styles.filterSmall}>
-          <Select
-            id="evaluated-note-condition"
-            ariaLabel="Condição"
-            options={[
-              { value: 'all', label: 'todas' },
-              { value: 'eq', label: 'igual a' },
-              { value: 'gt', label: 'maior que' },
-              { value: 'lt', label: 'menor que' },
-            ]}
-            value={condition}
-            onChange={(v) => setCondition(v === 'eq' || v === 'gt' || v === 'lt' ? v : 'all')}
-          />
-        </div>
-        {condition !== 'all' && (
-          <div className={styles.filterTiny}>
-            <Input size="sm" aria-label="Valor" placeholder="0.00" value={value} onChange={(e) => setValue(e.target.value)} />
-          </div>
+        {/* Filtro por nota ou escala revelaria a nota escondida · some junto com ela. */}
+        {scores.final && (
+          <>
+            <div className={styles.filterSmall}>
+              <Select
+                id="evaluated-note-target"
+                ariaLabel="Filtrar por"
+                options={[
+                  { value: 'average', label: 'Média' },
+                  { value: 'final', label: 'Nota' },
+                ]}
+                value={target}
+                onChange={(v) => setTarget(v === 'final' ? 'final' : 'average')}
+              />
+            </div>
+            <div className={styles.filterSmall}>
+              <Select
+                id="evaluated-note-condition"
+                ariaLabel="Condição"
+                options={[
+                  { value: 'all', label: 'todas' },
+                  { value: 'eq', label: 'igual a' },
+                  { value: 'gt', label: 'maior que' },
+                  { value: 'lt', label: 'menor que' },
+                ]}
+                value={condition}
+                onChange={(v) => setCondition(v === 'eq' || v === 'gt' || v === 'lt' ? v : 'all')}
+              />
+            </div>
+            {condition !== 'all' && (
+              <div className={styles.filterTiny}>
+                <Input size="sm" aria-label="Valor" placeholder="0.00" value={value} onChange={(e) => setValue(e.target.value)} />
+              </div>
+            )}
+            <div className={styles.filterSelect}>
+              <Select
+                id="evaluated-scale"
+                ariaLabel="Escala"
+                options={[{ value: ALL, label: 'Todas as escalas' }, ...evaluation.scales.map((s) => ({ value: s.id, label: s.name }))]}
+                value={scale}
+                onChange={setScale}
+              />
+            </div>
+          </>
         )}
-        <div className={styles.filterSelect}>
-          <Select
-            id="evaluated-scale"
-            ariaLabel="Escala"
-            options={[{ value: ALL, label: 'Todas as escalas' }, ...evaluation.scales.map((s) => ({ value: s.id, label: s.name }))]}
-            value={scale}
-            onChange={setScale}
-          />
-        </div>
         <span className={styles.spacer} />
         {manager && (
           <DropdownMenu
@@ -267,7 +285,7 @@ export function EvaluatedTab({ evaluation, manager, onMutate }: EvaluatedTabProp
       {configOpen && (
         <ColumnsSheet
           onClose={() => setConfigOpen(false)}
-          sections={[{ title: 'Tabela Avaliados', columns: MAIN_COLUMNS, visible, onChange: setVisible }]}
+          sections={[{ title: 'Tabela Avaliados', columns: columnOptions, visible, onChange: setVisible }]}
         />
       )}
 
@@ -276,6 +294,7 @@ export function EvaluatedTab({ evaluation, manager, onMutate }: EvaluatedTabProp
           evaluation={evaluation}
           evaluated={detail}
           manager={manager}
+          showNotes={scores.byEvaluator}
           onMutate={onMutate}
           onClose={() => setDetailId(null)}
         />
@@ -293,12 +312,14 @@ function EvaluatedDetailSheet({
   evaluation,
   evaluated,
   manager,
+  showNotes,
   onMutate,
   onClose,
 }: {
   evaluation: MassEvaluation;
   evaluated: Employee;
   manager: boolean;
+  showNotes: boolean;
   onMutate: Mutate;
   onClose: () => void;
 }) {
@@ -388,12 +409,16 @@ function EvaluatedDetailSheet({
       },
     },
     { key: 'status', header: 'Status', render: (r) => <ProgressTag status={pairStatus(evaluation, r.evaluator.id, evaluated.id)} /> },
-    {
-      key: 'note',
-      header: 'Nota',
-      align: 'right',
-      render: (r) => formatNote(pairNote(evaluation, r.evaluator.id, evaluated.id)),
-    },
+    ...(showNotes
+      ? [
+          {
+            key: 'note',
+            header: 'Nota',
+            align: 'right' as const,
+            render: (r: Row) => formatNote(pairNote(evaluation, r.evaluator.id, evaluated.id)),
+          },
+        ]
+      : []),
     ...(manager
       ? [
           {
@@ -416,7 +441,7 @@ function EvaluatedDetailSheet({
   ];
 
   return (
-    <Sheet open onClose={onClose} size="xl" title={evaluated.name} description={`${evaluated.jobRole} · ${rows.length} avaliadores`}>
+    <Sheet open onClose={onClose} size="2xl" title={evaluated.name} description={`${evaluated.jobRole} · ${rows.length} ${rows.length === 1 ? 'avaliador' : 'avaliadores'}`}>
       <div className={styles.sheetStack}>
         <Table columns={columns} data={rows} rowKey={(r) => r.evaluator.id} size="sm" />
       </div>

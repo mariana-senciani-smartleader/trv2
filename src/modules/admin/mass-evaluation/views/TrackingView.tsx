@@ -3,7 +3,8 @@ import { ArrowLeft } from 'lucide-react';
 import { SubHeader, Tabs } from '@smartleader/ui';
 
 import { useProfile } from '../../../../hooks/useProfile';
-import { canConfigureDashboard } from '../../performance/rules/dashboard-visibility';
+import { loadDashboardVisibility } from '../../performance/data/dashboard-visibility';
+import { canConfigureDashboard, evaluatedTabAccess } from '../../performance/rules/dashboard-visibility';
 import { CompetenceResultsTab } from '../components/tracking/CompetenceResultsTab';
 import { EvaluatedTab, type Mutate } from '../components/tracking/EvaluatedTab';
 import { EvaluatorTab } from '../components/tracking/EvaluatorTab';
@@ -130,7 +131,14 @@ export function TrackingView() {
             )}
           </SubHeader>
         )}
-        {current === 'evaluated' && <EvaluatedTab evaluation={scoped} manager={manager} onMutate={onMutate} />}
+        {current === 'evaluated' && (
+          <EvaluatedTab
+            evaluation={scoped}
+            manager={manager}
+            scores={evaluatedTabAccess(loadDashboardVisibility('mass', evaluation.id), currentProfile)}
+            onMutate={onMutate}
+          />
+        )}
         {current === 'evaluators' && <EvaluatorTab evaluation={scoped} manager={manager} onMutate={onMutate} />}
         {current === 'competences' && <CompetenceResultsTab evaluation={scoped} />}
       </div>
