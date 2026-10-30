@@ -66,11 +66,6 @@
   --sl-error-500: #f04438;
   --sl-error-600: #d92d20;
   --sl-error-700: #b42318;
-  /* Ponte pro DS 4.0 · o DropdownMenu pinta o item destrutivo com
-     var(--sl-text-error-primary), token que o ui-tokens linkado não emite (só o
-     legacy --sl-color-text-error-primary) · sem isto "Excluir" herda preto. É o
-     ÚNICO consumidor deste token no DS. Ver .sml-ui-pending/2026-06-03-legacy-tokens-dark-mode.md. */
-  --sl-text-error-primary: var(--sl-error-600);
 
   /* --- Colors: Warning (Orange) --- */
   --sl-warning-25: #fffcf5;
@@ -450,34 +445,4 @@
     0 16px 40px -12px rgba(0, 0, 0, 0.6);
 
   /* Dark mode overrides --sl-sia-* aplicam-se via @smartleader/ui */
-}
-
-/* ========================================
-   ELEVAÇÃO NO DARK · ESPELHO DO @smartleader/ui-tokens
-
-   ⚠️ **Isto é cópia, não token novo.** O bloco idêntico já existe no DS, em
-   `packages/tokens/src/nutshell/tokens.css`, e é publicado em
-   `@smartleader/ui-tokens/tokens.css` desde a 0.27.1. Ele está aqui só porque o
-   `main.tsx` importa `@smartleader/ui-tokens/legacy-tokens.css` e **não importa o
-   `tokens.css` canônico** · então a escala `--sl-shadow-*` chega ao app pelo legacy,
-   que é light-only, e o bloco dark do canônico nunca entra.
-
-   Sem isto, no dark a escala mantém o valor de light (`rgba(10,13,18,.08)`): medido,
-   a diferença entre o fundo e o fundo com a sombra por cima é de 1 a 2 níveis por
-   canal (contra 10 a 20 no light). Não é sombra fraca, é sombra ausente · e vale pra
-   todo componente do DS que usa a escala, não só pro módulo de OKR.
-
-   **APAGAR este bloco** no dia em que o `main.tsx` importar o `tokens.css` canônico ·
-   é a correção de verdade, vale pro app inteiro e por isso não cabe no PR do OKR.
-
-   Seletor `:root[data-theme='dark']` (0,2,0) e não `[data-theme='dark']` (0,1,0), pelo
-   mesmo motivo do original: o `legacy-tokens.css` é importado DEPOIS e, com
-   especificidade igual, o `:root` dele venceria.
-   ======================================== */
-:root[data-theme='dark'] {
-  --sl-shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 30%);
-  --sl-shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 40%), 0 1px 2px -1px rgb(0 0 0 / 30%);
-  --sl-shadow-md: 0 4px 10px -2px rgb(0 0 0 / 48%), 0 2px 4px -2px rgb(0 0 0 / 32%);
-  --sl-shadow-lg: 0 12px 18px -4px rgb(0 0 0 / 52%), 0 4px 6px -2px rgb(0 0 0 / 32%);
-  --sl-shadow-xl: 0 20px 26px -4px rgb(0 0 0 / 56%), 0 8px 8px -4px rgb(0 0 0 / 36%);
 }

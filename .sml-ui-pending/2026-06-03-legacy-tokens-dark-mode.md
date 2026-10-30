@@ -70,7 +70,6 @@ Além disso, mesmo os tokens que existem em `legacy-tokens.css` são **light-onl
   de fora (não usados nesta tela).
   Quando o ui-tokens sincronizar versão + ganhar dark nativo, o bridge pode ser
   removido.
-- `src/styles/tokens.css` · `--sl-text-error-primary` (short-form) definido como
-  `var(--sl-error-600)`. O `DropdownMenu` (item destrutivo · "Excluir") lê esse
-  token, mas o ui-tokens só emite o legacy `--sl-color-text-error-primary`. Sem a
-  ponte o item herda preto. Remover quando o ui-tokens emitir o short-form.
+- `--sl-text-error-primary` · a ponte local foi removida (o `@smartleader/ui` 0.31
+  já tem fallback no item destrutivo do `DropdownMenu`). O ui-tokens segue sem
+  emitir o short-form; só importa para CSS do app que o use direto.
