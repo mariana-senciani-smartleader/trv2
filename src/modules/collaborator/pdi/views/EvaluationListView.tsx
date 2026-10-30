@@ -112,16 +112,15 @@ export function EvaluationListView() {
                   <IndicationCell evaluationId={ev.id} isLeader={relation === 'leader'} toast={toast} />
                 </span>
                 <span className={styles.center}>
-                  {/* Gestor acompanha o ciclo pela dashboard da avaliação (Resultados >
-                      Overview, na visão dele) · o colaborador não tem dashboard, como no
-                      Smartleader atual. */}
+                  {/* Gestor e colaborador acompanham o ciclo pela dashboard da avaliação
+                      (Resultados > Overview), cada um com os blocos que o perfil dele vê. */}
                   <button
                     type="button"
                     className={styles.iconAction}
                     aria-label="Acompanhar"
                     onClick={(e) => {
                       e.stopPropagation();
-                      if (relation === 'leader') navigate(evaluationResultsPath(ev.id));
+                      navigate(evaluationResultsPath(ev.id));
                     }}
                   >
                     <Icon name="file-05" size={18} />
