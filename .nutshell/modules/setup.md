@@ -1,9 +1,9 @@
 ---
 title: Módulo Setup
-updated: 2026-09-10
+updated: 2026-11-03
 author: claude
 tags: [modules, setup, permissions, admin, routing]
-related: [../conventions/routing.md, ../architecture/006-react-router.md, ./inicio.md]
+related: [../conventions/routing.md, ../architecture/006-react-router.md, ./inicio.md, ./setup-education.md]
 ---
 
 # Módulo Setup · configurações gerais da conta
@@ -17,57 +17,40 @@ validado: o modal (botão "Configurar Permissões") e a aba **Permissões** da
 própria tela de Administradores. As duas leem o mesmo store e renderizam o mesmo
 `PermissionsList` · o que difere é só onde o estado mora.
 
-**Porta de entrada**: o item **"Configurações"** no menu do avatar
+**Porta de entrada**: o item **"Setup"** no menu do avatar
 (`src/components/layout/AppShellConnector.tsx`, em `avatarSecondaryItems`, só
 admin) · `onClick: () => navigateTo('setup')`. É a única entrada; não existe card
-de atalho no Início nem ícone no rail.
+de atalho no Início nem ícone no rail. `/setup` abre Administradores, o primeiro
+item do menu (`SETUP_DEFAULT_LEAF` em `menu.ts`).
 
 Admin-only, sem dispatcher de role · vive em `src/modules/admin/setup/`.
 
-## A particularidade: módulo sem item no rail
+## Casca do Setup
 
-O Setup **não tem ícone no rail**. Isso é intencional (espelha o produto legado,
-onde Setup é acessado por atalho, não pelo menu de módulos) e tem uma
-consequência técnica que vale registrar:
+Desde 03/11/2026 o módulo tem **uma casca só**, a do #115 (revisão de DS do
+Bruno): `SetupLayout` (menu lateral fixo + aviso único) + `SetupMenu` (os três
+grupos do legado em acordeão), rotas geradas do menu + registry
+(`SETUP_SUB_SLUGS` em `routes.ts`, ids `setup-<slug>`) e o `SetupToastProvider`.
+Administradores entra como a folha `setup-admins` em `SCREENS`
+(`src/modules/admin/setup/index.tsx`). O `SetupNav`, o `nav.ts`, o
+`setup.module.css` e o `PlaceholderView` que este módulo tinha saíram; folha sem
+tela abre o `PendingSetupPage`. Detalhes da casca (por que o menu não é o
+`SideMenu`, medidas, slugs, toast, barra de lote) em
+[setup-education.md](setup-education.md), seções "Onde fica" e "Menu lateral
+fixo do Setup".
 
-> O `SideMenu` do `@smartleader/ui` só renderiza submenu de item que está em
-> `mainNavItems`/`footerNavItems` (`SideMenuProps` tem `activeId`, não aceita
-> submenu órfão). Módulo fora do rail ⇒ o menu do módulo é componente do próprio
-> módulo.
-
-Daí o `components/SetupNav.tsx`: painel "Módulo Setup" + grupo colapsável
-"Configurações Gerais" + as 16 folhas. **A URL continua sendo a fonte de verdade**
-(invariante 16):
-
-- cada folha tem slug em `SUB_SLUGS.setup` (`src/config/navigation/routes.ts`)
-- o item ativo vem de `activeSubNavId` do `useNavigation()` (derivado da URL)
-- o clique chama `navigateToSub('setup', leafId)` · zero `pushState`
-- o único `useState` do `SetupNav` é o aberto/fechado do grupo, que é visual
-
-O guardrail `npm run check:routes` valida `nav config → registry`, então entrada
-no registry **sem** item de menu correspondente não falha o check.
-
-`setup` também entra em `REAL_ROOTS` (`src/App.tsx`) · sem isso o `/setup/:sub`
-gerado em `PLACEHOLDER_PATHS` ganha do `/setup/*` no ranking do React Router e o
-módulo nunca renderiza. `/setup` (sem folha) redireciona pra `/setup/admins`.
-
-## Estrutura
+## Estrutura (o que é de Administradores)
 
 ```
 src/modules/admin/setup/
-├── index.tsx                     · <Routes> interno + layout 2 colunas
 ├── types.ts                      · PermissionLevel, PermissionItem, AdminRow
-├── nav.ts                        · SETUP_NAV_GROUPS (labels PT, ids do registry)
 ├── lib/permissionsStore.ts       · defaults + read/write localStorage (merge defensivo)
 ├── hooks/usePermissionSettings.ts
 ├── data/admins.ts                · mock da tabela
 ├── data/permissionTabs.ts        · definição declarativa do modal (abas → itens)
-├── components/{SetupNav,PermissionsModal,PermissionsPanel,PermissionsList}.tsx
-└── views/{AdminsView,PlaceholderView}.tsx
+├── components/{PermissionsModal,PermissionsPanel,PermissionsList}.tsx
+└── views/AdminsView.tsx
 ```
-
-Folha sem tela ainda renderiza `PlaceholderView` · mantém URL, deep link e item
-ativo funcionando.
 
 ## Modelo de permissões
 
@@ -112,7 +95,7 @@ componente que o DS reserva pra ele:
 
 | nível | onde | componente |
 |---|---|---|
-| 1 · folha do módulo | `SetupNav`, coluna da esquerda | componente do próprio módulo |
+| 1 · folha do módulo | `SetupMenu`, coluna da esquerda | casca do Setup (componente do módulo) |
 | 2 · Administradores / Permissões | `ModuleHeader` | `tabs` do ModuleHeader (fita de pílulas) |
 | 3 · Avaliações / Gestão de colaboradores | dentro da aba Permissões | `FolderTabs` |
 
@@ -198,17 +181,11 @@ controle de visualização de blocos da dashboard, por perfil
   card/modal, usar o default `"floating"`.
 - Primeiro uso do **`Table` do DS** no Nutshell (o resto do repo é `<table>`
   hand-rolled). Diferença visual vs Figma → `.sml-ui-pending/`, nunca CSS local.
-- **Drawer flush** · o `SetupNav` encosta no navigation rail e ocupa a altura toda
-  do container, sem border-radius. Pra isso o `.layout` estoura o `padding: 32px`
-  da `.content` do AppShell com `margin: calc(var(--sl-spacing-4xl) * -1)` e a
-  coluna de conteúdo devolve o padding. A altura vem de `align-items: stretch` +
-  `min-height: calc(100vh - var(--sl-topmenu-height))` no `.layout`.
-- **`position: sticky` não fixa nada aqui.** A `.content` do AppShell é
-  `overflow-y: auto`, então vira o scrollport do sticky · mas quem rola de fato é
-  a **janela** (o shell usa `min-height`, não `height`, então nada limita a altura
-  e a `.content` nunca overflowa). Resultado: sticky ancorado na `.content` só
-  acompanha a página. Drawer fixo de verdade precisaria de `position: fixed` com
-  `left: var(--sl-sidebar-width)`. Vale pra qualquer painel lateral de módulo.
+- **Menu fixo é altura fixa, não sticky** · `position: sticky` não prendia o
+  antigo `SetupNav` (a janela é que rolava). A casca do #115 resolve com o
+  `.layout` em `height: calc(100vh - var(--sl-topmenu-height))` e dois scrollers
+  próprios (menu e tela), cancelando o respiro do shell com margem negativa.
+  Ver [setup-education.md](setup-education.md).
 
 ## Escopo atual
 

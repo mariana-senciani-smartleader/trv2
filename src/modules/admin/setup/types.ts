@@ -1,20 +1,5 @@
 import type { IconName } from '@smartleader/ui';
 
-/* --- Navegação interna ------------------------------------------------------ */
-
-export interface SetupNavLeaf {
-  /** Id da folha · precisa existir em SUB_SLUGS.setup (src/config/navigation/routes.ts). */
-  id: string;
-  label: string;
-  badge?: string;
-}
-
-export interface SetupNavGroup {
-  id: string;
-  label: string;
-  children: SetupNavLeaf[];
-}
-
 /* --- Permissões ------------------------------------------------------------- */
 
 /** Abas do modal Configurar Permissões. */

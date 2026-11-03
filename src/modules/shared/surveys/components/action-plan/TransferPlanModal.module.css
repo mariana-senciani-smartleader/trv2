@@ -1,0 +1,21 @@
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xl);
+}
+
+.note {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sl-spacing-md);
+  margin: 0;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  line-height: 20px;
+  color: var(--sl-text-tertiary);
+}
+
+.note > :first-child {
+  flex-shrink: 0;
+  margin-top: 2px;
+}

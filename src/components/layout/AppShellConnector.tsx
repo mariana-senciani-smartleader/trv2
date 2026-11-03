@@ -207,18 +207,16 @@ export default function AppShellConnector({
   ];
 
   const avatarSecondaryItems = [
-    /* Setup da conta · só admin. É a única porta de entrada do módulo, que não
-       tem item no rail (ver .nutshell/modules/setup.md).
-
-       "Setup" e não "Configurações": o item vizinho é "Configurações da
-       Organização", e dois "Configurações" em sequência não dizem qual é qual
-       (revisão de DS, 2ª rodada). "Setup" é como o módulo se chama. */
-    ...(currentProfile === 'admin'
-      ? [{ label: 'Setup', icon: <Wrench />, onClick: () => navigateTo('setup') }]
-      : []),
     /* Configuração da empresa · só admin (aparência global + padrões). */
     ...(currentProfile === 'admin'
-      ? [{ label: 'Configurações da Organização', icon: <Settings />, onClick: () => setCompanySettingsOpen(true) }]
+      ? [
+          { label: 'Configurações da Organização', icon: <Settings />, onClick: () => setCompanySettingsOpen(true) },
+          /* Módulo Setup do legado, com o menu próprio dele. Não tem item no rail,
+             mas tem slug no registry (`MODULE_SLUGS.setup`). "Setup" e não
+             "Configurações": o vizinho é "Configurações da Organização", e dois
+             "Configurações" seguidos não dizem qual é qual (revisão de DS do #86). */
+          { label: 'Setup', icon: <Wrench />, onClick: () => navigateTo('setup') },
+        ]
       : []),
     {
       label: 'Minhas Preferências',

@@ -63,13 +63,17 @@ Para entender como essa pasta funciona, leia [README.md](README.md). Para o prot
 - [Perfil do colaborador](modules/perfil-colaborador.md) · tela cheia fora do `AppShell` · header full bleed · informe de completude em card, float e recolhido (task 86agmc1xx) · rotas `/profile` e `/profile/:employeeId`, entrada por "Meu Perfil"
 - [Desempenho · Avaliações (admin)](modules/desempenho.md) · lista de ciclos + dashboard da avaliação fiéis ao legado · controle de visualização de blocos por perfil (task 86ac49jh7) · rota `/performance/*` (admin)
 - [Desempenho · Indicações](modules/performance-indications.md) · avaliado indica avaliadores, líder/admin valida · réplica da produção ([mapa](modules/performance-indications-production.md))
+- [Feedback · casca](modules/feedback-shell.md) · módulo único `shared/feedback` pra todos os perfis, abas do menu de cada perfil, onde cada assunto encaixa (folha, relatório, gaveta do cabeçalho) · rota `/feedback/*`
+- [Feedback · assinaturas pendentes](modules/feedback-signatures.md) · relatório "Feedbacks pendentes de assinatura" com export `.xlsx` (task 86ak7u735) · só admin · `signatures/rules/` + `signatures/PORT.md`
 - [Equipe · Colaboradores](modules/equipe-colaboradores.md) · grade de cards do time sobre o DS 4.0 · `ModuleHeader` do pacote + `EmployeeCard`, `GaugeMeter` e `StarRating` locais · rota `/team/employees`
 - [Equipe · Turnover](modules/turnover.md) · dashboard legado sobre o DS · números fixos nas barras via `BarChart showValues` (sml-ui, card 86afa8v7n) · rota `/team/turnover` · `rules/` + `PORT.md`
 - [Jornada](modules/jornada.md) · SmartApp gamificado, always dark, game callout + 6 feature visuals + paleta lilás/neon
 - [Smartboarding](modules/smartboarding.md) · onboarding fullscreen · player do colaborador (13 steps · Big Five + NR-1) + configurador admin com catálogo de items e processos por role/grupo
+- [Metas · importação em massa](modules/metas.md) · starter point + modal de 5 estados · importação parcial sem desfazer · "já existe" não é erro · agrupamento por motivo colapsado · input de arquivo focável que o DS não dá
 - [Universidade Corporativa](modules/universidade.md) · Studio admin · aba Academias (lista + CRUD) + detalhe (Personalizar/Conteúdos/Segmentação) · só DS dentro do shell dark · Smart Filter organizacional compartilhado
 - [Login](modules/login.md) · proposta visual split · rota `/login`
-- [Setup](modules/setup.md) · Admin · módulo fora do rail, entrada pelo item "Configurações" do menu do avatar · Administradores + permissões em duas superfícies (modal e aba da tela) com abas Avaliações e Gestão de colaboradores
+- [Setup · Administradores](modules/setup.md) · Admin · Administradores + permissões em duas superfícies (modal e aba da tela) com abas Avaliações e Gestão de colaboradores · tela padrão de `/setup`, dentro da casca do Setup
+- [Setup · Escolaridade](modules/setup-education.md) · casca do Setup com menu lateral fixo (todos os itens do legado; Administradores e Escolaridade migrados) + CRUD de Escolaridade só admin · filtro ativas/arquivadas, arquivar em massa · rota `/setup/*`, entrada "Setup" no avatar · `rules/`
 
 ## Product · regras de produto, copy, tom
 

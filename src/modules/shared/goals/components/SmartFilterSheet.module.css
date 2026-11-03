@@ -1,0 +1,136 @@
+/* Duas colunas · categorias à esquerda, valores à direita (padrão do DS 4).
+   Coluna esquerda larga o suficiente pra "Nível de Confiança" caber inteiro. */
+.columns {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: 0;
+  height: 100%;
+  min-height: 420px;
+}
+
+/* --- Coluna de categorias -------------------------------------------------- */
+
+.categories {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xxs);
+  padding-right: var(--sl-spacing-lg);
+  border-right: 1px solid var(--sl-border-secondary);
+  overflow-y: auto;
+}
+
+.category {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  width: 100%;
+  padding: var(--sl-spacing-sm) var(--sl-spacing-md);
+  border: none;
+  background: transparent;
+  border-radius: var(--sl-radius-md);
+  cursor: pointer;
+  text-align: left;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-secondary);
+  transition: background-color 120ms ease;
+}
+
+.category:hover {
+  background: var(--sl-bg-secondary);
+}
+
+.category:focus-visible {
+  outline: 2px solid var(--sl-brand-500);
+  outline-offset: -2px;
+}
+
+.category[data-active] {
+  background: var(--sl-bg-secondary);
+  color: var(--sl-text-primary);
+  font-weight: var(--sl-font-medium);
+}
+
+.categoryIcon {
+  flex-shrink: 0;
+  color: var(--sl-text-tertiary);
+}
+
+.categoryLabel {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+/* Categoria de escolha única fora do padrão · ponto no lugar do contador. */
+.changedDot {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--sl-radius-full);
+  background: var(--sl-brand-600);
+}
+
+.categoryChevron {
+  flex-shrink: 0;
+  color: var(--sl-text-tertiary);
+}
+
+/* --- Painel de valores ----------------------------------------------------- */
+
+.values {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+  padding-left: var(--sl-spacing-lg);
+  min-width: 0;
+}
+
+.valuesTitle {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+/* Único controle acima da lista · selecionar tudo / desmarcar. */
+.selectAllRow {
+  display: flex;
+  align-items: center;
+  padding-bottom: var(--sl-spacing-sm);
+  border-bottom: 1px solid var(--sl-border-secondary);
+}
+
+.optionList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+  overflow-y: auto;
+  max-height: 420px;
+  padding-top: var(--sl-spacing-xs);
+}
+
+.optionList[data-spacious] {
+  gap: var(--sl-spacing-2xl);
+}
+
+.empty {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}
+
+/* --- Rodapé ---------------------------------------------------------------- */
+
+.footer {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  width: 100%;
+}
+
+.footerCount {
+  margin-left: auto;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}
