@@ -99,10 +99,10 @@ export function EmployeesTable({ listType, employees, profile, onListTypeChange 
     {
       key: 'name',
       header: 'Colaborador',
-      width: 280,
+      width: 220,
       sortable: true,
       render: (row) => (
-        <div className={styles.person}>
+        <div className={styles.person} title={`${row.name} · ${row.jobRole}`}>
           <Avatar size="md" src={row.avatarUrl} initials={initialsOf(row.name)} alt={row.name} />
           <div className={styles.personText}>
             <span className={styles.personName}>{row.name}</span>
@@ -124,31 +124,39 @@ export function EmployeesTable({ listType, employees, profile, onListTypeChange 
             ),
           },
           {
+            /* Saída em cima e entrada embaixo · as duas datas numa coluna só
+               para a lista de inativos caber a 1200px sem rolagem lateral. */
             key: 'exitDate',
-            header: 'Data de saída',
+            header: 'Saída',
             sortable: true,
-            render: (row: TurnoverEmployee) => formatIsoDate(row.exitDate),
+            render: (row: TurnoverEmployee) => (
+              <div className={styles.stack}>
+                <span className={styles.stackPrimary}>{formatIsoDate(row.exitDate)}</span>
+                <span className={styles.stackSecondary}>entrou {formatIsoDate(row.entryDate)}</span>
+              </div>
+            ),
           },
         ]
-      : []),
-    {
-      key: 'entryDate',
-      header: 'Data de entrada',
-      sortable: true,
-      render: (row) => formatIsoDate(row.entryDate),
-    },
+      : [
+          {
+            key: 'entryDate',
+            header: 'Data de entrada',
+            sortable: true,
+            render: (row: TurnoverEmployee) => formatIsoDate(row.entryDate),
+          },
+        ]),
     {
       /* Área em cima; Unidade, Diretoria, Regional e Célula embaixo, como o
          cargo embaixo do nome · cinco colunas viram uma e a tabela cabe sem
          rolagem lateral. O hover traz tudo com rótulo. */
       key: 'allocation',
       header: 'Lotação',
-      width: 260,
+      width: 140,
       sortable: true,
       render: (row) => {
         const allocation = allocationLines(row);
         return (
-          <div className={styles.stack} title={allocation.detail || undefined}>
+          <div className={`${styles.stack} ${styles.allocation}`} title={allocation.detail || undefined}>
             <span className={styles.stackPrimary}>{allocation.primary}</span>
             {allocation.secondary && <span className={styles.stackSecondary}>{allocation.secondary}</span>}
           </div>
@@ -158,7 +166,7 @@ export function EmployeesTable({ listType, employees, profile, onListTypeChange 
     {
       key: 'actions',
       header: 'Ações',
-      width: 88,
+      width: 64,
       align: 'center',
       render: (row) => (
         <Tooltip text={ROW_ACTION_LABEL[action]}>
