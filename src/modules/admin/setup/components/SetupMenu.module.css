@@ -1,0 +1,93 @@
+/* 270px · largura do painel do Setup no legado (geometria da peça, não escala
+   do DS). Rola sozinho: a lista do Setup é maior que a tela. */
+.menu {
+  flex: 0 0 270px;
+  overflow-y: auto;
+  padding-bottom: var(--sl-spacing-xl);
+  background: var(--sl-bg-primary);
+  border-right: 1px solid var(--sl-border-secondary);
+}
+
+.heading {
+  margin: 0;
+  padding: var(--sl-spacing-lg) var(--sl-spacing-xl);
+  border-bottom: 1px solid var(--sl-border-secondary);
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+}
+
+.groupButton {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-spacing-md);
+  width: 100%;
+  padding: var(--sl-spacing-xl) var(--sl-spacing-3xl);
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+  text-align: left;
+  cursor: pointer;
+}
+
+.groupButton:hover {
+  background: var(--sl-bg-secondary);
+}
+
+.chevron {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--sl-text-tertiary);
+}
+
+.items {
+  margin: 0;
+  padding: 0 0 var(--sl-spacing-md);
+  list-style: none;
+}
+
+/* Recuo de 12px em relação ao rótulo do grupo, como no legado. */
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-spacing-md);
+  padding: var(--sl-spacing-lg) var(--sl-spacing-3xl) var(--sl-spacing-lg)
+    calc(var(--sl-spacing-3xl) + var(--sl-spacing-lg));
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-secondary);
+  text-decoration: none;
+}
+
+.item:hover {
+  background: var(--sl-bg-secondary);
+  color: var(--sl-text-primary);
+}
+
+.item[aria-current='page'] {
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-brand-600);
+}
+
+.groupButton:focus-visible,
+.item:focus-visible {
+  outline: 2px solid var(--sl-brand-500);
+  outline-offset: -2px;
+}
+
+.itemLabel {
+  min-width: 0;
+}
+
+/* Em tela estreita o painel vai pra cima do conteúdo, na largura toda. */
+@media (max-width: 767px) {
+  .menu {
+    flex-basis: auto;
+    overflow-y: visible;
+    border-right: none;
+    border-bottom: 1px solid var(--sl-border-secondary);
+  }
+}

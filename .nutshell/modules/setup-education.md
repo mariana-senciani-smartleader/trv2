@@ -50,18 +50,43 @@ Recrutamento (o DS não tem barra de ação em massa).
 
 - Rota `/setup/education` (só admin · outros perfis voltam pra `/home`), módulo
   `src/modules/admin/setup/`. Fora do registry de navegação: no legado o Setup
-  abre pelo avatar, não pelo menu lateral. Por isso o SideMenu não destaca nada
-  de Setup (fica no Início).
-- Entrada: item "Escolaridade" no menu do avatar, só no admin, abaixo de
-  "Configurações da Organização".
+  abre pelo avatar, não pelo menu lateral. `resolveNavFromPath` devolve
+  `activeModuleId: 'setup'`, então nenhum item do menu lateral fica aceso.
+- Entrada: item "Setup" no menu do avatar, só no admin, abaixo de
+  "Configurações da Organização". `/setup` abre Escolaridade.
 - Mesma estrutura da branch `feat/setup-custom-fields` (Campos Personalizados,
   ainda não mergeada): as duas criam `setup/index.tsx`, a rota `/setup/*` no
-  `App.tsx` e um item no avatar. Quem mergear por último junta as rotas irmãs
-  no `setup/index.tsx` e os dois itens do avatar.
+  `App.tsx` e um item no avatar. Quem mergear por último põe Campos
+  Personalizados como rota filha do `SetupLayout` (o slug `custom-fields` já
+  está no menu) e fica só com o item "Setup" no avatar.
+
+### Menu lateral fixo do Setup
+
+Pedido do Victor em 03/11/2026, a partir do print do legado. O `SideMenu` do DS
+só abre submenu em popover de hover, então o painel é da casca do módulo
+(`SetupLayout` + `SetupMenu`), com tokens do DS:
+
+- Painel de 270px colado no menu principal, altura toda abaixo do TopMenu, com
+  rolagem própria; a tela rola à direita, independente. O layout cancela o
+  respiro do conteúdo do shell (molde de scroller do `AcompanharVagaView`).
+- Cabeçalho "Módulo Setup" e os três grupos do `setup.js` do ng-app
+  (Configurações Gerais, Estratégia, Configurações Avançadas) em acordeão, **um
+  aberto por vez**, abrindo no grupo da tela atual. Selo "Novo" (`Badge` do DS)
+  em Padrões da Organização e Escolaridade. Ao abrir uma tela, o painel rola
+  até o item dela.
+- Todo item tem URL (`/setup/<slug>`, slugs em `setup/menu.ts`). Só Escolaridade
+  tem tela; os outros abrem "Tela ainda não migrada" (`PendingSetupPage`). Slug
+  fora do menu volta pra Escolaridade.
+- Abaixo de 768px o painel vai pra cima do conteúdo.
+- "Aniversáriantes" do legado foi corrigido para "Aniversariantes".
 
 ```
 src/modules/admin/setup/
-  index.tsx                         rotas do Setup
+  index.tsx                         rotas do Setup (todas dentro do SetupLayout)
+  menu.ts                           grupos e itens do menu, com os slugs
+  SetupLayout.tsx                   menu fixo + Outlet
+  PendingSetupPage.tsx              aviso de tela ainda não migrada
+  components/SetupMenu              painel lateral em acordeão
   education/
     types.ts                        Education, EducationStatus · copia no port
     rules/education.ts              validação, filtro, ordenação, arquivar · copia no port

@@ -109,6 +109,8 @@ export const SUB_SLUGS: Record<string, Record<string, string>> = {
 const LEGACY_UC_MODULE_ID = 'universidade-corporativa';
 /** No admin, o Treinamento virou a Universidade: as folhas abrem no Admin Studio. */
 const STUDIO_MODULE_ID = 'treinamento';
+/** Setup do admin (`/setup/*`) · fora do menu lateral, ver `resolveNavFromPath`. */
+const SETUP_ROOT = 'setup';
 
 /* --- Universidade Corporativa · rotas reais do Admin Studio ------------------
  * As folhas UC não seguem o padrão `/studio/${leaf}`: apontam pras rotas que o
@@ -258,6 +260,11 @@ export function resolveNavFromPath(pathname: string, search = ''): ResolvedNav {
     };
   }
   const segments = pathname.split('/').filter(Boolean);
+  /* Setup do admin · abre pelo avatar e tem menu próprio, então nenhum item do
+     menu lateral fica aceso (sem isso cairia no Início). */
+  if (segments[0] === SETUP_ROOT) {
+    return { activeModuleId: SETUP_ROOT, activeSubNavId: null };
+  }
   const moduleId = segments[0] ? moduleIdForSlug(segments[0]) : null;
   if (!moduleId) {
     return { activeModuleId: 'inicio', activeSubNavId: null };

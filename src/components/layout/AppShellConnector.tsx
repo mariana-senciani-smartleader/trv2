@@ -1,12 +1,12 @@
 import { type CSSProperties, type ReactNode, useCallback, useState } from 'react';
 import {
   Compass,
-  GraduationCap,
   Key,
   LogOut,
   Settings,
   SlidersHorizontal,
   User,
+  Wrench,
 } from 'lucide-react';
 import {
   AppShell,
@@ -211,9 +211,9 @@ export default function AppShellConnector({
     ...(currentProfile === 'admin'
       ? [
           { label: 'Configurações da Organização', icon: <Settings />, onClick: () => setCompanySettingsOpen(true) },
-          /* Setup do legado · só Escolaridade migrou. Rota fora do registry de
-             navegação (não é item do menu lateral), por isso `navigate` direto. */
-          { label: 'Escolaridade', icon: <GraduationCap />, onClick: () => navigate('/setup/education') },
+          /* Módulo Setup do legado, com o menu próprio dele. Rota fora do registry
+             de navegação (não é item do menu lateral), por isso `navigate` direto. */
+          { label: 'Setup', icon: <Wrench />, onClick: () => navigate('/setup') },
         ]
       : []),
     {
