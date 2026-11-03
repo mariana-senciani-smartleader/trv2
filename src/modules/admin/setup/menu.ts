@@ -4,8 +4,9 @@ import type { SetupLeafId } from '../../../config/navigation/routes';
  * Menu do Setup · espelho do `setup.js` do ng-app (SmartLayoutSideMenu), com
  * Escolaridade entrando depois de Níveis de Cargo. O slug de cada folha mora no
  * registry (`SETUP_SUB_SLUGS` em routes.ts) e o tipo `SetupLeafId` garante que
- * nenhum item fica sem. Só Escolaridade tem tela no Nutshell; o resto abre o
- * aviso de tela ainda não migrada (`PendingSetupPage`).
+ * nenhum item fica sem. As telas que já existem estão em `SCREENS`
+ * (`index.tsx`); o resto abre o aviso de tela ainda não migrada
+ * (`PendingSetupPage`).
  */
 export interface SetupMenuItem {
   id: SetupLeafId;
@@ -73,11 +74,8 @@ export const SETUP_MENU: SetupMenuGroup[] = [
   },
 ];
 
-/**
- * Folha que `/setup` abre · a única do Setup já no Nutshell. Quando
- * Administradores (#86) entrar, passa a ser `setup-admins` (primeiro item).
- */
-export const SETUP_DEFAULT_LEAF: SetupLeafId = 'setup-education';
+/** Folha que `/setup` abre · o primeiro item do menu, Administradores. */
+export const SETUP_DEFAULT_LEAF: SetupLeafId = 'setup-admins';
 
 /** Grupo da folha · o menu abre nele. */
 export function groupOfLeaf(leafId: string | null): string | null {

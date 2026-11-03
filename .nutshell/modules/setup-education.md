@@ -55,13 +55,15 @@ Recrutamento (o DS não tem barra de ação em massa).
   `setup-<slug>`, tipo `SetupLeafId`). O módulo ativo vira `setup`, que não é
   item do rail, então nada fica aceso no menu principal.
 - Entrada: item "Setup" no menu do avatar (`navigateTo('setup')`), só no admin,
-  abaixo de "Configurações da Organização". `/setup` abre Escolaridade, a única
-  tela pronta; quando Administradores (#86) entrar, abre Administradores.
-- **Uma casca só** (revisão de DS do #115, 03/11): fica o `SetupLayout` deste PR.
-  O #86 (Administradores) tira o `SetupNav`, `nav.ts`, `setup.module.css`,
-  `PlaceholderView`, a rota e o item do avatar dele, usa os slugs daqui e entra
-  como rota filha. O #112 (Campos Personalizados) também entra como rota filha
-  (o slug `custom-fields` já está no registry) e usa o `useSetupToast`.
+  abaixo de "Configurações da Organização". `/setup` abre a folha
+  `SETUP_DEFAULT_LEAF` (`menu.ts`): Escolaridade no #115 sozinho, Administradores
+  (primeiro item) com o #86.
+- **Uma casca só** (revisão de DS do #115, 03/11): fica o `SetupLayout` do #115.
+  O #86 (Administradores) já foi encaixado nela na branch dele: saíram o
+  `SetupNav`, `nav.ts`, `setup.module.css`, `PlaceholderView`, a rota e o item
+  do avatar dele, e o `AdminsView` entrou em `SCREENS` (`index.tsx`) com os
+  slugs daqui. O #112 (Campos Personalizados) entra do mesmo jeito (o slug
+  `custom-fields` já está no registry) e usa o `useSetupToast`.
 
 ### Menu lateral fixo do Setup
 
@@ -84,9 +86,9 @@ só abre submenu em popover de hover, então o painel é da casca do módulo
   da tela atual. Ao abrir uma tela, o painel rola até o item dela.
 - Item ativo = `activeSubNavId` do `useNavigation` (vem da URL). Clique comum
   navega com `navigateToSub`; o `href` vem do `pathForSub` (nova aba funciona).
-- Rotas geradas do menu + registry. Só Escolaridade tem tela; os outros abrem
-  "Tela ainda não migrada" (`PendingSetupPage`). Caminho fora do menu volta
-  pra tela padrão.
+- Rotas geradas do menu + registry. As folhas com tela ficam em `SCREENS`
+  (`index.tsx`); as outras abrem "Tela ainda não migrada" (`PendingSetupPage`).
+  Caminho fora do menu volta pra tela padrão.
 - **Aviso único do Setup:** `SetupToastProvider` no `SetupLayout`, com o
   `Notification` do DS e a API do toast do PDI (`show({ message, variant })`),
   via `useSetupToast`. O aviso sobrevive à troca de tela dentro do Setup.

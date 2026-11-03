@@ -212,7 +212,9 @@ export default function AppShellConnector({
       ? [
           { label: 'Configurações da Organização', icon: <Settings />, onClick: () => setCompanySettingsOpen(true) },
           /* Módulo Setup do legado, com o menu próprio dele. Não tem item no rail,
-             mas tem slug no registry (`MODULE_SLUGS.setup`). */
+             mas tem slug no registry (`MODULE_SLUGS.setup`). "Setup" e não
+             "Configurações": o vizinho é "Configurações da Organização", e dois
+             "Configurações" seguidos não dizem qual é qual (revisão de DS do #86). */
           { label: 'Setup', icon: <Wrench />, onClick: () => navigateTo('setup') },
         ]
       : []),
