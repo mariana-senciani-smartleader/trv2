@@ -6,6 +6,7 @@ import {
   Settings,
   SlidersHorizontal,
   User,
+  Wrench,
 } from 'lucide-react';
 import {
   AppShell,
@@ -208,7 +209,12 @@ export default function AppShellConnector({
   const avatarSecondaryItems = [
     /* Configuração da empresa · só admin (aparência global + padrões). */
     ...(currentProfile === 'admin'
-      ? [{ label: 'Configurações da Organização', icon: <Settings />, onClick: () => setCompanySettingsOpen(true) }]
+      ? [
+          { label: 'Configurações da Organização', icon: <Settings />, onClick: () => setCompanySettingsOpen(true) },
+          /* Módulo Setup do legado, com o menu próprio dele. Não tem item no rail,
+             mas tem slug no registry (`MODULE_SLUGS.setup`). */
+          { label: 'Setup', icon: <Wrench />, onClick: () => navigateTo('setup') },
+        ]
       : []),
     {
       label: 'Minhas Preferências',

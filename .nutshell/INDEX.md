@@ -72,6 +72,7 @@ Para entender como essa pasta funciona, leia [README.md](README.md). Para o prot
 - [Metas · importação em massa](modules/metas.md) · starter point + modal de 5 estados · importação parcial sem desfazer · "já existe" não é erro · agrupamento por motivo colapsado · input de arquivo focável que o DS não dá
 - [Universidade Corporativa](modules/universidade.md) · Studio admin · aba Academias (lista + CRUD) + detalhe (Personalizar/Conteúdos/Segmentação) · só DS dentro do shell dark · Smart Filter organizacional compartilhado
 - [Login](modules/login.md) · proposta visual split · rota `/login`
+- [Setup · Escolaridade](modules/setup-education.md) · casca do Setup com menu lateral fixo (todos os itens do legado, só Escolaridade migrada) + CRUD de Escolaridade só admin · filtro ativas/arquivadas, arquivar em massa · rota `/setup/*`, entrada "Setup" no avatar · `rules/`
 
 ## Product · regras de produto, copy, tom
 
