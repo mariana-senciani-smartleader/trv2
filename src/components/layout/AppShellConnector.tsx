@@ -211,9 +211,9 @@ export default function AppShellConnector({
     ...(currentProfile === 'admin'
       ? [
           { label: 'Configurações da Organização', icon: <Settings />, onClick: () => setCompanySettingsOpen(true) },
-          /* Módulo Setup do legado, com o menu próprio dele. Rota fora do registry
-             de navegação (não é item do menu lateral), por isso `navigate` direto. */
-          { label: 'Setup', icon: <Wrench />, onClick: () => navigate('/setup') },
+          /* Módulo Setup do legado, com o menu próprio dele. Não tem item no rail,
+             mas tem slug no registry (`MODULE_SLUGS.setup`). */
+          { label: 'Setup', icon: <Wrench />, onClick: () => navigateTo('setup') },
         ]
       : []),
     {

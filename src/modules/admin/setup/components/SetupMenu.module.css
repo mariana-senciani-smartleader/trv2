@@ -1,75 +1,111 @@
-/* 270px · largura do painel do Setup no legado (geometria da peça, não escala
-   do DS). Rola sozinho: a lista do Setup é maior que a tela. */
+/* Medidas do submenu do `SideMenu` do DS (popover do Classic): item de 40px,
+   padding md/lg, raio sm no hover, ativo brand-700 semibold (branco no dark),
+   grupo aberto em gray-100 com borda, filhos recuados 24px. A largura vem do
+   SetupLayout (`--setup-menu-width`). Rola sozinho: a lista é maior que a tela. */
 .menu {
-  flex: 0 0 270px;
+  flex: 0 0 var(--setup-menu-width);
   overflow-y: auto;
-  padding-bottom: var(--sl-spacing-xl);
+  scrollbar-width: thin;
+  padding: 0 var(--sl-spacing-md) var(--sl-spacing-xl);
   background: var(--sl-bg-primary);
   border-right: 1px solid var(--sl-border-secondary);
 }
 
 .heading {
-  margin: 0;
-  padding: var(--sl-spacing-lg) var(--sl-spacing-xl);
-  border-bottom: 1px solid var(--sl-border-secondary);
-  font-size: var(--sl-text-xs);
-  color: var(--sl-text-tertiary);
-}
-
-.groupButton {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  height: 40px;
+  margin: 0;
+  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
+  border-bottom: 1px solid var(--sl-border-secondary);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-regular);
+  line-height: 18px;
+  color: var(--sl-gray-400);
+}
+
+.list,
+.items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list {
+  padding: var(--sl-spacing-md) 0;
+}
+
+.groupButton,
+.item {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
   gap: var(--sl-spacing-md);
   width: 100%;
-  padding: var(--sl-spacing-xl) var(--sl-spacing-3xl);
-  border: none;
+  height: 40px;
+  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
+  border: 1px solid transparent;
+  border-radius: var(--sl-radius-sm);
   background: transparent;
   font-family: inherit;
   font-size: var(--sl-text-sm);
-  font-weight: var(--sl-font-semibold);
-  color: var(--sl-text-primary);
+  font-weight: var(--sl-font-medium);
+  line-height: 20px;
+  color: var(--sl-gray-700);
   text-align: left;
+  text-decoration: none;
+  white-space: nowrap;
   cursor: pointer;
 }
 
-.groupButton:hover {
+.groupButton:hover,
+.item:hover {
   background: var(--sl-bg-secondary);
+}
+
+.groupButton[aria-expanded='true'] {
+  background: var(--sl-gray-100);
+  border-color: var(--sl-border-secondary);
 }
 
 .chevron {
   display: inline-flex;
   flex-shrink: 0;
-  color: var(--sl-text-tertiary);
+  margin-left: auto;
+  color: var(--sl-gray-500);
+  transition: transform 150ms ease;
 }
 
-.items {
-  margin: 0;
-  padding: 0 0 var(--sl-spacing-md);
-  list-style: none;
+.groupButton[aria-expanded='true'] .chevron {
+  transform: rotate(180deg);
 }
 
-/* Recuo de 12px em relação ao rótulo do grupo, como no legado. */
 .item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sl-spacing-md);
-  padding: var(--sl-spacing-lg) var(--sl-spacing-3xl) var(--sl-spacing-lg)
-    calc(var(--sl-spacing-3xl) + var(--sl-spacing-lg));
-  font-size: var(--sl-text-sm);
-  color: var(--sl-text-secondary);
-  text-decoration: none;
-}
-
-.item:hover {
-  background: var(--sl-bg-secondary);
-  color: var(--sl-text-primary);
+  padding-left: var(--sl-spacing-3xl);
 }
 
 .item[aria-current='page'] {
-  font-weight: var(--sl-font-medium);
-  color: var(--sl-brand-600);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-brand-700);
+}
+
+[data-theme='dark'] .item[aria-current='page'] {
+  font-weight: var(--sl-font-bold);
+  color: var(--sl-color-white);
+}
+
+/* Rótulo longo corta com reticências (o nome inteiro fica no `title`) em vez
+   de quebrar e engordar a linha. */
+.label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.badge {
+  display: inline-flex;
+  flex-shrink: 0;
+  margin-left: auto;
 }
 
 .groupButton:focus-visible,
@@ -78,8 +114,10 @@
   outline-offset: -2px;
 }
 
-.itemLabel {
-  min-width: 0;
+@media (prefers-reduced-motion: reduce) {
+  .chevron {
+    transition: none;
+  }
 }
 
 /* Em tela estreita o painel vai pra cima do conteúdo, na largura toda. */

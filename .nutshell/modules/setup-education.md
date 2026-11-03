@@ -25,8 +25,8 @@ editar e excluir).
 - **Arquivar** por linha ou em massa (seleção da `Table` + `BulkActionPanel` do
   Recrutamento), sempre com confirmação.
 - Nas arquivadas: coluna "Arquivada em" e **Desarquivar** por linha ou em massa, sem confirmação.
-- Aviso de sucesso com o `Notification` do DS, fixo no canto de cima à direita
-  por 5s · mesmo molde da lista de matrizes do Potencial (`MatrixListView`).
+- Aviso de sucesso pelo aviso único do Setup (`useSetupToast`, ver abaixo):
+  `Notification` do DS no canto de cima à direita por 5s.
 
 Componentes: tudo do `@smartleader/ui`, menos o `BulkActionPanel`, que vem do
 Recrutamento (o DS não tem barra de ação em massa).
@@ -50,15 +50,18 @@ Recrutamento (o DS não tem barra de ação em massa).
 
 - Rota `/setup/education` (só admin · outros perfis voltam pra `/home`), módulo
   `src/modules/admin/setup/`. Fora do registry de navegação: no legado o Setup
-  abre pelo avatar, não pelo menu lateral. `resolveNavFromPath` devolve
-  `activeModuleId: 'setup'`, então nenhum item do menu lateral fica aceso.
-- Entrada: item "Setup" no menu do avatar, só no admin, abaixo de
-  "Configurações da Organização". `/setup` abre Escolaridade.
-- Mesma estrutura da branch `feat/setup-custom-fields` (Campos Personalizados,
-  ainda não mergeada): as duas criam `setup/index.tsx`, a rota `/setup/*` no
-  `App.tsx` e um item no avatar. Quem mergear por último põe Campos
-  Personalizados como rota filha do `SetupLayout` (o slug `custom-fields` já
-  está no menu) e fica só com o item "Setup" no avatar.
+  abre pelo avatar, não pelo menu lateral. Mesmo assim tem slug no registry:
+  `MODULE_SLUGS.setup` e as folhas em `SETUP_SUB_SLUGS` (`routes.ts`, ids
+  `setup-<slug>`, tipo `SetupLeafId`). O módulo ativo vira `setup`, que não é
+  item do rail, então nada fica aceso no menu principal.
+- Entrada: item "Setup" no menu do avatar (`navigateTo('setup')`), só no admin,
+  abaixo de "Configurações da Organização". `/setup` abre Escolaridade, a única
+  tela pronta; quando Administradores (#86) entrar, abre Administradores.
+- **Uma casca só** (revisão de DS do #115, 03/11): fica o `SetupLayout` deste PR.
+  O #86 (Administradores) tira o `SetupNav`, `nav.ts`, `setup.module.css`,
+  `PlaceholderView`, a rota e o item do avatar dele, usa os slugs daqui e entra
+  como rota filha. O #112 (Campos Personalizados) também entra como rota filha
+  (o slug `custom-fields` já está no registry) e usa o `useSetupToast`.
 
 ### Menu lateral fixo do Setup
 
@@ -66,27 +69,43 @@ Pedido do Victor em 03/11/2026, a partir do print do legado. O `SideMenu` do DS
 só abre submenu em popover de hover, então o painel é da casca do módulo
 (`SetupLayout` + `SetupMenu`), com tokens do DS:
 
-- Painel de 270px colado no menu principal, altura toda abaixo do TopMenu, com
-  rolagem própria; a tela rola à direita, independente. O layout cancela o
-  respiro do conteúdo do shell (molde de scroller do `AcompanharVagaView`).
-- Cabeçalho "Módulo Setup" e os três grupos do `setup.js` do ng-app
-  (Configurações Gerais, Estratégia, Configurações Avançadas) em acordeão, **um
-  aberto por vez**, abrindo no grupo da tela atual. Selo "Novo" (`Badge` do DS)
-  em Padrões da Organização e Escolaridade. Ao abrir uma tela, o painel rola
-  até o item dela.
-- Todo item tem URL (`/setup/<slug>`, slugs em `setup/menu.ts`). Só Escolaridade
-  tem tela; os outros abrem "Tela ainda não migrada" (`PendingSetupPage`). Slug
-  fora do menu volta pra Escolaridade.
+- Painel de 288px (`--setup-menu-width`: os 270px do legado + a barra de
+  rolagem, senão "Padrões da Organização" corta) colado no menu principal,
+  altura toda abaixo do TopMenu, com rolagem própria; a tela rola à direita,
+  independente. O layout cancela o respiro do conteúdo do shell (molde de
+  scroller do `AcompanharVagaView`).
+- **Visual do submenu do `SideMenu` do DS** (popover do Classic): cabeçalho
+  "Módulo Setup" de 40px, grupo e item de 40px com padding md/lg, raio sm no
+  hover, sem quebra (reticências + `title`), item recuado 24px, grupo aberto em
+  gray-100 com borda, ativo brand-700 semibold (branco bold no dark), selo
+  "Novo" com o `Badge` pill brand.
+- Os três grupos do `setup.js` do ng-app (Configurações Gerais, Estratégia,
+  Configurações Avançadas) em acordeão, **um aberto por vez**, abrindo no grupo
+  da tela atual. Ao abrir uma tela, o painel rola até o item dela.
+- Item ativo = `activeSubNavId` do `useNavigation` (vem da URL). Clique comum
+  navega com `navigateToSub`; o `href` vem do `pathForSub` (nova aba funciona).
+- Rotas geradas do menu + registry. Só Escolaridade tem tela; os outros abrem
+  "Tela ainda não migrada" (`PendingSetupPage`). Caminho fora do menu volta
+  pra tela padrão.
+- **Aviso único do Setup:** `SetupToastProvider` no `SetupLayout`, com o
+  `Notification` do DS e a API do toast do PDI (`show({ message, variant })`),
+  via `useSetupToast`. O aviso sobrevive à troca de tela dentro do Setup.
+- **Barra de ação em massa** centralizada na área da tela: o `BulkActionPanel`
+  lê `--bulk-action-panel-center` (default 50% da janela), que o `SetupLayout`
+  define como o meio da coluna da direita.
+- Pendências pro DS (`.sml-ui-pending/2026-11-03-*`): menu de seção
+  (`SectionMenu`), barra de ação em massa (`BulkActionBar`) e toast.
 - Abaixo de 768px o painel vai pra cima do conteúdo.
 - "Aniversáriantes" do legado foi corrigido para "Aniversariantes".
 
 ```
 src/modules/admin/setup/
-  index.tsx                         rotas do Setup (todas dentro do SetupLayout)
-  menu.ts                           grupos e itens do menu, com os slugs
-  SetupLayout.tsx                   menu fixo + Outlet
+  index.tsx                         rotas do Setup, geradas do menu + registry
+  menu.ts                           grupos e itens do menu (ids `SetupLeafId`)
+  SetupLayout.tsx                   menu fixo + Outlet + aviso único
   PendingSetupPage.tsx              aviso de tela ainda não migrada
   components/SetupMenu              painel lateral em acordeão
+  toast/                            SetupToastContext + Provider + useSetupToast
   education/
     types.ts                        Education, EducationStatus · copia no port
     rules/education.ts              validação, filtro, ordenação, arquivar · copia no port

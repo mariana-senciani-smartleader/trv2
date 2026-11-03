@@ -1,25 +1,23 @@
-import { Navigate, useParams } from 'react-router';
-import { ContentContainer, EmptyState, Icon, ModuleHeader } from '@smartleader/ui';
-import { DEFAULT_SETUP_SLUG, findSetupItem } from './menu';
+import { ContentContainer, EmptyState, ModuleHeader } from '@smartleader/ui';
 import styles from './PendingSetupPage.module.css';
+
+interface PendingSetupPageProps {
+  /** Rótulo do item no menu do Setup. */
+  title: string;
+}
 
 /**
  * Item do menu do Setup cuja tela ainda não foi migrada · tem URL própria e
  * acende no menu, mas avisa que a configuração segue no Smartleader atual.
- * Slug fora do menu volta para a tela padrão.
  */
-export default function PendingSetupPage() {
-  const { slug } = useParams();
-  const item = findSetupItem(slug);
-  if (!item) return <Navigate to={`/setup/${DEFAULT_SETUP_SLUG}`} replace />;
-
+export default function PendingSetupPage({ title }: PendingSetupPageProps) {
   return (
     <>
-      <ModuleHeader title={item.label} />
+      <ModuleHeader title={title} />
       <div className={styles.body}>
         <ContentContainer>
           <EmptyState
-            icon={<Icon name="tool-02" size={24} />}
+            iconName="tool-02"
             title="Tela ainda não migrada"
             subtitle="Esta configuração do Setup continua no Smartleader atual e ainda não está no Nutshell."
           />

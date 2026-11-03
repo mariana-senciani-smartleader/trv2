@@ -51,6 +51,7 @@ const REAL_ROOTS = new Set([
   'org-chart',
   'performance',
   'potential',
+  'setup',
   'smartapps',
   'studio',
   'surveys',

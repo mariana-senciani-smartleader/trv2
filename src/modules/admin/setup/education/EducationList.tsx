@@ -5,7 +5,6 @@ import {
   EmptyState,
   Icon,
   ModuleHeader,
-  Notification,
   Pagination,
   SegmentedControl,
   Table,
@@ -14,6 +13,7 @@ import {
   type TableColumn,
 } from '@smartleader/ui';
 import { BulkActionPanel, type BulkAction } from '../../recrutamento/components/BulkActionPanel/BulkActionPanel';
+import { useSetupToast } from '../toast/useSetupToast';
 import { ArchiveEducationModal } from './components/ArchiveEducationModal';
 import { EducationFormModal } from './components/EducationFormModal';
 import { EDUCATION_SEED } from './data/seed';
@@ -42,20 +42,6 @@ interface ArchiveState {
   targets: Education[];
 }
 
-/** Tempo do aviso na tela. */
-const TOAST_DURATION = 5000;
-/** Duração da saída do aviso · igual à animação `toastOut` do CSS. */
-const TOAST_EXIT = 200;
-
-interface SavedToast {
-  id: number;
-  message: string;
-  /** Saindo · fica no DOM até a animação de saída terminar. */
-  closing: boolean;
-}
-
-let toastSeq = 0;
-
 function plural(count: number, one: string, many: string): string {
   return count === 1 ? one : `${count} ${many}`;
 }
@@ -79,20 +65,7 @@ export default function EducationList() {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [form, setForm] = useState<FormState | null>(null);
   const [archive, setArchive] = useState<ArchiveState>({ open: false, targets: [] });
-  const [toast, setToast] = useState<SavedToast | null>(null);
-
-  /* Só mexe no aviso que pediu · um aviso novo no meio da saída não é apagado. */
-  const closeToast = (id: number) => {
-    setToast((current) => (current?.id === id ? { ...current, closing: true } : current));
-    window.setTimeout(() => setToast((current) => (current?.id === id ? null : current)), TOAST_EXIT);
-  };
-
-  const showToast = (message: string) => {
-    toastSeq += 1;
-    const id = toastSeq;
-    setToast({ id, message, closing: false });
-    window.setTimeout(() => closeToast(id), TOAST_DURATION);
-  };
+  const toast = useSetupToast();
 
   const counts = useMemo(() => countByStatus(educations), [educations]);
   const visible = useMemo(
@@ -128,7 +101,7 @@ export default function EducationList() {
     const editing = form?.education ?? null;
     if (editing) {
       setEducations(renameEducation(educations, editing.id, name));
-      showToast('Escolaridade atualizada.');
+      toast.show({ message: 'Escolaridade atualizada.' });
     } else {
       /* A nova nasce ativa · leva o admin até a página onde ela caiu, mesmo que
          ele estivesse vendo as arquivadas ou com uma busca aberta. */
@@ -139,7 +112,7 @@ export default function EducationList() {
       setQuery('');
       setSelectedIds([]);
       setPage(pageContaining(sortEducations(filterEducations(next, 'active', ''), sortDirection), id));
-      showToast('Escolaridade criada.');
+      toast.show({ message: 'Escolaridade criada.' });
     }
     closeForm();
   };
@@ -151,13 +124,13 @@ export default function EducationList() {
     setEducations(archiveEducations(educations, ids, new Date().toISOString()));
     setSelectedIds([]);
     cancelArchive();
-    showToast(plural(ids.length, 'Escolaridade arquivada.', 'escolaridades arquivadas.'));
+    toast.show({ message: plural(ids.length, 'Escolaridade arquivada.', 'escolaridades arquivadas.') });
   };
 
   const unarchive = (ids: string[]) => {
     setEducations(unarchiveEducations(educations, ids));
     setSelectedIds([]);
-    showToast(plural(ids.length, 'Escolaridade desarquivada.', 'escolaridades desarquivadas.'));
+    toast.show({ message: plural(ids.length, 'Escolaridade desarquivada.', 'escolaridades desarquivadas.') });
   };
 
   const selectedRows = educations.filter((education) => selectedIds.includes(education.id));
@@ -229,20 +202,20 @@ export default function EducationList() {
 
   const emptyState = searching ? (
     <EmptyState
-      icon={<Icon name="file-search-02" size={24} />}
+      iconName="file-search-02"
       title="Nenhuma escolaridade encontrada"
       subtitle="Nenhuma escolaridade tem esse termo no nome. Ajuste a busca ou limpe para ver todas."
       action={{ label: 'Limpar busca', onClick: () => changeQuery('') }}
     />
   ) : isArchivedView ? (
     <EmptyState
-      icon={<Icon name="archive" size={24} />}
+      iconName="archive"
       title="Nenhuma escolaridade arquivada"
       subtitle="As escolaridades que você arquivar aparecem aqui e podem ser desarquivadas a qualquer momento."
     />
   ) : (
     <EmptyState
-      icon={<Icon name="graduation-hat-01" size={24} />}
+      iconName="graduation-hat-01"
       title="Nenhuma escolaridade ativa"
       subtitle="Crie uma escolaridade para ela aparecer nas opções do perfil do colaborador e das vagas."
       action={{ label: 'Nova escolaridade', onClick: () => openForm(null) }}
@@ -339,24 +312,6 @@ export default function EducationList() {
         onCancel={cancelArchive}
         onConfirm={confirmArchive}
       />
-
-      {toast && (
-        /* `key` por aviso · uma ação nova repete a entrada. */
-        <div
-          key={toast.id}
-          className={toast.closing ? `${styles.toast} ${styles.toastClosing}` : styles.toast}
-          role="status"
-        >
-          <Notification
-            type="icon"
-            color="success"
-            icon={<Icon name="check-circle" size={20} />}
-            title={toast.message}
-            onClose={() => closeToast(toast.id)}
-            closeLabel="Fechar aviso"
-          />
-        </div>
-      )}
     </>
   );
 }

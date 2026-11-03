@@ -3,6 +3,14 @@
    rolagem própria, e a tela aberta, que rola sozinha. Mesmo molde de scroller
    do AcompanharVagaView. */
 .layout {
+  /* 288px · os 270px do painel do Setup no legado + a barra de rolagem do
+     painel (até 17px no Windows), que cortava "Padrões da Organização" com o
+     selo. Geometria da peça, não escala do DS. */
+  --setup-menu-width: 288px;
+  /* A barra de ação em massa (`BulkActionPanel`) é fixa na janela · aqui ela
+     centraliza na área da tela, que começa depois do rail e do menu. */
+  --bulk-action-panel-center: calc(50vw + (var(--sl-sidebar-width) + var(--setup-menu-width)) / 2);
+
   box-sizing: border-box;
   display: flex;
   height: calc(100vh - var(--sl-topmenu-height));
@@ -21,6 +29,8 @@
 
 @media (max-width: 767px) {
   .layout {
+    --bulk-action-panel-center: 50%;
+
     flex-direction: column;
     height: auto;
   }
