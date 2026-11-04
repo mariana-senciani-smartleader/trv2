@@ -387,62 +387,20 @@ button.legendRow:focus-visible {
   color: var(--sl-text-secondary);
 }
 
-/* 120px = altura útil das barras de tendência. */
-/* Setas dos períodos nas pontas, centradas na altura das barras. */
+/* Setas dos períodos nas pontas, centradas na altura do gráfico. */
 .trendRow {
   display: flex;
   align-items: center;
   gap: var(--sl-spacing-md);
 }
 
+/* Só o lugar do `BarChart` entre as setas · a altura é do gráfico, não daqui.
+   Era a trilha das barras desenhadas à mão, com `height: 120px` e
+   `align-items: flex-end` · com um gráfico mais alto que isso, o excedente
+   subia por cima do cabeçalho do bloco. */
 .trend {
   flex: 1 1 auto;
   min-width: 0;
-  display: flex;
-  align-items: flex-end;
-  gap: var(--sl-spacing-xl);
-  height: 120px;
-}
-
-.trendItem {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--sl-spacing-xs);
-  height: 100%;
-}
-
-.trendTrack {
-  display: flex;
-  flex: 1;
-  align-items: flex-end;
-  width: 100%;
-  border-radius: var(--sl-radius-md);
-  background: var(--sl-bg-secondary);
-  overflow: hidden;
-}
-
-.trendBar {
-  width: 100%;
-  border-radius: var(--sl-radius-md);
-  background: var(--sl-brand-200);
-}
-
-.trendBarCurrent {
-  background: var(--sl-brand-600);
-}
-
-.trendValue,
-.trendLabel {
-  font-family: var(--sl-font-family-body);
-  font-size: var(--sl-text-xs);
-  color: var(--sl-text-tertiary);
-}
-
-.trendValue {
-  font-weight: var(--sl-font-semibold);
-  color: var(--sl-text-secondary);
 }
 
 /* ---- Células de tabela -------------------------------------------------- */
