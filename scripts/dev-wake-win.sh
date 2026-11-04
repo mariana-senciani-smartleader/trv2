@@ -142,12 +142,6 @@ else
   fi
 fi
 
-# === 1a. Seletor de branch · a sessão começa com escolha explícita ===
-# Mesmo comportamento do dev-wake.sh (Linux/WSL) · lógica compartilhada em dev-branch-pick.sh.
-# shellcheck source=scripts/dev-branch-pick.sh
-. "$ROOT/scripts/dev-branch-pick.sh"
-pick_branch "$ROOT"
-
 # === 1b. Sync sml-ui → yalc (só em modo yalc, com sml-ui presente) ===
 if [ "$IS_YALC_MODE" = true ] && [ -f "$SML_UI/package.json" ]; then
   step "Sync sml-ui ↔ .yalc"

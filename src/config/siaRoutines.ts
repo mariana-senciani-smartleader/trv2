@@ -171,9 +171,6 @@ const CATALOG_BY_ROLE: Readonly<Record<ProfileRole, readonly SiaRoutineAction[]>
   // Superadmin é uma conta interna · vê o catálogo de admin.
   superadmin: ADMIN_ACTIONS,
   admin: ADMIN_ACTIONS,
-  /* Administrador comum · mesmo catálogo do Admin. A diferença dele é de ESCOPO DE
-     DADO (só a própria unidade), não de repertório de ações. */
-  'admin-unit': ADMIN_ACTIONS,
   leader: LEADER_ACTIONS,
   collaborator: COLLABORATOR_ACTIONS,
 };

@@ -1,0 +1,53 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-2xl);
+}
+
+.dates {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sl-spacing-xl);
+}
+
+@media (max-width: 560px) {
+  .dates {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.activities {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-lg);
+}
+
+/* Faixa cinza do título das atividades, como no modal do Smartleader atual. */
+.sectionBand {
+  margin: 0;
+  padding: var(--sl-spacing-lg) var(--sl-spacing-xl);
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-bg-secondary);
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  line-height: 20px;
+  color: var(--sl-text-secondary);
+}
+
+.settings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xl);
+  padding-top: var(--sl-spacing-2xl);
+  border-top: 1px solid var(--sl-border-secondary);
+}
+
+.sectionTitle {
+  margin: 0;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  line-height: 20px;
+  color: var(--sl-text-primary);
+}

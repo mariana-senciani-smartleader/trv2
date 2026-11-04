@@ -1,0 +1,81 @@
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-lg);
+  max-width: var(--sl-container-max-width);
+  margin: var(--sl-spacing-lg) auto 0;
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+}
+
+.search {
+  width: 280px;
+  max-width: 100%;
+}
+
+.name {
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-primary);
+}
+
+.format {
+  display: inline-grid;
+  width: 28px;
+  height: 28px;
+  gap: 1px;
+  padding: 1px;
+  background: var(--sl-border-primary);
+}
+
+.formatCell {
+  background: var(--sl-bg-primary);
+}
+
+/* Toast do compartilhamento salvo · canto de cima, à direita, logo abaixo do
+   TopMenu. Acima do conteúdo e abaixo dos dropdowns do DS (z 1000). */
+.toast {
+  position: fixed;
+  top: calc(var(--sl-topmenu-height) + var(--sl-spacing-xl));
+  right: var(--sl-spacing-3xl);
+  z-index: 900;
+  /* Entra pela direita com a mola dos modais; sai com fade curto (mesmos tempos
+     do toast do PDI · .nutshell/patterns/animations.md). */
+  animation: toastIn 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.toastClosing {
+  animation: toastOut 200ms ease-in both;
+}
+
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateX(calc(100% + var(--sl-spacing-3xl)));
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes toastOut {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(40%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast,
+  .toastClosing {
+    animation-duration: 0ms;
+  }
+}

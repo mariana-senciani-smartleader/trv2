@@ -6,15 +6,11 @@ import {
   SIA_CREDIT_EXAMPLE_BASE,
   SIA_CREDIT_EXAMPLES,
   SIA_EVERYDAY_TEXT,
+  SIA_CREDIT_FIT_EXAMPLES,
   SIA_EQUIVALENCE_ACTIONS,
-  SIA_EQUIVALENCE_PLANS,
-  SIA_PLANS,
-  SIA_PLAN_EXAMPLES,
+  SIA_EQUIVALENCE_CREDITS,
   SIA_ROADMAP,
   findSiaAction,
-  findSiaPlan,
-  siaPlanRank,
-  type SiaAction,
 } from './plans';
 import SiaCreditsAnimation from './SiaCreditsAnimation';
 import styles from './siaCreditsModal.module.css';
@@ -30,20 +26,12 @@ interface EquivalenceRow {
   values: string[];
 }
 
-function planName(id: SiaAction['minPlan']): string {
-  return findSiaPlan(id)?.name ?? id;
-}
-
-
-
 const EQUIVALENCE_ROWS: EquivalenceRow[] = SIA_EQUIVALENCE_ACTIONS.map(({ actionId, label }) => {
   const action = findSiaAction(actionId);
   return {
     label,
-    values: SIA_EQUIVALENCE_PLANS.map((planId) => {
-      const plan = findSiaPlan(planId);
-      if (!plan || siaPlanRank(planId) < siaPlanRank(action.minPlan)) return 'Não incluso';
-      const n = Math.floor((plan.creditsPerSeat ?? 0) / action.credits);
+    values: SIA_EQUIVALENCE_CREDITS.map((credits) => {
+      const n = Math.floor(credits / action.credits);
       return n > 0 ? `até ${formatNumber(n)}` : 'Não cabe';
     }),
   };
@@ -92,55 +80,42 @@ export default function SiaCreditsModal({ open, onClose }: SiaCreditsModalProps)
         </section>
 
         <section className={styles.section} aria-labelledby="sia-credit-fit">
-          <h3 id="sia-credit-fit" className={styles.sectionTitle}>O que cabe na cota de cada usuário</h3>
-          <p className={styles.sectionHint}>Cada usuário tem a própria cota do mês. Exemplos de um mês típico de uma pessoa: vale uma ação ou outra, ou qualquer mistura delas.</p>
+          <h3 id="sia-credit-fit" className={styles.sectionTitle}>O que cabe nos créditos da empresa</h3>
+          <p className={styles.sectionHint}>Os créditos são da empresa toda. Exemplos de um mês: vale uma ação ou outra, ou qualquer mistura delas.</p>
           <ul className={styles.examples}>
-            {SIA_PLANS.map((plan) => {
-              const example = SIA_PLAN_EXAMPLES[plan.id];
-              const total = typeof example === 'string'
-                ? null
-                : example.reduce((sum, item) => sum + item.qty * findSiaAction(item.actionId).credits, 0);
+            {SIA_CREDIT_FIT_EXAMPLES.map((example) => {
+              const total = example.items.reduce((sum, item) => sum + item.qty * findSiaAction(item.actionId).credits, 0);
               return (
-                <li key={plan.id} className={styles.example}>
+                <li key={example.credits} className={styles.example}>
                   <div className={styles.exampleHead}>
-                    <span className={styles.exampleName}>{plan.name}</span>
-                    <span className={styles.exampleCredits}>
-                      {plan.creditsPerSeat === null ? 'cota sob medida' : `${formatNumber(plan.creditsPerSeat)} créditos por usuário/mês`}
-                    </span>
+                    <span className={styles.exampleName}>{example.title}</span>
+                    <span className={styles.exampleCredits}>{formatNumber(example.credits)} créditos por mês</span>
                   </div>
-                  {typeof example === 'string' ? (
-                    <p className={styles.exampleText}>{example}</p>
-                  ) : (
-                    <>
-                      <ul className={styles.exampleList}>
-                        {example.map((item) => (
-                          <li key={item.label}>
-                            <strong>{formatNumber(item.qty)}</strong> {item.label}
-                          </li>
-                        ))}
-                      </ul>
-                      {total !== null && (
-                        <span className={styles.exampleTotal}>
-                          no mínimo {formatNumber(total)} de {formatNumber(plan.creditsPerSeat ?? 0)} créditos
-                        </span>
-                      )}
-                    </>
-                  )}
+                  <ul className={styles.exampleList}>
+                    {example.items.map((item) => (
+                      <li key={item.label}>
+                        <strong>{formatNumber(item.qty)}</strong> {item.label}
+                      </li>
+                    ))}
+                  </ul>
+                  <span className={styles.exampleTotal}>
+                    em média {formatNumber(total)} de {formatNumber(example.credits)} créditos
+                  </span>
                 </li>
               );
             })}
           </ul>
 
-          <h4 className={styles.subTitle}>Equivalências por usuário no mês (uma ação só)</h4>
+          <h4 className={styles.subTitle}>Equivalências no mês (uma ação só)</h4>
           <Table<EquivalenceRow>
             size="sm"
             rowKey="label"
             data={EQUIVALENCE_ROWS}
             columns={[
               { key: 'label', header: 'Ação', render: (r) => r.label },
-              ...SIA_EQUIVALENCE_PLANS.map((planId, i) => ({
-                key: planId,
-                header: `${planName(planId)} (${formatNumber(findSiaPlan(planId)?.creditsPerSeat ?? 0)})`,
+              ...SIA_EQUIVALENCE_CREDITS.map((credits, i) => ({
+                key: String(credits),
+                header: `${formatNumber(credits)} créditos`,
                 align: 'right' as const,
                 render: (r: EquivalenceRow) => r.values[i],
               })),

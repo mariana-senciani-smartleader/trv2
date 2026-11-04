@@ -1,7 +1,9 @@
+/* `--bulk-action-panel-center` deixa a tela que tem coluna lateral própria
+   (ex. menu do Setup) centralizar a barra na área do conteúdo, não na janela. */
 .viewport {
   position: fixed;
   bottom: var(--sl-spacing-3xl);
-  left: 50%;
+  left: var(--bulk-action-panel-center, 50%);
   transform: translateX(-50%) translateY(20px);
   z-index: 7000;
   opacity: 0;
@@ -19,6 +21,7 @@
 .viewport[data-positioning='parent'] {
   position: absolute;
   bottom: 100px;
+  left: 50%;
   z-index: 5;
 }
 

@@ -1,0 +1,463 @@
+/* Dashboard da avaliação (Resultados > Overview) · layout do `DashboardTab.vue` do
+   legado sobre tokens do DS. Blocos ocultos pela configuração saem do fluxo, então
+   nenhuma regra aqui reserva espaço para bloco que não veio. */
+
+.dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-3xl);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sl-spacing-xl);
+}
+
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xs);
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-lg);
+  font-weight: var(--sl-font-semibold);
+  line-height: 28px;
+  color: var(--sl-text-primary);
+}
+
+.subtitle {
+  margin: 0;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  line-height: 20px;
+  color: var(--sl-text-tertiary);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+}
+
+/* ---- Cartão de bloco ---------------------------------------------------- */
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xl);
+  min-width: 0;
+  padding: var(--sl-spacing-3xl);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+  background: var(--sl-bg-primary);
+}
+
+.cardHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sl-spacing-lg);
+}
+
+.cardTitle {
+  margin: 0;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-semibold);
+  line-height: 24px;
+  color: var(--sl-text-primary);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+}
+
+/* 280px e 220px = larguras da busca e dos selects das tabelas do legado. */
+.toolbarSearch {
+  width: 280px;
+  max-width: 100%;
+}
+
+.toolbarSelect {
+  width: 220px;
+  max-width: 100%;
+}
+
+/* "Ordenar por: Volume de avaliações" inteiro no gatilho. */
+.toolbarSelectWide {
+  width: 300px;
+  max-width: 100%;
+}
+
+.toolbarNote {
+  margin-left: auto;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}
+
+/* ---- Indicadores -------------------------------------------------------- */
+
+/* auto-fit: com cartões ocultos, os que sobram dividem a linha inteira. */
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--sl-spacing-xl);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kpi {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+  padding: var(--sl-spacing-2xl);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+  background: var(--sl-bg-primary);
+}
+
+.kpiTop {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+}
+
+.kpiIcon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--sl-radius-md);
+}
+
+.toneBrand { background: var(--sl-brand-50); color: var(--sl-brand-600); }
+.toneSuccess { background: var(--sl-success-50); color: var(--sl-success-600); }
+.toneWarning { background: var(--sl-warning-50); color: var(--sl-warning-600); }
+.toneGray { background: var(--sl-bg-secondary); color: var(--sl-text-tertiary); }
+.tonePurple { background: var(--sl-violet-50); color: var(--sl-violet-600); }
+
+.kpiLabel {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-secondary);
+}
+
+.kpiValue {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  font-family: var(--sl-font-family-display);
+  font-size: var(--sl-text-xl);
+  font-weight: var(--sl-font-semibold);
+  line-height: 30px;
+  color: var(--sl-text-primary);
+}
+
+.kpiSub {
+  margin: 0;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+}
+
+/* ---- Linha do donut + ritmo/pendências --------------------------------- */
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sl-spacing-3xl);
+}
+
+.row > * {
+  flex: 1 1 0;
+}
+
+/* 30% = proporção do donut no legado · só quando divide a linha com o vizinho. */
+.row > .rowNarrow:not(:only-child) {
+  flex: 0 1 30%;
+  min-width: 280px;
+}
+
+.donutBody {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sl-spacing-xl);
+}
+
+/* 200px = diâmetro do anel no legado. */
+.donut {
+  position: relative;
+  width: 200px;
+  height: 200px;
+}
+
+.donutCenter {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}
+
+.donutTotal {
+  font-family: var(--sl-font-family-display);
+  font-size: var(--sl-display-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.trackRing { stroke: var(--sl-bg-secondary); }
+.segFinished { stroke: var(--sl-success-500); }
+.segInProgress { stroke: var(--sl-brand-500); }
+.segNotStarted { stroke: var(--sl-error-500); }
+
+.legend {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xs);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legendRow {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  width: 100%;
+  padding: var(--sl-spacing-sm) var(--sl-spacing-md);
+  border: 0;
+  border-radius: var(--sl-radius-md);
+  background: transparent;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-secondary);
+  text-align: left;
+}
+
+button.legendRow {
+  cursor: pointer;
+}
+
+button.legendRow:hover {
+  background: var(--sl-bg-secondary);
+}
+
+button.legendRow:focus-visible {
+  outline: 2px solid var(--sl-brand-500);
+  outline-offset: 2px;
+}
+
+.dot {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--sl-radius-full);
+}
+
+.dotFinished { background: var(--sl-success-500); }
+.dotInProgress { background: var(--sl-brand-500); }
+.dotNotStarted { background: var(--sl-error-500); }
+
+.legendLabel {
+  flex: 1;
+}
+
+.legendValue {
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.muted {
+  color: var(--sl-text-tertiary);
+}
+
+/* ---- Ritmo do ciclo ----------------------------------------------------- */
+
+.meter {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-sm);
+}
+
+.meterHead {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-secondary);
+}
+
+.meterValue {
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.paceMeta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--sl-spacing-md);
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}
+
+.trendHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-spacing-md);
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-secondary);
+}
+
+/* 120px = altura útil das barras de tendência. */
+.trend {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--sl-spacing-xl);
+  height: 120px;
+}
+
+.trendItem {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+  height: 100%;
+}
+
+.trendTrack {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  width: 100%;
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-bg-secondary);
+  overflow: hidden;
+}
+
+.trendBar {
+  width: 100%;
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-brand-200);
+}
+
+.trendBarCurrent {
+  background: var(--sl-brand-600);
+}
+
+.trendValue,
+.trendLabel {
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+}
+
+.trendValue {
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-secondary);
+}
+
+/* ---- Células de tabela -------------------------------------------------- */
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+  min-width: 0;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.primaryText {
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-primary);
+}
+
+.secondaryText {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+}
+
+/* 160px = largura da barra de engajamento/progresso nas tabelas do legado. */
+.progressCell {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  min-width: 160px;
+}
+
+.progressCell > :first-child {
+  flex: 1;
+}
+
+.cellActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sl-spacing-md);
+}
+
+/* ---- Mapa de notas ------------------------------------------------------ */
+
+.heat {
+  display: inline-grid;
+  place-items: center;
+  min-width: 40px;
+  padding: var(--sl-spacing-xs) var(--sl-spacing-md);
+  border-radius: var(--sl-radius-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-secondary);
+}
+
+.heat0 { color: var(--sl-text-quaternary); }
+.heat1 { background: var(--sl-warning-50); }
+.heat2 { background: var(--sl-warning-100); }
+/* Faixa mais cheia · mesmo fundo do nível 2 com o texto de destaque do tom. */
+.heat3 { background: var(--sl-warning-100); color: var(--sl-warning-on-tint); }
+
+.delta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+  font-weight: var(--sl-font-semibold);
+}
+
+.deltaUp { color: var(--sl-success-600); }
+.deltaDown { color: var(--sl-error-600); }
+.deltaFlat { color: var(--sl-text-tertiary); }

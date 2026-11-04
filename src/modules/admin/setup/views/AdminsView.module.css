@@ -1,0 +1,69 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-3xl);
+  min-width: 0;
+  flex: 1;
+}
+
+/* Alinha o conteúdo com o header · o `.hero` do ModuleHeader estoura o padding
+   da `.content` pra sangrar de ponta a ponta, mas centraliza o miolo num
+   `--sl-container-max-width`. Sem repetir isso aqui, a tabela fica mais larga que
+   o título logo acima dela. Mesmo `.body` do módulo Desempenho. */
+.body {
+  max-width: var(--sl-container-max-width);
+  margin: 0 auto;
+  width: 100%;
+  min-width: 0;
+}
+
+/* O Table do DS já vem com card próprio · este wrapper só garante que a tabela
+   larga role dentro dela mesma, sem empurrar a página. */
+.tableCard {
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.strong {
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-primary);
+}
+
+.muted {
+  color: var(--sl-text-quaternary);
+}
+
+/* `wrap` da coluna só libera a quebra entre palavras · um e-mail é uma palavra
+   só, então sem isto ele continua esticando a coluna inteira. */
+.breakAnywhere {
+  overflow-wrap: anywhere;
+}
+
+/* Célula de identidade · nome com o selo de principal ao lado e o usuário
+   embaixo. Três dados numa coluna só, pra tabela caber sem rolagem lateral. */
+.identity {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+/* O selo cai pra linha de baixo quando o nome não divide a largura com ele ·
+   é o que deixa a coluna encolher em telas estreitas em vez de rolar de lado. */
+.identityTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  min-width: 0;
+}
+
+.primaryBadge {
+  flex-shrink: 0;
+}
+
+.rowActions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+}

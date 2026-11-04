@@ -25,7 +25,10 @@ import BR from 'country-flag-icons/react/3x2/BR';
 import ES from 'country-flag-icons/react/3x2/ES';
 import US from 'country-flag-icons/react/3x2/US';
 import DE from 'country-flag-icons/react/3x2/DE';
+import { useNavigate } from 'react-router';
 import type { LinkedAccount } from '../../contexts/LinkedAccountsContext';
+import { EMPLOYEE_PROFILE } from '../../modules/shared/profile/data/mockProfile';
+import { NotificationCentralModal } from '../../modules/admin/notification-central';
 import { useCompanyDefaults } from '../../hooks/useCompanyDefaults';
 import { useDevMode } from '../../hooks/useDevMode';
 import { useFontFamily } from '../../hooks/useFontFamily';
@@ -35,6 +38,7 @@ import { useLinkedAccounts } from '../../hooks/useLinkedAccounts';
 import { useNavigation } from '../../hooks/useNavigation';
 import { useNavigationItems } from '../../hooks/useNavigationItems';
 import { useNewsPop } from '../../hooks/useNewsPop';
+import { useNotificationCentral } from '../../hooks/useNotificationCentral';
 import { useProfile } from '../../hooks/useProfile';
 import { useSiaActions } from '@smartleader/ui';
 import { useSidebarVariant } from '../../hooks/useSidebarVariant';
@@ -99,6 +103,8 @@ export default function AppShellConnector({
   const hideSideMenu = /^\/studio\/(create(?:-academy)?|preview\/[^/]+|academy\/[^/]+)\/?$/.test(pathname);
   const { open: openSia } = useSiaActions();
   const { currentProfile } = useProfile();
+  const navigate = useNavigate();
+  const { isOpen: notifOpen, close: closeNotif } = useNotificationCentral();
   const { language, setLanguage } = useLanguage();
   const {
     defaults: companyDefaults,
@@ -106,7 +112,7 @@ export default function AppShellConnector({
     setLanguageDefault,
     setSidebarVariantDefault,
   } = useCompanyDefaults();
-  const { isDevMode, barOpen, openBar, siaEnabled } = useDevMode();
+  const { siaEnabled } = useDevMode();
 
   const communicationItems: CommunicationHubItem[] = [
     {
@@ -191,7 +197,10 @@ export default function AppShellConnector({
   }
 
   const avatarPrimaryItems = [
-    { label: 'Meu Perfil', icon: <User /> },
+    /* Porta de entrada do perfil em tela cheia · é por aqui que se chega nele,
+       não por URL direta. A rota vive fora do AppShell, então não tem slug no
+       registry de navegação e o `navigateTo` não serve. */
+    { label: 'Meu Perfil', icon: <User />, onClick: () => navigate('/profile') },
     { label: 'Minha Carreira', icon: <Compass /> },
     { label: 'Estratégia', icon: <Settings /> },
     { label: 'Alterar senha', icon: <Key /> },
@@ -200,7 +209,14 @@ export default function AppShellConnector({
   const avatarSecondaryItems = [
     /* Configuração da empresa · só admin (aparência global + padrões). */
     ...(currentProfile === 'admin'
-      ? [{ label: 'Configurações da Organização', icon: <Settings />, onClick: () => setCompanySettingsOpen(true) }]
+      ? [
+          { label: 'Configurações da Organização', icon: <Settings />, onClick: () => setCompanySettingsOpen(true) },
+          /* Módulo Setup do legado, com o menu próprio dele. Não tem item no rail,
+             mas tem slug no registry (`MODULE_SLUGS.setup`). "Setup" e não
+             "Configurações": o vizinho é "Configurações da Organização", e dois
+             "Configurações" seguidos não dizem qual é qual (revisão de DS do #86). */
+          { label: 'Setup', icon: <Wrench />, onClick: () => navigateTo('setup') },
+        ]
       : []),
     {
       label: 'Minhas Preferências',
@@ -216,7 +232,10 @@ export default function AppShellConnector({
 
   const topMenuProps = {
     logoUrl: '/assets/logos/smartleader-logo.svg',
-    user: { name: 'Bruno Delorence', avatarUrl: '/assets/avatar-default.jpg' },
+    /* Mesma pessoa do perfil em tela cheia · quem clica em "Meu Perfil"
+       tem que encontrar lá a cara e o nome que viu aqui. Vem do mock do
+       módulo pra os dois não desencontrarem. */
+    user: { name: EMPLOYEE_PROFILE.name, avatarUrl: EMPLOYEE_PROFILE.avatarUrl },
     avatarPrimaryItems,
     avatarSecondaryItems,
     avatarAccount: {
@@ -225,15 +244,18 @@ export default function AppShellConnector({
       onClick: () => setAccountModalOpen(true),
     },
     onSiaClick: siaEnabled ? openSia : undefined,
-    /* Dev-only · reabre a DevFloatingBar quando ela foi fechada. Some
-       assim que a barra volta. leftAction fica livre fora do dev mode. */
-    leftAction: isDevMode && !barOpen
-      ? {
-          icon: <Wrench size={20} strokeWidth={2} />,
-          ariaLabel: 'Reabrir barra de desenvolvedor',
-          onClick: openBar,
-        }
-      : undefined,
+    /* O gatilho do seletor de componente NÃO mora aqui.
+
+       Morou: era o `leftAction` do TopMenu. O backdrop de qualquer modal
+       se pinta por cima do header (`elementFromPoint` sobre o botão
+       devolve o overlay da modal), então com uma modal aberta · que é
+       justo quando se quer apontar um componente dela · o botão ficava
+       inalcançável. Subir o z-index dele exigiria mexer no CSS do
+       `@smartleader/ui` (invariante 12).
+
+       O gatilho virou uma aba própria, em `devmode/ComponentPicker.tsx`,
+       colada na borda esquerda acima da aba da barra de dev e acima de
+       qualquer camada da UI. */
     avisosOpen: newsOpen,
     avisosSlot: (
       <NewsPop
@@ -370,6 +392,12 @@ export default function AppShellConnector({
           hideTrigger
         />
       )}
+
+      <NotificationCentralModal
+        open={notifOpen && currentProfile === 'admin'}
+        onClose={closeNotif}
+        adminName={activeAccount.name ?? 'Admin'}
+      />
     </>
   );
 }

@@ -138,6 +138,21 @@
   color: var(--sl-text-primary);
 }
 
+.factWide {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--sl-spacing-md);
+  padding-top: var(--sl-spacing-md);
+  border-top: 1px solid var(--sl-border-secondary);
+}
+
+.factWide dd {
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
 .notes {
   display: flex;
   flex-direction: column;
@@ -209,4 +224,11 @@
 
 .estimateResult strong {
   color: var(--sl-text-primary);
+}
+
+.resultSuffix {
+  margin-left: var(--sl-spacing-xs);
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-tertiary);
 }
