@@ -39,9 +39,9 @@ import { useNavigation } from './hooks/useNavigation';
 /* Slugs com módulo próprio · não geram rota placeholder (têm <Route> explícito
    abaixo · training/studio usam splat pras rotas internas).
  *
- * `goals` NÃO está aqui de propósito · `/goals` é do GoalsModule do #83, não
- * deste módulo. O OKR entra por `/goals/okrs`, que é estático e vence o
- * `/goals/:sub` do placeholder.
+ * `goals` está aqui pelo GoalsModule, que veio da main · `/goals` é dele, não
+ * deste módulo. O OKR entra por `/goals/okrs`, que tem um segmento estático a
+ * mais e por isso vence o `/goals/*` dele no ranking do React Router.
  *
  * ⚠️ UM SLUG POR LINHA, EM ORDEM ALFABÉTICA · não voltar pra lista numa linha só.
  * Em linha única, todo módulo novo da main edita a MESMA linha que todo módulo
@@ -143,11 +143,11 @@ function ModuleRoutes() {
       {/* Pesquisas · só o relatório e-NPS "Resultados com comentários" por ora. */}
       <Route path="/surveys/*" element={<SurveysModule />} />
       <Route path="/smartapps" element={<SmartAppsModule />} />
-      {/* OKR · sub ESTÁTICO de goals, e por isso vence o `/goals/:sub` gerado
-          como placeholder. `/goals` e as demais abas de Metas (list/cycles/
-          pending) NÃO são registradas aqui: ficam com o GoalsModule do #83
-          (decisão de 07/10/2026) e, até ele entrar na main, caem no placeholder
-          do Início como qualquer item de menu sem módulo próprio.
+      {/* OKR · sub ESTÁTICO de goals. `/goals` e as demais abas de Metas
+          (list/cycles/pending) NÃO são registradas aqui: são do GoalsModule
+          acima, que veio da main (decisão de 07/10/2026). Esta linha convive
+          com o `/goals/*` dele porque tem um segmento estático a mais, e o
+          ranking do React Router é por especificidade, não por ordem.
 
           O `/*` existe porque as abas do módulo (Overview/OKR/Relatórios/
           Configurações) vivem na URL · `/goals/okrs/overview` e companhia. Com 3

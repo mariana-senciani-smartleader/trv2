@@ -1,9 +1,29 @@
 ---
 date: 2026-06-03
-revalidado: 2026-10-26 · contra @smartleader/ui 0.30.1 e @smartleader/ui-tokens 0.27.1
+revalidado: 2026-11-04 · contra @smartleader/ui 0.33.0 e @smartleader/ui-tokens 0.27.1
 target: packages/tokens (@smartleader/ui-tokens) · sincronizar versão com @smartleader/ui + gerar dark
-summary: legacy-tokens.css segue light-only e sem 38 dos --sl-color-* que o CSS do ui consome · MAS o tokens.css canônico já resolve, e o Nutshell é que não o importa
+summary: legacy-tokens.css segue light-only e sem 38 dos --sl-color-* que o CSS do ui consome · sombra no dark e ponte de erro saíram em 04/11, só as famílias --sl-color-* continuam de pé
 ---
+
+## ⚠️ Revalidação de 04/11/2026 · os dois workarounds do Nutshell saíram
+
+Esta branch mesclou a main com o [#111](https://github.com/Smartleader/nutshell-smartleader/pull/111)
+e subiu o `@smartleader/ui` para a 0.33.0. Com isso **os dois workarounds descritos
+no fim deste arquivo foram apagados do `src/styles/tokens.css`**:
+
+- **Espelho da escada de sombra no dark** · o `src/main.tsx` passou a importar o
+  `@smartleader/ui-tokens/tokens.css` canônico, que traz o bloco
+  `:root[data-theme='dark']` com os mesmos cinco valores e o mesmo seletor
+  (`dist/tokens.css:441-445`). O espelho virou cópia pura.
+- **Ponte `--sl-text-error-primary`** · o `dist/index.css` da 0.33.0 lê o token com
+  fallback em dois lugares: `var(--sl-text-error-primary, var(--sl-error-600))` no
+  repouso e `var(--sl-text-error-primary, var(--sl-error-700))` no hover. A ponte
+  fixava `error-600` nos dois e com isso apagava o escurecimento do hover do item
+  destrutivo do DropdownMenu · tirar devolve o comportamento do DS.
+
+**O que continua de pé:** as famílias `--sl-color-*`. O `ui-tokens` segue sem emitir
+38 dos 60 que o CSS do pacote consome, e o `legacy-tokens.css` segue sem bloco dark.
+O bridge de famílias no `src/styles/tokens.css` fica.
 
 ## ⚠️ Revalidação de 26/10/2026 · leia isto antes do resto
 
