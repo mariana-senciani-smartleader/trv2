@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Button, Icon, Table, type TableColumn } from '@smartleader/ui';
+import { Button, Icon, Table, TableCardHeader, type TableColumn } from '@smartleader/ui';
 
 import { useToast } from '../../../../../hooks/useToast';
 import { entityScore, formatNote, formatPercent } from '../../rules/scoring';
@@ -93,20 +93,33 @@ export function CompetenceResultsTab({ evaluation }: { evaluation: MassEvaluatio
     { key: 'scale', header: 'Escala', render: (row) => scoreOf(row)?.scale?.name ?? '--' },
   ];
 
+  /* O Exportar vai no `header` da `Table` (slot do DS), e não numa barra de
+     filtros própria: esta aba não tem filtro nenhum, então a barra virava um
+     card vazio com um botão solto em cima do card da tabela. */
   return (
     <div className={styles.tab}>
-      <div className={styles.filters}>
-        <span className={styles.spacer} />
-        <Button
-          size="sm"
-          variant="secondary"
-          iconLeading={<Icon name="download-01" size={16} />}
-          onClick={() => toast.show({ message: 'Seu arquivo está sendo gerado! Você será notificado quando estiver pronto para download.' })}
-        >
-          Exportar
-        </Button>
-      </div>
-      <Table columns={columns} data={rows} rowKey={(row) => row.key} size="sm" />
+      <Table
+        columns={columns}
+        data={rows}
+        rowKey={(row) => row.key}
+        size="sm"
+        header={
+          <TableCardHeader
+            title="Competências"
+            badge={String(evaluation.competences.length)}
+            actions={
+              <Button
+                size="sm"
+                variant="secondary"
+                iconLeading={<Icon name="download-01" size={16} />}
+                onClick={() => toast.show({ message: 'Seu arquivo está sendo gerado! Você será notificado quando estiver pronto para download.' })}
+              >
+                Exportar
+              </Button>
+            }
+          />
+        }
+      />
     </div>
   );
 }
