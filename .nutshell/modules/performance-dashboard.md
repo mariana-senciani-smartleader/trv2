@@ -139,6 +139,16 @@ Diferenças em relação à réplica, para quem for reconciliar:
 - `views/TrackingView.tsx` (30/10/2026): "Voltar" e os redirecionamentos levam gestor e colaborador para `/performance/evaluations` (`MEMBER_LIST_PATH`); a lista da Massa é só do admin.
 - **Revisão de DS de 04/11/2026** · estes arquivos andaram mais depois da revisão do Bruno no PR #114, e a réplica não tem nada disso: `lucide-react` trocado pelo `Icon` do DS em 6 arquivos; `TrackingView` com o `ModuleHeader` da Formal no lugar do `.hero` + `Tabs` à mão; `CompetenceResultsTab` com a `Table` do DS (árvore achatada, porque a `Table` não tem linha expansível); "Trocar relação" do `EvaluatedTab` como `Button` em vez de `span role="button"`; filtros do `EvaluatedTab` numa gaveta (líder, nota, condição, valor e escala saíram da barra, que quebrava em duas linhas a 1200px) e `size="sm"` nos `Select` das duas barras; `paths.ts` reduzido a `BASE_PATH` e `MEMBER_LIST_PATH`; `styles/form.module.css` apagado (só `.bodyPlain` era usada, e foi para o `tracking.module.css`, que perdeu 33 regras mortas).
 
+## Toast (04/11/2026)
+
+`src/components/Toast` + `src/hooks/useToast` é **o único toast da árvore** (fora o `ActionPlanToast` das Pesquisas, que é outro componente). As cópias do PDI e do Recrutamento saíram: eram o mesmo componente, byte a byte nos três `.tsx`, com uma única diferença de CSS · `box-shadow` com `var(--sl-shadow-lg)` aqui e `rgba(10,13,18,.1)` cru lá.
+
+O compartilhado é superconjunto: três variantes (`success`, `error`, `info`) com o mapa `satisfies Record<ToastVariant, string>` que veio do PDI, mais o `action` que nasceu aqui. **A cópia tinha perdido o `info`**, trocando o mapa por um ternário binário, e as cinco chamadas do PDI caíam no ícone de erro. Duração padrão 4000ms (a do PDI era 3500).
+
+O `src/components/shared/Toast` do PR #78 é o mesmo componente noutro caminho. Os dois caminhos nunca conflitam em arquivo · só o `src/hooks/useToast.ts` colide, numa linha de import. A `main` não tem `components/shared/`, então o caminho daqui é o dela; a reorganização do #78 (que leva o `email/` junto) é decisão da PR dele.
+
+Não está sobre o `Notification` do DS: ele tem título, ícone, ações e `onClose`, mas não tem fila, auto-dismiss, posicionamento nem animação, então o `ToastProvider` continuaria sendo da app. Fica para quando a região de toast existir no DS.
+
 ## Mapa de blocos (26/10/2026)
 
 Base: o Overview da Formal na `main` (`components/dashboard/EvaluationDashboard.tsx`, ids de `rules/dashboard-visibility.ts`) contra o acompanhamento da Massa (`mass-evaluation/components/tracking/`). "Dado" diz se o modelo de dados da Massa (`mass-evaluation/types.ts`) já tem o que o bloco precisa, não se a Massa mostra o bloco hoje.
