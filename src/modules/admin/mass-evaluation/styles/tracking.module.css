@@ -7,14 +7,14 @@
 /* Barra de busca, filtros e ações · vai no slot `header` da `Table`, dentro do
    card dela. Era um card separado acima da tabela, e o conjunto lia como duas
    peças soltas. Sem borda, raio nem fundo próprios: quem desenha o cartão é a
-   `Table`; aqui só o respiro e o fio que separa da primeira linha. */
+   `Table`, e o cabeçalho da tabela logo abaixo já separa visualmente · só o
+   respiro, portanto. */
 .filters {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: var(--sl-spacing-md);
   padding: var(--sl-spacing-lg) var(--sl-spacing-xl);
-  border-bottom: 1px solid var(--sl-border-secondary);
 }
 
 .filterSearch {
