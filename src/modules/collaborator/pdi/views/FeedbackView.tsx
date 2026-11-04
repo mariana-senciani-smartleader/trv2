@@ -6,7 +6,7 @@ import { RegistrarFeedbackModal } from '../components/modals/RegistrarFeedbackMo
 import { EVALUATOR, LEADER_METRICS, TEAM_MEMBER } from '../data/mock';
 import { buildSteps } from '../steps';
 import { useFlow } from '../hooks/useFlow';
-import { useToast } from '../hooks/useToast';
+import { useToast } from '../../../../hooks/useToast';
 import styles from './FeedbackView.module.css';
 
 export function FeedbackView() {

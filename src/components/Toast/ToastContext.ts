@@ -1,6 +1,6 @@
 import { createContext } from 'react';
 
-export type ToastVariant = 'success' | 'error';
+export type ToastVariant = 'success' | 'error' | 'info';
 
 /** Ação opcional no toast (ex: "Desfazer"). Ao clicar, roda `onAction` + fecha. */
 export interface ToastAction {

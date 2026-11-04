@@ -6,7 +6,7 @@ import { IndicationPeriod } from '../../../shared/indications/components/Indicat
 import { evaluationResultsPath } from '../../../admin/performance/paths';
 import { EVALUATIONS } from '../data/mock';
 import { useFlow } from '../hooks/useFlow';
-import { useToast } from '../hooks/useToast';
+import { useToast } from '../../../../hooks/useToast';
 import styles from './EvaluationListView.module.css';
 
 const TABS = [

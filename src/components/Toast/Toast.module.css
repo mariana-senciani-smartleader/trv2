@@ -50,6 +50,10 @@
   color: var(--sl-error-600);
 }
 
+.icon[data-variant='info'] {
+  color: var(--sl-brand-600);
+}
+
 .message {
   flex: 1 1 auto;
   line-height: 20px;

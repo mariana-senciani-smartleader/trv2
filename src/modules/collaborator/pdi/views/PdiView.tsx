@@ -30,7 +30,7 @@ import type { PdiAction, PdiCombo } from '../data/types';
 import { buildCombos, comboToAction, suggestionToValues } from '../pdiSuggestions';
 import { buildSteps } from '../steps';
 import { useFlow } from '../hooks/useFlow';
-import { useToast } from '../hooks/useToast';
+import { useToast } from '../../../../hooks/useToast';
 import { useDevMode } from '../../../../hooks/useDevMode';
 import styles from './PdiView.module.css';
 

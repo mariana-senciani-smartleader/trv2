@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import { PdiFlowProvider } from './PdiFlowProvider';
 import type { PdiRelation } from './PdiFlowContext';
-import { ToastProvider } from './components/Toast/ToastProvider';
+import { ToastProvider } from '../../../components/Toast/ToastProvider';
 import { EvaluationListView } from './views/EvaluationListView';
 import { KanbanView } from './views/KanbanView';
 import { SelfEvaluationFormView } from './views/SelfEvaluationFormView';

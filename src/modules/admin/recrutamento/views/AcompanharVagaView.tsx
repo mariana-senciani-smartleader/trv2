@@ -39,7 +39,7 @@ import { CandidatosFilterPopover } from '../components/Acompanhar/CandidatosFilt
 import { ColaboradorPickerModal } from '../components/Acompanhar/ColaboradorPickerModal/ColaboradorPickerModal';
 import { ConfirmActionModal } from '../components/ConfirmActionModal/ConfirmActionModal';
 import { BulkActionPanel, type BulkAction } from '../components/BulkActionPanel/BulkActionPanel';
-import { useToast } from '../hooks/useToast';
+import { useToast } from '../../../../hooks/useToast';
 import styles from './AcompanharVagaView.module.css';
 
 const PAGE_SIZE = 10;

@@ -5,7 +5,7 @@ import { LerMaisModal } from '../components/modals/LerMaisModal';
 import { competencyItems, COMPETENCIES, EVALUATIONS, INDICATOR_OPTIONS, LEADER_METRICS, TEAM_MEMBER } from '../data/mock';
 import { buildSteps } from '../steps';
 import { useFlow } from '../hooks/useFlow';
-import { useToast } from '../hooks/useToast';
+import { useToast } from '../../../../hooks/useToast';
 import styles from './ConsensoView.module.css';
 
 const EVALUATION = EVALUATIONS[0];

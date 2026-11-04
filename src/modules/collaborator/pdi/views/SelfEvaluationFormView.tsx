@@ -6,7 +6,7 @@ import { competencyItems, COMPETENCIES, EVALUATIONS, INDICATOR_OPTIONS, JULIA, T
 import type { SelfAssessmentAnswers } from '../data/types';
 import { buildSteps } from '../steps';
 import { useFlow } from '../hooks/useFlow';
-import { useToast } from '../hooks/useToast';
+import { useToast } from '../../../../hooks/useToast';
 import styles from './SelfEvaluationFormView.module.css';
 
 const EVALUATION = EVALUATIONS[0];

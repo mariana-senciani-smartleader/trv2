@@ -15,9 +15,16 @@ export interface ToastProps {
   onDismiss: (id: string) => void;
 }
 
-export function Toast({ toast, onDismiss }: ToastProps) {
-  const iconName = toast.variant === 'success' ? 'check-circle' : 'alert-circle';
+/* Um ícone por variante. O `satisfies Record<ToastVariant, …>` é o que faz
+   variante nova sem ícone virar erro de tipo · com um ternário, `info` caía
+   silenciosamente no ícone de erro. */
+const ICON_BY_VARIANT = {
+  success: 'check-circle',
+  error: 'alert-circle',
+  info: 'info-circle',
+} as const satisfies Record<ToastVariant, string>;
 
+export function Toast({ toast, onDismiss }: ToastProps) {
   return (
     <div
       className={`${styles.toast} ${toast.exiting ? styles.exiting : ''}`}
@@ -25,7 +32,7 @@ export function Toast({ toast, onDismiss }: ToastProps) {
       aria-live="polite"
     >
       <span className={styles.icon} data-variant={toast.variant} aria-hidden="true">
-        <Icon name={iconName} size={20} />
+        <Icon name={ICON_BY_VARIANT[toast.variant]} size={20} />
       </span>
       <span className={styles.message}>{toast.message}</span>
       {toast.action && (
