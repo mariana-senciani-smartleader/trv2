@@ -58,9 +58,9 @@ sobe pra `components/` do módulo.
 
 ## Branches que encaixam aqui (20/10/2026)
 
-- `feat/feedback-admin-badges` (Raphael): gestão de emblemas. `BadgesSheet` entra
-  no lugar da `ReservedSheet` de Emblemas; `BadgeArt`/`BadgeFormModal` e o mock
-  `data/badges.ts` vão pra `badges/`.
+- `feat/feedback-admin-badges` (Raphael): encaixada em 21/10. `BadgesSheet` no lugar
+  da `ReservedSheet` de Emblemas (peças em `badges/`) e Oferecidos em `LEAF_SCREENS`
+  (`offered/`, com o `GiveFeedbackModal`). Ver `feedback-badges.md`.
 - `feat/metas-feedback` (Guilherme): metas de feedback. Overview e Oferecidos
   entram em `LEAF_SCREENS`, o relatório de metas em `catalog.ts` +
   `REPORT_SCREENS` (admin vê o consolidado, líder a própria equipe), o
