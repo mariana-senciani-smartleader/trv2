@@ -81,7 +81,7 @@ function Row({ label, detail, percent, company, note, emphasis }: RowProps) {
           ''
         ) : (
           <span className={[styles.delta, tone].join(' ')}>
-            {delta !== 0 && <Icon name={delta > 0 ? 'arrow-up' : 'arrow-down'} size={14} />}
+            {delta !== 0 && <Icon name={delta > 0 ? 'arrow-up' : 'arrow-down'} size={16} />}
             {delta === 0 ? 'Igual à média' : formatDelta(delta)}
           </span>
         )}

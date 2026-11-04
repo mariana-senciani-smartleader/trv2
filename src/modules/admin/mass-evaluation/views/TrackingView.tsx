@@ -1,6 +1,5 @@
 import { Navigate, useNavigate, useParams } from 'react-router';
-import { ArrowLeft } from 'lucide-react';
-import { SubHeader, Tabs } from '@smartleader/ui';
+import { Button, Icon, ModuleHeader, SubHeader } from '@smartleader/ui';
 
 import { useProfile } from '../../../../hooks/useProfile';
 import { loadDashboardVisibility } from '../../performance/data/dashboard-visibility';
@@ -17,7 +16,7 @@ import { BASE_PATH, MEMBER_LIST_PATH } from '../paths';
 import { evaluatorIdFor, isManager } from '../rules/current-evaluator';
 import { trackingSections, type TrackingSection } from '../rules/access';
 import { scopeFor } from '../rules/tracking';
-import styles from '../styles/form.module.css';
+import styles from '../styles/tracking.module.css';
 
 type Section = TrackingSection;
 
@@ -78,32 +77,30 @@ export function TrackingView() {
   const tabs = SECTIONS.filter((s) => allowed.includes(s.id));
 
   return (
-    <div>
-      <div className={styles.hero}>
-        <div className={styles.heroContent}>
-          <button type="button" className={styles.back} onClick={() => navigate(listPath)}>
-            <ArrowLeft size={16} />
+    <>
+      {/* Mesmo topo da Formal (`EvaluationDetailView`) · as duas páginas são a
+          mesma coisa vista de origens diferentes, e montar o cabeçalho à mão
+          aqui fazia as duas divergirem em espaçamento e no estilo do "Voltar". */}
+      <ModuleHeader
+        leading={
+          <Button
+            variant="link-gray"
+            size="sm"
+            underline="hover"
+            iconLeading={<Icon name="arrow-left" size={16} />}
+            onClick={() => navigate(listPath)}
+          >
             Voltar para a lista de avaliações em massa
-          </button>
-          <div>
-            <h1 className={styles.title}>Relatórios: {evaluation.name}</h1>
-            <p className={styles.heroSubtitle}>Acompanhe o andamento da avaliação e gere os relatórios</p>
-          </div>
-        </div>
-      </div>
-
-      <div className={styles.tabsCard}>
-        <div className={styles.tabsCardInner}>
-          <Tabs
-            items={tabs.map((t) => ({ label: t.label }))}
-            value={tabs.find((t) => t.id === current)?.label}
-            onChange={(label) => {
-              const next = tabs.find((t) => t.label === label);
-              if (next) navigate(trackingPath(evaluation.id, next.id));
-            }}
-          />
-        </div>
-      </div>
+          </Button>
+        }
+        title={`Relatórios: ${evaluation.name}`}
+        subtitle="Acompanhe o andamento da avaliação e gere os relatórios"
+        tabs={tabs.map((t) => ({ label: t.label, active: t.id === current }))}
+        onTabChange={(label) => {
+          const next = tabs.find((t) => t.label === label);
+          if (next) navigate(trackingPath(evaluation.id, next.id));
+        }}
+      />
 
       <div className={styles.bodyPlain}>
         {/* Resultados > Overview (dashboard único de Desempenho com os dados da
@@ -142,6 +139,6 @@ export function TrackingView() {
         {current === 'evaluators' && <EvaluatorTab evaluation={scoped} manager={manager} onMutate={onMutate} />}
         {current === 'competences' && <CompetenceResultsTab evaluation={scoped} />}
       </div>
-    </div>
+    </>
   );
 }

@@ -1,12 +1,5 @@
-import {
-  Badge,
-  EmptyState,
-  FeaturedIcon,
-  Icon,
-  type BadgeColor,
-  type FeaturedIconVariant,
-  type IconName,
-} from '@smartleader/ui';
+import { EmptyState, Icon, type BadgeColor, type FeaturedIconVariant, type IconName } from '@smartleader/ui';
+import { ReportList, type ReportListItem } from '../../../../../components/reports/ReportList';
 import type { DashboardProfile } from '../../rules/dashboard-visibility';
 import {
   AUDIENCE_LABELS,
@@ -86,33 +79,40 @@ const AUDIENCE_COLORS: Record<ReportAudience, BadgeColor> = {
   leader: 'gray',
 };
 
-/** "Quem acessa:" com uma tag por perfil · só o Admin Master vê (`showsAccessTag`). */
-function AccessTag({ audience }: { audience: readonly ReportAudience[] }) {
-  return (
-    <span className={styles.audience}>
-      <span className={styles.audienceLabel}>
-        <Icon name="shield-tick" size={14} />
-        Quem acessa:
-      </span>
-      {audience.map((item) => (
-        <Badge key={item} size="sm" color={AUDIENCE_COLORS[item]}>
-          {AUDIENCE_LABELS[item]}
-        </Badge>
-      ))}
-    </span>
-  );
-}
-
 /**
  * Resultados > Relatórios da Avaliação Formal (`ReportsCatalog.vue`) · o
- * catálogo de relatórios do perfil, com o que cada um contém e quem acessa. O
- * mock vai até aqui: o chevron fica como na produção, mas o card não abre
- * relatório (fora do escopo desta entrega).
+ * catálogo de relatórios do perfil, com o que cada um contém e quem acessa.
+ *
+ * As linhas são o `ReportList` compartilhado, na variante `card` · o mesmo
+ * componente da Massa, das Pesquisas e do Feedback. Esta tela tinha uma
+ * implementação própria, e as duas listas de relatório do módulo divergiam.
+ *
+ * O mock vai até aqui: o chevron fica como na produção (`inactive: 'chevron'`),
+ * mas o card não abre relatório · fora do escopo desta entrega.
  */
 export function EvaluationReports({ viewer }: EvaluationReportsProps) {
   /* Mock: o ciclo libera competências para o líder (`leader_can_see_competencies`). */
   const available = reportsFor({ viewer, leaderCanSeeCompetencies: true });
   const showAccessTag = showsAccessTag(viewer);
+
+  const items: ReportListItem[] = available.map((id) => {
+    const report = CATALOG[id];
+    return {
+      id,
+      title: report.title,
+      icon: report.icon,
+      tone: report.tone,
+      description: report.description,
+      contents: report.contents,
+      inactive: 'chevron',
+      access: showAccessTag
+        ? REPORT_ACCESS[id].map((audience) => ({
+            label: AUDIENCE_LABELS[audience],
+            color: AUDIENCE_COLORS[audience],
+          }))
+        : undefined,
+    };
+  });
 
   return (
     <section aria-labelledby="evaluation-reports-title" className={styles.section}>
@@ -130,27 +130,7 @@ export function EvaluationReports({ viewer }: EvaluationReportsProps) {
           subtitle="Este perfil não tem acesso aos relatórios do ciclo."
         />
       ) : (
-        <ul className={styles.list}>
-          {available.map((id) => {
-            const report = CATALOG[id];
-            return (
-              <li key={id} className={styles.card}>
-                <FeaturedIcon shape="circle" variant={report.tone}>
-                  <Icon name={report.icon} size={20} />
-                </FeaturedIcon>
-                <span className={styles.body}>
-                  <span className={styles.cardTitle}>{report.title}</span>
-                  <span className={styles.description}>{report.description}</span>
-                  <span className={styles.contents}>Contém: {report.contents}</span>
-                  {showAccessTag && <AccessTag audience={REPORT_ACCESS[id]} />}
-                </span>
-                <span className={styles.chevron} aria-hidden="true">
-                  <Icon name="chevron-right" size={20} />
-                </span>
-              </li>
-            );
-          })}
-        </ul>
+        <ReportList variant="card" items={items} />
       )}
     </section>
   );

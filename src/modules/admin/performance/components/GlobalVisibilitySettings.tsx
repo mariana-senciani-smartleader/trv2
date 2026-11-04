@@ -47,7 +47,7 @@ export function GlobalVisibilitySettings({ module, capabilities }: GlobalVisibil
 
   return (
     <>
-      <Button variant="secondary" size="sm" iconLeading={<Icon name="settings-01" size={20} />} onClick={openSettings}>
+      <Button variant="secondary" size="sm" iconLeading={<Icon name="settings-01" size={16} />} onClick={openSettings}>
         Configurações
       </Button>
       <DashboardVisibilitySheet

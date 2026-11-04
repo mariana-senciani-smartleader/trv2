@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react';
-import { AlertTriangle, CalendarPlus, RotateCcw, Search } from 'lucide-react';
-import { Alert, Button, DatePicker, Input, Modal } from '@smartleader/ui';
+import { Alert, Button, DatePicker, Icon, Input, Modal } from '@smartleader/ui';
 
 import { EMPLOYEES } from '../../data/employees';
 import { dateToIso, isoToDate } from '../../rules/format';
@@ -38,7 +37,7 @@ export function ExtraPeriodModal({ evaluator, current, onClose, onSave }: ExtraP
       onClose={onClose}
       size="xl"
       maxWidth={560}
-      featuredIcon={<CalendarPlus size={20} />}
+      featuredIcon={<Icon name="calendar-plus-01" size={20} />}
       title="Período extra para avaliação"
       subtitle={`Avaliador: ${evaluator.name}`}
       actionsType="horizontalRight"
@@ -96,7 +95,7 @@ export function RestartModal({ evaluator, evaluated, onClose, onConfirm }: Resta
       onClose={onClose}
       size="xl"
       maxWidth={480}
-      featuredIcon={<RotateCcw size={20} />}
+      featuredIcon={<Icon name="refresh-ccw-01" size={20} />}
       featuredIconVariant="warning"
       title="Confirmar Ação?"
       subtitle="A Avaliação será reiniciada, e o progresso atual não poderá ser recuperado."
@@ -197,14 +196,14 @@ export function TransferModal({ evaluation, evaluator, evaluated, onClose, onTra
         {picked && <PersonCell employee={picked} />}
         {message && (
           <div className={styles.inlineError}>
-            <AlertTriangle size={16} />
+            <Icon name="alert-triangle" size={16} />
             {message}
           </div>
         )}
         <Input
           size="sm"
           placeholder="Pesquisar por colaborador"
-          iconLeading={<Search size={16} />}
+          iconLeading={<Icon name="search-md" size={16} />}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />

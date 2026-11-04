@@ -1,16 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ArrowLeftRight, Bell, CalendarDays, ChevronDown, FileSpreadsheet, RotateCcw, Search, Settings2 } from 'lucide-react';
-import {
-  Button,
-  DropdownMenu,
-  Input,
-  Pagination,
-  Select,
-  Sheet,
-  Table,
-  type DropdownMenuItem,
-  type TableColumn,
-} from '@smartleader/ui';
+import { Button, DropdownMenu, Icon, Input, Pagination, Select, Sheet, Table, type DropdownMenuItem, type TableColumn } from '@smartleader/ui';
 
 import { useToast } from '../../../../../hooks/useToast';
 import { findEmployee } from '../../data/employees';
@@ -89,10 +78,10 @@ export function EvaluatorTab({ evaluation, manager, onMutate }: EvaluatorTabProp
   const menu = (row: EvaluatorRow): DropdownMenuItem[] => {
     const items: DropdownMenuItem[] = [];
     if (hasNotification(evaluation)) {
-      items.push({ id: 'notify', label: 'Notificar Colaborador', icon: <Bell size={16} />, onSelect: () => toast.show({ message: 'Avaliador notificado!' }) });
+      items.push({ id: 'notify', label: 'Notificar Colaborador', icon: <Icon name="bell-01" size={16} />, onSelect: () => toast.show({ message: 'Avaliador notificado!' }) });
     }
     if (row.status !== 'not-started') {
-      items.push({ id: 'restart', label: 'Reiniciar Avaliações', icon: <RotateCcw size={16} />, onSelect: () => setPending({ kind: 'restart-all', evaluator: row.employee }) });
+      items.push({ id: 'restart', label: 'Reiniciar Avaliações', icon: <Icon name="refresh-ccw-01" size={16} />, onSelect: () => setPending({ kind: 'restart-all', evaluator: row.employee }) });
     }
     return items;
   };
@@ -117,7 +106,7 @@ export function EvaluatorTab({ evaluation, manager, onMutate }: EvaluatorTabProp
                 <Button
                   size="sm"
                   variant="secondary"
-                  iconLeading={<CalendarDays size={14} />}
+                  iconLeading={<Icon name="calendar-date" size={16} />}
                   disabled={!extraAllowed}
                   onClick={(e) => {
                     e.stopPropagation();
@@ -162,7 +151,7 @@ export function EvaluatorTab({ evaluation, manager, onMutate }: EvaluatorTabProp
           <Input
             size="sm"
             placeholder="Pesquisar avaliador"
-            iconLeading={<Search size={16} />}
+            iconLeading={<Icon name="search-md" size={16} />}
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
@@ -173,9 +162,10 @@ export function EvaluatorTab({ evaluation, manager, onMutate }: EvaluatorTabProp
         <div className={styles.filterSelect}>
           <Select
             id="evaluator-status"
+            size="sm"
             ariaLabel="Filtrar situação da avaliação."
             options={[
-              { value: ALL, label: 'Todos os Status' },
+              { value: ALL, label: 'Todos os status' },
               { value: 'not-started', label: 'Não iniciado' },
               { value: 'in-progress', label: 'Em progresso' },
               { value: 'finished', label: 'Finalizado' },
@@ -189,7 +179,7 @@ export function EvaluatorTab({ evaluation, manager, onMutate }: EvaluatorTabProp
           <DropdownMenu
             placement="bottom-end"
             trigger={
-              <Button size="sm" variant="secondary" iconTrailing={<ChevronDown size={16} />}>
+              <Button size="sm" variant="secondary" iconTrailing={<Icon name="chevron-down" size={16} />}>
                 Ações
               </Button>
             }
@@ -197,18 +187,18 @@ export function EvaluatorTab({ evaluation, manager, onMutate }: EvaluatorTabProp
               {
                 id: 'export',
                 label: 'Exportar para Excel',
-                icon: <FileSpreadsheet size={16} />,
+                icon: <Icon name="file-download-01" size={16} />,
                 onSelect: () =>
                   toast.show({ message: 'Seu arquivo está sendo gerado! Você será notificado quando estiver pronto para download.' }),
               },
               ...(hasNotification(evaluation)
-                ? [{ id: 'notify', label: 'Notificar pendentes', icon: <Bell size={16} />, onSelect: () => toast.show({ message: 'Os avaliadores foram notificados.' }) }]
+                ? [{ id: 'notify', label: 'Notificar pendentes', icon: <Icon name="bell-01" size={16} />, onSelect: () => toast.show({ message: 'Os avaliadores foram notificados.' }) }]
                 : []),
             ]}
           />
         )}
         <Button size="sm" variant="secondary" iconOnly aria-label="Configurar Tabela" onClick={() => setConfigOpen(true)}>
-          <Settings2 size={16} />
+          <Icon name="settings-01" size={16} />
         </Button>
       </div>
 
@@ -308,12 +298,12 @@ function EvaluatorDetailSheet({
       items.push({
         id: 'restart',
         label: 'Reiniciar Avaliação',
-        icon: <RotateCcw size={16} />,
+        icon: <Icon name="refresh-ccw-01" size={16} />,
         disabled: status === 'not-started',
         onSelect: () => setPending({ kind: 'restart', evaluated: row.evaluated }),
       });
       if (status !== 'finished') {
-        items.push({ id: 'transfer', label: 'Transferir avaliação', icon: <ArrowLeftRight size={16} />, onSelect: () => setPending({ kind: 'transfer', evaluated: row.evaluated }) });
+        items.push({ id: 'transfer', label: 'Transferir avaliação', icon: <Icon name="switch-horizontal-01" size={16} />, onSelect: () => setPending({ kind: 'transfer', evaluated: row.evaluated }) });
       }
     }
     return items;

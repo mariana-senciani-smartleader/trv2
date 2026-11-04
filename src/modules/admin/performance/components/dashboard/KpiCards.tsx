@@ -40,7 +40,7 @@ function Variation({ delta, previousName, against = 'vs ciclo anterior' }: NonNu
   return (
     <p className={styles.kpiSub} title={previousName ? `Comparado com ${previousName}` : undefined}>
       <span className={[styles.delta, tone].join(' ')}>
-        {delta !== 0 && <Icon name={delta > 0 ? 'arrow-up' : 'arrow-down'} size={14} />}
+        {delta !== 0 && <Icon name={delta > 0 ? 'arrow-up' : 'arrow-down'} size={16} />}
         {formatDelta(delta)}
       </span>{' '}
       {against}

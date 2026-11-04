@@ -168,7 +168,7 @@ export function CalibrationMapCard({ cycleAverage, rows }: CalibrationMapCardPro
           <HelpIcon
             text="Média de todas as notas dadas no ciclo, em percentual da escala. É a referência do Δ de cada avaliador."
             ariaLabel="Sobre a média das notas dadas"
-            size={14}
+            size={16}
             color="var(--sl-text-quaternary)"
             className={styles.titleHelper}
           />

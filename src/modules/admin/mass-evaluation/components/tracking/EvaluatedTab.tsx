@@ -1,18 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ArrowLeftRight, Bell, ChevronDown, FileSpreadsheet, RefreshCw, RotateCcw, Search, Settings2 } from 'lucide-react';
-import {
-  Button,
-  DropdownMenu,
-  Input,
-  Pagination,
-  Popover,
-  Select,
-  Sheet,
-  Table,
-  Tag,
-  type DropdownMenuItem,
-  type TableColumn,
-} from '@smartleader/ui';
+import { Button, DropdownMenu, Icon, Input, Pagination, Popover, Select, Sheet, Table, Tag, type DropdownMenuItem, type TableColumn } from '@smartleader/ui';
 
 import { useToast } from '../../../../../hooks/useToast';
 import { EMPLOYEES, findEmployee } from '../../data/employees';
@@ -90,6 +77,7 @@ export function EvaluatedTab({ evaluation, manager, scores, onMutate }: Evaluate
   const [page, setPage] = useState(1);
   const [visible, setVisible] = useState(DEFAULT_VISIBLE);
   const [configOpen, setConfigOpen] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [detailId, setDetailId] = useState<string | null>(null);
 
   const rows = useMemo<EvaluatedRow[]>(() => {
@@ -161,25 +149,18 @@ export function EvaluatedTab({ evaluation, manager, scores, onMutate }: Evaluate
   ];
 
   const detail = detailId ? findEmployee(detailId) : undefined;
+  /* `target` sozinho não filtra nada · só conta com uma condição escolhida. */
+  const activeFilterCount =
+    (leader !== ALL ? 1 : 0) + (condition !== 'all' ? 1 : 0) + (scale !== ALL ? 1 : 0);
 
   return (
     <div className={styles.tab}>
       <div className={styles.filters}>
-        <div className={styles.filterSelect}>
-          <Select
-            id="evaluated-leader"
-            ariaLabel="Selecione o Líder"
-            searchable
-            options={[{ value: ALL, label: 'Selecione o Líder' }, ...leaders.map((l) => ({ value: l.id, label: l.name }))]}
-            value={leader}
-            onChange={setLeader}
-          />
-        </div>
         <div className={styles.filterSearch}>
           <Input
             size="sm"
             placeholder="Pesquisar avaliado"
-            iconLeading={<Search size={16} />}
+            iconLeading={<Icon name="search-md" size={16} />}
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
@@ -190,9 +171,10 @@ export function EvaluatedTab({ evaluation, manager, scores, onMutate }: Evaluate
         <div className={styles.filterSelect}>
           <Select
             id="evaluated-status"
+            size="sm"
             ariaLabel="Status"
             options={[
-              { value: ALL, label: 'Todas os Status' },
+              { value: ALL, label: 'Todos os status' },
               { value: 'not-started', label: 'Não iniciado' },
               { value: 'in-progress', label: 'Em progresso' },
               { value: 'finished', label: 'Finalizado' },
@@ -201,57 +183,24 @@ export function EvaluatedTab({ evaluation, manager, scores, onMutate }: Evaluate
             onChange={setStatus}
           />
         </div>
-        {/* Filtro por nota ou escala revelaria a nota escondida · some junto com ela. */}
-        {scores.final && (
-          <>
-            <div className={styles.filterSmall}>
-              <Select
-                id="evaluated-note-target"
-                ariaLabel="Filtrar por"
-                options={[
-                  { value: 'average', label: 'Média' },
-                  { value: 'final', label: 'Nota' },
-                ]}
-                value={target}
-                onChange={(v) => setTarget(v === 'final' ? 'final' : 'average')}
-              />
-            </div>
-            <div className={styles.filterSmall}>
-              <Select
-                id="evaluated-note-condition"
-                ariaLabel="Condição"
-                options={[
-                  { value: 'all', label: 'todas' },
-                  { value: 'eq', label: 'igual a' },
-                  { value: 'gt', label: 'maior que' },
-                  { value: 'lt', label: 'menor que' },
-                ]}
-                value={condition}
-                onChange={(v) => setCondition(v === 'eq' || v === 'gt' || v === 'lt' ? v : 'all')}
-              />
-            </div>
-            {condition !== 'all' && (
-              <div className={styles.filterTiny}>
-                <Input size="sm" aria-label="Valor" placeholder="0.00" value={value} onChange={(e) => setValue(e.target.value)} />
-              </div>
-            )}
-            <div className={styles.filterSelect}>
-              <Select
-                id="evaluated-scale"
-                ariaLabel="Escala"
-                options={[{ value: ALL, label: 'Todas as escalas' }, ...evaluation.scales.map((s) => ({ value: s.id, label: s.name }))]}
-                value={scale}
-                onChange={setScale}
-              />
-            </div>
-          </>
-        )}
+        {/* Líder, nota, condição e escala moram na gaveta · na barra, com a
+            busca, o status e as ações, eles quebravam para a segunda linha a
+            1200px. O contador diz quantos estão valendo, para um filtro
+            guardado nunca recortar a tabela em silêncio. */}
+        <Button
+          size="sm"
+          variant="secondary"
+          iconLeading={<Icon name="filter-lines" size={16} />}
+          onClick={() => setFiltersOpen(true)}
+        >
+          Filtros{activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}
+        </Button>
         <span className={styles.spacer} />
         {manager && (
           <DropdownMenu
             placement="bottom-end"
             trigger={
-              <Button size="sm" variant="secondary" iconTrailing={<ChevronDown size={16} />}>
+              <Button size="sm" variant="secondary" iconTrailing={<Icon name="chevron-down" size={16} />}>
                 Ações
               </Button>
             }
@@ -259,18 +208,18 @@ export function EvaluatedTab({ evaluation, manager, scores, onMutate }: Evaluate
               {
                 id: 'export',
                 label: 'Exportar para Excel',
-                icon: <FileSpreadsheet size={16} />,
+                icon: <Icon name="file-download-01" size={16} />,
                 onSelect: () =>
                   toast.show({ message: 'Seu arquivo está sendo gerado! Você será notificado quando estiver pronto para download.' }),
               },
               ...(hasNotification(evaluation)
-                ? [{ id: 'notify', label: 'Notificar pendentes', icon: <Bell size={16} />, onSelect: () => toast.show({ message: 'Os avaliadores foram notificados.' }) }]
+                ? [{ id: 'notify', label: 'Notificar pendentes', icon: <Icon name="bell-01" size={16} />, onSelect: () => toast.show({ message: 'Os avaliadores foram notificados.' }) }]
                 : []),
             ]}
           />
         )}
         <Button size="sm" variant="secondary" iconOnly aria-label="Configurar Tabela" onClick={() => setConfigOpen(true)}>
-          <Settings2 size={16} />
+          <Icon name="settings-01" size={16} />
         </Button>
       </div>
 
@@ -281,6 +230,25 @@ export function EvaluatedTab({ evaluation, manager, scores, onMutate }: Evaluate
         onRowClick={(r) => setDetailId(r.employee.id)}
         pagination={totalPages > 1 ? <Pagination page={current} totalPages={totalPages} onPageChange={setPage} /> : undefined}
       />
+
+      {filtersOpen && (
+        <EvaluatedFiltersSheet
+          leaders={leaders}
+          scales={evaluation.scales}
+          showScoreFilters={scores.final}
+          applied={{ leader, target, condition, value, scale }}
+          onApply={(next) => {
+            setLeader(next.leader);
+            setTarget(next.target);
+            setCondition(next.condition);
+            setValue(next.value);
+            setScale(next.scale);
+            setPage(1);
+            setFiltersOpen(false);
+          }}
+          onClose={() => setFiltersOpen(false)}
+        />
+      )}
 
       {configOpen && (
         <ColumnsSheet
@@ -307,6 +275,114 @@ type PendingAction =
   | { kind: 'restart'; evaluator: Employee }
   | { kind: 'transfer'; evaluator: Employee }
   | null;
+
+interface EvaluatedFilters {
+  leader: string;
+  target: 'average' | 'final';
+  condition: Condition;
+  value: string;
+  scale: string;
+}
+
+/* Gaveta de Filtros da aba Avaliado · montada só aberta, então o rascunho
+   recomeça do aplicado, como na `DashboardFiltersSheet`. Os filtros por nota e
+   escala só existem para quem enxerga a nota (`scores.final`) · filtrar por
+   nota revelaria a nota escondida. */
+function EvaluatedFiltersSheet({
+  leaders,
+  scales,
+  showScoreFilters,
+  applied,
+  onApply,
+  onClose,
+}: {
+  leaders: Employee[];
+  scales: MassEvaluation['scales'];
+  showScoreFilters: boolean;
+  applied: EvaluatedFilters;
+  onApply: (filters: EvaluatedFilters) => void;
+  onClose: () => void;
+}) {
+  const [draft, setDraft] = useState<EvaluatedFilters>(applied);
+  const set = <K extends keyof EvaluatedFilters>(key: K, value: EvaluatedFilters[K]) =>
+    setDraft((d) => ({ ...d, [key]: value }));
+
+  return (
+    <Sheet
+      open
+      side="left"
+      size="md"
+      onClose={onClose}
+      title="Filtros"
+      actions={
+        <>
+          <Button
+            variant="secondary"
+            iconLeading={<Icon name="refresh-ccw-01" size={16} />}
+            onClick={() => onApply({ leader: ALL, target: 'average', condition: 'all', value: '', scale: ALL })}
+          >
+            Limpar Filtro
+          </Button>
+          <Button variant="primary" onClick={() => onApply(draft)}>
+            Aplicar
+          </Button>
+        </>
+      }
+    >
+      <div className={styles.sheetStack}>
+        <Select
+          id="evaluated-filter-leader"
+          label="Líder"
+          searchable
+          options={[{ value: ALL, label: 'Todos os líderes' }, ...leaders.map((l) => ({ value: l.id, label: l.name }))]}
+          value={draft.leader}
+          onChange={(v) => set('leader', v)}
+        />
+        {showScoreFilters && (
+          <>
+            <Select
+              id="evaluated-filter-target"
+              label="Filtrar por"
+              options={[
+                { value: 'average', label: 'Média' },
+                { value: 'final', label: 'Nota' },
+              ]}
+              value={draft.target}
+              onChange={(v) => set('target', v === 'final' ? 'final' : 'average')}
+            />
+            <Select
+              id="evaluated-filter-condition"
+              label="Condição"
+              options={[
+                { value: 'all', label: 'todas' },
+                { value: 'eq', label: 'igual a' },
+                { value: 'gt', label: 'maior que' },
+                { value: 'lt', label: 'menor que' },
+              ]}
+              value={draft.condition}
+              onChange={(v) => set('condition', v === 'eq' || v === 'gt' || v === 'lt' ? v : 'all')}
+            />
+            {draft.condition !== 'all' && (
+              <Input
+                label="Valor"
+                placeholder="0.00"
+                value={draft.value}
+                onChange={(e) => set('value', e.target.value)}
+              />
+            )}
+            <Select
+              id="evaluated-filter-scale"
+              label="Escala"
+              options={[{ value: ALL, label: 'Todas as escalas' }, ...scales.map((s) => ({ value: s.id, label: s.name }))]}
+              value={draft.scale}
+              onChange={(v) => set('scale', v)}
+            />
+          </>
+        )}
+      </div>
+    </Sheet>
+  );
+}
 
 function EvaluatedDetailSheet({
   evaluation,
@@ -340,12 +416,12 @@ function EvaluatedDetailSheet({
   const menu = (row: Row): DropdownMenuItem[] => {
     const status = pairStatus(evaluation, row.evaluator.id, evaluated.id);
     const items: DropdownMenuItem[] = [];
-    if (status !== 'not-started') items.push({ id: 'restart', label: 'Reiniciar Avaliação', icon: <RotateCcw size={16} />, onSelect: () => setPending({ kind: 'restart', evaluator: row.evaluator }) });
+    if (status !== 'not-started') items.push({ id: 'restart', label: 'Reiniciar Avaliação', icon: <Icon name="refresh-ccw-01" size={16} />, onSelect: () => setPending({ kind: 'restart', evaluator: row.evaluator }) });
     if (status !== 'finished' && hasNotification(evaluation)) {
-      items.push({ id: 'notify', label: 'Notificar Avaliador', icon: <Bell size={16} />, onSelect: () => toast.show({ message: 'Colaborador notificado!' }) });
+      items.push({ id: 'notify', label: 'Notificar Avaliador', icon: <Icon name="bell-01" size={16} />, onSelect: () => toast.show({ message: 'Colaborador notificado!' }) });
     }
     if (status !== 'finished' && row.relationship.groupId !== SELF_GROUP) {
-      items.push({ id: 'transfer', label: 'Transferir avaliação', icon: <ArrowLeftRight size={16} />, onSelect: () => setPending({ kind: 'transfer', evaluator: row.evaluator }) });
+      items.push({ id: 'transfer', label: 'Transferir avaliação', icon: <Icon name="switch-horizontal-01" size={16} />, onSelect: () => setPending({ kind: 'transfer', evaluator: row.evaluator }) });
     }
     return items;
   };
@@ -373,9 +449,9 @@ function EvaluatedDetailSheet({
                 placement="bottom-start"
                 maxWidth={280}
                 trigger={
-                  <span className={styles.iconTrigger} role="button" tabIndex={0} aria-label="Trocar relação">
-                    <RefreshCw size={14} />
-                  </span>
+                  <Button size="sm" variant="tertiary" iconOnly aria-label="Trocar relação">
+                    <Icon name="refresh-cw-01" size={16} />
+                  </Button>
                 }
               >
                 <div className={styles.popoverForm}>

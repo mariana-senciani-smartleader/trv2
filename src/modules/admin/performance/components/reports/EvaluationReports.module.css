@@ -1,4 +1,5 @@
-/* Sub-aba Relatórios da Formal · título + subtítulo e a lista de cards da produção. */
+/* Sub-aba Relatórios da Formal · só o título e o subtítulo.
+   Os cards são o `ReportList` compartilhado (variant="card"). */
 .section {
   display: flex;
   flex-direction: column;
@@ -25,80 +26,5 @@
   font-family: var(--sl-font-family-body);
   font-size: var(--sl-text-sm);
   line-height: 20px;
-  color: var(--sl-text-tertiary);
-}
-
-.list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sl-spacing-lg);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-/* Card do relatório · ícone centralizado na altura, chevron na ponta direita (sem ação: fora do escopo). */
-.card {
-  display: flex;
-  align-items: center;
-  gap: var(--sl-spacing-lg);
-  padding: var(--sl-spacing-xl);
-  border: 1px solid var(--sl-border-secondary);
-  border-radius: var(--sl-radius-xl);
-  background-color: var(--sl-bg-secondary);
-}
-
-.body {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  gap: var(--sl-spacing-xs);
-  min-width: 0;
-}
-
-.cardTitle {
-  font-family: var(--sl-font-family-body);
-  font-size: var(--sl-text-md);
-  font-weight: var(--sl-font-semibold);
-  line-height: 24px;
-  color: var(--sl-text-primary);
-}
-
-.description,
-.contents {
-  font-family: var(--sl-font-family-body);
-  font-size: var(--sl-text-sm);
-  line-height: 20px;
-}
-
-.description {
-  color: var(--sl-text-secondary);
-}
-
-.contents {
-  color: var(--sl-text-tertiary);
-}
-
-.chevron {
-  display: inline-flex;
-  flex-shrink: 0;
-  color: var(--sl-text-quaternary);
-}
-
-.audience {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--sl-spacing-sm);
-  margin-top: var(--sl-spacing-sm);
-}
-
-.audienceLabel {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sl-spacing-xs);
-  font-family: var(--sl-font-family-body);
-  font-size: var(--sl-text-xs);
-  line-height: 18px;
   color: var(--sl-text-tertiary);
 }

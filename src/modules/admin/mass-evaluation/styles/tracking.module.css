@@ -1,11 +1,9 @@
-.dashboard,
 .tab {
   display: flex;
   flex-direction: column;
   gap: var(--sl-spacing-2xl);
 }
 
-.toolbar,
 .filters {
   display: flex;
   align-items: center;
@@ -28,14 +26,6 @@
   width: 168px;
 }
 
-.filterSmall {
-  width: 112px;
-}
-
-.filterTiny {
-  width: 90px;
-}
-
 .spacer {
   flex: 1 1 auto;
 }
@@ -44,148 +34,6 @@
   margin: 0;
   color: var(--sl-text-tertiary);
   font-size: var(--sl-text-sm);
-}
-
-/* ---------- Painéis do dashboard ---------- */
-
-.panel {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sl-spacing-xl);
-  padding: var(--sl-spacing-3xl);
-  border: 1px solid var(--sl-border-secondary);
-  border-radius: var(--sl-radius-2xl, var(--sl-radius-xl));
-  background-color: var(--sl-bg-primary);
-}
-
-.panelHeader {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--sl-spacing-md);
-}
-
-.panelTitle,
-.panelTitleButton {
-  margin: 0;
-  color: var(--sl-text-primary);
-  font-family: var(--sl-font-family-body);
-  font-size: var(--sl-text-lg);
-  font-weight: 600;
-}
-
-.panelTitleButton {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sl-spacing-xs);
-  cursor: pointer;
-}
-
-.panelControls {
-  display: flex;
-  align-items: center;
-  gap: var(--sl-spacing-md);
-  margin-left: auto;
-}
-
-.controlLabel {
-  color: var(--sl-text-tertiary);
-  font-size: var(--sl-text-sm);
-}
-
-.controlSelect {
-  width: 140px;
-}
-
-.panelEmpty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--sl-spacing-xs);
-  padding: var(--sl-spacing-4xl);
-  color: var(--sl-text-tertiary);
-  font-size: var(--sl-text-sm);
-}
-
-.panelEmptyTitle {
-  color: var(--sl-text-primary);
-  font-size: var(--sl-text-md);
-  font-weight: 600;
-}
-
-.kpis {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: var(--sl-spacing-lg);
-}
-
-.kpi {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sl-spacing-md);
-  padding: var(--sl-spacing-xl);
-  border: 1px solid var(--sl-border-secondary);
-  border-radius: var(--sl-radius-lg);
-  background-color: var(--sl-bg-secondary);
-}
-
-.kpiLabel {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sl-spacing-xs);
-  color: var(--sl-text-secondary);
-  font-size: var(--sl-text-sm);
-  font-weight: 500;
-}
-
-.kpiValue {
-  color: var(--sl-text-primary);
-  font-family: var(--sl-font-family-display);
-  font-size: var(--sl-display-sm, 30px);
-  font-weight: 600;
-}
-
-.comparisonSelect {
-  width: 320px;
-  margin-left: auto;
-}
-
-.comparison {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: var(--sl-spacing-lg);
-}
-
-.comparisonBlock {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sl-spacing-md);
-  padding: var(--sl-spacing-xl);
-  border: 1px solid var(--sl-border-secondary);
-  border-radius: var(--sl-radius-lg);
-}
-
-.comparisonName {
-  color: var(--sl-text-primary);
-  font-size: var(--sl-text-sm);
-  font-weight: 600;
-}
-
-.comparisonRow {
-  display: grid;
-  grid-template-columns: 92px minmax(0, 1fr) 64px;
-  align-items: center;
-  gap: var(--sl-spacing-md);
-}
-
-.comparisonLabel,
-.comparisonValue {
-  color: var(--sl-text-secondary);
-  font-size: var(--sl-text-sm);
-}
-
-.comparisonValue {
-  text-align: right;
 }
 
 /* ---------- Células de tabela ---------- */
@@ -206,53 +54,20 @@
   font-size: var(--sl-text-xs);
 }
 
-.headerWithHelp {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sl-spacing-xs);
-}
-
-.groupCell {
-  display: flex;
-  align-items: center;
-  gap: var(--sl-spacing-md);
-}
-
-.engagementCircle {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  flex-shrink: 0;
-  border: 3px solid var(--sl-brand-500);
-  border-radius: 50%;
-  background-color: var(--sl-brand-50);
-  color: var(--sl-brand-600);
-  font-size: var(--sl-text-xs);
-  font-weight: 600;
-}
-
 .goalOk {
   color: var(--sl-success-600);
-  font-weight: 600;
+  font-weight: var(--sl-font-semibold);
 }
 
 .goalMiss {
   color: var(--sl-error-600);
-  font-weight: 600;
+  font-weight: var(--sl-font-semibold);
 }
 
 .relationCell {
   display: inline-flex;
   align-items: center;
   gap: var(--sl-spacing-xs);
-}
-
-.iconTrigger {
-  display: inline-flex;
-  color: var(--sl-text-tertiary);
-  cursor: pointer;
 }
 
 .popoverForm {
@@ -265,54 +80,7 @@
 .popoverTitle {
   color: var(--sl-text-primary);
   font-size: var(--sl-text-sm);
-  font-weight: 600;
-}
-
-/* ---------- Tabela de competências (expansível) ---------- */
-
-.tableCard {
-  overflow-x: auto;
-  border: 1px solid var(--sl-border-secondary);
-  border-radius: var(--sl-radius-xl);
-  background-color: var(--sl-bg-primary);
-}
-
-.plainTable {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: var(--sl-text-sm);
-}
-
-.plainTable th {
-  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
-  border-bottom: 1px solid var(--sl-border-secondary);
-  background-color: var(--sl-bg-secondary);
-  color: var(--sl-text-tertiary);
-  font-size: var(--sl-text-xs);
-  font-weight: 500;
-  text-align: left;
-}
-
-.plainTable td {
-  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
-  border-bottom: 1px solid var(--sl-border-secondary);
-  color: var(--sl-text-secondary);
-}
-
-.plainTable tr:last-child td {
-  border-bottom: 0;
-}
-
-.plainTable .numeric {
-  text-align: right;
-}
-
-.expandCell {
-  width: 48px;
-}
-
-.subRow td {
-  background-color: var(--sl-bg-secondary);
+  font-weight: var(--sl-font-semibold);
 }
 
 /* ---------- Sheets e modais ---------- */
@@ -333,7 +101,7 @@
 .columnsTitle {
   color: var(--sl-text-primary);
   font-size: var(--sl-text-sm);
-  font-weight: 600;
+  font-weight: var(--sl-font-semibold);
 }
 
 .modalGrid {
@@ -351,7 +119,7 @@
 .modalLabel {
   color: var(--sl-text-tertiary);
   font-size: var(--sl-text-xs);
-  font-weight: 600;
+  font-weight: var(--sl-font-semibold);
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
@@ -399,12 +167,35 @@
 
 @media (max-width: 768px) {
   .filterSearch,
-  .filterSelect,
-  .comparisonSelect {
+  .filterSelect {
     width: 100%;
   }
 
   .modalGrid {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* Rótulo só para leitor de tela · mesma receita das tabelas do Recrutamento.
+   Usado no cabeçalho da coluna de expandir, que é visualmente vazia. */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Corpo da página de acompanhamento · veio do `form.module.css`, que era a
+   folha do formulário e do fluxo guiado (telas que não existem nesta PR) e
+   tinha sobrado só por causa desta classe. */
+.bodyPlain {
+  max-width: var(--sl-container-max-width);
+  margin: 0 auto;
+  padding-top: var(--sl-spacing-2xl);
+  padding-bottom: var(--sl-spacing-5xl);
 }

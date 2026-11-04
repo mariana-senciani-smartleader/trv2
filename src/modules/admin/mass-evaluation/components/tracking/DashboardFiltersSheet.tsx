@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { RotateCcw } from 'lucide-react';
-import { Button, MultiSelect, Sheet } from '@smartleader/ui';
+import { Button, Icon, MultiSelect, Sheet } from '@smartleader/ui';
 
 import { EMPLOYEES, findEmployee } from '../../data/employees';
 import { optionsFor } from '../../rules/automation';
@@ -65,7 +64,7 @@ export function DashboardFiltersSheet({ evaluation, applied, onApply, onClose, s
       title="Filtros"
       actions={
         <>
-          <Button variant="secondary" iconLeading={<RotateCcw size={16} />} onClick={() => onApply(emptyDashboardFilters())}>
+          <Button variant="secondary" iconLeading={<Icon name="refresh-ccw-01" size={16} />} onClick={() => onApply(emptyDashboardFilters())}>
             Limpar Filtro
           </Button>
           <Button variant="primary" onClick={() => onApply(draft)}>
