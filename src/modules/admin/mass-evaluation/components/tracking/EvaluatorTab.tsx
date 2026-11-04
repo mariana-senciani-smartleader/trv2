@@ -146,61 +146,6 @@ export function EvaluatorTab({ evaluation, manager, onMutate }: EvaluatorTabProp
 
   return (
     <div className={styles.tab}>
-      <div className={styles.filters}>
-        <div className={styles.filterSearch}>
-          <Input
-            size="sm"
-            placeholder="Pesquisar avaliador"
-            iconLeading={<Icon name="search-md" size={16} />}
-            value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setPage(1);
-            }}
-          />
-        </div>
-        <div className={styles.filterSelect}>
-          <Select
-            id="evaluator-status"
-            size="sm"
-            ariaLabel="Filtrar situação da avaliação."
-            options={[
-              { value: ALL, label: 'Todos os status' },
-              { value: 'not-started', label: 'Não iniciado' },
-              { value: 'in-progress', label: 'Em progresso' },
-              { value: 'finished', label: 'Finalizado' },
-            ]}
-            value={status}
-            onChange={setStatus}
-          />
-        </div>
-        <span className={styles.spacer} />
-        {manager && (
-          <DropdownMenu
-            placement="bottom-end"
-            trigger={
-              <Button size="sm" variant="secondary" iconTrailing={<Icon name="chevron-down" size={16} />}>
-                Ações
-              </Button>
-            }
-            items={[
-              {
-                id: 'export',
-                label: 'Exportar para Excel',
-                icon: <Icon name="file-download-01" size={16} />,
-                onSelect: () =>
-                  toast.show({ message: 'Seu arquivo está sendo gerado! Você será notificado quando estiver pronto para download.' }),
-              },
-              ...(hasNotification(evaluation)
-                ? [{ id: 'notify', label: 'Notificar pendentes', icon: <Icon name="bell-01" size={16} />, onSelect: () => toast.show({ message: 'Os avaliadores foram notificados.' }) }]
-                : []),
-            ]}
-          />
-        )}
-        <Button size="sm" variant="secondary" iconOnly aria-label="Configurar Tabela" onClick={() => setConfigOpen(true)}>
-          <Icon name="settings-01" size={16} />
-        </Button>
-      </div>
 
       {manager && !extraAllowed && (
         <p className={styles.note}>
@@ -210,6 +155,63 @@ export function EvaluatorTab({ evaluation, manager, onMutate }: EvaluatorTabProp
       )}
 
       <Table
+        header={
+          <div className={styles.filters}>
+            <div className={styles.filterSearch}>
+              <Input
+                size="sm"
+                placeholder="Pesquisar avaliador"
+                iconLeading={<Icon name="search-md" size={16} />}
+                value={query}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setPage(1);
+                }}
+              />
+            </div>
+            <div className={styles.filterSelect}>
+              <Select
+                id="evaluator-status"
+                size="sm"
+                ariaLabel="Filtrar situação da avaliação."
+                options={[
+                  { value: ALL, label: 'Todos os status' },
+                  { value: 'not-started', label: 'Não iniciado' },
+                  { value: 'in-progress', label: 'Em progresso' },
+                  { value: 'finished', label: 'Finalizado' },
+                ]}
+                value={status}
+                onChange={setStatus}
+              />
+            </div>
+            <span className={styles.spacer} />
+            {manager && (
+              <DropdownMenu
+                placement="bottom-end"
+                trigger={
+                  <Button size="sm" variant="secondary" iconTrailing={<Icon name="chevron-down" size={16} />}>
+                    Ações
+                  </Button>
+                }
+                items={[
+                  {
+                    id: 'export',
+                    label: 'Exportar para Excel',
+                    icon: <Icon name="file-download-01" size={16} />,
+                    onSelect: () =>
+                      toast.show({ message: 'Seu arquivo está sendo gerado! Você será notificado quando estiver pronto para download.' }),
+                  },
+                  ...(hasNotification(evaluation)
+                    ? [{ id: 'notify', label: 'Notificar pendentes', icon: <Icon name="bell-01" size={16} />, onSelect: () => toast.show({ message: 'Os avaliadores foram notificados.' }) }]
+                    : []),
+                ]}
+              />
+            )}
+            <Button size="sm" variant="secondary" iconOnly aria-label="Configurar Tabela" onClick={() => setConfigOpen(true)}>
+              <Icon name="settings-01" size={16} />
+            </Button>
+          </div>
+        }
         columns={columns}
         data={pageRows}
         rowKey={(r) => r.employee.id}

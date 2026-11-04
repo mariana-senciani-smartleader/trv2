@@ -4,18 +4,17 @@
   gap: var(--sl-spacing-2xl);
 }
 
-/* Barra de filtros · card próprio acima da tabela.
-   (Eram duas declarações separadas: a remoção das regras mortas tirou o
-   `.toolbar` que dividia o seletor com a primeira e deixou as duas soltas.) */
+/* Barra de busca, filtros e ações · vai no slot `header` da `Table`, dentro do
+   card dela. Era um card separado acima da tabela, e o conjunto lia como duas
+   peças soltas. Sem borda, raio nem fundo próprios: quem desenha o cartão é a
+   `Table`; aqui só o respiro e o fio que separa da primeira linha. */
 .filters {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: var(--sl-spacing-md);
   padding: var(--sl-spacing-lg) var(--sl-spacing-xl);
-  border: 1px solid var(--sl-border-secondary);
-  border-radius: var(--sl-radius-xl);
-  background-color: var(--sl-bg-primary);
+  border-bottom: 1px solid var(--sl-border-secondary);
 }
 
 .filterSearch {

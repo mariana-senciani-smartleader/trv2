@@ -155,75 +155,76 @@ export function EvaluatedTab({ evaluation, manager, scores, onMutate }: Evaluate
 
   return (
     <div className={styles.tab}>
-      <div className={styles.filters}>
-        <div className={styles.filterSearch}>
-          <Input
-            size="sm"
-            placeholder="Pesquisar avaliado"
-            iconLeading={<Icon name="search-md" size={16} />}
-            value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setPage(1);
-            }}
-          />
-        </div>
-        <div className={styles.filterSelect}>
-          <Select
-            id="evaluated-status"
-            size="sm"
-            ariaLabel="Status"
-            options={[
-              { value: ALL, label: 'Todos os status' },
-              { value: 'not-started', label: 'Não iniciado' },
-              { value: 'in-progress', label: 'Em progresso' },
-              { value: 'finished', label: 'Finalizado' },
-            ]}
-            value={status}
-            onChange={setStatus}
-          />
-        </div>
-        {/* Líder, nota, condição e escala moram na gaveta · na barra, com a
-            busca, o status e as ações, eles quebravam para a segunda linha a
-            1200px. O contador diz quantos estão valendo, para um filtro
-            guardado nunca recortar a tabela em silêncio. */}
-        <Button
-          size="sm"
-          variant="secondary"
-          iconLeading={<Icon name="filter-lines" size={16} />}
-          onClick={() => setFiltersOpen(true)}
-        >
-          Filtros{activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}
-        </Button>
-        <span className={styles.spacer} />
-        {manager && (
-          <DropdownMenu
-            placement="bottom-end"
-            trigger={
-              <Button size="sm" variant="secondary" iconTrailing={<Icon name="chevron-down" size={16} />}>
-                Ações
-              </Button>
-            }
-            items={[
-              {
-                id: 'export',
-                label: 'Exportar para Excel',
-                icon: <Icon name="file-download-01" size={16} />,
-                onSelect: () =>
-                  toast.show({ message: 'Seu arquivo está sendo gerado! Você será notificado quando estiver pronto para download.' }),
-              },
-              ...(hasNotification(evaluation)
-                ? [{ id: 'notify', label: 'Notificar pendentes', icon: <Icon name="bell-01" size={16} />, onSelect: () => toast.show({ message: 'Os avaliadores foram notificados.' }) }]
-                : []),
-            ]}
-          />
-        )}
-        <Button size="sm" variant="secondary" iconOnly aria-label="Configurar Tabela" onClick={() => setConfigOpen(true)}>
-          <Icon name="settings-01" size={16} />
-        </Button>
-      </div>
-
       <Table
+        header={
+          <div className={styles.filters}>
+            <div className={styles.filterSearch}>
+              <Input
+                size="sm"
+                placeholder="Pesquisar avaliado"
+                iconLeading={<Icon name="search-md" size={16} />}
+                value={query}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setPage(1);
+                }}
+              />
+            </div>
+            <div className={styles.filterSelect}>
+              <Select
+                id="evaluated-status"
+                size="sm"
+                ariaLabel="Status"
+                options={[
+                  { value: ALL, label: 'Todos os status' },
+                  { value: 'not-started', label: 'Não iniciado' },
+                  { value: 'in-progress', label: 'Em progresso' },
+                  { value: 'finished', label: 'Finalizado' },
+                ]}
+                value={status}
+                onChange={setStatus}
+              />
+            </div>
+            {/* Líder, nota, condição e escala moram na gaveta · na barra, com a
+                busca, o status e as ações, eles quebravam para a segunda linha a
+                1200px. O contador diz quantos estão valendo, para um filtro
+                guardado nunca recortar a tabela em silêncio. */}
+            <Button
+              size="sm"
+              variant="secondary"
+              iconLeading={<Icon name="filter-lines" size={16} />}
+              onClick={() => setFiltersOpen(true)}
+            >
+              Filtros{activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}
+            </Button>
+            <span className={styles.spacer} />
+            {manager && (
+              <DropdownMenu
+                placement="bottom-end"
+                trigger={
+                  <Button size="sm" variant="secondary" iconTrailing={<Icon name="chevron-down" size={16} />}>
+                    Ações
+                  </Button>
+                }
+                items={[
+                  {
+                    id: 'export',
+                    label: 'Exportar para Excel',
+                    icon: <Icon name="file-download-01" size={16} />,
+                    onSelect: () =>
+                      toast.show({ message: 'Seu arquivo está sendo gerado! Você será notificado quando estiver pronto para download.' }),
+                  },
+                  ...(hasNotification(evaluation)
+                    ? [{ id: 'notify', label: 'Notificar pendentes', icon: <Icon name="bell-01" size={16} />, onSelect: () => toast.show({ message: 'Os avaliadores foram notificados.' }) }]
+                    : []),
+                ]}
+              />
+            )}
+            <Button size="sm" variant="secondary" iconOnly aria-label="Configurar Tabela" onClick={() => setConfigOpen(true)}>
+              <Icon name="settings-01" size={16} />
+            </Button>
+          </div>
+        }
         columns={columns}
         data={pageRows}
         rowKey={(r) => r.employee.id}
