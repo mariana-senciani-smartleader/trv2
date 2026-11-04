@@ -108,13 +108,36 @@ Fica para depois: a Formal ainda não tem filtro de verdade (o Smart Filter da p
 
 ## Relação com a branch da réplica
 
-Esta branch sai antes da réplica, então é independente dela. Os arquivos copiados mantêm os mesmos caminhos para o merge futuro ser direto. Diferenças em relação à réplica, para resolver no merge:
+**Decisão de 04/11/2026 (Raphael): esta branch é a dona do acompanhamento da Massa.** A réplica (`feat/performance-mass-evaluation`) fica com o resto do módulo e, quando voltar, apaga as cópias dela dos arquivos compartilhados e refaz a base na `main`.
+
+O recorte, medido em 04/11/2026:
+
+| | arquivos em `admin/mass-evaluation/` |
+|---|---|
+| réplica | 107 |
+| esta branch | 34 |
+| em comum | 28 · 18 idênticos, 10 divergentes |
+| só aqui | 6 (`MassDashboard`, `DashboardFiltersSheet`, `ReportsTab` + CSS, `rules/dashboard-data.ts`, `tracking.tsx`) |
+| só na réplica | 79 (lista, formulário, fluxo guiado, responder, participantes, competências, traduções, notificações) |
+
+Esta branch é uma **fatia**, não uma cópia: pega o acompanhamento e constrói a dashboard em cima. Ela se sustenta sozinha · a lista da aba é o `MassEvaluationsPanel`, que vive no módulo Desempenho, e nenhum dos 79 arquivos da réplica é necessário para a tela rodar.
+
+Por que o acompanhamento ficou aqui, e não na réplica:
+
+- **O merge é add/add dos dois jeitos.** O merge-base das duas branches é de 17/09/2026, anterior ao módulo existir: os 10 arquivos divergentes foram adicionados dos dois lados, então o git não tem três vias para comparar. Basear esta branch na réplica não compra merge limpo · só aumenta a superfície da resolução manual de 34 para 107 arquivos. *(A versão anterior desta seção dizia que os mesmos caminhos deixariam "o merge futuro direto". Não deixam.)*
+- **A réplica está parada desde 16/10/2026 e nunca teve PR.** Fazer dela a base põe esta entrega atrás de uma revisão de DS de 107 arquivos de protótipo que ninguém começou.
+- **O custo é assimétrico.** A réplica apagar 28 arquivos e manter 79 é mecânico. Portar para trás, numa branch dormente, um trabalho já revisado pelo Bruno e depois revisar tudo de novo, não é.
+
+**Consequência a declarar na PR:** a `main` passa a ter `mass-evaluation` como módulo parcial · acompanhamento e dashboard, sem criar, editar nem responder. Mesmo padrão do `GoalsModule`, que entrou com placeholder nas abas que esperavam os PRs donos de cada tela.
+
+Diferenças em relação à réplica, para quem for reconciliar:
 
 - `tracking.tsx` é novo (a réplica monta tudo pelo `index.tsx`).
 - `EvaluatedTab.tsx` e `EvaluatorTab.tsx`: `stopRowClick` do `TableColumn` virou um `span` que segura o clique, porque o recurso ainda não está publicado no `@smartleader/ui` (a réplica usa o `sml-ui` local via yalc). Quando o DS publicar, voltar ao original.
 - `EvaluatedTab.tsx` e `EvaluatorTab.tsx` (30/10/2026): gavetas de detalhe em `Sheet size="2xl"` (a réplica usa `xl`) para a tabela caber sem rolagem lateral; menus ⋯ com o trigger padrão do `DropdownMenu` (o `MoreVertical` deixava o menu sem nome acessível); "Notificar pendentes" do Avaliador só com notificação ligada; a aba Avaliado esconde notas e filtros por nota conforme a Aba Avaliado do controle de visualização (prop `scores`).
 - `data/store.ts` (30/10/2026): as respostas semeadas usam a posição da etapa no hash, não `step.key` (que carrega um id de `Date.now()` e mudava as notas a cada carga).
 - `views/TrackingView.tsx` (30/10/2026): "Voltar" e os redirecionamentos levam gestor e colaborador para `/performance/evaluations` (`MEMBER_LIST_PATH`); a lista da Massa é só do admin.
+- **Revisão de DS de 04/11/2026** · estes arquivos andaram mais depois da revisão do Bruno no PR #114, e a réplica não tem nada disso: `lucide-react` trocado pelo `Icon` do DS em 6 arquivos; `TrackingView` com o `ModuleHeader` da Formal no lugar do `.hero` + `Tabs` à mão; `CompetenceResultsTab` com a `Table` do DS (árvore achatada, porque a `Table` não tem linha expansível); "Trocar relação" do `EvaluatedTab` como `Button` em vez de `span role="button"`; filtros do `EvaluatedTab` numa gaveta (líder, nota, condição, valor e escala saíram da barra, que quebrava em duas linhas a 1200px) e `size="sm"` nos `Select` das duas barras; `paths.ts` reduzido a `BASE_PATH` e `MEMBER_LIST_PATH`; `styles/form.module.css` apagado (só `.bodyPlain` era usada, e foi para o `tracking.module.css`, que perdeu 33 regras mortas).
 
 ## Mapa de blocos (26/10/2026)
 
