@@ -1,6 +1,6 @@
 ---
 title: Routing · React Router + registry menu ↔ URL
-updated: 2026-07-13
+updated: 2026-10-27
 author: claude
 tags: [conventions, routing, react-router, navigation]
 related: [../architecture/006-react-router.md, ../architecture/004-profile-navigation.md]
@@ -34,9 +34,35 @@ O guardrail `npm run check:routes` (roda em `predev`/`prebuild` e no pre-commit)
 - Precisa de link declarativo? Use `Link`/`Navigate` do `react-router`.
 - `activeModuleId`/`activeSubNavId` são **derivados da URL** · read-only, não dá pra setar direto.
 
+## Abas DENTRO de um módulo
+
+Aba de módulo (as do `ModuleHeader`) também vive na URL · é o **terceiro**
+segmento: `/goals/okrs/overview`, `/goals/okrs/settings`. Guardar aba em
+`useState` é a mesma regressão que guardar rota: o link pra uma aba não existe,
+o voltar do navegador pula o módulo inteiro e um F5 devolve a pessoa pra
+primeira aba.
+
+Como fazer (modelo: `modules/shared/okrs`):
+
+1. A rota do módulo vira splat em `src/App.tsx`: `path="/goals/okrs/*"`. Com três
+   segmentos nenhum placeholder `/${slug}/:sub` casa, e com o splat vazio o
+   segmento estático ainda vence o dinâmico · `/goals/okrs` continua resolvendo.
+2. A aba sai de `useParams()['*']`, e os valores do union de abas **são** os
+   slugs · inglês, uma palavra.
+3. O caminho base vem do registry (`pathForSub(parentId, leafId)`), nunca escrito
+   à mão. A aba é concatenada; ela **não** entra no `routes.ts`, que mapeia item
+   de menu · e aba não é item de menu. O `resolveNavFromPath` lê só os dois
+   primeiros segmentos, então o destaque do menu não muda com a aba.
+4. URL sem aba, com aba desconhecida ou com aba que o perfil não tem → `<Navigate
+   replace>` pra aba default. Renderizar a default numa URL que diz outra coisa
+   faz o endereço mentir, e o F5 seguinte leva a lugar nenhum.
+5. "De onde eu vim" (ex. o Voltar do rodapé de Configurações) viaja no `state` da
+   navegação, não em `useState` · assim pertence à entrada de histórico que levou
+   até lá, e quem chega por deep link cai no fallback.
+
 ## Proibido (regressão pro soft routing)
 
-- ❌ Guardar rota em `useState`/context próprio.
+- ❌ Guardar rota **ou aba de módulo** em `useState`/context próprio.
 - ❌ `window.history.pushState`/`replaceState` direto ou eventos custom de navegação (`uc-navigate` e cia. foram removidos).
 - ❌ Montar URL hardcoded fora do registry.
 

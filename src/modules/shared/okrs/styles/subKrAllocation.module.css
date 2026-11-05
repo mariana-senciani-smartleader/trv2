@@ -1,0 +1,204 @@
+/* Distribuição das metas dos sub-KRs · painel dentro do form de sub-KR.
+   Token-only · dark-mode safe. */
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+  padding: var(--sl-spacing-lg);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-md);
+  background-color: var(--sl-bg-secondary);
+}
+
+.header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sl-spacing-sm);
+}
+
+.title {
+  font-size: var(--sl-text-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--sl-text-quaternary);
+}
+
+/* Contagem + Equalizar na ponta direita do cabeçalho · o gap ganha 5px sobre o
+   token pra a contagem não colar no box do checkbox. */
+.headerRight {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--sl-spacing-lg) + 5px);
+}
+
+.count {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+}
+
+.equalizeControl {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* ─── Lista de sub-KRs ─── */
+
+.rows {
+  display: flex;
+  flex-direction: column;
+}
+
+.row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sl-spacing-md);
+  padding: var(--sl-spacing-sm) 0;
+  font-size: var(--sl-text-sm);
+  border-bottom: 1px solid var(--sl-border-secondary);
+}
+
+.row:last-child {
+  border-bottom: 0;
+}
+
+/* Linha do sub-KR em edição · destaque pra separar do que já está salvo. */
+.rowDraft {
+  font-weight: 600;
+}
+
+.rowTitle {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--sl-text-primary);
+}
+
+.rowResponsible {
+  flex-shrink: 0;
+  font-size: var(--sl-text-xs);
+  font-weight: 400;
+  color: var(--sl-text-tertiary);
+}
+
+.rowTarget {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+  color: var(--sl-text-primary);
+}
+
+/* Rascunho sem meta preenchida · o valor ainda não conta. */
+.rowPending {
+  color: var(--sl-text-quaternary);
+  font-weight: 400;
+  font-style: italic;
+}
+
+/* Input de meta do irmão · largura fixa pra a coluna não dançar entre as linhas. */
+.rowInput {
+  flex-shrink: 0;
+  width: 150px;
+}
+
+/* Marca de ajuste pendente · mostra o valor de origem, que é o que o usuário
+   precisa pra decidir se desfaz. */
+.rowChangedMark {
+  flex-shrink: 0;
+  font-size: var(--sl-text-xs);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--sl-warning-700);
+}
+
+/* Cadeado do irmão sem permissão de edição. */
+.rowLock {
+  display: inline-flex;
+  align-items: center;
+  margin-left: var(--sl-spacing-xs);
+  color: var(--sl-text-quaternary);
+  cursor: help;
+  vertical-align: middle;
+}
+
+/* Aviso de que os ajustes dos irmãos ainda não foram gravados. */
+.pendingNote {
+  margin: 0;
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+}
+
+/* ─── Totais ─── */
+
+.totals {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xs);
+  padding-top: var(--sl-spacing-md);
+  border-top: 1px solid var(--sl-border-primary);
+}
+
+.totalRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sl-spacing-md);
+  font-size: var(--sl-text-sm);
+}
+
+.totalLabel {
+  color: var(--sl-text-secondary);
+}
+
+.totalValue {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--sl-text-primary);
+}
+
+/* O consolidado carrega a situação na própria cor · verde fecha com a meta do KR de
+   origem, vermelho ultrapassa. Faltando distribuir fica na cor padrão: é o estado
+   normal de uma decomposição em andamento, não um alerta.
+   Declaradas DEPOIS de `.totalValue` · mesma especificidade, vence a ordem. */
+.consolidatedComplete {
+  color: var(--sl-success-700);
+}
+
+.consolidatedExceeded {
+  color: var(--sl-error-700);
+}
+
+/* ─── Situação da distribuição ─── */
+
+.status {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sl-spacing-sm);
+  /* 1px acima do xs · a linha de situação é o que decide se dá pra salvar, então
+     pesa um pouco mais que o resto do painel. Derivado do token, não hardcoded. */
+  font-size: calc(var(--sl-text-xs) + 1px);
+  font-weight: 500;
+  margin: 0;
+  /* Respiro extra sobre o gap do painel · separa a situação do bloco de totais. */
+  margin-top: 5px;
+}
+
+.statusIcon {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.complete {
+  color: var(--sl-success-700);
+}
+
+.short {
+  color: var(--sl-warning-700);
+}
+
+.exceeded {
+  color: var(--sl-error-700);
+}

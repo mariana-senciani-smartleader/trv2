@@ -2,11 +2,11 @@ import { type CSSProperties, type ReactNode, useCallback, useState } from 'react
 import {
   Compass,
   Key,
-  ListPlus,
   LogOut,
   Settings,
   SlidersHorizontal,
   User,
+  Wrench,
 } from 'lucide-react';
 import {
   AppShell,
@@ -211,9 +211,11 @@ export default function AppShellConnector({
     ...(currentProfile === 'admin'
       ? [
           { label: 'Configurações da Organização', icon: <Settings />, onClick: () => setCompanySettingsOpen(true) },
-          /* Setup do legado · só Campos Personalizados migrou. Rota fora do registry
-             de navegação (não é item do menu lateral), por isso `navigate` direto. */
-          { label: 'Campos Personalizados', icon: <ListPlus />, onClick: () => navigate('/setup/custom-fields') },
+          /* Módulo Setup do legado, com o menu próprio dele. Não tem item no rail,
+             mas tem slug no registry (`MODULE_SLUGS.setup`). "Setup" e não
+             "Configurações": o vizinho é "Configurações da Organização", e dois
+             "Configurações" seguidos não dizem qual é qual (revisão de DS do #86). */
+          { label: 'Setup', icon: <Wrench />, onClick: () => navigateTo('setup') },
         ]
       : []),
     {
