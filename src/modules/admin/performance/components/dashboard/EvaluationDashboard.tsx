@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { Alert, Badge, Button, EmptyState, Icon, SegmentedControl, Tag } from '@smartleader/ui';
+import { Alert, Button, EmptyState, Icon, SegmentedControl, Tag } from '@smartleader/ui';
 import { MIN_GROUP_SIZE, VIEWER_IDS, type EvaluationDashboardData, type HistoryCycle } from '../../data/dashboard';
 import {
   PANEL_SCOPE_LABELS,
@@ -285,12 +285,7 @@ export function EvaluationDashboard({
             iconLeading={<Icon name="filter-lines" size={16} />}
             onClick={onOpenFilters}
           >
-            Filtros
-            {activeFilterCount > 0 && (
-              <Badge size="sm" color="error">
-                {String(activeFilterCount).padStart(2, '0')}
-              </Badge>
-            )}
+            {`Filtros${activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}`}
           </Button>
           {isAdmin && (
             <Button size="sm" variant="secondary" iconLeading={<Icon name="presentation-chart-01" size={16} />}>

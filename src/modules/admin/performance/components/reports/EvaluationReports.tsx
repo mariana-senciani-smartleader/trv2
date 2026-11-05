@@ -9,7 +9,7 @@ import {
   type ReportAudience,
   type ReportId,
 } from '../../rules/reports';
-import styles from './EvaluationReports.module.css';
+import { ReportsSection } from './ReportsSection';
 
 interface CatalogEntry {
   title: string;
@@ -73,8 +73,11 @@ interface EvaluationReportsProps {
   viewer: DashboardProfile;
 }
 
+/* Só `gray`, `brand`, `success`, `warning` e `error` respondem ao tema no `Badge`: `purple` tem cor
+   fixa no pacote (#ebe9fe) e vira uma pílula clara no escuro. Até o DS corrigir
+   (.sml-ui-pending/2026-11-05-badge-accent-colors-dark.md), o Admin Master usa `success`. */
 const AUDIENCE_COLORS: Record<ReportAudience, BadgeColor> = {
-  master: 'purple',
+  master: 'success',
   common: 'brand',
   leader: 'gray',
 };
@@ -115,14 +118,7 @@ export function EvaluationReports({ viewer }: EvaluationReportsProps) {
   });
 
   return (
-    <section aria-labelledby="evaluation-reports-title" className={styles.section}>
-      <header className={styles.heading}>
-        <h2 id="evaluation-reports-title" className={styles.title}>
-          Relatórios
-        </h2>
-        <p className={styles.subtitle}>Relatórios do ciclo de avaliação, com opções de geração e download em Excel.</p>
-      </header>
-
+    <ReportsSection titleId="evaluation-reports-title">
       {available.length === 0 ? (
         <EmptyState
           icon={<Icon name="file-06" size={24} />}
@@ -132,6 +128,6 @@ export function EvaluationReports({ viewer }: EvaluationReportsProps) {
       ) : (
         <ReportList variant="card" items={items} />
       )}
-    </section>
+    </ReportsSection>
   );
 }

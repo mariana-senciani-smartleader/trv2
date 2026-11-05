@@ -45,6 +45,10 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--sl-spacing-lg);
+  /* Na ponta direita do cabeçalho do cartão, inclusive quando quebra para a segunda linha
+     (a 1200px o seletor do Histórico ficava solto, sem alinhar com nada). */
+  margin-left: auto;
+  max-width: 100%;
 }
 
 /* ---- Cartão de bloco ---------------------------------------------------- */
@@ -440,12 +444,6 @@ button.legendRow:focus-visible {
   flex: 1;
 }
 
-.cellActions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sl-spacing-md);
-}
-
 /* ---- Mapa de notas ------------------------------------------------------ */
 
 .heat {
@@ -563,23 +561,6 @@ button.legendRow:focus-visible {
   color: var(--sl-text-tertiary);
 }
 
-/* Sem recorte · uma linha de convite em vez de um estado vazio de bloco inteiro. */
-.segmentEmpty {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sl-spacing-lg);
-  padding: var(--sl-spacing-lg) var(--sl-spacing-xl);
-  border: 1px dashed var(--sl-border-primary);
-  border-radius: var(--sl-radius-md);
-}
-
-.segmentEmptyText {
-  font-size: var(--sl-text-sm);
-  color: var(--sl-text-tertiary);
-}
-
 .segmentFootnote {
   margin: 0;
   padding-top: var(--sl-spacing-lg);
@@ -611,10 +592,9 @@ button.legendRow:focus-visible {
 
 /* ---- Histórico entre ciclos (US-07/08) ----------------------------------- */
 
-/* O contêiner de ações estica no cabeçalho · `margin-left: auto` leva o seletor à ponta direita. */
+/* O `.actions` já leva o seletor à ponta direita do cabeçalho, em uma ou duas linhas. */
 .historySelect {
   width: min(420px, 100%);
-  margin-left: auto;
 }
 
 /* ---- Pendências no ciclo · lista (sem cabeçalho de colunas), como na produção ---- */

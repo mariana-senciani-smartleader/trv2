@@ -62,16 +62,18 @@ const EVALUATOR_COLUMNS: TableColumn<EvaluatorProgress>[] = [
       </div>
     ),
   },
-  { key: 'unit', header: 'Unidade', render: (row) => row.unit },
-  { key: 'board', header: 'Diretoria', render: (row) => row.board },
-  { key: 'region', header: 'Regional', render: (row) => row.region },
-  { key: 'leader', header: 'Líder', render: (row) => (row.isLeader ? 'Sim' : 'Não') },
+  /* Finalizadas e Engajamento logo depois do nome: são as colunas que respondem ao bloco e
+     não podem ficar atrás da rolagem horizontal a 1200px. */
   { key: 'finished', header: 'Finalizadas', render: (row) => `${row.finished} de ${row.assigned} ${row.assigned === 1 ? 'avaliação' : 'avaliações'}` },
   {
     key: 'engagement',
     header: 'Engajamento',
     render: (row) => <Engagement finished={row.finished} assigned={row.assigned} label={row.name} />,
   },
+  { key: 'unit', header: 'Unidade', render: (row) => row.unit },
+  { key: 'board', header: 'Diretoria', render: (row) => row.board },
+  { key: 'region', header: 'Regional', render: (row) => row.region },
+  { key: 'leader', header: 'Líder', render: (row) => (row.isLeader ? 'Sim' : 'Não') },
 ];
 
 const GROUP_COLUMNS: TableColumn<GroupProgress>[] = [

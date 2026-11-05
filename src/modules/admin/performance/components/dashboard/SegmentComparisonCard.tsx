@@ -51,7 +51,9 @@ interface RowProps {
   emphasis?: boolean;
 }
 
-function Row({ label, detail, percent, company, note, emphasis }: RowProps) {
+function Row({ label, detail, percent, company, note: noteProp, emphasis }: RowProps) {
+  /* Sem média, o texto vai junto da barra, em uma linha só · na coluna do valor (72px) ele quebrava. */
+  const note = noteProp ?? (percent === null ? 'Sem resultado' : undefined);
   const delta = company === undefined ? null : cycleVariation(percent, company);
   const tone = delta === null ? '' : delta > 0 ? styles.deltaUp : delta < 0 ? styles.deltaDown : styles.deltaFlat;
   return (
@@ -170,7 +172,6 @@ export function SegmentComparisonCard({
                 detail={group ?? undefined}
                 percent={averagePercent}
                 company={companyPercent}
-                note={averagePercent === null ? 'Sem resultado' : undefined}
               />
             ))}
           </>

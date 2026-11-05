@@ -46,7 +46,7 @@ interface ReportListProps {
   /**
    * `row` (default) · uma linha por relatório, só título e seta.
    * `card` · ícone em destaque, descrição, "Contém:" e selo de acesso · o
-   * catálogo da Avaliação Formal e da Massa.
+   * catálogo da Avaliação Formal. A Massa usa `row` (os relatórios dela não têm tela).
    */
   variant?: 'row' | 'card';
   /**

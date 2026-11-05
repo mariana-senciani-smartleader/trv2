@@ -18,6 +18,11 @@ const METRICS: { label: string; pick: (snapshot: CycleSnapshot) => number | null
   { label: 'Engajamento', pick: (snapshot) => snapshot.finishedPercent },
 ];
 
+/* O ciclo atual é sempre o forte (`brand-600`), como no Ritmo do ciclo; os finalizados usam tons
+   claros que continuam distintos entre si no claro e no escuro. */
+const CURRENT_COLOR = 'var(--sl-brand-600)';
+const PAST_COLORS = ['var(--sl-brand-200)', 'var(--sl-gray-400)', 'var(--sl-gray-300)', 'var(--sl-brand-300)'];
+
 const percent = (value: number) => `${formatDecimal(value, 1)}%`;
 
 interface CycleHistoryCardProps {
@@ -93,8 +98,9 @@ export function CycleHistoryCard({ history, snapshotOf }: CycleHistoryCardProps)
           formatTooltipValue={percent}
           formatYTick={(value) => `${value}%`}
           xLabels={METRICS.map((metric) => metric.label)}
-          series={cycles.map((cycle) => ({
+          series={cycles.map((cycle, index) => ({
             name: cycle === current ? `${cycle.name} (atual)` : cycle.name,
+            color: cycle === current ? CURRENT_COLOR : PAST_COLORS[index % PAST_COLORS.length],
             data: METRICS.map((metric) => metric.pick(snapshotOf(cycle))),
           }))}
         />
