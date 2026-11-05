@@ -63,12 +63,17 @@ import {
   SIA_CREDIT_PACKS,
   SIA_PACK_MODAL_COPY,
   SIA_PACK_TERMS,
+  SIA_SUBSCRIPTION_MODAL_COPY,
+  SIA_CREDIT_STEPS,
   findSiaPlan,
-  planMonthlyTotal,
+  nextSiaStep,
+  siaMonthlyCredits,
+  siaUsagePrice,
   siaPacksAsCapPackages,
+  siaStepsAsCapPackages,
   toSiaPricingPlans,
 } from './sia/plans';
-import { SIA_MOCK_TODAY, buildSiaLedger, buildSiaStatement, buildSiaUsage } from './sia/mock';
+import { SIA_MOCK_PRO_CREDITS, SIA_MOCK_TODAY, buildSiaLedger, buildSiaStatement, buildSiaUsage } from './sia/mock';
 import styles from './styles/smartappDetail.module.css';
 
 type SmartAppTab = 'overview' | 'api' | 'usage' | 'billing';
@@ -2088,6 +2093,9 @@ interface PricingSectionProps {
   fluid?: boolean;
   /** Controles entre o título e os cards (ex: toggle mensal/anual + ajuda). */
   toolbar?: ReactNode;
+  /** Intercepta o CTA de um plano · retorna true quando o produto trata o fluxo
+      (ex: SIA Pro abre a escolha da faixa de créditos antes de contratar). */
+  onPlanCta?: (planId: string) => boolean;
 }
 
 /* "R$ 1.290,00" → moeda menor + número em destaque. */
@@ -2113,6 +2121,7 @@ function PricingSection({
   terms,
   fluid = false,
   toolbar,
+  onPlanCta,
 }: PricingSectionProps) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [atStart, setAtStart] = useState(true);
@@ -2149,6 +2158,7 @@ function PricingSection({
   })();
 
   function handleContract(plan: PricingPlan) {
+    if (onPlanCta?.(plan.id)) return;
     if (plan.id === activePlanId) return;
     setPendingPlan(plan);
     setContactSent(false);
@@ -2776,20 +2786,21 @@ export default function SmartAppDetail({ product, icon, onBack }: SmartAppDetail
   const [siaPeriod, setSiaPeriod] = useState<SiaBillingPeriod>('monthly');
   const [siaCreditsOpen, setSiaCreditsOpen] = useState(false);
   const [siaPackModalOpen, setSiaPackModalOpen] = useState(false);
+  /* Escolha da faixa de créditos do Pro · abre pelo card, pela tabela de faixas,
+     pela calculadora ou pela aba Uso; aplica a contratação ao fechar o sucesso. */
+  const [siaStepModal, setSiaStepModal] = useState<{ open: boolean; credits: number }>({ open: false, credits: SIA_MOCK_PRO_CREDITS });
+  const [siaPending, setSiaPending] = useState<{ credits: number; period: SiaBillingPeriod } | null>(null);
   const [siaUsage, setSiaUsage] = useState<SiaUsageData | null>(() => {
     const plan = product.creditPricing ? findSiaPlan(activePlanId) : undefined;
     return plan ? buildSiaUsage(plan) : null;
   });
-  const [siaLedger] = useState<SiaLedgerEntry[]>(() => {
+  const [siaLedger, setSiaLedger] = useState<SiaLedgerEntry[]>(() => {
     const plan = product.creditPricing ? findSiaPlan(activePlanId) : undefined;
-    if (!plan) return [];
-    const usage = buildSiaUsage(plan);
-    const active = usage.perUser.filter((u) => u.used + u.fromPack > 0);
-    return buildSiaLedger(plan, active.reduce((sum, u) => sum + u.used + u.fromPack, 0), active.map((u) => u.userName));
+    return plan ? buildSiaLedger(plan, buildSiaUsage(plan)) : [];
   });
   const [siaBilling, setSiaBilling] = useState<BillingData | null>(() => {
     const plan = product.creditPricing ? findSiaPlan(activePlanId) : undefined;
-    return plan ? { statement: buildSiaStatement(plan, buildSiaUsage(plan).seatsEnabled), capPackages: siaPacksAsCapPackages() } : null;
+    return plan ? { statement: buildSiaStatement(plan, buildSiaUsage(plan)), capPackages: siaPacksAsCapPackages() } : null;
   });
   const pricingRef = useRef<HTMLElement>(null);
 
@@ -2836,21 +2847,37 @@ export default function SmartAppDetail({ product, icon, onBack }: SmartAppDetail
 
   /* When a plan is contracted (transition null → id), auto-switch to API tab
      so the user immediately sees the technical payoff of contracting. */
-  function handleActivePlanChange(nextId: string | null) {
+  function handleActivePlanChange(nextId: string | null, siaCredits?: number, siaContractPeriod?: SiaBillingPeriod) {
     const wasNull = activePlanId === null;
     setActivePlanId(nextId);
     const prevSiaPlan = product.creditPricing ? findSiaPlan(activePlanId) : undefined;
     const nextSiaPlan = product.creditPricing ? findSiaPlan(nextId) : undefined;
     if (nextSiaPlan) {
-      /* Upgrade libera a nova cota por usuário na hora (cobrança proporcional · mock).
-         Saindo do Básico, a empresa habilita mais usuários · o mock recria o uso. */
-      const nextUsage = buildSiaUsage(nextSiaPlan);
-      setSiaUsage((prev) => (prev ? { ...nextUsage, packCredits: prev.packCredits + nextUsage.packCredits } : nextUsage));
+      /* Créditos da empresa · faixa nova liberada na hora (cobrança proporcional · mock).
+         Mantém a distribuição escolhida pelo admin e as recargas já compradas. */
+      const nextUsage = buildSiaUsage(nextSiaPlan, siaCredits, siaContractPeriod);
+      /* Histórico e Atividade acompanham o saldo do plano novo (mesmo consumo por usuário). */
+      setSiaLedger(buildSiaLedger(nextSiaPlan, nextUsage));
+      setSiaUsage((prev) => (prev
+        ? {
+            ...nextUsage,
+            packCredits: prev.packCredits + nextUsage.packCredits,
+            /* Modo escolhido pelo admin continua · limite padrão recalculado se a faixa mudou. */
+            distribution: siaMonthlyCredits(prev) === siaMonthlyCredits(nextUsage)
+              ? prev.distribution
+              : { mode: prev.distribution.mode, defaultLimit: nextUsage.distribution.defaultLimit },
+            perUser: nextUsage.perUser.map((u) => {
+              const before = prev.perUser.find((p) => p.userName === u.userName);
+              return before ? { ...u, enabled: before.enabled, limit: before.limit } : u;
+            }),
+          }
+        : nextUsage));
       setSiaBilling((prev) => {
-        /* Upgrade no meio do ciclo · cobra a diferença proporcional aos dias até a
+        /* Faixa maior no meio do ciclo · cobra a diferença proporcional aos dias até a
            renovação. Saindo do Básico não existe histórico pago: o extrato começa aqui. */
-        const seats = nextUsage.seatsEnabled;
-        const diff = planMonthlyTotal(nextSiaPlan, seats) - (prevSiaPlan ? planMonthlyTotal(prevSiaPlan, seats) : 0);
+        const nextPrice = siaUsagePrice(nextSiaPlan, nextUsage) ?? 0;
+        const prevPrice = prevSiaPlan && siaUsage ? siaUsagePrice(prevSiaPlan, siaUsage) ?? 0 : 0;
+        const diff = nextPrice - prevPrice;
         const renewsAt = new Date(siaUsage?.renewsAt ?? SIA_MOCK_TODAY).getTime();
         const remaining = Math.min(1, Math.max(0, (renewsAt - new Date(SIA_MOCK_TODAY).getTime()) / (30 * 24 * 60 * 60 * 1000)));
         const prorata: BillingEntry[] = diff > 0
@@ -2858,7 +2885,9 @@ export default function SmartAppDetail({ product, icon, onBack }: SmartAppDetail
               id: `sia-upgrade-${Date.now()}`,
               date: SIA_MOCK_TODAY,
               type: 'subscription',
-              description: `Upgrade para o ${nextSiaPlan.name} · ${seats} usuários · cobrança proporcional`,
+              description: nextUsage.period === 'annual'
+                ? `${nextSiaPlan.name} anual · ${nextUsage.planCredits.toLocaleString('pt-BR')} créditos no ano · cobrança proporcional`
+                : `${nextSiaPlan.name} ${nextUsage.planCredits.toLocaleString('pt-BR')} créditos por mês · cobrança proporcional`,
               amount: Math.round(diff * remaining * 100) / 100,
               addedBy: 'Ana Silva',
               status: 'pending',
@@ -2867,7 +2896,7 @@ export default function SmartAppDetail({ product, icon, onBack }: SmartAppDetail
           : [];
         return { statement: [...prorata, ...(prev?.statement ?? [])], capPackages: siaPacksAsCapPackages() };
       });
-      if (prevSiaPlan && prevSiaPlan.id !== nextSiaPlan.id) {
+      if (prevSiaPlan) {
         setActiveTab('usage');
         requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: 'smooth' }));
       }
@@ -2952,6 +2981,26 @@ export default function SmartAppDetail({ product, icon, onBack }: SmartAppDetail
           }, ...prev.statement],
         }
       : prev));
+  }
+
+  /* SIA Pro · abre a escolha da faixa · sem faixa pedida, sugere a próxima (ou a do mock). */
+  function openSiaStepModal(credits?: number) {
+    const current = activeSiaPlan?.id === 'pro' && siaUsage ? siaMonthlyCredits(siaUsage) : null;
+    const preset = credits ?? (current !== null ? nextSiaStep(current)?.credits ?? current : SIA_MOCK_PRO_CREDITS);
+    setSiaStepModal({ open: true, credits: preset });
+  }
+
+  function closeSiaStepModal() {
+    setSiaStepModal((prev) => ({ ...prev, open: false }));
+    if (siaPending !== null) {
+      handleActivePlanChange('pro', siaPending.credits, siaPending.period);
+      setSiaPending(null);
+    }
+  }
+
+  function handleSiaStepContracted(stepId: string) {
+    const step = SIA_CREDIT_STEPS.find((s) => s.id === stepId);
+    if (step) setSiaPending({ credits: step.credits, period: siaPeriod });
   }
 
   /* "Fazer upgrade" (aba Uso) · volta pra Sobre e rola até os planos. */
@@ -3423,11 +3472,18 @@ export default function SmartAppDetail({ product, icon, onBack }: SmartAppDetail
                     renderExtra: (requestPlan: (planId: string) => void) => (
                       <SiaPricingExtras
                         activePlanId={activePlanId}
+                        activeCredits={activeSiaPlan?.id === 'pro' && siaUsage && siaUsage.period === siaPeriod ? siaMonthlyCredits(siaUsage) : null}
                         onRequestPlan={requestPlan}
+                        onChooseCredits={openSiaStepModal}
                         onPackPurchased={handleSiaPackPurchased}
                       />
                     ),
-                    successText: 'Plano ativo. Vamos levar você para a gestão de uso, com a cota de cada usuário no mês.',
+                    onPlanCta: (planId: string) => {
+                      if (planId !== 'pro') return false;
+                      openSiaStepModal();
+                      return true;
+                    },
+                    successText: 'Plano ativo. Vamos levar você para a gestão de uso, com o saldo de créditos da empresa.',
                     terms: SIA_CONTRACT_TERMS,
                     fluid: true,
                   })}
@@ -3524,7 +3580,7 @@ export default function SmartAppDetail({ product, icon, onBack }: SmartAppDetail
             />
           )}
 
-          {/* SIA · uso das cotas por usuário */}
+          {/* SIA · saldo da empresa e distribuição dos créditos */}
           {showTabs && activeTab === 'usage' && activeSiaPlan && siaUsage && (
             <SiaUsagePanel
               plan={activeSiaPlan}
@@ -3532,7 +3588,7 @@ export default function SmartAppDetail({ product, icon, onBack }: SmartAppDetail
               ledger={siaLedger}
               onUsageChange={setSiaUsage}
               onBuyPacks={() => setSiaPackModalOpen(true)}
-              onUpgrade={scrollToPricing}
+              onChooseCredits={openSiaStepModal}
             />
           )}
 
@@ -3550,7 +3606,7 @@ export default function SmartAppDetail({ product, icon, onBack }: SmartAppDetail
               usage={siaUsage}
               statement={siaBilling.statement}
               onBuyPacks={() => setSiaPackModalOpen(true)}
-              onUpgrade={scrollToPricing}
+              onUpgrade={() => openSiaStepModal()}
             />
           )}
 
@@ -3607,6 +3663,32 @@ export default function SmartAppDetail({ product, icon, onBack }: SmartAppDetail
             terms={SIA_PACK_TERMS}
             renderSuccess={(name) => <PackSuccess name={name} />}
             {...SIA_PACK_MODAL_COPY}
+          />
+          <CapContractModal
+            open={siaStepModal.open}
+            packages={siaStepsAsCapPackages(siaPeriod)}
+            initialPackageId={`sia-sub-${siaStepModal.credits}`}
+            priceSuffix="/mês"
+            showUnitLine={false}
+            variant="table"
+            headerType="horizontalLeftAligned"
+            tableHeaders={siaPeriod === 'annual'
+              ? { name: 'Créditos no ano', detail: 'Por crédito', price: 'Por mês (anual)' }
+              : { name: 'Créditos por mês', detail: 'Por crédito', price: 'Por mês' }}
+            currentPackageId={activeSiaPlan?.id === 'pro' && siaUsage && siaUsage.period === siaPeriod ? `sia-sub-${siaMonthlyCredits(siaUsage)}` : undefined}
+            footnote={`Precisa de mais de ${SIA_CREDIT_STEPS[SIA_CREDIT_STEPS.length - 1].credits.toLocaleString('pt-BR')} créditos por mês? Fale com um consultor sobre o Enterprise.`}
+            onClose={closeSiaStepModal}
+            onContracted={handleSiaStepContracted}
+            terms={SIA_CONTRACT_TERMS}
+            successTitle="Créditos contratados!"
+            renderSuccess={(name) => (
+              <>
+                <strong>{name} créditos {siaPeriod === 'annual' ? 'no ano' : 'por mês'}</strong> já estão no saldo da empresa
+                {siaPeriod === 'annual' ? ', para usar como quiser até a renovação' : ''}. Na aba Uso você escolhe a distribuição:
+                {' '}piloto automático ou controle por usuário.
+              </>
+            )}
+            {...SIA_SUBSCRIPTION_MODAL_COPY[siaPeriod]}
           />
         </>
       )}

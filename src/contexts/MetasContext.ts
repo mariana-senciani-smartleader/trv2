@@ -7,11 +7,11 @@ import type {
   CycleAuditEntry,
   KeyResult,
   OKR,
-} from '../modules/shared/metas/types';
-import type { NotificationSettings } from '../modules/shared/metas/logic/settings';
-import type { ConfidenceSettings } from '../modules/shared/metas/logic/confidence';
-import type { KrEditRole } from '../modules/shared/metas/logic/visibility';
-import type { WeekConfig } from '../modules/shared/metas/logic/overview';
+} from '../modules/shared/okrs/types';
+import type { NotificationSettings } from '../modules/shared/okrs/logic/settings';
+import type { ConfidenceSettings } from '../modules/shared/okrs/logic/confidence';
+import type { KrEditRole } from '../modules/shared/okrs/logic/visibility';
+import type { WeekConfig } from '../modules/shared/okrs/logic/overview';
 
 export interface MetasContextValue {
   cycles: Cycle[];

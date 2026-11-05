@@ -20,6 +20,57 @@
   pointer-events: none;
 }
 
+/* Saída · a barra desliza até a borda esquerda, que é onde a aba de reabrir
+   fica. O movimento existe pra dizer PARA ONDE ela foi · sem ele, a barra
+   some do centro e a aba aparece na lateral sem ligação entre as duas coisas.
+
+   O alvo é `-50vw`: o dock está em `left: 50%`, então a borda esquerda dele já
+   está em 50vw · puxar exatamente isso encosta ela na borda da janela. Vale pra
+   qualquer largura, sem número mágico. */
+@keyframes devBarSlideOut {
+  from {
+    transform: translateX(-50%) scale(1);
+    opacity: 1;
+  }
+  55% {
+    opacity: 1;
+  }
+  to {
+    transform: translateX(-50vw) scale(0.86);
+    opacity: 0;
+  }
+}
+
+.dockClosing {
+  animation: devBarSlideOut 0.22s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  pointer-events: none;
+}
+
+/* Volta · o mesmo trajeto ao contrário. A barra nasce na borda esquerda, onde a
+   aba estava, e vem até o centro · o olho segue o caminho de volta em vez de
+   ter que reencontrar a barra do zero.
+
+   Especificidade dobrada de propósito: `.dock` já tem a animação de entrada
+   original (`devBarIn`), e empatar em especificidade deixaria a ordem do
+   arquivo decidir. */
+@keyframes devBarSlideIn {
+  from {
+    transform: translateX(-50vw) scale(0.86);
+    opacity: 0;
+  }
+  45% {
+    opacity: 1;
+  }
+  to {
+    transform: translateX(-50%) scale(1);
+    opacity: 1;
+  }
+}
+
+.dock.dockOpening {
+  animation: devBarSlideIn 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
 /* Elemento único · pílula colapsada que morfa na barra completa.
    Largura reativa ao conteúdo: `width: max-content` mede os controles e o
    `max-width` faz o morph · colapsado clampa em 56px (pílula), expandido libera
@@ -67,7 +118,10 @@
 }
 
 .dock:hover .bar,
-.dock:focus-within .bar {
+.dock:focus-within .bar,
+/* Saindo, a barra mantém a largura expandida · encolher e deslizar ao mesmo
+   tempo lê como dois movimentos disputando. */
+.dockClosing .bar {
   max-width: 480px;
   height: 48px;
   padding: 6px var(--dev-bar-padding-x);
@@ -97,7 +151,8 @@
 }
 
 .dock:hover .content,
-.dock:focus-within .content {
+.dock:focus-within .content,
+.dockClosing .content {
   opacity: 1;
   transform: scale(1);
   pointer-events: auto;
@@ -292,4 +347,152 @@
 @keyframes devBarIn {
   from { opacity: 0; transform: translateX(-50%) translateY(16px); }
   to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+
+/* Alça de reabrir · a barra fechada não some, vira uma aba colada na borda.
+
+   Colada mesmo: `left: 0`, sem borda do lado esquerdo e com o raio só nos
+   cantos direitos. Um botão flutuante com folga na lateral lê como conteúdo
+   da página; encostado na borda lê como afordância da janela, que é o que ela
+   é. Discreta por padrão, ganha contraste no hover. */
+.reopenHandle {
+  position: fixed;
+  left: 0;
+  overflow: hidden;
+  /* Alinhada com a FAIXA DO ÍCONE do "SmartApps", acima do título dele.
+
+     Cada item do rodapé do SideMenu é ícone em cima e rótulo embaixo. Medido em
+     10/09/2026, a partir da base: o ícone do SmartApps vai de 35px a 53px
+     (centro em 44) e o rótulo de 16px a 31px. Uma aba de 32px centrada no ícone
+     começa em 44 - 16 = 28 · fica na altura do ícone e acima do título.
+
+     O par de abas deixa de ser um bloco colado na base e passa a acompanhar os
+     dois itens do rodapé: esta com o SmartApps, a do seletor com o Onboarding.
+
+     O número depende do menu. Se entrar módulo novo, o vão encolhe e a
+     sobreposição volta · a saída estável, se isso acontecer, é colar as abas na
+     borda do menu (`left: 86px`) em vez da borda da janela. */
+  bottom: 28px;
+  z-index: 400;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  /* Mesma faixa vertical da barra aberta · ela vai de 16px a 48px da base, e a
+     aba ocupa exatamente isso, pra fechar/reabrir não deslocar o olho. */
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--sl-border-secondary);
+  border-left: 0;
+  border-radius: 0 var(--sl-radius-md) var(--sl-radius-md) 0;
+  background: var(--sl-bg-primary);
+  color: var(--sl-text-quaternary);
+  cursor: pointer;
+  opacity: 0.7;
+  transition: opacity 0.15s ease, color 0.15s ease,
+    width 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+  animation: devTabIn 0.17s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Recolhida · ponteiro fora da coluna do menu e a aba encolhe numa microaba.
+
+   **Encolhe, não some.** Sobram 4px colados na borda, sem ícone · o suficiente
+   pra dizer "tem algo aqui" e nada além disso. Sumir por completo apagava a
+   pista: quem não sabe que a ferramenta existe nunca vai levar o mouse até a
+   coluna pra descobrir.
+
+   Os 4px são geometria desta peça, não espaço do sistema · por isso número cru e
+   não `--sl-spacing-xs`, que por acaso vale o mesmo (invariante 18).
+
+   O ícone sai por opacidade e a aba tem `overflow: hidden`, senão ele vazaria
+   pra fora dos 4px enquanto a largura anima.
+
+   **`:hover` e `:focus-visible` devolvem a aba inteira**, por especificidade:
+   mirar nos 4px é o gesto de chamá-la de volta. */
+.reopenHandleTucked {
+  width: 4px;
+  /* A microaba precisa CONTRASTAR com o menu, senão ela não existe: clara sobre
+     o SideMenu branco dava razão de contraste 1.00 · literalmente invisível.
+
+     `--sl-text-primary` é o único token que inverte com o tema (escuro no claro,
+     claro no escuro) · o DS não tem um token de superfície invertida, e usar um
+     token de texto como fundo é o mais próximo disso.
+
+     A opacidade calibra o quanto ela pesa. 0.35 dá um cinza claro contra o menu:
+     o vinco aparece pra quem passa o olho pela borda e não puxa atenção de quem
+     está lendo a tela. É o mínimo sustentável · abaixo disso volta a virar a
+     ausência que a microaba existe pra evitar. */
+  background: var(--sl-text-primary);
+  border-color: transparent;
+  opacity: 0.35;
+}
+
+.reopenHandleTucked > * {
+  opacity: 0;
+}
+
+/* O ícone acompanha a largura · transição própria e mais curta, pra ele sumir
+   antes de a aba terminar de encolher e não parecer espremido. */
+.reopenHandle > * {
+  transition: opacity 0.12s ease;
+}
+
+/* Saída · a aba sai pela borda antes de a barra entrar, pra as duas não se
+   sobreporem no mesmo canto. Curta: é só o gatilho do movimento maior. */
+@keyframes devTabOut {
+  from {
+    opacity: 0.7;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(-100%);
+  }
+}
+
+.reopenHandleLeaving {
+  animation: devTabOut 0.12s ease-in forwards;
+  pointer-events: none;
+}
+
+/* Entrada · continua o movimento de onde a barra parou. Sem `fill-mode`
+   de propósito: terminada a animação o elemento volta às regras base, e o
+   hover (que muda largura e opacidade) volta a valer. */
+@keyframes devTabIn {
+  from {
+    opacity: 0;
+    transform: translateX(-100%);
+  }
+  to {
+    opacity: 0.7;
+    transform: translateX(0);
+  }
+}
+
+.reopenHandle:hover,
+.reopenHandle:focus-visible {
+  width: 32px;
+  color: var(--sl-text-secondary);
+  opacity: 1;
+}
+
+/* Quem pediu menos movimento não recebe o deslize · a barra some e a aba
+   aparece, sem trajeto. */
+@media (prefers-reduced-motion: reduce) {
+  .dockClosing,
+  .dock.dockOpening,
+  .reopenHandleLeaving {
+    animation-duration: 0.01ms;
+  }
+
+  .reopenHandle {
+    animation: none;
+  }
+
+  /* Quem pediu menos movimento continua tendo a aba recolhida · o que sai é o
+     deslize. Recolher só com opacidade deixaria um alvo invisível clicável na
+     borda, então o `translateX` fica e perde a transição. */
+  .reopenHandle,
+  .reopenHandleTucked {
+    transition: none;
+  }
 }

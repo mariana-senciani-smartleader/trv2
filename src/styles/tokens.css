@@ -66,11 +66,6 @@
   --sl-error-500: #f04438;
   --sl-error-600: #d92d20;
   --sl-error-700: #b42318;
-  /* Ponte pro DS 4.0 · o DropdownMenu pinta o item destrutivo com
-     var(--sl-text-error-primary), token que o ui-tokens linkado não emite (só o
-     legacy --sl-color-text-error-primary) · sem isto "Excluir" herda preto. É o
-     ÚNICO consumidor deste token no DS. Ver .sml-ui-pending/2026-06-03-legacy-tokens-dark-mode.md. */
-  --sl-text-error-primary: var(--sl-error-600);
 
   /* --- Colors: Warning (Orange) --- */
   --sl-warning-25: #fffcf5;
@@ -241,14 +236,6 @@
   --sl-radius-2xl: 16px;
   --sl-radius-3xl: 20px;
   --sl-radius-full: 9999px;
-
-  /* --- Shadows: Card elevation --- */
-  --sl-shadow-card:
-    0px 1px 2px rgba(16, 24, 40, 0.06),
-    0px 1px 3px rgba(16, 24, 40, 0.10);
-  --sl-shadow-card-hover:
-    0px 4px 8px -2px rgba(16, 24, 40, 0.10),
-    0px 2px 4px -2px rgba(16, 24, 40, 0.06);
 
   /* --- Layout --- */
   --sl-container-max-width: 1440px;
@@ -456,14 +443,6 @@
   --sl-superadmin-card-shadow-hover:
     0 1px 2px rgba(0, 0, 0, 0.5),
     0 16px 40px -12px rgba(0, 0, 0, 0.6);
-
-  /* --- Shadows: Card elevation (dark) --- */
-  --sl-shadow-card:
-    0px 1px 2px rgba(0, 0, 0, 0.30),
-    0px 1px 3px rgba(0, 0, 0, 0.40);
-  --sl-shadow-card-hover:
-    0px 4px 8px -2px rgba(0, 0, 0, 0.45),
-    0px 2px 4px -2px rgba(0, 0, 0, 0.30);
 
   /* Dark mode overrides --sl-sia-* aplicam-se via @smartleader/ui */
 }

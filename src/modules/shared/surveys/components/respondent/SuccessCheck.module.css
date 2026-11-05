@@ -1,0 +1,181 @@
+/*
+ * Check de sucesso animado · coreografia (≈1,4s, uma vez):
+ *   0ms     disco surge com pop (spring do padrão de modais)
+ *   120ms   contorno do círculo se desenha
+ *   480ms   check se traça
+ *   840ms   o check fecha: o selo pulsa, o halo expande e as faíscas saem
+ * Passa dos 400ms do princípio de `.nutshell/patterns/animations.md` de propósito:
+ * é o momento de comemoração da pesquisa, e não trava nada (o botão já responde).
+ *
+ * O estado base de cada peça é o FINAL · as animações só trazem o começo
+ * (`fill-mode: both`). Assim, sem animação ("reduzir movimento"), tudo já aparece pronto.
+ */
+
+/* 88px = selo de sucesso (geometria da peça, o viewBox do SVG). */
+.root {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 88px;
+  height: 88px;
+}
+
+.badge {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  animation: badgePulse 320ms cubic-bezier(0.34, 1.56, 0.64, 1) 840ms both;
+}
+
+.disc {
+  fill: var(--sl-success-50);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: discPop 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Começa no topo (12h) e fecha no sentido horário. */
+.ring {
+  fill: none;
+  stroke: var(--sl-success-500);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: rotate(-90deg);
+  animation: draw 520ms cubic-bezier(0.65, 0, 0.35, 1) 120ms both;
+}
+
+.check {
+  fill: none;
+  stroke: var(--sl-success-600);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: draw 380ms cubic-bezier(0.65, 0, 0.35, 1) 480ms both;
+}
+
+/* Halo · onda que sai do selo quando o check fecha e some. */
+.halo {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--sl-radius-full);
+  background: var(--sl-success-100);
+  opacity: 0;
+  animation: haloOut 700ms cubic-bezier(0.16, 1, 0.3, 1) 840ms both;
+}
+
+/* Faíscas · 8 pontos que saem do centro em raios e somem (verde do sucesso e um
+   dourado de "prêmio", alternados). */
+.sparks {
+  position: absolute;
+  inset: 0;
+}
+
+.spark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: var(--sl-radius-full);
+  background: var(--sl-success-500);
+  opacity: 0;
+  transform: rotate(var(--angle)) translateY(-64px) scale(0.4);
+  animation: sparkOut 720ms cubic-bezier(0.16, 1, 0.3, 1) 840ms both;
+}
+
+.spark:nth-child(even) {
+  width: 5px;
+  height: 5px;
+  margin: -2.5px 0 0 -2.5px;
+  background: var(--sl-warning-300);
+}
+
+.spark:nth-child(1) { --angle: 0deg; }
+.spark:nth-child(2) { --angle: 45deg; }
+.spark:nth-child(3) { --angle: 90deg; }
+.spark:nth-child(4) { --angle: 135deg; }
+.spark:nth-child(5) { --angle: 180deg; }
+.spark:nth-child(6) { --angle: 225deg; }
+.spark:nth-child(7) { --angle: 270deg; }
+.spark:nth-child(8) { --angle: 315deg; }
+
+@keyframes discPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes badgePulse {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes haloOut {
+  0% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+
+@keyframes sparkOut {
+  0% {
+    opacity: 0;
+    transform: rotate(var(--angle)) translateY(-36px) scale(1);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--angle)) translateY(-64px) scale(0.4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .badge,
+  .disc,
+  .ring,
+  .check,
+  .halo,
+  .spark {
+    animation: none;
+  }
+}

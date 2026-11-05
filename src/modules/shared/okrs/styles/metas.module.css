@@ -1,0 +1,154 @@
+.body {
+  max-width: var(--sl-container-max-width);
+  margin: 0 auto;
+  padding-top: var(--sl-spacing-xl);
+  padding-bottom: var(--sl-spacing-5xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-2xl);
+}
+
+/* Painel do conteúdo do módulo OKR · reproduz o `.panel` do SubHeader que
+   envolvia o conteúdo quando OKR vivia dentro de Metas. Sem ele, os cards
+   internos flutuavam sobre o cinza do shell e apareciam "respiros" entre as
+   seções. Radius completo pois aqui não está conectado a uma linha de abas. */
+.okrsPanel {
+  background-color: var(--sl-bg-primary);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+  padding: var(--sl-spacing-3xl);
+}
+
+/* Banner full-width · margens negativas escapam o padding (4xl = 32px) do
+   `.content` do AppShell · cobre lateral E topo, então o banner cola no
+   TopMenu sem gap. Mesmo trick do hero do `ModuleHeader`.
+   `margin-bottom: 4xl` cancela o `margin-top: -4xl` do hero do ModuleHeader
+   (`_hero_*` no DS) · sem isso o hero sobe 32px e cola o título "Desempenho"
+   embaixo da barra. Com o cancelamento, o `padding-top: 3xl` do hero vira o
+   respiro até o título. `z-index: 1` faz o banner pintar por cima do hero
+   (bg branco) pra o cinza do `padding-bottom` aparecer. */
+/* Wrapper que faz o Alert full-width cruzar o container (escapa o padding 4xl do
+   ancestral, faixa de borda a borda no topo). O visual da faixa · fundo, borda,
+   ícone, padding interno · vem do componente Alert do @smartleader/ui. */
+.cycleClosedBanner {
+  position: relative;
+  z-index: 1;
+  margin: calc(-1 * var(--sl-spacing-4xl)) calc(-1 * var(--sl-spacing-4xl)) var(--sl-spacing-4xl);
+}
+
+/* Faixa de ciclo em standby (início futuro · Cen. 17/18) · mesma régua full-width da
+   faixa de encerrado, com visual informativo (não é aviso de erro). */
+.cycleStandbyBanner {
+  position: relative;
+  z-index: 1;
+  margin: calc(-1 * var(--sl-spacing-4xl)) calc(-1 * var(--sl-spacing-4xl)) var(--sl-spacing-4xl);
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  padding: var(--sl-spacing-lg) var(--sl-spacing-xl);
+  background-color: var(--sl-bg-secondary);
+  border-bottom: 1px solid var(--sl-border-secondary);
+}
+
+.cycleStandbyIcon {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--sl-brand-600);
+}
+
+.cycleStandbyText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xxs);
+}
+
+.cycleStandbyTitle {
+  font-size: var(--sl-text-sm);
+  font-weight: 600;
+  color: var(--sl-text-primary);
+}
+
+.cycleStandbySubtitle {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-secondary);
+}
+
+/* Controles do módulo (seletor de versão, sub-seletor de líder, settings v2) ·
+   viviam na prop `actions` do ModuleHeader, mas o ModuleHeader novo do DS só
+   renderiza `actions` junto da linha de busca. Como o módulo OKR não tem busca,
+   sobrepomos os controles no canto superior direito do hero · alinhados ao
+   título (top = padding-top 3xl do hero) e à borda direita do conteúdo
+   (container max-width centralizado, igual ao .heroContent do ModuleHeader). */
+.headerWrap {
+  position: relative;
+}
+
+.heroToolbar {
+  position: absolute;
+  top: var(--sl-spacing-3xl);
+  left: 0;
+  right: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.heroToolbarInner {
+  width: 100%;
+  max-width: var(--sl-container-max-width);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.heroToolbarInner > * {
+  pointer-events: auto;
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  flex-wrap: nowrap;
+}
+
+/* Seletor de ponto de vista · o conjunto de opções muda com o perfil, e o popover
+   do Select herda a largura DAQUI, e tanto o trigger (que divide a linha com o
+   chevron) quanto cada opção (que reserva a coluna do check mesmo desmarcada)
+   saem menores que ela · então é esta medida que decide se o rótulo trunca no
+   trigger ou quebra em duas linhas na lista. 220px é medido no maior rótulo,
+   "Administrador comum" (146px de texto). Com os 140px anteriores, dimensionados
+   para "Líder de Time", ele fazia as duas coisas. */
+.viewSelectWrap {
+  width: 220px;
+  flex-shrink: 0;
+}
+
+.headerActions > button {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+@keyframes metasToastEnter {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 768px) {
+  .body {
+    padding-left: var(--sl-spacing-xl);
+    padding-right: var(--sl-spacing-xl);
+    gap: var(--sl-spacing-xl);
+  }
+
+  .cycleClosedBanner,
+  .cycleStandbyBanner {
+    margin: calc(-1 * var(--sl-spacing-xl)) calc(-1 * var(--sl-spacing-xl)) 0;
+  }
+}

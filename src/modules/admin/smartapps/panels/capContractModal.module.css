@@ -126,6 +126,165 @@
   gap: var(--sl-spacing-md);
 }
 
+.packageListTwoCols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.packageListTwoCols .packageTopRow {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+/* Variante tabela · linhas selecionáveis com colunas alinhadas (faixas de assinatura) */
+.stepTable {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-lg);
+  overflow: hidden;
+  font-family: var(--sl-font-family-body);
+}
+
+.stepHead,
+.stepRow {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
+}
+
+.stepHead {
+  background-color: var(--sl-bg-secondary);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-tertiary);
+}
+
+.stepRow {
+  /* Altura do selo de desconto reservada · todas as linhas ficam iguais */
+  min-height: 48px;
+  width: 100%;
+  border: 0;
+  border-top: 1px solid var(--sl-border-secondary);
+  background-color: var(--sl-bg-primary);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.stepRow:hover {
+  background-color: var(--sl-bg-secondary);
+}
+
+.stepRow:focus-visible {
+  outline: 2px solid var(--sl-brand-500);
+  outline-offset: -2px;
+}
+
+.stepRowSelected,
+.stepRowSelected:hover {
+  background-color: var(--sl-brand-25);
+}
+
+.stepRow .packageRadio {
+  width: 16px;
+  height: 16px;
+  margin-top: 0;
+}
+
+.stepRow .packageRadioDot {
+  width: 6px;
+  height: 6px;
+}
+
+.stepRowSelected .packageRadio {
+  border-color: var(--sl-brand-600);
+}
+
+.stepName {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px var(--sl-spacing-sm);
+  min-width: 0;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-primary);
+}
+
+.stepHint {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+}
+
+.stepDetail {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.stepPrice {
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.stepPrice small {
+  margin-left: 2px;
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-regular);
+  color: var(--sl-text-tertiary);
+}
+
+.stepAlignEnd {
+  justify-content: flex-end;
+  text-align: right;
+}
+
+.footnote {
+  margin: var(--sl-spacing-md) 0 0;
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+}
+
+@media (max-width: 480px) {
+  .stepHead,
+  .stepRow {
+    grid-template-columns: 16px minmax(0, 1fr) auto;
+    gap: var(--sl-spacing-sm) var(--sl-spacing-md);
+  }
+
+  .stepHead span:nth-child(3),
+  .stepRow .stepDetail {
+    grid-column: 2;
+    justify-content: flex-start;
+  }
+
+  .stepHead span:nth-child(3) {
+    display: none;
+  }
+
+  .stepRow .stepPrice {
+    grid-column: 3;
+    grid-row: 1;
+  }
+}
+
+@media (max-width: 640px) {
+  .packageListTwoCols {
+    grid-template-columns: 1fr;
+  }
+}
+
 .packageCard {
   display: flex;
   align-items: flex-start;

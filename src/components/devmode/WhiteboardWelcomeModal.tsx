@@ -4,7 +4,7 @@ import { useProfile } from '../../hooks/useProfile';
 import { useDevMode } from '../../hooks/useDevMode';
 import styles from './WhiteboardWelcomeModal.module.css';
 
-import type { ProfileRole } from '../../contexts/ProfileContext';
+type ProfileRole = 'superadmin' | 'admin' | 'leader' | 'collaborator';
 type Step = 'welcome' | 'select';
 
 interface ProfileOption {
@@ -18,7 +18,6 @@ interface ProfileOption {
 const PROFILES: ProfileOption[] = [
   { id: 'superadmin', label: 'Super Admin', description: 'Operação interna Smartleader', icon: Crown, iconClass: styles.profileCardIconSuperadmin },
   { id: 'admin', label: 'Administrador', description: 'Acesso completo ao sistema', icon: Shield, iconClass: styles.profileCardIconAdmin },
-  { id: 'admin-unit', label: 'Administrador comum', description: 'Administra apenas a própria unidade', icon: Shield, iconClass: styles.profileCardIconAdmin },
   { id: 'leader', label: 'Líder', description: 'Gestão de equipe e metas', icon: Users, iconClass: styles.profileCardIconLeader },
   { id: 'collaborator', label: 'Colaborador', description: 'Visão individual e tarefas', icon: User, iconClass: styles.profileCardIconCollab },
 ];

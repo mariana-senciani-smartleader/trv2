@@ -795,7 +795,7 @@ Mapping dos componentes shadcn usados na V4 para equivalentes Nutshell. Itens ma
 
 ### Componentes a definitivamente construir do zero (custom do módulo)
 
-Pertencem a `src/modules/shared/metas/components/`:
+Pertencem a `src/modules/shared/okrs/components/`:
 
 - `CycleClosedBanner`
 - `CycleProgressRing` (SVG)
@@ -1037,7 +1037,7 @@ src/lib/avatars.ts                → getAvatarUrl + getManagerForKr (utility)
 
 Heverton revisa as decisões em §13 (e qualquer ponto adicional). Quando alinhado, arrancar **Fase 1 · Scaffold + lógica pura**:
 
-1. Criar estrutura de pastas `src/modules/shared/metas/`
+1. Criar estrutura de pastas `src/modules/shared/okrs/`
 2. Portar types + funções puras
 3. Criar `MetasContext.ts` + `MetasProvider.tsx` + `useMetas.ts` (split obrigatório)
 4. Registrar Provider em `main.tsx`

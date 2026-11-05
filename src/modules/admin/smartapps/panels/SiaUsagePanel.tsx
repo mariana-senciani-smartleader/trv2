@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowUpRight, CalendarRange, Plus } from 'lucide-react';
+import { ArrowUpRight, CalendarRange, Plus, Search, Trash2, UserPlus } from 'lucide-react';
 import {
   Alert,
   Badge,
@@ -8,14 +8,20 @@ import {
   Checkbox,
   HelpIcon,
   Input,
+  Pagination,
   ProgressBar,
   SegmentedControl,
   Select,
+  SemicircleGauge,
+  StackedProgressBar,
   Table,
 } from '@smartleader/ui';
-import type { SiaCreditPlan, SiaLedgerEntry, SiaUsageData, SiaUserUsage } from '../data';
+import type { SiaCreditPlan, SiaDistributionMode, SiaLedgerEntry, SiaUsageData, SiaUserUsage } from '../data';
 import { formatBRL, formatNumber } from '../format';
-import { SIA_ACTIONS, SIA_CREDIT_PACKS, planMonthlyTotal, upgradeSuggestion } from '../sia/plans';
+import { SIA_ACTIONS, SIA_ALERT_THRESHOLDS, SIA_CREDIT_PACKS, nextSiaStep, siaMonthlyCredits, siaUsagePrice, upgradeSuggestion } from '../sia/plans';
+import { SIA_COMPANY_PEOPLE, SIA_MOCK_TODAY } from '../sia/mock';
+import PeoplePickerModal from './PeoplePickerModal';
+import { useMediaQuery } from '../useMediaQuery';
 import sharedStyles from './usagePanel.module.css';
 import styles from './siaUsagePanel.module.css';
 
@@ -35,11 +41,19 @@ interface SiaUsagePanelProps {
   ledger: SiaLedgerEntry[];
   onUsageChange: (usage: SiaUsageData) => void;
   onBuyPacks: () => void;
-  onUpgrade: () => void;
+  /** Abre a contratação do Pro com a faixa pré-selecionada. */
+  onChooseCredits: (credits: number) => void;
 }
 
-function formatDate(iso: string) {
-  return new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+const DAY_MS = 24 * 60 * 60 * 1000;
+const PAGE_SIZE = 10;
+const DISTRIBUTION_OPTIONS: { value: SiaDistributionMode; label: string }[] = [
+  { value: 'auto', label: 'Piloto automático' },
+  { value: 'per-user', label: 'Controle por usuário' },
+];
+
+function formatDate(iso: string, withYear = false) {
+  return new Date(iso).toLocaleDateString('pt-BR', withYear ? { day: '2-digit', month: '2-digit', year: 'numeric' } : { day: '2-digit', month: '2-digit' });
 }
 
 function formatShortDate(iso: string) {
@@ -77,21 +91,70 @@ function summarize(ledger: SiaLedgerEntry[]) {
   };
 }
 
-export default function SiaUsagePanel({ plan, usage, ledger, onUsageChange, onBuyPacks, onUpgrade }: SiaUsagePanelProps) {
+export default function SiaUsagePanel({ plan, usage, ledger, onUsageChange, onBuyPacks, onChooseCredits }: SiaUsagePanelProps) {
   const [period, setPeriod] = useState<ActivityPeriod>('cycle');
-  const [showAllUsers, setShowAllUsers] = useState(false);
+  const narrow = useMediaQuery('(max-width: 640px)');
+  const [userPage, setUserPage] = useState(1);
+  const [userQuery, setUserQuery] = useState('');
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [now] = useState(() => new Date(SIA_MOCK_TODAY).getTime());
 
-  /* Cota individual · cada usuário tem a própria cota; quem esgota usa a reserva de recargas. */
-  const quota = plan.creditsPerSeat;
-  const users = [...usage.perUser].sort((a, b) => (b.used + b.fromPack) - (a.used + a.fromPack));
-  const exhausted = users.filter((u) => u.used >= u.quota && u.quota > 0);
-  const near = users.filter((u) => u.quota > 0 && u.used / u.quota >= 0.8 && u.used < u.quota);
-  const packLeft = Math.max(0, usage.packCredits - usage.packUsed);
-  const onPack = exhausted.filter((u) => u.fromPack > 0).length;
-  const monthly = planMonthlyTotal(plan, usage.seatsEnabled);
+  /* Saldo da empresa · plano do mês + recargas. */
+  const total = usage.planCredits + usage.packCredits;
+  const used = usage.usedFromPlan + usage.usedFromPack;
+  const remaining = Math.max(0, total - used);
+  const pct = total > 0 ? Math.min(100, (used / total) * 100) : 0;
+  const reached = SIA_ALERT_THRESHOLDS.filter((t) => pct >= t);
+  const highest = reached[reached.length - 1];
   const suggestion = upgradeSuggestion(plan, usage);
-  const nextExtra = suggestion ? planMonthlyTotal(suggestion.next, usage.seatsEnabled) - monthly : 0;
-  const visibleUsers = showAllUsers ? users : users.slice(0, 8);
+  const annual = usage.period === 'annual';
+  const monthly = siaUsagePrice(plan, usage);
+  const renewal = formatDate(usage.renewsAt, annual);
+  const isFree = plan.monthlyPrice === 0;
+  const nextStep = nextSiaStep(siaMonthlyCredits(usage));
+
+  /* Previsão de fim de saldo · média diária do ciclo. */
+  const elapsedDays = Math.max(1, Math.round((now - new Date(usage.cycleStart).getTime()) / DAY_MS));
+  const perDay = used / elapsedDays;
+  const daysLeft = perDay > 0 ? remaining / perDay : Infinity;
+  const endsAt = Number.isFinite(daysLeft) ? new Date(now + daysLeft * DAY_MS) : null;
+  const renewsAt = new Date(usage.renewsAt);
+  const lastsUntilRenewal = !endsAt || endsAt >= renewsAt;
+
+  /* Distribuição · piloto automático (todos usam o saldo) ou controle por usuário. */
+  /* Controle por usuário é do Pro · o Básico fica sempre no piloto automático. */
+  const canControl = plan.caps.canBuyPacks;
+  const mode = canControl ? usage.distribution.mode : 'auto';
+  const users = [...usage.perUser].sort((a, b) => b.used - a.used);
+  const q = userQuery.trim().toLowerCase();
+  const filteredUsers = q ? users.filter((u) => u.userName.toLowerCase().includes(q)) : users;
+  const totalPages = Math.max(1, Math.ceil(filteredUsers.length / PAGE_SIZE));
+  const currentPage = Math.min(userPage, totalPages);
+  const visibleUsers = filteredUsers.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+  const limitOf = (u: SiaUserUsage) => Math.min(u.limit ?? usage.distribution.defaultLimit, total);
+  const enabledUsers = usage.perUser.filter((u) => u.enabled);
+  const limitsTotal = enabledUsers.reduce((sum, u) => sum + limitOf(u), 0);
+  const atLimit = enabledUsers.filter((u) => u.used >= limitOf(u)).length;
+
+  /* Limite por pessoa nunca passa do saldo do ciclo (plano + recarga) · ninguém gasta o que a empresa não tem. */
+  const clampLimit = (raw: string) => Math.min(total, Math.max(0, Math.floor(Number(raw) || 0)));
+
+  /* Adicionar pessoas · entram habilitadas, sem uso e com o limite padrão. */
+  function addUsers(names: string[]) {
+    onUsageChange({
+      ...usage,
+      perUser: [...usage.perUser, ...names.map((userName) => ({ userName, used: 0, enabled: true, limit: null }))],
+    });
+  }
+
+  /* Remover tira a pessoa da SIA · o que ela já usou no ciclo continua no saldo. */
+  function removeUser(userName: string) {
+    onUsageChange({ ...usage, perUser: usage.perUser.filter((u) => u.userName !== userName) });
+  }
+
+  function updateUser(userName: string, patch: Partial<SiaUserUsage>) {
+    onUsageChange({ ...usage, perUser: usage.perUser.map((u) => (u.userName === userName ? { ...u, ...patch } : u)) });
+  }
 
   const activity = summarize(ledger);
   const periodSeries = period === 'cycle'
@@ -109,36 +172,29 @@ export default function SiaUsagePanel({ plan, usage, ledger, onUsageChange, onBu
         <Alert
           color="brand"
           size="floating"
-          title={`O ${suggestion.next.name} vale mais a pena para o seu uso`}
-          description={suggestion.reason === 'spend'
-            ? `As recargas deste mês já passam do que custaria o ${suggestion.next.name} para ${formatNumber(usage.seatsEnabled)} usuários (mais ${formatBRL(nextExtra)} por mês), com ${formatNumber(suggestion.next.creditsPerSeat ?? 0)} créditos por usuário.`
-            : plan.pricePerSeat === 0
-              ? `Muitos usuários esgotaram a cota do ${plan.name} nos últimos 2 meses. No ${suggestion.next.name}, quem esgotar a cota continua com a reserva de recargas, e o time ganha todos os recursos de IA da SIA (${formatBRL(nextExtra)} por mês para ${formatNumber(usage.seatsEnabled)} usuários).`
-              : `Muitos usuários esgotaram a cota do ${plan.name} nos últimos 2 meses. No ${suggestion.next.name}, cada usuário tem ${formatNumber(suggestion.next.creditsPerSeat ?? 0)} ${suggestion.next.creditsPerSeat === 1 ? 'crédito' : 'créditos'} por mês (mais ${formatBRL(nextExtra)} por mês para ${formatNumber(usage.seatsEnabled)} usuários).`}
-          actions={<Button size="sm" variant="primary" onClick={onUpgrade}>Ver o {suggestion.next.name}</Button>}
+          title={isFree ? 'A empresa já usa mais que o Básico' : `A faixa de ${formatNumber(suggestion.step.credits)} créditos vale mais a pena`}
+          description={isFree
+            ? `O saldo do Básico acabou nos últimos 2 meses. No Pro, ${formatNumber(suggestion.step.credits)} créditos por mês saem por ${formatBRL(suggestion.step.price)}, com todos os recursos de IA da SIA.`
+            : suggestion.reason === 'spend'
+              ? `As recargas deste mês já passam da diferença para ${formatNumber(suggestion.step.credits)} créditos por mês (${formatBRL(suggestion.step.price)}), que sai a ${formatBRL(suggestion.step.perCredit)} por crédito.`
+              : `O saldo do plano acabou nos últimos 2 meses. Com ${formatNumber(suggestion.step.credits)} créditos por mês (${formatBRL(suggestion.step.price)}), o crédito sai a ${formatBRL(suggestion.step.perCredit)}.`}
+          actions={<Button size="sm" variant="primary" onClick={() => onChooseCredits(suggestion.step.credits)}>Ver {formatNumber(suggestion.step.credits)} créditos</Button>}
         />
       )}
 
-      {exhausted.length > 0 ? (
+      {highest !== undefined && (
         <Alert
-          color={packLeft > 0 ? 'warning' : 'error'}
+          color={highest === 100 ? 'error' : highest === 80 ? 'warning' : 'gray'}
           size="floating"
-          title={`${formatNumber(exhausted.length)} ${exhausted.length === 1 ? 'usuário esgotou' : 'usuários esgotaram'} a cota do mês`}
-          description={packLeft > 0
-            ? `Eles continuam usando a SIA com a reserva de recargas da empresa (restam ${formatNumber(packLeft)} créditos). Os demais usuários não são afetados.`
-            : plan.caps.canBuyPacks
-              ? 'Sem reserva de recargas, as ações ficam bloqueadas só para essas pessoas até a renovação. Os demais usuários não são afetados.'
-              : 'As ações ficam bloqueadas só para essas pessoas até a renovação. Nos planos pagos, quem esgota a cota usa a reserva de recargas.'}
+          title={highest === 100 ? 'Saldo de créditos esgotado' : `Sua empresa já usou ${Math.floor(pct)}% do saldo`}
+          description={highest === 100
+            ? (plan.caps.canBuyPacks
+              ? 'As ações da SIA ficam bloqueadas até uma recarga, a troca de faixa ou a renovação do plano.'
+              : 'As ações da SIA ficam bloqueadas até a renovação. No Pro, você escolhe quantos créditos usar.')
+            : `Restam ${formatNumber(remaining)} créditos até ${renewal}. O admin recebe este aviso por e-mail e notificação.`}
           actions={plan.caps.canBuyPacks
             ? <Button size="sm" variant="secondary" onClick={onBuyPacks}>Comprar recarga</Button>
-            : <Button size="sm" variant="secondary" onClick={onUpgrade}>Fazer upgrade</Button>}
-        />
-      ) : near.length > 0 && (
-        <Alert
-          color="gray"
-          size="floating"
-          title={`${formatNumber(near.length)} ${near.length === 1 ? 'usuário já usou' : 'usuários já usaram'} 80% da cota`}
-          description="O admin recebe este aviso por e-mail e notificação. Cada usuário tem a própria cota, então os demais não são afetados."
+            : <Button size="sm" variant="secondary" onClick={() => onChooseCredits(suggestion?.step.credits ?? nextStep?.credits ?? usage.planCredits)}>Conhecer o Pro</Button>}
         />
       )}
 
@@ -150,15 +206,20 @@ export default function SiaUsagePanel({ plan, usage, ledger, onUsageChange, onBu
         <div className={styles.planText}>
           <span className={styles.planName}>Plano {plan.name}</span>
           <span className={styles.planMeta}>
-            {quota === null ? 'cota sob medida' : `${formatNumber(quota)} créditos por usuário/mês`} ·{' '}
-            {formatNumber(usage.seatsEnabled)} usuários habilitados
-            {plan.pricePerSeat ? ` · ${formatBRL(monthly)}/mês` : ''} · renova em {formatDate(usage.renewsAt)}
+            {annual
+              ? `${formatNumber(usage.planCredits)} créditos no ano para a empresa, para usar como quiser`
+              : `${formatNumber(usage.planCredits)} créditos por mês para a empresa`}
+            {monthly ? ` · ${formatBRL(monthly)}/mês${annual ? ' (anual)' : ''}` : ''} · renova em {renewal}
           </span>
         </div>
         <div className={styles.planActions}>
-          {plan.id !== 'enterprise' && (
-            <Button variant="secondary" iconLeading={<ArrowUpRight size={16} strokeWidth={2} />} onClick={onUpgrade}>
-              Fazer upgrade
+          {!plan.contact && (
+            <Button
+              variant="secondary"
+              iconLeading={<ArrowUpRight size={16} strokeWidth={2} />}
+              onClick={() => onChooseCredits(suggestion?.step.credits ?? nextStep?.credits ?? usage.planCredits)}
+            >
+              {isFree ? 'Conhecer o Pro' : 'Mudar quantidade'}
             </Button>
           )}
           {plan.caps.canBuyPacks && (
@@ -169,85 +230,245 @@ export default function SiaUsagePanel({ plan, usage, ledger, onUsageChange, onBu
         </div>
       </div>
 
-      {/* Cota por usuário · KPIs + tabela */}
-      <section className={styles.activity} aria-labelledby="sia-quota-title">
+      {/* Saldo · gauge + composição plano x recarga + previsão */}
+      <div className={styles.balanceGrid}>
+        <section className={sharedStyles.kpiCard}>
+          <span className={sharedStyles.kpiLabel}>{annual ? 'Saldo da empresa no ano' : 'Saldo da empresa no mês'}</span>
+          <SemicircleGauge
+            value={pct}
+            size={220}
+            strokeWidth={22}
+            trackColor="var(--sl-bg-secondary)"
+            thresholds={[
+              { from: 0, to: 80, color: 'var(--sl-brand-500)' },
+              { from: 80, to: 100, color: 'var(--sl-warning-500)' },
+              { from: 100, to: 101, color: 'var(--sl-error-500)' },
+            ]}
+            centerValue={formatNumber(remaining)}
+            subtitle={`${remaining === 1 ? 'crédito disponível' : 'créditos disponíveis'} de ${formatNumber(total)}`}
+            fillLabel="Usado"
+            trackLabel="Disponível"
+            formatHoverValue={(v) => `${Math.round(v)}%`}
+            ariaLabel={`${Math.round(pct)}% do saldo usado`}
+          />
+        </section>
+
+        <section className={`${sharedStyles.kpiCard} ${styles.balanceDetail}`}>
+          <span className={sharedStyles.kpiLabel}>Plano e recarga</span>
+          <StackedProgressBar
+            height={12}
+            formatValue={formatNumber}
+            ariaLabel="Composição do saldo"
+            segments={[
+              { name: 'Plano usado', value: usage.usedFromPlan, color: 'var(--sl-brand-600)' },
+              { name: 'Recarga usada', value: usage.usedFromPack, color: 'var(--sl-brand-300)' },
+              { name: 'Plano disponível', value: Math.max(0, usage.planCredits - usage.usedFromPlan), color: 'var(--sl-gray-200)' },
+              { name: 'Recarga disponível', value: Math.max(0, usage.packCredits - usage.usedFromPack), color: 'var(--sl-gray-300)' },
+            ]}
+          />
+          <dl className={styles.balanceFacts}>
+            <div><dt>Plano</dt><dd>{formatNumber(usage.usedFromPlan)} de {formatNumber(usage.planCredits)}</dd></div>
+            <div><dt>Recarga</dt><dd>{formatNumber(usage.usedFromPack)} de {formatNumber(usage.packCredits)}</dd></div>
+            <div><dt>Média por dia</dt><dd>{formatNumber(Math.round(perDay * 10) / 10)} {Math.round(perDay * 10) / 10 === 1 ? 'crédito' : 'créditos'}</dd></div>
+          </dl>
+          <p className={styles.forecast}>
+            {lastsUntilRenewal || !endsAt
+              ? `No ritmo atual, o saldo dura até a renovação em ${renewal}.`
+              : `No ritmo atual, o saldo acaba por volta de ${formatDate(endsAt.toISOString(), annual)}, ${Math.ceil((renewsAt.getTime() - endsAt.getTime()) / DAY_MS)} dias antes da renovação.`}
+          </p>
+          <div className={styles.alertBadges} aria-label="Alertas ao admin">
+            <span className={styles.alertBadgesLabel}>Alertas ao admin</span>
+            {SIA_ALERT_THRESHOLDS.map((t) => (
+              <Badge key={t} size="sm" color={reached.includes(t) ? (t === 100 ? 'error' : t === 80 ? 'warning' : 'brand') : 'gray'}>
+                {t}%
+              </Badge>
+            ))}
+          </div>
+        </section>
+      </div>
+
+      {/* Distribuição dos créditos · piloto automático ou controle por usuário */}
+      <section className={styles.activity} aria-labelledby="sia-distribution-title">
         <header className={styles.activityHead}>
           <div>
-            <h3 id="sia-quota-title" className={styles.activityTitle}>Cota por usuário</h3>
+            <h3 id="sia-distribution-title" className={styles.activityTitle}>Distribuição dos créditos</h3>
             <p className={styles.activitySubtitle}>
-              Cada usuário tem a própria cota do mês. Quem usa mais não consome os créditos dos colegas.
+              {mode === 'per-user'
+                ? `Controle por usuário: só quem está habilitado usa a SIA, até o limite ${annual ? 'do ano' : 'do mês'} de cada pessoa.`
+                : canControl
+                  ? 'Piloto automático: todos os usuários usam o saldo da empresa, sem limite individual.'
+                  : 'Piloto automático: todos os usuários usam o saldo da empresa. No Pro, você também pode escolher quem usa e limitar cada pessoa.'}
             </p>
           </div>
+          {canControl && (
+            <SegmentedControl<SiaDistributionMode>
+              ariaLabel="Modo de distribuição dos créditos"
+              value={mode}
+              onChange={(next) => onUsageChange({ ...usage, distribution: { ...usage.distribution, mode: next } })}
+              options={DISTRIBUTION_OPTIONS}
+            />
+          )}
         </header>
 
-        <div className={styles.activityKpis}>
-          <div className={styles.activityKpi}>
-            <span className={styles.activityKpiLabel}>Usuários habilitados</span>
-            <strong className={styles.activityKpiValue}>{formatNumber(usage.seatsEnabled)}</strong>
-            <span className={styles.activityKpiSub}>
-              {plan.minSeats > usage.seatsEnabled ? `cobrados ${plan.minSeats} (mínimo)` : 'cobrados por usuário'}
-            </span>
+        {mode === 'per-user' && (
+          <div className={styles.distributionControls}>
+            <Input
+              id="sia-default-limit"
+              type="number"
+              inputMode="numeric"
+              min={0}
+              max={total}
+              label={annual ? 'Limite padrão por pessoa (créditos no ano)' : 'Limite padrão por pessoa (créditos por mês)'}
+              hint={`Vale para quem não tem um limite próprio · máximo de ${formatNumber(total)}, o saldo do ${annual ? 'ano' : 'mês'}`}
+              value={String(Math.min(usage.distribution.defaultLimit, total))}
+              onChange={(e) => onUsageChange({
+                ...usage,
+                distribution: { ...usage.distribution, defaultLimit: clampLimit(e.target.value) },
+              })}
+            />
+            <dl className={styles.distributionFacts}>
+              <div><dt>Habilitados</dt><dd>{formatNumber(enabledUsers.length)} de {formatNumber(usage.perUser.length)}</dd></div>
+              <div><dt>No limite</dt><dd>{formatNumber(atLimit)}</dd></div>
+              <div><dt>Soma dos limites</dt><dd>{formatNumber(limitsTotal)} de {formatNumber(total)} créditos</dd></div>
+            </dl>
+            {limitsTotal > total && (
+              <p className={styles.distributionNote}>
+                A soma dos limites passa do saldo. Tudo bem: os limites são um teto por pessoa e o saldo da empresa continua valendo para todos.
+              </p>
+            )}
           </div>
-          <div className={styles.activityKpi}>
-            <span className={styles.activityKpiLabel}>Perto do limite</span>
-            <strong className={styles.activityKpiValue}>{formatNumber(near.length)}</strong>
-            <span className={styles.activityKpiSub}>usaram 80% ou mais da cota</span>
-          </div>
-          <div className={styles.activityKpi}>
-            <span className={styles.activityKpiLabel}>Cota esgotada</span>
-            <strong className={`${styles.activityKpiValue} ${exhausted.length > 0 ? styles.isWarning : ''}`}>{formatNumber(exhausted.length)}</strong>
-            <span className={styles.activityKpiSub}>{packLeft > 0 ? `${formatNumber(onPack)} usando a reserva de recargas` : 'sem reserva disponível'}</span>
-          </div>
-          <div className={styles.activityKpi}>
-            <span className={styles.activityKpiLabel}>Reserva de recargas</span>
-            <strong className={`${styles.activityKpiValue} ${styles.isBrand}`}>{formatNumber(packLeft)}</strong>
-            <span className={styles.activityKpiSub}>
-              {plan.caps.canBuyPacks ? `créditos restantes de ${formatNumber(usage.packCredits)}` : 'disponível nos planos pagos'}
-            </span>
-          </div>
+        )}
+
+        <div className={styles.usersToolbar}>
+          <Input
+            size="sm"
+            type="search"
+            aria-label="Buscar usuário"
+            placeholder="Buscar usuário"
+            iconLeading={<Search size={16} strokeWidth={2} />}
+            value={userQuery}
+            onChange={(e) => { setUserQuery(e.target.value); setUserPage(1); }}
+            className={styles.usersSearch}
+          />
+          {mode === 'per-user' && (
+            <Button size="sm" variant="secondary" iconLeading={<UserPlus size={16} strokeWidth={2} />} onClick={() => setPickerOpen(true)}>
+              Adicionar pessoas
+            </Button>
+          )}
         </div>
 
         <Table<SiaUserUsage>
           rowKey="userName"
           data={visibleUsers}
-          columns={[
-            { key: 'user', header: 'Usuário', render: (u) => <strong className={styles.userName}>{u.userName}</strong> },
-            {
-              key: 'quota',
-              header: 'Cota do mês',
-              width: '40%',
-              render: (u) => (
-                <span className={styles.share}>
-                  <ProgressBar size="sm" value={u.used} max={Math.max(1, u.quota)} label={`${u.used} de ${u.quota} créditos`} className={styles.shareBar} />
-                  <span className={styles.shareValue}>{formatNumber(u.used)} de {formatNumber(u.quota)}</span>
-                </span>
-              ),
-            },
-            { key: 'pack', header: 'Da reserva', align: 'right', render: (u) => (u.fromPack > 0 ? `${formatNumber(u.fromPack)} créditos` : '0') },
-            {
-              key: 'status',
-              header: 'Status',
-              render: (u) => {
-                if (u.quota > 0 && u.used >= u.quota) {
-                  if (u.fromPack > 0) return <Badge size="sm" color="warning">Usando a reserva</Badge>;
-                  return packLeft > 0
-                    ? <Badge size="sm" color="warning">Cota completa</Badge>
-                    : <Badge size="sm" color="error">Cota esgotada</Badge>;
-                }
-                if (u.quota > 0 && u.used / u.quota >= 0.8) return <Badge size="sm" color="warning">Perto do limite</Badge>;
-                if (u.used === 0) return <Badge size="sm" color="gray">Sem uso</Badge>;
-                return <Badge size="sm" color="success">Dentro da cota</Badge>;
-              },
-            },
-          ]}
+          columns={mode === 'auto'
+            ? [
+                { key: 'user', header: 'Usuário', render: (u) => <strong className={styles.userName}>{u.userName}</strong> },
+                {
+                  key: 'share',
+                  header: 'Parte do consumo',
+                  width: '45%',
+                  render: (u) => (
+                    <span className={styles.share}>
+                      <ProgressBar size="sm" value={u.used} max={Math.max(1, used)} label={`${u.used} de ${used} créditos`} className={styles.shareBar} />
+                      <span className={styles.shareValue}>{share(u.used, used)}%</span>
+                    </span>
+                  ),
+                },
+                { key: 'used', header: 'Créditos usados', align: 'right', render: (u) => formatNumber(u.used) },
+              ]
+            : [
+                { key: 'user', header: 'Usuário', render: (u) => <strong className={styles.userName}>{u.userName}</strong> },
+                {
+                  key: 'enabled',
+                  header: 'Pode usar',
+                  render: (u) => (
+                    <Checkbox
+                      checked={u.enabled}
+                      aria-label={`${u.userName} pode usar a SIA`}
+                      onChange={(enabled) => updateUser(u.userName, { enabled })}
+                    />
+                  ),
+                },
+                {
+                  key: 'limit',
+                  header: annual ? 'Limite do ano' : 'Limite do mês',
+                  render: (u) => (
+                    <Input
+                      size="sm"
+                      type="number"
+                      inputMode="numeric"
+                      min={0}
+                      max={total}
+                      aria-label={`Limite de ${u.userName}`}
+                      placeholder={String(Math.min(usage.distribution.defaultLimit, total))}
+                      disabled={!u.enabled}
+                      value={u.limit === null ? '' : String(u.limit)}
+                      onChange={(e) => updateUser(u.userName, {
+                        limit: e.target.value === '' ? null : clampLimit(e.target.value),
+                      })}
+                      className={styles.limitInput}
+                    />
+                  ),
+                },
+                {
+                  key: 'used',
+                  header: 'Usado',
+                  width: '30%',
+                  render: (u) => (
+                    <span className={styles.share}>
+                      <ProgressBar size="sm" value={Math.min(u.used, limitOf(u))} max={Math.max(1, limitOf(u))} label={`${u.used} de ${limitOf(u)} créditos`} className={styles.shareBar} />
+                      <span className={styles.shareValue}>{formatNumber(u.used)} de {formatNumber(limitOf(u))}</span>
+                    </span>
+                  ),
+                },
+                {
+                  key: 'status',
+                  header: 'Status',
+                  render: (u) => {
+                    if (!u.enabled) return <Badge size="sm" color="gray">Sem acesso</Badge>;
+                    if (u.used >= limitOf(u)) return <Badge size="sm" color="error">No limite</Badge>;
+                    if (u.used / Math.max(1, limitOf(u)) >= 0.8) return <Badge size="sm" color="warning">Perto do limite</Badge>;
+                    return <Badge size="sm" color="success">Dentro do limite</Badge>;
+                  },
+                },
+                {
+                  key: 'remove',
+                  header: '',
+                  align: 'right',
+                  render: (u) => (
+                    <Button
+                      size="sm"
+                      variant="tertiary"
+                      iconOnly
+                      aria-label={`Remover ${u.userName} da SIA`}
+                      iconLeading={<Trash2 size={16} strokeWidth={2} />}
+                      onClick={() => removeUser(u.userName)}
+                    />
+                  ),
+                },
+              ]}
         />
-        {users.length > 8 && (
-          <div className={styles.moreRow}>
-            <Button size="sm" variant="secondary" onClick={() => setShowAllUsers((v) => !v)}>
-              {showAllUsers ? 'Ver menos' : `Ver todos os ${formatNumber(users.length)} usuários`}
-            </Button>
-          </div>
+        {filteredUsers.length === 0 && (
+          <p className={styles.distributionNote}>Nenhum usuário encontrado com "{userQuery}".</p>
         )}
+        {totalPages > 1 && (
+          <Pagination
+            page={currentPage}
+            totalPages={totalPages}
+            onPageChange={setUserPage}
+            variant={narrow ? 'mobile' : 'aligned-right'}
+            resultsLabel={`${(currentPage - 1) * PAGE_SIZE + 1}-${Math.min(currentPage * PAGE_SIZE, filteredUsers.length)} de ${formatNumber(filteredUsers.length)} usuários`}
+          />
+        )}
+        <PeoplePickerModal
+          open={pickerOpen}
+          onClose={() => setPickerOpen(false)}
+          people={SIA_COMPANY_PEOPLE}
+          excludedIds={usage.perUser.map((u) => u.userName)}
+          onConfirm={addUsers}
+          title="Adicionar pessoas à SIA"
+          subtitle="Quem você adicionar entra habilitado, com o limite padrão por pessoa."
+        />
       </section>
 
       {/* Auto-CAP */}
@@ -261,7 +482,7 @@ export default function SiaUsagePanel({ plan, usage, ledger, onUsageChange, onBu
             >
               <span className={styles.autoCapTitle}>Recarga automática (Auto-CAP)</span>
               <span className={styles.autoCapText}>
-                Quando a reserva de recargas acabar, a SIA compra uma recarga sozinha, até o teto do mês. O admin é avisado a cada recarga e ao bater o teto.
+                Quando o saldo acabar, a SIA compra uma recarga sozinha, até o teto do mês. O admin é avisado a cada recarga e ao bater o teto.
               </span>
             </Checkbox>
             {usage.autoCap.enabled && (
@@ -291,7 +512,7 @@ export default function SiaUsagePanel({ plan, usage, ledger, onUsageChange, onBu
           </>
         ) : (
           <p className={styles.autoCapLocked}>
-            A recarga automática (Auto-CAP) está disponível em qualquer plano pago.
+            A recarga automática (Auto-CAP) está disponível no Pro.
           </p>
         )}
       </section>
@@ -311,12 +532,12 @@ export default function SiaUsagePanel({ plan, usage, ledger, onUsageChange, onBu
           <div className={styles.activityKpi}>
             <span className={styles.activityKpiLabel}>Ações no ciclo</span>
             <strong className={styles.activityKpiValue}>{formatNumber(activity.actions)}</strong>
-            <span className={styles.activityKpiSub}>desde {formatDate(usage.cycleStart)}</span>
+            <span className={styles.activityKpiSub}>desde {formatDate(usage.cycleStart, annual)}</span>
           </div>
           <div className={styles.activityKpi}>
             <span className={styles.activityKpiLabel}>Créditos usados</span>
             <strong className={`${styles.activityKpiValue} ${styles.isBrand}`}>{formatNumber(activity.credits)}</strong>
-            <span className={styles.activityKpiSub}>somando cotas e reserva de recargas</span>
+            <span className={styles.activityKpiSub}>{Math.round(pct)}% do saldo do ciclo</span>
           </div>
           <div className={styles.activityKpi}>
             <span className={styles.activityKpiLabel}>Média por ação</span>
@@ -337,7 +558,7 @@ export default function SiaUsagePanel({ plan, usage, ledger, onUsageChange, onBu
           <div className={styles.activityBlockHead}>
             <div>
               <h4 className={styles.activityBlockTitle}>Créditos por período</h4>
-              <p className={styles.activityBlockSub}>{period === 'cycle' ? 'Por dia, no ciclo atual' : `Por mês, nos últimos ${period === '6m' ? 6 : 12} meses`}</p>
+              <p className={styles.activityBlockSub}>{period === 'cycle' ? (annual ? 'Por dia, no mês atual' : 'Por dia, no ciclo atual') : `Por mês, nos últimos ${period === '6m' ? 6 : 12} meses`}</p>
             </div>
             <SegmentedControl<ActivityPeriod>
               ariaLabel="Período"
