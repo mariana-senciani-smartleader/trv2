@@ -30,5 +30,5 @@ summary: aria-label por opção no SegmentedControl · opção só com ícone fi
 O alternador grade/lista da aba Ciclos (Metas) usa o SegmentedControl com ícones no label
 (revisão de DS do PR #51). Sem `aria-label` por opção, o botão não tem nome acessível. No Nutshell,
 enquanto isso não sai, o ícone recebe `title` (o `Icon` vira `role="img"` com nome) em
-`src/modules/shared/metas/tabs/MetasCyclesTab.tsx`. Ao aplicar, trocar o `title` do ícone
+`src/modules/shared/goals/views/GoalsCyclesView.tsx`. Ao aplicar, trocar o `title` do ícone
 pelo `ariaLabel` da opção.

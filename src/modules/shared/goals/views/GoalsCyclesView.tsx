@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, Icon, Input, SegmentedControl, Select, type SegmentedOption } from '@smartleader/ui';
+import { Button, EmptyState, Icon, Input, SegmentedControl, Select, type SegmentedOption } from '@smartleader/ui';
 import { GoalsSubHeader } from '../components/GoalsSubHeader';
 /* `.body` e `.panel` são a casca das abas do módulo · a mesma que a Lista e o
    placeholder usam, pra as três telas ficarem com o mesmo recuo dentro do
@@ -35,11 +35,13 @@ interface GanttCycle {
   endMonth: number;
   tone: 'neutral' | 'accent';
   row: number;
+  year: string;
+  status: 'ativos' | 'encerrados';
 }
 
 const CYCLES: GanttCycle[] = [
-  { id: 'ciclo-2026', name: 'Ciclo metas 2026', startMonth: 3, endMonth: 5, tone: 'neutral', row: 0 },
-  { id: 'teste-andressa', name: 'Teste Andressa', startMonth: 6, endMonth: 10, tone: 'accent', row: 1 },
+  { id: 'ciclo-2026', name: 'Ciclo metas 2026', startMonth: 3, endMonth: 5, tone: 'neutral', row: 0, year: '2026', status: 'encerrados' },
+  { id: 'teste-andressa', name: 'Teste Andressa', startMonth: 6, endMonth: 10, tone: 'accent', row: 1, year: '2026', status: 'ativos' },
 ];
 
 const TOTAL_ROWS = 3;
@@ -68,12 +70,15 @@ const VIEW_OPTIONS: SegmentedOption<ViewMode>[] = [
 
 export function GoalsCyclesView() {
   const [query, setQuery] = useState('');
-  const [status, setStatus] = useState('ativos');
+  const [status, setStatus] = useState('todos');
   const [year, setYear] = useState('2026');
   const [view, setView] = useState<ViewMode>('grid');
 
-  const visibleCycles = CYCLES.filter(c =>
-    c.name.toLowerCase().includes(query.trim().toLowerCase()),
+  const visibleCycles = CYCLES.filter(
+    c =>
+      c.year === year &&
+      (status === 'todos' || c.status === status) &&
+      c.name.toLowerCase().includes(query.trim().toLowerCase()),
   );
 
   return (
@@ -87,6 +92,7 @@ export function GoalsCyclesView() {
               <div className={styles.search}>
                 <Input
                   id="ciclos-search"
+                  aria-label="Pesquisar ciclo de metas"
                   value={query}
                   onChange={e => setQuery(e.target.value)}
                   placeholder="Pesquisar ciclo de metas"
@@ -129,7 +135,13 @@ export function GoalsCyclesView() {
             </div>
           </div>
 
-          {view === 'grid' ? (
+          {visibleCycles.length === 0 ? (
+            <EmptyState
+              icon={<Icon name="search-md" size={24} />}
+              title="Nenhum ciclo encontrado"
+              subtitle="Ajuste a busca, o status ou o ano para ver outros ciclos."
+            />
+          ) : view === 'grid' ? (
             <div className={styles.timeline}>
               <div className={styles.track}>
                 <div className={styles.trackHeader}>
@@ -155,9 +167,9 @@ export function GoalsCyclesView() {
                         key={cycle.id}
                         className={`${styles.bar} ${cycle.tone === 'accent' ? styles.barAccent : styles.barNeutral}`.trim()}
                         style={{
-                          left: `calc(${cycle.startMonth} * var(--gantt-col) + 6px)`,
-                          width: `calc(${span} * var(--gantt-col) - 12px)`,
-                          top: `calc(${cycle.row} * var(--gantt-row) + 8px)`,
+                          left: `calc(${cycle.startMonth} * var(--gantt-col) + var(--sl-spacing-sm))`,
+                          width: `calc(${span} * var(--gantt-col) - var(--sl-spacing-lg))`,
+                          top: `calc(${cycle.row} * var(--gantt-row) + var(--sl-spacing-md))`,
                         }}
                         title={cycle.name}
                       >

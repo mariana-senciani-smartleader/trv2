@@ -89,7 +89,6 @@ export const SUB_SLUGS: Record<string, Record<string, string>> = {
     'metas-lista': 'list',
     'metas-ciclos': 'cycles',
     'metas-pendencias': 'pending',
-    'plano-de-metas': 'plan',
     okrs: 'okrs',
   },
   equipe: {

@@ -4,7 +4,7 @@
 .title {
   margin: 0;
   font-size: var(--sl-text-lg);
-  font-weight: 600;
+  font-weight: var(--sl-font-semibold);
   color: var(--sl-text-primary);
 }
 
@@ -42,21 +42,26 @@
 }
 
 .track {
-  --gantt-col: 148px;
+  /* Colunas flexíveis: os 12 meses dividem a largura do painel (100% / 12 · fração, não
+     medida do DS). O mínimo de 768px (12 × 64px) só rola em telas muito estreitas. */
+  --gantt-col: calc(100% / 12);
   --gantt-row: 56px;
-  width: calc(12 * var(--gantt-col));
-  min-width: 100%;
+  width: 100%;
+  min-width: 768px;
 }
 
 .trackHeader {
   display: grid;
-  grid-template-columns: repeat(12, var(--gantt-col));
+  grid-template-columns: repeat(12, minmax(0, 1fr));
   background: var(--sl-bg-secondary);
   border-bottom: 1px solid var(--sl-border-secondary);
 }
 
 .month {
   padding: var(--sl-spacing-md) 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   text-align: center;
   font-size: var(--sl-text-sm);
   color: var(--sl-text-tertiary);
@@ -99,13 +104,13 @@
   position: absolute;
   display: flex;
   align-items: center;
-  justify-content: center;
-  height: calc(var(--gantt-row) - 16px);
+  justify-content: flex-start;
+  height: calc(var(--gantt-row) - var(--sl-spacing-xl));
   padding: 0 var(--sl-spacing-md);
   border: none;
   border-radius: var(--sl-radius-md);
   font-size: var(--sl-text-sm);
-  font-weight: 600;
+  font-weight: var(--sl-font-semibold);
   z-index: 2;
 }
 
@@ -115,7 +120,7 @@
 }
 
 .barAccent {
-  background: var(--sl-brand-500);
+  background: var(--sl-brand-600);
   color: var(--sl-color-white);
 }
 
@@ -149,7 +154,7 @@
 
 .listName {
   font-size: var(--sl-text-sm);
-  font-weight: 600;
+  font-weight: var(--sl-font-semibold);
   color: var(--sl-text-primary);
 }
 
