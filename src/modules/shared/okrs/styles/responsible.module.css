@@ -1,0 +1,24 @@
+/* ResponsibleField · card do responsável clicável (abre a busca ao clicar) */
+
+.cardButton {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: var(--sl-spacing-sm) var(--sl-spacing-md);
+  background: transparent;
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-md);
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.cardButton:hover {
+  background-color: var(--sl-bg-secondary);
+  border-color: var(--sl-border-primary);
+}
+
+.cardButton:focus-visible {
+  outline: 2px solid var(--sl-brand-500);
+  outline-offset: 1px;
+  border-color: var(--sl-brand-500);
+}

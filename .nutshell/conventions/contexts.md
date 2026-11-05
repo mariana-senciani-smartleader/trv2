@@ -96,7 +96,15 @@ Lint vai flagar com `react-refresh/only-export-components`. **Não use `eslint-d
 
 ## Onde registrar o Provider
 
-Em `src/main.tsx`, dentro da árvore de providers. Ordem importa quando um provider depende de outro.
+Depende de quem lê o context.
+
+**Context de app** (tema, perfil, navegação, idioma) vai em `src/main.tsx`, dentro da árvore de providers. Ordem importa quando um provider depende de outro.
+
+**Context de módulo** · se todos os consumidores vivem dentro de um módulo, o provider vai **dentro do módulo**, não no `main.tsx`. Estado de um módulo montado no app inteiro é custo de render e de leitura pra todas as outras telas. Foi o caso dos três providers de OKR (`MetasProvider`, `MetasViewSelectionProvider`, `MetasCustomUnitsProvider`), que desceram pro `src/modules/shared/okrs/index.tsx` em 25/10/2026.
+
+> ⚠️ **Descer um provider muda o ciclo de vida dele.** No `main.tsx` ele nunca desmonta; dentro do módulo ele monta e desmonta com a rota, e **todo estado em memória se perde ao sair da tela**. Se o estado precisa sobreviver a isso (protótipo com dados criados pelo usuário, por exemplo), guarde um espelho num objeto de escopo de módulo e semeie os `useState` a partir dele · ver o `sessionState` em `src/contexts/MetasProvider.tsx`. Provider que só persiste em `localStorage` não precisa de nada (`MetasViewSelectionProvider` e `MetasCustomUnitsProvider` já se viram sozinhos).
+>
+> O espelho vai num `useEffect`, não no corpo do render · escrever em objeto de módulo durante o render é impuro e a regra `react-hooks/immutability` acusa. E não embrulhe o par `useState`/setter num hook próprio: o `react-hooks/exhaustive-deps` deixa de reconhecer o setter como estável e acusa deps faltando em todo `useCallback` do arquivo.
 
 ```tsx
 // src/main.tsx
@@ -131,7 +139,7 @@ Provider quase sempre tem `useEffect` pra sincronizar `localStorage`, CSS vars, 
 
 - [ ] Dois arquivos · `XContext.ts` (sem JSX) e `XProvider.tsx` (só componente).
 - [ ] Hook consumer em `src/hooks/useX.ts`.
-- [ ] Provider registrado em `src/main.tsx` na ordem correta de dependências.
+- [ ] Provider registrado na ordem correta de dependências · em `src/main.tsx` se for context de app, dentro do módulo se todos os consumidores forem de lá.
 - [ ] `npm run dev` · editar o Provider, salvar, e confirmar que state preserva (HMR funcional).
 - [ ] `npm run lint` · sem warning de `react-refresh/only-export-components`.
 - [ ] `npm run build` · TS estrito passa.

@@ -1,0 +1,87 @@
+/* Células custom do modelo de relatório (Table do @smartleader/ui) · só estilo
+   das cells autorais (progresso, ações, tags). Zero override do pacote · o
+   visual do Table/header/paginação é fonte de verdade no sml-ui. */
+
+.teamTags {
+  display: flex;
+  gap: var(--sl-spacing-xs);
+  flex-wrap: wrap;
+}
+
+/* Chip "+N" de times ocultos · hover abre tooltip com os chips. */
+.teamsOverflowTrigger {
+  display: inline-flex;
+  cursor: default;
+}
+
+/* Tooltip dos times ocultos · position: fixed pra escapar do overflow:clip da
+   Table (posição calculada via getBoundingClientRect no hover). */
+.teamsOverflowTip {
+  position: fixed;
+  z-index: 1000;
+  transform: translate(-50%, calc(-100% - 8px));
+  display: flex;
+  gap: var(--sl-spacing-xs);
+  flex-wrap: wrap;
+  max-width: 260px;
+  padding: var(--sl-spacing-sm);
+  background: var(--sl-bg-primary);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-md);
+  box-shadow: var(--sl-shadow-md);
+  pointer-events: none;
+}
+
+/* Nome do Time (cell primária do Relatório por Time). */
+.cellPrimary {
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+/* Contagem de KRs do Time · alinhada por tabular-nums. */
+.krCount {
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Barra de progresso da cell · track + fill + valor. */
+.progressCell {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  min-width: 0;
+  width: 100%;
+}
+
+.progressTrack {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 8px;
+  border-radius: var(--sl-radius-full);
+  background: var(--sl-gray-200);
+  overflow: hidden;
+}
+
+.progressFill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: var(--sl-brand-600);
+  border-radius: var(--sl-radius-full);
+}
+
+.progressValue {
+  flex-shrink: 0;
+  font-size: var(--sl-text-sm);
+  font-weight: 500;
+  color: var(--sl-text-primary);
+  font-variant-numeric: tabular-nums;
+  min-width: 40px;
+  text-align: right;
+}
+
+/* Icon-button ao lado do CTA do card (abre o modal de visibilidade de colunas). */

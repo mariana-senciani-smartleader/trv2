@@ -1,0 +1,58 @@
+.notice {
+  margin-bottom: var(--sl-spacing-xl);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Divisor entre permissões · nunca antes da primeira, pela mesma regra que o
+   FieldGroup do DS segue. É borda, não componente: o `ContentDivider` do barrel
+   legacy pinta a linha com token de fundo (`--sl-color-background-secondary`) e
+   sai invisível. */
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sl-spacing-lg);
+  padding: var(--sl-spacing-xl) 0;
+}
+
+.row + .row {
+  border-top: 1px solid var(--sl-border-secondary);
+}
+
+/* Coluna com a largura do track do `Toggle` no tamanho padrão (44px) · como o
+   gap interno do Toggle é o mesmo `--sl-spacing-lg` da `.row`, é isso que faz o
+   texto dos dois tipos de linha começar no mesmo eixo. O quadrado em si é o
+   `FeaturedIcon` do DS, que tem 40px: a escala dele é 32/40/48 e não existe 44,
+   então a coluna fica 4px mais larga que o quadrado. */
+.icon {
+  display: flex;
+  flex-shrink: 0;
+  width: 44px;
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Alinhado na borda direita da linha · largura fixa pra todos os dropdowns
+   caírem no mesmo eixo. */
+.select {
+  width: 220px;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+@media (max-width: 640px) {
+  .row {
+    flex-wrap: wrap;
+  }
+
+  .select {
+    width: 100%;
+    margin-left: 0;
+  }
+}
