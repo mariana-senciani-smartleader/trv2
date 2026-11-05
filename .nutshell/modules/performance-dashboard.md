@@ -141,13 +141,13 @@ Diferenças em relação à réplica, para quem for reconciliar:
 
 ## Toast (04/11/2026)
 
-`src/components/Toast` + `src/hooks/useToast` é **o único toast da árvore** (fora o `ActionPlanToast` das Pesquisas, que é outro componente). As cópias do PDI e do Recrutamento saíram: eram o mesmo componente, byte a byte nos três `.tsx`, com uma única diferença de CSS · `box-shadow` com `var(--sl-shadow-lg)` aqui e `rgba(10,13,18,.1)` cru lá.
+`src/components/Toast` + `src/hooks/useToast` é **o toast da app** (fora o `ActionPlanToast` das Pesquisas, que é outro componente). As cópias do PDI e do Recrutamento saíram: eram o mesmo componente, byte a byte nos três `.tsx`, com uma única diferença de CSS · `box-shadow` com `var(--sl-shadow-lg)` aqui e `rgba(10,13,18,.1)` cru lá.
 
 O compartilhado é superconjunto: três variantes (`success`, `error`, `info`) com o mapa `satisfies Record<ToastVariant, string>` que veio do PDI, mais o `action` que nasceu aqui. **A cópia tinha perdido o `info`**, trocando o mapa por um ternário binário, e as cinco chamadas do PDI caíam no ícone de erro. Duração padrão 4000ms (a do PDI era 3500).
 
 O `src/components/shared/Toast` do PR #78 é o mesmo componente noutro caminho. Os dois caminhos nunca conflitam em arquivo · só o `src/hooks/useToast.ts` colide, numa linha de import. A `main` não tem `components/shared/`, então o caminho daqui é o dela; a reorganização do #78 (que leva o `email/` junto) é decisão da PR dele.
 
-Não está sobre o `Notification` do DS: ele tem título, ícone, ações e `onClose`, mas não tem fila, auto-dismiss, posicionamento nem animação, então o `ToastProvider` continuaria sendo da app. Fica para quando a região de toast existir no DS.
+Desde a revisão de DS de 05/11/2026 o cartão é o `Notification` do DS (ícone por variante, `Button` tertiary na ação, `onClose`), como no `SetupToastProvider`. O que continua da app é o que o DS ainda não tem: fila, auto-dismiss, posição e animação (`.sml-ui-pending/2026-11-03-toast.md`).
 
 ## Mapa de blocos (26/10/2026)
 

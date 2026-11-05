@@ -81,16 +81,16 @@ export function CompetenceResultsTab({ evaluation }: { evaluation: MassEvaluatio
         row.kind === 'competence' ? (
           <span className={styles.cellStrong}>{row.competence.name}</span>
         ) : (
-          <div className={styles.cellStack}>
+          <div className={`${styles.cellStack} ${styles.behaviorIndent}`}>
             <span>{row.behavior.name}</span>
             <span className={styles.cellHint}>{row.behavior.description}</span>
           </div>
         ),
     },
-    { key: 'average', header: 'Média', align: 'right', render: (row) => formatNote(scoreOf(row)?.average) },
-    { key: 'final', header: 'Nota final', align: 'right', render: (row) => formatNote(scoreOf(row)?.final) },
-    { key: 'percentage', header: 'Percentual', align: 'right', render: (row) => formatPercent(scoreOf(row)?.percentage) },
-    { key: 'scale', header: 'Escala', render: (row) => scoreOf(row)?.scale?.name ?? '--' },
+    { key: 'average', header: 'Média', width: 120, align: 'right', render: (row) => formatNote(scoreOf(row)?.average) },
+    { key: 'final', header: 'Nota final', width: 120, align: 'right', render: (row) => formatNote(scoreOf(row)?.final) },
+    { key: 'percentage', header: 'Percentual', width: 140, align: 'right', render: (row) => formatPercent(scoreOf(row)?.percentage) },
+    { key: 'scale', header: 'Escala', width: 160, render: (row) => scoreOf(row)?.scale?.name ?? '--' },
   ];
 
   /* O Exportar vai no `header` da `Table` (slot do DS), e não numa barra de

@@ -36,6 +36,7 @@ import styles from '../PerformanceModule.module.css';
 
 interface OverviewTabProps {
   evaluationId: string;
+  evaluationName: string;
   viewer: DashboardProfile;
   today: string;
   canConfigure: boolean;
@@ -47,11 +48,11 @@ interface OverviewTabProps {
  * da dashboard abre o painel direto; o rascunho nasce do salvo a cada abertura e
  * o salvo vale na hora pra dashboard.
  */
-function OverviewTab({ evaluationId, viewer, today, canConfigure }: OverviewTabProps) {
+function OverviewTab({ evaluationId, evaluationName, viewer, today, canConfigure }: OverviewTabProps) {
   const [visibility, setVisibility] = useState<DashboardVisibilityConfig>(() => loadDashboardVisibility('formal', evaluationId));
   const [draft, setDraft] = useState<DashboardVisibilityConfig>(visibility);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const data = useMemo(() => getEvaluationDashboard(evaluationId), [evaluationId]);
+  const data = useMemo(() => getEvaluationDashboard(evaluationId, evaluationName), [evaluationId, evaluationName]);
 
   function openSettings() {
     setDraft(visibility);
@@ -161,6 +162,7 @@ export default function EvaluationDetailView({ viewer: fixedViewer }: { viewer?:
               <OverviewTab
                 key={evaluation.id}
                 evaluationId={evaluation.id}
+                evaluationName={evaluation.name}
                 viewer={viewer}
                 today={today}
                 canConfigure={canConfigureDashboard(currentProfile)}

@@ -37,6 +37,11 @@
 
 /* ---------- Células de tabela ---------- */
 
+.behaviorIndent {
+  /* Recuo do comportamento sob a competência (a Table do DS não tem linha filha). */
+  padding-left: var(--sl-spacing-3xl);
+}
+
 .cellStack {
   display: flex;
   flex-direction: column;

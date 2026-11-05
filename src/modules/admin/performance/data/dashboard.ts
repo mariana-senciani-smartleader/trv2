@@ -440,9 +440,13 @@ const DASHBOARD: EvaluationDashboardData = {
   },
 };
 
-/** O mock é o mesmo para toda Formal · o id do ciclo atual vira o da avaliação aberta,
-    senão a escolha do histórico (salva por id) vazaria entre avaliações. */
-export function getEvaluationDashboard(evaluationId: string): EvaluationDashboardData {
+/** O mock é o mesmo para toda Formal · o id e o nome do ciclo atual vêm da avaliação aberta
+    (o id, senão a escolha do histórico, salva por id, vazaria entre avaliações; o nome, para a
+    legenda "(atual)" do Histórico não mostrar o nome fixo do mock). */
+export function getEvaluationDashboard(evaluationId: string, evaluationName: string): EvaluationDashboardData {
   const { cycleHistory } = DASHBOARD;
-  return { ...DASHBOARD, cycleHistory: { ...cycleHistory, current: { ...cycleHistory.current, id: evaluationId } } };
+  return {
+    ...DASHBOARD,
+    cycleHistory: { ...cycleHistory, current: { ...cycleHistory.current, id: evaluationId, name: evaluationName } },
+  };
 }
