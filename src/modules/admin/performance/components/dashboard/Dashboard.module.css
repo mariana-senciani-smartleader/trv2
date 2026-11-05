@@ -45,9 +45,15 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--sl-spacing-lg);
-  /* Na ponta direita do cabeçalho do cartão, inclusive quando quebra para a segunda linha
-     (a 1200px o seletor do Histórico ficava solto, sem alinhar com nada). */
+  /* Na ponta direita do cabeçalho do cartão, inclusive quando quebra para a segunda
+     linha (a 1200px o seletor do Histórico ficava solto, sem alinhar com nada).
+
+     `margin-left: auto` empurra a CAIXA para a direita, mas ela não encolhe até o
+     conteúdo: a 1200px ela ficava com 633px e o seletor de 420px encostava na
+     esquerda dela, com 213px de vazio à direita. O `justify-content` é que alinha
+     o conteúdo, e vale independentemente da largura que a caixa receba. */
   margin-left: auto;
+  justify-content: flex-end;
   max-width: 100%;
 }
 
