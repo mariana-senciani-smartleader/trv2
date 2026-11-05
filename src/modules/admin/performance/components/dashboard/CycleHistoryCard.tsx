@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { BarChart, EmptyState, Icon, MultiSelect } from '@smartleader/ui';
 import { loadHistorySelection, saveHistorySelection } from '../../data/cycle-history-selection';
 import type { CycleHistory, CycleSnapshot, HistoryCycle } from '../../data/dashboard';
-import { cyclePeriodLabel } from '../../rules/dashboard';
+import { cyclePeriodLabel, formatDecimal } from '../../rules/dashboard';
 import { BlockCard } from './BlockCard';
 import styles from './Dashboard.module.css';
 
@@ -18,7 +18,7 @@ const METRICS: { label: string; pick: (snapshot: CycleSnapshot) => number | null
   { label: 'Engajamento', pick: (snapshot) => snapshot.finishedPercent },
 ];
 
-const percent = (value: number) => `${value.toFixed(1)}%`;
+const percent = (value: number) => `${formatDecimal(value, 1)}%`;
 
 interface CycleHistoryCardProps {
   history: CycleHistory;

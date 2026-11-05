@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { EmptyState, HelpIcon, Icon, Input, Select, Table, type TableColumn } from '@smartleader/ui';
 import { CALIBRATION_BANDS, type CalibrationRow } from '../../data/dashboard';
-import { calibrationBand, type CalibrationBand } from '../../rules/dashboard';
+import { calibrationBand, formatDecimal, type CalibrationBand } from '../../rules/dashboard';
 import { BlockCard } from './BlockCard';
 import { matchesQuery, usePagedRows } from './table-helpers';
 import styles from './Dashboard.module.css';
@@ -107,7 +107,7 @@ export function CalibrationMapCard({ cycleAverage, rows }: CalibrationMapCardPro
                 <Icon name={value > 0 ? 'trend-up-01' : 'trend-down-01'} size={16} />
               </span>
             )}
-            {`${Math.abs(value).toFixed(1)}pp`}
+            {`${formatDecimal(Math.abs(value), 1)}pp`}
           </span>
         );
       },
@@ -164,7 +164,7 @@ export function CalibrationMapCard({ cycleAverage, rows }: CalibrationMapCardPro
           />
         </div>
         <span className={styles.toolbarNote}>
-          Média das notas dadas: <strong className={styles.toolbarNoteValue}>{cycleAverage.toFixed(2)}%</strong>
+          Média das notas dadas: <strong className={styles.toolbarNoteValue}>{formatDecimal(cycleAverage, 2)}%</strong>
           <HelpIcon
             text="Média de todas as notas dadas no ciclo, em percentual da escala. É a referência do Δ de cada avaliador."
             ariaLabel="Sobre a média das notas dadas"

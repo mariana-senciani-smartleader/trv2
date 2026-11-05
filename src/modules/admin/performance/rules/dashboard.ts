@@ -16,9 +16,14 @@ export function honestPercent(part: number, total: number): number {
   return Math.min(99, Math.max(1, Math.round((part / total) * 100)));
 }
 
-/** `78.456` → `78.46%` · formato do card Percentual médio (2 casas, ponto). */
+/** Número em pt-BR com casas fixas · `78.456, 2` → `78,46` (vírgula, nunca ponto). */
+export function formatDecimal(value: number, digits: number): string {
+  return value.toLocaleString('pt-BR', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+}
+
+/** `78.456` → `78,46%` · formato do card Percentual médio (2 casas, vírgula). */
 export function formatAveragePercent(value: number | null): string {
-  return value === null ? 'Sem resultado' : `${value.toFixed(2)}%`;
+  return value === null ? 'Sem resultado' : `${formatDecimal(value, 2)}%`;
 }
 
 /** `2026-10-07` → `07/10/2026`. */
@@ -136,10 +141,10 @@ export function calibrationBand(givenAverage: number, cycleAverage: number): Cal
   return 'within';
 }
 
-/** `3.24` → `+3.2pp` · desvio do avaliador em relação à média do ciclo. */
+/** `3.24` → `+3,2pp` · desvio do avaliador em relação à média do ciclo. */
 export function formatDelta(delta: number): string {
   const sign = delta > 0 ? '+' : delta < 0 ? '-' : '';
-  return `${sign}${Math.abs(delta).toFixed(1)}pp`;
+  return `${sign}${formatDecimal(Math.abs(delta), 1)}pp`;
 }
 
 /**

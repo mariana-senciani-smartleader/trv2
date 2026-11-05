@@ -292,12 +292,17 @@ export function companyAverage(evaluation: MassEvaluation): number | null {
   return scores.reduce((acc, s) => acc + s.percentage, 0) / scores.length;
 }
 
+/** 2 casas com vírgula (pt-BR) · `7.3` → `7,30`. */
+function decimal(value: number): string {
+  return value.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
 export function formatNote(value: number | null | undefined): string {
   if (value === null || value === undefined) return '--';
-  return value.toFixed(2);
+  return decimal(value);
 }
 
 export function formatPercent(value: number | null | undefined): string {
   if (value === null || value === undefined) return '--';
-  return `${value.toFixed(2)}%`;
+  return `${decimal(value)}%`;
 }

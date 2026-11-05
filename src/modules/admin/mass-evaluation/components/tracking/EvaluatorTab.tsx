@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Button, DropdownMenu, Icon, Input, Pagination, Select, Sheet, Table, TableCardHeader, type DropdownMenuItem, type TableColumn } from '@smartleader/ui';
+import { Button, DropdownMenu, EmptyState, Icon, Input, Pagination, Select, Sheet, Table, TableCardHeader, type DropdownMenuItem, type TableColumn } from '@smartleader/ui';
 
 import { useToast } from '../../../../../hooks/useToast';
 import { findEmployee } from '../../data/employees';
@@ -217,6 +217,13 @@ export function EvaluatorTab({ evaluation, manager, onMutate }: EvaluatorTabProp
         }
         columns={columns}
         data={pageRows}
+        empty={
+          <EmptyState
+            icon={<Icon name="search-lg" size={24} />}
+            title="Nenhum avaliador encontrado"
+            subtitle="Ajuste a busca ou os filtros para ver outros resultados."
+          />
+        }
         rowKey={(r) => r.employee.id}
         onRowClick={(r) => setDetailId(r.employee.id)}
         pagination={totalPages > 1 ? <Pagination page={current} totalPages={totalPages} onPageChange={setPage} /> : undefined}

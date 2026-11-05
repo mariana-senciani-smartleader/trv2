@@ -29,7 +29,7 @@ const TONE_CLASS: Record<KpiTone, string> = {
   purple: styles.tonePurple,
 };
 
-/** Linha "+3.2pp vs ciclo anterior" · o nome do ciclo comparado fica no `title`. */
+/** Linha "+3,2pp vs ciclo anterior" · o nome do ciclo comparado fica no `title`. */
 function Variation({ delta, previousName, against = 'vs ciclo anterior' }: NonNullable<KpiItem['variation']>) {
   if (delta === null) {
     return (

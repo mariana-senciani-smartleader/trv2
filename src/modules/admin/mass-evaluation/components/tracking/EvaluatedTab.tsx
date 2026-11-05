@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Button, DropdownMenu, Icon, Input, Pagination, Popover, Select, Sheet, Table, TableCardHeader, Tag, type DropdownMenuItem, type TableColumn } from '@smartleader/ui';
+import { Button, DropdownMenu, EmptyState, Icon, Input, Pagination, Popover, Select, Sheet, Table, TableCardHeader, Tag, type DropdownMenuItem, type TableColumn } from '@smartleader/ui';
 
 import { useToast } from '../../../../../hooks/useToast';
 import { EMPLOYEES, findEmployee } from '../../data/employees';
@@ -230,6 +230,13 @@ export function EvaluatedTab({ evaluation, manager, scores, onMutate }: Evaluate
         }
         columns={columns}
         data={pageRows}
+        empty={
+          <EmptyState
+            icon={<Icon name="search-lg" size={24} />}
+            title="Nenhum avaliado encontrado"
+            subtitle="Ajuste a busca ou os filtros para ver outros resultados."
+          />
+        }
         rowKey={(r) => r.employee.id}
         onRowClick={(r) => setDetailId(r.employee.id)}
         pagination={totalPages > 1 ? <Pagination page={current} totalPages={totalPages} onPageChange={setPage} /> : undefined}

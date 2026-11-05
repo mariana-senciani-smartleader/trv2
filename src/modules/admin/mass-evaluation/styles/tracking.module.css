@@ -14,7 +14,7 @@
   align-items: center;
   flex-wrap: wrap;
   gap: var(--sl-spacing-md);
-  padding: var(--sl-spacing-lg) var(--sl-spacing-xl);
+  padding: var(--sl-spacing-lg) var(--sl-spacing-3xl);
 }
 
 .filterSearch {
@@ -125,14 +125,6 @@
 
 .modalLine {
   color: var(--sl-text-secondary);
-  font-size: var(--sl-text-sm);
-}
-
-.inlineError {
-  display: flex;
-  align-items: center;
-  gap: var(--sl-spacing-sm);
-  color: var(--sl-error-600);
   font-size: var(--sl-text-sm);
 }
 

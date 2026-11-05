@@ -195,10 +195,7 @@ export function TransferModal({ evaluation, evaluator, evaluated, onClose, onTra
         <span className={styles.modalLabel}>{picked ? 'Novo avaliador' : 'Selecione um novo avaliador'}</span>
         {picked && <PersonCell employee={picked} />}
         {message && (
-          <div className={styles.inlineError}>
-            <Icon name="alert-triangle" size={16} />
-            {message}
-          </div>
+          <Alert color="error" title={message} />
         )}
         <Input
           size="sm"
@@ -213,6 +210,7 @@ export function TransferModal({ evaluation, evaluator, evaluated, onClose, onTra
               <button
                 type="button"
                 className={`${styles.pickRow} ${picked?.id === e.id ? styles.pickRowActive : ''}`.trim()}
+                aria-pressed={picked?.id === e.id}
                 onClick={() => setPicked(e)}
               >
                 <PersonCell employee={e} />
