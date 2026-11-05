@@ -3,6 +3,7 @@ import { Routes, Route, Navigate, useLocation, useParams } from 'react-router';
 import AppShell from './components/layout/AppShellConnector';
 import SuperAdminShell from './components/layout/superadmin/SuperAdminShell';
 import InicioModule from './modules/shared/inicio';
+import OkrsModule from './modules/shared/okrs';
 import HierarquiaModule from './modules/shared/hierarquia';
 import GoalsModule from './modules/shared/goals';
 import ProfileModule from './modules/shared/profile';
@@ -37,6 +38,10 @@ import { useNavigation } from './hooks/useNavigation';
 
 /* Slugs com módulo próprio · não geram rota placeholder (têm <Route> explícito
    abaixo · training/studio usam splat pras rotas internas).
+ *
+ * `goals` está aqui pelo GoalsModule, que veio da main · `/goals` é dele, não
+ * deste módulo. O OKR entra por `/goals/okrs`, que tem um segmento estático a
+ * mais e por isso vence o `/goals/*` dele no ranking do React Router.
  *
  * ⚠️ UM SLUG POR LINHA, EM ORDEM ALFABÉTICA · não voltar pra lista numa linha só.
  * Em linha única, todo módulo novo da main edita a MESMA linha que todo módulo
@@ -138,6 +143,22 @@ function ModuleRoutes() {
       {/* Pesquisas · só o relatório e-NPS "Resultados com comentários" por ora. */}
       <Route path="/surveys/*" element={<SurveysModule />} />
       <Route path="/smartapps" element={<SmartAppsModule />} />
+      {/* OKR · sub ESTÁTICO de goals. `/goals` e as demais abas de Metas
+          (list/cycles/pending) NÃO são registradas aqui: são do GoalsModule
+          acima, que veio da main (decisão de 07/10/2026). Esta linha convive
+          com o `/goals/*` dele porque tem um segmento estático a mais, e o
+          ranking do React Router é por especificidade, não por ordem.
+
+          O `/*` existe porque as abas do módulo (Overview/OKR/Relatórios/
+          Configurações) vivem na URL · `/goals/okrs/overview` e companhia. Com 3
+          segmentos nenhum placeholder casa, então o splat é o único candidato; e
+          em `/goals/okrs` (splat vazio) o segmento estático ainda vence o
+          `/goals/:sub`. O `resolveNavFromPath` lê só os dois primeiros segmentos,
+          então o destaque do menu não muda com a aba. */}
+      <Route path="/goals/okrs/*" element={<OkrsModule />} />
+      {/* Desempenho · a main consolidou Avaliação Formal e PDI atrás do
+          PerformanceRoute · a rota /performance/evaluations desta branch saiu
+          porque ele já a resolve internamente. */}
       <Route path="/performance/*" element={<PerformanceRoute />} />
       <Route path="/potential/*" element={<PotentialRoute />} />
       {/* Feedback · todos os perfis, abas do menu de cada um (módulo único, um assunto por pasta). */}

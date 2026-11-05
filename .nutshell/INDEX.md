@@ -54,6 +54,7 @@ Para entender como essa pasta funciona, leia [README.md](README.md). Para o prot
 ## Modules · conhecimento por módulo do produto
 
 - [Início](modules/inicio.md) · feed + agenda + vagas · dispatcher por role (admin/leader/collaborator)
+- [OKR](modules/okrs.md) · `src/modules/shared/okrs` · chamava-se Metas até 26/10/2026, renomeado para não colidir com o módulo de Metas (`shared/goals`, PR #83) · OKRs portados do Lovable · 4 inner-tabs (Overview · Hierarchy · Reports · Settings) · 13 modais · MetasContext com 12 CRUD · dispatcher por role
 - [Recrutamento](modules/recrutamento.md) · Admin · listagem de vagas · search + smartfilter + kebab + bulk panel · primeira tela
 - [Smart Connector](modules/smart-connector.md) · panels pós contratação + EndpointDetailModal interativo
 - [Smart Connector · cobrança](modules/smart-connector-billing.md) · modelo por registro · entidade de primeira classe × peso · auto-CAP configurável · base pra responder TI
@@ -104,6 +105,7 @@ Para entender como essa pasta funciona, leia [README.md](README.md). Para o prot
 - [Port handoff](conventions/port-handoff.md) · `PORT.md` e `api-contract.ts`, o que o protótipo entrega a quem implementa
 - [React hooks](conventions/react-hooks.md) · `useEffect`, refs, derived state, `setState` em effect (anti-pattern)
 - [Slash commands](conventions/slash-commands.md) · `/nutshell:wake` e `/nutshell:bye`, estrutura em `.claude/commands/`
+- [Pré-voo de PR no sml-ui](conventions/sml-ui-pr-preflight.md) · as sete perguntas da revisão de DS, extraídas dos PRs #100-#103 · rodar antes de marcar Ready for review
 
 ## Roadmap · fases e estado atual
 
@@ -121,5 +123,6 @@ Para entender como essa pasta funciona, leia [README.md](README.md). Para o prot
 ## Handoffs · contexto entre chats
 
 - [2026-05-02 · Modal + Avatar session](handoffs/2026-05-02-modal-avatar.md) · estado pós-sessão Modal API expandida + Avatar Tier 1 · pendências do Modal pra próximo chat
+- [2026-05-18 · OKR Migration Map](handoffs/2026-05-18-okr-migration-map.md) · Fase 0 do port Lovable → Nutshell · inventário completo de regras, fluxos, modais, gaps de DS e 15 decisões de produto
 - [2026-05-16 · Smart Boarding Configurador](handoffs/2026-05-16-onboarding-configurador.md) · Fase 2 inicial · single-flow · superseded
 - [2026-05-16 · Smartboarding refactor](handoffs/2026-05-16-smartboarding-refactor.md) · Fase 2.5 · catálogo de items + processos por role · rename "Smart Boarding" → "Smartboarding"

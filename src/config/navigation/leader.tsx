@@ -16,7 +16,7 @@ export const leaderNav: NavigationConfig = {
             { id: 'metas-pendencias', label: 'Pendências' },
           ],
         },
-        { id: 'okrs', label: 'OKRs' },
+        { id: 'okrs', label: 'OKR' },
       ],
     },
     {
