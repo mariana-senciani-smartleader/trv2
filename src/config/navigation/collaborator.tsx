@@ -16,7 +16,7 @@ export const collaboratorNav: NavigationConfig = {
             { id: 'metas-pendencias', label: 'Pendências' },
           ],
         },
-        { id: 'okrs', label: 'OKRs' },
+        { id: 'okrs', label: 'OKR' },
       ],
     },
     {
@@ -37,7 +37,6 @@ export const collaboratorNav: NavigationConfig = {
       subMenu: [
         { id: 'avaliacoes', label: 'Avaliações' },
         { id: 'avaliacoes-expressas', label: 'Av. Expressa' },
-        { id: 'pdi', label: 'PDI' },
       ],
     },
     {
@@ -49,6 +48,8 @@ export const collaboratorNav: NavigationConfig = {
         { id: 'tr-relatorios', label: 'Relatórios' },
       ],
     },
+    /* Colaborador não gerencia pesquisa · o item leva a "Meus planos de ação" (card 86ajjn4zq). */
+    { id: 'pesquisas', label: 'Pesquisas', icon: <Icon name="clipboard-check" variant="single" strokeWidth={1.5} /> },
     {
       id: 'gamificacao', label: 'Gamificação', icon: <Icon name="trophy-01" variant="single" strokeWidth={1.5} />,
       subMenu: [

@@ -25,6 +25,7 @@ import {
   Megaphone,
   MessagesSquare,
   Maximize2,
+  Minus,
   Play,
   Plug,
   Receipt,
@@ -36,13 +37,43 @@ import {
   X,
 } from 'lucide-react';
 import { createPortal } from 'react-dom';
-import { ContentContainer, OptionLedger } from '@smartleader/ui';
-import type { BillingData, FaqItem, FeatureVisual, PricingPlan, RoadmapGroup, SmartAppFeature, SmartAppProduct, UsageData } from './data';
+import { Checkbox, ContentContainer, HelpIcon, OptionLedger, SegmentedControl } from '@smartleader/ui';
+import type { AdmissionUsageData, BillingData, BillingEntry, FaqItem, SiaBillingPeriod, SiaLedgerEntry, SiaUsageData, FeatureVisual, PricingPlan, RoadmapGroup, SmartAppFeature, SmartAppProduct, TrustItem, UsageData } from './data';
 import ApiPanel from './panels/ApiPanel';
 import UsagePanel from './panels/UsagePanel';
 import BillingPanel from './panels/BillingPanel';
 import { InviteUsagePanel } from './panels/InviteUsagePanel';
 import { InviteBillingPanel } from './panels/InviteBillingPanel';
+import AdmissionUsagePanel from './panels/AdmissionUsagePanel';
+import SmartboardingPricingExtras from './smartboarding/SmartboardingPricingExtras';
+import { EXTRA_PACKAGE_MODAL_COPY, SMARTBOARDING_CONTRACT_TERMS, extraAdmissionPackages, findSmartboardingPlan } from './smartboarding/plans';
+import { buildAdmissionStatement, buildAdmissionUsage } from './smartboarding/mock';
+import SiaUsagePanel from './panels/SiaUsagePanel';
+import SiaLedgerPanel from './panels/SiaLedgerPanel';
+import SiaBillingPanel from './panels/SiaBillingPanel';
+import CapContractModal from './panels/CapContractModal';
+import SiaCreditsModal from './sia/SiaCreditsModal';
+import SiaPricingExtras from './sia/SiaPricingExtras';
+import PackSuccess from './sia/PackSuccess';
+import { SIA_ACTION_COUNT } from './sia/copy';
+import {
+  SIA_ANNUAL_DISCOUNT_LABEL,
+  SIA_CONTRACT_TERMS,
+  SIA_CREDIT_DEFINITION,
+  SIA_CREDIT_PACKS,
+  SIA_PACK_MODAL_COPY,
+  SIA_PACK_TERMS,
+  SIA_SUBSCRIPTION_MODAL_COPY,
+  SIA_CREDIT_STEPS,
+  findSiaPlan,
+  nextSiaStep,
+  siaMonthlyCredits,
+  siaUsagePrice,
+  siaPacksAsCapPackages,
+  siaStepsAsCapPackages,
+  toSiaPricingPlans,
+} from './sia/plans';
+import { SIA_MOCK_PRO_CREDITS, SIA_MOCK_TODAY, buildSiaLedger, buildSiaStatement, buildSiaUsage } from './sia/mock';
 import styles from './styles/smartappDetail.module.css';
 
 type SmartAppTab = 'overview' | 'api' | 'usage' | 'billing';
@@ -507,8 +538,8 @@ function SiaCopilotCallout() {
           </div>
           <div className={styles.siaStatDivider} aria-hidden="true" />
           <div className={styles.siaStat}>
-            <span className={styles.siaStatNumber}>∞</span>
-            <span className={styles.siaStatLabel}>perguntas no Plano PRO, sem teto</span>
+            <span className={styles.siaStatNumber}>{SIA_ACTION_COUNT}</span>
+            <span className={styles.siaStatLabel}>ações de IA pelo Smartleader, cobradas em créditos</span>
           </div>
         </div>
       </div>
@@ -557,6 +588,13 @@ const FEATURE_VARIANT_CLASS: Record<FeatureVisual, string> = {
   rsReview:   'featureVisualRsReview',
   rsApply:    'featureVisualRsApply',
   rsFunnel:   'featureVisualRsFunnel',
+  /* SmartBoarding-specific gradients */
+  sbDocs:      'featureVisualSbDocs',
+  sbSign:      'featureVisualSbSign',
+  sbEsocial:   'featureVisualSbEsocial',
+  sbChecklist: 'featureVisualSbChecklist',
+  sbTrail:     'featureVisualSbTrail',
+  sbFollowUp:  'featureVisualSbFollowUp',
 };
 
 function FeatureVisualArt({ visual }: { visual: FeatureVisual }) {
@@ -1739,6 +1777,240 @@ function FeatureVisualArt({ visual }: { visual: FeatureVisual }) {
         </svg>
       );
 
+    case 'sbDocs':
+      /* SmartBoarding · coleta de documentos · celular envia RG e comprovante, checks confirmam */
+      return (
+        <svg className={styles.featureArt} viewBox="0 0 240 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+          <rect x="48" y="14" width="52" height="92" rx="10" fill="currentColor" opacity="0.16" />
+          <rect x="48" y="14" width="52" height="92" rx="10" fill="none" stroke="currentColor" strokeWidth="1.2" opacity="0.5" />
+          <rect x="68" y="20" width="12" height="3" rx="1.5" fill="currentColor" opacity="0.5" />
+          <g className={styles.artSbDocsArrow}>
+            <path d="M74 62 V40 M65 49 L74 40 L83 49" fill="none" stroke="#ffffff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+          </g>
+          <path d="M62 74 H86" stroke="#ffffff" strokeWidth="2.4" strokeLinecap="round" opacity="0.85" />
+          <rect x="62" y="86" width="24" height="5" rx="2.5" fill="currentColor" opacity="0.4" />
+          <path d="M100 56 C108 56 106 43 114 43" fill="none" stroke="currentColor" strokeWidth="1.2" strokeDasharray="3 3" opacity="0.5" />
+          <path d="M100 64 C108 64 106 85 114 85" fill="none" stroke="currentColor" strokeWidth="1.2" strokeDasharray="3 3" opacity="0.5" />
+          <g className={styles.artSbDocsId}>
+            <rect x="114" y="26" width="84" height="34" rx="6" fill="currentColor" opacity="0.2" />
+            <rect x="114" y="26" width="84" height="34" rx="6" fill="none" stroke="currentColor" strokeWidth="1" opacity="0.45" />
+            <rect x="123" y="34" width="16" height="18" rx="3" fill="#ffffff" opacity="0.9" />
+            <rect x="146" y="35" width="40" height="5" rx="2.5" fill="currentColor" opacity="0.85" />
+            <rect x="146" y="45" width="28" height="5" rx="2.5" fill="currentColor" opacity="0.5" />
+          </g>
+          <g className={styles.artSbDocsProof}>
+            <rect x="114" y="68" width="84" height="34" rx="6" fill="currentColor" opacity="0.2" />
+            <rect x="114" y="68" width="84" height="34" rx="6" fill="none" stroke="currentColor" strokeWidth="1" opacity="0.45" />
+            <rect x="123" y="76" width="30" height="5" rx="2.5" fill="currentColor" opacity="0.85" />
+            <rect x="123" y="86" width="62" height="4" rx="2" fill="currentColor" opacity="0.5" />
+            <rect x="123" y="94" width="44" height="4" rx="2" fill="currentColor" opacity="0.4" />
+          </g>
+          <g className={styles.artSbDocsCheck1}>
+            <circle cx="200" cy="26" r="9" fill="#ffffff" />
+            <path d="M195.5 26 l3 3 5.5 -6.5" fill="none" stroke="#17b26a" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+          </g>
+          <g className={styles.artSbDocsCheck2}>
+            <circle cx="200" cy="68" r="9" fill="#ffffff" />
+            <path d="M195.5 68 l3 3 5.5 -6.5" fill="none" stroke="#17b26a" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+          </g>
+        </svg>
+      );
+
+    case 'sbSign':
+      /* SmartBoarding · assinatura eletrônica · traço assina o contrato, OTP preenche, escudo valida */
+      return (
+        <svg className={styles.featureArt} viewBox="0 0 240 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+          <rect x="50" y="16" width="92" height="88" rx="9" fill="currentColor" opacity="0.14" />
+          <rect x="50" y="16" width="92" height="88" rx="9" fill="none" stroke="currentColor" strokeWidth="1" opacity="0.38" />
+          <rect x="62" y="28" width="40" height="7" rx="3.5" fill="currentColor" opacity="0.92" />
+          <rect x="62" y="42" width="68" height="5" rx="2.5" fill="currentColor" opacity="0.5" />
+          <rect x="62" y="52" width="58" height="5" rx="2.5" fill="currentColor" opacity="0.5" />
+          <rect x="62" y="62" width="64" height="5" rx="2.5" fill="currentColor" opacity="0.5" />
+          <path
+            className={styles.artSbSignStroke}
+            d="M64 84 c5 -12 9 -12 11 -3 s5 7 9 -5 s6 9 11 1 s7 -5 12 -2"
+            pathLength="1"
+            fill="none"
+            stroke="#ffffff"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <rect x="62" y="91" width="68" height="1.6" rx="0.8" fill="currentColor" opacity="0.5" />
+          <g fill="currentColor">
+            <rect x="152" y="28" width="14" height="20" rx="4" opacity="0.2" />
+            <rect x="170" y="28" width="14" height="20" rx="4" opacity="0.2" />
+            <rect x="188" y="28" width="14" height="20" rx="4" opacity="0.2" />
+            <rect x="206" y="28" width="14" height="20" rx="4" opacity="0.2" />
+          </g>
+          <g fill="none" stroke="currentColor" strokeWidth="1" opacity="0.5">
+            <rect x="152" y="28" width="14" height="20" rx="4" />
+            <rect x="170" y="28" width="14" height="20" rx="4" />
+            <rect x="188" y="28" width="14" height="20" rx="4" />
+            <rect x="206" y="28" width="14" height="20" rx="4" />
+          </g>
+          <g fill="#ffffff">
+            <circle className={styles.artSbSignOtp1} cx="159" cy="38" r="2.8" />
+            <circle className={styles.artSbSignOtp2} cx="177" cy="38" r="2.8" />
+            <circle className={styles.artSbSignOtp3} cx="195" cy="38" r="2.8" />
+            <circle className={styles.artSbSignOtp4} cx="213" cy="38" r="2.8" />
+          </g>
+          <g className={styles.artSbSignShield}>
+            <path d="M186 64 l16 6 v12 c0 10 -7 17 -16 21 c-9 -4 -16 -11 -16 -21 v-12 z" fill="#ffffff" opacity="0.95" />
+            <path d="M178 84 l6 6 11 -12" fill="none" stroke="#17b26a" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+          </g>
+        </svg>
+      );
+
+    case 'sbEsocial':
+      /* SmartBoarding · qualificação cadastral · linhas CPF/NIS/data validam e o selo confirma */
+      return (
+        <svg className={styles.featureArt} viewBox="0 0 240 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+          <rect x="44" y="16" width="124" height="88" rx="9" fill="currentColor" opacity="0.14" />
+          <rect x="44" y="16" width="124" height="88" rx="9" fill="none" stroke="currentColor" strokeWidth="1" opacity="0.36" />
+          <circle cx="62" cy="33" r="8" fill="#ffffff" opacity="0.9" />
+          <rect x="76" y="28" width="50" height="6" rx="3" fill="currentColor" opacity="0.9" />
+          <rect x="76" y="38" width="34" height="5" rx="2.5" fill="currentColor" opacity="0.5" />
+          <rect x="56" y="55" width="22" height="6" rx="3" fill="currentColor" opacity="0.85" />
+          <rect x="86" y="55" width="46" height="6" rx="3" fill="currentColor" opacity="0.5" />
+          <circle cx="152" cy="58" r="7" fill="none" stroke="currentColor" strokeWidth="1.5" opacity="0.6" />
+          <g className={styles.artSbEsocialOk1}>
+            <circle cx="152" cy="58" r="7" fill="#17b26a" />
+            <path d="M148.4 58 l2.6 2.6 4.6 -5.2" fill="none" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          </g>
+          <rect x="56" y="73" width="22" height="6" rx="3" fill="currentColor" opacity="0.85" />
+          <rect x="86" y="73" width="40" height="6" rx="3" fill="currentColor" opacity="0.5" />
+          <circle cx="152" cy="76" r="7" fill="none" stroke="currentColor" strokeWidth="1.5" opacity="0.6" />
+          <g className={styles.artSbEsocialOk2}>
+            <circle cx="152" cy="76" r="7" fill="#17b26a" />
+            <path d="M148.4 76 l2.6 2.6 4.6 -5.2" fill="none" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          </g>
+          <rect x="56" y="91" width="22" height="6" rx="3" fill="currentColor" opacity="0.85" />
+          <rect x="86" y="91" width="50" height="6" rx="3" fill="currentColor" opacity="0.5" />
+          <circle cx="152" cy="94" r="7" fill="none" stroke="currentColor" strokeWidth="1.5" opacity="0.6" />
+          <g className={styles.artSbEsocialOk3}>
+            <circle cx="152" cy="94" r="7" fill="#17b26a" />
+            <path d="M148.4 94 l2.6 2.6 4.6 -5.2" fill="none" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          </g>
+          <g className={styles.artSbEsocialBadge}>
+            <circle className={styles.artSbEsocialRing} cx="198" cy="56" r="22" fill="none" stroke="#ffffff" strokeWidth="1.5" />
+            <rect x="174" y="36" width="48" height="40" rx="12" fill="#ffffff" opacity="0.96" />
+            <circle cx="198" cy="51" r="8" fill="#17b26a" />
+            <path d="M193.8 51 l3.2 3.2 5.4 -6.2" fill="none" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+            <text x="198" y="70.5" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="#075985" letterSpacing="0.2">eSocial</text>
+          </g>
+        </svg>
+      );
+
+    case 'sbChecklist':
+      /* SmartBoarding · checklist de onboarding · tarefas de RH, Gestor e Colaborador marcam em sequência */
+      return (
+        <svg className={styles.featureArt} viewBox="0 0 240 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+          <rect x="48" y="16" width="144" height="88" rx="9" fill="currentColor" opacity="0.14" />
+          <rect x="48" y="16" width="144" height="88" rx="9" fill="none" stroke="currentColor" strokeWidth="1" opacity="0.36" />
+          <rect x="60" y="29" width="14" height="14" rx="4" fill="none" stroke="currentColor" strokeWidth="1.5" opacity="0.75" />
+          <g className={styles.artSbTask1}>
+            <rect x="60" y="29" width="14" height="14" rx="4" fill="#ffffff" />
+            <path d="M63 36 l3.2 3.2 5.2 -6" fill="none" stroke="#17b26a" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+          </g>
+          <rect x="82" y="33" width="50" height="6" rx="3" fill="currentColor" opacity="0.6" />
+          <rect x="142" y="30" width="40" height="12" rx="6" fill="currentColor" opacity="0.26" />
+          <text x="162" y="38.6" textAnchor="middle" fontSize="7" fontWeight="700" fill="#ffffff">RH</text>
+          <rect x="60" y="53" width="14" height="14" rx="4" fill="none" stroke="currentColor" strokeWidth="1.5" opacity="0.75" />
+          <g className={styles.artSbTask2}>
+            <rect x="60" y="53" width="14" height="14" rx="4" fill="#ffffff" />
+            <path d="M63 60 l3.2 3.2 5.2 -6" fill="none" stroke="#17b26a" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+          </g>
+          <rect x="82" y="57" width="42" height="6" rx="3" fill="currentColor" opacity="0.6" />
+          <rect x="142" y="54" width="40" height="12" rx="6" fill="currentColor" opacity="0.26" />
+          <text x="162" y="62.6" textAnchor="middle" fontSize="7" fontWeight="700" fill="#ffffff">Gestor</text>
+          <rect x="60" y="77" width="14" height="14" rx="4" fill="none" stroke="currentColor" strokeWidth="1.5" opacity="0.75" />
+          <g className={styles.artSbTask3}>
+            <rect x="60" y="77" width="14" height="14" rx="4" fill="#ffffff" />
+            <path d="M63 84 l3.2 3.2 5.2 -6" fill="none" stroke="#17b26a" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+          </g>
+          <rect x="82" y="81" width="46" height="6" rx="3" fill="currentColor" opacity="0.6" />
+          <rect x="142" y="78" width="40" height="12" rx="6" fill="currentColor" opacity="0.26" />
+          <text x="162" y="86.6" textAnchor="middle" fontSize="7" fontWeight="700" fill="#ffffff">Colab.</text>
+        </svg>
+      );
+
+    case 'sbTrail':
+      /* SmartBoarding · trilha de onboarding · caminho avança do dia 1 até os 30 dias */
+      return (
+        <svg className={styles.featureArt} viewBox="0 0 240 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+          <path d="M34 86 C64 86 70 62 102 62 S146 36 206 36" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeDasharray="1 7" opacity="0.5" />
+          <path
+            className={styles.artSbTrailProgress}
+            d="M34 86 C64 86 70 62 102 62 S146 36 206 36"
+            pathLength="1"
+            fill="none"
+            stroke="#ffffff"
+            strokeWidth="3.4"
+            strokeLinecap="round"
+          />
+          <circle cx="34" cy="86" r="9" fill="#ffffff" />
+          <path d="M29.6 86 l3.2 3.2 5.6 -6.4" fill="none" stroke="#17b26a" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+          <text x="34" y="106" textAnchor="middle" fontSize="8" fontWeight="700" fill="#ffffff">Dia 1</text>
+          <circle className={styles.artSbTrailPulse} cx="102" cy="62" r="9" fill="none" stroke="#ffffff" strokeWidth="1.5" />
+          <circle cx="102" cy="62" r="9" fill="#ffffff" />
+          <circle cx="102" cy="62" r="4" fill="#17b26a" />
+          <text x="102" y="86" textAnchor="middle" fontSize="8" fontWeight="700" fill="#ffffff">Sem. 1</text>
+          <circle cx="206" cy="36" r="9" fill="none" stroke="#ffffff" strokeWidth="1.8" opacity="0.85" />
+          <g className={styles.artSbTrailGoal}>
+            <circle cx="206" cy="36" r="9" fill="#ffffff" />
+            <path d="M201.6 36 l3.2 3.2 5.6 -6.4" fill="none" stroke="#17b26a" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+          </g>
+          <text x="206" y="58" textAnchor="middle" fontSize="8" fontWeight="700" fill="#ffffff">30 dias</text>
+        </svg>
+      );
+
+    case 'sbFollowUp':
+      /* SmartBoarding · acompanhamento · anel de progresso do novo colaborador + timeline de status */
+      return (
+        <svg className={styles.featureArt} viewBox="0 0 240 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+          <rect x="36" y="16" width="80" height="88" rx="9" fill="currentColor" opacity="0.14" />
+          <rect x="36" y="16" width="80" height="88" rx="9" fill="none" stroke="currentColor" strokeWidth="1" opacity="0.36" />
+          <circle cx="76" cy="52" r="24" fill="none" stroke="currentColor" strokeWidth="6" opacity="0.26" />
+          <g transform="rotate(-90 76 52)">
+            <circle
+              className={styles.artSbRing}
+              cx="76"
+              cy="52"
+              r="24"
+              pathLength="1"
+              fill="none"
+              stroke="#ffffff"
+              strokeWidth="6"
+              strokeLinecap="round"
+            />
+          </g>
+          <text x="76" y="57" textAnchor="middle" fontSize="14" fontWeight="800" fill="#ffffff">72%</text>
+          <rect x="54" y="87" width="44" height="5" rx="2.5" fill="currentColor" opacity="0.85" />
+          <rect x="62" y="96" width="28" height="4" rx="2" fill="currentColor" opacity="0.45" />
+          <rect x="126" y="16" width="86" height="88" rx="9" fill="currentColor" opacity="0.12" />
+          <line x1="140" y1="34" x2="140" y2="94" stroke="currentColor" strokeWidth="1.6" opacity="0.4" />
+          <g className={styles.artSbStatus1}>
+            <circle cx="140" cy="34" r="6" fill="#ffffff" />
+            <path d="M137 34 l2 2 3.6 -4.2" fill="none" stroke="#17b26a" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+          </g>
+          <rect x="152" y="31" width="48" height="6" rx="3" fill="currentColor" opacity="0.6" />
+          <g className={styles.artSbStatus2}>
+            <circle cx="140" cy="54" r="6" fill="#ffffff" />
+            <path d="M137 54 l2 2 3.6 -4.2" fill="none" stroke="#17b26a" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+          </g>
+          <rect x="152" y="51" width="40" height="6" rx="3" fill="currentColor" opacity="0.6" />
+          <g className={styles.artSbStatus3}>
+            <circle cx="140" cy="74" r="6" fill="#ffffff" />
+            <path d="M137 74 l2 2 3.6 -4.2" fill="none" stroke="#17b26a" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+          </g>
+          <rect x="152" y="71" width="44" height="6" rx="3" fill="currentColor" opacity="0.6" />
+          <circle className={styles.artSbStatusPulse} cx="140" cy="94" r="6" fill="none" stroke="#ffffff" strokeWidth="1.5" />
+          <circle cx="140" cy="94" r="6" fill="none" stroke="#ffffff" strokeWidth="1.8" />
+          <rect x="152" y="91" width="34" height="6" rx="3" fill="currentColor" opacity="0.4" />
+        </svg>
+      );
+
     default:
       return null;
   }
@@ -1809,6 +2081,33 @@ interface PricingSectionProps {
   onActivePlanChange: (id: string | null) => void;
   title?: string;
   subtitle?: string;
+  /** Conteúdo extra abaixo dos cards (tabela, simulador) · recebe o gatilho
+      do fluxo de contratação pra CTAs externos aos cards. */
+  renderExtra?: (requestPlan: (planId: string) => void) => ReactNode;
+  /** Texto do sucesso da contratação · default fala da área técnica (Connector). */
+  successText?: string;
+  /** Condições exibidas no modal + aceite obrigatório antes de confirmar contratação/troca.
+      O texto aceito fica visível no próprio modal (nunca pedir aceite de documento ausente). */
+  terms?: { title: string; items: string[]; acceptLead: string; linkLabel: string };
+  /** Cards dividem a largura (sem largura fixa) · volta pro carrossel abaixo do mínimo. */
+  fluid?: boolean;
+  /** Controles entre o título e os cards (ex: toggle mensal/anual + ajuda). */
+  toolbar?: ReactNode;
+  /** Intercepta o CTA de um plano · retorna true quando o produto trata o fluxo
+      (ex: SIA Pro abre a escolha da faixa de créditos antes de contratar). */
+  onPlanCta?: (planId: string) => boolean;
+}
+
+/* "R$ 1.290,00" → moeda menor + número em destaque. */
+function PlanPrice({ value }: { value: string }) {
+  const match = value.match(/^R\$\s*(.+)$/);
+  if (!match) return <>{value}</>;
+  return (
+    <>
+      <span className={styles.pricingPlanCurrency}>R$</span>
+      {match[1]}
+    </>
+  );
 }
 
 function PricingSection({
@@ -1817,6 +2116,12 @@ function PricingSection({
   onActivePlanChange,
   title = 'Planos que crescem com a sua empresa',
   subtitle = 'Comece grátis e escale quando fizer sentido · Plano Básico para começar, PRO sob medida para o tamanho da sua operação.',
+  renderExtra,
+  successText = 'Seu acesso foi liberado. Vamos levar você para a área técnica para começar a integração.',
+  terms,
+  fluid = false,
+  toolbar,
+  onPlanCta,
 }: PricingSectionProps) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [atStart, setAtStart] = useState(true);
@@ -1829,8 +2134,11 @@ function PricingSection({
   const [pendingPlan, setPendingPlan] = useState<PricingPlan | null>(null);
   const [contactSent, setContactSent] = useState(false);
   const [contractSuccess, setContractSuccess] = useState(false);
+  const [termsAccepted, setTermsAccepted] = useState(false);
+  const [termsOpen, setTermsOpen] = useState(false);
 
   const activePlan = activePlanId ? plans.find((p) => p.id === activePlanId) ?? null : null;
+  const anyPriceFrom = plans.some((p) => p.priceFrom);
 
   function getRank(id: string) {
     return plans.findIndex((p) => p.id === id);
@@ -1850,9 +2158,16 @@ function PricingSection({
   })();
 
   function handleContract(plan: PricingPlan) {
+    if (onPlanCta?.(plan.id)) return;
     if (plan.id === activePlanId) return;
     setPendingPlan(plan);
     setContactSent(false);
+    setTermsAccepted(false);
+  }
+
+  function requestPlanById(planId: string) {
+    const plan = plans.find((p) => p.id === planId);
+    if (plan) handleContract(plan);
   }
 
   function confirmContract() {
@@ -1884,18 +2199,21 @@ function PricingSection({
     setContractSuccess(false);
   }
 
-  /* ESC key closes the confirmation modal */
+  /* ESC closes the terms dialog first (it sits above), then the confirmation modal */
   useEffect(() => {
     if (!pendingPlan) return;
     function onKey(e: KeyboardEvent) {
-      if (e.key === 'Escape') {
-        setPendingPlan(null);
-        setContactSent(false);
+      if (e.key !== 'Escape') return;
+      if (termsOpen) {
+        setTermsOpen(false);
+        return;
       }
+      setPendingPlan(null);
+      setContactSent(false);
     }
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [pendingPlan]);
+  }, [pendingPlan, termsOpen]);
 
   /* Card width 280px + gap xl (16px) = 296px per card · scroll 2 cards = 592px */
   function handleScrollForward() {
@@ -1936,6 +2254,7 @@ function PricingSection({
         <h2 className={styles.sectionTitle}>{title}</h2>
         <p className={styles.sectionSubtitle}>{subtitle}</p>
       </div>
+      {toolbar && <div className={styles.pricingToolbar}>{toolbar}</div>}
       <div
         className={`${styles.pricingScrollWrapper} ${atStart ? styles.pricingScrollWrapperAtStart : ''} ${atEnd ? styles.pricingScrollWrapperAtEnd : ''}`}
       >
@@ -1948,7 +2267,7 @@ function PricingSection({
         >
           <ChevronLeft size={20} strokeWidth={2.25} />
         </button>
-        <div className={`${styles.pricingGrid} ${fitsAll ? styles.pricingGridCentered : ''}`} ref={scrollerRef}>
+        <div className={`${styles.pricingGrid} ${fitsAll ? styles.pricingGridCentered : ''} ${fluid ? styles.pricingGridFluid : ''} ${plans.length >= 5 ? styles.pricingGridDense : ''}`} ref={scrollerRef}>
         {plans.map((plan) => {
           const isFree = plan.monthlyPrice === 'Grátis';
           const isCustom = plan.monthlyPrice === 'Sob consulta' || plan.monthlyPrice === 'Em contrato';
@@ -1969,7 +2288,7 @@ function PricingSection({
           return (
             <div
               key={plan.id}
-              className={`${styles.pricingCard} ${plan.recommended ? styles.pricingCardRecommended : ''} ${isActive ? styles.pricingCardActive : ''}`}
+              className={`${styles.pricingCard} ${plan.recommended ? styles.pricingCardRecommended : ''} ${plan.featured ? styles.pricingCardFeatured : ''} ${isActive ? styles.pricingCardActive : ''}`}
               aria-label={isActive ? `${plan.name} — plano ativo` : plan.recommended ? `${plan.name} — plano recomendado` : plan.name}
             >
               {isActive && (
@@ -1979,29 +2298,45 @@ function PricingSection({
               )}
               <div className={styles.pricingCardTop}>
                 <span className={styles.pricingPlanName}>{plan.name}</span>
-                {plan.recommended && !isActive && (
-                  <span className={styles.pricingBadge}>Mais popular</span>
+                {!isActive && (plan.badge ?? (plan.recommended ? 'Mais popular' : null)) && (
+                  <span className={`${styles.pricingBadge} ${plan.featured || plan.badgeStrong ? styles.pricingBadgeFeatured : ''}`}>
+                    {plan.badge ?? 'Mais popular'}
+                  </span>
                 )}
               </div>
 
               <div className={styles.pricingPriceBlock}>
-                {plan.priceFrom && (
+                {plan.priceFrom ? (
                   <span className={styles.pricingPlanPriceFrom}>a partir de</span>
+                ) : anyPriceFrom && (
+                  /* Reserva a linha · preços alinhados quando outro card do grupo tem "a partir de" */
+                  <span className={`${styles.pricingPlanPriceFrom} ${styles.pricingPlanPriceFromSpacer}`} aria-hidden="true">a partir de</span>
                 )}
                 <div className={styles.pricingPriceRow}>
                   <span
                     className={`${styles.pricingPlanPrice} ${isFree ? styles.pricingPlanPriceFree : ''} ${isCustom ? styles.pricingPlanPriceCustom : ''}`}
                   >
-                    {plan.monthlyPrice}
+                    <PlanPrice value={plan.monthlyPrice} />
                   </span>
                   {showSuffix && (
-                    <span className={styles.pricingPlanPriceSuffix}>/mês</span>
+                    <span className={styles.pricingPlanPriceSuffix}>{plan.priceSuffix ?? '/mês'}</span>
                   )}
                 </div>
                 {plan.priceSecondary && (
                   <span className={styles.pricingPlanPriceSecondary}>{plan.priceSecondary}</span>
                 )}
               </div>
+
+              {plan.stats && plan.stats.length > 0 && (
+                <dl className={styles.pricingStats}>
+                  {plan.stats.map((stat) => (
+                    <div key={stat.label} className={styles.pricingStat}>
+                      <dt className={styles.pricingStatLabel}>{stat.label}</dt>
+                      <dd className={styles.pricingStatValue}>{stat.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
 
               <p className={styles.pricingPlanTagline}>{plan.tagline}</p>
 
@@ -2015,6 +2350,22 @@ function PricingSection({
                           <Check size={12} strokeWidth={2.5} />
                         </span>
                         <span className={styles.pricingFeatureLabel}>{feature}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {plan.excludes && plan.excludes.length > 0 && (
+                <div className={`${styles.pricingIncludes} ${styles.pricingExcludes}`}>
+                  <span className={styles.pricingIncludesLabel}>Não inclui:</span>
+                  <ul className={styles.pricingFeatures}>
+                    {plan.excludes.map((item) => (
+                      <li key={item} className={`${styles.pricingFeature} ${styles.pricingFeatureExcluded}`}>
+                        <span className={styles.pricingFeatureIcon}>
+                          <Minus size={12} strokeWidth={2.5} />
+                        </span>
+                        <span className={styles.pricingFeatureLabel}>{item}</span>
                       </li>
                     ))}
                   </ul>
@@ -2045,6 +2396,8 @@ function PricingSection({
         </button>
       </div>
 
+      {renderExtra?.(requestPlanById)}
+
       {/* Plan change confirmation modal — portal to body so it escapes
            all ancestor overflow/stacking contexts (sectionBlock, scroll wrapper) */}
       {pendingPlan && createPortal(
@@ -2072,10 +2425,7 @@ function PricingSection({
                 <h3 className={styles.planModalSuccessTitle}>
                   Plano {pendingPlan.name} contratado!
                 </h3>
-                <p className={styles.planModalSuccessText}>
-                  Seu acesso foi liberado. Vamos levar você para a área técnica
-                  para começar a integração.
-                </p>
+                <p className={styles.planModalSuccessText}>{successText}</p>
                 <div className={styles.planModalSuccessProgress} aria-hidden="true">
                   <span className={styles.planModalSuccessProgressFill} />
                 </div>
@@ -2152,7 +2502,7 @@ function PricingSection({
                           <div className={`${styles.planComparisonCard} ${styles.planComparisonFrom}`}>
                             <span className={styles.planComparisonLabel}>Plano atual</span>
                             <strong className={styles.planComparisonName}>{activePlan.name}</strong>
-                            <span className={styles.planComparisonPrice}>{activePlan.monthlyPrice}</span>
+                            <span className={styles.planComparisonPrice}>{activePlan.monthlyPrice}{activePlan.priceSuffix && <small> {activePlan.priceSuffix}</small>}</span>
                             {activePlan.priceSecondary && (
                               <span className={styles.planComparisonSecondary}>{activePlan.priceSecondary}</span>
                             )}
@@ -2163,7 +2513,7 @@ function PricingSection({
                           <div className={`${styles.planComparisonCard} ${styles.planComparisonTo}`}>
                             <span className={styles.planComparisonLabel}>Novo plano</span>
                             <strong className={styles.planComparisonName}>{pendingPlan.name}</strong>
-                            <span className={styles.planComparisonPrice}>{pendingPlan.monthlyPrice}</span>
+                            <span className={styles.planComparisonPrice}>{pendingPlan.monthlyPrice}{pendingPlan.priceSuffix && <small> {pendingPlan.priceSuffix}</small>}</span>
                             {pendingPlan.priceSecondary && (
                               <span className={styles.planComparisonSecondary}>{pendingPlan.priceSecondary}</span>
                             )}
@@ -2173,7 +2523,7 @@ function PricingSection({
                         <div className={`${styles.planComparisonCard} ${styles.planComparisonTo}`}>
                           <span className={styles.planComparisonLabel}>Plano selecionado</span>
                           <strong className={styles.planComparisonName}>{pendingPlan.name}</strong>
-                          <span className={styles.planComparisonPrice}>{pendingPlan.monthlyPrice}</span>
+                          <span className={styles.planComparisonPrice}>{pendingPlan.monthlyPrice}{pendingPlan.priceSuffix && <small> {pendingPlan.priceSuffix}</small>}</span>
                           {pendingPlan.priceSecondary && (
                             <span className={styles.planComparisonSecondary}>{pendingPlan.priceSecondary}</span>
                           )}
@@ -2186,6 +2536,27 @@ function PricingSection({
                           <strong>Acesso liberado imediatamente.</strong> A cobrança fica programada para o próximo ciclo, sem interrupção do serviço.
                         </p>
                       </div>
+
+                      {terms && (
+                        <div className={styles.planModalTerms}>
+                          <Checkbox checked={termsAccepted} onChange={setTermsAccepted}>
+                            {terms.acceptLead}{' '}
+                            <button
+                              type="button"
+                              className={styles.planModalTermsLink}
+                              onClick={(e) => {
+                                /* dentro do <label> · não alterna o checkbox */
+                                e.preventDefault();
+                                e.stopPropagation();
+                                setTermsOpen(true);
+                              }}
+                            >
+                              {terms.linkLabel}
+                            </button>
+                            .
+                          </Checkbox>
+                        </div>
+                      )}
                     </>
                   )}
                 </div>
@@ -2202,6 +2573,7 @@ function PricingSection({
                     type="button"
                     onClick={confirmContract}
                     className={styles.planModalConfirm}
+                    disabled={Boolean(terms) && changeType !== 'contact' && !termsAccepted}
                   >
                     {changeType === 'upgrade' && 'Confirmar upgrade'}
                     {changeType === 'downgrade' && 'Confirmar downgrade'}
@@ -2211,6 +2583,43 @@ function PricingSection({
                 </footer>
               </>
             )}
+          </div>
+        </div>,
+        document.body,
+      )}
+
+      {/* Condições de contratação · diálogo acima do modal de contratação
+           (overlay próprio z-index 1001 · o Modal do DS fica abaixo do planModal) */}
+      {pendingPlan && terms && termsOpen && createPortal(
+        <div
+          className={styles.planTermsOverlay}
+          onClick={() => setTermsOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="plan-terms-title"
+        >
+          <div className={styles.planTermsDialog} onClick={(e) => e.stopPropagation()}>
+            <header className={styles.planTermsHeader}>
+              <h3 id="plan-terms-title" className={styles.planTermsTitle}>{terms.title}</h3>
+              <button
+                type="button"
+                onClick={() => setTermsOpen(false)}
+                className={styles.planModalClose}
+                aria-label="Fechar condições"
+              >
+                <X size={20} />
+              </button>
+            </header>
+            <ul className={styles.planTermsList}>
+              {terms.items.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+            <footer className={styles.planTermsFooter}>
+              <button type="button" className={styles.planModalCancel} onClick={() => setTermsOpen(false)}>
+                Fechar
+              </button>
+            </footer>
           </div>
         </div>,
         document.body,
@@ -2316,6 +2725,20 @@ function RoadmapSection({ groups }: { groups: RoadmapGroup[] }) {
   );
 }
 
+/* Faixa compacta de robustez/diferenciais (chips) · data-driven via product.trust. */
+function TrustStrip({ items }: { items: TrustItem[] }) {
+  return (
+    <ul className={styles.trustStrip} aria-label="Diferenciais">
+      {items.map((item) => (
+        <li key={item.label} className={styles.trustChip}>
+          <ShieldCheck size={14} strokeWidth={2.25} className={styles.trustChipIcon} aria-hidden="true" />
+          {item.label}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 interface SmartAppDetailProps {
   product: SmartAppProduct;
   icon: ReactNode;
@@ -2354,6 +2777,32 @@ export default function SmartAppDetail({ product, icon, onBack }: SmartAppDetail
      update the UI. In production this would be server-backed. */
   const [usageData, setUsageData] = useState<UsageData | null>(product.usageData ?? null);
   const [billingData, setBillingData] = useState<BillingData | null>(product.billingData ?? null);
+  /* SmartBoarding · franquia anual · usage + extrato nascem na 1ª contratação
+     (mock derivado do plano) e sobrevivem a upgrade (usadas são descontadas). */
+  const [admissionUsage, setAdmissionUsage] = useState<AdmissionUsageData | null>(null);
+  const [admissionBilling, setAdmissionBilling] = useState<BillingData | null>(null);
+  /* SIA · planos de créditos · estado mock nasce do plano ativo (Básico) e
+     acompanha upgrade/recarga. Em produção vem da API de créditos. */
+  const [siaPeriod, setSiaPeriod] = useState<SiaBillingPeriod>('monthly');
+  const [siaCreditsOpen, setSiaCreditsOpen] = useState(false);
+  const [siaPackModalOpen, setSiaPackModalOpen] = useState(false);
+  /* Escolha da faixa de créditos do Pro · abre pelo card, pela tabela de faixas,
+     pela calculadora ou pela aba Uso; aplica a contratação ao fechar o sucesso. */
+  const [siaStepModal, setSiaStepModal] = useState<{ open: boolean; credits: number }>({ open: false, credits: SIA_MOCK_PRO_CREDITS });
+  const [siaPending, setSiaPending] = useState<{ credits: number; period: SiaBillingPeriod } | null>(null);
+  const [siaUsage, setSiaUsage] = useState<SiaUsageData | null>(() => {
+    const plan = product.creditPricing ? findSiaPlan(activePlanId) : undefined;
+    return plan ? buildSiaUsage(plan) : null;
+  });
+  const [siaLedger, setSiaLedger] = useState<SiaLedgerEntry[]>(() => {
+    const plan = product.creditPricing ? findSiaPlan(activePlanId) : undefined;
+    return plan ? buildSiaLedger(plan, buildSiaUsage(plan)) : [];
+  });
+  const [siaBilling, setSiaBilling] = useState<BillingData | null>(() => {
+    const plan = product.creditPricing ? findSiaPlan(activePlanId) : undefined;
+    return plan ? { statement: buildSiaStatement(plan, buildSiaUsage(plan)), capPackages: siaPacksAsCapPackages() } : null;
+  });
+  const pricingRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const sentinel = sentinelRef.current;
@@ -2398,9 +2847,68 @@ export default function SmartAppDetail({ product, icon, onBack }: SmartAppDetail
 
   /* When a plan is contracted (transition null → id), auto-switch to API tab
      so the user immediately sees the technical payoff of contracting. */
-  function handleActivePlanChange(nextId: string | null) {
+  function handleActivePlanChange(nextId: string | null, siaCredits?: number, siaContractPeriod?: SiaBillingPeriod) {
     const wasNull = activePlanId === null;
     setActivePlanId(nextId);
+    const prevSiaPlan = product.creditPricing ? findSiaPlan(activePlanId) : undefined;
+    const nextSiaPlan = product.creditPricing ? findSiaPlan(nextId) : undefined;
+    if (nextSiaPlan) {
+      /* Créditos da empresa · faixa nova liberada na hora (cobrança proporcional · mock).
+         Mantém a distribuição escolhida pelo admin e as recargas já compradas. */
+      const nextUsage = buildSiaUsage(nextSiaPlan, siaCredits, siaContractPeriod);
+      /* Histórico e Atividade acompanham o saldo do plano novo (mesmo consumo por usuário). */
+      setSiaLedger(buildSiaLedger(nextSiaPlan, nextUsage));
+      setSiaUsage((prev) => (prev
+        ? {
+            ...nextUsage,
+            packCredits: prev.packCredits + nextUsage.packCredits,
+            /* Modo escolhido pelo admin continua · limite padrão recalculado se a faixa mudou. */
+            distribution: siaMonthlyCredits(prev) === siaMonthlyCredits(nextUsage)
+              ? prev.distribution
+              : { mode: prev.distribution.mode, defaultLimit: nextUsage.distribution.defaultLimit },
+            perUser: nextUsage.perUser.map((u) => {
+              const before = prev.perUser.find((p) => p.userName === u.userName);
+              return before ? { ...u, enabled: before.enabled, limit: before.limit } : u;
+            }),
+          }
+        : nextUsage));
+      setSiaBilling((prev) => {
+        /* Faixa maior no meio do ciclo · cobra a diferença proporcional aos dias até a
+           renovação. Saindo do Básico não existe histórico pago: o extrato começa aqui. */
+        const nextPrice = siaUsagePrice(nextSiaPlan, nextUsage) ?? 0;
+        const prevPrice = prevSiaPlan && siaUsage ? siaUsagePrice(prevSiaPlan, siaUsage) ?? 0 : 0;
+        const diff = nextPrice - prevPrice;
+        const renewsAt = new Date(siaUsage?.renewsAt ?? SIA_MOCK_TODAY).getTime();
+        const remaining = Math.min(1, Math.max(0, (renewsAt - new Date(SIA_MOCK_TODAY).getTime()) / (30 * 24 * 60 * 60 * 1000)));
+        const prorata: BillingEntry[] = diff > 0
+          ? [{
+              id: `sia-upgrade-${Date.now()}`,
+              date: SIA_MOCK_TODAY,
+              type: 'subscription',
+              description: nextUsage.period === 'annual'
+                ? `${nextSiaPlan.name} anual · ${nextUsage.planCredits.toLocaleString('pt-BR')} créditos no ano · cobrança proporcional`
+                : `${nextSiaPlan.name} ${nextUsage.planCredits.toLocaleString('pt-BR')} créditos por mês · cobrança proporcional`,
+              amount: Math.round(diff * remaining * 100) / 100,
+              addedBy: 'Ana Silva',
+              status: 'pending',
+              receiptUrl: '#',
+            }]
+          : [];
+        return { statement: [...prorata, ...(prev?.statement ?? [])], capPackages: siaPacksAsCapPackages() };
+      });
+      if (prevSiaPlan) {
+        setActiveTab('usage');
+        requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: 'smooth' }));
+      }
+    }
+    const admissionPlan = product.admissionPricing ? findSmartboardingPlan(nextId) : undefined;
+    if (admissionPlan) {
+      if (!admissionUsage) setAdmissionUsage(buildAdmissionUsage(admissionPlan));
+      setAdmissionBilling((prev) => ({
+        statement: prev?.statement ?? buildAdmissionStatement(admissionPlan),
+        capPackages: extraAdmissionPackages(admissionPlan),
+      }));
+    }
     if (wasNull && nextId !== null) {
       // Connector vai pra API; Pesquisas (sem API) vai direto pro Uso.
       setActiveTab(product.apiConfig ? 'api' : 'usage');
@@ -2432,13 +2940,88 @@ export default function SmartAppDetail({ product, icon, onBack }: SmartAppDetail
     setUsageData({ ...usageData, capCalls: usageData.capCalls + pkg.additionalCalls });
   }
 
+  /* SmartBoarding · pacote de admissões extras (espelha handleCapContracted). */
+  function handleAdmissionPackageContracted(packageId: string) {
+    if (!admissionBilling || !admissionUsage) return;
+    const pkg = admissionBilling.capPackages.find((p) => p.id === packageId);
+    if (!pkg) return;
+    const newEntry = {
+      id: `sb-extra-${Date.now()}`,
+      date: new Date().toISOString(),
+      type: 'cap-purchase' as const,
+      description: `Pacote ${pkg.name} extras`,
+      amount: pkg.price,
+      addedBy: 'Ana Silva',
+      status: 'paid' as const,
+      receiptUrl: '#',
+    };
+    setAdmissionBilling({ ...admissionBilling, statement: [newEntry, ...admissionBilling.statement] });
+    setAdmissionUsage({ ...admissionUsage, extraAdmissions: admissionUsage.extraAdmissions + pkg.additionalCalls });
+  }
+
+  /* SIA · recarga comprada (aba Uso, Cobrança ou seção de planos). */
+  function handleSiaPackPurchased(packId: string) {
+    const pack = SIA_CREDIT_PACKS.find((p) => p.id === packId);
+    if (!pack) return;
+    setSiaUsage((prev) => (prev
+      ? { ...prev, packCredits: prev.packCredits + pack.credits, packSpendThisCycle: prev.packSpendThisCycle + pack.price }
+      : prev));
+    setSiaBilling((prev) => (prev
+      ? {
+          ...prev,
+          statement: [{
+            id: `sia-pack-${Date.now()}`,
+            date: new Date().toISOString(),
+            type: 'cap-purchase',
+            description: `Recarga ${pack.credits.toLocaleString('pt-BR')} créditos`,
+            amount: pack.price,
+            addedBy: 'Ana Silva',
+            status: 'paid',
+            receiptUrl: '#',
+          }, ...prev.statement],
+        }
+      : prev));
+  }
+
+  /* SIA Pro · abre a escolha da faixa · sem faixa pedida, sugere a próxima (ou a do mock). */
+  function openSiaStepModal(credits?: number) {
+    const current = activeSiaPlan?.id === 'pro' && siaUsage ? siaMonthlyCredits(siaUsage) : null;
+    const preset = credits ?? (current !== null ? nextSiaStep(current)?.credits ?? current : SIA_MOCK_PRO_CREDITS);
+    setSiaStepModal({ open: true, credits: preset });
+  }
+
+  function closeSiaStepModal() {
+    setSiaStepModal((prev) => ({ ...prev, open: false }));
+    if (siaPending !== null) {
+      handleActivePlanChange('pro', siaPending.credits, siaPending.period);
+      setSiaPending(null);
+    }
+  }
+
+  function handleSiaStepContracted(stepId: string) {
+    const step = SIA_CREDIT_STEPS.find((s) => s.id === stepId);
+    if (step) setSiaPending({ credits: step.credits, period: siaPeriod });
+  }
+
+  /* "Fazer upgrade" (aba Uso) · volta pra Sobre e rola até os planos. */
+  function scrollToPricing() {
+    setActiveTab('overview');
+    requestAnimationFrame(() => {
+      pricingRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+
   const planLabel = product.plan === 'pro' ? 'Plano PRO' : 'Plano Básico';
   const isContracted = activePlanId !== null;
   const hasContractedData = Boolean(product.apiConfig && usageData && billingData);
   // Pesquisas · pay-as-you-go por convites · tem Uso + Cobrança (sem aba API).
   const invitePricing = product.invitePricing;
   const hasInviteData = Boolean(invitePricing);
-  const showTabs = isContracted && (hasContractedData || hasInviteData);
+  const activeAdmissionPlan = product.admissionPricing ? findSmartboardingPlan(activePlanId) : undefined;
+  const hasAdmissionData = Boolean(activeAdmissionPlan && admissionUsage && admissionBilling);
+  const activeSiaPlan = product.creditPricing ? findSiaPlan(activePlanId) : undefined;
+  const hasSiaData = Boolean(activeSiaPlan && siaUsage);
+  const showTabs = isContracted && (hasContractedData || hasInviteData || hasAdmissionData || hasSiaData);
   const media = product.mediaItems ?? [];
   const hasMedia = media.length > 0;
   const baseFeatures = product.features.filter((f) => !f.proOnly);
@@ -2519,7 +3102,8 @@ export default function SmartAppDetail({ product, icon, onBack }: SmartAppDetail
       ? [{ id: 'api' as SmartAppTab, label: 'API', icon: <Code size={16} strokeWidth={2} /> }]
       : []),
     { id: 'usage',    label: 'Uso',      icon: <BarChart3 size={16} strokeWidth={2} /> },
-    { id: 'billing',  label: 'Cobrança', icon: <Receipt   size={16} strokeWidth={2} /> },
+    // SIA · "Extrato" é o financeiro mensal (mensalidade + recargas).
+    { id: 'billing', label: hasSiaData ? 'Extrato' : 'Cobrança', icon: <Receipt size={16} strokeWidth={2} /> },
   ];
 
   /* Jornada has its own palette of custom props (violet, fuchsia, pink, neon,
@@ -2783,6 +3367,8 @@ export default function SmartAppDetail({ product, icon, onBack }: SmartAppDetail
             </div>
           </section>
 
+          {product.trust && product.trust.length > 0 && <TrustStrip items={product.trust} />}
+
           {/* Features block — soft gradient background with subtle pattern.
              Hidden em produtos cuja narrativa já é coberta por callout dedicado
              + pricing · Marketplace (Ciclo da Recompensa) e SIA (Copiloto Callout). */}
@@ -2855,14 +3441,60 @@ export default function SmartAppDetail({ product, icon, onBack }: SmartAppDetail
               )}
             </>
           ) : product.pricingPlans && product.pricingPlans.length > 0 ? (
-            <section className={`${styles.sectionBlock} ${styles.sectionBlockPlain}`}>
+            <section ref={pricingRef} className={`${styles.sectionBlock} ${styles.sectionBlockPlain} ${styles.sectionBlockAnchor}`}>
               <div className={styles.sectionBlockInner}>
                 <PricingSection
-                  plans={product.pricingPlans}
+                  plans={product.creditPricing ? toSiaPricingPlans(siaPeriod) : product.pricingPlans}
                   activePlanId={activePlanId}
                   onActivePlanChange={handleActivePlanChange}
                   title={product.pricingTitle}
                   subtitle={product.pricingSubtitle}
+                  {...(product.creditPricing && {
+                    toolbar: (
+                      <>
+                        <SegmentedControl<SiaBillingPeriod>
+                          ariaLabel="Período de cobrança"
+                          value={siaPeriod}
+                          onChange={setSiaPeriod}
+                          options={[
+                            { value: 'monthly', label: 'Mensal' },
+                            { value: 'annual', label: `Anual · ${SIA_ANNUAL_DISCOUNT_LABEL}` },
+                          ]}
+                        />
+                        <span className={styles.pricingToolbarHelp}>
+                          <HelpIcon text={SIA_CREDIT_DEFINITION.plain} supportingText={SIA_CREDIT_DEFINITION.short} ariaLabel="O que é um crédito" />
+                          <button type="button" className={styles.pricingToolbarLink} onClick={() => setSiaCreditsOpen(true)}>
+                            Como funcionam os créditos
+                          </button>
+                        </span>
+                      </>
+                    ),
+                    renderExtra: (requestPlan: (planId: string) => void) => (
+                      <SiaPricingExtras
+                        activePlanId={activePlanId}
+                        activeCredits={activeSiaPlan?.id === 'pro' && siaUsage && siaUsage.period === siaPeriod ? siaMonthlyCredits(siaUsage) : null}
+                        onRequestPlan={requestPlan}
+                        onChooseCredits={openSiaStepModal}
+                        onPackPurchased={handleSiaPackPurchased}
+                      />
+                    ),
+                    onPlanCta: (planId: string) => {
+                      if (planId !== 'pro') return false;
+                      openSiaStepModal();
+                      return true;
+                    },
+                    successText: 'Plano ativo. Vamos levar você para a gestão de uso, com o saldo de créditos da empresa.',
+                    terms: SIA_CONTRACT_TERMS,
+                    fluid: true,
+                  })}
+                  {...(product.admissionPricing && {
+                    renderExtra: (requestPlan: (planId: string) => void) => (
+                      <SmartboardingPricingExtras onRequestPlan={requestPlan} />
+                    ),
+                    successText: 'Seu SmartBoarding está ativo. Vamos levar você para a gestão de uso, com a franquia do ciclo e as admissões extras.',
+                    terms: SMARTBOARDING_CONTRACT_TERMS,
+                    fluid: true,
+                  })}
                 />
               </div>
             </section>
@@ -2948,6 +3580,59 @@ export default function SmartAppDetail({ product, icon, onBack }: SmartAppDetail
             />
           )}
 
+          {/* SIA · saldo da empresa e distribuição dos créditos */}
+          {showTabs && activeTab === 'usage' && activeSiaPlan && siaUsage && (
+            <SiaUsagePanel
+              plan={activeSiaPlan}
+              usage={siaUsage}
+              ledger={siaLedger}
+              onUsageChange={setSiaUsage}
+              onBuyPacks={() => setSiaPackModalOpen(true)}
+              onChooseCredits={openSiaStepModal}
+            />
+          )}
+
+          {/* SIA · histórico de ações (débitos por ação, usuário e módulo) no fim do Uso */}
+          {showTabs && activeTab === 'usage' && activeSiaPlan && (
+            <div className={styles.siaLedgerSpacer}>
+              <SiaLedgerPanel entries={siaLedger} />
+            </div>
+          )}
+
+          {/* SIA · extrato financeiro mensal (mensalidade + recargas, recibo) */}
+          {showTabs && activeTab === 'billing' && activeSiaPlan && siaUsage && siaBilling && (
+            <SiaBillingPanel
+              plan={activeSiaPlan}
+              usage={siaUsage}
+              statement={siaBilling.statement}
+              onBuyPacks={() => setSiaPackModalOpen(true)}
+              onUpgrade={() => openSiaStepModal()}
+            />
+          )}
+
+          {/* Usage tab — franquia anual + admissões extras (SmartBoarding) */}
+          {showTabs && activeTab === 'usage' && activeAdmissionPlan && admissionUsage && admissionBilling && (
+            <AdmissionUsagePanel
+              plan={activeAdmissionPlan}
+              usage={admissionUsage}
+              packages={admissionBilling.capPackages}
+              onPackageContracted={handleAdmissionPackageContracted}
+              onUpgrade={scrollToPricing}
+            />
+          )}
+
+          {/* Billing tab — extrato + pacotes de admissões extras (SmartBoarding) */}
+          {showTabs && activeTab === 'billing' && activeAdmissionPlan && admissionBilling && (
+            <BillingPanel
+              billing={admissionBilling}
+              onCapContracted={handleAdmissionPackageContracted}
+              packageTypeLabel="Admissões extras"
+              packageCtaLabel="Contratar admissões extras"
+              hidePackageCta={admissionBilling.capPackages.length === 0}
+              packageModalCopy={EXTRA_PACKAGE_MODAL_COPY}
+            />
+          )}
+
           {/* Billing tab — statement table, CAP purchase (Connector) */}
           {showTabs && activeTab === 'billing' && billingData && (
             <BillingPanel
@@ -2966,6 +3651,47 @@ export default function SmartAppDetail({ product, icon, onBack }: SmartAppDetail
           )}
         </ContentContainer>
       </div>
+
+      {product.creditPricing && (
+        <>
+          <SiaCreditsModal open={siaCreditsOpen} onClose={() => setSiaCreditsOpen(false)} />
+          <CapContractModal
+            open={siaPackModalOpen}
+            packages={siaPacksAsCapPackages()}
+            onClose={() => setSiaPackModalOpen(false)}
+            onContracted={handleSiaPackPurchased}
+            terms={SIA_PACK_TERMS}
+            renderSuccess={(name) => <PackSuccess name={name} />}
+            {...SIA_PACK_MODAL_COPY}
+          />
+          <CapContractModal
+            open={siaStepModal.open}
+            packages={siaStepsAsCapPackages(siaPeriod)}
+            initialPackageId={`sia-sub-${siaStepModal.credits}`}
+            priceSuffix="/mês"
+            showUnitLine={false}
+            variant="table"
+            headerType="horizontalLeftAligned"
+            tableHeaders={siaPeriod === 'annual'
+              ? { name: 'Créditos no ano', detail: 'Por crédito', price: 'Por mês (anual)' }
+              : { name: 'Créditos por mês', detail: 'Por crédito', price: 'Por mês' }}
+            currentPackageId={activeSiaPlan?.id === 'pro' && siaUsage && siaUsage.period === siaPeriod ? `sia-sub-${siaMonthlyCredits(siaUsage)}` : undefined}
+            footnote={`Precisa de mais de ${SIA_CREDIT_STEPS[SIA_CREDIT_STEPS.length - 1].credits.toLocaleString('pt-BR')} créditos por mês? Fale com um consultor sobre o Enterprise.`}
+            onClose={closeSiaStepModal}
+            onContracted={handleSiaStepContracted}
+            terms={SIA_CONTRACT_TERMS}
+            successTitle="Créditos contratados!"
+            renderSuccess={(name) => (
+              <>
+                <strong>{name} créditos {siaPeriod === 'annual' ? 'no ano' : 'por mês'}</strong> já estão no saldo da empresa
+                {siaPeriod === 'annual' ? ', para usar como quiser até a renovação' : ''}. Na aba Uso você escolhe a distribuição:
+                {' '}piloto automático ou controle por usuário.
+              </>
+            )}
+            {...SIA_SUBSCRIPTION_MODAL_COPY[siaPeriod]}
+          />
+        </>
+      )}
 
       {/* Media lightbox — portal to body so it covers full viewport */}
       {lightboxOpen && activeMedia && createPortal(

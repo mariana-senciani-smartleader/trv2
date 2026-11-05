@@ -1,0 +1,180 @@
+/* Botão que embrulha o selo de confiança clicável · o desenho é do `Badge` do DS,
+   aqui só se zera a moldura do <button> pra ele não competir com a pílula. O `<button>`
+   existe porque o Badge é um <span>: pendurar onClick nele daria alvo sem foco nem
+   teclado. */
+.pillButton {
+  display: inline-flex;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  flex-shrink: 0;
+  border-radius: var(--sl-radius-full);
+  transition: filter 0.1s ease;
+}
+
+.pillButton:hover {
+  filter: brightness(0.95);
+}
+
+.pillButton:focus-visible {
+  outline: 2px solid var(--sl-brand-500);
+  outline-offset: 1px;
+}
+
+/* ─── Bloco de confiança no detalhe do KR ───
+   Só o wrapper (rótulo + lista). As linhas do histórico reusam as classes de
+   `kr.module.css` do histórico de check-in, pra os dois blocos lerem igual. */
+
+.detailBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xs);
+  /* Respiro extra sobre o gap do `.detailCard` · separa o bloco de confiança da
+     barra de progresso, que fica logo acima. */
+  margin-top: 5px;
+}
+
+/* Rótulo à esquerda, pill de contagem na extrema direita · sem padding lateral, pra
+   a borda direita da pill bater com a borda da caixa do histórico logo abaixo
+   (`.historyItemRich`), não com o texto da data que fica recuado pelo padding dela. */
+.blockHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-spacing-sm);
+}
+
+/* Pill de contagem com chevron · MESMO padrão do "N sub-KRs" da árvore
+   (`.subToggle` em `components/tree-cards/tree-cards.module.css`). Duplicado aqui
+   porque o detalhe do KR não pertence à pasta tree-cards e o repo não usa
+   `composes` entre arquivos · só tokens, então as duas não divergem de cor.
+   Mexeu numa, mexa na outra. */
+.countToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: var(--sl-spacing-xxs) var(--sl-spacing-md);
+  border-radius: var(--sl-radius-full);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-medium, 500);
+  font-family: inherit;
+  cursor: pointer;
+  border: 1px solid var(--sl-border-secondary);
+  transition: all 0.15s ease;
+  white-space: nowrap;
+  background: var(--sl-bg-primary);
+  color: var(--sl-brand-600);
+}
+
+.countToggle:hover,
+.countToggleOpen {
+  background: var(--sl-brand-100);
+  border-color: var(--sl-brand-400);
+}
+
+.countToggleChevron {
+  transition: transform 0.2s ease;
+}
+
+.countToggleOpen .countToggleChevron {
+  transform: rotate(180deg);
+}
+
+/* ─── Modal de escolha do nível ─── */
+
+.modalBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-lg);
+}
+
+/* Rodapé do campo · contador à direita, mensagem de erro à esquerda. */
+.counterRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-spacing-sm);
+  margin-top: var(--sl-spacing-xs);
+}
+
+/* Só o posicionamento · cor e estados (neutro/âmbar/vermelho) são do CharCounter
+   do DS, que já vira âmbar a 85% do teto e vermelho ao atingi-lo. */
+.counter {
+  margin-left: auto;
+}
+
+.fieldError {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-error-600);
+}
+
+/* Contador de letras da justificativa mínima · orientação enquanto ainda não é erro,
+   por isso peso de metadado e NÃO a cor de erro. Vira `.fieldError` (vermelho) só
+   quando o campo é tocado e a regra não passa. */
+.fieldHint {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-quaternary);
+}
+
+/* Campo travado no teto · não é erro (500 caracteres é um valor válido), é aviso. */
+.fieldLimit {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-error-600);
+}
+
+/* Textarea no limite · borda vermelha reforça o contador e o travamento. Classe
+   duplicada de propósito: sobe a especificidade acima do `.textarea` de
+   forms.module.css sem depender da ordem em que os CSS Modules entram. */
+.textareaLimit.textareaLimit {
+  border-color: var(--sl-error-500);
+}
+
+/* Cancelar + Salvar juntos à direita quando o footer está em modo spread
+   (com o "Remover" ocupando a ponta esquerda). */
+.footerActions {
+  display: flex;
+  gap: var(--sl-spacing-md);
+  margin-left: auto;
+}
+
+/* Opção do dropdown · ícone colorido pelo nível + rótulo e frase de apoio. */
+.option {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  min-width: 0;
+}
+
+.optionText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.optionLabel {
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-primary);
+}
+
+.optionHint {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+}
+
+.iconHigh {
+  color: var(--sl-success-600);
+  flex-shrink: 0;
+}
+
+.iconMedium {
+  color: var(--sl-warning-600);
+  flex-shrink: 0;
+}
+
+.iconLow {
+  color: var(--sl-error-600);
+  flex-shrink: 0;
+}

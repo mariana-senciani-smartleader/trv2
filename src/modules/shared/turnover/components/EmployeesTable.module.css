@@ -1,0 +1,118 @@
+/* Cabeçalho do card (slot `header` do Table) · título numa linha, controles na
+   de baixo, separados por hairline, como no print do legado. */
+.header {
+  display: flex;
+  flex-direction: column;
+  background: var(--sl-bg-primary);
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+  padding: var(--sl-spacing-2xl) var(--sl-spacing-3xl);
+  border-bottom: 1px solid var(--sl-border-secondary);
+}
+
+.headerIcon {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--sl-text-quaternary);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--sl-font-family-display);
+  font-size: var(--sl-text-lg);
+  line-height: 28px;
+  font-weight: var(--sl-font-weight-title, var(--sl-font-semibold));
+  color: var(--sl-text-primary);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+  padding: var(--sl-spacing-xl) var(--sl-spacing-3xl);
+}
+
+/* Busca primeiro, lista colada nela, Ações na ponta direita (pedido do Victor
+   em 08/10/2026). Larguras do legado (busca ~515px, seletor ~120px),
+   arredondadas pra cima pra caber "Inativos" com o chevron. */
+.search {
+  flex: 0 1 520px;
+  min-width: 220px;
+}
+
+.listSelect {
+  width: 140px;
+}
+
+.actions {
+  margin-left: auto;
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+  min-width: 0;
+  /* Teto com reticências · na tabela (layout auto) o texto em nowrap empurra
+     a coluna até caber inteiro; o title mostra nome e cargo completos. */
+  max-width: 220px;
+}
+
+.personText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.personName {
+  font-size: var(--sl-text-sm);
+  line-height: 20px;
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.personRole {
+  font-size: var(--sl-text-sm);
+  line-height: 20px;
+  color: var(--sl-text-tertiary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Lotação · mesma anatomia do nome + cargo: Área na cor da célula, o resto
+   da lotação embaixo em tom terciário. Linha comprida corta com "…" e o
+   `title` da célula mostra tudo. */
+.stack {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* Mesmo teto para a Lotação · o title da célula mostra o detalhe. */
+.allocation {
+  max-width: 140px;
+}
+
+.stackPrimary {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stackSecondary {
+  font-size: var(--sl-text-sm);
+  line-height: 20px;
+  color: var(--sl-text-tertiary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

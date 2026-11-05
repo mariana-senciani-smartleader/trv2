@@ -1,0 +1,113 @@
+.person {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  padding-bottom: var(--sl-spacing-lg);
+  border-bottom: 1px solid var(--sl-border-secondary);
+  margin-bottom: var(--sl-spacing-lg);
+}
+
+.person > div > p {
+  margin: 0;
+}
+
+.personName {
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.personRole {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+}
+
+.table {
+  display: flex;
+  flex-direction: column;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1.6fr 0.6fr 0.9fr 1.4fr;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  width: 100%;
+  padding: var(--sl-spacing-md) var(--sl-spacing-sm);
+  border: none;
+  background: transparent;
+  text-align: left;
+  font-family: inherit;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-secondary);
+  border-bottom: 1px solid var(--sl-border-secondary);
+}
+
+button.row {
+  cursor: pointer;
+}
+
+button.row:hover {
+  background: var(--sl-bg-secondary);
+}
+
+.head {
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.center {
+  text-align: center;
+}
+
+.compName {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.scale {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+}
+
+.indicators {
+  background: var(--sl-bg-secondary);
+  border-bottom: 1px solid var(--sl-border-secondary);
+}
+
+.indicatorRow {
+  display: grid;
+  grid-template-columns: 1.6fr 0.6fr 0.9fr 1.4fr;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  padding: var(--sl-spacing-md) var(--sl-spacing-sm) var(--sl-spacing-md) var(--sl-spacing-xl);
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-secondary);
+}
+
+.indicatorDesc {
+  color: var(--sl-text-primary);
+}
+
+.chosen {
+  margin-top: var(--sl-spacing-2xl);
+}
+
+.chosenTitle {
+  margin: 0 0 var(--sl-spacing-sm);
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.chosenEmpty {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-quaternary);
+}

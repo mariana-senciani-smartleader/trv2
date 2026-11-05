@@ -1,0 +1,95 @@
+import { forwardRef, useMemo } from 'react';
+import { Button, DropdownMenu, Icon, type DropdownMenuItem, type IconName } from '@smartleader/ui';
+import { useProfile } from '../../../../hooks/useProfile';
+import styles from './ManageMenu.module.css';
+
+/** Item do menu que não depende de perfil. */
+interface StaticEntry {
+  id: string;
+  label: string;
+  icon: IconName;
+}
+
+/* Itens existentes da tela de Metas · inertes neste protótipo. A ordem é a da
+   tela real, e "Inserir metas em massa" entra entre `action-plans` e
+   `automated-update`. */
+const ENTRIES_BEFORE: StaticEntry[] = [
+  { id: 'weights', label: 'Pesos e descrições', icon: 'scales-02' },
+  { id: 'action-plans', label: 'Planos de ação', icon: 'clock' },
+];
+
+const ENTRIES_AFTER: StaticEntry[] = [
+  { id: 'automated-update', label: 'Atualização automatizada', icon: 'refresh-cw-01' },
+  { id: 'confidence-levels', label: 'Gerenciar Níveis de confiança', icon: 'target-04' },
+  { id: 'measurement-units', label: 'Gerenciar unidades de medida', icon: 'globe-01' },
+  { id: 'value-lists', label: 'Gerenciar lista de valores', icon: 'list' },
+  { id: 'settings', label: 'Configurações', icon: 'settings-01' },
+];
+
+export interface ManageMenuProps {
+  /** Abre o modal de importação em massa · única ação funcional do menu. */
+  onBulkImport: () => void;
+}
+
+/**
+ * Menu do botão "Gerenciar" da lista de metas.
+ *
+ * Usa o `DropdownMenu` do DS, que já entrega o contrato de menu ARIA: setas,
+ * Home/End, Enter, Esc devolvendo o foco ao trigger, `role="menu"` /
+ * `role="menuitem"` e painel em portal.
+ *
+ * VISIBILIDADE · "Inserir metas em massa" só é renderizado para Administrador.
+ * Os DoDs dizem que os demais perfis "não visualizam" a opção, então é ocultar,
+ * não desabilitar: item desabilitado ainda revela que a funcionalidade existe.
+ * Isto NÃO substitui o bloqueio no backend · esconder no front é conveniência de
+ * interface, e a autorização de verdade tem que ser verificada no servidor.
+ */
+export const ManageMenu = forwardRef<HTMLDivElement, ManageMenuProps>(function ManageMenu(
+  { onBulkImport },
+  ref,
+) {
+  const { currentProfile } = useProfile();
+  const isAdmin = currentProfile === 'admin';
+
+  const items = useMemo<DropdownMenuItem[]>(() => {
+    /* Itens da tela real · inertes no protótipo (clicar só fecha o menu). Não
+       entram `disabled` de propósito: todos os itens têm a mesma cor de ícone e
+       texto, como no Exportar. Item `disabled` do DS usa `--sl-text-disabled`,
+       que o Nutshell não carrega, e ficava MAIS escuro que o item ativo · ver
+       `.sml-ui-pending/2026-10-09-text-disabled-token.md`. */
+    const toItem = (entry: StaticEntry): DropdownMenuItem => ({
+      id: entry.id,
+      label: entry.label,
+      icon: <Icon name={entry.icon} size={16} />,
+    });
+
+    const bulkImport: DropdownMenuItem[] = isAdmin
+      ? [
+          {
+            id: 'bulk-import',
+            label: 'Inserir metas em massa',
+            icon: <Icon name="upload-01" size={16} />,
+            onSelect: onBulkImport,
+          },
+        ]
+      : [];
+
+    return [...ENTRIES_BEFORE.map(toItem), ...bulkImport, ...ENTRIES_AFTER.map(toItem)];
+  }, [isAdmin, onBulkImport]);
+
+  return (
+    /* O wrapper dá um nó de DOM pra devolver o foco ao botão depois que o modal
+       fecha · o `Button` do DS não encaminha ref. */
+    <div ref={ref} className={styles.wrapper}>
+      <DropdownMenu
+        placement="bottom-end"
+        items={items}
+        trigger={
+          <Button variant="secondary" iconLeading={<Icon name="sliders-02" size={20} />}>
+            Gerenciar
+          </Button>
+        }
+      />
+    </div>
+  );
+});

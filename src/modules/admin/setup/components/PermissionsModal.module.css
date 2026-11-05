@@ -1,0 +1,12 @@
+/* Fita de pílulas do DS (`Tabs`) · ela é um track fechado, sem linha de base,
+   então a separação da lista vem do espaçamento. */
+.tabs {
+  display: flex;
+  margin-bottom: var(--sl-spacing-xl);
+}
+
+/* Altura mínima · sem ela o modal encolhe ao trocar pra aba mais curta e a
+   troca de aba vira um salto de layout. */
+.list {
+  min-height: 320px;
+}

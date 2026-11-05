@@ -16,19 +16,24 @@ import { SEARCH_MODAL_OPEN_EVENT, OPEN_CALENDAR_PAGE_EVENT } from "@/lib/search-
 import { academies } from "@/lib/academy-data"
 import type { Academy, Company } from "@/lib/academy-data"
 import type { AppNavId } from "@/lib/app-nav"
+import { loadPublishedAcademy, UNIVERSITY_ID } from "@/lib/studio/studio-persistence"
+import { getAcademyLibrary } from "@/lib/studio/academy-library"
+import { useStudioDataVersion } from "@/lib/studio/studio-events"
+import { ConfiguredPageContent } from "@/components/configured-page-content"
 
 function AcademyUrlSync({ onSync }: { onSync: (academy: Academy) => void }) {
   const searchParams = useSearchParams()
   useEffect(() => {
     const slug = searchParams.get("academy")
     if (!slug) return
-    const academy = academies.find((a) => a.slug === slug)
+    const academy = (loadPublishedAcademy(UNIVERSITY_ID) ? getAcademyLibrary('published') : academies).find((a) => a.slug === slug)
     if (academy) onSync(academy)
   }, [searchParams, onSync])
   return null
 }
 
 function PageContent() {
+  useStudioDataVersion()
   // Universidade Corporativa renderizada inline no AppShell do Nutshell:
   // TopNav/SidebarNav/MobileDrawer foram removidos pra evitar chrome duplicado.
   // O Nutshell ja fornece TopMenu + SideMenu em volta deste conteudo. Varios
@@ -36,6 +41,8 @@ function PageContent() {
   // ficaram sem caller mas seguem declarados pra preservar o resto da logica
   // intacta · ESLint/TS estao com noUnusedLocals=false neste modulo.
   const [selectedAcademy, setSelectedAcademy] = useState<Academy | null>(null)
+  const publishedUniversity = loadPublishedAcademy(UNIVERSITY_ID)
+  const publishedAcademy = selectedAcademy ? loadPublishedAcademy(selectedAcademy.slug) : null
   const [selectedCompany] = useState<Company | null>(null)
   const [lightMode, setLightMode] = useState(false)
   const [isEditMode, setIsEditMode] = useState(false)
@@ -736,11 +743,13 @@ function PageContent() {
       <main className="w-full">
         <AdminCanvas>
           {selectedAcademy ? (
-            <HeroSection academy={selectedAcademy} company={selectedCompany} isVivaraLight={selectedCompany?.theme === "vivara" && lightMode} companyTheme={selectedCompany?.theme} />
+            publishedAcademy ? <ConfiguredPageContent page={publishedAcademy} mode="published" /> : publishedUniversity ? <p>Esta academia não está disponível.</p> : <HeroSection academy={selectedAcademy} company={selectedCompany} isVivaraLight={selectedCompany?.theme === "vivara" && lightMode} companyTheme={selectedCompany?.theme} />
           ) : activeNavId === "history" ? (
             <StudentHistoryPage onExploreAcademy={() => handleNavChange("home")} />
           ) : activeNavId === "calendar" ? (
             <TrainingCalendarPage />
+          ) : publishedUniversity ? (
+            <ConfiguredPageContent page={publishedUniversity} mode="published" onSelectAcademy={handleSelectAcademy} />
           ) : (
             <UniversityLanding onSelectAcademy={handleSelectAcademy} company={selectedCompany} isEditMode={isEditMode} onToggleEditMode={() => setIsEditMode((prev) => !prev)} customLogoUrl={customLogoUrl} onUploadLogo={setCustomLogoUrl} lightMode={lightMode} alertStateActive={alertStateActive} />
           )}

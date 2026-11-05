@@ -1,0 +1,271 @@
+/* Wrapper focável · recebe o foco na abertura e nas trocas de estado. Sem anel
+   visível, porque quem ganha foco aqui é um container, não um controle. */
+.body {
+  outline: none;
+}
+
+/* --- Estado padrão / arquivo selecionado -----------------------------------
+   Mesmo esqueleto do modal de carga de indicações (PR #53): campos empilhados,
+   cada um com rótulo acima do controle. */
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xl);
+  padding-top: var(--sl-spacing-md);
+}
+
+/* O alerta do formulário TEM descrição (multi-linha), então o ícone fica no
+   topo · o default `flex-start` do Alert do DS já é o correto aqui, sem
+   override. O ajuste de centralizar só vale pros alertas de UMA linha (só
+   título), no painel de resultado. */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-sm);
+}
+
+.fieldLabel {
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-secondary);
+}
+
+/* Rótulo + interrogação de ajuda na mesma linha. */
+.fieldLabelRow {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+}
+
+/* Botão de ajuda (interrogação) · gatilho do tooltip com as regras da planilha. */
+.helpBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--sl-text-tertiary);
+  cursor: help;
+  border-radius: var(--sl-radius-full);
+}
+
+.helpBtn:hover {
+  color: var(--sl-text-secondary);
+}
+
+.helpBtn:focus-visible {
+  outline: 2px solid var(--sl-brand-500);
+  outline-offset: 2px;
+}
+
+/* --- Header · título + seletor ("Ver estado" ou "Estados de falha") na mesma linha */
+
+.resultHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-spacing-lg);
+  width: 100%;
+  /* Reserva espaço à direita pro botão X (absoluto no header, ~28px) · sem isso
+     o seletor "Ver estado" fica colado no X. */
+  padding-right: var(--sl-spacing-5xl);
+}
+
+.resultTitle {
+  min-width: 0;
+}
+
+.resultScenario {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  flex-shrink: 0;
+}
+
+/* O header do Modal é semibold/text-md · o rótulo do seletor volta ao peso e
+   tamanho normais pra não competir com o título. */
+.resultScenarioLabel {
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-regular);
+  color: var(--sl-text-tertiary);
+  white-space: nowrap;
+}
+
+.resultScenarioSelect {
+  width: 280px;
+}
+
+.target {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
+  border-radius: var(--sl-radius-md);
+  border: 1px solid var(--sl-border-secondary);
+  background: var(--sl-bg-secondary);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.templateRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-spacing-md);
+  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
+  border-radius: var(--sl-radius-md);
+  border: 1px solid var(--sl-border-secondary);
+  background: var(--sl-bg-primary);
+}
+
+.templateName {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  min-width: 0;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-secondary);
+}
+
+.templateName span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* --- Processando ----------------------------------------------------------- */
+
+.processing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+  padding: var(--sl-spacing-3xl) var(--sl-spacing-xl) var(--sl-spacing-2xl);
+  text-align: center;
+}
+
+.processing > :first-child {
+  width: 100%;
+}
+
+.processingCount {
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.processingText {
+  margin: 0;
+  max-width: 340px;
+  font-size: var(--sl-text-sm);
+  line-height: 1.6;
+  color: var(--sl-text-tertiary);
+}
+
+.processingFile {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  margin: 0;
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+}
+
+/* Barra indeterminada · usada quando o backend não reporta linha a linha. O DS
+   só expõe ProgressBar determinada, então o trilho é montado aqui com tokens. */
+.indeterminate {
+  position: relative;
+  width: 100%;
+  height: 8px;
+  border-radius: var(--sl-radius-full);
+  background: var(--sl-gray-200);
+  overflow: hidden;
+}
+
+.indeterminateFill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 40%;
+  border-radius: var(--sl-radius-full);
+  background: var(--sl-brand-600);
+  animation: slide 1.4s ease-in-out infinite;
+}
+
+@keyframes slide {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(250%); }
+}
+
+/* Sem animação: barra parada, preenchida pela metade, sem sugerir percentual
+   real. O texto ao lado é que carrega o estado. */
+@media (prefers-reduced-motion: reduce) {
+  .indeterminateFill {
+    animation: none;
+    width: 50%;
+    left: 25%;
+  }
+}
+
+/* --- Rodapé --------------------------------------------------------------- */
+
+.footer {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  width: 100%;
+}
+
+.footerRight {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  margin-left: auto;
+}
+
+/* Ações do modal de alerta (estado de falha) · dois botões lado a lado, cada um
+   ocupando metade, como nos modais de alerta do DS. */
+.alertActions {
+  display: flex;
+  gap: var(--sl-spacing-md);
+  width: 100%;
+}
+
+.alertActions > * {
+  flex: 1 1 0;
+}
+
+/* --- Região aria-live ----------------------------------------------------- */
+
+/* Fora da tela mas na árvore de acessibilidade · anuncia progresso e resultado.
+   Não usar `display: none`, que impede o anúncio. */
+.liveRegion {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 720px) {
+  .footer {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .footerRight {
+    margin-left: 0;
+    flex-direction: column-reverse;
+  }
+}

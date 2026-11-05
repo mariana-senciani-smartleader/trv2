@@ -1,0 +1,71 @@
+/* Modo imersivo · esconde o topmenu e a sidebar do AppShell enquanto uma etapa
+   de Avaliação/PDI/Relatório está montada (atributo setado no EvaluationLayout).
+   Seletores por prefixo de classe do DS (estáveis mesmo com hash no sufixo). */
+:global(body[data-pdi-immersive]) :global(header[class*='_topMenu_']),
+:global(body[data-pdi-immersive]) :global(aside[class*='_sidebar_']) {
+  display: none !important;
+}
+
+/* Com o chrome escondido, remove o espaço reservado pra ele: o body do shell
+   tem padding-top (altura do topmenu) e o main tem margin-left (largura da
+   sidebar). Ancorado na cadeia do shell pra não afetar wrappers do módulo. */
+:global(body[data-pdi-immersive]) :global(div[class*='_shell_'] > div[class*='_body_']) {
+  padding-top: 0 !important;
+}
+
+:global(body[data-pdi-immersive])
+  :global(div[class*='_shell_'] > div[class*='_body_'] > div[class*='_main_']) {
+  margin-left: 0 !important;
+}
+
+.layout {
+  display: flex;
+  flex-direction: column;
+  /* height é definido inline via medição (EvaluationLayout) pra preencher
+     exatamente do topo real até a base do viewport · fallback abaixo. */
+  height: calc(100vh - var(--sl-topmenu-height));
+  min-height: 0;
+  min-width: 0;
+  background: var(--sl-gray-100);
+  overflow: hidden;
+}
+
+/* Área entre header (stepper) e footer · conteúdo rolável com respiro de 16px. */
+.workspace {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 16px;
+  overflow: hidden;
+}
+
+.content {
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.contentMain {
+  width: 100%;
+  max-width: var(--sl-container-max-width);
+  min-height: 100%;
+  margin-inline: auto;
+}
+
+@media (max-width: 1100px) {
+  .workspace {
+    overflow-y: auto;
+  }
+}
+
+.footer {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--sl-spacing-lg);
+  padding: var(--sl-spacing-lg) var(--sl-spacing-4xl);
+  background: var(--sl-bg-primary);
+  border-top: 1px solid var(--sl-border-secondary);
+  box-shadow: 0 -2px 8px rgba(10, 13, 18, 0.04);
+}

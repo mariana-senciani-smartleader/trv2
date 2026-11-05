@@ -1,0 +1,257 @@
+/* ============================================================
+   Reports tab · level 1 (types list) + level 2 (table view)
+   ============================================================ */
+
+.shell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xl);
+}
+
+/* Level 1 · types list */
+.typesHeader {
+  padding-bottom: var(--sl-spacing-lg);
+  border-bottom: 1px solid var(--sl-border-secondary);
+}
+
+.typesTitle {
+  font-size: var(--sl-text-lg);
+  font-weight: 600;
+  color: var(--sl-text-primary);
+  margin: 0;
+}
+
+.typesList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+}
+
+.typeButton {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: var(--sl-spacing-lg) var(--sl-spacing-xl);
+  background-color: var(--sl-bg-secondary);
+  border: 1px solid transparent;
+  border-radius: var(--sl-radius-lg);
+  color: var(--sl-text-primary);
+  font-size: var(--sl-text-sm);
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  text-align: left;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.typeButton:hover {
+  background-color: var(--sl-gray-100);
+  border-color: var(--sl-border-secondary);
+}
+
+.typeButton:focus-visible {
+  outline: 2px solid var(--sl-brand-500);
+  outline-offset: 2px;
+}
+
+.typeButtonLeft {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+}
+
+.typeButtonIcon {
+  color: var(--sl-text-secondary);
+}
+
+.typeButtonArrow {
+  color: var(--sl-text-quaternary);
+}
+
+/* Level 2 · header (back + title + filters) */
+.levelHeader {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+  padding-bottom: var(--sl-spacing-lg);
+  border-bottom: 1px solid var(--sl-border-secondary);
+}
+
+.backButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font-size: var(--sl-text-sm);
+  font-weight: 600;
+  color: var(--sl-brand-700);
+  cursor: pointer;
+  transition: color 0.15s ease;
+  align-self: flex-start;
+}
+
+.backButton:hover {
+  color: var(--sl-brand-800);
+}
+
+.backButton:focus-visible {
+  outline: 2px solid var(--sl-brand-500);
+  outline-offset: 2px;
+  border-radius: var(--sl-radius-sm);
+}
+
+.levelHeaderRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-spacing-md);
+  flex-wrap: wrap;
+}
+
+.levelTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  font-size: var(--sl-text-lg);
+  font-weight: 600;
+  color: var(--sl-text-primary);
+  margin: 0;
+}
+
+.levelTitleIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--sl-radius-md);
+  border: 1px solid var(--sl-border-primary);
+  background-color: var(--sl-bg-primary);
+  color: var(--sl-text-secondary);
+}
+
+/* Toolbar */
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  flex-wrap: wrap;
+}
+
+.toolbarSearchWrapper {
+  position: relative;
+  flex: 1;
+  min-width: 240px;
+}
+
+/* Seletor de ciclo · ancorado à direita da toolbar, largura própria (o Select do DS
+   nasce fluido e encostaria na busca). Os mesmos 200px do seletor da aba OKR, pra que
+   trocar de aba não mude a largura do controle que mostra a mesma informação. */
+.toolbarCycle {
+  min-width: 200px;
+}
+
+/* Botão de ícone da toolbar (visibilidade das colunas) · 40px, e não os 36px do
+   `.iconBtn` do header do card: aqui ele divide a linha com a busca e o seletor de
+   ciclo, que têm 40px. Mesma regra do `.weekToggleControl` das Configurações · quem
+   fica lado a lado alinha pela altura do controle, não pelo topo. */
+.toolbarIconBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  background-color: var(--sl-bg-primary);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-md);
+  color: var(--sl-text-secondary);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.toolbarIconBtn:hover {
+  background-color: var(--sl-bg-secondary);
+}
+
+.toolbarIconBtn:focus-visible {
+  outline: 2px solid var(--sl-brand-500);
+  outline-offset: 1px;
+}
+
+.toolbarSearchIcon {
+  position: absolute;
+  left: var(--sl-spacing-lg);
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--sl-text-quaternary);
+  pointer-events: none;
+}
+
+/* Recuo à esquerda = padding normal + 24px, a largura do ícone de busca que fica
+   sobreposto ao campo (`.toolbarSearchIcon`, `position: absolute`). Geometria da peça,
+   não degrau de espaçamento: o número tem que bater com o tamanho do ícone, então
+   trocá-lo por um token faria o texto nascer por baixo da lupa. */
+.toolbarSearchInput {
+  width: 100%;
+  height: 40px;
+  padding: 0 var(--sl-spacing-lg) 0 calc(var(--sl-spacing-lg) + 24px);
+  background-color: var(--sl-bg-primary);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-md);
+  color: var(--sl-text-primary);
+  font-size: var(--sl-text-sm);
+  font-family: inherit;
+}
+
+.toolbarSearchInput:focus-visible {
+  outline: 2px solid var(--sl-brand-500);
+  outline-offset: 1px;
+  border-color: var(--sl-brand-500);
+}
+
+.toolbarSearchInput::placeholder {
+  color: var(--sl-text-placeholder);
+}
+
+.toolbarIconBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  background-color: var(--sl-bg-primary);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-md);
+  color: var(--sl-text-secondary);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.toolbarIconBtn:hover {
+  background-color: var(--sl-bg-secondary);
+}
+
+.toolbarIconBtn:focus-visible {
+  outline: 2px solid var(--sl-brand-500);
+  outline-offset: 1px;
+}
+
+.toolbarIconBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@keyframes toastEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
