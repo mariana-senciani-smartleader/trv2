@@ -1,5 +1,4 @@
 import { ModuleHeader } from '@smartleader/ui';
-import { ToastProvider } from '../../../collaborator/pdi/components/Toast/ToastProvider';
 import CustomFieldsList from './CustomFieldsList';
 
 /**
@@ -9,12 +8,12 @@ import CustomFieldsList from './CustomFieldsList';
  */
 export default function CustomFieldsView() {
   return (
-    <ToastProvider>
+    <>
       <ModuleHeader
         title="Campos Personalizados"
         subtitle="Campos extras do perfil do colaborador e quem pode ver e editar cada um."
       />
       <CustomFieldsList />
-    </ToastProvider>
+    </>
   );
 }

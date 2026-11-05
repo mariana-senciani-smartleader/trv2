@@ -30,7 +30,10 @@ export const ACCESS_ROLES: { role: AccessRole; header: string; help: string }[] 
   },
 ];
 
+/* O rótulo é um só, daqui, porque o mesmo controle aparece na coluna da tabela
+   e no interruptor do editor · com duas strings eles divergiram ("Disponível em
+   filtro" contra "Disponível no Filtro Smart"). */
 export const FILTER_COLUMN = {
-  header: 'Disponível em filtro',
+  header: 'Disponível no Filtro Smart',
   help: 'Ligado, o campo vira opção de segmentação no Filtro Smart.',
 };

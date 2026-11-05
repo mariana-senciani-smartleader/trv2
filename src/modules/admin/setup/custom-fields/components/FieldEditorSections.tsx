@@ -194,7 +194,7 @@ export function FieldEditorSections({ editor, formId }: FieldEditorSectionsProps
             size="sm"
             checked={draft.flags.availableInFilter}
             onChange={(checked) => update({ flags: { ...draft.flags, availableInFilter: checked } })}
-            label="Disponível no Filtro Smart"
+            label={FILTER_COLUMN.header}
             supportingText={FILTER_COLUMN.help}
           />
         </div>

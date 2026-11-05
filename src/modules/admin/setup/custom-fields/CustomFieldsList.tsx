@@ -12,7 +12,7 @@ import {
   Toggle,
   type TableColumn,
 } from '@smartleader/ui';
-import { useToast } from '../../../collaborator/pdi/hooks/useToast';
+import { useSetupToast } from '../toast/useSetupToast';
 import { DeleteFieldModal } from './components/DeleteFieldModal';
 import { FlagHeader } from './components/FlagHeader';
 import { TypeChangeModal, type PendingTypeChange } from './components/TypeChangeModal';
@@ -100,7 +100,7 @@ interface EditorState {
  * filtro também mudam direto na tabela.
  */
 export default function CustomFieldsList() {
-  const toast = useToast();
+  const toast = useSetupToast();
   /* Estado compartilhado com o onboarding · o que muda aqui aparece lá. */
   const fields = useCustomFields();
   const setFields = setCustomFields;
