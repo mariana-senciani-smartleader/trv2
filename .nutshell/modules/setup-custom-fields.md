@@ -78,6 +78,18 @@ src/modules/admin/setup/
 - Seletores de acesso, chave de filtro, lápis e lixeira não expandem a linha. O
   nome não abre o editor, para não disputar o clique com a expansão: o editor
   abre pelo lápis.
+- **A 1200px a tabela rola na horizontal, e está decidido que rola** (Raphael,
+  05/11/2026). As sete colunas pedem 1057px e a casca do Setup (#86) deixa
+  741px, porque o menu lateral toma 288px. As de acesso não encolhem · "Ver e
+  editar" ocupa exatamente os 150px que a revisão chamou de piso. As saídas
+  eram desligar coluna por padrão, recolher o menu ou aceitar a rolagem; ficou a
+  rolagem, que é do `scrollWrap` da `Table` do DS: o cabeçalho acompanha e a
+  coluna Ações é alcançável. Acima de ~1500px não rola.
+- Por isso o nome tem **piso** de 220px (`min-width`), não teto. Com teto a
+  tabela se espremia pra caber nos 741px e o nome quebrava em três linhas de
+  79px; e com o `nowrap` que havia antes, um nome longo passava por cima da
+  coluna Tipo de campo em vez de quebrar. Hoje o nome quebra dentro dos 220px e
+  o selo Obrigatório desce pra segunda linha quando não cabe.
 
 ## Editor (modal)
 

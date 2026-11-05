@@ -29,25 +29,36 @@
   min-width: 0;
 }
 
-/* O nome é a coluna mais elástica · 220px ainda mostra os nomes do seed sem
-   cortar, e é o que dá para devolver de largura às demais dentro do Setup, cuja
-   casca (#86) tira 288px do menu lateral. */
+/* `min-width` e não `max-width`: depois que o nome passou a quebrar, um teto
+   deixava a tabela se espremer pra caber nos 741px da casca do Setup (#86, que
+   tira 288px no menu lateral) e o nome vinha em três linhas de 79px. O piso
+   segura os 220px, o nome quebra só quando passa disso, e a tabela rola na
+   horizontal (decisão de 05/11) · o que importa é rolar o mínimo, não caber. */
 .nameCell {
-  max-width: 220px;
+  min-width: 220px;
 }
 
 .typeCell {
   min-width: 120px;
 }
 
+/* O nome quebra em vez de vazar: o cliente nomeia o campo como quiser, e sem
+   isto um nome longo passava por cima da coluna Tipo de campo em vez de ocupar
+   duas linhas (o seed já tinha um, "Disponibilidade para viagem" com o selo
+   Obrigatório · 276px numa célula de 220px). O selo segue o fim do nome. */
 .nameLine {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--sl-spacing-md);
-  white-space: nowrap;
+  min-width: 0;
 }
 
 .name {
+  min-width: 0;
+  /* `break-word` e não `anywhere`: só parte a palavra que sozinha não cabe ·
+     `anywhere` cortava "Informações DISC" no meio da primeira palavra. */
+  overflow-wrap: break-word;
   font-size: var(--sl-text-sm);
   font-weight: var(--sl-font-medium);
   color: var(--sl-text-primary);
