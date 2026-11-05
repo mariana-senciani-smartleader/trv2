@@ -1,3 +1,4 @@
+import { compareFieldsByName } from '../../../../shared/custom-fields/order';
 import { FIELD_TYPES } from '../../../../shared/custom-fields/seed';
 import type { CustomField, CustomFieldFlag, FieldTypeId, SortDirection } from '../../../../shared/custom-fields/types';
 
@@ -25,9 +26,13 @@ export function filterFields(fields: CustomField[], query: string): CustomField[
   return fields.filter((field) => field.name.toLowerCase().includes(key));
 }
 
-/** Sem ordenação escolhida o backend ordena por nome, A a Z. */
+/**
+ * Sem ordenação escolhida o backend ordena por nome, A a Z · que é a ordem
+ * canônica, a mesma que o perfil e o onboarding mostram (`orderFields`). Aqui
+ * só entra o sentido escolhido na coluna.
+ */
 export function sortFields(fields: CustomField[], direction: SortDirection): CustomField[] {
-  const sorted = [...fields].sort((a, b) => a.name.localeCompare(b.name, 'pt-BR', { sensitivity: 'base' }));
+  const sorted = [...fields].sort(compareFieldsByName);
   return direction === 'asc' ? sorted : sorted.reverse();
 }
 

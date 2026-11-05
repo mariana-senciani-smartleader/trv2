@@ -70,6 +70,16 @@ src/modules/admin/setup/
 ## Lista de campos
 
 - "Criar campo" no cabeçalho do card; busca à esquerda; 10 por página, fixo.
+- **A ordem dos campos é uma só, e mora no store** (`shared/custom-fields/order.ts`,
+  por nome A a Z, que é o default do backend). A lista entra ordenada em
+  `setCustomFields`, não na leitura · o `useSyncExternalStore` exige que o
+  snapshot mantenha a referência entre renders, então ordenar no `getSnapshot`
+  entraria em laço. Antes disso o Setup ordenava por nome e o perfil e o
+  onboarding mostravam na ordem de criação: os dois campos mais novos apareciam
+  no meio de uma lista e no fim da outra, e o admin arrumava a casa numa tela
+  enquanto o colaborador via outra. A seta da coluna Nome continua invertendo a
+  ordem, mas isso é jeito de olhar a lista do admin · o perfil mostra sempre a
+  ordem canônica.
 - Linha única: chevron, nome (com selo Obrigatório), tipo, acesso do Líder,
   acesso do Colaborador, Disponível em filtro, ações (lápis e lixeira).
 - Clicar na linha (ou no chevron) expande a descrição de ajuda embaixo do nome
