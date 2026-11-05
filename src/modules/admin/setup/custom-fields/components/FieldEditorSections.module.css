@@ -105,3 +105,15 @@
   gap: var(--sl-spacing-md);
   width: 100%;
 }
+
+/* Campo com contador embaixo · o contador alinha à direita, sob o campo, e o
+   `hint` do `Textarea` continua à esquerda. */
+.describedField {
+  display: flex;
+  flex-direction: column;
+}
+
+.counter {
+  align-self: flex-end;
+  margin-top: var(--sl-spacing-xs);
+}

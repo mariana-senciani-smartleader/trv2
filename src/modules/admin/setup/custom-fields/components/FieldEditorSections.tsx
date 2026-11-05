@@ -1,4 +1,4 @@
-import { Button, Icon, Input, SectionLabel, Select, Toggle, Tooltip } from '@smartleader/ui';
+import { Button, CharCounter, Icon, Input, SectionLabel, Select, Textarea, Toggle, Tooltip } from '@smartleader/ui';
 import { accessFlags, accessLevel, isAccessLevel, type AccessRole } from '../../../../shared/custom-fields/access';
 import { ACCESS_LEVEL_OPTIONS, ACCESS_ROLES, FILTER_COLUMN } from '../data/flags';
 import { FIELD_TYPES, YES_NO_OPTIONS } from '../../../../shared/custom-fields/seed';
@@ -6,6 +6,9 @@ import { isYesNoOptions, type FieldDraft } from '../rules/customFields';
 import { FieldPreview } from './FieldPreview';
 import type { FieldEditor } from '../hooks/useFieldEditor';
 import styles from './FieldEditorSections.module.css';
+
+/** Teto da descrição de ajuda · o mesmo que o campo já gravava. */
+const DESCRIPTION_MAX = 500;
 
 const TYPE_OPTIONS = FIELD_TYPES.map((type) => ({ value: type.id, label: type.label }));
 
@@ -58,15 +61,27 @@ export function FieldEditorSections({ editor, formId }: FieldEditorSectionsProps
           error={errors.name}
           maxLength={255}
         />
-        <Input
-          id="custom-field-editor-description"
-          label="Descrição de ajuda"
-          placeholder="Ex.: Indique se você está disponível para viagens a trabalho."
-          hint="Aparece abaixo do campo no perfil, orientando o preenchimento."
-          value={draft.description}
-          onChange={(event) => update({ description: event.target.value })}
-          maxLength={500}
-        />
+        {/* `Textarea` e não `Input`: o teto é de 500 caracteres, e numa linha só
+            quem escreve não enxerga o que já escreveu. O contador é o mesmo
+            `CharCounter` do DS que a justificativa do OKR usa. */}
+        <div className={styles.describedField}>
+          <Textarea
+            id="custom-field-editor-description"
+            label="Descrição de ajuda"
+            placeholder="Ex.: Indique se você está disponível para viagens a trabalho."
+            hint="Aparece abaixo do campo no perfil, orientando o preenchimento."
+            rows={3}
+            value={draft.description}
+            onChange={(event) => update({ description: event.target.value })}
+            maxLength={DESCRIPTION_MAX}
+          />
+          <CharCounter
+            className={styles.counter}
+            count={draft.description.length}
+            max={DESCRIPTION_MAX}
+            aria-live="polite"
+          />
+        </div>
         <Select
           id="custom-field-editor-type"
           label="Tipo de campo"

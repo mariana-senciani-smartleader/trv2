@@ -29,12 +29,15 @@
   min-width: 0;
 }
 
+/* O nome é a coluna mais elástica · 220px ainda mostra os nomes do seed sem
+   cortar, e é o que dá para devolver de largura às demais dentro do Setup, cuja
+   casca (#86) tira 288px do menu lateral. */
 .nameCell {
-  max-width: 320px;
+  max-width: 220px;
 }
 
 .typeCell {
-  min-width: 140px;
+  min-width: 120px;
 }
 
 .nameLine {
