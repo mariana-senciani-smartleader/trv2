@@ -1,3 +1,28 @@
+import { useMemo, useRef, type CSSProperties } from 'react';
+import {
+  DndContext,
+  KeyboardSensor,
+  PointerSensor,
+  closestCenter,
+  useSensor,
+  useSensors,
+  type Announcements,
+  type DragEndEvent,
+  type DragStartEvent,
+  type ScreenReaderInstructions,
+  type UniqueIdentifier,
+} from '@dnd-kit/core';
+import { restrictToParentElement, restrictToVerticalAxis } from '@dnd-kit/modifiers';
+import {
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
+/* `grip-vertical` (os dois kebabs paralelos, a marca de arrastar) ainda não tem
+   nome no `Icon` do DS · registrado em `.sml-ui-pending/2026-10-25-icon-nomes-faltando.md`. */
+import { GripVertical } from 'lucide-react';
 import { Button, CharCounter, Icon, Input, SectionLabel, Select, Textarea, Toggle, Tooltip } from '@smartleader/ui';
 import { accessFlags, accessLevel, isAccessLevel, type AccessRole } from '../../../../shared/custom-fields/access';
 import { ACCESS_LEVEL_OPTIONS, ACCESS_ROLES, FILTER_COLUMN } from '../data/flags';
@@ -9,6 +34,12 @@ import styles from './FieldEditorSections.module.css';
 
 /** Teto da descrição de ajuda · o mesmo que o campo já gravava. */
 const DESCRIPTION_MAX = 500;
+
+/* Lido uma vez, quando a alça recebe o foco. */
+const SCREEN_READER_INSTRUCTIONS: ScreenReaderInstructions = {
+  draggable:
+    'Para mudar a ordem das opções, pressione espaço com a alça em foco. Depois use as setas para cima e para baixo para escolher a posição, espaço para soltar e Esc para cancelar sem mudar nada.',
+};
 
 const TYPE_OPTIONS = FIELD_TYPES.map((type) => ({ value: type.id, label: type.label }));
 
@@ -34,18 +65,239 @@ export function PreviewSection({ draft }: { draft: FieldDraft }) {
   );
 }
 
+interface SortableOptionProps {
+  id: string;
+  index: number;
+  value: string;
+  /** A lista não desce de duas opções · abaixo disso a lixeira fica desligada. */
+  removable: boolean;
+  /** Guarda a linha pelo id · a seção centraliza a linha pega antes de mover. */
+  registerRow: (id: string, node: HTMLLIElement | null) => void;
+  onChange: (value: string) => void;
+  onRemove: () => void;
+}
+
+/** Uma linha da lista de opções, arrastável pela alça. */
+function SortableOption({ id, index, value, removable, registerRow, onChange, onRemove }: SortableOptionProps) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id });
+  const style: CSSProperties = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.55 : undefined,
+    zIndex: isDragging ? 1 : undefined,
+    position: 'relative',
+  };
+  const position = index + 1;
+
+  return (
+    <li
+      ref={(node) => {
+        setNodeRef(node);
+        registerRow(id, node);
+      }}
+      className={styles.option}
+      style={style}
+    >
+      {/* Botão nosso, não do DS · a alça precisa de `cursor: grab` e de receber
+          os listeners do dnd-kit, e o DS ainda não tem lista reordenável. */}
+      <button
+        type="button"
+        className={styles.dragHandle}
+        aria-label={`Reordenar a opção ${position}`}
+        {...attributes}
+        {...listeners}
+      >
+        <GripVertical size={16} aria-hidden="true" />
+      </button>
+      <span className={styles.optionIndex}>{position}</span>
+      <div className={styles.optionInput}>
+        <Input
+          id={`custom-field-editor-option-${id}`}
+          aria-label={`Opção ${position}`}
+          size="sm"
+          placeholder={`Opção ${position}`}
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          maxLength={100}
+        />
+      </div>
+      <Button
+        variant="tertiary"
+        size="sm"
+        iconOnly
+        aria-label={`Remover a opção ${position}`}
+        disabled={!removable}
+        onClick={onRemove}
+      >
+        <Icon name="trash-01" size={16} />
+      </Button>
+    </li>
+  );
+}
+
+/**
+ * Lista de opções do campo · a ordem aqui é a ordem no perfil, então ela se
+ * reordena arrastando (ou pelo teclado, com a alça focada).
+ */
+function OptionsSection({ editor, onReorderingChange }: { editor: FieldEditor; onReorderingChange: (reordering: boolean) => void }) {
+  const { draft, errors, optionIds, update, setOption, removeOption, moveOption } = editor;
+
+  /* O dnd-kit, quando a posição de destino cai fora da faixa central do
+     contêiner que rola, usa a seta pra rolar e não move nada naquele toque.
+     No modal, que é um formulário comprido, a lista quase sempre está perto da
+     dobra · então a linha pega vai pro meio antes da primeira seta. */
+  const rows = useRef(new Map<string, HTMLLIElement | null>());
+  const registerRow = (id: string, node: HTMLLIElement | null) => {
+    if (node === null) rows.current.delete(id);
+    else rows.current.set(id, node);
+  };
+
+  function handleDragStart({ active }: DragStartEvent) {
+    onReorderingChange(true);
+    rows.current.get(String(active.id))?.scrollIntoView({ block: 'center' });
+  }
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    /* `scrollBehavior: 'auto'` e não o 'smooth' de fábrica: dentro do modal, que
+       rola, a seta que leva a opção para uma linha fora da área visível dispara
+       uma rolagem animada, e o dnd-kit remede as posições no meio da animação ·
+       a tecla acaba não movendo nada. Com a rolagem instantânea a medição
+       acontece já no lugar certo. */
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+      scrollBehavior: 'auto',
+    }),
+  );
+
+  /* Sem isto o leitor de tela recebe o texto de fábrica do dnd-kit, em inglês e
+     lendo o id da linha ("Draggable item option-1 was moved over option-2"). */
+  const announcements = useMemo<Announcements>(() => {
+    const total = optionIds.length;
+    const position = (id: UniqueIdentifier) => optionIds.indexOf(String(id)) + 1;
+    const named = (id: UniqueIdentifier) => {
+      const text = draft.options[optionIds.indexOf(String(id))]?.trim();
+      return text === undefined || text === '' ? `Opção ${position(id)}` : `Opção ${position(id)}, ${text}`;
+    };
+    return {
+      onDragStart: ({ active }) =>
+        `${named(active.id)} pega. Use as setas para mover e espaço para soltar.`,
+      onDragOver: ({ over }) => (over ? `Na posição ${position(over.id)} de ${total}.` : undefined),
+      onDragEnd: ({ active, over }) =>
+        over
+          ? `${named(active.id)} solta na posição ${position(over.id)} de ${total}.`
+          : `${named(active.id)} solta na posição de origem.`,
+      onDragCancel: ({ active }) =>
+        `Reordenação cancelada. ${named(active.id)} voltou para a posição de origem.`,
+    };
+  }, [draft.options, optionIds]);
+
+  function handleDragEnd({ active, over }: DragEndEvent) {
+    onReorderingChange(false);
+    if (!over || active.id === over.id) return;
+    const from = optionIds.indexOf(String(active.id));
+    const to = optionIds.indexOf(String(over.id));
+    if (from === -1 || to === -1) return;
+    moveOption(from, to);
+  }
+
+  return (
+    <section className={styles.section}>
+      <div className={styles.sectionHead}>
+        <SectionLabel title="Opções de resposta" />
+        <p className={styles.sectionHint}>
+          Aparecem no perfil nesta ordem · arraste pela alça pra mudar. São necessárias pelo menos duas.
+        </p>
+      </div>
+      <div className={styles.optionsBlock}>
+        <DndContext
+          sensors={sensors}
+          collisionDetection={closestCenter}
+          modifiers={[restrictToVerticalAxis, restrictToParentElement]}
+          accessibility={{ announcements, screenReaderInstructions: SCREEN_READER_INSTRUCTIONS }}
+          onDragStart={handleDragStart}
+          onDragEnd={handleDragEnd}
+          onDragCancel={() => onReorderingChange(false)}
+        >
+          <SortableContext items={optionIds} strategy={verticalListSortingStrategy}>
+            <ol className={styles.options}>
+              {draft.options.map((option, index) => (
+                <SortableOption
+                  key={optionIds[index]}
+                  id={optionIds[index]}
+                  index={index}
+                  value={option}
+                  removable={draft.options.length > 2}
+                  registerRow={registerRow}
+                  onChange={(value) => setOption(index, value)}
+                  onRemove={() => removeOption(index)}
+                />
+              ))}
+            </ol>
+          </SortableContext>
+        </DndContext>
+        {errors.options && (
+          <p className={styles.error} role="alert">
+            {errors.options}
+          </p>
+        )}
+        <div className={styles.optionActions}>
+          <Button
+            variant="secondary"
+            size="sm"
+            iconLeading={<Icon name="plus" size={16} />}
+            onClick={() => update({ options: [...draft.options, ''] })}
+          >
+            Adicionar opção
+          </Button>
+          <Button variant="link-color" size="sm" onClick={() => update({ options: [...YES_NO_OPTIONS] })}>
+            Preencher com Sim e Não
+          </Button>
+        </div>
+      </div>
+      {isYesNoOptions(draft.options) ? (
+        <Tooltip
+          text="Sim e Não se excluem mutuamente"
+          supportingText='A opção "Permitir mais de uma resposta" não pode ser habilitada.'
+        >
+          <Toggle
+            size="sm"
+            checked={false}
+            disabled
+            label="Permitir mais de uma resposta"
+            supportingText="Ligado, o colaborador marca quantas opções quiser. Desligado, escolhe uma só."
+          />
+        </Tooltip>
+      ) : (
+        <Toggle
+          size="sm"
+          checked={draft.multiple}
+          onChange={(multiple) => update({ multiple })}
+          label="Permitir mais de uma resposta"
+          supportingText="Ligado, o colaborador marca quantas opções quiser. Desligado, escolhe uma só."
+        />
+      )}
+    </section>
+  );
+}
+
 interface FieldEditorSectionsProps {
   editor: FieldEditor;
   /** Id do `<form>` · o botão de salvar do rodapé (fora do form) aponta pra ele. */
   formId: string;
+  /**
+   * Avisa que há uma opção pega pelo teclado. O modal usa isso pra soltar o Esc
+   * no dnd-kit (cancelar o arrasto) em vez de fechar e perder o preenchido.
+   */
+  onReorderingChange: (reordering: boolean) => void;
 }
 
 /**
  * Seções do editor de campo · Campo, Opções de resposta (só na lista),
  * Preenchimento e Permissões. A prévia (`PreviewSection`) fica ao lado, no modal.
  */
-export function FieldEditorSections({ editor, formId }: FieldEditorSectionsProps) {
-  const { draft, errors, update, setOption, removeOption, changeType, submit } = editor;
+export function FieldEditorSections({ editor, formId, onReorderingChange }: FieldEditorSectionsProps) {
+  const { draft, errors, update, changeType, submit } = editor;
 
   return (
     <form id={formId} className={styles.body} onSubmit={submit} noValidate>
@@ -95,84 +347,7 @@ export function FieldEditorSections({ editor, formId }: FieldEditorSectionsProps
         />
       </section>
 
-      {draft.type === 'options' && (
-        <section className={styles.section}>
-          <div className={styles.sectionHead}>
-            <SectionLabel title="Opções de resposta" />
-            <p className={styles.sectionHint}>Na ordem em que aparecem no perfil. São necessárias pelo menos duas.</p>
-          </div>
-          <div className={styles.optionsBlock}>
-          <ol className={styles.options}>
-            {draft.options.map((option, index) => (
-              <li key={index} className={styles.option}>
-                <span className={styles.optionIndex}>{index + 1}</span>
-                <div className={styles.optionInput}>
-                  <Input
-                    id={`custom-field-editor-option-${index}`}
-                    aria-label={`Opção ${index + 1}`}
-                    size="sm"
-                    placeholder={`Opção ${index + 1}`}
-                    value={option}
-                    onChange={(event) => setOption(index, event.target.value)}
-                    maxLength={100}
-                  />
-                </div>
-                <Button
-                  variant="tertiary"
-                  size="sm"
-                  iconOnly
-                  aria-label={`Remover a opção ${index + 1}`}
-                  disabled={draft.options.length <= 2}
-                  onClick={() => removeOption(index)}
-                >
-                  <Icon name="trash-01" size={16} />
-                </Button>
-              </li>
-            ))}
-          </ol>
-          {errors.options && (
-            <p className={styles.error} role="alert">
-              {errors.options}
-            </p>
-          )}
-          <div className={styles.optionActions}>
-            <Button
-              variant="secondary"
-              size="sm"
-              iconLeading={<Icon name="plus" size={16} />}
-              onClick={() => update({ options: [...draft.options, ''] })}
-            >
-              Adicionar opção
-            </Button>
-            <Button variant="link-color" size="sm" onClick={() => update({ options: [...YES_NO_OPTIONS] })}>
-              Preencher com Sim e Não
-            </Button>
-          </div>
-          </div>
-          {isYesNoOptions(draft.options) ? (
-            <Tooltip
-              text="Sim e Não se excluem mutuamente"
-              supportingText='A opção "Permitir mais de uma resposta" não pode ser habilitada.'
-            >
-              <Toggle
-                size="sm"
-                checked={false}
-                disabled
-                label="Permitir mais de uma resposta"
-                supportingText="Ligado, o colaborador marca quantas opções quiser. Desligado, escolhe uma só."
-              />
-            </Tooltip>
-          ) : (
-            <Toggle
-              size="sm"
-              checked={draft.multiple}
-              onChange={(multiple) => update({ multiple })}
-              label="Permitir mais de uma resposta"
-              supportingText="Ligado, o colaborador marca quantas opções quiser. Desligado, escolhe uma só."
-            />
-          )}
-        </section>
-      )}
+      {draft.type === 'options' && <OptionsSection editor={editor} onReorderingChange={onReorderingChange} />}
 
       <section className={styles.section}>
         <SectionLabel title="Preenchimento" />

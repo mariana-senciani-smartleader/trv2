@@ -35,6 +35,9 @@
 }
 
 .optionsBlock {
+  /* Recuo que alinha as ações e o erro com os campos, e não com a alça · alça
+     (24px) + número (20px) + os dois espaços entre eles. */
+  --option-gutter: calc(44px + 2 * var(--sl-spacing-md));
   display: flex;
   flex-direction: column;
   gap: var(--sl-spacing-lg);
@@ -53,6 +56,37 @@
   display: flex;
   align-items: center;
   gap: var(--sl-spacing-md);
+}
+
+/* Alça de arrastar · botão nosso (o DS ainda não tem lista reordenável), então
+   o estilo mora aqui. 24px de área clicável pra uma marca de 16px. */
+.dragHandle {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: var(--sl-radius-sm);
+  /* O mesmo cinza do botão de lixeira ao lado, que é um `tertiary` do DS · com
+     o `quaternary` as duas marcas da linha saíam em tons diferentes. */
+  color: var(--sl-text-tertiary);
+  cursor: grab;
+  /* Sem isso o toque rola a página em vez de arrastar a linha. */
+  touch-action: none;
+  transition: background-color 0.12s ease;
+}
+
+.dragHandle:hover {
+  color: var(--sl-text-secondary);
+  background: var(--sl-bg-secondary);
+}
+
+.dragHandle:active {
+  cursor: grabbing;
 }
 
 .optionIndex {
@@ -75,12 +109,12 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--sl-spacing-xl);
-  padding-left: calc(20px + var(--sl-spacing-md));
+  padding-left: var(--option-gutter);
 }
 
 .error {
   margin: 0;
-  padding-left: calc(20px + var(--sl-spacing-md));
+  padding-left: var(--option-gutter);
   font-size: var(--sl-text-sm);
   color: var(--sl-error-600);
 }

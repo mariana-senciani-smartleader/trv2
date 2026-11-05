@@ -92,6 +92,20 @@ a prévia desce para depois do formulário.
   mínimo 2, sem vazias nem repetidas; "Adicionar opção"; atalho "Preencher com
   Sim e Não"; chave "Permitir mais de uma resposta". Uma resposta vira Select no
   perfil; várias viram `MultiselectField` do DS.
+- **A ordem é o dado**, então a lista se reordena arrastando pela alça (ou pelo
+  teclado: espaço pega, setas movem, espaço solta, Esc cancela). Três coisas que
+  essa lista ensinou e que valem pras outras:
+  - **Id estável, nunca o índice.** O que é gravado continua sendo `string[]`;
+    o editor guarda uma lista de ids paralela só de UI (`useFieldEditor.optionIds`),
+    porque a posição muda a cada arrasto e o texto repete enquanto é digitado.
+  - **Esc dentro de modal.** Com uma opção pega, o Esc é do arrasto · o modal
+    recebe `closeOnEscape={false}` enquanto dura, senão ele fecharia junto e
+    levaria tudo o que já foi preenchido.
+  - **Teclado em formulário comprido.** O dnd-kit usa a seta pra rolar, sem
+    mover, quando a posição de destino cai fora da faixa central do contêiner que
+    rola · daí `scrollBehavior: 'auto'` no sensor e a linha pega indo pro meio no
+    `onDragStart`. A alça usa `GripVertical` do `lucide-react` porque o `Icon` do
+    DS não tem nome pros dois kebabs paralelos (ver `.sml-ui-pending/`).
 - **Preenchimento**: campo obrigatório. Não informado é o status de quem ainda
   não respondeu.
 - **Permissões**: seletor de acesso para **Líder** e **Colaborador** (Nenhum,

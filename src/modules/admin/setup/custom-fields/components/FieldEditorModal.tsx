@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Button, Modal } from '@smartleader/ui';
 import { FieldEditorSections, PreviewSection } from './FieldEditorSections';
 import type { FieldDraft } from '../rules/customFields';
@@ -25,11 +26,15 @@ interface FieldEditorModalProps {
  */
 export function FieldEditorModal({ open, field, initial, fields, onClose, onSave }: FieldEditorModalProps) {
   const editor = useFieldEditor(initial, fields, field, onSave);
+  /* Com uma opção pega pelo teclado, o Esc é do arrasto · sem isto o modal
+     fecharia junto e levaria tudo o que já foi preenchido. */
+  const [reordering, setReordering] = useState(false);
 
   return (
     <Modal
       open={open}
       onClose={onClose}
+      closeOnEscape={!reordering}
       title={field ? 'Editar campo' : 'Novo campo'}
       subtitle="Defina como o campo aparece e é preenchido no perfil dos colaboradores."
       size="xl"
@@ -51,7 +56,7 @@ export function FieldEditorModal({ open, field, initial, fields, onClose, onSave
     >
       <div className={styles.layout}>
         <div className={styles.form}>
-          <FieldEditorSections editor={editor} formId={FORM_ID} />
+          <FieldEditorSections editor={editor} formId={FORM_ID} onReorderingChange={setReordering} />
         </div>
         <aside className={styles.aside} aria-label="Prévia no perfil">
           <PreviewSection draft={editor.draft} />
