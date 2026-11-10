@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router';
 import { ModuleHeader } from '@smartleader/ui';
 import { GoalsListView } from './views/GoalsListView';
+import { GoalsCyclesView } from './views/GoalsCyclesView';
 import { GoalsPlaceholderView } from './views/GoalsPlaceholderView';
 import { TOP_TABS, activeTab } from './data/tabs';
 
@@ -8,9 +9,9 @@ import { TOP_TABS, activeTab } from './data/tabs';
 
    As abas derivam da URL (invariante 16) e o clique navega, no mesmo arranjo do
    #80: nível 1 Metas · Plano de metas · OKRs, nível 2 (aba Metas) Lista · Ciclos
-   · Pendências. Este PR entrega a Lista; as demais rotas mostram um placeholder
-   até os PRs donos de cada tela entrarem. O OKR do #22 registra `/goals/okrs/*`
-   no App.tsx, rota estática que vence este splat. */
+   · Pendências. Lista e Ciclos (#51) têm tela; as demais rotas mostram um
+   placeholder até os PRs donos de cada uma entrarem. O OKR do #22 registra
+   `/goals/okrs/*` no App.tsx, rota estática que vence este splat. */
 export default function GoalsModule() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
@@ -31,17 +32,7 @@ export default function GoalsModule() {
       <Routes>
         <Route index element={<Navigate to="list" replace />} />
         <Route path="list" element={<GoalsListView />} />
-        <Route
-          path="cycles"
-          element={
-            <GoalsPlaceholderView
-              withSubTabs
-              icon="calendar"
-              title="Ciclos"
-              subtitle="Os ciclos de contratação de metas aparecem aqui."
-            />
-          }
-        />
+        <Route path="cycles" element={<GoalsCyclesView />} />
         <Route
           path="pending"
           element={
