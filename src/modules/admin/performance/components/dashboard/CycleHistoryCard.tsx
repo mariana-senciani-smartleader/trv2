@@ -18,10 +18,23 @@ const METRICS: { label: string; pick: (snapshot: CycleSnapshot) => number | null
   { label: 'Engajamento', pick: (snapshot) => snapshot.finishedPercent },
 ];
 
-/* O ciclo atual é sempre o forte (`brand-600`), como no Ritmo do ciclo; os finalizados usam tons
-   claros que continuam distintos entre si no claro e no escuro. */
+/* O ciclo atual é sempre o forte (`brand-600`), como no Ritmo do ciclo; os finalizados ficam
+   abaixo dele.
+
+   Os três tons não são escolha de gosto: são os que de fato VIRAM com o tema. Medido no app,
+   `brand-300/400/500` resolvem o mesmo valor nos dois temas (`brand-300` é `#84caff` no claro e
+   no escuro), então no escuro ficavam mais luminosos que o próprio ciclo atual, que lá é
+   `#4b93e6` · o finalizado gritava mais alto que o atual. Quem vira é `brand-200`
+   (`#b2ddff` → `#234060`) e a escala de cinza. Daí a lista abaixo.
+
+   O teto de três vem junto e pelo mesmo motivo: com `index % PAST_COLORS.length` o quinto ciclo
+   repetia a cor do primeiro, e duas séries da mesma cor num gráfico de barras agrupadas não são
+   duas séries. Mais tons não resolveria · doze barras por indicador já não se leem, e a pergunta
+   da tela ("como o ciclo atual se compara") não melhora com mais barras pálidas. Então o seletor
+   trava em três e diz por quê, em vez de aceitar e desenhar errado. */
 const CURRENT_COLOR = 'var(--sl-brand-600)';
-const PAST_COLORS = ['var(--sl-brand-200)', 'var(--sl-gray-400)', 'var(--sl-gray-300)', 'var(--sl-brand-300)'];
+const PAST_COLORS = ['var(--sl-brand-200)', 'var(--sl-gray-400)', 'var(--sl-gray-500)'];
+const MAX_FINISHED = PAST_COLORS.length;
 
 const percent = (value: number) => `${formatDecimal(value, 1)}%`;
 
@@ -39,13 +52,22 @@ interface CycleHistoryCardProps {
 export function CycleHistoryCard({ history, snapshotOf }: CycleHistoryCardProps) {
   const { current, finished } = history;
   const [selected, setSelected] = useState<readonly string[]>(
-    () => loadHistorySelection(current.id) ?? finished.slice(0, DEFAULT_SELECTED).map((cycle) => cycle.id),
+    /* O `slice` também protege a escolha guardada: uma sessão anterior pode ter salvado mais do
+       que o teto de hoje, e a lista que vem do storage não é confiável. */
+    () =>
+      (loadHistorySelection(current.id) ?? finished.slice(0, DEFAULT_SELECTED).map((cycle) => cycle.id)).slice(
+        0,
+        MAX_FINISHED,
+      ),
   );
 
   function select(next: string[]) {
-    setSelected(next);
-    saveHistorySelection(current.id, next);
+    const capped = next.slice(0, MAX_FINISHED);
+    setSelected(capped);
+    saveHistorySelection(current.id, capped);
   }
+
+  const atLimit = selected.length >= MAX_FINISHED;
 
   /* Do mais antigo ao atual, para a leitura da esquerda para a direita ser a do tempo. */
   const cycles = [...finished.filter((cycle) => selected.includes(cycle.id)).reverse(), current];
@@ -64,10 +86,19 @@ export function CycleHistoryCard({ history, snapshotOf }: CycleHistoryCardProps)
               placeholder="Escolha os ciclos"
               emptyMessage="Nenhum ciclo encontrado."
               chipOverflow="inline"
-              selectAll
+              /* Sem "Selecionar todos": com teto de três, oferecer "todos" é oferecer o que a
+                 tela não faz. O que sobra no limite fica `disabled`, e a dica diz o porquê · a
+                 opção some do alcance mas não some da tela, pra escolher outra ser trocar, e não
+                 descobrir que não dá. */
+              hint={
+                atLimit
+                  ? `Até ${MAX_FINISHED} ciclos por comparação · desmarque um para escolher outro.`
+                  : undefined
+              }
               options={finished.map((cycle) => ({
                 value: cycle.id,
                 label: `${cycle.name} · ${cyclePeriodLabel(cycle.startDate, cycle.endDate)}`,
+                disabled: atLimit && !selected.includes(cycle.id),
               }))}
               value={[...selected]}
               onChange={select}
