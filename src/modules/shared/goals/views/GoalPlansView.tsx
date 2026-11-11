@@ -15,7 +15,7 @@ import {
   SlidersHorizontal,
   Target,
 } from 'lucide-react';
-import { Button, Input, Select, Tag } from '@smartleader/ui';
+import { Avatar, Button, Input, Select, Tag } from '@smartleader/ui';
 
 import { GoalsShell } from '../components/GoalsShell';
 import {
@@ -83,20 +83,6 @@ function AppraisalCell({ status }: { status: AppraisalStatus }) {
   );
 }
 
-function PersonAvatar({ person }: { person: PlanPerson }) {
-  if (person.avatarUrl) {
-    return <img className={styles.avatar} src={person.avatarUrl} alt="" />;
-  }
-  return (
-    <div
-      className={`${styles.avatar} ${styles.avatarFallback}`}
-      style={{ background: person.avatarColor ?? 'var(--sl-gray-500)' }}
-      aria-hidden
-    >
-      {person.name.charAt(0).toUpperCase()}
-    </div>
-  );
-}
 
 function PersonRow({ person }: { person: PlanPerson }) {
   const navigate = useNavigate();
@@ -116,7 +102,16 @@ function PersonRow({ person }: { person: PlanPerson }) {
         }
       }}
     >
-      <PersonAvatar person={person} />
+      {/* `Avatar` do DS · o `PersonAvatar` local refazia exatamente isto (foto
+          com fallback de inicial colorida), inclusive a troca pro fallback
+          quando a foto falha. `md` são os mesmos 40px que o CSS local fixava. */}
+      <Avatar
+        size="md"
+        src={person.avatarUrl}
+        initials={person.name.charAt(0).toUpperCase()}
+        color={person.avatarColor}
+        alt=""
+      />
 
       <div className={styles.identity}>
         <div className={styles.nameLine}>
@@ -172,10 +167,10 @@ function PlanOverview({ year, onYearChange }: { year: string; onYearChange: (v: 
             Estes dados são referentes à contratação do plano de metas.
           </p>
         </div>
-        <div style={{ width: 120 }}>
+        <div className={styles.yearField}>
           <Select
             id="plan-overview-year"
-            aria-label="Ano do plano"
+            ariaLabel="Ano do plano"
             value={year}
             options={YEAR_OPTIONS}
             onChange={onYearChange}

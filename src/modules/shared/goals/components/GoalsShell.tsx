@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router';
-import { FolderTabs } from './FolderTabs';
+import { SubHeader } from '@smartleader/ui';
 
 import { useProfile } from '../../../../hooks/useProfile';
 import { planFolderTabs } from '../data/plan-tabs';
@@ -48,23 +48,28 @@ export function GoalsShell({ planTabs = false, children, bare = false }: GoalsSh
 
   return (
     <div className={styles.body}>
-        {folderTabs ? (
-          /* `FolderTabs` do DS · o padrão vivia aqui como CSS local até virar
-             componente do pacote. A aba é derivada da URL, então o `onChange`
-             navega em vez de guardar estado. */
-          <FolderTabs
-            tabs={folderTabs.map((tab) => ({ id: tab.id, label: tab.label }))}
-            value={activeFolder?.id ?? folderTabs[0].id}
-            onChange={(id) => {
-              const tab = folderTabs.find((t) => t.id === id);
-              if (tab) navigate(tab.path);
-            }}
-            ariaLabel="Seções do Plano de metas"
-          >
-            {children}
-          </FolderTabs>
-        ) : bare ? (
-          children
+      {folderTabs ? (
+        /* `SubHeader` do DS, o mesmo do `GoalsSubHeader` da aba Metas. Era um
+           `FolderTabs` local cujo comentário dizia ser "do DS" e não era · as
+           duas abas de nível 2 do mesmo módulo desenhavam diferente uma da
+           outra. A aba é derivada da URL (invariante 16), então o clique navega
+           em vez de guardar estado, e o `SubHeader` devolve o rótulo, não o id ·
+           é a API do DS. */
+        <SubHeader
+          variant="tabs"
+          tabs={folderTabs.map((tab) => ({
+            label: tab.label,
+            active: tab.id === (activeFolder?.id ?? folderTabs[0].id),
+          }))}
+          onTabClick={(label) => {
+            const tab = folderTabs.find((t) => t.label === label);
+            if (tab) navigate(tab.path);
+          }}
+        >
+          {children}
+        </SubHeader>
+      ) : bare ? (
+        children
       ) : (
         <div className={styles.panel}>{children}</div>
       )}

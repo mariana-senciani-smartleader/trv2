@@ -61,6 +61,10 @@ export function AttachEvidenceModal({
       open
       onClose={onClose}
       size="lg"
+      /* `viewport` · a lista cresce com o uso e o rodapé precisa continuar
+         alcançável sem rolar a página. Sem isto o modal cresce junto com o
+         conteúdo (o histórico já ocupava 572px vazio numa janela de 800). */
+      maxHeight="viewport"
       featuredIcon={<Paperclip size={20} strokeWidth={2} />}
       /* Ícone AO LADO do título · o default (`leftAligned`) empilha, que é a
          forma do diálogo de confirmação compacto, não a de um modal com corpo e

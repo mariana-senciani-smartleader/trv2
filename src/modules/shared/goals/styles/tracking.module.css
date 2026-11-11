@@ -14,9 +14,9 @@
 
 .kpiValue {
   margin: 0;
-  font-size: 28px;
+  font-size: var(--sl-display-sm);
   line-height: 1.15;
-  font-weight: 700;
+  font-weight: var(--sl-font-bold);
   color: var(--sl-text-primary);
 }
 
@@ -99,7 +99,7 @@
   border-bottom: 1px solid var(--sl-border-secondary);
   font-family: var(--sl-font-family-body);
   font-size: var(--sl-text-sm);
-  font-weight: 600;
+  font-weight: var(--sl-font-semibold);
   color: var(--sl-text-secondary);
   text-align: center;
 }
@@ -144,7 +144,7 @@
 .goalTitle {
   margin: 0;
   font-size: var(--sl-text-md);
-  font-weight: 600;
+  font-weight: var(--sl-font-semibold);
   color: var(--sl-text-primary);
 }
 
@@ -157,7 +157,7 @@
 }
 
 .goalOwner {
-  margin: 2px 0 var(--sl-spacing-md);
+  margin: var(--sl-spacing-xxs) 0 var(--sl-spacing-md);
   font-size: var(--sl-text-sm);
   color: var(--sl-text-tertiary);
 }
@@ -173,7 +173,7 @@
   align-items: center;
   gap: var(--sl-spacing-xs);
   font-size: var(--sl-text-sm);
-  font-weight: 600;
+  font-weight: var(--sl-font-semibold);
   color: var(--sl-text-primary);
 }
 
@@ -216,7 +216,7 @@
 .footerItem {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--sl-spacing-sm);
   white-space: nowrap;
 }
 
@@ -224,7 +224,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--sl-spacing-md);
-  padding: 4px var(--sl-spacing-md);
+  padding: var(--sl-spacing-xs) var(--sl-spacing-md);
   border: 1px solid var(--sl-border-secondary);
   border-radius: var(--sl-radius-full);
 }
@@ -237,4 +237,11 @@
   background: var(--sl-bg-secondary);
   font-size: var(--sl-text-sm);
   color: var(--sl-text-secondary);
+}
+
+/* Envelope do "Mais" · existe só para o botão não encolher. Ver o comentário no
+   `GoalTrackingView`: o `.btn` do DS é `flex: 0 1 auto` e numa linha estreita
+   cedia até cortar o rótulo. */
+.moreAction {
+  flex: 0 0 auto;
 }

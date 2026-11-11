@@ -25,9 +25,9 @@
 
 .totalValue {
   margin: 0;
-  font-size: 28px;
+  font-size: var(--sl-display-sm);
   line-height: 1.15;
-  font-weight: 700;
+  font-weight: var(--sl-font-bold);
   color: var(--sl-text-primary);
   font-variant-numeric: tabular-nums;
 }
@@ -66,7 +66,7 @@
   padding: var(--sl-spacing-md) var(--sl-spacing-lg);
   border-bottom: 1px solid var(--sl-border-secondary);
   font-family: var(--sl-font-family-body);
-  font-weight: 600;
+  font-weight: var(--sl-font-semibold);
   color: var(--sl-text-tertiary);
   /* Rótulo sempre à esquerda e em caixa de frase · mesmo em coluna numérica,
      onde só o VALOR alinha à direita. É a convenção das tabelas do produto. */
@@ -133,7 +133,7 @@
 
 .frozenHint {
   display: block;
-  margin-top: 2px;
+  margin-top: var(--sl-spacing-xxs);
   font-size: var(--sl-text-xs);
   color: var(--sl-text-quaternary);
   text-transform: none;
@@ -153,7 +153,7 @@
 /* Campo editável direto na célula · sublinhado tracejado, como no legado. */
 .cellInput {
   width: 110px;
-  padding: 4px 2px;
+  padding: var(--sl-spacing-xs) 2px;
   border: 0;
   border-bottom: 1px dashed var(--sl-border-primary);
   background: transparent;
@@ -198,27 +198,27 @@
 .countBadge {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 3px var(--sl-spacing-sm);
+  gap: var(--sl-spacing-xs);
+  padding: var(--sl-spacing-xxs) var(--sl-spacing-sm);
   border-radius: var(--sl-radius-sm);
   background: var(--sl-bg-secondary);
   color: var(--sl-text-secondary);
   font-size: var(--sl-text-xs);
-  font-weight: 600;
+  font-weight: var(--sl-font-semibold);
 }
 
 .attachButton {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 3px var(--sl-spacing-sm);
+  gap: var(--sl-spacing-xs);
+  padding: var(--sl-spacing-xxs) var(--sl-spacing-sm);
   border: 1px solid var(--sl-border-secondary);
   border-radius: var(--sl-radius-sm);
   background: var(--sl-bg-secondary);
   color: var(--sl-text-secondary);
   font-family: var(--sl-font-family-body);
   font-size: var(--sl-text-xs);
-  font-weight: 600;
+  font-weight: var(--sl-font-semibold);
   cursor: pointer;
 }
 
@@ -273,7 +273,7 @@
 
 .logAction {
   font-size: var(--sl-text-sm);
-  font-weight: 600;
+  font-weight: var(--sl-font-semibold);
   color: var(--sl-text-primary);
 }
 

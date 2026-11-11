@@ -22,7 +22,7 @@ import { Button, Input, Select } from '@smartleader/ui';
 
 import { GoalsShell } from '../components/GoalsShell';
 import { TRACKING_SUMMARY, listTrackedGoals } from '../data/goal-tracking';
-import { MONTH_SHORT, decimal2, farolFor, percent6, savedPercent } from '../rules';
+import { MONTH_SHORT, decimal2, farolFor, percent2, savedPercent } from '../rules';
 import type { Farol, MonthlyAppraisal, TrackedGoal } from '../types';
 import styles from '../styles/tracking.module.css';
 
@@ -103,26 +103,35 @@ function TrackedGoalCard({ goal, onAppraise }: TrackedGoalCardProps) {
                         Encerrada · não recebe apuração após o mês de referência
                       </p>
                     )}
-                    {/* `secondary` no lugar de `primary-outline` (ainda não
-                        publicado no DS instalado) · no print legado aparece
-                        vermelho, que significaria ação destrutiva. */}
+                    {/* `primary-outline` · a variante já existe no DS instalado,
+                        e o rebaixamento pra `secondary` era provisório
+                        (`a303883`, de quando ela não estava publicada). No print
+                        legado o botão aparece vermelho, que no nosso vocabulário
+                        significaria ação destrutiva · apurar não é. */}
                     <Button
                       size="sm"
-                      variant="secondary"
+                      variant="primary-outline"
                       iconLeading={<Pencil size={14} />}
                       onClick={onAppraise}
                     >
                       Apurar
                     </Button>
                   </div>
-                  <Button
-                    size="sm"
-                    variant="link-gray"
-                    iconLeading={<ChevronDown size={14} />}
-                    onClick={() => setShowMore((v) => !v)}
-                  >
-                    Mais
-                  </Button>
+                  {/* O botão num elemento nosso que não encolhe · o `.btn` do DS
+                      nasce `flex: 0 1 auto`, então nesta linha estreita (221px a
+                      1200) ele cedia e o rótulo virava "Mai" em 45px para 47 de
+                      conteúdo. O teto vai no nosso wrapper, e não numa regra em
+                      cima do `.btn`, porque estilo do pacote é do pacote. */}
+                  <div className={styles.moreAction}>
+                    <Button
+                      size="sm"
+                      variant="link-gray"
+                      iconLeading={<ChevronDown size={14} />}
+                      onClick={() => setShowMore((v) => !v)}
+                    >
+                      Mais
+                    </Button>
+                  </div>
                 </div>
               </td>
               {goal.months.map((month) => (
@@ -201,16 +210,16 @@ export function GoalTrackingView() {
           <p className={styles.kpiLabel}>Metas alcançadas</p>
         </div>
         <div className={styles.kpi}>
-          <p className={styles.kpiValue}>{percent6(TRACKING_SUMMARY.consolidatedResult)}</p>
+          <p className={styles.kpiValue}>{percent2(TRACKING_SUMMARY.consolidatedResult)}</p>
           <p className={styles.kpiLabel}>Resultado Consolidado</p>
         </div>
         <div className={styles.kpi}>
-          <p className={styles.kpiValue}>{percent6(TRACKING_SUMMARY.consolidatedDifference)}</p>
+          <p className={styles.kpiValue}>{percent2(TRACKING_SUMMARY.consolidatedDifference)}</p>
           <p className={styles.kpiLabel}>Diferença Consolidada</p>
         </div>
         <div className={styles.kpi}>
           <p className={`${styles.kpiValue} ${styles.kpiValueEstimated}`}>
-            {percent6(TRACKING_SUMMARY.estimatedResult)}
+            {percent2(TRACKING_SUMMARY.estimatedResult)}
           </p>
           <p className={`${styles.kpiLabel} ${styles.kpiLabelEstimated}`}>Resultado estimado</p>
         </div>
@@ -228,7 +237,7 @@ export function GoalTrackingView() {
         <div className={styles.filterSelect}>
           <Select
             id="tracking-sort"
-            aria-label="Ordenar por"
+            ariaLabel="Ordenar por"
             value={sort}
             options={SORT_OPTIONS}
             onChange={setSort}

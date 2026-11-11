@@ -70,34 +70,18 @@ export function CloseGoalModal({
           onChange={setReferenceMonth}
         />
 
-        <label>
-          <span
-            style={{
-              display: 'block',
-              marginBottom: 6,
-              fontSize: 'var(--sl-text-sm)',
-              fontWeight: 500,
-              color: 'var(--sl-text-secondary)',
-            }}
-          >
-            Justificativa *
-          </span>
+        {/* `<textarea>` cru porque o DS ainda não tem um · registrado em
+            `.sml-ui-pending/2026-11-11-textarea.md`. O estilo saiu do inline e
+            foi pro CSS com tokens, pra que o dia da troca seja apagar duas
+            classes e trocar a tag. */}
+        <label className={styles.reasonField}>
+          <span className={styles.reasonLabel}>Justificativa *</span>
           <textarea
+            className={styles.reasonInput}
             value={reason}
             onChange={(e) => setReason(e.target.value)}
             rows={3}
             placeholder="Descreva o motivo do encerramento (ex. mudança de área ou de cargo)."
-            style={{
-              width: '100%',
-              padding: 'var(--sl-spacing-md)',
-              border: '1px solid var(--sl-border-primary)',
-              borderRadius: 'var(--sl-radius-md)',
-              background: 'var(--sl-bg-primary)',
-              color: 'var(--sl-text-primary)',
-              fontFamily: 'var(--sl-font-family-body)',
-              fontSize: 'var(--sl-text-sm)',
-              resize: 'vertical',
-            }}
           />
         </label>
 

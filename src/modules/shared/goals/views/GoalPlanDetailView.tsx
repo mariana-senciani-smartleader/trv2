@@ -10,7 +10,7 @@ import {
   Scale,
   Target,
 } from 'lucide-react';
-import { Alert, Button, DropdownMenu, Tag } from '@smartleader/ui';
+import { Alert, Avatar, Button, DropdownMenu, Tag } from '@smartleader/ui';
 
 import { GoalsShell } from '../components/GoalsShell';
 import { CloseGoalModal } from '../components/CloseGoalModal';
@@ -159,17 +159,16 @@ function PersonHeader({ person }: { person: PlanPerson }) {
 
   return (
     <div className={styles.personCard}>
-      {person.avatarUrl ? (
-        <img className={styles.avatar} src={person.avatarUrl} alt="" />
-      ) : (
-        <div
-          className={`${styles.avatar} ${styles.avatarFallback}`}
-          style={{ background: person.avatarColor ?? 'var(--sl-gray-500)' }}
-          aria-hidden
-        >
-          {person.name.charAt(0).toUpperCase()}
-        </div>
-      )}
+      {/* `Avatar` do DS · segunda cópia do mesmo fallback à mão que havia no
+          `GoalPlansView`, e que dependia das classes `.avatar`/`.avatarFallback`
+          deste arquivo de estilo. */}
+      <Avatar
+        size="md"
+        src={person.avatarUrl}
+        initials={person.name.charAt(0).toUpperCase()}
+        color={person.avatarColor}
+        alt=""
+      />
 
       <div className={styles.identity}>
         <div className={styles.nameLine}>

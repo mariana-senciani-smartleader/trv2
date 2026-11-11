@@ -56,7 +56,7 @@
   border: 1px solid var(--sl-border-secondary);
   border-radius: var(--sl-radius-xl);
   padding: var(--sl-spacing-lg);
-  box-shadow: 0 1px 2px 0 rgba(10, 13, 18, 0.05);
+  box-shadow: var(--sl-shadow-xs);
 }
 
 .formBack {
@@ -70,7 +70,7 @@
   color: var(--sl-text-secondary);
   font-family: var(--sl-font-family-body);
   font-size: var(--sl-text-sm);
-  font-weight: 500;
+  font-weight: var(--sl-font-medium);
   cursor: pointer;
 }
 
@@ -80,8 +80,8 @@
 
 .formTitle {
   margin: var(--sl-spacing-sm) 0 0;
-  font-size: 28px;
-  font-weight: 700;
+  font-size: var(--sl-display-sm);
+  font-weight: var(--sl-font-bold);
   color: var(--sl-text-primary);
 }
 
@@ -95,7 +95,7 @@
 .cardTitle {
   margin: 0;
   font-size: var(--sl-text-lg);
-  font-weight: 600;
+  font-weight: var(--sl-font-semibold);
   color: var(--sl-text-primary);
 }
 
@@ -125,7 +125,7 @@
 
 .ruleToggle {
   flex: 0 0 auto;
-  padding-top: 2px;
+  padding-top: var(--sl-spacing-xxs);
 }
 
 .ruleText {
@@ -136,12 +136,12 @@
 .ruleLabel {
   display: block;
   font-size: var(--sl-text-sm);
-  font-weight: 600;
+  font-weight: var(--sl-font-semibold);
   color: var(--sl-text-primary);
 }
 
 .ruleDescription {
-  margin: 2px 0 0;
+  margin: var(--sl-spacing-xxs) 0 0;
   font-size: var(--sl-text-sm);
   color: var(--sl-text-tertiary);
 }
@@ -199,4 +199,16 @@
   display: flex;
   flex-direction: column;
   gap: var(--sl-spacing-2xl);
+}
+
+/* Tetos dos dois campos do formulário · medidas da peça (o nome respira até
+   meia linha de leitura, o ano é um campo curto), não degraus de escala. Vieram
+   de `style` inline pelo mesmo motivo do resto: estilo em CSS é ajustável de
+   fora, inline não. */
+.nameField {
+  max-width: 540px;
+}
+
+.yearField {
+  max-width: 320px;
 }

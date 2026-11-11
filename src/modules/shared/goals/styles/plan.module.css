@@ -17,16 +17,19 @@
 .overviewTitle {
   margin: 0;
   font-size: var(--sl-text-xl);
-  font-weight: 600;
+  font-weight: var(--sl-font-semibold);
   color: var(--sl-text-primary);
 }
 
-/* Aviso de escopo · vermelho porque o dado não é o do ciclo corrente e ler
-   errado aqui muda a leitura de todos os números abaixo. */
+/* Aviso de escopo · é informação, não erro, e por isso saiu do vermelho.
+   O argumento antigo era que ler errado aqui muda a leitura dos números abaixo ·
+   verdade, mas isso pede DESTAQUE, não a cor que o resto do app reserva pra
+   "deu errado". E medido no escuro o `--sl-error-600` dava 3,5:1, abaixo dos
+   4,5:1 de AA · ou seja, nem destacava direito. */
 .overviewNote {
   margin: var(--sl-spacing-xs) 0 0;
   font-size: var(--sl-text-sm);
-  color: var(--sl-error-600);
+  color: var(--sl-text-tertiary);
 }
 
 .overviewBody {
@@ -55,9 +58,9 @@
 
 .totalValue {
   margin: 0;
-  font-size: 28px;
+  font-size: var(--sl-display-sm);
   line-height: 1.15;
-  font-weight: 700;
+  font-weight: var(--sl-font-bold);
   color: var(--sl-text-primary);
 }
 
@@ -70,7 +73,7 @@
 /* Barra empilhada · cada segmento é proporcional à contagem do estado. */
 .bar {
   display: flex;
-  gap: 3px;
+  gap: var(--sl-spacing-xxs);
   height: 10px;
 }
 
@@ -100,7 +103,7 @@
 }
 
 .legendCount {
-  font-weight: 700;
+  font-weight: var(--sl-font-bold);
   color: var(--sl-text-primary);
 }
 
@@ -130,7 +133,7 @@
   gap: var(--sl-spacing-xl);
   padding-right: 56px;
   font-size: var(--sl-text-sm);
-  font-weight: 600;
+  font-weight: var(--sl-font-semibold);
   color: var(--sl-text-secondary);
 }
 
@@ -169,22 +172,6 @@
   background: var(--sl-bg-secondary);
 }
 
-.avatar {
-  flex: 0 0 auto;
-  width: 40px;
-  height: 40px;
-  border-radius: var(--sl-radius-full);
-  object-fit: cover;
-}
-
-.avatarFallback {
-  display: grid;
-  place-items: center;
-  color: var(--sl-bg-primary);
-  font-size: var(--sl-text-md);
-  font-weight: 600;
-}
-
 .identity {
   flex: 1 1 auto;
   min-width: 0;
@@ -198,7 +185,7 @@
 
 .name {
   font-size: var(--sl-text-md);
-  font-weight: 600;
+  font-weight: var(--sl-font-semibold);
   color: var(--sl-text-primary);
 }
 
@@ -207,7 +194,7 @@
   align-items: center;
   flex-wrap: wrap;
   gap: var(--sl-spacing-sm);
-  margin-top: 2px;
+  margin-top: var(--sl-spacing-xxs);
   font-size: var(--sl-text-sm);
   color: var(--sl-text-tertiary);
 }
@@ -215,7 +202,7 @@
 .metaItem {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--sl-spacing-sm);
 }
 
 .metaSep {
@@ -293,7 +280,7 @@
 
 .goalCode {
   font-size: var(--sl-text-md);
-  font-weight: 600;
+  font-weight: var(--sl-font-semibold);
   color: var(--sl-text-primary);
 }
 
@@ -303,7 +290,7 @@
 }
 
 .goalSubtitle {
-  margin: 2px 0 0;
+  margin: var(--sl-spacing-xxs) 0 0;
   font-size: var(--sl-text-sm);
   color: var(--sl-text-tertiary);
 }
@@ -360,7 +347,7 @@
 }
 
 .weightValue {
-  font-weight: 700;
+  font-weight: var(--sl-font-bold);
   color: var(--sl-text-primary);
 }
 
@@ -374,4 +361,41 @@
   margin: 0;
   font-size: var(--sl-text-sm);
   color: var(--sl-text-secondary);
+}
+
+/* Justificativa do encerrar · `<textarea>` cru enquanto o DS não tem um
+   (`.sml-ui-pending/2026-11-11-textarea.md`). Estava tudo em `style` inline,
+   inclusive dois valores fora de token (`marginBottom: 6`, `fontWeight: 500`).
+   Aqui fica em CSS e em token, pra que a troca pelo componente do DS seja apagar
+   estas três classes · e pra que o campo acompanhe a fonte escolhida pelo
+   usuário, que o inline com família hardcoded não acompanharia. */
+.reasonField {
+  display: block;
+}
+
+.reasonLabel {
+  display: block;
+  margin-bottom: var(--sl-spacing-xs);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-secondary);
+}
+
+.reasonInput {
+  width: 100%;
+  padding: var(--sl-spacing-md);
+  border: 1px solid var(--sl-border-primary);
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-bg-primary);
+  color: var(--sl-text-primary);
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  resize: vertical;
+}
+
+/* Largura do seletor de ano na barra · 120px é a medida do campo com "2026" e o
+   chevron, não um degrau de escala, por isso número cru com o motivo escrito.
+   Estava em `style` inline · de fora do arquivo ninguém conseguia ajustar. */
+.yearField {
+  width: 120px;
 }

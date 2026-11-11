@@ -33,6 +33,10 @@ export function GoalHistoryModal({
       open
       onClose={onClose}
       size="lg"
+      /* `viewport` · a lista cresce com o uso e o rodapé precisa continuar
+         alcançável sem rolar a página. Sem isto o modal cresce junto com o
+         conteúdo (o histórico já ocupava 572px vazio numa janela de 800). */
+      maxHeight="viewport"
       featuredIcon={<History size={20} strokeWidth={2} />}
       headerType="horizontalLeftAligned"
       divider

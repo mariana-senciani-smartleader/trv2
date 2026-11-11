@@ -150,7 +150,7 @@ export function PlanConfigFormView() {
       {tab === 'Configurações' && (
         <div className={styles.formStack}>
           <Card title="Nome do plano de metas">
-            <div style={{ maxWidth: 540 }}>
+            <div className={styles.nameField}>
               <Input
                 aria-label="Nome do plano de metas"
                 value={draft.name}
@@ -160,10 +160,10 @@ export function PlanConfigFormView() {
           </Card>
 
           <Card title="Período do plano de metas" hint="Defina o ano vigente do plano">
-            <div style={{ maxWidth: 320 }}>
+            <div className={styles.yearField}>
               <Select
                 id="plan-config-year"
-                aria-label="Ano vigente do plano"
+                ariaLabel="Ano vigente do plano"
                 value={String(draft.year)}
                 options={YEAR_OPTIONS}
                 onChange={(v) => update({ year: Number(v) })}
