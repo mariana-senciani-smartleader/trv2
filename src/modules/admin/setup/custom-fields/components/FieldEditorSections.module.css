@@ -30,7 +30,7 @@
 .sectionHint {
   margin: 0;
   font-size: var(--sl-text-sm);
-  line-height: 20px;
+  line-height: var(--sl-line-height-text-sm);
   color: var(--sl-text-tertiary);
 }
 
@@ -116,7 +116,7 @@
   margin: 0;
   padding-left: var(--option-gutter);
   font-size: var(--sl-text-sm);
-  color: var(--sl-error-600);
+  color: var(--sl-text-error-primary);
 }
 
 .toggleList {
@@ -131,13 +131,6 @@
   background: var(--sl-bg-secondary);
   border: 1px solid var(--sl-border-secondary);
   border-radius: var(--sl-radius-lg);
-}
-
-.actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--sl-spacing-md);
-  width: 100%;
 }
 
 /* Campo com contador embaixo · o contador alinha à direita, sob o campo, e o

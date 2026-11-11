@@ -88,13 +88,22 @@ src/modules/admin/setup/
 - Seletores de acesso, chave de filtro, lápis e lixeira não expandem a linha. O
   nome não abre o editor, para não disputar o clique com a expansão: o editor
   abre pelo lápis.
-- **A 1200px a tabela rola na horizontal, e está decidido que rola** (Raphael,
-  05/11/2026). As sete colunas pedem 1057px e a casca do Setup (#86) deixa
-  741px, porque o menu lateral toma 288px. As de acesso não encolhem · "Ver e
-  editar" ocupa exatamente os 150px que a revisão chamou de piso. As saídas
-  eram desligar coluna por padrão, recolher o menu ou aceitar a rolagem; ficou a
-  rolagem, que é do `scrollWrap` da `Table` do DS: o cabeçalho acompanha e a
-  coluna Ações é alcançável. Acima de ~1500px não rola.
+- **A 1440px a tabela cabe inteira; a 1200px ela rola, e está decidido que
+  rola** (Raphael, 05/11/2026). A casca do Setup (#86) tira 288px no menu
+  lateral, então a área útil é de 981px a 1440 e 741px a 1200. As sete colunas
+  somavam 1057px com todas no piso (48+20 Detalhes, 220+48 Nome, 120+32 Tipo,
+  150+32 em cada acesso, 97 Filtro, 108 Ações) · 76px a mais do que cabia a
+  1440. Como as de acesso não encolhem ("Ver e editar" ocupa exatamente os 150px
+  que a revisão chamou de piso), o excedente saiu dos dois únicos lugares que
+  cediam: o piso do Nome foi de 220 para 168 e o do Tipo de 120 para 94, e a
+  tabela passou a somar 979px (11/11/2026, 2ª revisão do #112). Medido a 1440:
+  não rola, e a coluna Ações termina na borda da área. O nome mais longo do seed
+  ("Disponibilidade para viagem" com o selo Obrigatório) quebra em duas linhas,
+  não nas três de 79px que o teto antigo produzia.
+  A 1200 continua rolando. As saídas eram desligar coluna por padrão, recolher o
+  menu ou aceitar a rolagem; ficou a rolagem, que é do `scrollWrap` da `Table` do
+  DS: o cabeçalho acompanha e a coluna Ações é alcançável. **Isso é exceção à
+  regra de caber a 1200 e depende do ok do Bruno antes do merge.**
 - Por isso o nome tem **piso** de 220px (`min-width`), não teto. Com teto a
   tabela se espremia pra caber nos 741px e o nome quebrava em três linhas de
   79px; e com o `nowrap` que havia antes, um nome longo passava por cima da

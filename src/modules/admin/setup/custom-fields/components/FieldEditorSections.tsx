@@ -23,7 +23,7 @@ import { CSS } from '@dnd-kit/utilities';
 /* `grip-vertical` (os dois kebabs paralelos, a marca de arrastar) ainda não tem
    nome no `Icon` do DS · registrado em `.sml-ui-pending/2026-10-25-icon-nomes-faltando.md`. */
 import { GripVertical } from 'lucide-react';
-import { Button, CharCounter, Icon, Input, SectionLabel, Select, Textarea, Toggle, Tooltip } from '@smartleader/ui';
+import { Button, CharCounter, Icon, Input, SectionLabel, Select, Textarea, Toggle } from '@smartleader/ui';
 import { accessFlags, accessLevel, isAccessLevel, type AccessRole } from '../../../../shared/custom-fields/access';
 import { ACCESS_LEVEL_OPTIONS, ACCESS_ROLES, FILTER_COLUMN } from '../data/flags';
 import { FIELD_TYPES, YES_NO_OPTIONS } from '../../../../shared/custom-fields/seed';
@@ -255,28 +255,24 @@ function OptionsSection({ editor, onReorderingChange }: { editor: FieldEditor; o
           </Button>
         </div>
       </div>
-      {isYesNoOptions(draft.options) ? (
-        <Tooltip
-          text="Sim e Não se excluem mutuamente"
-          supportingText='A opção "Permitir mais de uma resposta" não pode ser habilitada.'
-        >
-          <Toggle
-            size="sm"
-            checked={false}
-            disabled
-            label="Permitir mais de uma resposta"
-            supportingText="Ligado, o colaborador marca quantas opções quiser. Desligado, escolhe uma só."
-          />
-        </Tooltip>
-      ) : (
-        <Toggle
-          size="sm"
-          checked={draft.multiple}
-          onChange={(multiple) => update({ multiple })}
-          label="Permitir mais de uma resposta"
-          supportingText="Ligado, o colaborador marca quantas opções quiser. Desligado, escolhe uma só."
-        />
-      )}
+      {/* O motivo da trava vai no `supportingText` do próprio Toggle, não num
+          Tooltip. Travado, ele fica `disabled` e sai da ordem do Tab · o tooltip
+          abre no hover e no foco, e ali não há nem um nem outro: quem usa teclado
+          ou leitor de tela passava direto e nunca sabia por quê. O texto de
+          ajuda normal some junto porque, travado, ele responde à pergunta errada
+          ("o que este botão faz?" quando a pergunta é "por que não posso?"). */}
+      <Toggle
+        size="sm"
+        checked={isYesNoOptions(draft.options) ? false : draft.multiple}
+        disabled={isYesNoOptions(draft.options)}
+        onChange={(multiple) => update({ multiple })}
+        label="Permitir mais de uma resposta"
+        supportingText={
+          isYesNoOptions(draft.options)
+            ? 'Indisponível com Sim e Não · as duas respostas se excluem mutuamente.'
+            : 'Ligado, o colaborador marca quantas opções quiser. Desligado, escolhe uma só.'
+        }
+      />
     </section>
   );
 }

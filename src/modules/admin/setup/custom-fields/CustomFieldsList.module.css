@@ -32,14 +32,22 @@
 /* `min-width` e não `max-width`: depois que o nome passou a quebrar, um teto
    deixava a tabela se espremer pra caber nos 741px da casca do Setup (#86, que
    tira 288px no menu lateral) e o nome vinha em três linhas de 79px. O piso
-   segura os 220px, o nome quebra só quando passa disso, e a tabela rola na
-   horizontal (decisão de 05/11) · o que importa é rolar o mínimo, não caber. */
+   segura a largura, o nome quebra só quando passa dela, e a tabela rola na
+   horizontal quando não cabe · o que importa é rolar o mínimo, não caber.
+
+   Os dois números saem de uma conta, não de gosto. Com a casca do Setup, a área
+   útil é de 981px a 1440 e a tabela somava 1057 · 76px a mais, com TODAS as sete
+   colunas já no piso (48+20 Detalhes, 220+48 Nome, 120+32 Tipo, 150+32 em cada
+   acesso, 97 Filtro, 108 Ações). Como o excedente só sai daqui (os acessos não
+   descem de 150), o Nome cede 52 e o Tipo 26: 979px, que cabe nos 981 com 2px de
+   folga. A 1200 a área é 741px e a tabela ainda rola · isso segue sendo decisão
+   de 05/11, registrada em `.nutshell/modules/setup-custom-fields.md`. */
 .nameCell {
-  min-width: 220px;
+  min-width: 168px;
 }
 
 .typeCell {
-  min-width: 120px;
+  min-width: 94px;
 }
 
 /* O nome quebra em vez de vazar: o cliente nomeia o campo como quiser, e sem
