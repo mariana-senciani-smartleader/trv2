@@ -1,0 +1,49 @@
+/* Canto de cima, à direita, logo abaixo do TopMenu · mesma posição e mesma
+   conta do `SetupToastProvider`, de propósito: dois avisos do mesmo app não
+   devem aparecer em lugares diferentes. Camada: o DS não tem escala de z-index, então
+   o número se encaixa nas camadas que o pacote fixa: acima do overlay do Modal
+   (baseZIndex 100, até 300 empilhado) e abaixo dos dropdowns portados (Select,
+   DatePicker, MultiSelect em 1000). Sai daqui quando o
+   toast for pro DS (.sml-ui-pending/2026-11-03-toast.md). */
+.toast {
+  position: fixed;
+  top: calc(var(--sl-topmenu-height) + var(--sl-spacing-xl));
+  right: var(--sl-spacing-3xl);
+  z-index: 900;
+  /* Entra pela direita com a mola dos modais; sai com fade curto
+     (.nutshell/patterns/animations.md). */
+  animation: toastIn 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.toastClosing {
+  animation: toastOut 200ms ease-in both;
+}
+
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateX(calc(100% + var(--sl-spacing-3xl)));
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes toastOut {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(40%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast,
+  .toastClosing {
+    animation-duration: 0ms;
+  }
+}

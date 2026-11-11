@@ -18,7 +18,7 @@ import { csvFileName, downloadCsv, toCsv } from '../lib/csv';
 import { AttachEvidenceModal } from '../components/AttachEvidenceModal';
 import { DiscardChangesModal } from '../components/DiscardChangesModal';
 import { GoalHistoryModal } from '../components/GoalHistoryModal';
-import { useToast } from '../../../../hooks/useToast';
+import { useGoalsToast } from '../toast/useGoalsToast';
 import { TableFooter } from '../components/TableFooter';
 import { usePagination } from '../hooks/usePagination';
 
@@ -89,7 +89,7 @@ function GoalAppraisal({ goal }: { goal: TrackedGoal }) {
      sem ser recalculado, e `useState` com inicializador preguiçoso já faz isso. */
   const [initialRows] = useState<DraftRow[]>(() => appraisableMonths(goal).map(toDraft));
   const [confirmingLeave, setConfirmingLeave] = useState(false);
-  const { show: showToast } = useToast();
+  const { show: showToast } = useGoalsToast();
 
   /* A tabela mostra a fatia da página; o cálculo continua lendo `rows` inteiro ·
      acumulado e totais são do ANO, não da página. Com o primeiro degrau em 12 a

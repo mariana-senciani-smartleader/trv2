@@ -17,7 +17,7 @@ import { WorkflowStep } from '../steps/WorkflowStep';
 import { FacilitadoresStep } from '../steps/FacilitadoresStep';
 import { PublicacaoStep } from '../steps/PublicacaoStep';
 import { useNovaVagaForm, type NovaVagaState } from '../hooks/useNovaVagaForm';
-import { useToast } from '../../../../hooks/useToast';
+import { useToast } from '../hooks/useToast';
 import { useDismissable } from '../hooks/useDismissable';
 import { addJob } from '../data/jobsStore';
 import { buildJobFromState } from '../data/mock-vaga-completa';

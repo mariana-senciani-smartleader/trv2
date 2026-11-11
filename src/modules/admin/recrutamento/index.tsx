@@ -3,7 +3,7 @@ import { Sia, SiaProvider, useSia } from '@smartleader/ui';
 import RecrutamentoListView from './views/RecrutamentoListView';
 import NovaVagaView from './views/NovaVagaView';
 import AcompanharVagaView from './views/AcompanharVagaView';
-import { ToastProvider } from '../../../components/Toast/ToastProvider';
+import { ToastProvider } from './components/Toast/ToastProvider';
 import type { Job } from './data/types';
 import { buildEditState } from './data/mock-vaga-completa';
 import {

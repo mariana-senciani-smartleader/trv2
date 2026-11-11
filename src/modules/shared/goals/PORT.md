@@ -16,7 +16,7 @@ Cards: [86ak6ehbg](https://app.clickup.com/t/86ak6ehbg) (encerrar meta) e
 | `rules/` | TS puro · decisões e cálculos, zero React | **copia** |
 | `types.ts` | contratos de dados | **copia** |
 | `rules/api-contract.ts` | nomes reais de tabela e coluna | **lê** |
-| `styles/` | CSS Modules com nome estável (`sl-plan-row`) | **copia** |
+| `styles/` | CSS Modules · o conteúdo das regras copia; os nomes de classe, não (são hash) | **copia** |
 | `data/` | store mock em memória | **descarta** |
 | `views/`, `components/` | React | **reescreve** |
 

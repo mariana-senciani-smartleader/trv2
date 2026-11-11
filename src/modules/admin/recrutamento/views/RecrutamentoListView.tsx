@@ -13,7 +13,7 @@ import { RowActionsMenu } from '../components/RowActionsMenu/RowActionsMenu';
 import { ConfirmDeleteModal } from '../components/ConfirmDeleteModal/ConfirmDeleteModal';
 import { BulkActionPanel, type BulkAction } from '../components/BulkActionPanel/BulkActionPanel';
 import { useJobsFilter } from '../hooks/useJobsFilter';
-import { useToast } from '../../../../hooks/useToast';
+import { useToast } from '../hooks/useToast';
 import { useRecrutamentoNav } from '../hooks/useRecrutamentoNav';
 import styles from './RecrutamentoListView.module.css';
 

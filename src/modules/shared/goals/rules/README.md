@@ -24,7 +24,7 @@ o retrabalho erra, e o erro é silencioso.
 | `types.ts` | contratos de dados | **copia** |
 | `data/` | store mock em memória | **descarta** (vira chamada de API) |
 | `views/`, `components/` | React | **reescreve** |
-| `styles/` | CSS Modules com nome estável (`sl-plan-row`) | **copia** |
+| `styles/` | CSS Modules · o conteúdo das regras copia; os nomes de classe, não (são hash) | **copia** |
 
 A mesma função que a tela usa para desabilitar o botão é a que o `saveAppraisal`
 usa para rejeitar o salvamento. Isso é intencional: o card exige que a regra

@@ -19,7 +19,7 @@ import {
   FACILITADOR_ETAPAS,
   getEtapaLabel,
 } from '../../../data/facilitador-etapas';
-import { useToast } from '../../../../../../hooks/useToast';
+import { useToast } from '../../../hooks/useToast';
 import { useDismissable } from '../../../hooks/useDismissable';
 import { Chip } from '../FacilitadorPickerModal/Chip';
 import { FacilitadorEtapasSidepanel } from '../FacilitadorEtapasSidepanel/FacilitadorEtapasSidepanel';

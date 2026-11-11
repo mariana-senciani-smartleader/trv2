@@ -10,7 +10,7 @@ import { GoalPlanDetailView } from './views/GoalPlanDetailView';
 import { PlanConfigListView } from './views/PlanConfigListView';
 import { PlanConfigFormView } from './views/PlanConfigFormView';
 import { TOP_TABS, activeTab } from './data/tabs';
-import { ToastProvider } from '../../../components/Toast/ToastProvider';
+import { GoalsToastProvider } from './toast/GoalsToastProvider';
 
 /* Módulo de Metas · montado em /goals/* pelo App.tsx.
 
@@ -37,7 +37,7 @@ export default function GoalsModule() {
   return (
     /* Confirmação de sucesso do módulo · fica na raiz para o toast sobreviver à
        navegação que acontece logo depois de salvar. */
-    <ToastProvider>
+    <GoalsToastProvider>
       <div>
         <ModuleHeader
           title="Metas"
@@ -96,6 +96,6 @@ export default function GoalsModule() {
           <Route path="*" element={<Navigate to="list" replace />} />
         </Routes>
       </div>
-    </ToastProvider>
+    </GoalsToastProvider>
   );
 }

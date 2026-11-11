@@ -5,33 +5,30 @@ import { fileURLToPath, URL } from 'node:url'
 const universidadeRoot = (relative: string) =>
   fileURLToPath(new URL(`./src/modules/admin/treinamento/universidade/${relative}`, import.meta.url))
 
-/* Nome de classe de CSS Module legível e ESTÁVEL, em vez do hash default.
+/* NÃO reintroduzir `css.modules.generateScopedName` aqui.
  *
- * Duas razões, nesta ordem:
+ * Houve uma versão que trocava o hash do CSS Module por `sl-<arquivo>-<classe>`,
+ * por duas razões boas: portabilidade (CSS copiável em vez de `_row_1yq3g_88`) e
+ * diagnóstico (o seletor do dev mode copiava um nome estável). O comentário dela
+ * dizia que colisão "exigiria duas classes de mesmo nome no mesmo arquivo", e
+ * esse era o erro: a chave do escopo virava o BASENAME do arquivo, então dois
+ * `settings.module.css` em pastas diferentes passavam a escrever a mesma classe.
  *
- * 1. Portabilidade. O CSS de tela é a fatia do Nutshell que outro framework
- *    poderia COPIAR em vez de reescrever · com `_row_1yq3g_88` isso é
- *    impossível, com `sl-plan-row` é copiar e colar. Vale ~26% das linhas do
- *    módulo de Metas.
- * 2. Diagnóstico. O seletor de componente do dev mode copia a classe junto com
- *    a origem; nome estável faz o que ele copia servir de referência.
+ * Medido antes de remover: 27 classes colidindo, em 5 nomes de arquivo ·
+ * `SmartFilterSheet` (14, entre Metas, Indicações e Potencial), `Toast` (6, com
+ * o PDI), `ReportsPanel` (4), `SectionCard` (2) e `settings` (1). A última é a
+ * que machucava de verdade, porque alcança o que já está em produção: em
+ * `/goals/okrs/settings` a barra do OKR herdava `left: 95px` e `z-index: 120` do
+ * Metas, contra os `0` e `30` dela.
  *
- * Continua sendo CSS Module (invariante 2): o escopo vem do prefixo do arquivo,
- * não de hash. Colisão exigiria duas classes de mesmo nome no mesmo arquivo. */
-function scopedName(name: string, filename: string): string {
-  const file = filename
-    .split(/[\\/]/)
-    .pop()!
-    .replace(/\.module\.css$/, '')
-    .replace(/[^a-zA-Z0-9-]/g, '-');
-  return `sl-${file}-${name}`;
-}
+ * Hash não é um detalhe feio do CSS Module · é o que faz dele um módulo. A
+ * portabilidade e o diagnóstico continuam valendo como objetivo, mas precisam
+ * sair de um mecanismo que não derrube o escopo (um prefixo pelo CAMINHO, não
+ * pelo nome do arquivo, por exemplo) · e isso é trabalho próprio, não um
+ * parâmetro de config. */
 
 export default defineConfig({
   plugins: [react()],
-  css: {
-    modules: { generateScopedName: scopedName },
-  },
   resolve: {
     /* dedupe pra evitar duas copias de react/react-dom quando @smartleader/ui
        e linkado via yalc · sem isso, hooks chamados de dentro do package
