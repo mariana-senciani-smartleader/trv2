@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router';
 import { ModuleHeader } from '@smartleader/ui';
 import { GoalsListView } from './views/GoalsListView';
+import { GoalsCyclesView } from './views/GoalsCyclesView';
 import { GoalsPlaceholderView } from './views/GoalsPlaceholderView';
 import { GoalPlansView } from './views/GoalPlansView';
 import { GoalTrackingView } from './views/GoalTrackingView';
@@ -15,10 +16,15 @@ import { ToastProvider } from '../../../components/Toast/ToastProvider';
 
    As abas derivam da URL (invariante 16) e o clique navega. Nível 1 (Metas ·
    Plano de metas · OKRs) é desenhado AQUI, uma vez só, para todas as rotas; o
-   nível 2 é de cada tela (`GoalsSubHeader` na aba Metas, `GoalsShell planTabs`
-   no Plano de metas). Antes do merge os dois lados desenhavam o nível 1 · a
-   `main` no módulo e o `GoalsShell` desta branch na tela, o que renderizava
-   dois ModuleHeader empilhados em `/goals/plan`.
+   nível 2 é de cada tela (`GoalsSubHeader` na aba Metas, o sub-header do
+   `GoalsShell` no Plano de metas). Antes do merge os dois lados desenhavam o
+   nível 1 · a `main` no módulo e o `GoalsShell` desta branch na tela, o que
+   renderizava dois ModuleHeader empilhados em `/goals/plan`.
+
+   Lista e Ciclos têm tela (a Lista veio do #83, os Ciclos do #51, já na `main`);
+   Pendências segue placeholder até o PR dono entrar. O Plano de metas é o que
+   este PR entrega. O OKR do #22 registra `/goals/okrs/*` no App.tsx, rota
+   estática que vence este splat.
 
    `list`, `cycles`, `pending` e `okrs` já estão no registry de navegação. As
    rotas de `plan` não são itens de menu: são internas do módulo, e o
@@ -46,20 +52,10 @@ export default function GoalsModule() {
         <Routes>
           <Route index element={<Navigate to="list" replace />} />
 
-          {/* Nível 1 · Metas. A Lista veio da main (#83); as outras duas esperam
-              os PRs donos de cada tela. */}
+          {/* Nível 1 · Metas. Lista do #83 e Ciclos do #51, as duas já na `main`;
+              Pendências espera o PR dono dela. */}
           <Route path="list" element={<GoalsListView />} />
-          <Route
-            path="cycles"
-            element={
-              <GoalsPlaceholderView
-                withSubTabs
-                icon="calendar"
-                title="Ciclos"
-                subtitle="Os ciclos de contratação de metas aparecem aqui."
-              />
-            }
-          />
+          <Route path="cycles" element={<GoalsCyclesView />} />
           <Route
             path="pending"
             element={
@@ -72,9 +68,10 @@ export default function GoalsModule() {
             }
           />
 
-          {/* Nível 1 · Plano de metas · é o que este PR entrega. A rota estática
-              vence a dinâmica no ranking do React Router, então `tracking` e
-              `settings` não caem no `:personId`. */}
+          {/* Nível 1 · Plano de metas · é o que este PR entrega, no lugar do
+              placeholder que a `main` tinha. A rota estática vence a dinâmica no
+              ranking do React Router, então `tracking` e `settings` não caem no
+              `:personId`. */}
           <Route path="plan" element={<GoalPlansView />} />
           <Route path="plan/tracking" element={<GoalTrackingView />} />
           <Route path="plan/tracking/:goalId/appraise" element={<GoalAppraisalView />} />
