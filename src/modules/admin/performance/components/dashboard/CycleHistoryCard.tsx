@@ -30,10 +30,31 @@ const METRICS: { label: string; pick: (snapshot: CycleSnapshot) => number | null
    O teto de três vem junto e pelo mesmo motivo: com `index % PAST_COLORS.length` o quinto ciclo
    repetia a cor do primeiro, e duas séries da mesma cor num gráfico de barras agrupadas não são
    duas séries. Mais tons não resolveria · doze barras por indicador já não se leem, e a pergunta
-   da tela ("como o ciclo atual se compara") não melhora com mais barras pálidas. Então o seletor
-   trava em três e diz por quê, em vez de aceitar e desenhar errado. */
+   da tela ("como o ciclo atual se compara") não melhora com mais barras pálidas.
+
+   O `gray-500` saiu da lista: no claro ele tem L=0,1803 contra L=0,1798 do `brand-600` do ciclo
+   atual · 0,0005 de diferença, ou seja, só o matiz separava o finalizado mais recente do atual,
+   justamente o par que mais importa. Varri a escala com a regra certa, que não é "ser diferente"
+   e sim "ser MENOS proeminente": no claro (fundo branco) o passado tem de ser mais CLARO que o
+   atual; no escuro, mais ESCURO. Dos seis tokens que passam nos dois temas, o trio com a maior
+   separação mínima entre as quatro séries é este:
+
+   | série (da mais antiga ao atual) | L claro | L escuro |
+   |---|---|---|
+   | `gray-200`  | 0,822 | 0,024 |
+   | `brand-200` | 0,684 | 0,049 |
+   | `gray-400`  | 0,386 | 0,078 |
+   | `brand-600` (atual) | 0,180 | 0,281 |
+
+   Todo par passado × atual separa por ≥0,203 nos dois temas, contra 0,0005 de antes. O que
+   sobra fraco é passado × passado no escuro (0,025 a 0,054), onde os três ficam baixos sobre
+   fundo escuro · aí a legenda desempata, e confundir dois finalizados entre si custa menos que
+   confundir um finalizado com o atual. Não dá pra fazer melhor com os tokens de hoje: **nenhum
+   trio da escala separa as quatro séries por luminância nos dois temas** (verificado por
+   varredura). O que falta é uma paleta categórica de gráfico no DS · registrado em
+   `.sml-ui-pending/2026-11-18-chart-palette.md`. */
 const CURRENT_COLOR = 'var(--sl-brand-600)';
-const PAST_COLORS = ['var(--sl-brand-200)', 'var(--sl-gray-400)', 'var(--sl-gray-500)'];
+const PAST_COLORS = ['var(--sl-gray-200)', 'var(--sl-brand-200)', 'var(--sl-gray-400)'];
 const MAX_FINISHED = PAST_COLORS.length;
 
 const percent = (value: number) => `${formatDecimal(value, 1)}%`;
@@ -52,8 +73,9 @@ interface CycleHistoryCardProps {
 export function CycleHistoryCard({ history, snapshotOf }: CycleHistoryCardProps) {
   const { current, finished } = history;
   const [selected, setSelected] = useState<readonly string[]>(
-    /* O `slice` também protege a escolha guardada: uma sessão anterior pode ter salvado mais do
-       que o teto de hoje, e a lista que vem do storage não é confiável. */
+    /* O `slice` também protege a escolha guardada: ela pode ter sido salva quando o teto era
+       outro. "Guardada" aqui é um `Map` em memória (`data/cycle-history-selection.ts`), que vale
+       pela sessão e some no reload · não é storage do navegador, e a tela não promete que seja. */
     () =>
       (loadHistorySelection(current.id) ?? finished.slice(0, DEFAULT_SELECTED).map((cycle) => cycle.id)).slice(
         0,
@@ -62,12 +84,13 @@ export function CycleHistoryCard({ history, snapshotOf }: CycleHistoryCardProps)
   );
 
   function select(next: string[]) {
+    /* O `slice` continua, mas agora é cinto e suspensório: quem barra a 4ª escolha é o
+       `maxSelected` do `MultiSelect`. Aqui é só a garantia de que nada entra acima do teto por
+       um caminho que não seja o seletor (uma escolha guardada antiga, por exemplo). */
     const capped = next.slice(0, MAX_FINISHED);
     setSelected(capped);
     saveHistorySelection(current.id, capped);
   }
-
-  const atLimit = selected.length >= MAX_FINISHED;
 
   /* Do mais antigo ao atual, para a leitura da esquerda para a direita ser a do tempo. */
   const cycles = [...finished.filter((cycle) => selected.includes(cycle.id)).reverse(), current];
@@ -86,19 +109,18 @@ export function CycleHistoryCard({ history, snapshotOf }: CycleHistoryCardProps)
               placeholder="Escolha os ciclos"
               emptyMessage="Nenhum ciclo encontrado."
               chipOverflow="inline"
-              /* Sem "Selecionar todos": com teto de três, oferecer "todos" é oferecer o que a
-                 tela não faz. O que sobra no limite fica `disabled`, e a dica diz o porquê · a
-                 opção some do alcance mas não some da tela, pra escolher outra ser trocar, e não
-                 descobrir que não dá. */
-              hint={
-                atLimit
-                  ? `Até ${MAX_FINISHED} ciclos por comparação · desmarque um para escolher outro.`
-                  : undefined
-              }
+              /* O teto é do `MultiSelect`, não daqui. A trava local anterior marcava as opções
+                 restantes como `disabled`, e o DS trata option `disabled` sem `onSelect` como
+                 linha de ação: elas sumiam do painel. Com 5 ciclos e 3 marcados, só os 3
+                 marcados apareciam, e não dava pra ver que existiam outros · o oposto do que o
+                 comentário prometia. Com `maxSelected`, as não marcadas ficam visíveis e
+                 apagadas (`aria-disabled`), as marcadas seguem desmarcáveis, e o motivo é
+                 anunciado. "Selecionar todos" não aparece sozinho, então não há o que tratar. */
+              maxSelected={MAX_FINISHED}
+              maxSelectedMessage={`Compare até ${MAX_FINISHED} ciclos por vez`}
               options={finished.map((cycle) => ({
                 value: cycle.id,
                 label: `${cycle.name} · ${cyclePeriodLabel(cycle.startDate, cycle.endDate)}`,
-                disabled: atLimit && !selected.includes(cycle.id),
               }))}
               value={[...selected]}
               onChange={select}
@@ -129,6 +151,13 @@ export function CycleHistoryCard({ history, snapshotOf }: CycleHistoryCardProps)
           formatTooltipValue={percent}
           formatYTick={(value) => `${value}%`}
           xLabels={METRICS.map((metric) => metric.label)}
+          /* A cor é da POSIÇÃO na comparação, não do ciclo · de propósito. `cycles` está do mais
+             antigo ao atual, então a escada do mais claro ao mais forte lê como a passagem do
+             tempo, e isso vale qualquer que seja o conjunto escolhido. O efeito colateral é que
+             marcar um ciclo mais antigo faz as cores andarem uma casa: a mesma avaliação pode
+             estar azul-clara numa escolha e cinza na seguinte. Trocar para cor por ciclo manteria
+             a identidade, mas quebraria a escada sempre que o escolhido não fosse o mais antigo ·
+             e a pergunta da tela é a comparação, não o ciclo em si. */
           series={cycles.map((cycle, index) => ({
             name: cycle === current ? `${cycle.name} (atual)` : cycle.name,
             color: cycle === current ? CURRENT_COLOR : PAST_COLORS[index % PAST_COLORS.length],
