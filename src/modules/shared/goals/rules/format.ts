@@ -8,6 +8,14 @@ export function decimal2(value: number | null): string {
   return value.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
+/** Uma casa · a grade do Acompanhamento tem doze colunas de ~57px, e com duas
+ * casas um valor de três dígitos ("320,00%") passa da célula. O card da meta
+ * segue com duas, porque lá sobra espaço e a precisão é a mesma do resto. */
+export function decimal1(value: number | null): string {
+  if (value === null) return '-';
+  return value.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+}
+
 /** Percentual com duas casas · mesma régua do `decimal2`, que a tabela já usa.
  *
  * Eram seis casas, copiadas do legado: "10.000000%" e "-90.000000%". Seis casas

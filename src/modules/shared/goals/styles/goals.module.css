@@ -8,8 +8,8 @@
   gap: var(--sl-spacing-2xl);
 }
 
-/* Painel para as telas SEM folder tabs · quando há abas, o painel vem do
-   `FolderTabs` do DS. */
+/* Painel para as telas SEM abas de nível 2 · quando há abas, o painel vem do
+   `SubHeader` do DS. */
 .panel {
   background-color: var(--sl-bg-primary);
   border: 1px solid var(--sl-border-secondary);

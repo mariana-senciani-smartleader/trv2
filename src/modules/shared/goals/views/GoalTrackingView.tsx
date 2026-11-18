@@ -22,7 +22,7 @@ import { Button, Input, Select } from '@smartleader/ui';
 
 import { GoalsShell } from '../components/GoalsShell';
 import { TRACKING_SUMMARY, listTrackedGoals } from '../data/goal-tracking';
-import { MONTH_SHORT, decimal2, farolFor, percent2, savedPercent } from '../rules';
+import { MONTH_SHORT, decimal1, decimal2, farolFor, percent2, savedPercent } from '../rules';
 import type { Farol, MonthlyAppraisal, TrackedGoal } from '../types';
 import styles from '../styles/tracking.module.css';
 
@@ -55,9 +55,11 @@ function MonthCell({ month, goal }: { month: MonthlyAppraisal; goal: TrackedGoal
   if (percent === null || farol === null) return <td className={styles.monthCell} />;
   return (
     <td className={styles.monthCell}>
+      {/* Uma casa na GRADE · duas não cabem nos ~57px da coluna quando o valor
+          passa de 100%. O card da meta, logo acima, segue com duas. */}
       <span className={styles.monthValue}>
         <FarolMark farol={farol} />
-        {decimal2(percent)}%
+        {decimal1(percent)}%
       </span>
     </td>
   );
@@ -188,13 +190,22 @@ export function GoalTrackingView() {
 
   const goals = listTrackedGoals();
 
+  /* A busca e a ordenação saem do mesmo `useMemo` · o `sort` estava declarado,
+     alimentava o `Select` e não entrava aqui, então "Ordenar por" era um campo
+     que não ordenava nada. `created` é a ordem em que a lista já vem. */
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return goals;
-    return goals.filter(
-      (g) => g.title.toLowerCase().includes(q) || g.ownerName.toLowerCase().includes(q),
+    const encontradas = q
+      ? goals.filter(
+          (g) => g.title.toLowerCase().includes(q) || g.ownerName.toLowerCase().includes(q),
+        )
+      : goals;
+    if (sort === 'created') return encontradas;
+    const porNome = (a: string, b: string) => a.localeCompare(b, 'pt-BR');
+    return [...encontradas].sort((a, b) =>
+      sort === 'name' ? porNome(a.title, b.title) : porNome(a.ownerName, b.ownerName),
     );
-  }, [goals, query]);
+  }, [goals, query, sort]);
 
   return (
     <GoalsShell planTabs>

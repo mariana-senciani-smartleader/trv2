@@ -261,7 +261,7 @@
 
 .logItem {
   padding-left: var(--sl-spacing-lg);
-  border-left: 2px solid var(--sl-border-secondary);
+  border-left: var(--sl-spacing-xxs) solid var(--sl-border-secondary);
 }
 
 .logHead {

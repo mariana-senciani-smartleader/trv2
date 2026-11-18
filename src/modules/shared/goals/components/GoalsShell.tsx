@@ -9,8 +9,9 @@ import { goalsRoleOf } from '../rules';
 import styles from '../styles/goals.module.css';
 
 /* Casca das telas do Plano de metas · só o NÍVEL 2 (Plano de metas ·
-   Acompanhamento · Configurações), que são folder tabs locais: aba ativa branca
-   conectada ao painel, arranjo que o DS não cobre.
+   Acompanhamento · Configurações), desenhado com o `SubHeader` do DS, o mesmo
+   que a aba Metas usa no `GoalsSubHeader`. Já foi um `FolderTabs` local, com o
+   argumento de que o DS não cobria o arranjo · cobria.
 
    O nível 1 (Metas · Plano de metas · OKRs) é do módulo, em `index.tsx`, e vale
    para todas as rotas de `/goals`. Esta casca desenhava ele também, e com o

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, Modal, Select } from '@smartleader/ui';
+import { Button, Modal, Select, Textarea } from '@smartleader/ui';
 import { CircleAlert } from 'lucide-react';
 
 import { cycleMonths } from '../rules';
@@ -70,20 +70,24 @@ export function CloseGoalModal({
           onChange={setReferenceMonth}
         />
 
-        {/* `<textarea>` cru porque o DS ainda não tem um · registrado em
-            `.sml-ui-pending/2026-11-11-textarea.md`. O estilo saiu do inline e
-            foi pro CSS com tokens, pra que o dia da troca seja apagar duas
-            classes e trocar a tag. */}
-        <label className={styles.reasonField}>
-          <span className={styles.reasonLabel}>Justificativa *</span>
-          <textarea
-            className={styles.reasonInput}
-            value={reason}
-            onChange={(e) => setReason(e.target.value)}
-            rows={3}
-            placeholder="Descreva o motivo do encerramento (ex. mudança de área ou de cargo)."
-          />
-        </label>
+        {/* `Textarea` do DS · ele existe desde a 0.33 (NutBook › Legacy ›
+            Textarea). O `<textarea>` cru que estava aqui ficava sem o anel de
+            foco do pacote (no escuro saía o contorno padrão do navegador) e sem
+            o `aria-required` que o `required` traz. */}
+        <Textarea
+          id="close-goal-reason"
+          label="Justificativa"
+          required
+          /* O `required` do DS só desenha o asterisco no rótulo · medido, ele não
+             chega ao elemento. Então o `aria-required` vai à mão, senão o leitor
+             de tela não sabe que o campo é obrigatório. Registrado em
+             `.sml-ui-pending/2026-11-18-textarea-required.md`. */
+          aria-required="true"
+          rows={3}
+          value={reason}
+          onChange={(e) => setReason(e.target.value)}
+          placeholder="Descreva o motivo do encerramento (ex. mudança de área ou de cargo)."
+        />
 
         <p className={styles.modalWarning}>
           O resultado apurado até o mês de referência é preservado e os meses seguintes deixam de

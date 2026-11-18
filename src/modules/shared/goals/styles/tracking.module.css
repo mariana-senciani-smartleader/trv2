@@ -76,9 +76,21 @@
   overflow-x: auto;
 }
 
+/* `table-layout: fixed` · cada meta é uma tabela própria, e com layout
+   automático a largura de cada coluna passava a depender do CONTEÚDO daquela
+   meta: um mês com valor acima de 100% esticava a coluna, "Alcançar Meta cron"
+   pedia 1013px e "Aumentar Teste" 1071px numa área de 978px. O resultado era
+   rolagem a 1200 (Nov e Dez fora da tela) e, pior, os meses de uma meta não
+   alinhando com os da meta de cima · que é justamente o que faz a leitura
+   vertical valer. Com `fixed`, a largura vem do cabeçalho e é a mesma em todas
+   as tabelas, independentemente do que cada célula contém.
+
+   O `min-width` caiu de 900 para 876 para casar com a soma dos pisos da
+   Descrição (300) e dos doze meses (48 cada), a mesma conta da Lista. */
 .grid {
   width: 100%;
-  min-width: 900px;
+  min-width: 876px;
+  table-layout: fixed;
   border-collapse: collapse;
 }
 
@@ -104,8 +116,10 @@
   text-align: center;
 }
 
+/* Com `table-layout: fixed` a largura sai daqui, e em px · a porcentagem de
+   antes fazia a Descrição crescer junto com a tabela e espremia os meses. */
 .descriptionHead {
-  width: 38%;
+  width: 300px;
   text-align: left !important;
 }
 
@@ -150,10 +164,12 @@
 
 /* Meta encerrada · o Acompanhamento precisa dizer por que ela não aceita
    lançamento, senão o botão Apurar parece quebrado. */
+/* Informação, não erro · o selo "Encerrada" já marca o estado, e no escuro
+   o `--sl-error-600` dava 3,49:1. Mesmo caso da nota do Plano. */
 .goalClosed {
   margin: 0 0 var(--sl-spacing-md);
   font-size: var(--sl-text-sm);
-  color: var(--sl-error-600);
+  color: var(--sl-text-tertiary);
 }
 
 .goalOwner {
@@ -162,8 +178,10 @@
   color: var(--sl-text-tertiary);
 }
 
+/* Respiro lateral mínimo · com doze colunas, cada 4px nas laterais custa 96px
+   na largura da tabela, e era parte do que não deixava caber a 1200. */
 .monthCell {
-  padding: var(--sl-spacing-md) var(--sl-spacing-sm);
+  padding: var(--sl-spacing-md) var(--sl-spacing-xxs);
   text-align: center;
 }
 

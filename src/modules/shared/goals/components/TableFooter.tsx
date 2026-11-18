@@ -49,6 +49,9 @@ export function TableFooter({
               <Select
                 id={`${id}-page-size`}
                 ariaLabel="Linhas por página"
+                /* Quatro números não precisam de busca · o campo de texto só
+                   atrasaria o clique. */
+                searchable={false}
                 value={String(pageSize)}
                 options={PAGE_SIZE_OPTIONS.map((size) => ({
                   value: String(size),

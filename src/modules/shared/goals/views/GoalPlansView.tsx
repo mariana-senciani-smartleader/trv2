@@ -25,6 +25,7 @@ import {
   TOTAL_PLANS,
   listPeople,
 } from '../data/goal-plans';
+import { decimal2 } from '../rules/format';
 import type { AppraisalStatus, PlanPerson, PlanStatus } from '../types';
 import styles from '../styles/plan.module.css';
 
@@ -60,9 +61,9 @@ const STATUS_TAG: Record<PlanStatus, { color: 'success' | 'error' | 'warning' | 
 };
 
 function PlanStatusTag({ status }: { status: PlanStatus }) {
-  const { color } = STATUS_TAG[status];
+  const { color, icon } = STATUS_TAG[status];
   return (
-    <Tag size="sm" color={color}>
+    <Tag size="sm" color={color} leadingIcon={icon}>
       {PLAN_STATUS_LABEL[status]}
     </Tag>
   );
@@ -75,7 +76,7 @@ function AppraisalCell({ status }: { status: AppraisalStatus }) {
   if (status === 'none') return null;
   const label =
     status === 'approved' ? 'Aprovado' : status === 'validate' ? 'Validar' : 'Pendente';
-  const variant = status === 'pending' ? 'secondary' : 'secondary';
+  const variant = status === 'pending' ? 'secondary' : 'primary-outline';
   return (
     <Button size="sm" variant={variant} iconTrailing={<ArrowUpRight size={14} />}>
       {label}
@@ -130,7 +131,7 @@ function PersonRow({ person }: { person: PlanPerson }) {
           </span>
           <span className={styles.metaSep}>•</span>
           <span className={styles.metaItem}>
-            <Scale size={14} /> Peso: {weight.toFixed(2)}%
+            <Scale size={14} /> Peso: {decimal2(weight)}%
           </span>
         </div>
       </div>

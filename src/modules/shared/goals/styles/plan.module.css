@@ -363,36 +363,6 @@
   color: var(--sl-text-secondary);
 }
 
-/* Justificativa do encerrar · `<textarea>` cru enquanto o DS não tem um
-   (`.sml-ui-pending/2026-11-11-textarea.md`). Estava tudo em `style` inline,
-   inclusive dois valores fora de token (`marginBottom: 6`, `fontWeight: 500`).
-   Aqui fica em CSS e em token, pra que a troca pelo componente do DS seja apagar
-   estas três classes · e pra que o campo acompanhe a fonte escolhida pelo
-   usuário, que o inline com família hardcoded não acompanharia. */
-.reasonField {
-  display: block;
-}
-
-.reasonLabel {
-  display: block;
-  margin-bottom: var(--sl-spacing-xs);
-  font-size: var(--sl-text-sm);
-  font-weight: var(--sl-font-medium);
-  color: var(--sl-text-secondary);
-}
-
-.reasonInput {
-  width: 100%;
-  padding: var(--sl-spacing-md);
-  border: 1px solid var(--sl-border-primary);
-  border-radius: var(--sl-radius-md);
-  background: var(--sl-bg-primary);
-  color: var(--sl-text-primary);
-  font-family: var(--sl-font-family-body);
-  font-size: var(--sl-text-sm);
-  resize: vertical;
-}
-
 /* Largura do seletor de ano na barra · 120px é a medida do campo com "2026" e o
    chevron, não um degrau de escala, por isso número cru com o motivo escrito.
    Estava em `style` inline · de fora do arquivo ninguém conseguia ajustar. */

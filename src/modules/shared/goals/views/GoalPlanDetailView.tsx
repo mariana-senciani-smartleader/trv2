@@ -4,8 +4,10 @@ import {
   ArrowLeft,
   Ban,
   Plus,
+  Check,
   ChevronDown,
-  MoreVertical,
+  Clock,
+  Circle,
   RotateCcw,
   Scale,
   Target,
@@ -33,6 +35,7 @@ import {
 } from '../rules';
 import { useProfile } from '../../../../hooks/useProfile';
 import { isClosingGoalsAllowed } from '../data/plan-configs';
+import { decimal2 } from '../rules/format';
 import type { PlanGoal, PlanPerson } from '../types';
 import styles from '../styles/plan.module.css';
 
@@ -91,11 +94,12 @@ function GoalCard({
             <Tag
               size="sm"
               color={closed ? 'gray' : 'success'}
+              leadingIcon={<Scale size={13} />}
             >
               Peso: {goal.weightPercent}%
             </Tag>
             {closed && (
-              <Tag size="sm" color="gray">
+              <Tag size="sm" color="gray" leadingIcon={<Ban size={13} />}>
                 Encerrada
               </Tag>
             )}
@@ -107,7 +111,10 @@ function GoalCard({
           {closingAllowed && (
             <DropdownMenu
               items={menuItems}
-              trigger={<Button size="sm" variant="tertiary" iconLeading={<MoreVertical size={16} />}>{`Ações da ${goal.code}`}</Button>}
+              /* `triggerLabel`, não `trigger` · o DS desenha o kebab e usa o
+                 texto como `aria-label`. Com um `trigger` próprio o rótulo
+                 virava texto na tela ("Ações da Meta 01"). */
+              triggerLabel={`Ações da ${goal.code}`}
               placement="bottom-end"
             />
           )}
@@ -187,7 +194,7 @@ function PersonHeader({ person }: { person: PlanPerson }) {
           </span>
           <span className={styles.metaSep}>•</span>
           <span className={styles.metaItem}>
-            <Scale size={14} /> Peso: {weight.toFixed(2)}%
+            <Scale size={14} /> Peso: {decimal2(weight)}%
           </span>
         </div>
       </div>
@@ -205,13 +212,22 @@ function PersonHeader({ person }: { person: PlanPerson }) {
                   ? 'brand'
                   : 'gray'
         }
+        leadingIcon={
+          status === 'approved' ? (
+            <Check size={13} />
+          ) : status === 'not-started' ? (
+            <Circle size={13} />
+          ) : (
+            <Clock size={13} />
+          )
+        }
       >
         {PLAN_STATUS_LABEL[status]}
       </Tag>
 
       <DropdownMenu
         items={[{ id: 'noop', label: 'Ver histórico do plano' }]}
-        trigger={<Button size="sm" variant="tertiary" iconLeading={<MoreVertical size={16} />}>{`Ações do plano de ${person.name}`}</Button>}
+        triggerLabel={`Ações do plano de ${person.name}`}
         placement="bottom-end"
       />
     </div>
