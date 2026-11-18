@@ -87,7 +87,7 @@ const CEILING = {
   /* Mesma razão do EmailShell · é o CORPO do e-mail do Alerta para
      Aniversariantes, dentro daquela casca. Assunto, texto, links, divisor e o
      chip de variável acompanham o cliente de e-mail, não o tema do app. */
-  'modules/admin/birthday-alerts/components/BirthdayEmailPreview.module.css': 10,
+  'modules/admin/setup/birthday-alert/components/BirthdayEmailPreview.module.css': 10,
   'modules/admin/notification-central/EmailPreview.module.css': 5,
   'modules/admin/notification-central/NotificationPhonePreview.module.css': 11,
   /* Código de terceiro vendorizado (toolbar do editor do Studio) · não é tela

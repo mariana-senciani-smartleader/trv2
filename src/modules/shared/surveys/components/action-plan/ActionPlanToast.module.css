@@ -1,0 +1,9 @@
+/* Canto inferior direito, acima dos modais do DS (base 100, empilhando) e abaixo
+   dos popovers portados (1000) · z-index sem token, o número tem motivo. */
+.region {
+  position: fixed;
+  right: var(--sl-spacing-3xl);
+  bottom: var(--sl-spacing-3xl);
+  z-index: 900;
+  width: min(400px, calc(100vw - 2 * var(--sl-spacing-xl)));
+}

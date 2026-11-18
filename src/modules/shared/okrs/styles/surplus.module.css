@@ -1,0 +1,18 @@
+/* Marcador de Superávit · pill verde de sucesso, mesma linguagem visual dos badges
+   existentes (restrictedBadge / okrTeamTag). Token-only · dark-mode safe.
+   Sem margin própria: quem usa em row de KR adiciona .krSurplusBadge (margin-top);
+   na meta row do OKR o gap do flex já resolve. */
+.surplusBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+  flex-shrink: 0;
+  padding: var(--sl-spacing-xxs) var(--sl-spacing-sm);
+  border-radius: var(--sl-radius-full);
+  background-color: var(--sl-success-100);
+  color: var(--sl-success-700);
+  font-size: var(--sl-text-xs);
+  font-weight: 600;
+  line-height: 16px;
+  white-space: nowrap;
+}

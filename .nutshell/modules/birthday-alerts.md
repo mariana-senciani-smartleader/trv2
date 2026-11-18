@@ -1,21 +1,21 @@
 ---
-title: Alerta para Aniversariantes
-updated: 2026-09-02
+title: Alerta de Aniversariantes
+updated: 2026-11-18
 author: claude
 tags: [modules, setup, birthday-alerts, forms, toggle, rich-text]
-related: [../conventions/routing.md, ../conventions/forms.md, inicio.md, ../components/module-header.md, ../patterns/editor-preview.md]
+related: [setup.md, ../conventions/routing.md, ../conventions/forms.md, inicio.md, ../components/module-header.md, ../patterns/editor-preview.md]
 ---
 
-# Alerta para Aniversariantes · Setup · Configurações Gerais
+# Alerta de Aniversariantes · Setup · Configurações Gerais
 
-Primeira tela do módulo Setup portada pro Nutshell. Reproduz o formulário do produto legado
+Terceira tela do Setup portada pro Nutshell, depois de Administradores e Escolaridade. Reproduz o formulário do produto legado
 (Setup · Configurações Gerais · Alerta de Aniversariantes) dentro do `ModuleHeader` com abas, e
 acrescenta a aba de mensagens personalizadas de e-mail.
 
 ## Estrutura de pastas
 
 ```
-src/modules/admin/birthday-alerts/
+src/modules/admin/setup/birthday-alert/
 ├── index.tsx                              · ModuleHeader + abas · dono do estado
 ├── hooks/useBirthdayAlertsSettings.ts     · settings + messages + isSaved + mutators
 ├── data/
@@ -60,10 +60,14 @@ toggle devolve o usuário onde ele estava.
 
 ## Rota
 
-`/setup/birthday-alert` · folha `setup-birthday-alert` do módulo **Setup**, com id e slug
-idênticos aos da PR #86, que traz o módulo e o `SetupNav`. Enquanto a #86 não entra, só esta
-folha existe no registry e a tela é alcançada por um atalho temporário na Timeline do Início
-(visão Admin) · esse atalho sai quando o menu do Setup chegar.
+`/setup/birthday-alert` · folha `setup-birthday-alert` do módulo **Setup**, registrada no
+`SCREENS` de `src/modules/admin/setup/index.tsx`. O slug sai do `SETUP_SUB_SLUGS` do registry e o
+rótulo do menu do `SETUP_MENU` (`setup/menu.ts`); o título da tela repete esse rótulo, "Alerta de
+Aniversariantes", pra quem vem do menu não achar que trocou de tela.
+
+A entrada do Setup é o item "Setup" do menu do avatar · o módulo não tem item no rail, e esta
+tela não tem atalho em lugar nenhum. A casca é o `SetupLayout`, com o menu lateral fixo à
+esquerda · ver [`setup.md`](setup.md).
 
 
 ## Aba Configuração · formulário

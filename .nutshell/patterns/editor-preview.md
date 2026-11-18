@@ -11,7 +11,7 @@ related: [../conventions/css.md, ../design-system/responsive.md, ../modules/birt
 Padrão de "configura à esquerda, vê o resultado à direita". Dois usos hoje:
 
 - `src/modules/admin/recrutamento/steps/FormularioAplicacaoStep.module.css` · config (accordions) + preview do formulário de aplicação
-- `src/modules/admin/birthday-alerts/views/BirthdayAlertsEmailView.module.css` · editor de e-mail + cartão de preview
+- `src/modules/admin/setup/birthday-alert/views/BirthdayAlertsEmailView.module.css` · editor de e-mail + cartão de preview
 
 ## Receita
 

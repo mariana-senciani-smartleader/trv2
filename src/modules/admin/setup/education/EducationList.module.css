@@ -1,0 +1,22 @@
+/* Mesma largura e respiro da lista do Recrutamento (página com ContentContainer). */
+.body {
+  max-width: var(--sl-container-max-width);
+  margin: 0 auto;
+  padding-top: var(--sl-spacing-xl);
+}
+
+.name {
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-primary);
+}
+
+.date {
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}
+
+.rowActions {
+  display: inline-flex;
+  gap: var(--sl-spacing-xs);
+}

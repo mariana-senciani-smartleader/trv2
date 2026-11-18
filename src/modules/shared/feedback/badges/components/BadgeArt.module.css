@@ -1,0 +1,56 @@
+.art {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+.image {
+  flex-shrink: 0;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.art[data-size='sm'],
+.image[data-size='sm'] {
+  width: 28px;
+  height: 28px;
+}
+
+.art[data-size='md'],
+.image[data-size='md'] {
+  width: 56px;
+  height: 56px;
+}
+
+.art[data-size='lg'],
+.image[data-size='lg'] {
+  width: 96px;
+  height: 96px;
+}
+
+.art[data-tone='brand'] {
+  background: var(--sl-brand-50);
+  color: var(--sl-brand-600);
+}
+
+.art[data-tone='success'] {
+  background: var(--sl-success-50);
+  color: var(--sl-success-600);
+}
+
+.art[data-tone='warning'] {
+  background: var(--sl-warning-50);
+  color: var(--sl-warning-600);
+}
+
+.art[data-tone='error'] {
+  background: var(--sl-error-50);
+  color: var(--sl-error-600);
+}
+
+.art[data-tone='gray'] {
+  background: var(--sl-gray-100);
+  color: var(--sl-gray-600);
+}

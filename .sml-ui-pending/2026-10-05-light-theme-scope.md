@@ -12,7 +12,7 @@ Hoje os tokens `--sl-*` resolvem pro tema **ativo**. Não existe jeito de dizer
 A consequência prática: toda superfície que não acompanha o tema do app precisa
 abandonar o token e cravar o literal. É o caso do cartão de e-mail
 (`src/components/email/EmailShell.tsx` e o corpo em
-`src/modules/admin/birthday-alerts/components/BirthdayEmailPreview.module.css`, no Nutshell): um e-mail é sempre claro,
+`src/modules/admin/setup/birthday-alert/components/BirthdayEmailPreview.module.css`, no Nutshell): um e-mail é sempre claro,
 então corpo, assunto, footer, divisor e o chip de variável estão em hex fixo,
 com comentário explicando. Funciona, mas é CSS que não acompanha mudança de
 paleta e que um guardrail de cor vai acusar.

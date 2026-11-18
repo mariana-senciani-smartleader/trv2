@@ -1,6 +1,6 @@
 ---
 title: Módulo Início
-updated: 2026-09-02
+updated: 2026-04-20
 author: Allan Mineiro
 tags: [modules, inicio, roles, profile, routing]
 related: [../architecture/005-dev-mode.md, ../components/news-pop.md]
@@ -47,13 +47,6 @@ return <CollaboratorInicio />;
 | Vagas | placeholder (texto) | inline |
 
 Quando a agenda Timeline ou Vagas ganharem conteúdo real, cada role provavelmente terá widgets/cards diferentes · o admin ve totais da empresa, o líder ve a equipe dele, o colaborador ve o próprio feed.
-
-## Atalhos pra telas sem menu
-
-A Timeline da `AdminInicio` hospeda os CTAs pras telas que ainda não têm item de menu
-(hoje: **Alerta para aniversariantes** → [`modules/birthday-alerts.md`](birthday-alerts.md)).
-Ficam em `.shortcuts` no `inicio.module.css`, navegam com `useNavigate` + `pathForSub` do registry · ver
-[`../conventions/routing.md`](../conventions/routing.md).
 
 ## Workflow de edição
 

@@ -1,6 +1,6 @@
 ---
 title: Nutshell · Índice navegável
-updated: 2026-09-02
+updated: 2026-11-18
 author: claude
 tags: [meta, index]
 ---
@@ -55,6 +55,7 @@ Para entender como essa pasta funciona, leia [README.md](README.md). Para o prot
 ## Modules · conhecimento por módulo do produto
 
 - [Início](modules/inicio.md) · feed + agenda + vagas · dispatcher por role (admin/leader/collaborator)
+- [OKR](modules/okrs.md) · `src/modules/shared/okrs` · chamava-se Metas até 26/10/2026, renomeado para não colidir com o módulo de Metas (`shared/goals`, PR #83) · OKRs portados do Lovable · 4 inner-tabs (Overview · Hierarchy · Reports · Settings) · 13 modais · MetasContext com 12 CRUD · dispatcher por role
 - [Recrutamento](modules/recrutamento.md) · Admin · listagem de vagas · search + smartfilter + kebab + bulk panel · primeira tela
 - [Smart Connector](modules/smart-connector.md) · panels pós contratação + EndpointDetailModal interativo
 - [Smart Connector · cobrança](modules/smart-connector-billing.md) · modelo por registro · entidade de primeira classe × peso · auto-CAP configurável · base pra responder TI
@@ -63,12 +64,19 @@ Para entender como essa pasta funciona, leia [README.md](README.md). Para o prot
 - [Pesquisas](modules/pesquisas.md) · product page + voice callout + 6 feature visuals · módulo `shared/surveys`: tela da pesquisa (Resultados > Relatórios, fiel ao legado com DS) + relatório e-NPS "Resultados com comentários" (task 86ajjk90g) · `rules/` + `PORT.md`
 - [Perfil do colaborador](modules/perfil-colaborador.md) · tela cheia fora do `AppShell` · header full bleed · informe de completude em card, float e recolhido (task 86agmc1xx) · rotas `/profile` e `/profile/:employeeId`, entrada por "Meu Perfil"
 - [Desempenho · Avaliações (admin)](modules/desempenho.md) · lista de ciclos + dashboard da avaliação fiéis ao legado · controle de visualização de blocos por perfil (task 86ac49jh7) · rota `/performance/*` (admin)
+- [Desempenho · Indicações](modules/performance-indications.md) · avaliado indica avaliadores, líder/admin valida · réplica da produção ([mapa](modules/performance-indications-production.md))
+- [Feedback · casca](modules/feedback-shell.md) · módulo único `shared/feedback` pra todos os perfis, abas do menu de cada perfil, onde cada assunto encaixa (folha, relatório, gaveta do cabeçalho) · rota `/feedback/*`
+- [Feedback · assinaturas pendentes](modules/feedback-signatures.md) · relatório "Feedbacks pendentes de assinatura" com export `.xlsx` (task 86ak7u735) · só admin · `signatures/rules/` + `signatures/PORT.md`
 - [Equipe · Colaboradores](modules/equipe-colaboradores.md) · grade de cards do time sobre o DS 4.0 · `ModuleHeader` do pacote + `EmployeeCard`, `GaugeMeter` e `StarRating` locais · rota `/team/employees`
+- [Equipe · Turnover](modules/turnover.md) · dashboard legado sobre o DS · números fixos nas barras via `BarChart showValues` (sml-ui, card 86afa8v7n) · rota `/team/turnover` · `rules/` + `PORT.md`
 - [Jornada](modules/jornada.md) · SmartApp gamificado, always dark, game callout + 6 feature visuals + paleta lilás/neon
-- [Alerta para Aniversariantes](modules/birthday-alerts.md) · Setup · formulário + aba de e-mail com variáveis de template · aba `disabled` por toggle · rota sem item de menu
+- [Alerta de Aniversariantes](modules/birthday-alerts.md) · Setup · formulário + aba de e-mail com variáveis de template · aba `disabled` por toggle · folha `/setup/birthday-alert` dentro da casca do Setup
 - [Smartboarding](modules/smartboarding.md) · onboarding fullscreen · player do colaborador (13 steps · Big Five + NR-1) + configurador admin com catálogo de items e processos por role/grupo
+- [Metas · importação em massa](modules/metas.md) · starter point + modal de 5 estados · importação parcial sem desfazer · "já existe" não é erro · agrupamento por motivo colapsado · input de arquivo focável que o DS não dá
 - [Universidade Corporativa](modules/universidade.md) · Studio admin · aba Academias (lista + CRUD) + detalhe (Personalizar/Conteúdos/Segmentação) · só DS dentro do shell dark · Smart Filter organizacional compartilhado
 - [Login](modules/login.md) · proposta visual split · rota `/login`
+- [Setup · Administradores](modules/setup.md) · Admin · Administradores + permissões em duas superfícies (modal e aba da tela) com abas Avaliações e Gestão de colaboradores · tela padrão de `/setup`, dentro da casca do Setup
+- [Setup · Escolaridade](modules/setup-education.md) · casca do Setup com menu lateral fixo (todos os itens do legado; Administradores e Escolaridade migrados) + CRUD de Escolaridade só admin · filtro ativas/arquivadas, arquivar em massa · rota `/setup/*`, entrada "Setup" no avatar · `rules/`
 
 ## Product · regras de produto, copy, tom
 
@@ -94,10 +102,12 @@ Para entender como essa pasta funciona, leia [README.md](README.md). Para o prot
 - [ESLint](conventions/eslint.md) · regras ativas, política de `eslint-disable`, casos aceitáveis
 - [Forms](conventions/forms.md) · label, name, validação, máscaras
 - [Git commits](conventions/git-commits.md) · prefixos, inglês, descritivos
+- [Pull requests](conventions/pull-requests.md) · modelo obrigatório de descrição: o que foi feito, como acessar por perfil, decisões e o que falta confirmar, fora do escopo, arquivos fora do módulo
 - [Performance](conventions/performance.md) · build rápido, bundle, re-renders
 - [Port handoff](conventions/port-handoff.md) · `PORT.md` e `api-contract.ts`, o que o protótipo entrega a quem implementa
 - [React hooks](conventions/react-hooks.md) · `useEffect`, refs, derived state, `setState` em effect (anti-pattern)
 - [Slash commands](conventions/slash-commands.md) · `/nutshell:wake` e `/nutshell:bye`, estrutura em `.claude/commands/`
+- [Pré-voo de PR no sml-ui](conventions/sml-ui-pr-preflight.md) · as sete perguntas da revisão de DS, extraídas dos PRs #100-#103 · rodar antes de marcar Ready for review
 
 ## Roadmap · fases e estado atual
 
@@ -115,5 +125,6 @@ Para entender como essa pasta funciona, leia [README.md](README.md). Para o prot
 ## Handoffs · contexto entre chats
 
 - [2026-05-02 · Modal + Avatar session](handoffs/2026-05-02-modal-avatar.md) · estado pós-sessão Modal API expandida + Avatar Tier 1 · pendências do Modal pra próximo chat
+- [2026-05-18 · OKR Migration Map](handoffs/2026-05-18-okr-migration-map.md) · Fase 0 do port Lovable → Nutshell · inventário completo de regras, fluxos, modais, gaps de DS e 15 decisões de produto
 - [2026-05-16 · Smart Boarding Configurador](handoffs/2026-05-16-onboarding-configurador.md) · Fase 2 inicial · single-flow · superseded
 - [2026-05-16 · Smartboarding refactor](handoffs/2026-05-16-smartboarding-refactor.md) · Fase 2.5 · catálogo de items + processos por role · rename "Smart Boarding" → "Smartboarding"

@@ -1,12 +1,11 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router';
-import { Bell, Cake } from 'lucide-react';
-import { Button, ContentContainer, ModuleHeader } from '@smartleader/ui';
+import { Bell } from 'lucide-react';
+import { Button, ContentContainer, Icon, ModuleHeader } from '@smartleader/ui';
 import AgendaEmptyState from '../components/AgendaEmptyState';
 import CalendarSyncModal from '../components/CalendarSyncModal';
+import { ExpressEvaluationModal } from '../components/ExpressEvaluationModal/ExpressEvaluationModal';
 import { useDevMode } from '../../../../hooks/useDevMode';
 import { useNotificationCentral } from '../../../../hooks/useNotificationCentral';
-import { pathForSub } from '../../../../config/navigation/routes';
 import styles from '../styles/inicio.module.css';
 
 const TABS = [
@@ -18,7 +17,7 @@ const TABS = [
 export default function AdminInicio() {
   const [tabs, setTabs] = useState(TABS);
   const [syncModalOpen, setSyncModalOpen] = useState(false);
-  const navigate = useNavigate();
+  const [evaluationModalOpen, setEvaluationModalOpen] = useState(false);
   const { isDevMode } = useDevMode();
   const { open: openNotificationCentral } = useNotificationCentral();
 
@@ -37,6 +36,15 @@ export default function AdminInicio() {
         onTabChange={handleTabChange}
       />
       <div className={styles.body}>
+        <div className={styles.actions}>
+          <Button
+            variant="primary"
+            iconLeading={<Icon name="target-01" size={16} />}
+            onClick={() => setEvaluationModalOpen(true)}
+          >
+            Avaliação expressa automatizada
+          </Button>
+        </div>
         {activeTab === 'Agenda' ? (
           <ContentContainer>
             <AgendaEmptyState onSync={() => setSyncModalOpen(true)} />
@@ -44,28 +52,17 @@ export default function AdminInicio() {
         ) : (
           <ContentContainer>
             <p className={styles.placeholder}>Conteúdo do módulo Início · visão Admin</p>
-            <div className={styles.shortcuts}>
-              {/* Atalho temporário · sai quando o módulo Setup (PR #86) trouxer
-                  a folha "Alerta de Aniversariantes" no SetupNav. */}
+            {/* Botão de teste · só no modo dev, até existir o ponto de entrada
+                definitivo da Central de Notificação. */}
+            {isDevMode && (
               <Button
                 variant="secondary"
-                iconLeading={<Cake size={20} strokeWidth={2} />}
-                onClick={() => navigate(pathForSub('setup', 'setup-birthday-alert'))}
+                iconLeading={<Bell size={16} />}
+                onClick={openNotificationCentral}
               >
-                Alerta para aniversariantes
+                Abrir Central de Notificação (teste)
               </Button>
-              {/* Botão de teste · só no modo dev, até existir o ponto de entrada
-                  definitivo da Central de Notificação. */}
-              {isDevMode && (
-                <Button
-                  variant="secondary"
-                  iconLeading={<Bell size={16} />}
-                  onClick={openNotificationCentral}
-                >
-                  Abrir Central de Notificação (teste)
-                </Button>
-              )}
-            </div>
+            )}
           </ContentContainer>
         )}
       </div>
@@ -73,6 +70,11 @@ export default function AdminInicio() {
       <CalendarSyncModal
         open={syncModalOpen}
         onClose={() => setSyncModalOpen(false)}
+      />
+
+      <ExpressEvaluationModal
+        open={evaluationModalOpen}
+        onClose={() => setEvaluationModalOpen(false)}
       />
     </div>
   );

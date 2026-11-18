@@ -33,10 +33,50 @@ export const MODULE_SLUGS: Record<string, string> = {
   ouvidoria: 'speakup',
   smartboarding: 'onboarding',
   smartapps: 'smartapps',
-  /* Setup não tem item no rail · a entrada é o item "Configurações" do menu do
-     avatar. Os mesmos id e slug da PR #86, que traz o módulo e o SetupNav. */
+  /* Setup não tem item no rail · a entrada é o item "Setup" do menu do avatar
+     (src/components/layout/AppShellConnector.tsx). */
   setup: 'setup',
 };
+
+/**
+ * Folhas do menu do Setup → slug. O menu é desenhado pelo próprio módulo
+ * (`src/modules/admin/setup/menu.ts`), não pelo SideMenu, mas a URL continua
+ * sendo a fonte de verdade · `SetupLeafId` obriga cada item do menu a ter slug.
+ */
+export const SETUP_SUB_SLUGS = {
+  'setup-admins': 'admins',
+  'setup-user-permissions': 'user-permissions',
+  'setup-inactive-users': 'inactive-users',
+  'setup-time-zone': 'time-zone',
+  'setup-birthday-alert': 'birthday-alert',
+  'setup-user-activity': 'user-activity',
+  'setup-appearance': 'appearance',
+  'setup-organization-defaults': 'organization-defaults',
+  'setup-customize': 'customize',
+  'setup-hierarchy-visibility': 'hierarchy-visibility',
+  'setup-areas': 'areas',
+  'setup-job-titles': 'job-titles',
+  'setup-job-levels': 'job-levels',
+  'setup-education': 'education',
+  'setup-units': 'units',
+  'setup-boards': 'boards',
+  'setup-regions': 'regions',
+  'setup-cells': 'cells',
+  'setup-work-shifts': 'work-shifts',
+  'setup-suggestions': 'suggestions',
+  'setup-mission': 'mission',
+  'setup-strategic-objectives': 'strategic-objectives',
+  'setup-employee-results': 'employee-results',
+  'setup-team-management': 'team-management',
+  'setup-custom-fields': 'custom-fields',
+  'setup-color-range': 'color-range',
+  'setup-fiscal-year': 'fiscal-year',
+  'setup-terms-of-use': 'terms-of-use',
+  'setup-account-security': 'account-security',
+  'setup-welcome-email': 'welcome-email',
+} as const;
+
+export type SetupLeafId = keyof typeof SETUP_SUB_SLUGS;
 
 /**
  * parent (id de módulo top-level) → folha de submenu → slug de URL.
@@ -44,12 +84,7 @@ export const MODULE_SLUGS: Record<string, string> = {
  * Slugs só precisam ser únicos dentro do mesmo parent (o reverse é escopado).
  */
 export const SUB_SLUGS: Record<string, Record<string, string>> = {
-  /* Setup · o menu "Configurações Gerais" é renderizado pelo próprio módulo
-     (PR #86), mas a URL segue sendo a fonte de verdade e cada folha tem slug
-     aqui. Por ora só a folha desta tela · as outras chegam com a #86. */
-  setup: {
-    'setup-birthday-alert': 'birthday-alert',
-  },
+  setup: SETUP_SUB_SLUGS,
   metas: {
     'metas-lista': 'list',
     'metas-ciclos': 'cycles',
