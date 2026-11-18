@@ -17,6 +17,7 @@ import {
   TIME_OPTIONS,
 } from '../data/settings';
 import type { BirthdayAlertsForm } from '../hooks/useBirthdayAlertsSettings';
+import { useSetupToast } from '../../toast/useSetupToast';
 import styles from './BirthdayAlertsSettingsView.module.css';
 
 const TIME_FIELD_ID = 'birthday-alerts-time';
@@ -36,7 +37,8 @@ export interface BirthdayAlertsSettingsViewProps {
 
 /** Aba Configuração · quem é avisado, por onde e em que horário. */
 export default function BirthdayAlertsSettingsView({ form }: BirthdayAlertsSettingsViewProps) {
-  const { settings, isSaved, patch, setChannel, setAnniversaryType, markSaved } = form;
+  const { settings, patch, setChannel, setAnniversaryType } = form;
+  const toast = useSetupToast();
 
   return (
     <ContentContainer padding="none">
@@ -45,7 +47,7 @@ export default function BirthdayAlertsSettingsView({ form }: BirthdayAlertsSetti
           className={styles.form}
           onSubmit={(event) => {
             event.preventDefault();
-            markSaved();
+            toast.show({ message: 'Alterações salvas', variant: 'success' });
           }}
         >
           <Select
@@ -140,11 +142,6 @@ export default function BirthdayAlertsSettingsView({ form }: BirthdayAlertsSetti
 
           <div className={styles.footer}>
             <Button type="submit">Salvar</Button>
-            {isSaved && (
-              <span className={styles.savedNote} role="status">
-                Alterações salvas
-              </span>
-            )}
           </div>
         </form>
       </InternalContainer>

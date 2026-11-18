@@ -5,6 +5,7 @@ import { EMAIL_HEADINGS, EMAIL_VARIABLES } from '../data/email-messages';
 import { BirthdayEmailPreview } from '../components/BirthdayEmailPreview';
 import { EmailTemplateEditor } from '../components/EmailTemplateEditor';
 import type { BirthdayAlertsForm } from '../hooks/useBirthdayAlertsSettings';
+import { useSetupToast } from '../../toast/useSetupToast';
 import styles from './BirthdayAlertsEmailView.module.css';
 
 export interface BirthdayAlertsEmailViewProps {
@@ -13,7 +14,8 @@ export interface BirthdayAlertsEmailViewProps {
 
 /** Aba E-mail · uma mensagem por tipo de aniversário, com preview ao lado. */
 export default function BirthdayAlertsEmailView({ form }: BirthdayAlertsEmailViewProps) {
-  const { messages, isSaved, patchMessage, markSaved } = form;
+  const { messages, patchMessage } = form;
+  const toast = useSetupToast();
   const [activeType, setActiveType] = useState<AnniversaryTypeKey>('birthday');
 
   const activeField =
@@ -28,7 +30,7 @@ export default function BirthdayAlertsEmailView({ form }: BirthdayAlertsEmailVie
       noValidate
       onSubmit={(event) => {
         event.preventDefault();
-        markSaved();
+        toast.show({ message: 'Alterações salvas', variant: 'success' });
       }}
     >
       {/* O SubHeader é o container: o painel dele já traz superfície, borda,
@@ -77,11 +79,6 @@ export default function BirthdayAlertsEmailView({ form }: BirthdayAlertsEmailVie
 
           <div className={styles.footer}>
             <Button type="submit">Salvar</Button>
-            {isSaved && (
-              <span className={styles.savedNote} role="status">
-                Alterações salvas
-              </span>
-            )}
           </div>
         </div>
       </SubHeader>

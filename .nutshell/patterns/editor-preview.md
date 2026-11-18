@@ -42,15 +42,27 @@ Só coloque `max-height`/`overflow` na coluna sticky se ela realmente não coube
 Um scroller interno cria uma segunda barra de rolagem e, no caso do editor da SIA, briga com
 o grip `resize: vertical` nativo dele.
 
-## Breakpoint
+## Breakpoint · mede a GRADE, não a janela
 
 Empilha (`grid-template-columns: minmax(0, 1fr)`) e tira o sticky (`position: static`).
 Escolha o ponto pela largura mínima real das duas colunas e **comente o motivo no arquivo**
 (regra 4 de [`../design-system/responsive.md`](../design-system/responsive.md)):
 
-- 1024px no formulário de aplicação
-- 1200px no e-mail · com 50/50 é aí que cada metade chega a ~520px, onde a toolbar do editor
-  começa a quebrar e o header do cartão de e-mail (padding de 48px) fica sem respiro
+- 1024px no formulário de aplicação · `@media`, porque a tela ocupa a largura toda
+- 1060px no e-mail do alerta · `@container (width < 1060px)`, que é 520px × 2 mais os 20px
+  do gap. Abaixo de 520px por coluna a toolbar do editor quebra em duas linhas e o header do
+  cartão de e-mail (padding de 48px) fica sem respiro
+
+**Tela dentro de casca com menu lateral: media query de viewport mente.** O e-mail do alerta
+nasceu com `@media (max-width: 1200px)` e passou na revisão enquanto a tela tinha a largura
+inteira. Ao entrar na casca do Setup, o menu de 288px passou a comer largura: com a janela em
+1440 a grade tem 933px e cada coluna cai pra 456px · a toolbar quebra e o `@media` **nunca
+dispara**, porque a janela continua em 1440.
+
+A correção é `container-type: inline-size` + `@container`. O `container-type` vai no elemento
+cuja largura **é** a largura disponível pra grade · no e-mail do alerta é o `.panelBody`, dentro
+do painel do `SubHeader`, e não o `<form>` de fora, que ainda carrega os 24px de padding do
+painel. Errar o elemento desloca o ponto de quebra pelo tamanho do padding.
 
 ## Envelope
 

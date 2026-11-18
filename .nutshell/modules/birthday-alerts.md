@@ -17,7 +17,7 @@ acrescenta a aba de mensagens personalizadas de e-mail.
 ```
 src/modules/admin/setup/birthday-alert/
 ├── index.tsx                              · ModuleHeader + abas · dono do estado
-├── hooks/useBirthdayAlertsSettings.ts     · settings + messages + isSaved + mutators
+├── hooks/useBirthdayAlertsSettings.ts     · settings + messages + mutators
 ├── data/
 │   ├── settings.ts                        · tipos, defaults, options e copy fixa (mock)
 │   └── email-messages.ts                  · mensagens por tipo + catálogo de variáveis
@@ -75,6 +75,11 @@ esquerda · ver [`setup.md`](setup.md).
 Blocos, na ordem da tela legada: `Select` de ativação · `Select` de horário (+ hint e fuso da
 empresa) · 3 `Checkbox` de canal · `Toggle` de destaque no mural · 3 `Radio` de escopo · 3
 `Toggle` de Tipos de Aniversário · `Toggle` de Mensagens Personalizadas · `Button` Salvar.
+
+O Salvar das duas abas não tem aviso próprio: chama `useSetupToast().show({ message:
+'Alterações salvas', variant: 'success' })`, o aviso único da casca do Setup. Por isso o hook
+não guarda `isSaved` · dentro da casca, cada tela com seu próprio "salvo" viraria dois avisos
+disputando a mesma tela.
 
 `RadioGroup` não serve no bloco de escopo: o default dele é `type="card"`, e a tela pede radio
 simples.

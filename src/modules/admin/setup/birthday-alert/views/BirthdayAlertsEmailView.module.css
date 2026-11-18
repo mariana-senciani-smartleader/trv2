@@ -4,11 +4,14 @@
   position: relative;
 }
 
-/* Conteúdo dentro do painel do SubHeader · o padding vem do próprio painel. */
+/* Conteúdo dentro do painel do SubHeader · o padding vem do próprio painel.
+   É ele, e não o `.page`, que vira o container da query lá embaixo: a largura
+   dele É a largura disponível pra grade, já descontado o padding do painel. */
 .panelBody {
   display: flex;
   flex-direction: column;
   gap: var(--sl-spacing-3xl);
+  container-type: inline-size;
 }
 
 /* 50/50 · as duas colunas dividem a largura do container em partes iguais.
@@ -64,17 +67,11 @@
   gap: var(--sl-spacing-lg);
 }
 
-.savedNote {
-  font-size: var(--sl-text-sm);
-  font-weight: var(--sl-font-medium);
-  color: var(--sl-text-tertiary);
-  line-height: 20px;
-}
-
-/* Breakpoint < 1200px · empilha. Com a divisão 50/50, é aí que cada metade chega
-   a ~520px: abaixo disso a toolbar do editor começa a quebrar e o header do
-   cartão de e-mail (padding 36px 48px) fica sem respiro. */
-@media (max-width: 1200px) {
+/* Empilha quando a grade não comporta mais duas colunas de 520px · 1060px é
+   520 × 2 mais os 20px do gap. Abaixo de 520px por coluna a toolbar do editor
+   quebra em duas linhas e o header do cartão de e-mail (padding 36px 48px)
+   fica sem respiro. A medida é da GRADE, não da janela. */
+@container (width < 1060px) {
   .twoColumn {
     grid-template-columns: minmax(0, 1fr);
   }

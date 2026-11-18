@@ -1,5 +1,5 @@
 /**
- * Estado, opções e copy fixa do Alerta para Aniversariantes.
+ * Estado, opções e copy fixa do Alerta de Aniversariantes.
  *
  * Mock · a tela ainda não fala com o backend do Setup. Os defaults reproduzem
  * a configuração da tela legada: aviso ligado, meio-dia, três canais, escopo
