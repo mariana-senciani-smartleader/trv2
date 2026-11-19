@@ -5,6 +5,28 @@ import { fileURLToPath, URL } from 'node:url'
 const universidadeRoot = (relative: string) =>
   fileURLToPath(new URL(`./src/modules/admin/treinamento/universidade/${relative}`, import.meta.url))
 
+/* NÃO reintroduzir `css.modules.generateScopedName` aqui.
+ *
+ * Houve uma versão que trocava o hash do CSS Module por `sl-<arquivo>-<classe>`,
+ * por duas razões boas: portabilidade (CSS copiável em vez de `_row_1yq3g_88`) e
+ * diagnóstico (o seletor do dev mode copiava um nome estável). O comentário dela
+ * dizia que colisão "exigiria duas classes de mesmo nome no mesmo arquivo", e
+ * esse era o erro: a chave do escopo virava o BASENAME do arquivo, então dois
+ * `settings.module.css` em pastas diferentes passavam a escrever a mesma classe.
+ *
+ * Medido antes de remover: 27 classes colidindo, em 5 nomes de arquivo ·
+ * `SmartFilterSheet` (14, entre Metas, Indicações e Potencial), `Toast` (6, com
+ * o PDI), `ReportsPanel` (4), `SectionCard` (2) e `settings` (1). A última é a
+ * que machucava de verdade, porque alcança o que já está em produção: em
+ * `/goals/okrs/settings` a barra do OKR herdava `left: 95px` e `z-index: 120` do
+ * Metas, contra os `0` e `30` dela.
+ *
+ * Hash não é um detalhe feio do CSS Module · é o que faz dele um módulo. A
+ * portabilidade e o diagnóstico continuam valendo como objetivo, mas precisam
+ * sair de um mecanismo que não derrube o escopo (um prefixo pelo CAMINHO, não
+ * pelo nome do arquivo, por exemplo) · e isso é trabalho próprio, não um
+ * parâmetro de config. */
+
 export default defineConfig({
   plugins: [react()],
   resolve: {

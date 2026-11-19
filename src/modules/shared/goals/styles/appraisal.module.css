@@ -1,0 +1,295 @@
+/* O `floating` do DS é dimensionado pelo conteúdo · aqui os alertas ocupam a
+   largura da tela, abaixo dos indicadores, como pediram. */
+.alertBlock > * {
+  width: 100%;
+}
+
+.totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--sl-spacing-lg);
+}
+
+.totalCard {
+  padding: var(--sl-spacing-xl);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+  background: var(--sl-bg-primary);
+}
+
+.totalLabel {
+  margin: 0 0 var(--sl-spacing-xs);
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}
+
+.totalValue {
+  margin: 0;
+  font-size: var(--sl-display-sm);
+  line-height: 1.15;
+  font-weight: var(--sl-font-bold);
+  color: var(--sl-text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Falta para a meta · vermelho só quando é falta mesmo. */
+.totalValueNegative {
+  color: var(--sl-error-600);
+}
+
+.pageSubtitle {
+  margin: var(--sl-spacing-xs) 0 0;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}
+
+/* Mesmo âmbar do alerta e da coluna · o aviso do rodapé é a mesma pendência
+   vista de outro lugar, não um erro. Vermelho fica pro erro de salvamento. */
+.blockedNote {
+  font-size: var(--sl-text-sm);
+  color: var(--sl-warning-600);
+}
+
+/* A tabela tem 11 colunas · rola dentro do modal, o modal não estica. */
+.scroller {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  min-width: 980px;
+  border-collapse: collapse;
+  font-size: var(--sl-text-sm);
+}
+
+.table th {
+  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
+  border-bottom: 1px solid var(--sl-border-secondary);
+  font-family: var(--sl-font-family-body);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-tertiary);
+  /* Rótulo sempre à esquerda e em caixa de frase · mesmo em coluna numérica,
+     onde só o VALOR alinha à direita. É a convenção das tabelas do produto. */
+  text-align: left;
+  font-size: var(--sl-text-xs);
+  white-space: nowrap;
+}
+
+.table td {
+  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
+  border-bottom: 1px solid var(--sl-border-secondary);
+  color: var(--sl-text-secondary);
+  vertical-align: top;
+  white-space: nowrap;
+}
+
+/* Valor numérico à direita, com dígitos de largura fixa · é o que faz a coluna
+   ler como coluna. O rótulo permanece à esquerda, na regra do `th` acima. */
+.table td.numeric {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.cellInput.numeric {
+  text-align: right;
+  /* Piso é a célula inteira, teto é o texto digitado (a largura em `ch` vem do
+     JSX). Só `width` travava o crescimento · valor longo rolava dentro do input
+     em vez de alargar a coluna. Só `ch` deixava o campo mais estreito que a
+     coluna e cortava o placeholder em fonte mais larga que a Inter. */
+  min-width: 100%;
+  padding-right: 0;
+}
+
+/* A sobra de largura vai pras QUATRO colunas de ação (plano, anexos, anotações,
+   histórico), repartida entre elas pela porcentagem. Duas coisas dependem disso:
+
+   1. a numérica precisa ficar no tamanho do próprio conteúdo, senão o rótulo
+      (esquerda) descola do valor (direita) e as duas metades param de ler como
+      a mesma coluna · era o estado anterior, com ~70px de vão;
+   2. a tabela precisa fechar na largura do container, sem faixa vazia na borda
+      · o que acontecia quando a sobra inteira ia pra última coluna.
+
+   Porcentagem em vez de `width: 100%` porque `100%` em várias colunas faz o
+   browser entregar a sobra toda pra primeira delas · vira um buraco no meio da
+   tabela. As de ação são o lugar certo pra folga: rótulo e conteúdo já são os
+   dois à esquerda, então esticar não desalinha nada. */
+.table th:nth-child(n + 9) {
+  width: 11%;
+}
+
+/* Farol · a coluna mais estreita da tabela, porque o rótulo tem cinco letras e
+   o conteúdo é um círculo de 22px. Sai do mesmo bolo de folga das colunas de
+   ação, então alargar aqui não tira da numérica nem devolve sobra pra borda. */
+.table th:nth-child(8) {
+  width: 6%;
+}
+
+/* Linha congelada por encerramento · continua legível, mas sai do fluxo de
+   edição. Some não é opção: o resultado apurado até ali precisa continuar
+   consultável (DoD do card 86ak6ehbg). */
+.table tr[data-frozen] td {
+  color: var(--sl-text-quaternary);
+}
+
+.frozenHint {
+  display: block;
+  margin-top: var(--sl-spacing-xxs);
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-quaternary);
+  text-transform: none;
+}
+
+.cellInput:disabled {
+  border-bottom-style: dotted;
+  color: var(--sl-text-quaternary);
+  cursor: not-allowed;
+}
+
+/* Pendência, não erro · mesma cor do alerta de evidência obrigatória no topo. */
+.required {
+  color: var(--sl-warning-600);
+}
+
+/* Campo editável direto na célula · sublinhado tracejado, como no legado. */
+.cellInput {
+  width: 110px;
+  padding: var(--sl-spacing-xs) 2px;
+  border: 0;
+  border-bottom: 1px dashed var(--sl-border-primary);
+  background: transparent;
+  color: var(--sl-text-primary);
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+}
+
+/* Mesma cor de placeholder do Input do DS · aqui o campo é um input cru na
+   célula, então a regra não vem de graça pelo pacote. */
+.cellInput::placeholder {
+  color: var(--sl-text-placeholder);
+}
+
+.cellInput:focus {
+  outline: none;
+  border-bottom-color: var(--sl-brand-600);
+}
+
+.farol {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--sl-radius-full);
+  border: 1.5px solid currentColor;
+}
+
+.farolBelow {
+  color: var(--sl-error-600);
+}
+
+.farolWithin {
+  color: var(--sl-success-600);
+}
+
+/* Acima do máximo da faixa · não é erro, mas também não é "no alvo". */
+.farolAbove {
+  color: var(--sl-warning-600);
+}
+
+.countBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+  padding: var(--sl-spacing-xxs) var(--sl-spacing-sm);
+  border-radius: var(--sl-radius-sm);
+  background: var(--sl-bg-secondary);
+  color: var(--sl-text-secondary);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-semibold);
+}
+
+.attachButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+  padding: var(--sl-spacing-xxs) var(--sl-spacing-sm);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-sm);
+  background: var(--sl-bg-secondary);
+  color: var(--sl-text-secondary);
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-semibold);
+  cursor: pointer;
+}
+
+.attachButton:hover {
+  border-color: var(--sl-border-primary);
+  color: var(--sl-text-primary);
+}
+
+/* Falta evidência e a regra está ligada · a célula é o que trava o salvamento,
+   então ela carrega o estado de erro. */
+.attachMissing {
+  border-color: var(--sl-warning-300);
+  background: var(--sl-warning-50);
+  color: var(--sl-warning-700);
+}
+
+.missingHint {
+  margin: var(--sl-spacing-xs) 0 0;
+  font-size: var(--sl-text-xs);
+  color: var(--sl-warning-600);
+}
+
+/* Apuração salva antes da ativação do switch · segue válida, não é pendência. */
+.grandfatheredHint {
+  margin: var(--sl-spacing-xs) 0 0;
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-quaternary);
+}
+
+/* ---------- Histórico ---------- */
+
+.logList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-lg);
+}
+
+.logItem {
+  padding-left: var(--sl-spacing-lg);
+  border-left: var(--sl-spacing-xxs) solid var(--sl-border-secondary);
+}
+
+.logHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sl-spacing-sm) var(--sl-spacing-md);
+}
+
+.logAction {
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.logMeta {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+}
+
+.logDetail {
+  margin: var(--sl-spacing-xs) 0 0;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-secondary);
+}
+
+.recordCount {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}

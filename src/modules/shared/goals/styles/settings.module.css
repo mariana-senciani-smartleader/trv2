@@ -1,0 +1,214 @@
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+}
+
+.search {
+  flex: 0 1 340px;
+  min-width: 220px;
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+.rowActions {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+}
+
+/* ---------- Formulário de configuração ---------- */
+
+/* Faixa branca do topo · mesma anatomia do `.hero` do ModuleHeader.
+ *
+ * As margens negativas de `4xl` escapam o padding do `.content` do AppShell e
+ * levam o branco de borda a borda · sem elas a faixa fica presa à largura do
+ * container e o cinza do shell aparece dos lados. O `padding-bottom` generoso
+ * existe para o card de abas ser puxado para dentro dela. */
+.formHero {
+  margin: calc(-1 * var(--sl-spacing-4xl)) calc(-1 * var(--sl-spacing-4xl)) 0;
+  padding: var(--sl-spacing-3xl) var(--sl-spacing-4xl) var(--sl-spacing-6xl);
+  background-color: var(--sl-bg-primary);
+}
+
+/* Sem card de abas embaixo · o respiro grande existe para o card cavalgar a
+   borda, e sem ele vira faixa branca vazia. */
+.formHeroFlush {
+  padding-bottom: var(--sl-spacing-3xl);
+}
+
+.formHeroContent {
+  max-width: var(--sl-container-max-width);
+  margin: 0 auto;
+}
+
+/* Puxado para dentro da faixa · é o que faz o card cavalgar a borda entre o
+   branco e o cinza, como nas telas de módulo. */
+.formTabsCard {
+  max-width: var(--sl-container-max-width);
+  margin: calc(-1 * var(--sl-spacing-3xl)) auto 0;
+}
+
+.formTabsCardInner {
+  background-color: var(--sl-bg-primary);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+  padding: var(--sl-spacing-lg);
+  box-shadow: var(--sl-shadow-xs);
+}
+
+.formBack {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--sl-text-secondary);
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  cursor: pointer;
+}
+
+.formBack:hover {
+  color: var(--sl-text-primary);
+}
+
+.formTitle {
+  margin: var(--sl-spacing-sm) 0 0;
+  font-size: var(--sl-display-sm);
+  font-weight: var(--sl-font-bold);
+  color: var(--sl-text-primary);
+}
+
+.card {
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+  background: var(--sl-bg-primary);
+  padding: var(--sl-spacing-2xl);
+}
+
+.cardTitle {
+  margin: 0;
+  font-size: var(--sl-text-lg);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.cardHint {
+  margin: var(--sl-spacing-xs) 0 0;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}
+
+.cardBody {
+  margin-top: var(--sl-spacing-xl);
+}
+
+.ruleList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xl);
+}
+
+/* Toggle à esquerda, texto ao lado, campo numérico à direita · é o arranjo do
+   print, e o Toggle do DS já põe o switch antes do texto. */
+.rule {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sl-spacing-lg);
+}
+
+.ruleToggle {
+  flex: 0 0 auto;
+  padding-top: var(--sl-spacing-xxs);
+}
+
+.ruleText {
+  flex: 1 1 auto;
+  max-width: 420px;
+}
+
+.ruleLabel {
+  display: block;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.ruleDescription {
+  margin: var(--sl-spacing-xxs) 0 0;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}
+
+.ruleField {
+  flex: 0 0 190px;
+}
+
+/* Barra do rodapé · colada no fundo da JANELA, não do container.
+ *
+ * `fixed` ancorado em `--sl-sidebar-width`, que o AppShell publica e o próprio
+ * SideMenu consome · quando o menu colapsa, a barra acompanha sozinha. Foi o
+ * que resolveu dois problemas de uma vez: `sticky` parava 32px acima da base
+ * (o `padding-bottom` do `.content` do AppShell limita o encosto) e ficava
+ * presa à largura do container em vez de atravessar a tela.
+ *
+ * `z-index` abaixo do overlay de modal (300) de propósito · a barra é do
+ * conteúdo, não deve competir com diálogo. */
+.footerBar {
+  position: fixed;
+  left: var(--sl-sidebar-width);
+  right: 0;
+  bottom: 0;
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+  padding: var(--sl-spacing-lg) var(--sl-spacing-4xl);
+  border-top: 1px solid var(--sl-border-secondary);
+  background: var(--sl-bg-primary);
+}
+
+/* Folga para o conteúdo não terminar embaixo da barra fixa. */
+.formPage {
+  padding-bottom: 5.5rem;
+}
+
+.savedNote {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-secondary);
+}
+
+.savedIcon {
+  color: var(--sl-success-600);
+}
+
+.footerSpacer {
+  flex: 1 1 auto;
+}
+
+.formStack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-2xl);
+}
+
+/* Tetos dos dois campos do formulário · medidas da peça (o nome respira até
+   meia linha de leitura, o ano é um campo curto), não degraus de escala. Vieram
+   de `style` inline pelo mesmo motivo do resto: estilo em CSS é ajustável de
+   fora, inline não. */
+.nameField {
+  max-width: 540px;
+}
+
+.yearField {
+  max-width: 320px;
+}

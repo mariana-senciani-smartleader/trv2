@@ -1,0 +1,21 @@
+.body {
+  max-width: var(--sl-container-max-width);
+  margin: 0 auto;
+  padding-top: var(--sl-spacing-xl);
+  padding-bottom: var(--sl-spacing-5xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-2xl);
+}
+
+/* Painel para as telas SEM abas de nível 2 · quando há abas, o painel vem do
+   `SubHeader` do DS. */
+.panel {
+  background-color: var(--sl-bg-primary);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: 0 var(--sl-radius-xl) var(--sl-radius-xl) var(--sl-radius-xl);
+  padding: var(--sl-spacing-3xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-2xl);
+}
