@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Navigate, Route, Routes } from 'react-router';
 import { SETUP_SUB_SLUGS, pathForSub, type SetupLeafId } from '../../../config/navigation/routes';
+import BirthdayAlertsModule from './birthday-alert';
 import EducationList from './education/EducationList';
 import PendingSetupPage from './PendingSetupPage';
 import SetupLayout from './SetupLayout';
@@ -15,6 +16,7 @@ const LEAF_ROUTES = SETUP_MENU.flatMap((group) => group.items);
 /** Telas do Setup já no Nutshell · as outras folhas abrem o aviso de tela ainda não migrada. */
 const SCREENS: Partial<Record<SetupLeafId, ReactNode>> = {
   'setup-admins': <AdminsView />,
+  'setup-birthday-alert': <BirthdayAlertsModule />,
   'setup-education': <EducationList />,
 };
 

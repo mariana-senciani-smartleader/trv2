@@ -1,0 +1,39 @@
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+}
+
+.hint {
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-tertiary);
+  line-height: 20px;
+}
+
+/* O reset global zera border/background de button · declarar os dois. */
+.chip {
+  padding: 2px var(--sl-spacing-md);
+  border: 1px solid var(--sl-border-primary);
+  border-radius: var(--sl-radius-full);
+  background: var(--sl-bg-primary);
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-medium);
+  line-height: 18px;
+  color: var(--sl-text-secondary);
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.chip:hover {
+  border-color: var(--sl-brand-300);
+  background: var(--sl-brand-50);
+  color: var(--sl-brand-700);
+}
+
+.chip:focus-visible {
+  outline: 2px solid var(--sl-brand-500);
+  outline-offset: 2px;
+}
