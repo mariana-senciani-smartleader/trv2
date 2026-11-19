@@ -27,10 +27,11 @@ const METRICS: { label: string; pick: (snapshot: CycleSnapshot) => number | null
    `#4b93e6` · o finalizado gritava mais alto que o atual. Quem vira é `brand-200`
    (`#b2ddff` → `#234060`) e a escala de cinza. Daí a lista abaixo.
 
-   O teto de três vem junto e pelo mesmo motivo: com `index % PAST_COLORS.length` o quinto ciclo
-   repetia a cor do primeiro, e duas séries da mesma cor num gráfico de barras agrupadas não são
-   duas séries. Mais tons não resolveria · doze barras por indicador já não se leem, e a pergunta
-   da tela ("como o ciclo atual se compara") não melhora com mais barras pálidas.
+   O teto de três vem junto e pelo mesmo motivo: sem ele, o quarto finalizado ficaria sem cor
+   (a lista acaba) ou repetiria a do primeiro, e duas séries da mesma cor num gráfico de barras
+   agrupadas não são duas séries. Mais tons não resolveria · doze barras por indicador já não
+   se leem, e a pergunta da tela ("como o ciclo atual se compara") não melhora com mais barras
+   pálidas.
 
    O `gray-500` saiu da lista: no claro ele tem L=0,1803 contra L=0,1798 do `brand-600` do ciclo
    atual · 0,0005 de diferença, ou seja, só o matiz separava o finalizado mais recente do atual,
@@ -95,6 +96,19 @@ export function CycleHistoryCard({ history, snapshotOf }: CycleHistoryCardProps)
   /* Do mais antigo ao atual, para a leitura da esquerda para a direita ser a do tempo. */
   const cycles = [...finished.filter((cycle) => selected.includes(cycle.id)).reverse(), current];
 
+  /* `current` é sempre o último, então os finalizados são todos menos ele. As cores são
+     distribuídas a partir do FIM de `PAST_COLORS`, e não do começo: assim o finalizado mais
+     recente · o vizinho do atual, que é a comparação que a tela existe para fazer · fica
+     sempre no tom mais forte do passado (`gray-400`), qualquer que seja a quantidade escolhida.
+
+     Pegando do começo, a visão padrão (um finalizado só) caía no `gray-200`, o mais pálido da
+     lista: L=0,822 no claro e 0,024 no escuro, quase invisível sobre o fundo de cada tema. A
+     escada continua de pé, porque a lista já está do mais claro ao mais forte e a fatia sai
+     do fim: com dois finalizados sai `brand-200 → gray-400`, com três, os três. */
+  const pastCount = Math.max(0, cycles.length - 1);
+  const pastColorAt = (index: number) =>
+    PAST_COLORS[Math.max(0, PAST_COLORS.length - pastCount) + index];
+
   return (
     <BlockCard
       id={TITLE_ID}
@@ -153,14 +167,16 @@ export function CycleHistoryCard({ history, snapshotOf }: CycleHistoryCardProps)
           xLabels={METRICS.map((metric) => metric.label)}
           /* A cor é da POSIÇÃO na comparação, não do ciclo · de propósito. `cycles` está do mais
              antigo ao atual, então a escada do mais claro ao mais forte lê como a passagem do
-             tempo, e isso vale qualquer que seja o conjunto escolhido. O efeito colateral é que
-             marcar um ciclo mais antigo faz as cores andarem uma casa: a mesma avaliação pode
-             estar azul-clara numa escolha e cinza na seguinte. Trocar para cor por ciclo manteria
-             a identidade, mas quebraria a escada sempre que o escolhido não fosse o mais antigo ·
-             e a pergunta da tela é a comparação, não o ciclo em si. */
+             tempo, e isso vale qualquer que seja o conjunto escolhido.
+
+             Contando do fim (ver `pastColorAt`), a posição que manda é a distância até o atual,
+             e não a ordem de entrada · o que de quebra resolveu o efeito colateral que esta
+             escolha tinha: acrescentar um ciclo MAIS ANTIGO não mexe mais na cor dos que já
+             estavam, porque a fatia cresce para a esquerda. Antes, ir de um para dois
+             finalizados trocava a cor do que já estava lá. */
           series={cycles.map((cycle, index) => ({
             name: cycle === current ? `${cycle.name} (atual)` : cycle.name,
-            color: cycle === current ? CURRENT_COLOR : PAST_COLORS[index % PAST_COLORS.length],
+            color: cycle === current ? CURRENT_COLOR : pastColorAt(index),
             data: METRICS.map((metric) => metric.pick(snapshotOf(cycle))),
           }))}
         />
