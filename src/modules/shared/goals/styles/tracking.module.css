@@ -1,0 +1,265 @@
+/* ---------- Cards de resumo ---------- */
+
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--sl-spacing-lg);
+}
+
+.kpi {
+  padding: var(--sl-spacing-xl);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+}
+
+.kpiValue {
+  margin: 0;
+  font-size: var(--sl-display-sm);
+  line-height: 1.15;
+  font-weight: var(--sl-font-bold);
+  color: var(--sl-text-primary);
+}
+
+/* O resultado estimado é projeção, não apuração · a cor separa as duas leituras. */
+.kpiValueEstimated {
+  color: var(--sl-warning-600);
+}
+
+.kpiLabel {
+  margin: var(--sl-spacing-xs) 0 0;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}
+
+.kpiLabelEstimated {
+  color: var(--sl-warning-600);
+}
+
+/* ---------- Toolbar ---------- */
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  flex-wrap: wrap;
+}
+
+.search {
+  flex: 0 1 340px;
+  min-width: 220px;
+}
+
+.filterSelect {
+  width: 200px;
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+/* ---------- Card de meta ---------- */
+
+.goals {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xl);
+}
+
+.goalCard {
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+  overflow: hidden;
+}
+
+/* A grade rola sozinha em tela estreita · o corpo da página nunca rola lateral. */
+.scroller {
+  overflow-x: auto;
+}
+
+/* `table-layout: fixed` · cada meta é uma tabela própria, e com layout
+   automático a largura de cada coluna passava a depender do CONTEÚDO daquela
+   meta: um mês com valor acima de 100% esticava a coluna, "Alcançar Meta cron"
+   pedia 1013px e "Aumentar Teste" 1071px numa área de 978px. O resultado era
+   rolagem a 1200 (Nov e Dez fora da tela) e, pior, os meses de uma meta não
+   alinhando com os da meta de cima · que é justamente o que faz a leitura
+   vertical valer. Com `fixed`, a largura vem do cabeçalho e é a mesma em todas
+   as tabelas, independentemente do que cada célula contém.
+
+   O `min-width` caiu de 900 para 876 para casar com a soma dos pisos da
+   Descrição (300) e dos doze meses (48 cada), a mesma conta da Lista. */
+.grid {
+  width: 100%;
+  min-width: 876px;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.grid th,
+.grid td {
+  border-left: 1px solid var(--sl-border-secondary);
+  vertical-align: middle;
+}
+
+.grid th:first-child,
+.grid td:first-child {
+  border-left: 0;
+}
+
+.gridHead th {
+  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
+  background: var(--sl-bg-secondary);
+  border-bottom: 1px solid var(--sl-border-secondary);
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-secondary);
+  text-align: center;
+}
+
+/* Com `table-layout: fixed` a largura sai daqui, e em px · a porcentagem de
+   antes fazia a Descrição crescer junto com a tabela e espremia os meses. */
+.descriptionHead {
+  width: 300px;
+  text-align: left !important;
+}
+
+.headWithStar {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+}
+
+.descriptionCell {
+  padding: var(--sl-spacing-lg);
+}
+
+.descriptionInner {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sl-spacing-lg);
+}
+
+.goalIcon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--sl-radius-full);
+  background: var(--sl-success-50);
+  color: var(--sl-warning-600);
+}
+
+.goalMain {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.goalTitle {
+  margin: 0;
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+/* Meta encerrada · o Acompanhamento precisa dizer por que ela não aceita
+   lançamento, senão o botão Apurar parece quebrado. */
+/* Informação, não erro · o selo "Encerrada" já marca o estado, e no escuro
+   o `--sl-error-600` dava 3,49:1. Mesmo caso da nota do Plano. */
+.goalClosed {
+  margin: 0 0 var(--sl-spacing-md);
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}
+
+.goalOwner {
+  margin: var(--sl-spacing-xxs) 0 var(--sl-spacing-md);
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}
+
+/* Respiro lateral mínimo · com doze colunas, cada 4px nas laterais custa 96px
+   na largura da tabela, e era parte do que não deixava caber a 1200. */
+.monthCell {
+  padding: var(--sl-spacing-md) var(--sl-spacing-xxs);
+  text-align: center;
+}
+
+.monthValue {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+/* Bola do farol · a seta dentro dela é a direção do desvio. */
+.farol {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--sl-radius-full);
+  border: 1.5px solid currentColor;
+}
+
+.farolBelow {
+  color: var(--sl-error-600);
+}
+
+.farolWithin {
+  color: var(--sl-success-600);
+}
+
+/* Acima do máximo da faixa · não é erro, mas também não é "no alvo". */
+.farolAbove {
+  color: var(--sl-warning-600);
+}
+
+/* ---------- Rodapé do card ---------- */
+
+.goalFooter {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sl-spacing-lg);
+  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
+  border-top: 1px solid var(--sl-border-secondary);
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}
+
+.footerItem {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  white-space: nowrap;
+}
+
+.rangePill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  padding: var(--sl-spacing-xs) var(--sl-spacing-md);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-full);
+}
+
+/* ---------- Bloco "Mais" ---------- */
+
+.moreRow {
+  padding: var(--sl-spacing-lg);
+  border-top: 1px dashed var(--sl-border-secondary);
+  background: var(--sl-bg-secondary);
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-secondary);
+}
+
+/* Envelope do "Mais" · existe só para o botão não encolher. Ver o comentário no
+   `GoalTrackingView`: o `.btn` do DS é `flex: 0 1 auto` e numa linha estreita
+   cedia até cortar o rótulo. */
+.moreAction {
+  flex: 0 0 auto;
+}

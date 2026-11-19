@@ -1,0 +1,5 @@
+.body {
+  max-width: var(--sl-container-max-width);
+  margin: 0 auto;
+  padding-top: var(--sl-spacing-xl);
+}

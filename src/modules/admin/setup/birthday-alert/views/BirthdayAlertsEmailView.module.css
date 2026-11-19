@@ -1,0 +1,81 @@
+.page {
+  /* Contexto de posicionamento pros inputs em absolute dos controles do DS ·
+     sem ele o foco rola a página inteira. */
+  position: relative;
+}
+
+/* Conteúdo dentro do painel do SubHeader · o padding vem do próprio painel.
+   É ele, e não o `.page`, que vira o container da query lá embaixo: a largura
+   dele É a largura disponível pra grade, já descontado o padding do painel. */
+.panelBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-3xl);
+  container-type: inline-size;
+}
+
+/* 50/50 · as duas colunas dividem a largura do container em partes iguais.
+   `minmax(0, 1fr)` nas duas (e não `1fr`) porque `1fr` tem mínimo `auto`: o
+   conteúdo largo de um lado (URL comprida no preview, toolbar do editor)
+   empurraria a outra coluna e desequilibraria a divisão. */
+.twoColumn {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--sl-spacing-2xl);
+  align-items: start;
+}
+
+/* Sticky na ESQUERDA, ao contrário do FormularioAplicacaoStep: aqui a coluna de
+   edição tem altura praticamente fixa (assunto + chips + editor de 18rem) e é o
+   preview que cresce, então é o editor que precisa acompanhar o scroll. Sem
+   max-height/overflow de propósito · a coluna cabe no viewport, e um scroller
+   interno brigaria com o grip `resize: vertical` nativo do SiaTextEditor. */
+.editorCol {
+  position: sticky;
+  top: var(--sl-spacing-xl);
+  align-self: start;
+  min-width: 0;
+}
+
+.previewCol {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+  min-width: 0; /* permite o 1fr encolher de verdade */
+  padding: var(--sl-spacing-xl);
+  background: var(--sl-bg-secondary);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-lg);
+}
+
+[data-theme='dark'] .previewCol {
+  background: var(--sl-bg-primary);
+}
+
+.previewLabel {
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-medium);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--sl-text-tertiary);
+  line-height: 18px;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+}
+
+/* Empilha quando a grade não comporta mais duas colunas de 520px · 1060px é
+   520 × 2 mais os 20px do gap. Abaixo de 520px por coluna a toolbar do editor
+   quebra em duas linhas e o header do cartão de e-mail (padding 36px 48px)
+   fica sem respiro. A medida é da GRADE, não da janela. */
+@container (width < 1060px) {
+  .twoColumn {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .editorCol {
+    position: static;
+  }
+}

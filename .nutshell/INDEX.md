@@ -1,6 +1,6 @@
 ---
 title: Nutshell · Índice navegável
-updated: 2026-04-18
+updated: 2026-11-18
 author: claude
 tags: [meta, index]
 ---
@@ -35,6 +35,7 @@ Para entender como essa pasta funciona, leia [README.md](README.md). Para o prot
 - [Segmented control](patterns/segmented-control.md) · pill de filtros e abas
 - [Charts](patterns/charts.md) · AreaChart, BarChart, labels HTML fora do SVG
 - [Animations](patterns/animations.md) · popovers, modais, transitions padrão
+- [Editor + preview](patterns/editor-preview.md) · grid de duas colunas, qual coluna fica sticky, breakpoint comentado
 - [Hover popovers](patterns/hover-popovers.md) · timeout pattern 150ms pra cruzar gaps
 - [SmartApp product pages](patterns/smartapp-product-pages.md) · section blocks, feature visuals, callouts
 
@@ -70,6 +71,7 @@ Para entender como essa pasta funciona, leia [README.md](README.md). Para o prot
 - [Equipe · Colaboradores](modules/equipe-colaboradores.md) · grade de cards do time sobre o DS 4.0 · `ModuleHeader` do pacote + `EmployeeCard`, `GaugeMeter` e `StarRating` locais · rota `/team/employees`
 - [Equipe · Turnover](modules/turnover.md) · dashboard legado sobre o DS · números fixos nas barras via `BarChart showValues` (sml-ui, card 86afa8v7n) · rota `/team/turnover` · `rules/` + `PORT.md`
 - [Jornada](modules/jornada.md) · SmartApp gamificado, always dark, game callout + 6 feature visuals + paleta lilás/neon
+- [Alerta de Aniversariantes](modules/birthday-alerts.md) · Setup · formulário + aba de e-mail com variáveis de template · aba `disabled` por toggle · folha `/setup/birthday-alert` dentro da casca do Setup
 - [Smartboarding](modules/smartboarding.md) · onboarding fullscreen · player do colaborador (13 steps · Big Five + NR-1) + configurador admin com catálogo de items e processos por role/grupo
 - [Metas · importação em massa](modules/metas.md) · starter point + modal de 5 estados · importação parcial sem desfazer · "já existe" não é erro · agrupamento por motivo colapsado · input de arquivo focável que o DS não dá
 - [Universidade Corporativa](modules/universidade.md) · Studio admin · aba Academias (lista + CRUD) + detalhe (Personalizar/Conteúdos/Segmentação) · só DS dentro do shell dark · Smart Filter organizacional compartilhado

@@ -1,0 +1,32 @@
+.form {
+  /* Checkbox e Radio do sml-ui posicionam o <input> em absolute · sem contexto
+     de posicionamento aqui ele ancora num ancestral distante e o foco rola a
+     página inteira. */
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-4xl);
+}
+
+/* Opções abaixo do SectionLabel do grupo. */
+.optionList {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sl-spacing-lg);
+  margin-top: var(--sl-spacing-lg);
+}
+
+/* Cap mais largo que o select precisaria · o hint do fuso vive dentro do campo
+   agora (o Select do DS renderiza `hint` abaixo), e a 200px ele viraria uma
+   coluna estreita de texto. */
+.timeField {
+  max-width: 420px;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+  margin-top: var(--sl-spacing-3xl);
+}

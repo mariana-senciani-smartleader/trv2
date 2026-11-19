@@ -1,0 +1,164 @@
+/* Aba "Ciclos" · tela "Ciclo de Metas" (timeline/Gantt). Só tokens (--sl-*).
+   A casca (`.body`/`.panel`) vem de GoalsListView.module.css · aqui só a timeline. */
+
+.title {
+  margin: 0;
+  font-size: var(--sl-text-lg);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+/* ── Toolbar ──────────────────────────────────────────────────────────── */
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-spacing-lg);
+  flex-wrap: wrap;
+}
+
+.toolbarFilters {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+}
+
+.search {
+  width: 300px;
+  max-width: 100%;
+}
+
+.toolbarActions {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+}
+
+/* ── Timeline (Gantt) ─────────────────────────────────────────────────── */
+.timeline {
+  overflow-x: auto;
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-lg);
+}
+
+.track {
+  /* Colunas flexíveis: os 12 meses dividem a largura do painel (100% / 12 · fração, não
+     medida do DS). O mínimo de 768px (12 × 64px) só rola em telas muito estreitas. */
+  --gantt-col: calc(100% / 12);
+  --gantt-row: 56px;
+  width: 100%;
+  min-width: 768px;
+}
+
+.trackHeader {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  background: var(--sl-bg-secondary);
+  border-bottom: 1px solid var(--sl-border-secondary);
+}
+
+.month {
+  padding: var(--sl-spacing-md) 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: center;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+  border-right: 1px solid var(--sl-border-secondary);
+}
+
+.month:last-child {
+  border-right: none;
+}
+
+.trackBody {
+  position: relative;
+  background-image:
+    repeating-linear-gradient(
+      to right,
+      transparent 0,
+      transparent calc(var(--gantt-col) - 1px),
+      var(--sl-border-secondary) calc(var(--gantt-col) - 1px),
+      var(--sl-border-secondary) var(--gantt-col)
+    ),
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent calc(var(--gantt-row) - 1px),
+      var(--sl-border-secondary) calc(var(--gantt-row) - 1px),
+      var(--sl-border-secondary) var(--gantt-row)
+    );
+}
+
+.todayLine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--sl-success-500);
+  z-index: 1;
+}
+
+.bar {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  height: calc(var(--gantt-row) - var(--sl-spacing-xl));
+  padding: 0 var(--sl-spacing-md);
+  border: none;
+  border-radius: var(--sl-radius-md);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  z-index: 2;
+}
+
+.barNeutral {
+  background: var(--sl-gray-100);
+  color: var(--sl-text-secondary);
+}
+
+.barAccent {
+  background: var(--sl-brand-600);
+  color: var(--sl-color-white);
+}
+
+.barLabel {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── View lista ───────────────────────────────────────────────────────── */
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-sm);
+}
+
+.listRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-spacing-lg);
+  width: 100%;
+  padding: var(--sl-spacing-lg) var(--sl-spacing-xl);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-lg);
+  background: var(--sl-bg-primary);
+}
+
+.listName {
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.listPeriod {
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}

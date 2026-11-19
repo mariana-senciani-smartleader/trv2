@@ -1,0 +1,6 @@
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xl);
+  min-width: 0;
+}

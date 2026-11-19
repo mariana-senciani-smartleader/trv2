@@ -133,7 +133,7 @@ tem motivo, e o motivo vai no comentário.
 
 - **NUNCA** hardcode cores, spacing, font-sizes ou radius em componentes. Usar sempre `var(--sl-*)`.
 - **Exceção justificada**: cores fixas sobre fundos que não mudam com tema (ex: SIA button usa `color: #fafafa` fixo porque fica sobre fundo escuro em ambos os temas). Sempre comentar o porquê.
-- **Superfície externa simulada**: o preview de e-mail (`EmailShell`, `EmailPreview`) e o celular do push (`NotificationPhonePreview`) usam a cor do destino (cliente de e-mail, iOS), que não muda com o tema do app · estão no `CEILING` do `check-colors` com o número que têm (PR #42).
+- **Superfície externa simulada**: o preview de e-mail (`EmailShell`, `EmailPreview`, `BirthdayEmailPreview`) e o celular do push (`NotificationPhonePreview`) usam a cor do destino (cliente de e-mail, iOS), que não muda com o tema do app · estão no `CEILING` do `check-colors` com o número que têm (PR #42, e PR #82 para o corpo do e-mail de aniversário). O que falta no DS para isso virar token é um escopo de tema claro (`[data-theme="light"]`), registrado em `.sml-ui-pending/2026-10-05-light-theme-scope.md`.
 - Customização futura (light mode only): tokens `--sl-topmenu-bg`, `--sl-topmenu-border-bottom` serão configuráveis por cliente. Dark mode sempre fixo.
 
 ## Guardrail · `check:colors`

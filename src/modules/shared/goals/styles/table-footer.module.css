@@ -1,0 +1,37 @@
+/* Rodapé das listas · seletor de linhas por página + contagem + paginação. */
+
+.footer {
+  margin-top: var(--sl-spacing-xl);
+}
+
+/* O bloco divide a linha com os controles de página e precisa poder encolher,
+   senão passa POR CIMA do "Anterior" em tela estreita · medido em 827px, a
+   contagem invadia 89px do botão.
+   `white-space: normal` é a peça que faltava: o wrapper do DS impõe `nowrap`,
+   e com ele herdado o conteúdo tem largura mínima igual à frase inteira, então
+   não encolhe. Isto reajusta o MEU elemento, não a classe do pacote. */
+.results {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  white-space: normal;
+  min-width: 0;
+  gap: var(--sl-spacing-md);
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}
+
+/* Largura do campo pelo maior número da escala ("100") mais o chevron · deixar
+   o Select decidir faria o rodapé pular de largura ao trocar de degrau. */
+.sizeField {
+  width: 96px;
+  flex-shrink: 0;
+}
+
+.sizeLabel {
+  white-space: nowrap;
+}
+
+.separator {
+  color: var(--sl-text-quaternary);
+}
