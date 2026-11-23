@@ -12,7 +12,7 @@ import {
   getRoteiroTemplate,
   updateRoteiroTemplate,
 } from '../../../data/roteiro-templates';
-import { useToast } from '../../../hooks/useToast';
+import { useToast } from '../../../../../../hooks/useToast';
 import { RoteiroBuilder } from './RoteiroBuilder';
 import { ImportRoteiroModal, type ImportRoteiroResult } from './ImportRoteiroModal';
 import styles from './NewStageModal.module.css';

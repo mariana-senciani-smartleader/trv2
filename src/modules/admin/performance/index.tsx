@@ -2,6 +2,7 @@ import { Navigate, Route, Routes, useNavigate, useParams } from 'react-router';
 import { ContentContainer, ModuleHeader, SubHeader } from '@smartleader/ui';
 import { useNavigation } from '../../../hooks/useNavigation';
 import { EvaluationCyclesPanel } from './components/EvaluationCyclesPanel';
+import { MassEvaluationsPanel } from './components/MassEvaluationsPanel';
 import { NotMigrated } from './components/NotMigrated';
 import {
   EVALUATIONS_TABS,
@@ -15,6 +16,7 @@ import {
 } from './paths';
 import EvaluationDetailView from './views/EvaluationDetailView';
 import IndicationsValidationView from './indications/views/IndicationsValidationView';
+import type { DashboardProfile } from './rules/dashboard-visibility';
 import styles from './PerformanceModule.module.css';
 
 /**
@@ -65,6 +67,10 @@ function PerformanceHome({ evaluationsTab = 'cycle' }: { evaluationsTab?: Evalua
               <NotMigrated name={EVALUATIONS_TAB_LABELS[evaluationsTab]} />
             )}
           </SubHeader>
+        ) : tab === 'mass-evaluation' ? (
+          <ContentContainer>
+            <MassEvaluationsPanel />
+          </ContentContainer>
         ) : (
           <ContentContainer>
             <NotMigrated name={PERFORMANCE_TAB_LABELS[tab]} />
@@ -83,15 +89,18 @@ function PerformanceHome({ evaluationsTab = 'cycle' }: { evaluationsTab?: Evalua
  * `evaluations/:evaluationId/indications` é a Validação das Indicações (admin e
  * líder), mais específica que a página da avaliação.
  *
- * Gestor: só a página da avaliação, na visão dele · a lista dele é a "Avaliação
- * Formal" do módulo de PDI, que o `App` serve em `/performance/evaluations`.
+ * Gestor e colaborador: só a página da avaliação, na visão de cada um · a lista
+ * deles é a "Avaliação Formal" do módulo de PDI, que o `App` serve em
+ * `/performance/evaluations`. A visão vem do perfil da dev-bar.
  */
-export default function PerformanceModule({ viewer = 'admin' }: { viewer?: 'admin' | 'leader' }) {
-  if (viewer === 'leader') {
+export default function PerformanceModule({ viewer = 'admin' }: { viewer?: DashboardProfile }) {
+  if (viewer !== 'admin') {
     return (
       <Routes>
-        <Route path="evaluations/:evaluationId/indications" element={<IndicationsValidationView viewer="leader" />} />
-        <Route path="evaluations/:evaluationId/*" element={<EvaluationDetailView viewer="leader" />} />
+        {viewer === 'leader' && (
+          <Route path="evaluations/:evaluationId/indications" element={<IndicationsValidationView viewer="leader" />} />
+        )}
+        <Route path="evaluations/:evaluationId/*" element={<EvaluationDetailView viewer={viewer} />} />
         <Route path="*" element={<Navigate to={evaluationsTabPath('cycle')} replace />} />
       </Routes>
     );

@@ -45,6 +45,16 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--sl-spacing-lg);
+  /* Na ponta direita do cabeçalho do cartão, inclusive quando quebra para a segunda
+     linha (a 1200px o seletor do Histórico ficava solto, sem alinhar com nada).
+
+     `margin-left: auto` empurra a CAIXA para a direita, mas ela não encolhe até o
+     conteúdo: a 1200px ela ficava com 633px e o seletor de 420px encostava na
+     esquerda dela, com 213px de vazio à direita. O `justify-content` é que alinha
+     o conteúdo, e vale independentemente da largura que a caixa receba. */
+  margin-left: auto;
+  justify-content: flex-end;
+  max-width: 100%;
 }
 
 /* ---- Cartão de bloco ---------------------------------------------------- */
@@ -90,6 +100,10 @@
   max-width: 100%;
 }
 
+.toolbarPush {
+  margin-left: auto;
+}
+
 .toolbarSelect {
   width: 220px;
   max-width: 100%;
@@ -102,10 +116,45 @@
 }
 
 .toolbarNote {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
   margin-left: auto;
   font-family: var(--sl-font-family-body);
   font-size: var(--sl-text-sm);
   color: var(--sl-text-tertiary);
+}
+
+.toolbarNoteValue {
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+/* Ícone de informação ao lado do título do bloco e da média do mapa. */
+.titleHelper {
+  display: inline-flex;
+  margin-left: var(--sl-spacing-sm);
+  vertical-align: middle;
+}
+
+/* Título do bloco com a ajuda ao lado, fora do h3. */
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+}
+
+/* Texto só para leitor de tela · ex.: contagem por faixa do mapa de notas, célula vazia quando é zero. */
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 /* ---- Indicadores -------------------------------------------------------- */
@@ -166,9 +215,10 @@
   align-items: center;
   gap: var(--sl-spacing-md);
   font-family: var(--sl-font-family-display);
-  font-size: var(--sl-text-xl);
+  /* Número em destaque, como na produção · 30px. */
+  font-size: var(--sl-display-sm);
   font-weight: var(--sl-font-semibold);
-  line-height: 30px;
+  line-height: 38px;
   color: var(--sl-text-primary);
 }
 
@@ -197,10 +247,14 @@
   min-width: 280px;
 }
 
+/* Ocupa a altura que sobra no card (a linha estica pelo card vizinho) e centraliza
+   rosca + legenda nela, no lugar de deixar o vazio embaixo. */
 .donutBody {
   display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: var(--sl-spacing-xl);
 }
 
@@ -329,7 +383,9 @@ button.legendRow:focus-visible {
   color: var(--sl-text-tertiary);
 }
 
+/* Respiro dobrado entre "N de M finalizadas" e o gráfico · o gap do card + o mesmo valor. */
 .trendHead {
+  margin-top: var(--sl-spacing-xl);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -341,53 +397,20 @@ button.legendRow:focus-visible {
   color: var(--sl-text-secondary);
 }
 
-/* 120px = altura útil das barras de tendência. */
-.trend {
+/* Setas dos períodos nas pontas, centradas na altura do gráfico. */
+.trendRow {
   display: flex;
-  align-items: flex-end;
-  gap: var(--sl-spacing-xl);
-  height: 120px;
-}
-
-.trendItem {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
   align-items: center;
-  gap: var(--sl-spacing-xs);
-  height: 100%;
+  gap: var(--sl-spacing-md);
 }
 
-.trendTrack {
-  display: flex;
-  flex: 1;
-  align-items: flex-end;
-  width: 100%;
-  border-radius: var(--sl-radius-md);
-  background: var(--sl-bg-secondary);
-  overflow: hidden;
-}
-
-.trendBar {
-  width: 100%;
-  border-radius: var(--sl-radius-md);
-  background: var(--sl-brand-200);
-}
-
-.trendBarCurrent {
-  background: var(--sl-brand-600);
-}
-
-.trendValue,
-.trendLabel {
-  font-family: var(--sl-font-family-body);
-  font-size: var(--sl-text-xs);
-  color: var(--sl-text-tertiary);
-}
-
-.trendValue {
-  font-weight: var(--sl-font-semibold);
-  color: var(--sl-text-secondary);
+/* Só o lugar do `BarChart` entre as setas · a altura é do gráfico, não daqui.
+   Era a trilha das barras desenhadas à mão, com `height: 120px` e
+   `align-items: flex-end` · com um gráfico mais alto que isso, o excedente
+   subia por cima do cabeçalho do bloco. */
+.trend {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 /* ---- Células de tabela -------------------------------------------------- */
@@ -427,37 +450,212 @@ button.legendRow:focus-visible {
   flex: 1;
 }
 
-.cellActions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sl-spacing-md);
-}
-
 /* ---- Mapa de notas ------------------------------------------------------ */
 
 .heat {
-  display: inline-grid;
+  display: grid;
   place-items: center;
-  min-width: 40px;
-  padding: var(--sl-spacing-xs) var(--sl-spacing-md);
-  border-radius: var(--sl-radius-sm);
+  width: 100%;
+  min-width: 72px;
+  height: 40px;
+  border-radius: var(--sl-radius-md);
   font-weight: var(--sl-font-semibold);
-  color: var(--sl-text-secondary);
+  font-variant-numeric: tabular-nums;
 }
 
-.heat0 { color: var(--sl-text-quaternary); }
-.heat1 { background: var(--sl-warning-50); }
-.heat2 { background: var(--sl-warning-100); }
-/* Faixa mais cheia · mesmo fundo do nível 2 com o texto de destaque do tom. */
-.heat3 { background: var(--sl-warning-100); color: var(--sl-warning-on-tint); }
+/* Faixa sem nota · só o contorno tracejado, para o olho ler o vazio como vazio. */
+.heatEmpty { border: 1px dashed var(--sl-border-secondary); }
+/* Escala de laranja do mapa · a faixa mais cheia do avaliador é a mais forte. */
+.heatLow { background: var(--sl-warning-300); color: var(--sl-warning-700); }
+.heatMid { background: color-mix(in srgb, var(--sl-warning-500) 60%, var(--sl-warning-300)); color: var(--sl-color-white); }
+.heatHigh { background: var(--sl-warning-500); color: var(--sl-color-white); }
 
 .delta {
   display: inline-flex;
   align-items: center;
   gap: var(--sl-spacing-xs);
   font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-secondary);
+}
+
+.delta > span {
+  display: inline-flex;
 }
 
 .deltaUp { color: var(--sl-success-600); }
 .deltaDown { color: var(--sl-error-600); }
 .deltaFlat { color: var(--sl-text-tertiary); }
+
+/* ---- Comparativo entre segmentos (US-06) ------------------------------------- */
+
+.segmentRows {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Rótulo · barra · valor · diferença para a empresa. */
+.segmentRow {
+  display: grid;
+  grid-template-columns: minmax(180px, 280px) minmax(120px, 1fr) 72px 96px;
+  align-items: center;
+  gap: var(--sl-spacing-xl);
+  padding: var(--sl-spacing-lg) 0;
+  border-top: 1px solid var(--sl-border-secondary);
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+}
+
+.segmentRow:first-child {
+  border-top: none;
+}
+
+/* Linha da referência (empresa) · o divisor mais forte separa a régua do que é comparado com ela. */
+.segmentRowReference {
+  padding-bottom: var(--sl-spacing-xl);
+  border-bottom: 1px solid var(--sl-border-primary);
+}
+
+.segmentRowReference + .segmentRow {
+  border-top: none;
+}
+
+/* Sem filtro a empresa é a única linha · o divisor do ranking logo abaixo já separa. */
+.segmentRowReference:last-child {
+  padding-bottom: var(--sl-spacing-lg);
+  border-bottom: none;
+}
+
+.segmentLabel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xs);
+  min-width: 0;
+}
+
+.segmentName {
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-primary);
+}
+
+.segmentRowEmphasis .segmentName {
+  font-weight: var(--sl-font-semibold);
+}
+
+.segmentDetail {
+  overflow-wrap: anywhere;
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+}
+
+.segmentNote {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+}
+
+.segmentValue {
+  font-weight: var(--sl-font-semibold);
+  text-align: right;
+  color: var(--sl-text-primary);
+}
+
+.segmentDelta {
+  font-size: var(--sl-text-xs);
+  text-align: right;
+  color: var(--sl-text-tertiary);
+}
+
+.segmentFootnote {
+  margin: 0;
+  padding-top: var(--sl-spacing-lg);
+  border-top: 1px solid var(--sl-border-secondary);
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+}
+
+/* Ranking do "Comparar por" · separado da régua e do segmento por um respiro e um subtítulo. */
+.segmentRanking {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+  padding-top: var(--sl-spacing-xl);
+  border-top: 1px solid var(--sl-border-primary);
+}
+
+.segmentRankingTitle {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-secondary);
+}
+
+.segmentMore {
+  display: flex;
+  justify-content: center;
+}
+
+/* ---- Histórico entre ciclos (US-07/08) ----------------------------------- */
+
+/* O `.actions` já leva o seletor à ponta direita do cabeçalho, em uma ou duas linhas. */
+.historySelect {
+  width: min(420px, 100%);
+}
+
+/* ---- Pendências no ciclo · lista (sem cabeçalho de colunas), como na produção ---- */
+.pendingList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pendingRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+  padding: var(--sl-spacing-lg) 0;
+  border-bottom: 1px solid var(--sl-border-secondary);
+}
+
+.pendingRow:last-child {
+  border-bottom: 0;
+}
+
+.pendingRow > .person {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.pendingMeta {
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}
+
+/* Coluna da ação com largura fixa · os botões têm todos a largura do maior ("Visualizar"/"Continuar"). */
+.pendingAction {
+  display: flex;
+  justify-content: flex-end;
+  width: 112px;
+  flex-shrink: 0;
+}
+
+/* Botões com a mesma largura dependem do `fullWidth` do Button no sml-ui
+   (.sml-ui-pending/2026-10-30-button-full-width.md) · sem override local. */
+
+/* Minha equipe · "x/y concluídas" é a última coluna, alinhada à direita. */
+.pendingCount {
+  width: 112px;
+  flex-shrink: 0;
+  text-align: right;
+}
+
+.pendingPagination {
+  padding-top: var(--sl-spacing-lg);
+}
+
+.pendingEmpty {
+  padding: var(--sl-spacing-xl) 0;
+}

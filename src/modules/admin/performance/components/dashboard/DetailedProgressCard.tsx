@@ -24,6 +24,7 @@ import {
   type ProgressStatus,
 } from '../../rules/dashboard';
 import { DETAILED_PROGRESS_ID } from './anchors';
+import { photoOf } from '../../data/avatars';
 import { BlockCard } from './BlockCard';
 import { initialsOf, matchesQuery, usePagedRows } from './table-helpers';
 import styles from './Dashboard.module.css';
@@ -51,7 +52,7 @@ const EVALUATOR_COLUMNS: TableColumn<EvaluatorProgress>[] = [
     header: 'Avaliador',
     render: (row) => (
       <div className={styles.person}>
-        <Avatar size="sm" initials={initialsOf(row.name)} alt="" />
+        <Avatar size="sm" src={photoOf(row.name)} initials={initialsOf(row.name)} alt="" />
         <div className={styles.stack}>
           <span className={styles.primaryText}>{row.name}</span>
           <span className={styles.secondaryText}>
@@ -61,16 +62,18 @@ const EVALUATOR_COLUMNS: TableColumn<EvaluatorProgress>[] = [
       </div>
     ),
   },
-  { key: 'unit', header: 'Unidade', render: (row) => row.unit },
-  { key: 'board', header: 'Diretoria', render: (row) => row.board },
-  { key: 'region', header: 'Regional', render: (row) => row.region },
-  { key: 'leader', header: 'Líder', render: (row) => (row.isLeader ? 'Sim' : 'Não') },
-  { key: 'finished', header: 'Finalizadas', render: (row) => `${row.finished} de ${row.assigned} avaliações` },
+  /* Finalizadas e Engajamento logo depois do nome: são as colunas que respondem ao bloco e
+     não podem ficar atrás da rolagem horizontal a 1200px. */
+  { key: 'finished', header: 'Finalizadas', render: (row) => `${row.finished} de ${row.assigned} ${row.assigned === 1 ? 'avaliação' : 'avaliações'}` },
   {
     key: 'engagement',
     header: 'Engajamento',
     render: (row) => <Engagement finished={row.finished} assigned={row.assigned} label={row.name} />,
   },
+  { key: 'unit', header: 'Unidade', render: (row) => row.unit },
+  { key: 'board', header: 'Diretoria', render: (row) => row.board },
+  { key: 'region', header: 'Regional', render: (row) => row.region },
+  { key: 'leader', header: 'Líder', render: (row) => (row.isLeader ? 'Sim' : 'Não') },
 ];
 
 const GROUP_COLUMNS: TableColumn<GroupProgress>[] = [
@@ -84,7 +87,7 @@ const GROUP_COLUMNS: TableColumn<GroupProgress>[] = [
       </div>
     ),
   },
-  { key: 'finished', header: 'Finalizadas', render: (row) => `${row.finished} de ${row.assigned} avaliações` },
+  { key: 'finished', header: 'Finalizadas', render: (row) => `${row.finished} de ${row.assigned} ${row.assigned === 1 ? 'avaliação' : 'avaliações'}` },
   {
     key: 'engagement',
     header: 'Engajamento',
@@ -103,6 +106,10 @@ interface DetailedProgressCardProps {
   onStatusChange: (status: StatusFilter) => void;
   /** Pill Minhas / Minha equipe do gestor · só quando o seletor do topo está em "Todos". */
   localScope?: { value: LocalScope; onChange: (scope: LocalScope) => void };
+  /** Skeleton da Table enquanto o recorte carrega. */
+  loading?: boolean;
+  /** Presente quando a carga falhou · troca a tabela pelo erro com "Tentar novamente". */
+  onRetry?: () => void;
 }
 
 /** "Progresso detalhado" / "Meu progresso" · tabela nominal por avaliador ou grupo. */
@@ -115,6 +122,8 @@ export function DetailedProgressCard({
   status,
   onStatusChange,
   localScope,
+  loading = false,
+  onRetry,
 }: DetailedProgressCardProps) {
   const [query, setQuery] = useState('');
   const byEvaluator = grouping === 'evaluator';
@@ -221,12 +230,20 @@ export function DetailedProgressCard({
         )}
       </div>
 
-      {byEvaluator ? (
+      {onRetry ? (
+        <EmptyState
+          icon={<Icon name="alert-circle" size={24} />}
+          title="Não foi possível carregar o progresso."
+          subtitle="Verifique a conexão e tente novamente."
+          action={{ label: 'Tentar novamente', icon: <Icon name="refresh-cw-01" size={16} />, onClick: onRetry }}
+        />
+      ) : byEvaluator ? (
         <Table
           size="sm"
           columns={EVALUATOR_COLUMNS}
           data={evaluatorPager.pageRows}
           rowKey="id"
+          loading={loading}
           pagination={evaluatorPager.pagination}
           empty={empty}
         />
@@ -236,6 +253,7 @@ export function DetailedProgressCard({
           columns={GROUP_COLUMNS}
           data={groupPager.pageRows}
           rowKey="name"
+          loading={loading}
           pagination={groupPager.pagination}
           empty={empty}
         />

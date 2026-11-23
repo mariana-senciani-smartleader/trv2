@@ -4,7 +4,7 @@
  * três recortes: o ciclo inteiro (admin), a equipe da gestora Marina Couto e o
  * colaborador Rafael Nunes. Nomes fictícios.
  */
-import type { DashboardProfile } from '../rules/dashboard-visibility';
+import { ALL_CAPABILITIES, type DashboardCapabilities, type DashboardProfile } from '../rules/dashboard-visibility';
 
 /** Uma linha do Progresso detalhado agrupado por Avaliador. */
 export interface EvaluatorProgress {
@@ -18,6 +18,8 @@ export interface EvaluatorProgress {
   jobLevel: string;
   isLeader: boolean;
   managerId: string | null;
+  /** Nome do gestor quando ele não está entre os avaliadores (agrupamento por Líder). */
+  managerName?: string;
   /** Avaliações que a pessoa precisa fazer no ciclo. */
   assigned: number;
   finished: number;
@@ -88,27 +90,125 @@ export interface TerminatedRow {
 export interface ScopeSummary {
   evaluatedCount: number;
   averagePercent: number | null;
+  /** Média dos resultados por competência (US-03) · `null` sem resultado. */
+  competencePercent: number | null;
+  /** Média dos resultados por comportamento (US-03) · `null` sem resultado ou sem comportamentos. */
+  behaviorPercent: number | null;
   steps: StepProgressRow[];
+}
+
+/** Indicadores de um ciclo já encerrado, no mesmo recorte · base da variação (US-03). */
+export interface CycleSnapshot {
+  /**
+   * Avaliações finalizadas ÷ avaliações, em % (engajamento), no mesmo ponto do
+   * prazo em que o ciclo atual está · o final, se o atual já encerrou.
+   */
+  finishedPercent: number | null;
+  averagePercent: number | null;
+  competencePercent: number | null;
+  behaviorPercent: number | null;
+}
+
+/**
+ * Ciclo anterior (US-03): a avaliação mais recente do mesmo módulo, já
+ * encerrada, que terminou antes do início desta. Mesmos recortes de perfil e de
+ * filtro do ciclo atual, senão a variação compara populações diferentes.
+ */
+export interface PreviousCycle {
+  name: string;
+  endDate: string | null;
+  scopes: Record<DashboardProfile, CycleSnapshot>;
+  leaderScopes: Record<'mine' | 'team', CycleSnapshot>;
+}
+
+/**
+ * Um ciclo no Histórico entre ciclos (US-07/08) · indicadores finais (o atual,
+ * os de agora), nos mesmos recortes de perfil e filtros da dashboard.
+ */
+export interface HistoryCycle {
+  id: string;
+  name: string;
+  startDate: string;
+  endDate: string | null;
+  scopes: Record<DashboardProfile, CycleSnapshot>;
+  leaderScopes: Record<'mine' | 'team', CycleSnapshot>;
+}
+
+export interface CycleHistory {
+  current: HistoryCycle;
+  /** Ciclos finalizados do módulo, do mais recente ao mais antigo · o que o seletor lista. */
+  finished: HistoryCycle[];
+}
+
+/** Médias de referência do Comparativo entre segmentos (US-06), na ordem do PDF consolidado. */
+export type SegmentDimension = 'jobRole' | 'area' | 'unit' | 'board';
+
+export interface SegmentDimensionAverage {
+  dimension: SegmentDimension;
+  /** Valor da dimensão quando o segmento cabe em um só (ex.: a área "Produção"). */
+  group: string | null;
+  /** Quantos valores o segmento abrange nesta dimensão · mais de 1 não tem média única. */
+  groupCount: number;
+  /** Média de todos os avaliados do grupo, não só do segmento · `null` sem grupo único ou sem resultado. */
+  averagePercent: number | null;
+}
+
+/** Dimensões do "Comparar por" · um ranking com os grupos de cada uma. */
+export type ComparisonDimension = 'area' | 'jobRole' | 'unit' | 'board' | 'regional' | 'leader';
+
+/** Abaixo disso o grupo não mostra resultado · com 1 ou 2 avaliados a média identifica a pessoa (US-05). */
+export const MIN_GROUP_SIZE = 3;
+
+export interface SegmentGroupResult {
+  group: string;
+  /** Avaliados do grupo dentro do recorte. */
+  count: number;
+  /** `null` sem resultado ou quando o grupo é pequeno demais (`count < MIN_GROUP_SIZE`). */
+  averagePercent: number | null;
+}
+
+/**
+ * Comparativo entre segmentos (US-06). A média da empresa é sempre da avaliação
+ * inteira, com ou sem filtro. Sem filtro, não há segmento único, mas o ranking
+ * por dimensão (`groups`) existe sempre e respeita o filtro, como o resto da dashboard.
+ */
+export interface SegmentComparison {
+  /** Descrição do filtro aplicado · `null` sem filtro. */
+  segmentLabel: string | null;
+  segmentPercent: number | null;
+  segmentCount: number;
+  companyPercent: number | null;
+  dimensions: SegmentDimensionAverage[];
+  groups: Record<ComparisonDimension, SegmentGroupResult[]>;
 }
 
 export interface EvaluationDashboardData {
   startDate: string;
   endDate: string | null;
+  /** Blocos que o módulo pode mostrar · `ALL_CAPABILITIES` na Formal. */
+  capabilities: DashboardCapabilities;
   evaluators: EvaluatorProgress[];
   scopes: Record<DashboardProfile, ScopeSummary>;
   /** Recortes do gestor no seletor do topo · `scopes.leader` é o "Todos". */
   leaderScopes: Record<'mine' | 'team', ScopeSummary>;
+  /** `null` quando não há ciclo anterior encerrado · os cards dizem que não há com o que comparar. */
+  previousCycle: PreviousCycle | null;
+  /** `null` no módulo sem segmentação (`capabilities.segments`). */
+  segmentComparison: SegmentComparison | null;
+  cycleHistory: CycleHistory;
   trend: { week: TrendBucket[]; month: TrendBucket[] };
   pending: { leader: PendingActionRow[]; collaborator: PendingActionRow[] };
   team: TeamPendingRow[];
   calibration: { cycleAverage: number; rows: CalibrationRow[] };
   terminated: { evaluators: TerminatedRow[]; evaluated: TerminatedRow[] };
+  /** Recorte com menos de `MIN_GROUP_SIZE` avaliados (US-05) · notas e percentuais ocultos (`hideResults`). */
+  resultsHidden?: boolean;
 }
 
 /** Quem é a gestora e quem é o colaborador quando a dashboard é vista como eles. */
 export const VIEWER_IDS = { leader: 'p03', collaborator: 'p07' } as const;
 
-export const CALIBRATION_BANDS = ['0-20%', '21-40%', '41-60%', '61-80%', '81-100%'] as const;
+export const CALIBRATION_BANDS = ['0–20%', '20–40%', '40–60%', '60–80%', '80–100%'] as const;
 
 const EVALUATORS: EvaluatorProgress[] = [
   { id: 'p01', name: 'Ana Beatriz Souza', jobRole: 'Diretora de Operações', area: 'Operações', unit: 'São Paulo', board: 'Operações', region: 'Sudeste', jobLevel: 'Diretoria', isLeader: true, managerId: null, assigned: 6, finished: 6, inProgress: 0 },
@@ -127,14 +227,85 @@ const EVALUATORS: EvaluatorProgress[] = [
   { id: 'p14', name: 'Patrícia Gomes', jobRole: 'Analista Financeira', area: 'Financeiro', unit: 'São Paulo', board: 'Financeiro', region: 'Sudeste', jobLevel: 'Pleno', isLeader: false, managerId: 'p01', assigned: 3, finished: 1, inProgress: 0 },
 ];
 
+/** O filtro da Formal na `main` ainda é só visual · sem segmento para comparar. A aba Avaliado com notas é da Massa. */
+export const FORMAL_CAPABILITIES: DashboardCapabilities = { ...ALL_CAPABILITIES, segments: false, evaluatedTab: false };
+
 const DASHBOARD: EvaluationDashboardData = {
   startDate: '2026-09-15',
   endDate: '2026-10-31',
+  capabilities: FORMAL_CAPABILITIES,
+  segmentComparison: null,
+  cycleHistory: {
+    current: {
+      id: 'current',
+      name: 'Avaliação anual de desempenho dos colaboradores',
+      startDate: '2026-09-15',
+      endDate: '2026-10-31',
+      scopes: {
+        admin: { finishedPercent: 56, averagePercent: 78.45, competencePercent: 74.2, behaviorPercent: 71.8 },
+        leader: { finishedPercent: 60, averagePercent: 81.2, competencePercent: 79.6, behaviorPercent: 77.1 },
+        collaborator: { finishedPercent: 33, averagePercent: 76, competencePercent: 74.5, behaviorPercent: 72 },
+      },
+      leaderScopes: {
+        mine: { finishedPercent: 57, averagePercent: 79.4, competencePercent: 77.9, behaviorPercent: 75 },
+        team: { finishedPercent: 64, averagePercent: 82.6, competencePercent: 81.4, behaviorPercent: 80.2 },
+      },
+    },
+    finished: [
+      {
+        id: 'h-2026-1',
+        name: 'Avaliação de Desempenho 2026 · 1º semestre',
+        startDate: '2026-03-02',
+        endDate: '2026-06-30',
+        scopes: {
+          admin: { finishedPercent: 96, averagePercent: 75.1, competencePercent: 72.6, behaviorPercent: 73.4 },
+          leader: { finishedPercent: 100, averagePercent: 78.3, competencePercent: 80.9, behaviorPercent: 76.2 },
+          collaborator: { finishedPercent: 100, averagePercent: 79, competencePercent: 74.5, behaviorPercent: 75.8 },
+        },
+        leaderScopes: {
+          mine: { finishedPercent: 100, averagePercent: 77.2, competencePercent: 76.4, behaviorPercent: 74.1 },
+          team: { finishedPercent: 100, averagePercent: 80.5, competencePercent: 82.7, behaviorPercent: 79.9 },
+        },
+      },
+      {
+        id: 'h-2025-2',
+        name: 'Avaliação de Desempenho 2025 · 2º semestre',
+        startDate: '2025-09-01',
+        endDate: '2025-12-12',
+        scopes: {
+          admin: { finishedPercent: 91, averagePercent: 72.4, competencePercent: 70.1, behaviorPercent: 69.8 },
+          leader: { finishedPercent: 95, averagePercent: 74.9, competencePercent: 76.2, behaviorPercent: 72.5 },
+          collaborator: { finishedPercent: 100, averagePercent: 73.5, competencePercent: 71, behaviorPercent: 72.2 },
+        },
+        leaderScopes: {
+          mine: { finishedPercent: 100, averagePercent: 73.8, competencePercent: 74.4, behaviorPercent: 70.9 },
+          team: { finishedPercent: 92, averagePercent: 76.1, competencePercent: 78.3, behaviorPercent: 74.6 },
+        },
+      },
+      {
+        id: 'h-2025-1',
+        name: 'Avaliação de Desempenho 2025 · 1º semestre',
+        startDate: '2025-03-03',
+        endDate: '2025-06-27',
+        scopes: {
+          admin: { finishedPercent: 88, averagePercent: 70.2, competencePercent: 68.5, behaviorPercent: 67.9 },
+          leader: { finishedPercent: 90, averagePercent: 72.1, competencePercent: 73.3, behaviorPercent: 70.4 },
+          collaborator: { finishedPercent: 100, averagePercent: 71.2, competencePercent: 69.4, behaviorPercent: 70.1 },
+        },
+        leaderScopes: {
+          mine: { finishedPercent: 100, averagePercent: 71.5, competencePercent: 72.2, behaviorPercent: 69 },
+          team: { finishedPercent: 85, averagePercent: 73, competencePercent: 74.8, behaviorPercent: 71.7 },
+        },
+      },
+    ],
+  },
   evaluators: EVALUATORS,
   scopes: {
     admin: {
       evaluatedCount: 18,
       averagePercent: 78.45,
+      competencePercent: 74.2,
+      behaviorPercent: 71.8,
       steps: [
         { id: 'self', name: 'Autoavaliação', expected: 14, completed: 12 },
         { id: 'manager', name: 'Avaliação do gestor', expected: 14, completed: 8 },
@@ -145,6 +316,8 @@ const DASHBOARD: EvaluationDashboardData = {
     leader: {
       evaluatedCount: 6,
       averagePercent: 81.2,
+      competencePercent: 79.6,
+      behaviorPercent: 77.1,
       steps: [
         { id: 'self', name: 'Autoavaliação', expected: 5, completed: 4 },
         { id: 'manager', name: 'Avaliação do gestor', expected: 5, completed: 3 },
@@ -155,6 +328,8 @@ const DASHBOARD: EvaluationDashboardData = {
     collaborator: {
       evaluatedCount: 3,
       averagePercent: 76,
+      competencePercent: 74.5,
+      behaviorPercent: 72.0,
       steps: [
         { id: 'self', name: 'Autoavaliação', expected: 1, completed: 1 },
         { id: 'peers', name: 'Avaliação de pares', expected: 2, completed: 0 },
@@ -166,6 +341,8 @@ const DASHBOARD: EvaluationDashboardData = {
     mine: {
       evaluatedCount: 5,
       averagePercent: 79.4,
+      competencePercent: 77.9,
+      behaviorPercent: 75.0,
       steps: [
         { id: 'self', name: 'Autoavaliação', expected: 1, completed: 1 },
         { id: 'manager', name: 'Avaliação do gestor', expected: 3, completed: 2 },
@@ -177,6 +354,8 @@ const DASHBOARD: EvaluationDashboardData = {
     team: {
       evaluatedCount: 5,
       averagePercent: 82.6,
+      competencePercent: 81.4,
+      behaviorPercent: 80.2,
       steps: [
         { id: 'self', name: 'Autoavaliação', expected: 4, completed: 3 },
         { id: 'manager', name: 'Avaliação do gestor', expected: 2, completed: 1 },
@@ -185,12 +364,30 @@ const DASHBOARD: EvaluationDashboardData = {
       ],
     },
   },
+  /* Engajamento no mesmo ponto do prazo do ciclo anterior; resultados finais. */
+  previousCycle: {
+    name: 'Avaliação de Desempenho 2026 · 1º semestre',
+    endDate: '2026-06-30',
+    scopes: {
+      admin: { finishedPercent: 61, averagePercent: 75.1, competencePercent: 72.6, behaviorPercent: 73.4 },
+      leader: { finishedPercent: 66, averagePercent: 78.3, competencePercent: 80.9, behaviorPercent: 76.2 },
+      collaborator: { finishedPercent: 67, averagePercent: 79, competencePercent: 74.5, behaviorPercent: 75.8 },
+    },
+    leaderScopes: {
+      mine: { finishedPercent: 75, averagePercent: 77.2, competencePercent: 76.4, behaviorPercent: 74.1 },
+      team: { finishedPercent: 58, averagePercent: 80.5, competencePercent: 82.7, behaviorPercent: 79.9 },
+    },
+  },
   trend: {
+    /* Sete semanas do ciclo · o gráfico mostra quatro por vez e as setas andam pelos períodos. */
     week: [
-      { label: '15/09', cumulativePercent: 8, cumulative: 4, added: 4 },
-      { label: '22/09', cumulativePercent: 21, cumulative: 11, added: 7 },
-      { label: '29/09', cumulativePercent: 38, cumulative: 20, added: 9 },
-      { label: '06/10', cumulativePercent: 56, cumulative: 29, added: 9 },
+      { label: '15/09', cumulativePercent: 4, cumulative: 2, added: 2 },
+      { label: '22/09', cumulativePercent: 10, cumulative: 5, added: 3 },
+      { label: '29/09', cumulativePercent: 17, cumulative: 9, added: 4 },
+      { label: '06/10', cumulativePercent: 27, cumulative: 14, added: 5 },
+      { label: '13/10', cumulativePercent: 38, cumulative: 20, added: 6 },
+      { label: '20/10', cumulativePercent: 48, cumulative: 25, added: 5 },
+      { label: '27/10', cumulativePercent: 56, cumulative: 29, added: 4 },
     ],
     month: [
       { label: 'set/26', cumulativePercent: 38, cumulative: 20, added: 20 },
@@ -243,6 +440,13 @@ const DASHBOARD: EvaluationDashboardData = {
   },
 };
 
-export function getEvaluationDashboard(): EvaluationDashboardData {
-  return DASHBOARD;
+/** O mock é o mesmo para toda Formal · o id e o nome do ciclo atual vêm da avaliação aberta
+    (o id, senão a escolha do histórico, salva por id, vazaria entre avaliações; o nome, para a
+    legenda "(atual)" do Histórico não mostrar o nome fixo do mock). */
+export function getEvaluationDashboard(evaluationId: string, evaluationName: string): EvaluationDashboardData {
+  const { cycleHistory } = DASHBOARD;
+  return {
+    ...DASHBOARD,
+    cycleHistory: { ...cycleHistory, current: { ...cycleHistory.current, id: evaluationId, name: evaluationName } },
+  };
 }

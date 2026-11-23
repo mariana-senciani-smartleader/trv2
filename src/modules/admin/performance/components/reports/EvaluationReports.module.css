@@ -1,0 +1,30 @@
+/* Sub-aba Relatórios da Formal · só o título e o subtítulo.
+   Os cards são o `ReportList` compartilhado (variant="card"). */
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-2xl);
+}
+
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xs);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-lg);
+  font-weight: var(--sl-font-semibold);
+  line-height: 28px;
+  color: var(--sl-text-primary);
+}
+
+.subtitle {
+  margin: 0;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  line-height: 20px;
+  color: var(--sl-text-tertiary);
+}

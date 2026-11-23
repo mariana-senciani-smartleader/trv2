@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { EmptyState, Icon, Input, Select, Table, type TableColumn } from '@smartleader/ui';
+import { EmptyState, HelpIcon, Icon, Input, Select, Table, type TableColumn } from '@smartleader/ui';
 import { CALIBRATION_BANDS, type CalibrationRow } from '../../data/dashboard';
-import { calibrationBand, formatDelta, type CalibrationBand } from '../../rules/dashboard';
+import { calibrationBand, formatDecimal, type CalibrationBand } from '../../rules/dashboard';
 import { BlockCard } from './BlockCard';
 import { matchesQuery, usePagedRows } from './table-helpers';
 import styles from './Dashboard.module.css';
@@ -32,11 +32,13 @@ function parseSort(value: string): SortOrder {
 
 const total = (row: CalibrationRow) => row.bands.reduce((sum, count) => sum + count, 0);
 
-/* Intensidade do mapa de calor · 0, 1, 2-3 e 4+ notas na faixa. */
-function heatClass(count: number): string {
-  if (count === 0) return styles.heat0;
-  if (count === 1) return styles.heat1;
-  return count <= 3 ? styles.heat2 : styles.heat3;
+/* Intensidade do mapa de calor · relativa à faixa mais cheia do próprio avaliador, para
+   o desenho mostrar onde ele concentra as notas, não quantas avaliações fez. */
+function heatClass(count: number, rowMax: number): string {
+  if (count === 0) return styles.heatEmpty;
+  const share = count / Math.max(1, rowMax);
+  if (share >= 1) return styles.heatHigh;
+  return share >= 0.6 ? styles.heatMid : styles.heatLow;
 }
 
 interface CalibrationMapCardProps {
@@ -81,9 +83,15 @@ export function CalibrationMapCard({ cycleAverage, rows }: CalibrationMapCardPro
       key: `band-${index}`,
       header: band,
       align: 'center' as const,
-      render: (row: CalibrationRow) => (
-        <span className={[styles.heat, heatClass(row.bands[index] ?? 0)].join(' ')}>{row.bands[index] ?? 0}</span>
-      ),
+      render: (row: CalibrationRow) => {
+        const count = row.bands[index] ?? 0;
+        return (
+          <span className={[styles.heat, heatClass(count, Math.max(...row.bands))].join(' ')}>
+            <span aria-hidden="true">{count > 0 ? count : ''}</span>
+            <span className={styles.visuallyHidden}>{`${count} ${count === 1 ? 'nota' : 'notas'} entre ${band}`}</span>
+          </span>
+        );
+      },
     })),
     {
       key: 'delta',
@@ -93,9 +101,13 @@ export function CalibrationMapCard({ cycleAverage, rows }: CalibrationMapCardPro
         const value = delta(row);
         const tone = value > 0 ? styles.deltaUp : value < 0 ? styles.deltaDown : styles.deltaFlat;
         return (
-          <span className={[styles.delta, tone].join(' ')}>
-            {value !== 0 && <Icon name={value > 0 ? 'arrow-up' : 'arrow-down'} size={14} />}
-            {formatDelta(value)}
+          <span className={styles.delta}>
+            {value !== 0 && (
+              <span className={tone}>
+                <Icon name={value > 0 ? 'trend-up-01' : 'trend-down-01'} size={16} />
+              </span>
+            )}
+            {`${formatDecimal(Math.abs(value), 1)}pp`}
           </span>
         );
       },
@@ -106,13 +118,13 @@ export function CalibrationMapCard({ cycleAverage, rows }: CalibrationMapCardPro
     <BlockCard
       id="dashboard-calibration"
       title="Mapa de notas por avaliador"
+      helper="Mostra em que faixas da escala cada avaliador concentra as notas que deu. A cor indica a faixa mais usada por ele, e o Δ compara a média das notas dele com a média do ciclo."
       subtitle="Distribuição das notas dadas por cada avaliador, comparada à média do ciclo."
     >
       <div className={styles.toolbar}>
         <div className={styles.toolbarSearch}>
           <Input
             type="search"
-            size="sm"
             value={query}
             onChange={(event) => {
               setQuery(event.target.value);
@@ -120,16 +132,16 @@ export function CalibrationMapCard({ cycleAverage, rows }: CalibrationMapCardPro
             }}
             placeholder="Buscar por avaliador..."
             aria-label="Buscar por avaliador"
-            iconLeading={<Icon name="search-lg" size={16} />}
+            iconLeading={<Icon name="search-lg" size={20} />}
           />
         </div>
         <div className={styles.toolbarSelect}>
           <Select
             id="calibration-view"
-            size="sm"
             ariaLabel="Recorte do mapa"
             searchable={false}
             value={view}
+            triggerText={`${VIEW_LABELS[view]} · ${countIn(view)}`}
             onChange={(value) => {
               setView(parseView(value));
               pager.resetPage();
@@ -143,7 +155,6 @@ export function CalibrationMapCard({ cycleAverage, rows }: CalibrationMapCardPro
         <div className={styles.toolbarSelectWide}>
           <Select
             id="calibration-sort"
-            size="sm"
             ariaLabel="Ordenar por"
             searchable={false}
             value={sort}
@@ -152,7 +163,16 @@ export function CalibrationMapCard({ cycleAverage, rows }: CalibrationMapCardPro
             options={(Object.keys(SORT_LABELS) as SortOrder[]).map((value) => ({ value, label: SORT_LABELS[value] }))}
           />
         </div>
-        <span className={styles.toolbarNote}>Média das notas dadas: {cycleAverage.toFixed(1)}%</span>
+        <span className={styles.toolbarNote}>
+          Média das notas dadas: <strong className={styles.toolbarNoteValue}>{formatDecimal(cycleAverage, 2)}%</strong>
+          <HelpIcon
+            text="Média de todas as notas dadas no ciclo, em percentual da escala. É a referência do Δ de cada avaliador."
+            ariaLabel="Sobre a média das notas dadas"
+            size={16}
+            color="var(--sl-text-quaternary)"
+            className={styles.titleHelper}
+          />
+        </span>
       </div>
 
       <Table

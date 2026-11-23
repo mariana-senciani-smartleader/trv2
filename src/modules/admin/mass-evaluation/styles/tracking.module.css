@@ -1,0 +1,197 @@
+.tab {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-2xl);
+}
+
+/* Barra de busca, filtros e ações · vai no slot `header` da `Table`, dentro do
+   card dela. Era um card separado acima da tabela, e o conjunto lia como duas
+   peças soltas. Sem borda, raio nem fundo próprios: quem desenha o cartão é a
+   `Table`, e o cabeçalho da tabela logo abaixo já separa visualmente · só o
+   respiro, portanto. */
+.filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sl-spacing-md);
+  padding: var(--sl-spacing-lg) var(--sl-spacing-3xl);
+}
+
+.filterSearch {
+  width: 200px;
+}
+
+.filterSelect {
+  width: 168px;
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+.note {
+  margin: 0;
+  color: var(--sl-text-tertiary);
+  font-size: var(--sl-text-sm);
+}
+
+/* ---------- Células de tabela ---------- */
+
+.behaviorIndent {
+  /* Recuo do comportamento sob a competência (a Table do DS não tem linha filha). */
+  padding-left: var(--sl-spacing-3xl);
+}
+
+.cellStack {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cellStrong {
+  color: var(--sl-text-primary);
+  font-weight: 500;
+}
+
+.cellHint {
+  color: var(--sl-text-tertiary);
+  font-size: var(--sl-text-xs);
+}
+
+.goalOk {
+  color: var(--sl-success-600);
+  font-weight: var(--sl-font-semibold);
+}
+
+.goalMiss {
+  color: var(--sl-error-600);
+  font-weight: var(--sl-font-semibold);
+}
+
+.relationCell {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+}
+
+.popoverForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+  padding: var(--sl-spacing-md);
+}
+
+.popoverTitle {
+  color: var(--sl-text-primary);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+}
+
+/* ---------- Sheets e modais ---------- */
+
+.sheetStack,
+.modalStack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-lg);
+}
+
+.columnsSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+}
+
+.columnsTitle {
+  color: var(--sl-text-primary);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+}
+
+.modalGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--sl-spacing-lg);
+}
+
+.modalPerson {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-sm);
+}
+
+.modalLabel {
+  color: var(--sl-text-tertiary);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.modalLine {
+  color: var(--sl-text-secondary);
+  font-size: var(--sl-text-sm);
+}
+
+.pickList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-lg);
+}
+
+.pickRow {
+  width: 100%;
+  padding: var(--sl-spacing-sm) var(--sl-spacing-md);
+  border: 0;
+  border-bottom: 1px solid var(--sl-border-secondary);
+  background: none;
+  font-family: var(--sl-font-family-body);
+  text-align: left;
+  cursor: pointer;
+}
+
+.pickList li:last-child .pickRow {
+  border-bottom: 0;
+}
+
+.pickRow:hover,
+.pickRowActive {
+  background-color: var(--sl-bg-secondary);
+}
+
+@media (max-width: 768px) {
+  .filterSearch,
+  .filterSelect {
+    width: 100%;
+  }
+
+  .modalGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Rótulo só para leitor de tela · mesma receita das tabelas do Recrutamento.
+   Usado no cabeçalho da coluna de expandir, que é visualmente vazia. */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Corpo da página de acompanhamento · veio do `form.module.css`, que era a
+   folha do formulário e do fluxo guiado (telas que não existem nesta PR) e
+   tinha sobrado só por causa desta classe. */
+.bodyPlain {
+  max-width: var(--sl-container-max-width);
+  margin: 0 auto;
+  padding-top: var(--sl-spacing-2xl);
+  padding-bottom: var(--sl-spacing-5xl);
+}

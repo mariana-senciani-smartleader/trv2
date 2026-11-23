@@ -6,7 +6,3 @@
   margin: var(--sl-spacing-lg) auto 0;
 }
 
-/* "Visualizar como" no título da página da avaliação · 260px cabe o maior rótulo. */
-.viewAs {
-  width: 260px;
-}

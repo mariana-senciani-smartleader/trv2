@@ -23,15 +23,18 @@
   transition: border-color 0.15s;
 }
 
-a.row {
+a.row,
+button.row {
   cursor: pointer;
 }
 
-a.row:hover {
+a.row:hover,
+button.row:hover {
   border-color: var(--sl-border-primary);
 }
 
-a.row:focus-visible {
+a.row:focus-visible,
+button.row:focus-visible {
   outline: 2px solid var(--sl-brand-500);
   outline-offset: 2px;
 }
@@ -88,4 +91,69 @@ a.row:focus-visible {
 /* Depois das regras por tamanho e com o mesmo peso · o ícone apaga junto com o texto. */
 .list .rowDisabled .icon {
   color: var(--sl-text-placeholder);
+}
+
+/* ─── variant="card" · catálogo da Avaliação Formal e da Massa ──────────────
+   Ícone em destaque, descrição, "Contém:" e selo de acesso. Veio do
+   EvaluationReports da Formal, que era a segunda implementação desta lista. */
+
+.list[data-variant='card'] .row {
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+  padding: var(--sl-spacing-xl);
+  border-radius: var(--sl-radius-xl);
+  font-weight: var(--sl-font-regular);
+}
+
+.cardBody {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--sl-spacing-xs);
+  min-width: 0;
+}
+
+.cardTitle {
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-semibold);
+  line-height: 24px;
+  color: var(--sl-text-primary);
+}
+
+.description,
+.contents {
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  line-height: 20px;
+}
+
+.description {
+  color: var(--sl-text-secondary);
+}
+
+.contents {
+  color: var(--sl-text-tertiary);
+}
+
+.list[data-variant='card'] .chevron {
+  color: var(--sl-text-quaternary);
+}
+
+.audience {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  margin-top: var(--sl-spacing-sm);
+}
+
+.audienceLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-xs);
+  line-height: 18px;
+  color: var(--sl-text-tertiary);
 }

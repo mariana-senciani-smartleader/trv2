@@ -31,6 +31,8 @@ import {
   type EvaluationSortKey,
   type EvaluationStatusFilter,
 } from '../rules/evaluation-list';
+import { FORMAL_CAPABILITIES } from '../data/dashboard';
+import { GlobalVisibilitySettings } from './GlobalVisibilitySettings';
 import styles from './EvaluationCyclesPanel.module.css';
 
 const PAGE_SIZE = 10;
@@ -54,8 +56,8 @@ function stopRowClick(event: MouseEvent<HTMLElement>) {
 /**
  * Painel da aba Ciclo avaliativo · cabeçalho com as ações, busca + filtro de status
  * e a tabela dos ciclos. A linha (e Ver dashboard) abre a dashboard da avaliação,
- * que é onde fica a configuração de visibilidade, uma por avaliação. Configurações,
- * Nova Avaliação e os outros itens do menu de ações ainda são só visuais; os
+ * que pode ter a sua exceção de visibilidade. Configurações edita o padrão de
+ * todas; Nova Avaliação e os outros itens do menu de ações ainda são só visuais; os
  * toggles de liberação mudam o estado local do mock.
  */
 export function EvaluationCyclesPanel() {
@@ -223,11 +225,9 @@ export function EvaluationCyclesPanel() {
           <p className={styles.subtitle}>Crie, configure e acompanhe os ciclos avaliativos da empresa.</p>
         </div>
         <div className={styles.actions}>
-          {/* Só visual por enquanto · a configuração de visibilidade mora na
-              dashboard de cada avaliação. */}
-          <Button variant="secondary" size="sm" iconLeading={<Icon name="settings-01" size={20} />}>
-            Configurações
-          </Button>
+          {/* Padrão de visibilidade da dashboard de todas as avaliações · a
+              dashboard de cada uma pode ter a sua exceção. */}
+          <GlobalVisibilitySettings module="formal" capabilities={FORMAL_CAPABILITIES} />
           <Button variant="primary" size="sm" iconLeading={<Icon name="plus" size={20} />}>
             Nova Avaliação
           </Button>

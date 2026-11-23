@@ -1,0 +1,66 @@
+.viewport {
+  /* Camada do toast: o DS não tem escala de z-index, então 900 se encaixa nas que o
+     pacote fixa (acima do overlay do Modal, abaixo dos dropdowns portados em 1000) ·
+     mesmo valor do SetupToastProvider. Sai daqui com o toast no DS
+     (.sml-ui-pending/2026-11-03-toast.md). */
+  position: fixed;
+  /* Abaixo do TopMenu, não por cima dele · com o respiro fixo o toast cobria os
+     ícones da barra. Mesma conta do SetupToastProvider. */
+  top: calc(var(--sl-topmenu-height) + var(--sl-spacing-xl));
+  right: var(--sl-spacing-3xl);
+  z-index: 900;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+  pointer-events: none;
+  max-width: calc(100vw - var(--sl-spacing-7xl));
+}
+
+.toast {
+  pointer-events: auto;
+  transform-origin: top right;
+  animation: toast-in 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  /* O `Notification` do DS não tem largura própria · ele ocupa o que o pai der.
+     Quando o cartão local saiu, saiu junto o teto, e o aviso dos Relatórios da
+     Massa virou uma linha de 740px a 1200px. 480px é a largura em que o NutBook
+     desenha o Notification (472px medidos), arredondada · não é token porque
+     não é vocabulário de escala do DS, é a medida da peça. */
+  max-width: 480px;
+}
+
+.toast.exiting {
+  animation: toast-out 200ms ease-in both;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateX(120%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes toast-out {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+    max-height: 200px;
+    margin-top: 0;
+  }
+  to {
+    opacity: 0;
+    transform: translateX(40%);
+    max-height: 0;
+    margin-top: calc(var(--sl-spacing-md) * -1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast,
+  .toast.exiting {
+    animation-duration: 0ms;
+  }
+}

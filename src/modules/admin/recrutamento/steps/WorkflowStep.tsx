@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Button, Icon } from '@smartleader/ui';
-import { useToast } from '../hooks/useToast';
+import { useToast } from '../../../../hooks/useToast';
 import type {
   Workflow,
   WorkflowStage,

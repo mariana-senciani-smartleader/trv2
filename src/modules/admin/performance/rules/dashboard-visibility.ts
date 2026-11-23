@@ -48,6 +48,11 @@ export interface DashboardBlock extends DashboardBlockItem {
    * admin quer fazer.
    */
   itemsOnly?: boolean;
+  /**
+   * Fora da dashboard · o bloco controla a aba Avaliado do acompanhamento, então
+   * existe para o perfil mesmo quando ele não vê a dashboard (o colaborador na Massa).
+   */
+  outsideDashboard?: boolean;
 }
 
 /** Bloco igual nas três visões. */
@@ -114,6 +119,22 @@ export const DASHBOARD_BLOCKS: readonly DashboardBlock[] = [
           collaborator: { label: 'Percentual médio', description: 'Exibe a média dos resultados finais já consolidados que o colaborador pode ver' },
         },
       },
+      {
+        id: 'indicators.competences',
+        views: {
+          admin: { label: 'Resultado de competências', description: 'Exibe a média dos resultados por competência do ciclo e a variação em relação ao ciclo anterior' },
+          leader: { label: 'Resultado de competências', description: 'Exibe a média dos resultados por competência da equipe e a variação em relação ao ciclo anterior' },
+          collaborator: { label: 'Resultado de competências', description: 'Exibe a média dos resultados por competência que o colaborador pode ver' },
+        },
+      },
+      {
+        id: 'indicators.behaviors',
+        views: {
+          admin: { label: 'Resultado comportamental', description: 'Exibe a média dos resultados por comportamento do ciclo e a variação em relação ao ciclo anterior' },
+          leader: { label: 'Resultado comportamental', description: 'Exibe a média dos resultados por comportamento da equipe e a variação em relação ao ciclo anterior' },
+          collaborator: { label: 'Resultado comportamental', description: 'Exibe a média dos resultados por comportamento que o colaborador pode ver' },
+        },
+      },
     ],
   },
   {
@@ -159,12 +180,54 @@ export const DASHBOARD_BLOCKS: readonly DashboardBlock[] = [
     },
   },
   {
+    id: 'cycle-history',
+    views: {
+      admin: { label: 'Histórico entre ciclos', description: 'Compara o ciclo atual com ciclos finalizados escolhidos, com os filtros aplicados' },
+      leader: { label: 'Histórico entre ciclos', description: 'Compara o ciclo atual da equipe com ciclos finalizados escolhidos' },
+    },
+  },
+  {
+    id: 'segment-comparison',
+    views: {
+      admin: {
+        label: 'Comparativo entre segmentos',
+        description: 'Ranking dos grupos de uma dimensão (área, cargo, líder...) e o segmento filtrado contra a média da empresa',
+      },
+    },
+  },
+  {
     id: 'calibration',
     views: { admin: { label: 'Mapa de notas por avaliador', description: 'Exibe a distribuição das notas dadas por cada avaliador, comparada à média do ciclo' } },
   },
   {
     id: 'terminated',
     views: { admin: { label: 'Desligados no ciclo', description: 'Exibe as pessoas desligadas que ainda constam no ciclo' } },
+  },
+  /* Notas da aba Avaliado · o admin sempre vê, então o bloco é só do gestor e do colaborador. */
+  {
+    id: 'evaluated-tab',
+    itemsOnly: true,
+    outsideDashboard: true,
+    views: {
+      leader: { label: 'Aba Avaliado', description: 'Notas que o gestor vê na aba Avaliado do acompanhamento, fora da dashboard. Escolha quais aparecem.' },
+      collaborator: { label: 'Aba Avaliado', description: 'Notas que o colaborador vê na aba Avaliado do acompanhamento. Escolha quais aparecem.' },
+    },
+    items: [
+      {
+        id: 'evaluated-tab.final',
+        views: {
+          leader: { label: 'Nota final', description: 'Exibe a Nota Final, a Escala e a Porcentagem de cada pessoa avaliada, e os filtros por nota e escala' },
+          collaborator: { label: 'Nota final', description: 'Exibe a própria Nota Final, a Escala e a Porcentagem, e os filtros por nota e escala' },
+        },
+      },
+      {
+        id: 'evaluated-tab.by-evaluator',
+        views: {
+          leader: { label: 'Nota de cada avaliador', description: 'Exibe, no detalhe do avaliado, a nota que cada avaliador deu' },
+          collaborator: { label: 'Nota de cada avaliador', description: 'Exibe, no detalhe, a nota que cada avaliador deu ao colaborador' },
+        },
+      },
+    ],
   },
 ];
 
@@ -184,6 +247,49 @@ function availableTo(item: DashboardBlockItem, profile: DashboardProfile): boole
   return item.views[profile] !== undefined;
 }
 
+/**
+ * O que o módulo tem de dado (dashboard único de Formal e Massa). Bloco cujo dado
+ * o módulo não tem não aparece, nem vazio, nem no controle de visualização.
+ */
+export interface DashboardCapabilities {
+  /** Workflow com mais de uma etapa · Progresso por etapa. */
+  steps: boolean;
+  /** Desligamento de avaliador e avaliado · Desligados no ciclo. */
+  terminated: boolean;
+  /** Filtro que recorta a dashboard · Comparativo entre segmentos (US-06). */
+  segments: boolean;
+  /** Aba Avaliado com notas configuráveis por perfil · Aba Avaliado. */
+  evaluatedTab: boolean;
+  /** Perfis que abrem a dashboard do módulo · os demais só veem os blocos de fora dela. */
+  dashboardProfiles: readonly DashboardProfile[];
+}
+
+/** Módulo com todos os dados · padrão do controle de visualização. */
+export const ALL_CAPABILITIES: DashboardCapabilities = {
+  steps: true,
+  terminated: true,
+  segments: true,
+  evaluatedTab: true,
+  dashboardProfiles: DASHBOARD_PROFILES,
+};
+
+type BlockCapability = 'steps' | 'terminated' | 'segments' | 'evaluatedTab';
+
+/** Blocos que dependem de um dado do módulo · os demais existem em qualquer módulo. */
+const BLOCK_CAPABILITY: Readonly<Record<string, BlockCapability>> = {
+  'step-progress': 'steps',
+  terminated: 'terminated',
+  'segment-comparison': 'segments',
+  'evaluated-tab': 'evaluatedTab',
+};
+
+/** O módulo tem o dado de que o bloco (ou o bloco pai do sub-item) precisa? */
+export function moduleHasBlock(capabilities: DashboardCapabilities, id: string): boolean {
+  const [blockId] = id.split('.');
+  const needed = BLOCK_CAPABILITY[blockId];
+  return needed === undefined || capabilities[needed];
+}
+
 /** Item resolvido na visão de um perfil · o que a configuração desse perfil lista. */
 export interface ProfileBlockItem extends BlockView {
   id: string;
@@ -200,8 +306,14 @@ function resolve(item: DashboardBlockItem, profile: DashboardProfile): ProfileBl
 }
 
 /** Blocos (e sub-itens) que existem na dashboard do perfil, com o rótulo da visão dele. */
-export function blocksForProfile(profile: DashboardProfile): ProfileBlock[] {
-  return DASHBOARD_BLOCKS.flatMap((block) =>
+export function blocksForProfile(
+  profile: DashboardProfile,
+  capabilities: DashboardCapabilities = ALL_CAPABILITIES,
+): ProfileBlock[] {
+  const seesDashboard = capabilities.dashboardProfiles.includes(profile);
+  return DASHBOARD_BLOCKS.filter(
+    (block) => moduleHasBlock(capabilities, block.id) && (seesDashboard || block.outsideDashboard === true),
+  ).flatMap((block) =>
     resolve(block, profile).map((resolved) => ({
       ...resolved,
       items: (block.items ?? []).flatMap((item) => resolve(item, profile)),
@@ -260,27 +372,51 @@ export function changedProfiles(saved: DashboardVisibilityConfig, draft: Dashboa
   );
 }
 
-/** Cenário 3 do card: só o administrador configura a visibilidade da dashboard. */
+export function sameVisibility(a: DashboardVisibilityConfig, b: DashboardVisibilityConfig): boolean {
+  return changedProfiles(a, b).length === 0;
+}
+
+/** Perfis com algo a configurar no módulo · na Massa, o colaborador só pela Aba Avaliado. */
+export function configurableProfiles(capabilities: DashboardCapabilities = ALL_CAPABILITIES): DashboardProfile[] {
+  return DASHBOARD_PROFILES.filter((profile) => blocksForProfile(profile, capabilities).length > 0);
+}
+
+/** O que o perfil vê na aba Avaliado · admin e superadmin veem tudo, os demais seguem a configuração. */
+export function evaluatedTabAccess(config: DashboardVisibilityConfig, profile: ProfileRole): { final: boolean; byEvaluator: boolean } {
+  if (profile === 'admin' || profile === 'superadmin') return { final: true, byEvaluator: true };
+  return {
+    final: isBlockVisible(config, profile, 'evaluated-tab.final'),
+    byEvaluator: isBlockVisible(config, profile, 'evaluated-tab.by-evaluator'),
+  };
+}
+
+/** Módulo dono da configuração · Formal e Massa têm padrões globais separados. */
+export type DashboardModule = 'formal' | 'mass';
+
+/** Cenário 3 do card: só o administrador (e o superadmin) configura a visibilidade da dashboard. */
 export function canConfigureDashboard(profile: ProfileRole): boolean {
-  return profile === 'admin';
+  return profile === 'admin' || profile === 'superadmin';
 }
 
 /** Evento de produto ao salvar (DoD do card) · leva ids de bloco, nunca dado pessoal. */
 export interface DashboardVisibilitySavedEvent {
   name: 'performance.dashboard_visibility.saved';
-  /** A configuração é de cada avaliação. */
-  evaluationId: string;
+  module: DashboardModule;
+  /** `null` no padrão global do módulo; o id quando é a exceção de uma avaliação. */
+  evaluationId: string | null;
   changedProfiles: DashboardProfile[];
   hiddenBlockIds: Record<DashboardProfile, string[]>;
 }
 
 export function buildSavedEvent(
-  evaluationId: string,
+  module: DashboardModule,
+  evaluationId: string | null,
   saved: DashboardVisibilityConfig,
   draft: DashboardVisibilityConfig,
 ): DashboardVisibilitySavedEvent {
   return {
     name: 'performance.dashboard_visibility.saved',
+    module,
     evaluationId,
     changedProfiles: changedProfiles(saved, draft),
     hiddenBlockIds: {

@@ -16,6 +16,7 @@ import UniversidadeCorporativaModule from './modules/admin/universidade-corporat
 import RecrutamentoModule from './modules/admin/recrutamento';
 import SmartboardingModule from './modules/admin/smartboarding';
 import PerformanceModule from './modules/admin/performance';
+import MassEvaluationTracking from './modules/admin/mass-evaluation/tracking';
 import PotentialModule from './modules/admin/potential';
 import FeedbackModule from './modules/shared/feedback';
 import PdiModule from './modules/collaborator/pdi';
@@ -94,9 +95,9 @@ function TrainingRoute() {
 /* Desempenho · o admin gerencia os ciclos avaliativos (módulo com as abas do
    legado, toda folha abre nele). Nos outros perfis, Avaliações é a Avaliação
    Formal + PDI · líder = fluxo do Gestor (avaliando membro da equipe),
-   colaborador = Autoavaliação · e as demais folhas seguem no placeholder. O
-   líder ainda abre a dashboard da avaliação (`evaluations/:id/…`); o
-   colaborador não, como no Smartleader atual. */
+   colaborador = Autoavaliação · e as demais folhas seguem no placeholder.
+   Líder e colaborador também abrem a dashboard da avaliação
+   (`evaluations/:id/…`), cada um na própria visão. */
 function PerformanceRoute() {
   const { currentProfile } = useProfile();
   const { '*': rest = '' } = useParams();
@@ -104,8 +105,11 @@ function PerformanceRoute() {
   if (rest === 'evaluations') {
     return <PdiModule relation={currentProfile === 'leader' ? 'leader' : 'self'} />;
   }
-  /* Gestor abre a dashboard da avaliação pelo "Acompanhar" da lista dele. */
+  /* Gestor e colaborador abrem a dashboard da avaliação na visão deles · a troca é pela dev-bar. */
   if (currentProfile === 'leader' && rest.startsWith('evaluations/')) return <PerformanceModule viewer="leader" />;
+  if (currentProfile === 'collaborator' && rest.startsWith('evaluations/')) {
+    return <PerformanceModule viewer="collaborator" />;
+  }
   return <InicioModule />;
 }
 
@@ -159,6 +163,8 @@ function ModuleRoutes() {
       {/* Desempenho · a main consolidou Avaliação Formal e PDI atrás do
           PerformanceRoute · a rota /performance/evaluations desta branch saiu
           porque ele já a resolve internamente. */}
+      {/* Acompanhamento da Avaliação em Massa · todos os perfis, recorte por papel no próprio módulo. */}
+      <Route path="/performance/mass-evaluation/:id/*" element={<MassEvaluationTracking />} />
       <Route path="/performance/*" element={<PerformanceRoute />} />
       <Route path="/potential/*" element={<PotentialRoute />} />
       {/* Feedback · todos os perfis, abas do menu de cada um (módulo único, um assunto por pasta). */}

@@ -101,20 +101,6 @@ export function TerminatedCard({ evaluators, evaluated, cycleClosed }: Terminate
       id="dashboard-terminated"
       title="Desligados no ciclo"
       subtitle={cycleClosed ? SUBTITLES[audience].closed : SUBTITLES[audience].open}
-      actions={
-        <SegmentedControl<Audience>
-          ariaLabel="Desligados de qual lado"
-          value={audience}
-          onChange={(next) => {
-            setAudience(next);
-            pager.resetPage();
-          }}
-          options={[
-            { value: 'evaluators', label: 'Avaliadores' },
-            { value: 'evaluated', label: 'Avaliados' },
-          ]}
-        />
-      }
     >
       <div className={styles.toolbar}>
         <div className={styles.toolbarSearch}>
@@ -129,6 +115,21 @@ export function TerminatedCard({ evaluators, evaluated, cycleClosed }: Terminate
             placeholder="Buscar por nome..."
             aria-label="Buscar por nome"
             iconLeading={<Icon name="search-lg" size={16} />}
+          />
+        </div>
+        {/* Na linha da busca, colado à direita dela. */}
+        <div>
+          <SegmentedControl<Audience>
+            ariaLabel="Desligados de qual lado"
+            value={audience}
+            onChange={(next) => {
+              setAudience(next);
+              pager.resetPage();
+            }}
+            options={[
+              { value: 'evaluators', label: 'Avaliadores' },
+              { value: 'evaluated', label: 'Avaliados' },
+            ]}
           />
         </div>
       </div>

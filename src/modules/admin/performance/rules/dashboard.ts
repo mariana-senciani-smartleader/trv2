@@ -16,9 +16,14 @@ export function honestPercent(part: number, total: number): number {
   return Math.min(99, Math.max(1, Math.round((part / total) * 100)));
 }
 
-/** `78.456` → `78.46%` · formato do card Percentual médio (2 casas, ponto). */
+/** Número em pt-BR com casas fixas · `78.456, 2` → `78,46` (vírgula, nunca ponto). */
+export function formatDecimal(value: number, digits: number): string {
+  return value.toLocaleString('pt-BR', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+}
+
+/** `78.456` → `78,46%` · formato do card Percentual médio (2 casas, vírgula). */
 export function formatAveragePercent(value: number | null): string {
-  return value === null ? 'Sem resultado' : `${value.toFixed(2)}%`;
+  return value === null ? 'Sem resultado' : `${formatDecimal(value, 2)}%`;
 }
 
 /** `2026-10-07` → `07/10/2026`. */
@@ -136,10 +141,19 @@ export function calibrationBand(givenAverage: number, cycleAverage: number): Cal
   return 'within';
 }
 
-/** `3.24` → `+3.2pp` · desvio do avaliador em relação à média do ciclo. */
+/** `3.24` → `+3,2pp` · desvio do avaliador em relação à média do ciclo. */
 export function formatDelta(delta: number): string {
   const sign = delta > 0 ? '+' : delta < 0 ? '-' : '';
-  return `${sign}${Math.abs(delta).toFixed(1)}pp`;
+  return `${sign}${formatDecimal(Math.abs(delta), 1)}pp`;
+}
+
+/**
+ * Variação vs ciclo anterior (US-03), em pontos percentuais com 1 casa · `null`
+ * quando um dos dois lados não tem valor (sem ciclo anterior ou sem resultado).
+ */
+export function cycleVariation(current: number | null, previous: number | null | undefined): number | null {
+  if (current === null || previous === null || previous === undefined) return null;
+  return Math.round((current - previous) * 10) / 10;
 }
 
 /** Ids de quem vê a dashboard como gestor e como colaborador (mock de sessão). */
@@ -184,10 +198,11 @@ export function evaluatorsInScope<T extends { id: string; managerId: string | nu
 }
 
 /** Agrupamentos do Progresso detalhado (só o admin troca · o gestor fica em Avaliador). */
-export type ProgressGrouping = 'evaluator' | 'jobRole' | 'area' | 'unit' | 'region' | 'board' | 'jobLevel';
+export type ProgressGrouping = 'evaluator' | 'leader' | 'jobRole' | 'area' | 'unit' | 'region' | 'board' | 'jobLevel';
 
 export const PROGRESS_GROUPING_LABELS: Record<ProgressGrouping, string> = {
   evaluator: 'Avaliador',
+  leader: 'Líder',
   jobRole: 'Cargo',
   area: 'Área',
   unit: 'Unidade',
@@ -207,13 +222,29 @@ export interface GroupProgress {
   finished: number;
 }
 
-type GroupedRow = Record<Exclude<ProgressGrouping, 'evaluator'>, string> & { assigned: number; finished: number };
+type GroupedRow = Record<Exclude<ProgressGrouping, 'evaluator' | 'leader'>, string> & {
+  id: string;
+  name: string;
+  managerId: string | null;
+  managerName?: string;
+  assigned: number;
+  finished: number;
+};
+
+const NO_LEADER = 'Sem líder';
+
+function leaderOf(row: GroupedRow, names: ReadonlyMap<string, string>): string {
+  if (row.managerId === null) return NO_LEADER;
+  return row.managerName ?? names.get(row.managerId) ?? NO_LEADER;
+}
 
 /** Soma das avaliações por grupo, do maior para o menor. */
 export function groupProgress(rows: readonly GroupedRow[], grouping: Exclude<ProgressGrouping, 'evaluator'>): GroupProgress[] {
   const groups = new Map<string, GroupProgress>();
+  const names = new Map(rows.map((row) => [row.id, row.name]));
   for (const row of rows) {
-    const name = row[grouping];
+    /* Líder agrupa pelo gestor direto · quem não tem gestor no recorte fica em "Sem líder". */
+    const name = grouping === 'leader' ? leaderOf(row, names) : row[grouping];
     const group = groups.get(name) ?? { name, people: 0, assigned: 0, finished: 0 };
     groups.set(name, {
       ...group,

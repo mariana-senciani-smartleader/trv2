@@ -1,6 +1,6 @@
 import { Navigate, useNavigate, useParams } from 'react-router';
 import { Button, ContentContainer, Icon, ModuleHeader } from '@smartleader/ui';
-import { ToastProvider } from '../../../../collaborator/pdi/components/Toast/ToastProvider';
+import { ToastProvider } from '../../../../../components/Toast/ToastProvider';
 import { EVALUATIONS } from '../../data/evaluations';
 import { evaluationsTabPath } from '../../paths';
 import { todayIso } from '../../rules/dashboard';
@@ -8,7 +8,7 @@ import { IndicationsHistory } from '../../../../shared/indications/components/In
 import { ADMIN_NAME, ME_ID, findPerson } from '../../../../shared/indications/data/people';
 import { useIndications } from '../../../../shared/indications/data/store';
 import { validationWindow, type Validator } from '../../../../shared/indications/rules/indications';
-import { useToast } from '../../../../collaborator/pdi/hooks/useToast';
+import { useToast } from '../../../../../hooks/useToast';
 import styles from './validation.module.css';
 
 /**

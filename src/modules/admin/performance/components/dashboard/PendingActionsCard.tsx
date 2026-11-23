@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import {
   Avatar,
   Button,
@@ -7,12 +7,11 @@ import {
   Input,
   SegmentedControl,
   Select,
-  Table,
   Tag,
   Tooltip,
-  type TableColumn,
 } from '@smartleader/ui';
 import type { PendingActionRow, TeamPendingRow } from '../../data/dashboard';
+import { photoOf } from '../../data/avatars';
 import { BlockCard } from './BlockCard';
 import { initialsOf, matchesQuery, usePagedRows } from './table-helpers';
 import styles from './Dashboard.module.css';
@@ -22,32 +21,19 @@ type TeamStatus = 'all' | 'pending' | 'ok';
 
 const ALL = 'all';
 
-const PRIMARY_ACTION_LABEL: Record<'start' | 'continue' | 'register', string> = {
+/* Uma ação por linha, como na produção · o botão primário diz o próximo passo. */
+const ACTION_LABEL: Record<PendingActionRow['action'], string> = {
   start: 'Iniciar',
   continue: 'Continuar',
   register: 'Registrar',
+  sign: 'Assinar',
+  done: 'Visualizar',
 };
 
-function ActionButtons({ row }: { row: PendingActionRow }) {
-  if (row.action === 'sign') {
-    return (
-      <div className={styles.cellActions}>
-        <Button size="sm" variant="primary-outline">Assinar individual</Button>
-        <Button size="sm" variant="primary-outline">Assinar consolidado</Button>
-      </div>
-    );
-  }
-  if (row.action === 'done') {
-    return (
-      <div className={styles.cellActions}>
-        <Button size="sm" variant="secondary">Individual</Button>
-        <Button size="sm" variant="secondary">Consolidado</Button>
-      </div>
-    );
-  }
+function ActionButton({ row }: { row: PendingActionRow }) {
   const button = (
-    <Button size="sm" variant="primary-outline" disabled={!!row.blockedReason}>
-      {PRIMARY_ACTION_LABEL[row.action]}
+    <Button size="sm" variant={row.action === 'done' ? 'secondary' : 'primary'} disabled={!!row.blockedReason}>
+      {ACTION_LABEL[row.action]}
     </Button>
   );
   return row.blockedReason ? <Tooltip text={row.blockedReason}>{button}</Tooltip> : button;
@@ -84,65 +70,6 @@ export function PendingActionsCard({ showTeam, forcedScope, mine, team, classNam
   const stageOptions = [
     { value: ALL, label: 'Todos os status' },
     ...[...new Set(mine.map((row) => row.stage))].map((label) => ({ value: label, label })),
-  ];
-
-  const mineColumns: TableColumn<PendingActionRow>[] = [
-    {
-      key: 'person',
-      header: 'Pessoa',
-      render: (row) => (
-        <div className={styles.person}>
-          <Avatar size="sm" initials={initialsOf(row.name)} alt="" />
-          <div className={styles.stack}>
-            <span className={styles.primaryText}>{row.name}</span>
-            <span className={styles.secondaryText}>
-              {row.jobRole} · {row.relation}
-            </span>
-          </div>
-        </div>
-      ),
-    },
-    {
-      key: 'stage',
-      header: 'Etapa',
-      width: 200,
-      render: (row) => (
-        <Tag size="sm" color={row.stageTone}>
-          {row.stage}
-        </Tag>
-      ),
-    },
-    { key: 'action', header: 'Ação', render: (row) => <ActionButtons row={row} /> },
-  ];
-
-  const teamColumns: TableColumn<TeamPendingRow>[] = [
-    {
-      key: 'person',
-      header: 'Pessoa',
-      render: (row) => (
-        <div className={styles.person}>
-          <Avatar size="sm" initials={initialsOf(row.name)} alt="" />
-          <div className={styles.stack}>
-            <span className={styles.primaryText}>{row.name}</span>
-            <span className={styles.secondaryText}>{row.jobRole}</span>
-          </div>
-          {row.inactive && <Tag size="sm">Inativo</Tag>}
-        </div>
-      ),
-    },
-    {
-      key: 'status',
-      header: 'Situação',
-      render: (row) => {
-        const pending = row.total - row.done;
-        return pending > 0 ? (
-          <Tag size="sm" color="warning">{`${pending} pendentes`}</Tag>
-        ) : (
-          <Tag size="sm" color="success">Em dia</Tag>
-        );
-      },
-    },
-    { key: 'done', header: 'Concluídas', render: (row) => `${row.done}/${row.total} concluídas` },
   ];
 
   const empty = (title: string) => <EmptyState icon={<Icon name="users-01" size={24} />} title={title} />;
@@ -192,7 +119,8 @@ export function PendingActionsCard({ showTeam, forcedScope, mine, team, classNam
             iconLeading={<Icon name="search-lg" size={16} />}
           />
         </div>
-        <div className={styles.toolbarSelect}>
+        {/* Status na ponta direita da linha da busca, como na produção. */}
+        <div className={[styles.toolbarSelect, styles.toolbarPush].join(' ')}>
           {onTeam ? (
             <Select
               id="pending-team-status"
@@ -227,25 +155,90 @@ export function PendingActionsCard({ showTeam, forcedScope, mine, team, classNam
         </div>
       </div>
 
+      {/* Lista, não tabela · sem cabeçalho de colunas, uma linha por pessoa com a próxima ação. */}
       {onTeam ? (
-        <Table
-          size="sm"
-          columns={teamColumns}
-          data={teamPager.pageRows}
-          rowKey="id"
+        <PendingList
           pagination={teamPager.pagination}
-          empty={empty(team.length === 0 ? 'Nenhum liderado seu participa como avaliador neste ciclo.' : 'Nenhum resultado para a busca ou o status selecionado.')}
-        />
+          empty={empty(
+            team.length === 0
+              ? 'Nenhum liderado seu participa como avaliador neste ciclo.'
+              : 'Nenhum resultado para a busca ou o status selecionado.',
+          )}
+        >
+          {teamPager.pageRows.map((row) => {
+            const pending = row.total - row.done;
+            return (
+              <li key={row.id} className={styles.pendingRow}>
+                <div className={styles.person}>
+                  <Avatar size="sm" src={photoOf(row.name)} initials={initialsOf(row.name)} alt="" />
+                  <div className={styles.stack}>
+                    <span className={styles.primaryText}>{row.name}</span>
+                    <span className={styles.secondaryText}>{row.jobRole}</span>
+                  </div>
+                  {row.inactive && <Tag size="sm">Inativo</Tag>}
+                </div>
+                {pending > 0 ? (
+                  <Tag size="sm" icon="dot" color="warning">{`${pending} ${pending === 1 ? 'pendente' : 'pendentes'}`}</Tag>
+                ) : (
+                  <Tag size="sm" icon="dot" color="success">
+                    Em dia
+                  </Tag>
+                )}
+                <span className={[styles.pendingMeta, styles.pendingCount].join(' ')}>
+                  {`${row.done}/${row.total} concluídas`}
+                </span>
+              </li>
+            );
+          })}
+        </PendingList>
       ) : (
-        <Table
-          size="sm"
-          columns={mineColumns}
-          data={minePager.pageRows}
-          rowKey="id"
+        <PendingList
           pagination={minePager.pagination}
-          empty={empty(mine.length === 0 ? 'Você não participa como avaliador neste ciclo.' : 'Nenhum resultado para a busca ou o status selecionado.')}
-        />
+          empty={empty(
+            mine.length === 0
+              ? 'Você não participa como avaliador neste ciclo.'
+              : 'Nenhum resultado para a busca ou o status selecionado.',
+          )}
+        >
+          {minePager.pageRows.map((row) => (
+            <li key={row.id} className={styles.pendingRow}>
+              <div className={styles.person}>
+                <Avatar size="sm" src={photoOf(row.name)} initials={initialsOf(row.name)} alt="" />
+                <div className={styles.stack}>
+                  <span className={styles.primaryText}>{row.name}</span>
+                  <span className={styles.secondaryText}>
+                    {row.jobRole} · {row.relation}
+                  </span>
+                </div>
+              </div>
+              <Tag size="sm" icon="dot" color={row.stageTone}>
+                {row.stage}
+              </Tag>
+              <div className={styles.pendingAction}>
+                <ActionButton row={row} />
+              </div>
+            </li>
+          ))}
+        </PendingList>
       )}
     </BlockCard>
+  );
+}
+
+function PendingList({
+  children,
+  pagination,
+  empty,
+}: {
+  children: ReactNode[];
+  pagination: ReactNode;
+  empty: ReactNode;
+}) {
+  if (children.length === 0) return <div className={styles.pendingEmpty}>{empty}</div>;
+  return (
+    <div>
+      <ul className={styles.pendingList}>{children}</ul>
+      {pagination && <div className={styles.pendingPagination}>{pagination}</div>}
+    </div>
   );
 }

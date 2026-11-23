@@ -1,13 +1,15 @@
-import { useState } from 'react';
-import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router';
-import { Button, ContentContainer, Icon, ModuleHeader, Select, SubHeader } from '@smartleader/ui';
+import { useMemo, useState } from 'react';
+import { Navigate, useNavigate, useParams } from 'react-router';
+import { Button, ContentContainer, Icon, ModuleHeader, SubHeader } from '@smartleader/ui';
 import { useProfile } from '../../../../hooks/useProfile';
 import { DashboardVisibilitySheet } from '../components/DashboardVisibilitySheet';
 import { NotMigrated } from '../components/NotMigrated';
 import { EvaluationDashboard } from '../components/dashboard/EvaluationDashboard';
+import { EvaluationReports } from '../components/reports/EvaluationReports';
 import { getEvaluationDashboard } from '../data/dashboard';
 import {
   loadDashboardVisibility,
+  loadGlobalDashboardVisibility,
   recordDashboardVisibilityEvent,
   saveDashboardVisibility,
 } from '../data/dashboard-visibility';
@@ -25,39 +27,32 @@ import {
 } from '../paths';
 import { todayIso } from '../rules/dashboard';
 import {
-  DASHBOARD_PROFILES,
-  DASHBOARD_PROFILE_LABELS,
   buildSavedEvent,
   canConfigureDashboard,
-  parseDashboardProfile,
   type DashboardProfile,
   type DashboardVisibilityConfig,
 } from '../rules/dashboard-visibility';
 import styles from '../PerformanceModule.module.css';
 
-const VIEW_PARAM = 'view';
-
-const VIEWER_OPTIONS = DASHBOARD_PROFILES.map((profile) => ({
-  value: profile,
-  label: DASHBOARD_PROFILE_LABELS[profile],
-}));
-
 interface OverviewTabProps {
   evaluationId: string;
+  evaluationName: string;
   viewer: DashboardProfile;
   today: string;
   canConfigure: boolean;
 }
 
 /**
- * Resultados > Overview com a configuração de visibilidade DESTA avaliação (cada
- * ciclo tem a sua). O botão Configurações da dashboard abre o painel direto; o
- * rascunho nasce do salvo a cada abertura e o salvo vale na hora pra dashboard.
+ * Resultados > Overview com a visibilidade DESTA avaliação: o padrão global da
+ * Formal (Configurações da lista) ou a exceção salva aqui. O botão Configurações
+ * da dashboard abre o painel direto; o rascunho nasce do salvo a cada abertura e
+ * o salvo vale na hora pra dashboard.
  */
-function OverviewTab({ evaluationId, viewer, today, canConfigure }: OverviewTabProps) {
-  const [visibility, setVisibility] = useState<DashboardVisibilityConfig>(() => loadDashboardVisibility(evaluationId));
+function OverviewTab({ evaluationId, evaluationName, viewer, today, canConfigure }: OverviewTabProps) {
+  const [visibility, setVisibility] = useState<DashboardVisibilityConfig>(() => loadDashboardVisibility('formal', evaluationId));
   const [draft, setDraft] = useState<DashboardVisibilityConfig>(visibility);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const data = useMemo(() => getEvaluationDashboard(evaluationId, evaluationName), [evaluationId, evaluationName]);
 
   function openSettings() {
     setDraft(visibility);
@@ -65,8 +60,8 @@ function OverviewTab({ evaluationId, viewer, today, canConfigure }: OverviewTabP
   }
 
   function saveSettings() {
-    recordDashboardVisibilityEvent(buildSavedEvent(evaluationId, visibility, draft));
-    saveDashboardVisibility(evaluationId, draft);
+    recordDashboardVisibilityEvent(buildSavedEvent('formal', evaluationId, visibility, draft));
+    saveDashboardVisibility('formal', evaluationId, draft);
     setVisibility(draft);
     setSettingsOpen(false);
   }
@@ -80,7 +75,7 @@ function OverviewTab({ evaluationId, viewer, today, canConfigure }: OverviewTabP
         key={`dashboard-${viewer}`}
         viewer={viewer}
         config={visibility}
-        data={getEvaluationDashboard()}
+        data={data}
         today={today}
         onConfigure={canConfigure ? openSettings : undefined}
       />
@@ -89,6 +84,8 @@ function OverviewTab({ evaluationId, viewer, today, canConfigure }: OverviewTabP
         <DashboardVisibilitySheet
           key={`settings-${viewer}`}
           defaultProfile={viewer}
+          scope={{ kind: 'evaluation', globalConfig: loadGlobalDashboardVisibility('formal') }}
+          capabilities={data.capabilities}
           open={settingsOpen}
           saved={visibility}
           draft={draft}
@@ -103,16 +100,14 @@ function OverviewTab({ evaluationId, viewer, today, canConfigure }: OverviewTabP
 
 /**
  * Página da avaliação ("Relatórios: {nome}") · `DashboardPage.vue` do legado.
- * Resultados > Overview é a dashboard; o resto abre o aviso de não migrado.
- * "Visualizar como" (`?view=leader|collaborator`) mostra a dashboard na visão de
- * cada perfil, com a configuração de visibilidade salva aplicada.
- *
- * Com `viewer` fixo (o gestor abrindo pelo "Acompanhar" da lista dele), a tela é
- * a dele: sem o seletor de perfil e sem o `?view`.
+ * Resultados > Overview é a dashboard e Relatórios é o catálogo da produção; o
+ * resto abre o aviso de não migrado.
+ * A visão é a do perfil da dev-bar (`PerformanceRoute` passa o `viewer`): admin
+ * por padrão, gestor e colaborador abrindo pela lista deles. O seletor
+ * "Visualizar como" saiu (29/10/2026) · a troca de perfil é pela dev-bar.
  */
 export default function EvaluationDetailView({ viewer: fixedViewer }: { viewer?: DashboardProfile }) {
   const { evaluationId = '', '*': rest = '' } = useParams();
-  const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const { currentProfile } = useProfile();
   const [today] = useState(() => todayIso(new Date()));
@@ -126,15 +121,8 @@ export default function EvaluationDetailView({ viewer: fixedViewer }: { viewer?:
   const invalid = !section || extra !== undefined || (section === 'results' ? !tab : tabParam !== undefined);
   if (invalid) return <Navigate to={evaluationResultsPath(evaluation.id)} replace />;
 
-  const viewer: DashboardProfile =
-    fixedViewer ?? parseDashboardProfile(searchParams.get(VIEW_PARAM) ?? '') ?? 'admin';
-  /* Troca de aba mantém o "Visualizar como" escolhido. */
-  const go = (pathname: string) => navigate({ pathname, search: searchParams.toString() });
-
-  function handleViewerChange(value: string) {
-    const next = parseDashboardProfile(value) ?? 'admin';
-    setSearchParams(next === 'admin' ? {} : { [VIEW_PARAM]: next }, { replace: true });
-  }
+  const viewer: DashboardProfile = fixedViewer ?? 'admin';
+  const go = (pathname: string) => navigate(pathname);
 
   return (
     <>
@@ -152,22 +140,6 @@ export default function EvaluationDetailView({ viewer: fixedViewer }: { viewer?:
         }
         title={`Relatórios: ${evaluation.name}`}
         subtitle="Acompanhe o andamento da avaliação e gere os relatórios"
-        titleTrailing={
-          !fixedViewer && (
-            <div className={styles.viewAs}>
-              <Select
-                id="dashboard-view-as"
-                size="sm"
-                ariaLabel="Visualizar como"
-                searchable={false}
-                options={VIEWER_OPTIONS}
-                value={viewer}
-                triggerText={`Visualizar como: ${DASHBOARD_PROFILE_LABELS[viewer]}`}
-                onChange={handleViewerChange}
-              />
-            </div>
-          )
-        }
         tabs={EVALUATION_SECTIONS.map((item) => ({ label: EVALUATION_SECTION_LABELS[item], active: item === section }))}
         onTabChange={(label) => {
           const next = EVALUATION_SECTIONS.find((item) => EVALUATION_SECTION_LABELS[item] === label);
@@ -190,12 +162,13 @@ export default function EvaluationDetailView({ viewer: fixedViewer }: { viewer?:
               <OverviewTab
                 key={evaluation.id}
                 evaluationId={evaluation.id}
+                evaluationName={evaluation.name}
                 viewer={viewer}
                 today={today}
                 canConfigure={canConfigureDashboard(currentProfile)}
               />
             ) : (
-              <NotMigrated name={RESULTS_TAB_LABELS[tab]} />
+              <EvaluationReports viewer={viewer} />
             )}
           </SubHeader>
         ) : (
