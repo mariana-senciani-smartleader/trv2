@@ -5,6 +5,8 @@ import { useNavigate } from 'react-router';
 import ProfileHero from './components/ProfileHero';
 import SectionCard from './components/SectionCard';
 import ProfileFieldGrid from './components/ProfileFieldGrid';
+import EditAction from './components/EditAction';
+import CustomFieldsSection from './components/CustomFieldsSection';
 import EducationList from './components/EducationList';
 import ExperienceList from './components/ExperienceList';
 import AttachmentList from './components/AttachmentList';
@@ -35,15 +37,6 @@ const CONFETTI_MS = 2600;
 const FLOAT_EXIT_MS = 260;
 /** Dois ciclos de 0.8s no pulso da seção de destino. */
 const PULSE_MS = 1700;
-
-/** Botão de editar seção · ícone só, no canto direito do card. */
-function EditAction({ label }: { label: string }) {
-  return (
-    <button type="button" className={styles.iconAction} aria-label={`Editar ${label}`}>
-      <Icon name="edit-02" variant="single" size={16} strokeWidth={1.75} />
-    </button>
-  );
-}
 
 /** Botão "+ Adicionar" · usado nos cards que aceitam novos itens. */
 function AddAction({ label }: { label: string }) {
@@ -239,17 +232,7 @@ export function ProfileView() {
               <ProfileFieldGrid fields={profile.registrationFields} />
             </SectionCard>
 
-            <div className={styles.fullWidth}>
-              <SectionCard
-                id="profile-custom-fields"
-                title="Campos Personalizados"
-                  pulsing={pulsingId === 'profile-custom-fields'}
-                collapsible
-                actions={<EditAction label="Campos Personalizados" />}
-              >
-                <ProfileFieldGrid fields={profile.customFields} />
-              </SectionCard>
-            </div>
+            <CustomFieldsSection className={styles.fullWidth} pulsing={pulsingId === 'profile-custom-fields'} />
 
             <SectionCard
               id="profile-education"

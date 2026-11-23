@@ -1,0 +1,146 @@
+/* Ritmo do painel · 32px acima e abaixo da divisória entre seções, 20px entre
+   os campos de uma seção e 8px entre linhas da lista de opções. O título da
+   seção é o SectionLabel `md` (16px), um degrau acima do rótulo dos campos (14px). */
+.body {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: var(--sl-spacing-xl);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-2xl);
+}
+
+.section + .section {
+  margin-top: var(--sl-spacing-4xl);
+  padding-top: var(--sl-spacing-4xl);
+  border-top: 1px solid var(--sl-border-secondary);
+}
+
+/* Título da seção em 16px (SectionLabel md) e a explicação em 14px · o
+   supportingText do md sai em 16px e competia com o título. */
+.sectionHead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xs);
+}
+
+.sectionHint {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  line-height: var(--sl-line-height-text-sm);
+  color: var(--sl-text-tertiary);
+}
+
+.optionsBlock {
+  /* Recuo que alinha as ações e o erro com os campos, e não com a alça · alça
+     (24px) + número (20px) + os dois espaços entre eles. */
+  --option-gutter: calc(44px + 2 * var(--sl-spacing-md));
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-lg);
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+}
+
+/* Alça de arrastar · botão nosso (o DS ainda não tem lista reordenável), então
+   o estilo mora aqui. 24px de área clicável pra uma marca de 16px. */
+.dragHandle {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: var(--sl-radius-sm);
+  /* O mesmo cinza do botão de lixeira ao lado, que é um `tertiary` do DS · com
+     o `quaternary` as duas marcas da linha saíam em tons diferentes. */
+  color: var(--sl-text-tertiary);
+  cursor: grab;
+  /* Sem isso o toque rola a página em vez de arrastar a linha. */
+  touch-action: none;
+  transition: background-color 0.12s ease;
+}
+
+.dragHandle:hover {
+  color: var(--sl-text-secondary);
+  background: var(--sl-bg-secondary);
+}
+
+.dragHandle:active {
+  cursor: grabbing;
+}
+
+.optionIndex {
+  width: 20px;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  font-variant-numeric: tabular-nums;
+  color: var(--sl-text-tertiary);
+  text-align: right;
+}
+
+.optionInput {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Ações da lista alinhadas com os campos, não com o número da opção. */
+.optionActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sl-spacing-xl);
+  padding-left: var(--option-gutter);
+}
+
+.error {
+  margin: 0;
+  padding-left: var(--option-gutter);
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-error-primary);
+}
+
+.toggleList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-2xl);
+}
+
+/* Moldura da prévia · lê como um pedaço do perfil, separado do editor. */
+.preview {
+  padding: var(--sl-spacing-2xl);
+  background: var(--sl-bg-secondary);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-lg);
+}
+
+/* Campo com contador embaixo · o contador alinha à direita, sob o campo, e o
+   `hint` do `Textarea` continua à esquerda. */
+.describedField {
+  display: flex;
+  flex-direction: column;
+}
+
+.counter {
+  align-self: flex-end;
+  margin-top: var(--sl-spacing-xs);
+}

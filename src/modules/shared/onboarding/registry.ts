@@ -8,6 +8,7 @@ import DocumentsStep from './steps/documents';
 import DigitalSignatureStep from './steps/digital-signature';
 import TermsOfAcceptanceStep from './steps/terms-of-acceptance';
 import PersonalFieldsStep from './steps/personal-fields';
+import ProfileComplementStep from './steps/profile-complement';
 import PersonalitySnapshotStep from './steps/personality-snapshot';
 import CommunicationStyleStep from './steps/communication-style';
 import PsychosocialPulseStep from './steps/psychosocial-pulse';
@@ -122,6 +123,21 @@ export const CANONICAL_STEPS: OnboardingStepDef[] = [
     },
     Component: PersonalFieldsStep as OnboardingStepDef['Component'],
     canSkip: true,
+  },
+  {
+    /* Campos personalizados da empresa (Setup > Campos Personalizados) que o
+       colaborador pode editar · para ele, é a continuação de "Sobre você". Sem
+       campo editável, a etapa sai do fluxo (buildFlowFromProcess). */
+    id: 'profile-complement',
+    kind: 'custom-fields',
+    category: 'canonical-required',
+    defaultContent: {
+      title: 'Mais um pouco *sobre você*',
+      body:
+        'Algumas informações que a empresa pede para completar o seu cadastro. Os campos marcados com asterisco são obrigatórios para seguir.\n\nTudo fica no seu perfil e pode ser revisado depois.',
+    },
+    Component: ProfileComplementStep as OnboardingStepDef['Component'],
+    canSkip: false,
   },
   {
     id: 'personality-snapshot',

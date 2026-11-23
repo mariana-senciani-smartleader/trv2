@@ -1,0 +1,5 @@
+.headerHelp {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+}
