@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, Icon, Input, Modal, Tooltip } from '@smartleader/ui';
+import { Button, DropdownMenu, Icon, Input, Modal } from '@smartleader/ui';
 import { useToast } from '../../../../../../hooks/useToast';
 import { ACTIVITY_ICON } from '../../activityIcons';
 import { newId } from '../../data/seed';
@@ -15,6 +15,7 @@ import {
   addModule,
   duplicateActivityAt,
   moveActivity,
+  moveModule,
   removeActivity,
   removeModule,
   renameModule,
@@ -134,7 +135,7 @@ export function ActivitiesStep({ course, edit }: ActivitiesStepProps) {
         </div>
 
         <div className={styles.modules}>
-          {course.modules.map((module) => {
+          {course.modules.map((module, moduleIndex) => {
             const open = openIds.includes(module.id);
             const isRenaming = renaming?.id === module.id;
             const bodyId = `${module.id}-activities`;
@@ -178,30 +179,6 @@ export function ActivitiesStep({ course, edit }: ActivitiesStepProps) {
                     </button>
                   )}
                   <div className={styles.moduleActions}>
-                    <span className={styles.hoverActions}>
-                      <Tooltip text="Renomear módulo">
-                        <button
-                          type="button"
-                          className={styles.iconButton}
-                          aria-label={`Renomear ${module.name}`}
-                          onClick={() => setRenaming({ id: module.id, name: module.name })}
-                        >
-                          <Icon name="edit-02" size={16} />
-                        </button>
-                      </Tooltip>
-                      <Tooltip text={canDeleteModule(course) ? 'Excluir módulo' : 'O curso precisa de ao menos um módulo'}>
-                        <button
-                          type="button"
-                          className={styles.iconButton}
-                          data-tone="danger"
-                          aria-label={`Excluir ${module.name}`}
-                          disabled={!canDeleteModule(course)}
-                          onClick={() => setModuleToDelete(module)}
-                        >
-                          <Icon name="trash-03" size={16} />
-                        </button>
-                      </Tooltip>
-                    </span>
                     <Button
                       variant="secondary"
                       size="sm"
@@ -211,13 +188,52 @@ export function ActivitiesStep({ course, edit }: ActivitiesStepProps) {
                       Material de apoio
                     </Button>
                     <Button
-                      variant="secondary"
+                      variant="primary"
                       size="sm"
                       iconLeading={<Icon name="plus" size={16} />}
                       onClick={() => setTypePickerFor(module.id)}
                     >
                       Conteúdo
                     </Button>
+                    {/* Renomear, mover e excluir vivem aqui · ficavam soltas no
+                        cabeçalho e só apareciam no hover, então quem não passava
+                        o mouse por cima não sabia que existiam. O excluir é
+                        destrutivo: separador antes dele e rótulo em vermelho. */}
+                    <DropdownMenu
+                      tone="solid"
+                      triggerLabel={`Ações de ${module.name}`}
+                      items={[
+                        {
+                          id: 'rename',
+                          label: 'Editar nome do módulo',
+                          icon: <Icon name="edit-02" size={16} />,
+                          onSelect: () => setRenaming({ id: module.id, name: module.name }),
+                        },
+                        {
+                          id: 'up',
+                          label: 'Mover para cima',
+                          icon: <Icon name="arrow-up" size={16} />,
+                          disabled: !canMove(moduleIndex, -1, course.modules.length),
+                          onSelect: () => edit((current) => moveModule(current, moduleIndex, -1)),
+                        },
+                        {
+                          id: 'down',
+                          label: 'Mover para baixo',
+                          icon: <Icon name="arrow-down" size={16} />,
+                          disabled: !canMove(moduleIndex, 1, course.modules.length),
+                          onSelect: () => edit((current) => moveModule(current, moduleIndex, 1)),
+                        },
+                        { type: 'separator' },
+                        {
+                          id: 'delete',
+                          label: 'Excluir módulo',
+                          icon: <Icon name="trash-03" size={16} />,
+                          destructive: true,
+                          disabled: !canDeleteModule(course),
+                          onSelect: () => setModuleToDelete(module),
+                        },
+                      ]}
+                    />
                   </div>
                 </div>
 

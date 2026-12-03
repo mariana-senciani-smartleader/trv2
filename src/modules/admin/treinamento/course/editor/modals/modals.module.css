@@ -329,3 +329,33 @@
   flex-direction: column;
   gap: var(--sl-spacing-md);
 }
+
+/* ── Galeria de imagens · atalhos de busca ── */
+.suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sl-spacing-xs);
+}
+
+.suggestion {
+  padding: var(--sl-spacing-xxs) var(--sl-spacing-md);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-full);
+  background: var(--sl-bg-primary);
+  color: var(--sl-text-secondary);
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  cursor: pointer;
+  transition: border-color 120ms ease, color 120ms ease, background 120ms ease;
+}
+
+.suggestion:hover {
+  border-color: var(--sl-border-primary);
+  color: var(--sl-text-primary);
+}
+
+.suggestion[data-active='true'] {
+  border-color: var(--sl-border-brand);
+  background: var(--sl-brand-50);
+  color: var(--sl-text-brand-primary);
+}

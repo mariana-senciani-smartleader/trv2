@@ -21,6 +21,11 @@ export function renameModule(course: Course, moduleId: string, name: string): Co
   return mapModule(course, moduleId, (module) => ({ ...module, name: trimmed }));
 }
 
+/** Sobe ou desce o módulo na trilha · a ordem dos módulos é a ordem do curso. */
+export function moveModule(course: Course, index: number, direction: -1 | 1): Course {
+  return { ...course, modules: moveItem(course.modules, index, direction) };
+}
+
 export function removeModule(course: Course, moduleId: string): Course {
   if (!canDeleteModule(course)) return course;
   return { ...course, modules: course.modules.filter((module) => module.id !== moduleId) };

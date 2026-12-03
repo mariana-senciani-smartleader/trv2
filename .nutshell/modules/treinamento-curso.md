@@ -519,3 +519,56 @@ nada. O botão **não aparece na pré-visualização do admin** (`mode === 'prev
 só, e duplicar 58 partículas de CSS pro curso não se justificava. Único
 consumidor anterior (`ProfileHero`) reapontado · a comemoração de 100% do
 perfil continua com os mesmos 58 confetes.
+
+## Modal do certificado · deitado, com botão primary (03/12/2026)
+
+O certificado é um documento em paisagem. No `size="lg"` (512px) ele saía em pé
+e o modal ficava com cara de tela de celular. Agora é `size="xl"` com
+`maxWidth={920}`, a largura em que a arte assume a proporção do impresso ·
+920×714 medido, razão 1,29.
+
+### Por que o `CertificateActionsBar` do DS não entra aqui
+
+O componente do `@smartleader/ui` pinta o botão de baixar com `--uc-primary`,
+a paleta legada da Universidade (laranja), e rende junto um "Compartilhar
+certificado" que, com `shareActions` vazio, abre um menu sem nenhuma opção ·
+era o segundo botão sem rótulo que aparecia na tela.
+
+Em vez de corrigir por CSS local, que a invariante 12 proíbe, a tela passou a
+montar as ações no slot `actions` do próprio `Modal`, com `Button` do DS:
+`Fechar` secundário e `Baixar certificado` primary. A barra continua em uso no
+`video-detail-modal`, onde existem ações de compartilhar de verdade.
+
+## Card de módulo · ações no More options (03/12/2026)
+
+Renomear e excluir viviam soltos no cabeçalho do card e só apareciam no hover ·
+quem não passava o mouse não sabia que existiam. Agora o cabeçalho tem três
+coisas sempre visíveis: `Material de apoio` (secondary), `Conteúdo` (**primary**,
+que é a ação principal do card) e o `DropdownMenu` do DS com `tone="solid"`.
+
+O menu segue o padrão de ação destrutiva do DS: `Editar nome do módulo`,
+`Mover para cima`, `Mover para baixo`, `{ type: 'separator' }` e
+`Excluir módulo` com `destructive: true` · rótulo vermelho, não o item inteiro.
+
+Mover módulo virou regra: `moveModule(course, index, direction)` em
+`rules/mutations.ts`, em cima do `moveItem` que a atividade já usava.
+
+As lixeiras das linhas de atividade saem vermelhas paradas, não só no hover
+(`.iconButton[data-tone='danger']`), no mesmo `--sl-text-error-primary` do item
+destrutivo do menu.
+
+## Galeria de imagens · a busca não achava "liderança" (03/12/2026)
+
+A integração Unsplash já existia (`universidade/lib/studio/unsplash.ts`): com
+`VITE_UNSPLASH_ACCESS_KEY` usa a API, sem chave filtra um catálogo curado de
+URLs do CDN. O que quebrava era acento · as tags são escritas sem acento
+("lideranca") e `hay.includes("liderança")` nunca batia. A busca mais provável
+da tela devolvia zero.
+
+Agora `normalize()` tira o acento dos dois lados (NFD + remoção de diacríticos)
+e `stem()` resolve plural simples. O catálogo foi de 12 para 24 fotos, e o modal
+mostra atalhos de tag (`SEARCH_SUGGESTIONS`) abaixo do campo, porque num
+catálogo curado a pessoa não tem como adivinhar a palavra que existe.
+
+As 12 fotos novas entram sem crédito individual (`SEM_CREDITO`) · não dá para
+inventar autor. Com a chave da API, a Unsplash devolve autor e link de verdade.

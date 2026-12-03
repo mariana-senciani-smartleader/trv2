@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Button, CertificateActionsBar, CertificatePreview, EmptyState, Icon, Modal, ModuleHeader, MultiSelect, Table } from '@smartleader/ui'
+import { Button, CertificatePreview, EmptyState, Icon, Modal, ModuleHeader, MultiSelect, Table } from '@smartleader/ui'
 import type { TableColumn } from '@smartleader/ui'
 import { getContents } from '../lib/studio/catalog-persistence'
 import { categories as catalogCategories } from '../lib/studio/catalog'
@@ -201,7 +201,18 @@ function certificateColumns(open: (content: Content) => void): TableColumn<Conte
   ]
 }
 
-/** Certificado de um curso concluído · pré-visualização + barra de ações do DS. */
+/**
+ * Certificado de um curso concluído · pré-visualização em paisagem.
+ *
+ * O modal é largo de propósito: o certificado é um documento deitado, e no
+ * `size="lg"` (512px) ele saía em pé, com cara de tela de celular.
+ *
+ * As ações vivem no rodapé do próprio Modal, com o Button do DS. O
+ * `CertificateActionsBar` do pacote não serve aqui: ele pinta o botão de
+ * baixar com a paleta legada da Universidade (`--uc-primary`, laranja) e
+ * sempre rende junto um "Compartilhar certificado" que, com `shareActions`
+ * vazio, abre um menu sem nenhuma opção.
+ */
 function CertificateModal({ content, onClose }: { content: Content | null; onClose: () => void }) {
   if (!content) return null
   const course = courseFromCatalog({ ...content, categoryIds: content.categoryIds })
@@ -210,16 +221,38 @@ function CertificateModal({ content, onClose }: { content: Content | null; onClo
     : 'Equipe de Treinamento'
 
   return (
-    <Modal open onClose={onClose} title="Certificado" subtitle={content.title} size="lg">
+    <Modal
+      open
+      onClose={onClose}
+      title="Certificado"
+      subtitle={content.title}
+      size="xl"
+      /* 920 em vez dos 720 do `xl` · é a largura em que o certificado assume a
+         proporção deitada do documento impresso. */
+      maxWidth={920}
+      maxHeight="viewport"
+      actionsType="horizontalRight"
+      actions={
+        <>
+          <Button variant="secondary" onClick={onClose}>
+            Fechar
+          </Button>
+          <Button
+            variant="primary"
+            iconLeading={<Icon name="download-01" size={16} />}
+            onClick={() => window.print()}
+          >
+            Baixar certificado
+          </Button>
+        </>
+      }
+    >
       <CertificatePreview
         recipientName="Nome do colaborador"
         programName={content.title}
         dateLabel={dateLabel(getCompletedAt(content.id))}
         signatory={signatory}
       />
-      <div style={{ marginTop: 'var(--sl-spacing-3xl)' }}>
-        <CertificateActionsBar onDownload={() => window.print()} shareActions={[]} />
-      </div>
     </Modal>
   )
 }

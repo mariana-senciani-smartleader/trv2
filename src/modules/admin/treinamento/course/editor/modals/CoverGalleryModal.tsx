@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Button, Icon, Input, Modal } from '@smartleader/ui';
 import {
+  SEARCH_SUGGESTIONS,
   hasUnsplashApiKey,
   photoToThumbnailUrl,
   searchUnsplashPhotos,
@@ -79,8 +80,25 @@ export function CoverGalleryModal({ open, onClose, onSelect }: CoverGalleryModal
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />
+        {/* Atalhos · o catálogo é curado, então vale dizer o que ele tem em vez
+            de deixar a pessoa adivinhar a palavra certa. */}
+        <div className={styles.suggestions}>
+          {SEARCH_SUGGESTIONS.map((tag) => (
+            <button
+              key={tag}
+              type="button"
+              className={styles.suggestion}
+              data-active={query.trim().toLowerCase() === tag}
+              onClick={() => setQuery(tag)}
+            >
+              {tag}
+            </button>
+          ))}
+        </div>
         {loading && <p className={styles.muted}>Buscando imagens…</p>}
-        {!loading && photos.length === 0 && <p className={styles.muted}>Nenhuma imagem encontrada para essa busca.</p>}
+        {!loading && photos.length === 0 && (
+          <p className={styles.muted}>Nenhuma imagem para “{query.trim()}”. Tente um dos atalhos acima.</p>
+        )}
         <div className={styles.gallery} role="listbox" aria-label="Imagens">
           {photos.map((photo) => (
             <button

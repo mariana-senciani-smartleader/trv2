@@ -179,6 +179,12 @@
   color: var(--sl-text-primary);
 }
 
+/* Excluir é destrutivo e diz isso parado, não só no hover · é o vermelho de
+   delete do DS, o mesmo do item destrutivo do DropdownMenu. */
+.iconButton[data-tone='danger'] {
+  color: var(--sl-text-error-primary);
+}
+
 .iconButton[data-tone='danger']:hover {
   border-color: var(--sl-border-error);
   color: var(--sl-text-error-primary);
