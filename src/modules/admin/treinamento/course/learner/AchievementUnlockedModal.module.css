@@ -1,0 +1,218 @@
+/* Mesma família da comemoração de 100% do perfil · canto mais generoso que o
+   `2xl` padrão do Modal, pelo `className` que o próprio componente expõe. */
+.modal {
+  border-radius: var(--sl-radius-3xl);
+}
+
+.title {
+  font-size: var(--sl-text-xl);
+  line-height: 30px;
+}
+
+.achievementName {
+  color: var(--sl-text-primary);
+  font-weight: var(--sl-font-semibold);
+}
+
+/* ===== Banner + emblema ===== */
+.hero {
+  position: relative;
+  /* Espaço embaixo pro emblema sobreposto não empurrar o título. */
+  padding-bottom: 56px;
+}
+
+.heroImage {
+  display: block;
+  width: 100%;
+  height: 140px;
+  border-radius: var(--sl-radius-3xl) var(--sl-radius-3xl) 0 0;
+  object-fit: cover;
+}
+
+/* × no canto superior direito, sobre o banner. */
+.close {
+  position: absolute;
+  top: var(--sl-spacing-lg);
+  right: var(--sl-spacing-lg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: var(--sl-radius-full);
+  /* Pastilha branca fixa sobre a foto · não acompanha o tema, então o ícone
+     precisa de um escuro que também não acompanhe (mesma razão do
+     `CompletionModal` do perfil). */
+  background: color-mix(in srgb, var(--sl-color-white) 85%, transparent);
+  color: var(--sl-color-text-primary);
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.close:hover {
+  background: var(--sl-color-white);
+}
+
+.badgeWrap {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* Compensa o próprio tamanho · `translateX(-50%)` sozinho não serve porque
+     a entrada também usa `transform`. */
+  margin-left: -52px;
+  width: 104px;
+  height: 104px;
+  /* Pousa com mola, vindo de dentro do banner. */
+  animation: badgeLand 0.52s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.badge {
+  /* Anel claro separando o emblema da foto · acompanha o fundo do modal. */
+  border-radius: var(--sl-radius-full);
+  box-shadow: 0 0 0 4px var(--sl-bg-primary), var(--sl-shadow-lg);
+}
+
+/* Onda que sai do emblema uma vez, no pouso. */
+.badgeRing {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--sl-radius-full);
+  border: 2px solid var(--halo, var(--sl-brand-300));
+  animation: ringOut 1s cubic-bezier(0.16, 1, 0.3, 1) 0.36s both;
+}
+
+@keyframes badgeLand {
+  0% {
+    opacity: 0;
+    transform: translateY(26px) scale(0.5);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ringOut {
+  0% {
+    opacity: 0.85;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.8);
+  }
+}
+
+/* ===== Corpo ===== */
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-lg);
+}
+
+/* Cada bloco sobe com o atraso que o TSX passa em `--delay` · entram em
+   sequência depois do emblema pousar. */
+.points,
+.market {
+  animation: riseIn 0.42s cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 0ms) both;
+}
+
+@keyframes riseIn {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.points {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sl-spacing-lg);
+  padding: var(--sl-spacing-xl);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-2xl);
+  background: var(--sl-bg-secondary);
+}
+
+.pointsValue {
+  font-family: var(--sl-font-family-display);
+  font-size: var(--sl-display-sm);
+  font-weight: var(--sl-font-bold);
+  line-height: 1;
+  color: var(--sl-brand-600);
+  /* Largura estável enquanto o número sobe · sem isso o bloco inteiro
+     tremia a cada dígito novo. */
+  font-variant-numeric: tabular-nums;
+}
+
+.pointsLabel {
+  display: flex;
+  flex-direction: column;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  line-height: 20px;
+  color: var(--sl-text-secondary);
+  text-align: left;
+}
+
+.pointsTotal {
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-regular);
+  color: var(--sl-text-quaternary);
+}
+
+.market {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+  margin: 0;
+  padding: var(--sl-spacing-lg) var(--sl-spacing-xl);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+  background: var(--sl-bg-primary);
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-sm);
+  line-height: 20px;
+  color: var(--sl-text-secondary);
+  text-align: left;
+}
+
+.market strong {
+  color: var(--sl-text-primary);
+  font-weight: var(--sl-font-semibold);
+}
+
+.marketIcon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--sl-radius-full);
+  background: var(--sl-brand-50);
+  color: var(--sl-brand-600);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .badgeWrap,
+  .points,
+  .market {
+    animation: none;
+  }
+
+  .badgeRing {
+    display: none;
+  }
+}

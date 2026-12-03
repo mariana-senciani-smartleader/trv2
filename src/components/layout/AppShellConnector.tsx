@@ -45,6 +45,8 @@ import { useSidebarVariant } from '../../hooks/useSidebarVariant';
 import { useTheme } from '../../hooks/useTheme';
 import { useTopMenuCustom } from '../../hooks/useTopMenuCustom';
 import { NOTIF_DATA, buildDefaultNotifState } from '../../config/notifications';
+import { usePrototypeToggle } from '../../modules/admin/treinamento/course/prototype/usePrototypeToggle';
+import { PrototypeStatePill } from '../../modules/admin/treinamento/course/prototype/PrototypeStatePill';
 
 const ROLE_LABELS = {
   admin: 'Admin',
@@ -103,6 +105,9 @@ export default function AppShellConnector({
   const hideSideMenu = /^\/studio\/(create(?:-academy)?|preview\/[^/]+|academy\/[^/]+)\/?$/.test(pathname);
   const { open: openSia } = useSiaActions();
   const { currentProfile } = useProfile();
+  /* Estado do protótipo do Treinamento (admin: vazio/preenchido; colaborador:
+     não respondido/respondido) · selo ao lado do sininho. */
+  const prototypeToggle = usePrototypeToggle(currentProfile);
   const navigate = useNavigate();
   const { isOpen: notifOpen, close: closeNotif } = useNotificationCentral();
   const { language, setLanguage } = useLanguage();
@@ -247,6 +252,15 @@ export default function AppShellConnector({
       onClick: () => setAccountModalOpen(true),
     },
     onSiaClick: siaEnabled ? openSia : undefined,
+    /* `leftAction` é o botão do TopMenu logo antes do sininho · hoje carrega o
+       selo de estado do protótipo (ver usePrototypeToggle). */
+    leftAction: prototypeToggle
+      ? {
+          icon: <PrototypeStatePill fill={prototypeToggle.fill} label={prototypeToggle.label} />,
+          ariaLabel: prototypeToggle.ariaLabel,
+          onClick: prototypeToggle.toggle,
+        }
+      : undefined,
     /* O gatilho do seletor de componente NÃO mora aqui.
 
        Morou: era o `leftAction` do TopMenu. O backdrop de qualquer modal

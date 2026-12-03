@@ -215,6 +215,8 @@ export function UniversityCategories({
             : 'Nova categoria'
         }
         size="md"
+        /* O corpo é que rola · a barra não sai pra fora do cartão. */
+        maxHeight="viewport"
         actions={
           <>
             <Button variant="secondary" onClick={() => setForm(null)}>

@@ -328,9 +328,12 @@
   --sl-warning-50: #fffaeb;
   --sl-warning-100: #fef0c7;
 
+  --sl-text-error-primary: #d92d20;
+
   --sl-success-25: #f6fef9;
   --sl-success-50: #ecfdf3;
   --sl-success-100: #dcfae6;
+  --sl-success-200: #abefc6;
 
   --sl-gray-25: #fdfdfd;
   --sl-gray-50: #fafafa;

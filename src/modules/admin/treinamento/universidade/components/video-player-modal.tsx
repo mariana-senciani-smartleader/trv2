@@ -15,6 +15,10 @@ interface VideoPlayerModalProps {
   onClose: () => void
   onNextEpisode?: () => void
   onPlayEpisode?: (episode: Episode) => void
+  /** Disparado uma vez quando o vídeo chega ao fim (atividade de vídeo do curso). */
+  onComplete?: () => void
+  /** "Bloquear avanço do vídeo" · desliga o arraste da linha do tempo. */
+  lockSeek?: boolean
 }
 
 export function VideoPlayerModal({
@@ -23,6 +27,8 @@ export function VideoPlayerModal({
   onClose,
   onNextEpisode,
   onPlayEpisode,
+  onComplete,
+  lockSeek = false,
 }: VideoPlayerModalProps) {
   const [phase, setPhase] = useState<PlayerPhase>("playing")
   const [progress, setProgress] = useState(0)
@@ -47,6 +53,16 @@ export function VideoPlayerModal({
       if (timerRef.current) clearInterval(timerRef.current)
     }
   }, [episode, resetState])
+
+  /* Avisa quem abriu o player quando o vídeo termina · ref pra não reagir a
+     um callback novo a cada render do pai. */
+  const onCompleteRef = useRef(onComplete)
+  useEffect(() => {
+    onCompleteRef.current = onComplete
+  }, [onComplete])
+  useEffect(() => {
+    if (phase === "completed") onCompleteRef.current?.()
+  }, [phase])
 
   // Simulate playback progress
   useEffect(() => {
@@ -102,7 +118,7 @@ export function VideoPlayerModal({
         episodeNumberLabel={`E${episode.number}`}
         posterSrc={posterSrc}
         progress={progress}
-        onSeek={setProgress}
+        onSeek={lockSeek ? undefined : setProgress}
         isPlaying={isPlaying}
         onPlayingChange={setIsPlaying}
         muted={isMuted}
@@ -116,6 +132,11 @@ export function VideoPlayerModal({
         episodeCount={allEpisodes.length}
         onNext={onNextEpisode}
         learningSummary={episode.learningSummary}
+        /* Sem a pílula de estágio, a barra fina do topo e o X · dentro do curso
+           o player fica limpo; quem fecha é o Esc. */
+        showKnowledgeStage={false}
+        showTopProgress={false}
+        showCloseButton={false}
         ariaLabel={`Reproduzindo: ${episode.title}`}
       />
 

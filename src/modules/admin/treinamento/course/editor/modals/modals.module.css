@@ -1,0 +1,331 @@
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xl);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--sl-spacing-lg);
+}
+
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+
+.muted {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  line-height: 20px;
+  color: var(--sl-text-tertiary);
+}
+
+.note {
+  margin: 0;
+  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-bg-secondary);
+  font-size: var(--sl-text-sm);
+  line-height: 20px;
+  color: var(--sl-text-tertiary);
+}
+
+.sectionLabel {
+  margin: 0;
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-semibold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--sl-text-quaternary);
+}
+
+/* ── Galeria de capa ── */
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: var(--sl-spacing-lg);
+  max-height: 360px;
+  overflow: auto;
+}
+
+.galleryTile {
+  aspect-ratio: 4 / 3;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid transparent;
+  border-radius: var(--sl-radius-lg);
+  background: var(--sl-bg-secondary);
+  cursor: pointer;
+}
+
+.galleryTile img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.galleryTile[aria-selected='true'] {
+  border-color: var(--sl-border-brand);
+}
+
+.galleryTile:focus-visible {
+  outline: 2px solid var(--sl-border-brand);
+  outline-offset: 2px;
+}
+
+/* ── Grade de tipos de atividade ── */
+.typeGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+}
+
+.typeGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--sl-spacing-lg);
+}
+
+.typeCard {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sl-spacing-lg);
+  padding: var(--sl-spacing-lg) var(--sl-spacing-xl);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+  background: var(--sl-bg-primary);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.typeCard:hover {
+  border-color: var(--sl-border-brand);
+  background: var(--sl-bg-secondary);
+}
+
+.typeCard:focus-visible {
+  outline: 2px solid var(--sl-border-brand);
+  outline-offset: 2px;
+}
+
+.typeText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xxs);
+}
+
+.typeLabel {
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.typeDescription {
+  font-size: var(--sl-text-xs);
+  line-height: 18px;
+  color: var(--sl-text-tertiary);
+}
+
+/* ── Quiz ── */
+.question {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-lg);
+  padding: var(--sl-spacing-xl);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-lg);
+  background: var(--sl-bg-secondary);
+}
+
+.questionHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-spacing-md);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-secondary);
+}
+
+.answer {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+}
+
+.answerMark {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.iconButton {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-bg-primary);
+  color: var(--sl-text-tertiary);
+  cursor: pointer;
+}
+
+.iconButton:hover {
+  color: var(--sl-text-error-primary);
+  border-color: var(--sl-border-error);
+}
+
+.iconButton:focus-visible {
+  outline: 2px solid var(--sl-border-brand);
+  outline-offset: 2px;
+}
+
+.iconButton:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ── Emblemas ── */
+
+/* Cadastro à esquerda, catálogo à direita · o modal precisa ser mais largo que
+   alto, senão a grade de oito emblemas vira uma coluna de celular. */
+.achievementLayout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--sl-spacing-3xl);
+}
+
+/* Flex com base em px em vez de media query · quem decide se as colunas cabem
+   é a largura do modal, e media query mede a janela, que aqui não diz nada. */
+.achievementForm {
+  flex: 1 1 280px;
+  max-width: 320px;
+}
+
+.badgeCatalog {
+  display: flex;
+  flex: 3 1 340px;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+  min-width: 0;
+}
+
+.achievementPreview {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+  padding: var(--sl-spacing-lg);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+  background: var(--sl-bg-secondary);
+}
+
+.achievementPreviewText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xxs);
+  min-width: 0;
+}
+
+.badgeGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: var(--sl-spacing-md);
+}
+
+.badgeOption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+  padding: var(--sl-spacing-lg) var(--sl-spacing-md);
+  border: 1.5px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+  background: var(--sl-bg-primary);
+  text-align: center;
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.badgeOption:hover {
+  border-color: var(--sl-border-brand);
+}
+
+.badgeOption:focus-visible {
+  outline: 2px solid var(--sl-border-brand);
+  outline-offset: 2px;
+}
+
+.badgeOption[aria-checked='true'] {
+  border-color: var(--sl-border-brand);
+  background: var(--sl-bg-secondary);
+}
+
+.badgeName {
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.badgeChallenge {
+  font-size: var(--sl-text-xs);
+  line-height: 16px;
+  color: var(--sl-text-tertiary);
+}
+
+.badgeOption:focus-visible {
+  outline: 2px solid var(--sl-border-brand);
+  outline-offset: 2px;
+}
+
+/* ── Listas com seleção ── */
+.pickList {
+  display: flex;
+  flex-direction: column;
+  max-height: 320px;
+  overflow: auto;
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-lg);
+}
+
+.pickRow {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
+  border-bottom: 1px solid var(--sl-border-secondary);
+}
+
+.pickRow:last-child {
+  border-bottom: 0;
+}
+
+.pickMeta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-primary);
+}
+
+.pickMeta small {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+}
+
+.fileList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+}

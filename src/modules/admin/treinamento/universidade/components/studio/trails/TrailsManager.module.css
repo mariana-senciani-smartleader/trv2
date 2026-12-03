@@ -1,8 +1,12 @@
 /* Layout only · cores/estilo vêm dos tokens do DS. Sem Tailwind, sem hex. */
 
+/* Acompanha o container, como o catálogo de conteúdos · sem teto, e o ponto de
+   quebra medido na GRADE (`container-type`) e não na janela: a tela vive dentro
+   da casca (menu de 95px + margens do painel) e também dentro do modal da
+   biblioteca · ver `.nutshell/patterns/editor-preview.md`. */
 .wrap {
-  max-width: 1280px;
-  margin: 0 auto;
+  container-type: inline-size;
+  min-width: 0;
 }
 
 /* Dentro do modal da biblioteca · o scroll lateral vive no `.body` do dialog. */
@@ -54,7 +58,11 @@
 .collectionTabs button:focus-visible, .visibilityButton:focus-visible { outline: 2px solid var(--sl-brand-400); outline-offset: 2px; }
 .visibilityButton { display: inline-flex; align-items: center; gap: var(--sl-spacing-sm); border: 1px solid var(--sl-border-secondary); border-radius: var(--sl-radius-md); background: transparent; color: var(--sl-text-secondary); padding: var(--sl-spacing-sm); cursor: pointer; font-size: var(--sl-text-xs); white-space: nowrap; }
 
-@media (max-width: 640px) {
+/* 420px = busca (160) + nível (200, o que o select pede sem truncar) + gap +
+   padding lateral · abaixo disso os dois filtros não cabem lado a lado.
+   São só dois campos aqui, então não precisa do passo intermediário que o
+   catálogo de conteúdos tem. */
+@container (width < 420px) {
   .toolbar { flex-wrap: wrap; }
   .filters { grid-template-columns: 1fr; }
 }

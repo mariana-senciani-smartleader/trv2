@@ -214,6 +214,10 @@ export function resolveUcSubNavFromPath(pathname: string, search = ''): string {
   if (pathname === '/studio/trilhas' || pathname === '/studio/trilhas/') {
     return 'trilhas';
   }
+  /* Editor de curso · abre a partir de Conteúdos, então o menu segue nele. */
+  if (/^\/studio\/course\/[^/]+\/?$/.test(pathname)) {
+    return 'tr-conteudos';
+  }
   const tab = params.get('tab');
   if (tab === 'trilhas') return 'trilhas';
   if (tab === 'avaliacoes') return params.get('sub') === 'eficacia' ? 'tr-eficacia' : 'tr-reacao';

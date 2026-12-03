@@ -1,0 +1,248 @@
+/* Animações dos emblemas · a cor vem do SVG (ilustração com paleta própria,
+   ver AchievementBadge.tsx). Tudo para em prefers-reduced-motion. */
+
+.badge {
+  display: block;
+  overflow: visible;
+}
+
+/* Halo pulsando · dá o "tem algo acontecendo aqui" do emblema. */
+.halo {
+  transform-origin: 36px 36px;
+  animation: halo 2.6s ease-in-out infinite;
+}
+
+@keyframes halo {
+  0%,
+  100% {
+    transform: scale(0.92);
+    opacity: 0.25;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 0.5;
+  }
+}
+
+/* Foguete subindo. */
+.rise {
+  animation: rise 2.2s ease-in-out infinite;
+}
+
+@keyframes rise {
+  0%,
+  100% {
+    transform: translateY(2px);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+.flame {
+  transform-origin: 36px 46px;
+  animation: flame 0.45s ease-in-out infinite alternate;
+}
+
+@keyframes flame {
+  from {
+    transform: scaleY(0.75);
+    opacity: 0.85;
+  }
+  to {
+    transform: scaleY(1.2);
+    opacity: 1;
+  }
+}
+
+/* Brilho atravessando o troféu. */
+.shine {
+  transform-origin: 36px 32px;
+  animation: shine 2.8s ease-in-out infinite;
+}
+
+@keyframes shine {
+  0%,
+  65%,
+  100% {
+    transform: scale(0.6) translate(6px, 4px);
+    opacity: 0;
+  }
+  80% {
+    transform: scale(1) translate(0, 0);
+    opacity: 1;
+  }
+}
+
+/* Estrela batendo. */
+.beat {
+  transform-origin: 36px 36px;
+  animation: beat 1.9s ease-in-out infinite;
+}
+
+@keyframes beat {
+  0%,
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+  45% {
+    transform: scale(1.09) rotate(-4deg);
+  }
+}
+
+/* Chama tremulando. */
+.flicker {
+  transform-origin: 36px 50px;
+  animation: flicker 1.1s ease-in-out infinite;
+}
+
+@keyframes flicker {
+  0%,
+  100% {
+    transform: scale(1, 1) translateX(0);
+  }
+  30% {
+    transform: scale(0.96, 1.06) translateX(-1px);
+  }
+  65% {
+    transform: scale(1.04, 0.96) translateX(1px);
+  }
+}
+
+/* Dardo acertando o alvo. */
+.strike {
+  animation: strike 3s cubic-bezier(0.3, 0, 0.2, 1) infinite;
+}
+
+@keyframes strike {
+  0%,
+  100% {
+    transform: translate(10px, -10px);
+    opacity: 0;
+  }
+  22% {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+  85% {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+}
+
+/* Lâmpada acendendo. */
+.glow {
+  transform-origin: 36px 32px;
+  animation: glow 2.4s ease-in-out infinite;
+}
+
+@keyframes glow {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.1);
+  }
+}
+
+/* Reflexo varrendo o escudo. */
+.sweep {
+  animation: sweep 3.2s ease-in-out infinite;
+}
+
+@keyframes sweep {
+  0%,
+  60%,
+  100% {
+    transform: translateX(-26px);
+    opacity: 0;
+  }
+  70% {
+    opacity: 0.9;
+  }
+  85% {
+    transform: translateX(34px);
+    opacity: 0;
+  }
+}
+
+/* Joias da coroa piscando em tempos diferentes. */
+.twinkle circle {
+  transform-origin: center;
+  animation: twinkle 1.8s ease-in-out infinite;
+}
+
+.delay1 {
+  animation-delay: 0.3s;
+}
+
+.delay2 {
+  animation-delay: 0.6s;
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* Faíscas em volta do medalhão. */
+.sparkles circle {
+  transform-origin: center;
+  animation: spark 2.4s ease-in-out infinite;
+}
+
+.sparkA {
+  animation-delay: 0s;
+}
+
+.sparkB {
+  animation-delay: 0.5s;
+}
+
+.sparkC {
+  animation-delay: 1.1s;
+}
+
+@keyframes spark {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  40% {
+    opacity: 0.95;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .halo,
+  .rise,
+  .flame,
+  .shine,
+  .beat,
+  .flicker,
+  .strike,
+  .glow,
+  .sweep,
+  .twinkle circle,
+  .sparkles circle {
+    animation: none;
+  }
+
+  /* Sem animação, o que depende dela precisa aparecer parado. */
+  .strike,
+  .shine,
+  .sparkles circle {
+    opacity: 1;
+    transform: none;
+  }
+}

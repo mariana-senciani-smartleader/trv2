@@ -1,7 +1,7 @@
 
 import { useState, useCallback, useEffect, useMemo, Suspense } from "react"
 import Image from "next/image"
-import { useSearchParams } from "next/navigation"
+import { usePathname, useSearchParams } from "next/navigation"
 import { HeroSection } from "@/components/hero-section"
 import { UniversityLanding } from "@/components/university-landing"
 import { StudentHistoryPage } from "@/components/student-history-page"
@@ -16,10 +16,64 @@ import { SEARCH_MODAL_OPEN_EVENT, OPEN_CALENDAR_PAGE_EVENT } from "@/lib/search-
 import { academies } from "@/lib/academy-data"
 import type { Academy, Company } from "@/lib/academy-data"
 import type { AppNavId } from "@/lib/app-nav"
-import { loadPublishedAcademy, UNIVERSITY_ID } from "@/lib/studio/studio-persistence"
+import { loadPublishedAcademy, loadUniversity, UNIVERSITY_ID } from "@/lib/studio/studio-persistence"
 import { getAcademyLibrary } from "@/lib/studio/academy-library"
 import { useStudioDataVersion } from "@/lib/studio/studio-events"
 import { ConfiguredPageContent } from "@/components/configured-page-content"
+import { CollaboratorTrainingPage } from "@/components/collaborator-training-page"
+import { defaultUniversityCategories } from "@/lib/studio/university-categories"
+import { getContents } from "@/lib/studio/catalog-persistence"
+import { withCategoryMembers } from "../../course/rules/catalog"
+import { useCourseStoreVersion } from "../../course/data/courseStore"
+import { UNIVERSITY_ENABLED } from "../../../../../config/features"
+
+/**
+ * Conteúdos do colaborador força modo claro (pedido Mariana · 01/12/2026),
+ * independente do tema escuro padrão do módulo. São os mesmos tokens shadcn do
+ * `globals.css`, só que com valores claros · aplicados inline no root do módulo
+ * para o catálogo inteiro (fundo, cards, textos) virar claro. Primary é o azul
+ * Smartleader (`#2e90fa`), não o laranja legado da Universidade.
+ */
+const CONTENTS_LIGHT_THEME: Record<string, string> = {
+  "--background": "210 20% 98%",
+  "--foreground": "222 22% 16%",
+  "--card": "0 0% 100%",
+  "--card-foreground": "222 22% 16%",
+  "--popover": "0 0% 100%",
+  "--popover-foreground": "222 22% 16%",
+  "--primary": "212 90% 58%",
+  "--primary-foreground": "0 0% 100%",
+  "--secondary": "210 20% 95%",
+  "--secondary-foreground": "222 15% 30%",
+  "--muted": "210 20% 95%",
+  "--muted-foreground": "220 9% 46%",
+  "--accent": "210 20% 93%",
+  "--accent-foreground": "222 22% 16%",
+  "--border": "220 16% 90%",
+  "--input": "220 16% 90%",
+  "--ring": "212 90% 58%",
+}
+
+/** Treinamento → Conteúdos (`/training/contents`) · catálogo de cursos do colaborador. */
+function isContentsCatalogPath(pathname: string): boolean {
+  /* Com a Universidade Corporativa desligada (src/config/features.ts), todo o
+     Treinamento do colaborador abre no catálogo de cursos. */
+  if (!UNIVERSITY_ENABLED) return true
+  return /^\/training\/contents\/?$/.test(pathname)
+}
+
+/**
+ * Catálogo de cursos · as mesmas fileiras por categoria da Universidade
+ * publicada (`UniversityCatalogGroups`), com as categorias do admin ou as
+ * padrão. Um curso publicado no editor entra pela categoria que carrega.
+ */
+function ContentsCatalog() {
+  useCourseStoreVersion()
+  const published = loadPublishedAcademy(UNIVERSITY_ID)
+  const saved = published?.config.landing?.adminCategories ?? loadUniversity()?.config.landing?.adminCategories
+  const categories = withCategoryMembers(saved ?? defaultUniversityCategories(), getContents())
+  return <CollaboratorTrainingPage categories={categories} />
+}
 
 function AcademyUrlSync({ onSync }: { onSync: (academy: Academy) => void }) {
   const searchParams = useSearchParams()
@@ -41,6 +95,7 @@ function PageContent() {
   // ficaram sem caller mas seguem declarados pra preservar o resto da logica
   // intacta · ESLint/TS estao com noUnusedLocals=false neste modulo.
   const [selectedAcademy, setSelectedAcademy] = useState<Academy | null>(null)
+  const isContentsCatalog = isContentsCatalogPath(usePathname())
   const publishedUniversity = loadPublishedAcademy(UNIVERSITY_ID)
   const publishedAcademy = selectedAcademy ? loadPublishedAcademy(selectedAcademy.slug) : null
   const [selectedCompany] = useState<Company | null>(null)
@@ -721,6 +776,7 @@ function PageContent() {
       className="universidade-root bg-background"
       style={{
         ...inlineVars,
+        ...(isContentsCatalog ? CONTENTS_LIGHT_THEME : {}),
         /* Cancela os 32px (var(--sl-spacing-4xl)) de padding do `_content` do
            AppShell pra Universidade ocupar o slot edge-to-edge. Mesma tecnica
            usada pelo ModuleHeader do sml-ui · NAO usar `w-full` aqui (Tailwind
@@ -744,6 +800,8 @@ function PageContent() {
         <AdminCanvas>
           {selectedAcademy ? (
             publishedAcademy ? <ConfiguredPageContent page={publishedAcademy} mode="published" /> : publishedUniversity ? <p>Esta academia não está disponível.</p> : <HeroSection academy={selectedAcademy} company={selectedCompany} isVivaraLight={selectedCompany?.theme === "vivara" && lightMode} companyTheme={selectedCompany?.theme} />
+          ) : isContentsCatalog ? (
+            <ContentsCatalog />
           ) : activeNavId === "history" ? (
             <StudentHistoryPage onExploreAcademy={() => handleNavChange("home")} />
           ) : activeNavId === "calendar" ? (

@@ -250,6 +250,8 @@ export function UniversityOperations({
         subtitle="Oferta de aprendizagem para um grupo de pessoas. Dados demonstrativos."
         onClose={() => setForm(null)}
         size="lg"
+        /* Formulário longo · header e ações fixos, o corpo é que rola. */
+        maxHeight="viewport"
         actions={
           <>
             <Button variant="secondary" onClick={() => setForm(null)}>

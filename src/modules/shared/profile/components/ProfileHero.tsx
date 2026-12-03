@@ -5,7 +5,7 @@ import { PROFILE_TABS } from '../data/mockProfile';
 
 /** Aba que recebe a contagem de pendências. */
 const PENDING_TAB = 'Perfil';
-import CompletionConfetti from './completion/CompletionConfetti';
+import Confetti from '../../../../components/feedback/Confetti/Confetti';
 import ProfileCompleteBadge from './completion/ProfileCompleteBadge';
 import styles from './ProfileHero.module.css';
 
@@ -47,7 +47,7 @@ export function ProfileHero({
   return (
     <section className={styles.hero}>
       <div className={styles.cover} style={{ backgroundImage: `url(${profile.coverUrl})` }}>
-        {celebrating && <CompletionConfetti />}
+        {celebrating && <Confetti />}
 
         <div className={styles.coverAction}>
           <Button

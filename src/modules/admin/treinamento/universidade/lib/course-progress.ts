@@ -5,6 +5,7 @@
 
 const STORAGE_KEY = "smartleader-course-progress"
 const FILTER_STORAGE_KEY = "smartleader-course-filter"
+const COMPLETED_AT_KEY = "smartleader-course-completed-at"
 
 export type ProgressFilter = "all" | "in_progress" | "not_started"
 
@@ -28,8 +29,17 @@ export function setProgress(academyId: string, percent: number): void {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
     const map = (raw ? JSON.parse(raw) : {}) as Record<string, number>
-    map[academyId] = Math.min(100, Math.max(0, percent))
+    const next = Math.min(100, Math.max(0, percent))
+    map[academyId] = next
     localStorage.setItem(STORAGE_KEY, JSON.stringify(map))
+    /* A data de conclusão é a do momento em que o curso fecha · é o que a aba
+       "Meus certificados" mostra. Só grava na primeira vez. */
+    if (next === 100 && !getCompletedAt(academyId)) {
+      const rawDates = localStorage.getItem(COMPLETED_AT_KEY)
+      const dates = (rawDates ? JSON.parse(rawDates) : {}) as Record<string, string>
+      dates[academyId] = new Date().toISOString()
+      localStorage.setItem(COMPLETED_AT_KEY, JSON.stringify(dates))
+    }
   } catch {
     // ignore
   }
@@ -44,13 +54,36 @@ export function getAllProgress(academyIds: string[]): Record<string, number> {
   return map
 }
 
-/** Seed inicial para demo: alguns concluídos, alguns em andamento, maioria não começados. */
+/**
+ * Seed da demo · só estes três cursos nascem com progresso. Antes o seed vinha
+ * de um hash do id, então curso nenhum começado aparecia como concluído e o
+ * conjunto mudava sem motivo. Quem não está aqui começa em 0 · não iniciado.
+ */
+const SEED_PROGRESS: Record<string, number> = {
+  "1": 30, // Liderança que Inspira
+  "3": 50, // Gestão por Competências
+  "5": 100, // Cultura e Propósito Organizacional
+}
+
+/** Data de conclusão dos cursos que já nascem concluídos (certificado emitido). */
+const SEED_COMPLETED_AT: Record<string, string> = {
+  "5": "2026-11-14T12:00:00.000Z",
+}
+
 function getSeedProgress(academyId: string): number {
-  const hash = academyId.split("").reduce((acc, c) => acc + c.charCodeAt(0), 0)
-  const mod = hash % 10
-  if (mod === 0) return 100
-  if (mod <= 3) return (hash % 70) + 10
-  return 0
+  return SEED_PROGRESS[academyId] ?? 0
+}
+
+/** ISO da conclusão, ou `null` se o curso ainda não foi concluído. */
+export function getCompletedAt(academyId: string): string | null {
+  if (typeof window === "undefined") return SEED_COMPLETED_AT[academyId] ?? null
+  try {
+    const raw = localStorage.getItem(COMPLETED_AT_KEY)
+    const map = (raw ? JSON.parse(raw) : {}) as Record<string, string>
+    return map[academyId] ?? SEED_COMPLETED_AT[academyId] ?? null
+  } catch {
+    return SEED_COMPLETED_AT[academyId] ?? null
+  }
 }
 
 export function getProgressFilter(): ProgressFilter {

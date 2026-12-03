@@ -1,0 +1,90 @@
+.shell {
+  position: fixed;
+  inset: 0;
+  /* Mesma camada do shell de detalhe do DS que este substitui · os modais do
+     DS (conclusão de atividade) continuam abrindo por cima. */
+  z-index: 100;
+  overflow-y: auto;
+  background: var(--sl-bg-primary);
+  color: var(--sl-text-primary);
+  font-family: var(--sl-font-family-body);
+  animation: shellIn 240ms ease-out;
+}
+
+@keyframes shellIn {
+  from {
+    opacity: 0;
+  }
+}
+
+.close {
+  position: fixed;
+  top: var(--sl-spacing-xl);
+  right: var(--sl-spacing-3xl);
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-bg-primary);
+  color: var(--sl-text-tertiary);
+  box-shadow: var(--sl-shadow-xs);
+  cursor: pointer;
+  transition: color 120ms ease, border-color 120ms ease;
+}
+
+.close:hover {
+  border-color: var(--sl-border-primary);
+  color: var(--sl-text-primary);
+}
+
+.close:focus-visible {
+  outline: 2px solid var(--sl-border-brand);
+  outline-offset: 2px;
+}
+
+.layout {
+  display: grid;
+  /* Coluna lateral fixa (progresso + módulos) · geometria da tela. */
+  grid-template-columns: minmax(0, 1fr) 360px;
+  align-items: start;
+  gap: var(--sl-spacing-4xl);
+  max-width: var(--sl-container-max-width);
+  margin: 0 auto;
+  /* Topo de 64px · o X termina em 52 (16 do topo + 36 de altura), então sobram
+     12px de folga entre ele e o card de progresso. Com 48 os dois se tocavam. */
+  padding: var(--sl-spacing-7xl) var(--sl-spacing-4xl) var(--sl-spacing-6xl);
+}
+
+.main {
+  min-width: 0;
+}
+
+.sidebar {
+  position: sticky;
+  top: var(--sl-spacing-7xl);
+}
+
+@media (max-width: 1024px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    padding-right: var(--sl-spacing-xl);
+    padding-left: var(--sl-spacing-xl);
+  }
+
+  /* No celular o progresso vem antes do conteúdo, como no shell anterior. */
+  .sidebar {
+    position: static;
+    order: -1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shell {
+    animation: none;
+  }
+}

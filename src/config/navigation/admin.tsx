@@ -1,5 +1,6 @@
 import { Icon } from '@smartleader/ui';
 import type { NavigationConfig } from './types';
+import { UNIVERSITY_ENABLED } from '../features';
 
 export const adminNav: NavigationConfig = {
   mainNavItems: [
@@ -75,7 +76,7 @@ export const adminNav: NavigationConfig = {
       ],
     },
     {
-      id: 'treinamento', label: 'Universidade', icon: <Icon name="graduation-hat-01" variant="single" strokeWidth={1.5} />,
+      id: 'treinamento', label: UNIVERSITY_ENABLED ? 'Universidade' : 'Treinamento', icon: <Icon name="graduation-hat-01" variant="single" strokeWidth={1.5} />,
       subMenu: [
         {
           id: 'resultados-tr', label: 'Resultados',
@@ -84,7 +85,8 @@ export const adminNav: NavigationConfig = {
             { id: 'tr-relatorios', label: 'Relatórios' },
           ],
         },
-        { id: 'uc-academias', label: 'Academias' },
+        /* Itens da Universidade Corporativa · desligados no protótipo (src/config/features.ts). */
+        ...(UNIVERSITY_ENABLED ? [{ id: 'uc-academias', label: 'Academias' }] : []),
         { id: 'turmas-group', label: 'Turmas', children: [
           { id: 'turmas', label: 'Turmas' },
           { id: 'tr-turmas-validacoes', label: 'Validações' },
@@ -106,9 +108,13 @@ export const adminNav: NavigationConfig = {
           ],
         },
         { id: 'facilitador', label: 'Facilitador', badge: 'Novo' },
-        { id: 'uc-universidade', label: 'Universidade' },
-        { id: 'uc-configuracoes', label: 'Configurações' },
-        { id: 'uc-acesso', label: 'Acesso à universidade' },
+        ...(UNIVERSITY_ENABLED
+          ? [
+              { id: 'uc-universidade', label: 'Universidade' },
+              { id: 'uc-configuracoes', label: 'Configurações' },
+              { id: 'uc-acesso', label: 'Acesso à universidade' },
+            ]
+          : []),
       ],
     },
     { id: 'pesquisas', label: 'Pesquisas', icon: <Icon name="clipboard-check" variant="single" strokeWidth={1.5} /> },

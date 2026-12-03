@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import styles from './CompletionConfetti.module.css';
+import styles from './Confetti.module.css';
 
 /** Cores fixas: confete é celebração, não segue tema. */
 const COLORS = ['#1570ef', '#17b26a', '#f79009', '#ef6820', '#7a5af8', '#ec4899'];
@@ -71,13 +71,16 @@ const PIECES: Piece[] = [
 ];
 
 /**
- * Confete sobre a tela inteira · dispara uma única vez, na virada pra 100%.
- * Quem controla a duração é quem renderiza (desmonta depois de ~2s).
+ * Confete sobre a tela inteira · dispara uma única vez, enquanto estiver
+ * montado. Quem controla a duração é quem renderiza (desmonta depois de ~2s).
  *
  * Chuva de cima + duas bombas laterais saindo em diagonal. Puro CSS, sem canvas
  * nem dependência nova · o protótipo não justifica uma lib de partículas.
+ *
+ * Nasceu na comemoração de 100% do perfil (PR #87) e saiu de lá quando o marco
+ * de conquista do curso pediu a mesma chuva · não tem nada de um módulo só.
  */
-export function CompletionConfetti() {
+export function Confetti() {
   return (
     <div className={styles.layer} aria-hidden="true">
       {PIECES.map((p) => (
@@ -87,4 +90,4 @@ export function CompletionConfetti() {
   );
 }
 
-export default CompletionConfetti;
+export default Confetti;

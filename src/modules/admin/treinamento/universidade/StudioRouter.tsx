@@ -10,6 +10,8 @@ import StudioTrailsPage from './app/studio/trilhas/page';
 import AcademyCanvasPage from './app/studio/academy/[id]/page';
 import AcademyAnalyticsPage from './app/studio/academy/[id]/analytics/page';
 import StudioPreviewPage from './app/studio/preview/[id]/page';
+import CourseEditorPage from '../course/editor/CourseEditorPage';
+import { isCourseEditorPath } from '../course/routes';
 import { useNavigation } from '../../../../hooks/useNavigation';
 
 function matchStudioRoute(pathname: string): string {
@@ -22,6 +24,8 @@ function matchStudioRoute(pathname: string): string {
   if (/^\/studio\/academy\/[^/]+\/analytics\/?$/.test(pathname)) return 'analytics';
   if (/^\/studio\/academy\/[^/]+\/?$/.test(pathname)) return 'academy';
   if (/^\/studio\/preview\/[^/]+\/?$/.test(pathname)) return 'preview';
+  /* Editor de curso · aberto pela lista de Conteúdos. */
+  if (isCourseEditorPath(pathname)) return 'course';
   return 'unknown';
 }
 
@@ -73,6 +77,9 @@ export default function StudioRouter() {
       break;
     case 'preview':
       page = <StudioPreviewPage />;
+      break;
+    case 'course':
+      page = <CourseEditorPage />;
       break;
     default:
       page = null;

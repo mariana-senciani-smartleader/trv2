@@ -129,6 +129,21 @@ A pergunta que separa: *"esse número descreve espaço, cor, raio ou texto do
 sistema, ou descreve a geometria desta peça?"* O primeiro tem token. O segundo
 tem motivo, e o motivo vai no comentário.
 
+## Sombra · a escala vem do pacote, não deste arquivo
+
+`--sl-shadow-xs/sm/md/lg/xl/2xl/3xl/focus/none` são definidos em
+`@smartleader/ui-tokens` (`legacy-tokens.css` para o claro, `tokens.css` para o
+escuro, ambos importados no `src/main.tsx`), e **não** em `src/styles/tokens.css`.
+
+Vale o aviso porque é fácil concluir o contrário: `grep` em
+`node_modules/@smartleader/ui` encontra os tokens sendo **usados**
+(`box-shadow: var(--sl-shadow-sm)`) e nunca definidos · a definição mora no
+pacote vizinho. Em 01/12/2026 essa leitura levou a redefinir a escala inteira no
+Nutshell; o valor computado no navegador denunciou (`--sl-shadow-sm` resolvia
+para um valor que ninguém tinha escrito aqui), e a duplicata foi removida.
+**Sombra se confere no computed style, não no grep**: token redefinido não dá
+erro, só perde na cascata em silêncio.
+
 ## Regras
 
 - **NUNCA** hardcode cores, spacing, font-sizes ou radius em componentes. Usar sempre `var(--sl-*)`.

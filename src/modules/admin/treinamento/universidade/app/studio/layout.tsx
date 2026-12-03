@@ -2,10 +2,13 @@
    do Nutshell vazar embaixo (overflow no `_content` pai). */
 
 import { usePathname } from 'next/navigation'
+import { isCourseEditorPath } from '../../../course/routes'
 
 export default function StudioLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
-  if (pathname === '/studio' || pathname === '/studio/' || pathname.startsWith('/studio/conteudos') || /^\/studio\/academy\/[^/]+\/analytics\/?$/.test(pathname)) {
+  /* Gestão e editor de curso seguem o tema do app (tokens do DS) · só os
+     editores visuais da universidade/academias usam o shell escuro abaixo. */
+  if (pathname === '/studio' || pathname === '/studio/' || pathname.startsWith('/studio/conteudos') || /^\/studio\/academy\/[^/]+\/analytics\/?$/.test(pathname) || isCourseEditorPath(pathname)) {
     return <div style={{ minWidth: 0, color: 'var(--sl-text-primary)' }}>{children}</div>
   }
   return (

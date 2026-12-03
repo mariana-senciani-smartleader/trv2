@@ -204,7 +204,11 @@ export function TrailsManager({
 
   const columns = useMemo<TableColumn<Trail>[]>(() => {
     const all: TableColumn<Trail>[] = [
-      { key: "title", header: "Trilha", render: (t) => <span className={styles.trailName}><span className={styles.name}>{t.title}</span>{featuredIds?.includes(t.id) && selectedIds?.includes(t.id) && <small className={styles.muted}>Em destaque nesta academia</small>}</span> },
+      { key: "title", header: "Trilha",
+        /* Quebra em vez de esticar · é a coluna mais larga, e sem isso ela
+           empurra as outras pro scroll lateral em container estreito. */
+        wrap: true,
+        render: (t) => <span className={styles.trailName}><span className={styles.name}>{t.title}</span>{featuredIds?.includes(t.id) && selectedIds?.includes(t.id) && <small className={styles.muted}>Em destaque nesta academia</small>}</span> },
       {
         key: "level",
         header: "Nível",
@@ -217,9 +221,10 @@ export function TrailsManager({
         key: "contents",
         header: "Conteúdos",
         align: "right",
+        dense: true,
         render: (t) => <span className={styles.muted}>{t.contentIds.length}</span>,
       },
-      { key: "duration", header: "Duração", render: (t) => <span className={styles.muted}>{t.duration}</span> },
+      { key: "duration", header: "Duração", dense: true, render: (t) => <span className={styles.muted}>{t.duration}</span> },
       {
         key: "enrolled",
         header: "Inscritos",

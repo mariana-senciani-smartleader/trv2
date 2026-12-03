@@ -1,5 +1,6 @@
 import { Icon } from '@smartleader/ui';
 import type { NavigationConfig } from './types';
+import { UNIVERSITY_ENABLED } from '../features';
 
 export const collaboratorNav: NavigationConfig = {
   mainNavItems: [
@@ -42,7 +43,8 @@ export const collaboratorNav: NavigationConfig = {
     {
       id: 'treinamento', label: 'Treinamento', icon: <Icon name="graduation-hat-01" variant="single" strokeWidth={1.5} />,
       subMenu: [
-        { id: 'universidade-corporativa', label: 'Uni. Corporativa' },
+        /* Universidade Corporativa desligada no protótipo · ver src/config/features.ts */
+        ...(UNIVERSITY_ENABLED ? [{ id: 'universidade-corporativa', label: 'Uni. Corporativa' }] : []),
         { id: 'tr-conteudos', label: 'Conteúdos' },
         { id: 'trilhas', label: 'Trilhas' },
         { id: 'tr-relatorios', label: 'Relatórios' },

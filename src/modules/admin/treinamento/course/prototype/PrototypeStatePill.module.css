@@ -1,0 +1,50 @@
+/* O TopMenu é escuro nos dois temas (`--sl-topmenu-bg`), então o selo usa
+   branco translúcido como os ícones vizinhos. O botão do DS tem 24px e
+   `position: relative`: o selo é absoluto, alinhado à direita dele. */
+.pill {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  padding: var(--sl-spacing-xxs) var(--sl-spacing-lg);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: var(--sl-radius-full);
+  background: rgba(255, 255, 255, 0.08);
+  transform: translateY(-50%);
+  white-space: nowrap;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-semibold);
+  line-height: 18px;
+  color: var(--sl-color-white);
+  transition: background-color 120ms ease;
+}
+
+.pill:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.caption {
+  font-weight: var(--sl-font-regular);
+  opacity: 0.7;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--sl-radius-full);
+  background: var(--sl-gray-400);
+}
+
+.pill[data-fill='filled'] .dot {
+  background: var(--sl-success-500);
+}
+
+/* Header estreito · a busca encolhe e o selo fica só com o estado. */
+@media (max-width: 900px) {
+  .caption {
+    display: none;
+  }
+}

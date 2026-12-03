@@ -1,8 +1,13 @@
 /* Layout only · cores/estilo vêm dos tokens do DS. Sem Tailwind, sem hex. */
 
+/* Acompanha o container · sem teto, o catálogo preenche a largura do card.
+   `container-type` põe o ponto de quebra na GRADE, não na janela: esta tela
+   vive dentro da casca (menu de 95px + margens do painel) e também dentro de
+   modal, então a janela mente sobre a largura disponível · ver
+   `.nutshell/patterns/editor-preview.md`. */
 .wrap {
-  max-width: 1280px;
-  margin: 0 auto;
+  container-type: inline-size;
+  min-width: 0;
 }
 
 .wrapEmbedded {
@@ -48,7 +53,6 @@
 .wrapEmbedded .tags { width: 200px; white-space: normal; }
 .wrapEmbedded .name { overflow-wrap: anywhere; }
 .error { color: var(--sl-text-error-primary); padding: var(--sl-spacing-md); }
-@media (max-width: 760px) { .filters { grid-template-columns: 1fr 1fr; } }
 
 .muted {
   color: var(--sl-text-tertiary);
@@ -102,4 +106,24 @@
 .collectionTabs button:focus-visible, .visibilityButton:focus-visible { outline: 2px solid var(--sl-brand-400); outline-offset: 2px; }
 .durationFilters { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sl-spacing-md); padding: 0 var(--sl-spacing-lg) var(--sl-spacing-md); }
 .visibilityButton { display: inline-flex; align-items: center; gap: var(--sl-spacing-sm); border: 1px solid var(--sl-border-secondary); border-radius: var(--sl-radius-md); background: transparent; color: var(--sl-text-secondary); padding: var(--sl-spacing-sm); cursor: pointer; font-size: var(--sl-text-xs); white-space: nowrap; }
-@media (max-width: 640px) { .toolbar { flex-wrap: wrap; } .filters { grid-template-columns: 1fr; } }
+/* Pontos de quebra medidos na grade dos filtros, não na janela.
+   620px = busca (160) + categoria (200, que é o que "Todas as categorias" pede
+   sem truncar) + botão Duração (94) + gaps + padding · medido em 549px de
+   container, onde o select já cortava o rótulo.
+   Abaixo disso, a miniatura sai da primeira coluna: em container estreito os
+   68px dela custam mais que valem, e o título quebrava em quatro linhas.
+   380px = duas colunas já não cabem lado a lado. */
+@container (width < 620px) {
+  .filters { grid-template-columns: 1fr 1fr; }
+  .toolbar { flex-wrap: wrap; }
+  .contentIdentity img { display: none; }
+  .contentIdentity { min-width: 0; }
+  /* Segura as categorias pra sobrar largura pro título, que é o que identifica
+     a linha · sem isso as tags ficam com mais espaço que o próprio nome. */
+  .tags { width: 140px; }
+}
+
+@container (width < 380px) {
+  .filters { grid-template-columns: 1fr; }
+  .durationFilters { grid-template-columns: 1fr; }
+}

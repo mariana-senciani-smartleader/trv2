@@ -1,0 +1,549 @@
+/* Pré-visualização sempre clara.
+   O shell de detalhe do DS (`AcademyContentDetailShell`) não lê os tokens
+   `--sl-*`: ele pinta com as variáveis `--uc-*`, a paleta da Universidade, que
+   é escura. Em vez de sobrescrever o CSS do pacote (invariante 12), a ilha
+   clara ENTREGA a paleta que o componente consome · tripletos HSL, o mesmo
+   formato de `universidade/app/globals.css`. O `data-theme="light"` ao lado
+   cuida dos `--sl-*` do conteúdo. */
+.lightPreview {
+  --uc-background: 0 0% 100%;
+  --uc-foreground: 222 22% 11%;
+  --uc-card: 0 0% 100%;
+  --uc-card-foreground: 222 22% 11%;
+  --uc-popover: 0 0% 100%;
+  --uc-popover-foreground: 222 22% 11%;
+  --uc-primary: 24 90% 55%;
+  --uc-primary-foreground: 0 0% 100%;
+  --uc-secondary: 220 14% 96%;
+  --uc-secondary-foreground: 222 13% 26%;
+  --uc-muted: 220 14% 96%;
+  --uc-muted-foreground: 220 9% 46%;
+  --uc-accent: 220 14% 96%;
+  --uc-accent-foreground: 222 22% 11%;
+  --uc-destructive: 0 84% 60%;
+  --uc-destructive-foreground: 0 0% 100%;
+  --uc-border: 220 13% 91%;
+  --uc-input: 220 13% 91%;
+  --uc-ring: 24 90% 55%;
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-3xl);
+  min-width: 0;
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-3xl);
+}
+
+.sidebarSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+}
+
+.sidebarTitle {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+  padding: var(--sl-spacing-lg) var(--sl-spacing-xl);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-lg);
+  background: var(--sl-bg-secondary);
+}
+
+.noticeIcon {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--sl-text-brand-primary);
+}
+
+.noticeText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--sl-spacing-xxs);
+  min-width: 200px;
+  font-size: var(--sl-text-sm);
+  line-height: 20px;
+  color: var(--sl-text-tertiary);
+}
+
+.noticeText strong {
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.hint {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  line-height: 20px;
+  color: var(--sl-text-tertiary);
+}
+
+/* ── Página do curso ── */
+.about {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-3xl);
+}
+
+.cover {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: var(--sl-radius-xl);
+  background: var(--sl-bg-secondary);
+}
+
+/* "O que você irá aprender?" · cada objetivo é um badge da marca com check, em
+   vez da lista em duas colunas do DS (pedido da Mariana · 02/12/2026). */
+.outcomes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-lg);
+}
+
+.outcomeBadges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sl-spacing-md);
+}
+
+.facilitators {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-lg);
+}
+
+.version {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+}
+
+/* ── Player ── */
+.player {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xl);
+}
+
+.playerTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-spacing-md);
+}
+
+.crumb {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+}
+
+.activityHeading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xs);
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--sl-text-brand-primary);
+}
+
+.activityTitle {
+  margin: 0;
+  font-size: var(--sl-text-xl);
+  font-weight: var(--sl-font-weight-title, var(--sl-font-semibold));
+  line-height: 30px;
+  color: var(--sl-text-primary);
+}
+
+.viewer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xl);
+}
+
+.viewerActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+}
+
+.doneTag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-success-600);
+}
+
+.placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sl-spacing-md);
+  min-height: 220px;
+  padding: var(--sl-spacing-3xl);
+  border: 1px dashed var(--sl-border-primary);
+  border-radius: var(--sl-radius-xl);
+  background: var(--sl-bg-secondary);
+  text-align: center;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}
+
+.sections {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+}
+
+.sectionBody {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  line-height: 22px;
+  color: var(--sl-text-secondary);
+}
+
+.document {
+  overflow: hidden;
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+}
+
+.document .placeholder {
+  border: 0;
+  border-radius: 0;
+}
+
+.documentBar {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sl-spacing-lg);
+  padding: var(--sl-spacing-md) var(--sl-spacing-xl);
+  border-bottom: 1px solid var(--sl-border-secondary);
+  background: var(--sl-bg-secondary);
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+}
+
+.documentFrame {
+  display: block;
+  width: 100%;
+  height: 520px;
+  border: 0;
+  background: var(--sl-bg-primary);
+}
+
+.linkCard {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+  width: 100%;
+  padding: var(--sl-spacing-xl);
+  border: 1px solid var(--sl-border-primary);
+  border-radius: var(--sl-radius-xl);
+  background: var(--sl-bg-primary);
+  text-align: left;
+  font: inherit;
+  color: var(--sl-text-tertiary);
+  cursor: pointer;
+  transition: border-color 120ms ease;
+}
+
+.linkCard:hover {
+  border-color: var(--sl-border-brand);
+}
+
+.linkCard:focus-visible {
+  outline: 2px solid var(--sl-border-brand);
+  outline-offset: 2px;
+}
+
+.linkCard[data-done='true'] {
+  border-color: var(--sl-border-success);
+}
+
+.linkIcon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--sl-radius-lg);
+  background: var(--sl-bg-secondary);
+  color: var(--sl-text-brand-primary);
+}
+
+.linkText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--sl-spacing-xxs);
+  min-width: 0;
+}
+
+.linkTitle {
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.linkDomain {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+}
+
+/* ── Quiz ── */
+.quizMeta {
+  margin: 0;
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+}
+
+.quizPrompt {
+  margin: 0;
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-semibold);
+  line-height: 24px;
+  color: var(--sl-text-primary);
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+  width: 100%;
+  padding: var(--sl-spacing-lg) var(--sl-spacing-xl);
+  border: 1px solid var(--sl-border-primary);
+  border-radius: var(--sl-radius-lg);
+  background: var(--sl-bg-primary);
+  text-align: left;
+  font: inherit;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-primary);
+  cursor: pointer;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.option:hover:not(:disabled) {
+  border-color: var(--sl-border-brand);
+}
+
+.option:focus-visible {
+  outline: 2px solid var(--sl-border-brand);
+  outline-offset: 2px;
+}
+
+.option:disabled {
+  cursor: default;
+}
+
+.optionMark {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--sl-border-primary);
+  border-radius: var(--sl-radius-full);
+  background: var(--sl-bg-primary);
+}
+
+.option[data-kind='multiple'] .optionMark {
+  border-radius: var(--sl-radius-xs);
+}
+
+.option[data-state='selected'] {
+  border-color: var(--sl-border-brand);
+  background: var(--sl-bg-secondary);
+}
+
+.option[data-state='selected'] .optionMark {
+  border-color: var(--sl-border-brand);
+  background: var(--sl-brand-600);
+  box-shadow: inset 0 0 0 3px var(--sl-bg-primary);
+}
+
+/* Certo/errado pela borda e pelo marcador, sobre o fundo neutro · fundo
+   tingido (success-50/error-50) não muda com a raiz escura da Universidade e
+   apagava o texto. */
+.option[data-state='correct'] {
+  border-color: var(--sl-border-success);
+  background: var(--sl-bg-secondary);
+}
+
+.option[data-state='correct'] .optionMark {
+  border-color: var(--sl-border-success);
+  background: var(--sl-success-600);
+  box-shadow: inset 0 0 0 3px var(--sl-bg-primary);
+}
+
+.option[data-state='wrong'] {
+  border-color: var(--sl-border-error);
+  background: var(--sl-bg-secondary);
+}
+
+.option[data-state='wrong'] .optionMark {
+  border-color: var(--sl-border-error);
+  background: var(--sl-error-600);
+  box-shadow: inset 0 0 0 3px var(--sl-bg-primary);
+}
+
+.feedback {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+}
+
+.feedback[data-state='correct'] {
+  color: var(--sl-success-600);
+}
+
+.feedback[data-state='wrong'] {
+  color: var(--sl-text-error-primary);
+}
+
+.result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  padding: var(--sl-spacing-3xl);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+  text-align: center;
+}
+
+.resultIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--sl-radius-full);
+  background: var(--sl-bg-secondary);
+  color: var(--sl-warning-600);
+}
+
+.result[data-passed='true'] .resultIcon {
+  color: var(--sl-success-600);
+}
+
+.resultTitle {
+  margin: 0;
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: var(--sl-spacing-lg);
+  margin: 0;
+}
+
+.metric {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xs);
+  padding: var(--sl-spacing-xl);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-lg);
+  text-align: center;
+}
+
+.metric dt {
+  font-size: var(--sl-text-xs);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--sl-text-tertiary);
+}
+
+.metric dd {
+  margin: 0;
+  font-size: var(--sl-text-xl);
+  font-weight: var(--sl-font-semibold);
+  font-variant-numeric: tabular-nums;
+  color: var(--sl-text-primary);
+}
+
+.review {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-lg);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reviewItem {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xs);
+  padding: var(--sl-spacing-lg) var(--sl-spacing-xl);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-lg);
+}
+
+.reviewPrompt {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.reviewAnswer {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  margin: 0;
+  font-size: var(--sl-text-sm);
+}
+
+.reviewAnswer[data-state='correct'] {
+  color: var(--sl-success-600);
+}
+
+.reviewAnswer[data-state='wrong'] {
+  color: var(--sl-text-error-primary);
+}
+
+.reviewKey {
+  margin: 0;
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+}

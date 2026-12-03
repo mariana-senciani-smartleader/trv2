@@ -92,6 +92,30 @@ na conclusão das pesquisas. Selo SVG de 88px que se forma, uma vez, ao montar:
 - Pra verificar no preview (que congela animação), avance a linha do tempo pela Web
   Animations API: `el.getAnimations({ subtree: true }).forEach(a => { a.pause(); a.currentTime = 700 })`.
 
+## Marco comemorativo · emblema que pousa e pontos que sobem
+
+Ref: `src/modules/admin/treinamento/course/learner/AchievementUnlockedModal.tsx`
+(50% e 100% do curso) e `src/components/feedback/Confetti/` (a chuva, nascida na
+comemoração de 100% do perfil).
+
+| t | O que acontece | Como |
+|---|---|---|
+| 0ms | confete cai e dispara das duas laterais | `Confetti` · 58 partículas CSS, `fill-mode: forwards` |
+| 0ms | emblema sobe de dentro do banner e pousa | `translateY(26px) scale(0.5) → 0/1`, 520ms, mola `cubic-bezier(0.34, 1.56, 0.64, 1)` |
+| 140ms | card de pontos sobe | `translateY(10px)` + fade, 420ms, atraso em `--delay` no TSX |
+| 140ms | número conta de 0 até o valor | `requestAnimationFrame`, 900ms, desacelerando em `1-(1-t)³` |
+| 260ms | faixa do Marketplace sobe | mesma `riseIn`, outro `--delay` |
+| 360ms | anel sai do emblema, uma vez | `scale(1 → 1.8)` + fade, 1s |
+
+- O **confete fica montado o modal inteiro**, sem timer: as partículas terminam
+  em `opacity: 0` e o que sobra é um punhado de `span` com `pointer-events:
+  none`. Um `setTimeout` pra desmontar só traria `setState` em efeito de volta.
+- `prefers-reduced-motion`: `animation: none` nos blocos, anel escondido,
+  contagem com duração zero (entra pronta no primeiro quadro) e a camada de
+  confete não renderiza.
+- Passa dos 400ms do princípio abaixo de propósito, como o check de sucesso ·
+  é comemoração, e os botões respondem desde o primeiro quadro.
+
 ## Princípio
 
 Animações devem comunicar estado, não decorar. Mantenha durações curtas (<400ms) e reaproveite os timings padrão acima. Pra novos patterns, documentar aqui.

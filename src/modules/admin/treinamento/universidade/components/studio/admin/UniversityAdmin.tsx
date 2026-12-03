@@ -42,11 +42,25 @@ import { ContentsManager } from '../content/ContentsManager'
 import { TrailsManager } from '../trails/TrailsManager'
 import { UniversityTeaching } from './UniversityTeaching'
 import { UniversityDiscovery } from './UniversityDiscovery'
+import {
+  createCourse,
+  deleteCourse,
+  getCourse,
+  getCourses,
+  publishCourse,
+  saveCourse,
+  useCourseStoreVersion,
+} from '../../../../course/data/courseStore'
+import { courseEditorPath } from '../../../../course/routes'
+import { useLinkedAccounts } from '../../../../../../../hooks/useLinkedAccounts'
+import { UNIVERSITY_ENABLED } from '../../../../../../../config/features'
 import styles from './UniversityAdmin.module.css'
 
+/* Aba Academias e partes da Universidade Corporativa só com a chave ligada
+   (src/config/features.ts). */
 const NAV = [
   ['resultados', 'Resultados'],
-  ['academias', 'Academias'],
+  ...(UNIVERSITY_ENABLED ? [['academias', 'Academias']] : []),
   ['turmas', 'Turmas'],
   ['conteudos', 'Conteúdos'],
   ['trilhas', 'Trilhas'],
@@ -82,6 +96,28 @@ export function UniversityAdmin({
     void version
     return loadUniversityReports(today)
   }, [today, version])
+  /* Editor de curso · "Novo conteúdo" cria o rascunho e abre o editor, e os
+     cursos da lista abrem nele (status Rascunho/Publicado na linha). */
+  const courseVersion = useCourseStoreVersion()
+  const { activeAccount } = useLinkedAccounts()
+  const courseEditor = useMemo(() => {
+    void courseVersion
+    const statusById = new Map(getCourses().map((course) => [course.id, course.status]))
+    return {
+      statusOf: (id: string) => statusById.get(id) ?? null,
+      onCreate: () => router.push(courseEditorPath(createCourse(activeAccount.name).id)),
+      onOpen: (id: string) => router.push(courseEditorPath(id)),
+      /* O switch da linha publica ou devolve o curso pra rascunho · é o que
+         tira e põe o curso no catálogo do colaborador. */
+      onToggleActive: (id: string, active: boolean) => {
+        const course = getCourse(id)
+        if (!course) return
+        if (active) publishCourse(course)
+        else saveCourse({ ...course, status: 'draft', publishedAt: null })
+      },
+      onDelete: (id: string) => deleteCourse(id),
+    }
+  }, [courseVersion, activeAccount.name, router])
   const university = loadUniversity(),
     oldTab = params.get('tab')
   const tab = detailId
@@ -89,7 +125,7 @@ export function UniversityAdmin({
     : initialTab ??
       (oldTab === 'relatorios' || oldTab === 'visao-geral'
         ? 'resultados'
-        : NAV.some((n) => n[0] === oldTab) || oldTab === 'configuracoes'
+        : NAV.some((n) => n[0] === oldTab) || (UNIVERSITY_ENABLED && oldTab === 'configuracoes')
         ? oldTab!
         : 'resultados')
   const sub =
@@ -374,13 +410,15 @@ export function UniversityAdmin({
     <div className={styles.page}>
       <div className={styles.header}>
         <ModuleHeader
-          title="Universidade"
+          title={UNIVERSITY_ENABLED ? 'Universidade' : 'Treinamento'}
           subtitle={
-            (university?.name ?? 'Universidade Corporativa') +
-            ' · Gerencie academias, conteúdos e acompanhe a aprendizagem da sua equipe.'
+            UNIVERSITY_ENABLED
+              ? (university?.name ?? 'Universidade Corporativa') +
+                ' · Gerencie academias, conteúdos e acompanhe a aprendizagem da sua equipe.'
+              : 'Crie cursos, organize turmas e trilhas e acompanhe a aprendizagem da sua equipe.'
           }
         />
-        <div className={styles.headerActions}>
+        {UNIVERSITY_ENABLED && <div className={styles.headerActions}>
           <Button
             variant="secondary"
             size="sm"
@@ -399,12 +437,12 @@ export function UniversityAdmin({
             <Eye size={16} />
             Preview
           </Button>
-        </div>
+        </div>}
       </div>
       <div className={styles.primaryFrame}>
         <nav
           className={styles.primaryNav}
-          aria-label="Administração da universidade"
+          aria-label={UNIVERSITY_ENABLED ? "Administração da universidade" : "Administração do treinamento"}
         >
           {NAV.map(([id, label]) => (
             <button
@@ -416,18 +454,20 @@ export function UniversityAdmin({
               {label}
             </button>
           ))}
+          {UNIVERSITY_ENABLED && (
           <Button
-            variant="secondary"
-            size="sm"
-            className={styles.settingsButton}
-            onClick={() => primary('configuracoes')}
-          >
-            <Settings size={19} />
-            Configurações
-          </Button>
+              variant="secondary"
+              size="sm"
+              className={styles.settingsButton}
+              onClick={() => primary('configuracoes')}
+            >
+              <Settings size={19} />
+              Configurações
+            </Button>
+          )}
         </nav>
       </div>
-      {!detailId && <UniversityDiscovery onTry={tryUniversity} />}
+      {UNIVERSITY_ENABLED && !detailId && <UniversityDiscovery onTry={tryUniversity} />}
       <div className={styles.workspace}>
         {detailId && (
           <div className={styles.detailBar}>
@@ -531,7 +571,10 @@ export function UniversityAdmin({
               <h2>{title}</h2>
               {tab === 'resultados' && (sub === 'overview' || report) ? (
                 controls
-              ) : (
+              ) : tab === 'trilhas' || (tab === 'conteudos' && sub !== 'validacoes' && sub !== 'categorias') ? null : (
+                /* Conteúdos e Trilhas são os catálogos reais, criados e editados
+                   no protótipo · sem o selo de dados demonstrativos. As abas de
+                   apoio (validações, categorias) seguem com dados de exemplo. */
                 <Tag size="sm">Dados demonstrativos</Tag>
               )}
             </div>
@@ -706,7 +749,7 @@ export function UniversityAdmin({
                 />
               ) : (
                 <div className={styles.catalog}>
-                  <ContentsManager compactHeader adminContext />
+                  <ContentsManager compactHeader adminContext courseEditor={courseEditor} />
                 </div>
               )
             ) : (

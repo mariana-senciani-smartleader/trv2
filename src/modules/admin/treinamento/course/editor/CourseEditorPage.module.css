@@ -1,0 +1,166 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.missing {
+  padding: var(--sl-spacing-7xl) 0;
+}
+
+.editor {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-2xl);
+  background: var(--sl-bg-primary);
+  box-shadow: var(--sl-shadow-xs);
+}
+
+.header {
+  position: sticky;
+  /* O scroller é o `_content` do AppShell, com padding-top de 4xl · o topo
+     negativo cola o cabeçalho rente ao TopMenu, sem faixa por cima. */
+  top: calc(-1 * var(--sl-spacing-4xl));
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+  padding: var(--sl-spacing-lg) var(--sl-spacing-3xl);
+  border-bottom: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-2xl) var(--sl-radius-2xl) 0 0;
+  background: var(--sl-bg-primary);
+}
+
+.titleGroup {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  min-width: 200px;
+}
+
+.title {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-weight-title, var(--sl-font-semibold));
+  line-height: 24px;
+  color: var(--sl-text-primary);
+}
+
+.headerActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+}
+
+/* Trilha de 260px à esquerda + etapa à direita. Abaixo de 860px a trilha vai
+   pro topo · a coluna fixa espremeria o formulário. */
+.body {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  min-height: 0;
+}
+
+.rail {
+  padding: var(--sl-spacing-3xl) var(--sl-spacing-xl);
+  border-right: 1px solid var(--sl-border-secondary);
+  border-radius: 0 0 0 var(--sl-radius-2xl);
+  background: var(--sl-bg-secondary);
+}
+
+.rail > nav {
+  position: sticky;
+  /* Logo abaixo do cabeçalho sticky: -32px (padding do scroller) + 60px de
+     altura do cabeçalho + 16px de respiro · geometria da tela. */
+  top: 44px;
+}
+
+/* Os cards preenchem a coluna · sem teto de largura, a configuração do curso
+   acompanha o container em vez de parar no meio da tela. */
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-5xl);
+  min-width: 0;
+  padding: var(--sl-spacing-3xl) var(--sl-spacing-4xl) var(--sl-spacing-7xl);
+}
+
+/* Cada etapa é um card inteiro do mesmo documento · termina uma e a próxima
+   está logo abaixo. O título vem do próprio passo ("Sobre o curso"), que já
+   abre com cabeçalho · repetir o rótulo da trilha aqui seria dizer a mesma
+   coisa duas vezes, uma embaixo da outra. */
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xl);
+  padding: var(--sl-spacing-3xl);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+  background: var(--sl-bg-primary);
+  /* Cabeçalho fixo (60px) mais respiro · é a mesma linha de leitura que
+     decide a etapa ativa (`readingLine` em CourseEditorPage.tsx). */
+  scroll-margin-top: 140px;
+  transition: box-shadow 240ms ease;
+  animation: sectionIn 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* A etapa em leitura sobe; as outras assentam de volta. A diferença é só de
+   elevação · nada de traço colorido em volta do card inteiro, que vira moldura
+   e disputa atenção com o conteúdo do formulário.
+
+   O pulso reinicia toda vez que a seção volta a ser a atual, porque é aqui que
+   a regra com `animation` passa a valer pro elemento · é o aviso de que a
+   rolagem trocou de etapa. Como `animation` é substituída (e não somada), o
+   `sectionIn` da regra base não reencena a cada troca: ele fica pro monte da
+   seção nova, que nunca nasce sendo a atual. */
+.section[data-current='true'] {
+  box-shadow: var(--sl-shadow-lg);
+  animation: stepFocus 700ms ease-out;
+}
+
+@keyframes stepFocus {
+  0% { box-shadow: var(--sl-shadow-sm); }
+  45% { box-shadow: var(--sl-shadow-xl); }
+  100% { box-shadow: var(--sl-shadow-lg); }
+}
+
+/* A etapa que acabou de ser liberada entra · é o "boom, apareceu" que avisa
+   que o fluxo continua. Só roda no monte da seção nova. */
+@keyframes sectionIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .section,
+  .section[data-current='true'] {
+    animation: none;
+  }
+}
+
+@media (max-width: 860px) {
+  .body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rail {
+    border-right: 0;
+    border-bottom: 1px solid var(--sl-border-secondary);
+    border-radius: 0;
+  }
+
+  .rail > nav {
+    position: static;
+  }
+
+  .content {
+    padding: var(--sl-spacing-xl);
+  }
+}

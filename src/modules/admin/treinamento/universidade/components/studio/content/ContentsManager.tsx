@@ -12,6 +12,7 @@ import {
   Select,
   MultiSelect,
   Checkbox,
+  Toggle,
   Button,
   Icon,
   type SelectOption,
@@ -83,6 +84,18 @@ export interface ContentsManagerProps {
   compactHeader?: boolean
   /** Administração integrada: filtros na URL e tema herdado do aplicativo. */
   adminContext?: boolean
+  /**
+   * Editor de curso · com ele, "Novo conteúdo" cria o rascunho e abre o editor
+   * (como no SML), e conteúdos que são cursos abrem no editor em vez do modal.
+   */
+  courseEditor?: {
+    statusOf: (id: string) => "draft" | "published" | null
+    onCreate: () => void
+    onOpen: (id: string) => void
+    /** Liga/desliga a publicação do curso · é o switch "Ativo" da linha. */
+    onToggleActive: (id: string, active: boolean) => void
+    onDelete: (id: string) => void
+  }
   className?: string
 }
 
@@ -96,6 +109,7 @@ export function ContentsManager({
   onVisibilityChange,
   compactHeader = false,
   adminContext = false,
+  courseEditor,
   className,
 }: ContentsManagerProps = {}) {
   const dialogRef = useStudioDialogTheme()
@@ -135,8 +149,17 @@ export function ContentsManager({
     onCatalogChange?.()
   }, [onCatalogChange])
 
-  const openNew = () => { setError(null); setForm({ ...BLANK_FORM }) }
-  const openEdit = (c: Content) => {
+  const courseStatusOf = courseEditor?.statusOf
+  const openCourse = courseEditor?.onOpen
+  const createCourse = courseEditor?.onCreate
+  const toggleCourseActive = courseEditor?.onToggleActive
+  const deleteCourse = courseEditor?.onDelete
+  const openNew = () => {
+    if (createCourse) { createCourse(); return }
+    setError(null); setForm({ ...BLANK_FORM })
+  }
+  const openEdit = useCallback((c: Content) => {
+    if (openCourse && courseStatusOf?.(c.id)) { openCourse(c.id); return }
     setError(null)
     setForm({
       id: c.id,
@@ -148,7 +171,7 @@ export function ContentsManager({
       categoryIds: c.categoryIds,
       visible: c.visible,
     })
-  }
+  }, [courseStatusOf, openCourse, setError])
 
   const patchForm = (patch: Partial<ContentForm>) =>
     setForm((prev) => (prev ? { ...prev, ...patch } : prev))
@@ -197,18 +220,28 @@ export function ContentsManager({
     if (!pendingDelete) return
     setError(null)
     try {
-    deleteContent(pendingDelete.id)
+    if (courseStatusOf?.(pendingDelete.id) && deleteCourse) deleteCourse(pendingDelete.id)
+    else deleteContent(pendingDelete.id)
     setPendingDelete(null)
     refresh()
     } catch { setError('Não foi possível excluir. Tente novamente.') }
-  }, [pendingDelete, refresh, setError])
+  }, [pendingDelete, refresh, setError, courseStatusOf, deleteCourse])
 
   const columns = useMemo<TableColumn<Content>[]>(() => {
     const all: TableColumn<Content>[] = [
-      { key: "title", header: "Conteúdo", render: (c) => <span className={styles.contentIdentity}>{c.thumbnail ? <img src={c.thumbnail} alt="" /> : <Icon name="book-open-01" size={20} />}<span className={styles.contentName}><span className={styles.name}>{c.title}</span>{featuredIds?.includes(c.id) && selectedIds?.includes(c.id) && <small className={styles.muted}>Em destaque nesta academia</small>}</span></span> },
+      { key: "title", header: "Conteúdo",
+        /* O título é a coluna mais larga · quebrando, a tabela cabe em
+           container estreito em vez de empurrar tudo pro scroll lateral. */
+        wrap: true,
+        render: (c) => {
+        const courseStatus = courseStatusOf?.(c.id) ?? null
+        return <span className={styles.contentIdentity}>{c.thumbnail ? <img src={c.thumbnail} alt="" /> : <Icon name="book-open-01" size={20} />}<span className={styles.contentName}><span className={styles.name}>{c.title}</span>{courseStatus && <span><Tag size="sm" color={courseStatus === "published" ? "success" : "warning"}>{courseStatus === "published" ? "Publicado" : "Rascunho"}</Tag></span>}{featuredIds?.includes(c.id) && selectedIds?.includes(c.id) && <small className={styles.muted}>Em destaque nesta academia</small>}</span></span>
+      } },
       {
         key: "categories",
         header: "Categorias",
+        /* Quebra em vez de empurrar a largura · sem isso o kebab sai da área. */
+        wrap: true,
         render: (c) =>
           c.categoryIds.length > 0 ? (
             <span className={styles.tags}>
@@ -222,7 +255,7 @@ export function ContentsManager({
             <span className={styles.muted}>Sem categoria</span>
           ),
       },
-      { key: "duration", header: "Duração", render: (c) => <span className={styles.muted}>{c.duration}</span> },
+      { key: "duration", header: "Duração", dense: true, render: (c) => <span className={styles.muted}>{c.duration}</span> },
       {
         key: "enrolled",
         header: "Inscritos",
@@ -230,9 +263,28 @@ export function ContentsManager({
         render: (c) => <span className={styles.muted}>{formatEnrolled(c.enrolled)}</span>,
       },
       {
+        /* Curso publicado ou em rascunho · pro conteúdo legado, visível no
+           catálogo. Nos dois casos é o que o colaborador enxerga. */
         key: "visible",
-        header: "Visível",
-        render: (c) => <Tag color={c.visible ? "success" : "gray"}>{c.visible ? "Sim" : "Não"}</Tag>,
+        header: "Ativo",
+        width: 72,
+        dense: true,
+        align: "center" as const,
+        render: (c) => {
+          const courseStatus = courseStatusOf?.(c.id) ?? null
+          const active = courseStatus ? courseStatus === "published" : c.visible
+          return <span onClick={(event) => event.stopPropagation()}>
+            <Toggle
+              size="sm"
+              checked={active}
+              aria-label={`${active ? "Desativar" : "Ativar"} ${c.title}`}
+              onChange={(next) => {
+                if (courseStatus && toggleCourseActive) { toggleCourseActive(c.id, next); return }
+                saveContent({ ...c, visible: next })
+              }}
+            />
+          </span>
+        },
       },
       {
         key: "actions",
@@ -240,10 +292,14 @@ export function ContentsManager({
         width: 56,
         align: "right",
         render: (c) => (
+          /* O clique precisa borbulhar do botão até a âncora do DropdownMenu
+             (é ela que abre o menu) e parar antes da linha, que abre a edição.
+             Por isso o `stopPropagation` fica no span de fora, não no botão. */
+          <span onClick={(event) => event.stopPropagation()}>
           <DropdownMenu
             placement="bottom-end"
             trigger={
-              <button type="button" className={styles.kebab} aria-label={`Ações de ${c.title}`} onClick={event=>event.stopPropagation()}>
+              <button type="button" className={styles.kebab} aria-label={`Ações de ${c.title}`}>
                 <Icon name="dots-vertical" size={18} />
               </button>
             }
@@ -264,6 +320,7 @@ export function ContentsManager({
               },
             ]}
           />
+          </span>
         ),
       },
     ]
@@ -274,7 +331,7 @@ export function ContentsManager({
       render: (content) => selectedIds?.includes(content.id) ? <button type="button" className={styles.visibilityButton} aria-label={`${visibility?.[content.id] === false ? 'Exibir' : 'Ocultar'} ${content.title} na academia`} onClick={(event) => { event.stopPropagation(); onVisibilityChange(content.id, visibility?.[content.id] === false) }}><Icon name={visibility?.[content.id] === false ? 'eye-off' : 'eye'} size={14} />{visibility?.[content.id] === false ? 'Oculto' : 'Visível'}</button> : <span className={styles.muted}>-</span>,
     })
     return columns
-  }, [selectable, onVisibilityChange, selectedIds, visibility, featuredIds, adminContext])
+  }, [selectable, onVisibilityChange, selectedIds, visibility, featuredIds, adminContext, courseStatusOf, toggleCourseActive, openEdit, setError])
 
   return (
     <div className={[styles.wrap, className].filter(Boolean).join(" ")}>
@@ -283,7 +340,7 @@ export function ContentsManager({
           <button type="button" aria-pressed={!selectionOnly} onClick={() => setSelectionOnly(false)}>Catálogo <span>{contents.length}</span></button>
           <button type="button" aria-pressed={selectionOnly} onClick={() => setSelectionOnly(true)}>Selecionados <span>{selectedIds?.length ?? 0}</span></button>
         </div> : <span className={styles.toolbarCount}>{contents.length} conteúdos no catálogo</span>}
-        <Button variant="secondary" iconLeading={<Icon name="plus" size={16} />} onClick={openNew}>Novo conteúdo</Button>
+        <Button variant="primary" iconLeading={<Icon name="plus" size={16} />} onClick={openNew}>Novo conteúdo</Button>
       </div>}
       <div className={styles.filters}>
         <Input id="catalog-search" label="Buscar conteúdo" placeholder="Nome do conteúdo" value={query} onChange={(event) => setQuery(event.target.value)} />

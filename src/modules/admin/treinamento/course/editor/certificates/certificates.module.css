@@ -1,0 +1,428 @@
+/* Tipografia da arte pelo token · a cor é atributo do SVG (documento impresso,
+   paleta própria, ver CertificateDesigns.tsx). */
+.art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  font-family: var(--sl-font-family-display);
+}
+
+/* ── Arte + campos de assinatura ── */
+.canvas {
+  position: relative;
+  /* `cqw` nos campos faz a assinatura acompanhar o tamanho da arte. */
+  container-type: inline-size;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-lg);
+  background: var(--sl-bg-secondary);
+  user-select: none;
+}
+
+.uploadArt {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.field {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.6cqw;
+  border: 1px dashed transparent;
+  border-radius: var(--sl-radius-xs);
+}
+
+.field[data-editable='true'] {
+  cursor: grab;
+  border-color: rgba(21, 112, 239, 0.45);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.field[data-editable='true']:active {
+  cursor: grabbing;
+}
+
+.field[data-editable='true']:hover,
+.field[data-selected='true'] {
+  border-color: var(--sl-border-brand);
+  border-style: solid;
+  background: rgba(21, 112, 239, 0.1);
+}
+
+.field[data-editable='true']:focus-visible {
+  outline: 2px solid var(--sl-border-brand);
+  outline-offset: 2px;
+}
+
+.fieldRole {
+  position: absolute;
+  top: -1.9cqw;
+  left: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3cqw;
+  padding: 0.2cqw 0.6cqw;
+  border-radius: var(--sl-radius-xs);
+  background: var(--sl-brand-600);
+  font-size: 1.1cqw;
+  font-weight: var(--sl-font-semibold);
+  line-height: 1.6;
+  white-space: nowrap;
+  color: var(--sl-color-white);
+}
+
+.fieldLine {
+  width: 100%;
+  border-top-width: 1px;
+  border-top-style: solid;
+}
+
+.fieldLabel {
+  font-size: 1.3cqw;
+  line-height: 1.3;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+/* Tinta da assinatura sobre a arte · rgba porque o fundo é a arte, não uma
+   superfície do app (o token não cobre esse contraste). */
+.canvas[data-ink='dark'] .fieldLine {
+  border-top-color: rgba(17, 24, 39, 0.55);
+}
+
+.canvas[data-ink='dark'] .fieldLabel {
+  color: rgba(17, 24, 39, 0.72);
+}
+
+.canvas[data-ink='light'] .fieldLine {
+  border-top-color: rgba(255, 255, 255, 0.6);
+}
+
+.canvas[data-ink='light'] .fieldLabel {
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.fieldRemove {
+  position: absolute;
+  top: -1.9cqw;
+  right: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.2cqw;
+  height: 2.2cqw;
+  padding: 0;
+  border: 0;
+  border-radius: var(--sl-radius-xs);
+  background: var(--sl-error-500);
+  color: var(--sl-color-white);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+
+.field:hover .fieldRemove,
+.field[data-selected='true'] .fieldRemove,
+.fieldRemove:focus-visible {
+  opacity: 1;
+}
+
+/* ── Base de certificados ── */
+.managerLayout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-3xl);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-lg);
+}
+
+.sectionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-spacing-md);
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.sectionHint {
+  margin: 0;
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: var(--sl-spacing-xl);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+  padding: var(--sl-spacing-lg);
+  border: 1.5px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+  background: var(--sl-bg-primary);
+  text-align: left;
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.card[data-selected='true'] {
+  border-color: var(--sl-border-brand);
+  box-shadow: 0 0 0 3px var(--sl-brand-50);
+}
+
+.cardPick {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+}
+
+.cardPick:focus-visible {
+  outline: 2px solid var(--sl-border-brand);
+  outline-offset: 3px;
+  border-radius: var(--sl-radius-md);
+}
+
+.cardName {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  margin-top: var(--sl-spacing-md);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.cardMeta {
+  margin: 2px 0 0;
+  font-size: var(--sl-text-xs);
+  line-height: 16px;
+  color: var(--sl-text-tertiary);
+}
+
+.cardActions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-spacing-md);
+  padding-top: var(--sl-spacing-md);
+  border-top: 1px solid var(--sl-border-secondary);
+}
+
+.uploadCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sl-spacing-md);
+  min-height: 190px;
+  padding: var(--sl-spacing-xl);
+  border: 1.5px dashed var(--sl-border-primary);
+  border-radius: var(--sl-radius-xl);
+  background: var(--sl-bg-secondary);
+  text-align: center;
+  font: inherit;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+  cursor: pointer;
+}
+
+.uploadCard:hover {
+  border-color: var(--sl-border-brand);
+  color: var(--sl-text-brand-primary);
+}
+
+.uploadCard:focus-visible {
+  outline: 2px solid var(--sl-border-brand);
+  outline-offset: 2px;
+}
+
+.uploadCardTitle {
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+/* ── Editor do certificado ── */
+/* 360px na lateral · é a largura que cabe os três papéis de assinatura numa
+   linha só, sem quebrar o "Aluno" pra baixo. */
+.editorLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: var(--sl-spacing-3xl);
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .editorLayout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.editorSide {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xl);
+}
+
+/* Grade de três · os papéis dividem a linha em partes iguais, então nenhum
+   rótulo empurra o seguinte pra linha de baixo. */
+.roleButtons {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sl-spacing-md);
+}
+
+.fieldList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fieldRow {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-bg-primary);
+}
+
+.fieldRow:hover {
+  border-color: var(--sl-border-primary);
+}
+
+.fieldRow[data-selected='true'] {
+  border-color: var(--sl-border-brand);
+  background: var(--sl-brand-50);
+}
+
+/* Área clicável da linha · seleciona o campo correspondente na arte. */
+.fieldRowPick {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.fieldRowPick:focus-visible {
+  outline: 2px solid var(--sl-border-brand);
+  outline-offset: 2px;
+  border-radius: var(--sl-radius-xs);
+}
+
+.fieldRowText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-primary);
+}
+
+.fieldRowText small {
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-regular);
+  color: var(--sl-text-tertiary);
+}
+
+.guide {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+  padding: var(--sl-spacing-xl);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-lg);
+  background: var(--sl-bg-secondary);
+}
+
+.guideTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.guideList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--sl-text-xs);
+  line-height: 18px;
+  color: var(--sl-text-tertiary);
+}
+
+.guideList li {
+  display: flex;
+  gap: var(--sl-spacing-sm);
+}
+
+.guideList strong {
+  color: var(--sl-text-secondary);
+}
+
+.guideIcon {
+  flex-shrink: 0;
+  color: var(--sl-text-brand-primary);
+}
+
+.emptyFields {
+  margin: 0;
+  padding: var(--sl-spacing-xl);
+  border: 1px dashed var(--sl-border-primary);
+  border-radius: var(--sl-radius-md);
+  text-align: center;
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .fieldRemove {
+    transition: none;
+  }
+}

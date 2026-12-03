@@ -1,0 +1,168 @@
+/* Player de vídeo · as cores sobre o vídeo são fixas (branco sobre preto) nos
+   dois temas, por isso vêm dos tokens `componentcolors` e não dos de texto. */
+.frame {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  border-radius: var(--sl-radius-xl);
+  background: var(--sl-color-black);
+  animation: playerIn 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes playerIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.frame:fullscreen {
+  border-radius: 0;
+}
+
+.video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  cursor: pointer;
+}
+
+/* Antes do primeiro play o poster preenche o quadro como capa. */
+.frame[data-started='false'] .video {
+  object-fit: cover;
+}
+
+.bigPlay {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* Alvo de toque do play · geometria da peça. */
+  width: 72px;
+  height: 72px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--sl-radius-full);
+  background: var(--sl-brand-600);
+  color: var(--sl-color-componentcolors-white-100);
+  box-shadow: var(--sl-shadow-lg);
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  transition: transform 160ms ease;
+  animation: playPop 360ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes playPop {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.6);
+  }
+}
+
+.bigPlay:hover {
+  transform: translate(-50%, -50%) scale(1.06);
+}
+
+.bigPlay:focus-visible,
+.control:focus-visible,
+.timeline:focus-visible {
+  outline: 2px solid var(--sl-color-componentcolors-white-100);
+  outline-offset: 2px;
+}
+
+.controls {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  padding: var(--sl-spacing-3xl) var(--sl-spacing-lg) var(--sl-spacing-md);
+  background: linear-gradient(to top, var(--sl-color-componentcolors-black-70), transparent);
+  color: var(--sl-color-componentcolors-white-100);
+}
+
+.control {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--sl-radius-md);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+.control:hover {
+  background: var(--sl-color-componentcolors-white-20);
+}
+
+.time {
+  flex-shrink: 0;
+  font-size: var(--sl-text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Linha do tempo · `--played` vem do componente (percentual já assistido). */
+.timeline {
+  flex: 1;
+  min-width: 0;
+  height: 4px;
+  margin: 0;
+  border-radius: var(--sl-radius-full);
+  background: linear-gradient(
+    to right,
+    var(--sl-brand-500) var(--played, 0%),
+    var(--sl-color-componentcolors-white-30) var(--played, 0%)
+  );
+  appearance: none;
+  cursor: pointer;
+}
+
+.timeline:disabled {
+  cursor: not-allowed;
+}
+
+.timeline::-webkit-slider-thumb {
+  width: 14px;
+  height: 14px;
+  border: 0;
+  border-radius: var(--sl-radius-full);
+  background: var(--sl-color-componentcolors-white-100);
+  box-shadow: var(--sl-shadow-sm);
+  appearance: none;
+}
+
+.timeline::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 0;
+  border-radius: var(--sl-radius-full);
+  background: var(--sl-color-componentcolors-white-100);
+  box-shadow: var(--sl-shadow-sm);
+}
+
+.timeline:disabled::-webkit-slider-thumb {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frame,
+  .bigPlay {
+    animation: none;
+  }
+}

@@ -1,0 +1,61 @@
+/* Subcard · vive dentro do card da etapa. Mesma superfície do card principal:
+   o que separa um do outro é a elevação, não a cor · o subcard sobe com
+   `shadow-sm` em vez de recuar pro fundo cinza. */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xl);
+  padding: var(--sl-spacing-xl);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-lg);
+  background: var(--sl-bg-primary);
+  box-shadow: var(--sl-shadow-sm);
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sl-spacing-xl);
+}
+
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xxs);
+  min-width: 0;
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  margin: 0;
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-weight-title, var(--sl-font-semibold));
+  line-height: 24px;
+  color: var(--sl-text-primary);
+}
+
+.required {
+  color: var(--sl-text-error-primary);
+}
+
+.description {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  line-height: 20px;
+  color: var(--sl-text-tertiary);
+}
+
+.actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--sl-spacing-md);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xl);
+}

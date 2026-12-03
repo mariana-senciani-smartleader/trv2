@@ -1,0 +1,295 @@
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xl);
+}
+
+.format {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xxs);
+  margin: 0;
+  padding: var(--sl-spacing-lg) var(--sl-spacing-xl);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-lg);
+  background: var(--sl-bg-primary);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.formatLabel {
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-regular);
+  color: var(--sl-text-quaternary);
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  position: relative;
+}
+
+/* Conector entre os marcadores · geometria da peça (centro do marcador de 24px
+   + padding do botão), não escala de espaço. */
+.item:not(:last-child)::after,
+.item:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 23px;
+  top: 40px;
+  bottom: -4px;
+  width: 2px;
+  border-radius: var(--sl-radius-full);
+}
+
+/* Trilho de base, sempre visível. */
+.item:not(:last-child)::after {
+  background: var(--sl-border-secondary);
+}
+
+/* Trecho já percorrido · a marca desce por cima do trilho quando a etapa fecha.
+   Em escala, porque o conector cresce de cima pra baixo acompanhando o avanço. */
+.item:not(:last-child)::before {
+  z-index: 1;
+  background: var(--sl-brand-600);
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.item[data-complete='true']:not(:last-child)::before {
+  transform: scaleY(1);
+}
+
+.step {
+  /* Acima do conector · elemento posicionado pinta sobre o que não é
+     posicionado, então a linha precisa do seu próprio nível. */
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sl-spacing-lg);
+  width: 100%;
+  padding: var(--sl-spacing-md) var(--sl-spacing-lg);
+  border: 0;
+  border-radius: var(--sl-radius-md);
+  background: transparent;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+/* A trilha já está sobre `bg-secondary`, então o hover precisa do próximo
+   neutro mais escuro da escala · é o mesmo cinza do traço, usado aqui como
+   superfície pra manter claro e escuro coerentes. */
+.step:hover {
+  background: var(--sl-border-secondary);
+}
+
+.step:focus-visible {
+  outline: 2px solid var(--sl-border-brand);
+  outline-offset: 2px;
+}
+
+/* Etapa ainda não alcançada · sem clique. */
+.step:disabled {
+  cursor: not-allowed;
+}
+
+.step:disabled:hover {
+  background: transparent;
+}
+
+.marker {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 1.5px solid var(--sl-border-primary);
+  border-radius: var(--sl-radius-full);
+  background: var(--sl-bg-primary);
+  color: var(--sl-text-tertiary);
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+/* Miolo das etapas que ainda não fecharam · a bolinha da referência. */
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--sl-radius-full);
+  background: var(--sl-border-primary);
+  transition: background-color 160ms ease, transform 160ms ease;
+}
+
+/* Concluída · check da marca no lugar da bolinha. */
+.step[data-state='complete'] .marker {
+  border-color: var(--sl-brand-600);
+  background: var(--sl-brand-600);
+  color: var(--sl-color-white);
+}
+
+/* Etapa atual · anel da marca com halo e a bolinha acesa. */
+.step[data-state='current'] .marker {
+  border-color: var(--sl-brand-600);
+  border-width: 2px;
+  background: var(--sl-bg-primary);
+  box-shadow: 0 0 0 4px var(--sl-brand-50);
+}
+
+.step[data-state='current'] .dot {
+  background: var(--sl-brand-600);
+  transform: scale(1.1);
+}
+
+/* O halo marca onde o usuário está · vale também quando a etapa aberta já
+   está concluída, senão o check some no meio dos outros checks. */
+.step[data-active='true'] .marker {
+  box-shadow: 0 0 0 4px var(--sl-brand-50);
+}
+
+.step[data-state='locked'] .marker {
+  border-style: dashed;
+  border-color: var(--sl-border-secondary);
+  background: var(--sl-bg-secondary);
+  color: var(--sl-text-disabled);
+}
+
+/* ── Microinteração de conclusão ──────────────────────────────────────────
+   Quando a etapa fecha, o marcador dá um pulo curto, o check entra girando e
+   solta um estouro de brilhos. Só roda na transição (o componente compara com
+   o estado anterior), nunca ao abrir a página com etapas já concluídas. */
+
+.marker[data-celebrating='true'] {
+  animation: markerPop 460ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.marker[data-celebrating='true'] svg {
+  animation: checkIn 420ms cubic-bezier(0.34, 1.56, 0.64, 1) 60ms backwards;
+}
+
+/* Camada dos brilhos · fora do fluxo pra não empurrar o marcador. */
+.burst {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ring {
+  position: absolute;
+  inset: -2px;
+  border: 2px solid var(--sl-brand-500);
+  border-radius: var(--sl-radius-full);
+  opacity: 0;
+  animation: ringOut 620ms ease-out 40ms;
+}
+
+/* Bolinhas brancas saindo do centro · o deslocamento de cada uma é geometria
+   do estouro (ângulo e distância em px), não escala de espaço do DS. */
+.spark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  margin: -2px 0 0 -2px;
+  border-radius: var(--sl-radius-full);
+  background: var(--sl-color-white);
+  box-shadow: 0 0 0 1px var(--sl-brand-500);
+  opacity: 0;
+  animation: sparkOut 560ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.spark[data-spark='0'] { --spark-x: 17px; --spark-y: -9px; animation-delay: 40ms; }
+.spark[data-spark='1'] { --spark-x: 6px; --spark-y: -19px; animation-delay: 90ms; }
+.spark[data-spark='2'] { --spark-x: -15px; --spark-y: -12px; animation-delay: 55ms; }
+.spark[data-spark='3'] { --spark-x: -18px; --spark-y: 7px; animation-delay: 105ms; }
+.spark[data-spark='4'] { --spark-x: -4px; --spark-y: 18px; animation-delay: 70ms; }
+.spark[data-spark='5'] { --spark-x: 15px; --spark-y: 13px; animation-delay: 120ms; }
+
+@keyframes markerPop {
+  0% { transform: scale(0.82); }
+  45% { transform: scale(1.22); }
+  100% { transform: scale(1); }
+}
+
+@keyframes checkIn {
+  0% { opacity: 0; transform: scale(0.2) rotate(-30deg); }
+  60% { opacity: 1; transform: scale(1.2) rotate(6deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+
+@keyframes ringOut {
+  0% { opacity: 0.6; transform: scale(0.65); }
+  100% { opacity: 0; transform: scale(2.3); }
+}
+
+@keyframes sparkOut {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.4); }
+  25% { opacity: 1; transform: translate(calc(var(--spark-x) * 0.35), calc(var(--spark-y) * 0.35)) scale(1); }
+  100% { opacity: 0; transform: translate(var(--spark-x), var(--spark-y)) scale(0.3); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item:not(:last-child)::before {
+    transition: none;
+  }
+
+  .marker[data-celebrating='true'],
+  .marker[data-celebrating='true'] svg,
+  .ring,
+  .spark {
+    animation: none;
+  }
+
+  /* Sem movimento, os brilhos não têm o que comunicar · somem de vez. */
+  .burst {
+    display: none;
+  }
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xxs);
+  min-width: 0;
+  padding-top: var(--sl-spacing-xxs);
+}
+
+.label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-semibold);
+  line-height: 20px;
+  color: var(--sl-text-secondary);
+}
+
+.step[data-active='true'] .label {
+  color: var(--sl-text-brand-primary);
+}
+
+.step[data-state='locked'] .label,
+.step[data-state='locked'] .description {
+  color: var(--sl-text-disabled);
+}
+
+.description {
+  font-size: var(--sl-text-xs);
+  line-height: 18px;
+  color: var(--sl-text-quaternary);
+}

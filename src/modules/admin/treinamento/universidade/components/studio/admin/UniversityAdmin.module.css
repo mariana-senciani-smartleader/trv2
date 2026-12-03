@@ -113,6 +113,10 @@
   min-height: 42px;
   gap: 0;
   overflow-x: auto;
+  /* A aba ativa passa 1px da caixa pra encostar no painel · com `overflow-x`
+     sozinho o eixo Y também vira `auto` e esse 1px desenha uma barra de rolagem
+     vertical na faixa de abas. */
+  overflow-y: hidden;
 }
 .folderTabs:empty {
   min-height: 0;
@@ -163,8 +167,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 18px;
-  border-bottom: 1px solid var(--admin-border);
-  padding-bottom: 14px;
+  /* Sem linha sob o título · o card já delimita o painel (pedido da Mariana,
+     02/12/2026). O respiro que a borda dava virou margem. */
   margin-bottom: 20px;
   flex-wrap: wrap;
 }

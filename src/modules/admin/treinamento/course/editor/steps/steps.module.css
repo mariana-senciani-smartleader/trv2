@@ -1,0 +1,493 @@
+.step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xl);
+}
+
+.stepHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--sl-spacing-lg);
+}
+
+.stepHeading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xs);
+}
+
+.stepTitle {
+  margin: 0;
+  font-size: var(--sl-text-lg);
+  font-weight: var(--sl-font-weight-title, var(--sl-font-semibold));
+  line-height: 28px;
+  color: var(--sl-text-primary);
+}
+
+.stepSubtitle {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  line-height: 20px;
+  color: var(--sl-text-tertiary);
+}
+
+.required {
+  color: var(--sl-text-error-primary);
+}
+
+.muted {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  line-height: 20px;
+  color: var(--sl-text-tertiary);
+}
+
+.strong {
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+
+.hiddenInput {
+  display: none;
+}
+
+.narrowField {
+  max-width: 240px;
+}
+
+.fieldWithCounter {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xs);
+}
+
+.counter {
+  align-self: flex-end;
+}
+
+/* Ações da capa · canto inferior direito do card. */
+.inlineActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--sl-spacing-md);
+}
+
+.toggles {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xl);
+}
+
+/* ── Capa ── */
+/* Preenche a largura do card · a capa é o que o colaborador vê primeiro. */
+.cover {
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-lg);
+  background: var(--sl-bg-secondary);
+}
+
+.coverImage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.coverEmpty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sl-spacing-md);
+  height: 100%;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-quaternary);
+}
+
+/* ── Certificado ── */
+.certificate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sl-spacing-xl);
+}
+
+.certificatePreview {
+  width: 260px;
+  flex-shrink: 0;
+}
+
+/* ── O que vai aprender ── */
+.outcomes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.outcome {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+}
+
+.outcomeNumber {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--sl-radius-sm);
+  background: var(--sl-bg-secondary);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-brand-primary);
+}
+
+.iconButton {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-bg-primary);
+  color: var(--sl-text-tertiary);
+  cursor: pointer;
+  transition: color 120ms ease, border-color 120ms ease;
+}
+
+.iconButton:hover {
+  border-color: var(--sl-border-primary);
+  color: var(--sl-text-primary);
+}
+
+.iconButton[data-tone='danger']:hover {
+  border-color: var(--sl-border-error);
+  color: var(--sl-text-error-primary);
+}
+
+.iconButton:focus-visible {
+  outline: 2px solid var(--sl-border-brand);
+  outline-offset: 2px;
+}
+
+.iconButton:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ── Atividades ── */
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sl-spacing-3xl);
+  padding: var(--sl-spacing-lg) var(--sl-spacing-xl);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-lg);
+  background: var(--sl-bg-secondary);
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}
+
+.summary strong {
+  margin-right: var(--sl-spacing-xs);
+  font-weight: var(--sl-font-semibold);
+  font-variant-numeric: tabular-nums;
+  color: var(--sl-text-primary);
+}
+
+.modules {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-lg);
+}
+
+.module {
+  overflow: hidden;
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-xl);
+  background: var(--sl-bg-primary);
+}
+
+.moduleHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+  padding: var(--sl-spacing-lg) var(--sl-spacing-xl);
+}
+
+.moduleToggle {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+  min-width: 200px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.moduleToggle:focus-visible {
+  outline: 2px solid var(--sl-border-brand);
+  outline-offset: 4px;
+  border-radius: var(--sl-radius-xs);
+}
+
+.chevron {
+  display: inline-flex;
+  color: var(--sl-text-quaternary);
+  transition: transform 160ms ease;
+}
+
+.module[data-open='true'] .chevron {
+  transform: rotate(180deg);
+}
+
+.moduleText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-xxs);
+  min-width: 0;
+}
+
+.moduleName {
+  font-size: var(--sl-text-md);
+  font-weight: var(--sl-font-semibold);
+  color: var(--sl-text-primary);
+}
+
+.moduleMeta {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+}
+
+.moduleActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+}
+
+/* Ações de manutenção (renomear, excluir, mover, duplicar) aparecem no hover
+   e no foco por teclado · em tela de toque ficam sempre visíveis. */
+.hoverActions {
+  display: inline-flex;
+  gap: var(--sl-spacing-xs);
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+
+.module:hover .moduleHeader .hoverActions,
+.moduleHeader:focus-within .hoverActions,
+.activity:hover .hoverActions,
+.activity:focus-within .hoverActions {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .hoverActions {
+    opacity: 1;
+  }
+}
+
+.renameField {
+  flex: 1;
+  min-width: 200px;
+}
+
+.activities {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--sl-border-secondary);
+}
+
+.activity {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+  padding: var(--sl-spacing-md) var(--sl-spacing-xl);
+  border-bottom: 1px solid var(--sl-border-secondary);
+}
+
+.activity:last-child {
+  border-bottom: 0;
+}
+
+.activityOpen {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+  min-width: 0;
+  padding: var(--sl-spacing-xs) 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.activityOpen:focus-visible {
+  outline: 2px solid var(--sl-border-brand);
+  outline-offset: 2px;
+  border-radius: var(--sl-radius-xs);
+}
+
+.activityIcon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-bg-secondary);
+  color: var(--sl-text-brand-primary);
+}
+
+.activityTitle {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-primary);
+}
+
+.activityType {
+  flex-shrink: 0;
+  min-width: 96px;
+  text-align: right;
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+}
+
+.activityDuration {
+  flex-shrink: 0;
+  width: 64px;
+  text-align: right;
+  font-size: var(--sl-text-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--sl-text-tertiary);
+}
+
+.moduleEmpty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+  margin: 0 var(--sl-spacing-xl) var(--sl-spacing-xl);
+  padding: var(--sl-spacing-3xl);
+  border: 1px dashed var(--sl-border-primary);
+  border-radius: var(--sl-radius-lg);
+  text-align: center;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-tertiary);
+}
+
+.materials {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sl-spacing-md);
+  padding: var(--sl-spacing-md) var(--sl-spacing-xl) var(--sl-spacing-lg);
+  border-top: 1px solid var(--sl-border-secondary);
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-tertiary);
+}
+
+/* ── Listas simples (facilitadores, conquistas, trilhas) ──
+   Sem moldura própria: a lista mora dentro do subcard, que já é a moldura ·
+   duas bordas encaixadas viram caixa dentro de caixa. O que separa aqui é a
+   linha entre os itens. */
+.list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.listRow {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-lg);
+  padding: var(--sl-spacing-lg) 0;
+  border-bottom: 1px solid var(--sl-border-secondary);
+}
+
+.listRow:first-child {
+  padding-top: 0;
+}
+
+.listRow:last-child {
+  border-bottom: 0;
+}
+
+.listText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-font-medium);
+  color: var(--sl-text-primary);
+}
+
+.listText small {
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-regular);
+  color: var(--sl-text-tertiary);
+}
+
+.badgeIcon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--sl-radius-full);
+  background: var(--sl-bg-secondary);
+  color: var(--sl-text-brand-primary);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sl-spacing-md);
+}
+
+.emptyBox {
+  padding: var(--sl-spacing-xl) 0;
+  border: 1px dashed var(--sl-border-primary);
+  border-radius: var(--sl-radius-xl);
+}

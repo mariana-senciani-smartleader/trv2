@@ -49,10 +49,15 @@ export function getContents(): Content[] {
   return read(CONTENTS_KEY, SEED_CONTENTS)
 }
 
-export function saveContent(content: Content): void {
+/**
+ * `prepend` põe um conteúdo NOVO no início do catálogo · o curso criado no
+ * editor aparece primeiro na lista do admin e nas fileiras do colaborador.
+ */
+export function saveContent(content: Content, options: { prepend?: boolean } = {}): void {
   const all = getContents()
   const idx = all.findIndex((c) => c.id === content.id)
   if (idx >= 0) all[idx] = content
+  else if (options.prepend) all.unshift(content)
   else all.push(content)
   write(CONTENTS_KEY, all)
 }

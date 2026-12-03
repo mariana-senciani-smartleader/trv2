@@ -1,0 +1,79 @@
+.carousel {
+  position: relative;
+}
+
+.track {
+  display: flex;
+  gap: var(--sl-spacing-xl);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  /* A barra de rolagem some · as flechas são o controle. */
+  scrollbar-width: none;
+  padding-bottom: var(--sl-spacing-xs);
+}
+
+.track::-webkit-scrollbar {
+  display: none;
+}
+
+.track > * {
+  /* Cada card ocupa metade da largura no desktop e some em um só no estreito ·
+     números relativos, geometria da fileira. */
+  flex: 0 0 clamp(300px, 48%, 560px);
+  scroll-snap-align: start;
+}
+
+.arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-full);
+  background: var(--sl-bg-primary);
+  color: var(--sl-text-secondary);
+  box-shadow: var(--sl-shadow-md);
+  transform: translateY(-50%);
+  cursor: pointer;
+  transition: color 120ms ease, border-color 120ms ease, opacity 160ms ease;
+}
+
+.arrow[data-side='left'] {
+  /* Metade do botão passa pra fora da fileira · fica "na lateral". */
+  left: calc(-1 * var(--sl-spacing-xl));
+}
+
+.arrow[data-side='right'] {
+  right: calc(-1 * var(--sl-spacing-xl));
+}
+
+.arrow:hover:not(:disabled) {
+  border-color: var(--sl-border-primary);
+  color: var(--sl-text-primary);
+}
+
+.arrow:focus-visible {
+  outline: 2px solid var(--sl-border-brand);
+  outline-offset: 2px;
+}
+
+.arrow:disabled {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Sem espaço pra flecha fora da fileira (tela estreita) · ela encosta na borda. */
+@media (max-width: 768px) {
+  .arrow[data-side='left'] {
+    left: var(--sl-spacing-xs);
+  }
+
+  .arrow[data-side='right'] {
+    right: var(--sl-spacing-xs);
+  }
+}
