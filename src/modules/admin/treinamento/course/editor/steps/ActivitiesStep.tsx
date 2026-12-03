@@ -1,4 +1,24 @@
-import { useState } from 'react';
+import { useState, type CSSProperties, type ReactNode } from 'react';
+import {
+  DndContext,
+  KeyboardSensor,
+  PointerSensor,
+  closestCenter,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from '@dnd-kit/core';
+import { restrictToParentElement, restrictToVerticalAxis } from '@dnd-kit/modifiers';
+import {
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
+/* `grip-vertical`, a marca de arrastar, ainda não tem nome no `Icon` do DS ·
+   mesmo caso já registrado em `.sml-ui-pending/2026-10-25-icon-nomes-faltando.md`. */
+import { GripVertical } from 'lucide-react';
 import { Button, DropdownMenu, Icon, Input, Modal } from '@smartleader/ui';
 import { useToast } from '../../../../../../hooks/useToast';
 import { ACTIVITY_ICON } from '../../activityIcons';
@@ -16,9 +36,12 @@ import {
   duplicateActivityAt,
   moveActivity,
   moveModule,
+  reorderModules,
   removeActivity,
+  removeSupportMaterial,
   removeModule,
   renameModule,
+  renameSupportMaterial,
   setSupportMaterials,
   upsertActivity,
 } from '../../rules/mutations';
@@ -54,6 +77,43 @@ function deleteModuleMessage(module: CourseModule): string {
  * excluir módulo; mover, duplicar e excluir atividade) aparece no hover. As
  * configurações do conteúdo saíram daqui e foram para Sobre o curso.
  */
+interface AlcaProps {
+  /** Vai no botão da alça · atributos e listeners do dnd-kit. */
+  handle: Record<string, unknown>;
+}
+
+/**
+ * Um card de módulo, arrastável pela alça. O `useSortable` é um hook, então
+ * não pode viver dentro do `.map` da lista · daí o componente separado, que
+ * devolve a alça pro cabeçalho montar como quiser.
+ */
+function SortableModule({
+  id,
+  open,
+  label,
+  children,
+}: {
+  id: string;
+  open: boolean;
+  label: string;
+  children: (alca: AlcaProps) => ReactNode;
+}) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id });
+  const style: CSSProperties = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.55 : undefined,
+    zIndex: isDragging ? 1 : undefined,
+    position: 'relative',
+  };
+
+  return (
+    <section ref={setNodeRef} className={styles.module} data-open={open} aria-label={label} style={style}>
+      {children({ handle: { ...attributes, ...listeners } })}
+    </section>
+  );
+}
+
 export function ActivitiesStep({ course, edit }: ActivitiesStepProps) {
   const toast = useToast();
   const [openIds, setOpenIds] = useState<string[]>(() => course.modules.slice(0, 1).map((module) => module.id));
@@ -62,6 +122,26 @@ export function ActivitiesStep({ course, edit }: ActivitiesStepProps) {
   const [form, setForm] = useState<ActivityFormState | null>(null);
   const [materialsFor, setMaterialsFor] = useState<CourseModule | null>(null);
   const [moduleToDelete, setModuleToDelete] = useState<CourseModule | null>(null);
+  /* Renome do material acontece na própria linha, como o do módulo · abrir um
+     modal pra trocar um nome é caro demais pro que a ação é. */
+  const [renamingFile, setRenamingFile] = useState<{ moduleId: string; id: string; name: string } | null>(null);
+
+  const moduleIds = course.modules.map((module) => module.id);
+
+  /* 6px antes de pegar · sem isso o clique no cabeçalho, que abre e fecha o
+     módulo, viraria arrasto no primeiro pixel de tremida do mouse. */
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
+
+  const handleModuleDragEnd = ({ active, over }: DragEndEvent) => {
+    if (!over || active.id === over.id) return;
+    const from = moduleIds.indexOf(String(active.id));
+    const to = moduleIds.indexOf(String(over.id));
+    if (from === -1 || to === -1) return;
+    edit((current) => reorderModules(current, from, to));
+  };
 
   const toggleOpen = (id: string) =>
     setOpenIds((current) => (current.includes(id) ? current.filter((item) => item !== id) : [...current, id]));
@@ -101,6 +181,13 @@ export function ActivitiesStep({ course, edit }: ActivitiesStepProps) {
     setRenaming(null);
   };
 
+  const commitFileRename = () => {
+    if (!renamingFile) return;
+    const { moduleId, id, name } = renamingFile;
+    edit((current) => renameSupportMaterial(current, moduleId, id, name));
+    setRenamingFile(null);
+  };
+
   const total = countActivities(course);
 
   return (
@@ -134,13 +221,22 @@ export function ActivitiesStep({ course, edit }: ActivitiesStepProps) {
           </span>
         </div>
 
-        <div className={styles.modules}>
-          {course.modules.map((module, moduleIndex) => {
-            const open = openIds.includes(module.id);
-            const isRenaming = renaming?.id === module.id;
-            const bodyId = `${module.id}-activities`;
-            return (
-              <section key={module.id} className={styles.module} data-open={open} aria-label={module.name}>
+        <DndContext
+          sensors={sensors}
+          collisionDetection={closestCenter}
+          modifiers={[restrictToVerticalAxis, restrictToParentElement]}
+          onDragEnd={handleModuleDragEnd}
+        >
+          <SortableContext items={moduleIds} strategy={verticalListSortingStrategy}>
+            <div className={styles.modules}>
+              {course.modules.map((module, moduleIndex) => {
+                const open = openIds.includes(module.id);
+                const isRenaming = renaming?.id === module.id;
+                const bodyId = `${module.id}-activities`;
+                return (
+                  <SortableModule key={module.id} id={module.id} open={open} label={module.name}>
+                    {({ handle }) => (
+                      <>
                 <div className={styles.moduleHeader}>
                   {isRenaming ? (
                     <div className={styles.renameField}>
@@ -188,7 +284,7 @@ export function ActivitiesStep({ course, edit }: ActivitiesStepProps) {
                       Material de apoio
                     </Button>
                     <Button
-                      variant="primary"
+                      variant="secondary"
                       size="sm"
                       iconLeading={<Icon name="plus" size={16} />}
                       onClick={() => setTypePickerFor(module.id)}
@@ -200,8 +296,15 @@ export function ActivitiesStep({ course, edit }: ActivitiesStepProps) {
                         o mouse por cima não sabia que existiam. O excluir é
                         destrutivo: separador antes dele e rótulo em vermelho. */}
                     <DropdownMenu
-                      tone="solid"
-                      triggerLabel={`Ações de ${module.name}`}
+                      trigger={
+                        <button
+                          type="button"
+                          className={styles.menuTrigger}
+                          aria-label={`Ações de ${module.name}`}
+                        >
+                          <Icon name="dots-vertical" size={20} />
+                        </button>
+                      }
                       items={[
                         {
                           id: 'rename',
@@ -234,6 +337,16 @@ export function ActivitiesStep({ course, edit }: ActivitiesStepProps) {
                         },
                       ]}
                     />
+                    {/* Alça de arrastar · botão nosso, não do DS: ela precisa de
+                        `cursor: grab` e de receber os listeners do dnd-kit. */}
+                    <button
+                      type="button"
+                      className={styles.dragHandle}
+                      aria-label={`Reordenar ${module.name}`}
+                      {...handle}
+                    >
+                      <GripVertical size={18} aria-hidden="true" />
+                    </button>
                   </div>
                 </div>
 
@@ -314,18 +427,82 @@ export function ActivitiesStep({ course, edit }: ActivitiesStepProps) {
                     )}
                     {module.supportMaterials.length > 0 && (
                       <div className={styles.materials}>
-                        <Icon name="paperclip" size={14} />
-                        {module.supportMaterials.length}{' '}
-                        {module.supportMaterials.length === 1 ? 'material de apoio' : 'materiais de apoio'}:{' '}
-                        {module.supportMaterials.map((file) => file.name).join(', ')}
+                        <p className={styles.materialsLabel}>
+                          <Icon name="paperclip" size={14} />
+                          {module.supportMaterials.length}{' '}
+                          {module.supportMaterials.length === 1 ? 'material de apoio' : 'materiais de apoio'}
+                        </p>
+                        <ul className={styles.materialList}>
+                          {module.supportMaterials.map((file) => {
+                            const editando = renamingFile?.id === file.id;
+                            return (
+                              <li key={file.id} className={styles.materialRow}>
+                                {editando ? (
+                                  <Input
+                                    id={`${file.id}-rename`}
+                                    aria-label="Nome do arquivo"
+                                    size="sm"
+                                    autoFocus
+                                    value={renamingFile.name}
+                                    onChange={(event) =>
+                                      setRenamingFile({ ...renamingFile, name: event.target.value })
+                                    }
+                                    onBlur={commitFileRename}
+                                    onKeyDown={(event) => {
+                                      if (event.key === 'Enter') commitFileRename();
+                                      if (event.key === 'Escape') setRenamingFile(null);
+                                    }}
+                                  />
+                                ) : (
+                                  <span className={styles.materialName}>{file.name}</span>
+                                )}
+                                <DropdownMenu
+                                  trigger={
+                                    <button
+                                      type="button"
+                                      className={styles.menuTrigger}
+                                      aria-label={`Ações de ${file.name}`}
+                                    >
+                                      <Icon name="dots-vertical" size={16} />
+                                    </button>
+                                  }
+                                  items={[
+                                    {
+                                      id: 'rename',
+                                      label: 'Renomear arquivo',
+                                      icon: <Icon name="edit-02" size={16} />,
+                                      onSelect: () =>
+                                        setRenamingFile({ moduleId: module.id, id: file.id, name: file.name }),
+                                    },
+                                    { type: 'separator' },
+                                    {
+                                      id: 'delete',
+                                      label: 'Excluir arquivo',
+                                      icon: <Icon name="trash-03" size={16} />,
+                                      destructive: true,
+                                      onSelect: () => {
+                                        edit((current) => removeSupportMaterial(current, module.id, file.id));
+                                        toast.show({ message: 'Material removido' });
+                                      },
+                                    },
+                                  ]}
+                                />
+                              </li>
+                            );
+                          })}
+                        </ul>
                       </div>
                     )}
                   </div>
                 )}
-              </section>
-            );
-          })}
-        </div>
+                      </>
+                    )}
+                  </SortableModule>
+                );
+              })}
+            </div>
+          </SortableContext>
+        </DndContext>
 
         <div>
           <Button

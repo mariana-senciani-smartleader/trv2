@@ -546,12 +546,25 @@ quem não passava o mouse não sabia que existiam. Agora o cabeçalho tem três
 coisas sempre visíveis: `Material de apoio` (secondary), `Conteúdo` (**primary**,
 que é a ação principal do card) e o `DropdownMenu` do DS com `tone="solid"`.
 
+O gatilho do menu é reticências **verticais** num botão com a mesma moldura dos
+ícones da lista. A alça de arrastar vem depois dele, sem moldura e a **50%** de
+opacidade (100% no hover e no foco) · é um atalho, não uma ação de peso igual
+às outras três.
+
 O menu segue o padrão de ação destrutiva do DS: `Editar nome do módulo`,
 `Mover para cima`, `Mover para baixo`, `{ type: 'separator' }` e
 `Excluir módulo` com `destructive: true` · rótulo vermelho, não o item inteiro.
 
-Mover módulo virou regra: `moveModule(course, index, direction)` em
-`rules/mutations.ts`, em cima do `moveItem` que a atividade já usava.
+Mover módulo virou regra: `moveModule(course, index, direction)` para os saltos
+de uma casa do menu e `reorderModules(course, from, to)` para a alça, os dois em
+`rules/mutations.ts`.
+
+### A alça usa dnd-kit, no mesmo molde dos campos personalizados
+
+`useSortable` é hook, então não pode ser chamado dentro do `.map` da lista · daí
+o `SortableModule`, que renderiza o `<section>` do card e entrega a alça pro
+cabeçalho por render prop. O `PointerSensor` pede 6px antes de pegar, senão o
+clique que abre e fecha o módulo viraria arrasto na primeira tremida do mouse.
 
 As lixeiras das linhas de atividade saem vermelhas paradas, não só no hover
 (`.iconButton[data-tone='danger']`), no mesmo `--sl-text-error-primary` do item
@@ -572,3 +585,18 @@ catálogo curado a pessoa não tem como adivinhar a palavra que existe.
 
 As 12 fotos novas entram sem crédito individual (`SEM_CREDITO`) · não dá para
 inventar autor. Com a chave da API, a Unsplash devolve autor e link de verdade.
+
+## Material de apoio · renomear e excluir na própria lista (03/12/2026)
+
+A tira no rodapé do módulo era uma linha de texto só ("1 material de apoio:
+organograma.pdf") · dava pra ver os arquivos e nada mais. Agora é rótulo com a
+contagem e uma lista, um arquivo por linha, cada um com o mesmo `DropdownMenu`
+do card: `Renomear arquivo`, separador e `Excluir arquivo` em vermelho.
+
+O renome acontece na própria linha, com `Input size="sm"`, como o do módulo ·
+abrir um modal pra trocar um nome é caro demais pro que a ação é. Enter grava,
+Escape desfaz, nome vazio mantém o anterior.
+
+Regras novas em `rules/mutations.ts`: `renameSupportMaterial` e
+`removeSupportMaterial`. O modal de material de apoio continua sendo o caminho
+de subir arquivo novo.

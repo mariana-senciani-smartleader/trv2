@@ -69,3 +69,30 @@ export function duplicateActivityAt(course: Course, moduleId: string, index: num
 export function setSupportMaterials(course: Course, moduleId: string, files: AttachedFile[]): Course {
   return mapModule(course, moduleId, (module) => ({ ...module, supportMaterials: files }));
 }
+
+/** Reordena módulos por posição · é o que a alça de arrastar usa, em vez dos
+ *  saltos de uma casa do `moveModule`. */
+export function reorderModules(course: Course, from: number, to: number): Course {
+  if (from === to || from < 0 || to < 0 || from >= course.modules.length || to >= course.modules.length) return course;
+  const modules = [...course.modules];
+  const [moved] = modules.splice(from, 1);
+  modules.splice(to, 0, moved);
+  return { ...course, modules };
+}
+
+/** Nome vazio mantém o anterior · arquivo nunca fica sem rótulo, como o módulo. */
+export function renameSupportMaterial(course: Course, moduleId: string, fileId: string, name: string): Course {
+  const trimmed = name.trim();
+  if (!trimmed) return course;
+  return mapModule(course, moduleId, (module) => ({
+    ...module,
+    supportMaterials: module.supportMaterials.map((file) => (file.id === fileId ? { ...file, name: trimmed } : file)),
+  }));
+}
+
+export function removeSupportMaterial(course: Course, moduleId: string, fileId: string): Course {
+  return mapModule(course, moduleId, (module) => ({
+    ...module,
+    supportMaterials: module.supportMaterials.filter((file) => file.id !== fileId),
+  }));
+}

@@ -420,10 +420,10 @@
 }
 
 .materials {
+  /* Era uma linha só de texto · virou rótulo + lista, um arquivo por linha,
+     cada um com o próprio menu de renomear e excluir. */
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--sl-spacing-md);
+  flex-direction: column;
   padding: var(--sl-spacing-md) var(--sl-spacing-xl) var(--sl-spacing-lg);
   border-top: 1px solid var(--sl-border-secondary);
   font-size: var(--sl-text-xs);
@@ -496,4 +496,89 @@
   padding: var(--sl-spacing-xl) 0;
   border: 1px dashed var(--sl-border-primary);
   border-radius: var(--sl-radius-xl);
+}
+
+/* ── Alça de arrastar e menu do módulo ── */
+/* O menu é botão, com a mesma moldura dos ícones da lista. A alça fica solta à
+   direita dele, a 50%: ela é um atalho, não uma ação de peso igual às outras. */
+.dragHandle,
+.menuTrigger {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: var(--sl-radius-md);
+  color: var(--sl-text-tertiary);
+  transition: color 120ms ease, border-color 120ms ease, opacity 120ms ease;
+}
+
+.menuTrigger {
+  border: 1px solid var(--sl-border-secondary);
+  background: var(--sl-bg-primary);
+  cursor: pointer;
+}
+
+.menuTrigger:hover {
+  border-color: var(--sl-border-primary);
+  color: var(--sl-text-primary);
+}
+
+.dragHandle {
+  border: 0;
+  background: transparent;
+  opacity: 0.5;
+  cursor: grab;
+  touch-action: none;
+}
+
+.dragHandle:hover {
+  opacity: 1;
+  color: var(--sl-text-primary);
+}
+
+.dragHandle:active {
+  cursor: grabbing;
+}
+
+.dragHandle:focus-visible,
+.menuTrigger:focus-visible {
+  opacity: 1;
+  outline: 2px solid var(--sl-border-brand);
+  outline-offset: 2px;
+}
+
+/* ── Lista de material de apoio ── */
+.materialsLabel {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-xs);
+  margin: 0;
+  color: var(--sl-text-tertiary);
+}
+
+.materialList {
+  display: flex;
+  flex-direction: column;
+  margin: var(--sl-spacing-xs) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.materialRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-spacing-md);
+  min-height: 36px;
+}
+
+.materialName {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--sl-text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
