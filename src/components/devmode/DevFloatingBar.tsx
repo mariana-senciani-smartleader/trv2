@@ -89,6 +89,14 @@ export default function DevFloatingBar() {
 
   if (!isDevMode) return null;
 
+  /* No deploy do protótipo (trv2 na Vercel · `VITE_PROTOTYPE_DEPLOY=true`) a
+     barra fica OFF: os controles que o espectador precisa · trocar perfil e
+     estado do protótipo · vivem nos selos do TopMenu, sempre visíveis. Aqui ela
+     existe só no dev local, onde traz as ferramentas de dev (tema, onboarding,
+     Component System, SIA). `isDevMode` segue ligado no deploy, então as demais
+     afordâncias de protótipo continuam valendo · só a barra some. */
+  if (import.meta.env.VITE_PROTOTYPE_DEPLOY === 'true') return null;
+
   /* Fechada · vira uma aba discreta colada na borda, em vez de sumir.
 
      A reabertura morava no `leftAction` do TopMenu, que cabe UM botão só. Isso
