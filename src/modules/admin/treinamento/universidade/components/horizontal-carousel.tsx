@@ -53,7 +53,17 @@ export function HorizontalCarousel({ children, ariaLabel }: { children: ReactNod
           <Icon name="chevron-left" size={20} />
         </button>
       )}
-      <div ref={trackRef} className={styles.track} onScroll={sync} role="group" aria-label={ariaLabel}>
+      <div
+        ref={trackRef}
+        className={styles.track}
+        /* Funde o card em vez de cortar duro na borda · só do lado que ainda
+           tem conteúdo pra rolar (mesma condição das flechas). */
+        data-fade-start={!atStart || undefined}
+        data-fade-end={!atEnd || undefined}
+        onScroll={sync}
+        role="group"
+        aria-label={ariaLabel}
+      >
         {children}
       </div>
       {!single && (
