@@ -56,10 +56,37 @@
   min-width: 0;
 }
 
+/* Uma linha só para as três categorias · nowrap em vez de wrap: as tags são
+   compactas o bastante pra caberem lado a lado. */
 .badges {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--sl-spacing-sm);
+  flex-wrap: nowrap;
+  gap: var(--sl-spacing-xs);
+  min-width: 0;
+}
+
+/* Tag de categoria compacta · mesma linguagem do Badge "badge-modern" do DS
+   (pílula clara com borda), mas em escala menor pras três caberem numa linha
+   na largura estreita deste card. Não é o Badge do DS (cujo menor tamanho,
+   `sm`/12px, estourava a fileira · 3 badges ~428px num espaço de ~343px), nem
+   override dele (invariante 12): é um elemento próprio deste card.
+   font-size 10px é abaixo da escala de token (`--sl-text-xs` = 12px é o menor);
+   valor fora da escala aplicado a pedido explícito de "algo menor" pras 3
+   caberem (invariante 18). Família sempre via token (invariante 15). */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  padding: 2px var(--sl-spacing-sm);
+  border: 1px solid var(--sl-border-secondary);
+  border-radius: var(--sl-radius-full);
+  background: var(--sl-bg-secondary);
+  white-space: nowrap;
+  font-family: var(--sl-font-family-body);
+  font-size: 10px;
+  font-weight: var(--sl-font-medium);
+  line-height: 16px;
+  color: var(--sl-text-secondary);
 }
 
 .title {

@@ -1,4 +1,4 @@
-import { Badge, Button, ProgressBar } from '@smartleader/ui'
+import { Button, ProgressBar } from '@smartleader/ui'
 import type { Content } from '../lib/studio/catalog'
 import { categories } from '../lib/studio/catalog'
 import styles from './continue-learning-card.module.css'
@@ -32,9 +32,9 @@ export function ContinueLearningCard({
         {item.categoryIds.length > 0 && (
           <div className={styles.badges}>
             {item.categoryIds.map((id) => (
-              <Badge key={id} type="badge-modern" color="gray" size="sm">
+              <span key={id} className={styles.tag}>
                 {categoryName.get(id) ?? id}
-              </Badge>
+              </span>
             ))}
           </div>
         )}
