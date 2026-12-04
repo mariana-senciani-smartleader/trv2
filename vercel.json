@@ -1,4 +1,5 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "build": { "env": { "VITE_PROTOTYPE_DEPLOY": "true" } },
   "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
 }

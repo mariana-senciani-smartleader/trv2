@@ -8,8 +8,15 @@ function shouldShowWelcome(): boolean {
 }
 
 export function DevModeProvider({ children }: { children: ReactNode }) {
-  const isDevMode = import.meta.env.DEV;
-  const [showWelcome, setShowWelcome] = useState(() => isDevMode && shouldShowWelcome());
+  /* Dev mode liga as afordâncias de protótipo (a barra flutuante de troca de
+     perfil, entre outras). No `vite dev` vem de `import.meta.env.DEV`. No build
+     de produção isso é `false`, então o deploy do protótipo (trv2 na Vercel)
+     liga via `VITE_PROTOTYPE_DEPLOY=true` (setado no vercel.json). O build real
+     da empresa não tem essa env, então a barra continua só no dev local. */
+  const isDevMode = import.meta.env.DEV || import.meta.env.VITE_PROTOTYPE_DEPLOY === 'true';
+  /* O modal de boas-vindas fica só no dev local · num protótipo compartilhado
+     ele apareceria pra todo mundo que abre o link. */
+  const [showWelcome, setShowWelcome] = useState(() => import.meta.env.DEV && shouldShowWelcome());
   const [modalOpen, setModalOpen] = useState(false);
   const [siaEnabled, setSiaEnabled] = useState(true);
   const [barOpen, setBarOpen] = useState(true);
