@@ -84,7 +84,12 @@ export function CollaboratorTrainingPage({ categories }: { categories: Universit
            sobrava um buraco entre os dois. */
         searchWidth="fill"
         actions={
-          <div style={{ minWidth: 260 }}>
+          /* Largura FIXA, não só mínima · o campo do DS usa width:100% internamente
+             pro chipOverflow="inline" clipar e virar "+N" dentro de uma caixa
+             estável. Com só minWidth (sem width), o box não tem largura definida
+             pro filho resolver o 100% e vira shrink-to-fit do conteúdo · a cada
+             chip selecionado ele cresce fisicamente em vez de empilhar num "+N". */
+          <div style={{ width: 260 }}>
             <MultiSelect
               id="training-categories"
               options={CATEGORY_OPTIONS}

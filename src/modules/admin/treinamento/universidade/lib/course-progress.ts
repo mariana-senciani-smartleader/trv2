@@ -55,14 +55,25 @@ export function getAllProgress(academyIds: string[]): Record<string, number> {
 }
 
 /**
- * Seed da demo · só estes três cursos nascem com progresso. Antes o seed vinha
- * de um hash do id, então curso nenhum começado aparecia como concluído e o
- * conjunto mudava sem motivo. Quem não está aqui começa em 0 · não iniciado.
+ * Seed da demo · só os cursos listados aqui nascem com progresso. Antes o seed
+ * vinha de um hash do id, então curso nenhum começado aparecia como concluído e
+ * o conjunto mudava sem motivo. Quem não está aqui começa em 0 · não iniciado,
+ * e abre o player em "Iniciar curso".
+ *
+ * Oito cursos em andamento (1-99) pra "Continue Aprendendo" encher e virar
+ * carrossel, mais um já concluído pra alimentar "Cursos concluídos" e os
+ * certificados.
  */
 const SEED_PROGRESS: Record<string, number> = {
   "1": 30, // Liderança que Inspira
+  "2": 15, // Inovação e Transformação Digital
   "3": 50, // Gestão por Competências
-  "5": 100, // Cultura e Propósito Organizacional
+  "4": 70, // Gestão de Projetos na Prática
+  "6": 45, // Inteligência Emocional no Trabalho
+  "t1": 20, // Metodologias Ágeis na Prática
+  "t2": 60, // Bem-estar e Saúde no Trabalho
+  "t3": 85, // Diversidade e Inclusão
+  "5": 100, // Cultura e Propósito Organizacional · concluído
 }
 
 /** Data de conclusão dos cursos que já nascem concluídos (certificado emitido). */

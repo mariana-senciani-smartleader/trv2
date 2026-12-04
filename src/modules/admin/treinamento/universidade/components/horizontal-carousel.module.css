@@ -44,12 +44,14 @@
 }
 
 .arrow[data-side='left'] {
-  /* Metade do botão passa pra fora da fileira · fica "na lateral". */
-  left: calc(-1 * var(--sl-spacing-xl));
+  /* As flechas ficam DENTRO do limite lateral do widget (sobrepondo o card da
+     ponta), pra o carrossel respeitar a mesma borda do header e da grade · antes
+     furavam -xl pra fora e pareciam vazar do widget. */
+  left: var(--sl-spacing-xs);
 }
 
 .arrow[data-side='right'] {
-  right: calc(-1 * var(--sl-spacing-xl));
+  right: var(--sl-spacing-xs);
 }
 
 .arrow:hover:not(:disabled) {
@@ -65,15 +67,4 @@
 .arrow:disabled {
   opacity: 0;
   pointer-events: none;
-}
-
-/* Sem espaço pra flecha fora da fileira (tela estreita) · ela encosta na borda. */
-@media (max-width: 768px) {
-  .arrow[data-side='left'] {
-    left: var(--sl-spacing-xs);
-  }
-
-  .arrow[data-side='right'] {
-    right: var(--sl-spacing-xs);
-  }
 }
