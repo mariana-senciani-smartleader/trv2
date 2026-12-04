@@ -600,3 +600,12 @@ Escape desfaz, nome vazio mantém o anterior.
 Regras novas em `rules/mutations.ts`: `renameSupportMaterial` e
 `removeSupportMaterial`. O modal de material de apoio continua sendo o caminho
 de subir arquivo novo.
+
+## Foco do teste · menu e abas travados em Conteúdos
+
+Flag `TRAINING_DEMO_LOCK` em `src/config/features.ts` (desligar volta tudo). Pra quem testa o protótipo não se perder no volume de telas:
+
+- **Admin**: no menu lateral só **Treinamento > Conteúdos** fica ativo. O resto (inclusive Onboarding e SmartApps) aparece apagado (`opacity .45`) com cursor `not-allowed` (o bloqueio vermelho do sistema) e sem ação. Mesma regra nas abas do Treinamento (`isTrainingTabLocked`) e nas subabas · só Conteúdos > Conteúdos abre.
+- **Colaborador**: mesma trava no menu, e **Trilhas e Relatórios saem** do submenu (removidos, não desabilitados). Sobra Conteúdos.
+- Implementação: `src/config/navigation/demoLock.ts` marca `disabled` nos itens · item com filho liberado continua ativo (senão o caminho até ele fecharia).
+- **`@smartleader/ui` (sml-ui)**: `SideMenu` ganhou `disabled` em `NavItemData`/`SubMenuItem` (variante Classic · Modern e Mobile ainda ignoram a prop). Editado direto no `../sml-ui`, ainda sem commit/changeset lá.

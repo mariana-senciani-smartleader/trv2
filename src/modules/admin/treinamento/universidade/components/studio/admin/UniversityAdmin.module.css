@@ -879,3 +879,10 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Aba fora do foco do teste · apagada, cursor de bloqueio, sem hover. Ver
+   `TRAINING_DEMO_LOCK` em src/config/features.ts. */
+.page button.locked {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

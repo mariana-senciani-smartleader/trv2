@@ -5,6 +5,8 @@ export interface SubMenuItem {
   label: string;
   badge?: string;
   children?: SubMenuItem[];
+  /** Visível, apagado e sem ação · ver `TRAINING_DEMO_LOCK`. */
+  disabled?: boolean;
 }
 
 export interface NavItemData {
@@ -12,6 +14,7 @@ export interface NavItemData {
   label: string;
   icon: ReactNode;
   subMenu?: SubMenuItem[];
+  disabled?: boolean;
 }
 
 export interface NavigationConfig {

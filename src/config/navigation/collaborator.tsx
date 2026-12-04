@@ -1,6 +1,6 @@
 import { Icon } from '@smartleader/ui';
 import type { NavigationConfig } from './types';
-import { UNIVERSITY_ENABLED } from '../features';
+import { TRAINING_DEMO_LOCK, UNIVERSITY_ENABLED } from '../features';
 
 export const collaboratorNav: NavigationConfig = {
   mainNavItems: [
@@ -46,8 +46,13 @@ export const collaboratorNav: NavigationConfig = {
         /* Universidade Corporativa desligada no protótipo · ver src/config/features.ts */
         ...(UNIVERSITY_ENABLED ? [{ id: 'universidade-corporativa', label: 'Uni. Corporativa' }] : []),
         { id: 'tr-conteudos', label: 'Conteúdos' },
-        { id: 'trilhas', label: 'Trilhas' },
-        { id: 'tr-relatorios', label: 'Relatórios' },
+        /* Foco do teste · colaborador vê só Conteúdos (ver TRAINING_DEMO_LOCK). */
+        ...(TRAINING_DEMO_LOCK
+          ? []
+          : [
+              { id: 'trilhas', label: 'Trilhas' },
+              { id: 'tr-relatorios', label: 'Relatórios' },
+            ]),
       ],
     },
     /* Colaborador não gerencia pesquisa · o item leva a "Meus planos de ação" (card 86ajjn4zq). */

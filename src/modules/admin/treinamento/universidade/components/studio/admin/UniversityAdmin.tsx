@@ -53,7 +53,7 @@ import {
 } from '../../../../course/data/courseStore'
 import { courseEditorPath } from '../../../../course/routes'
 import { useLinkedAccounts } from '../../../../../../../hooks/useLinkedAccounts'
-import { UNIVERSITY_ENABLED } from '../../../../../../../config/features'
+import { UNIVERSITY_ENABLED, isTrainingTabLocked } from '../../../../../../../config/features'
 import styles from './UniversityAdmin.module.css'
 
 /* Aba Academias e partes da Universidade Corporativa só com a chave ligada
@@ -448,8 +448,11 @@ export function UniversityAdmin({
             <button
               key={id}
               aria-current={tab === id ? 'page' : undefined}
-              className={tab === id ? styles.primaryActive : ''}
-              onClick={() => primary(id)}
+              className={[tab === id ? styles.primaryActive : '', isTrainingTabLocked(id) ? styles.locked : ''].join(' ').trim()}
+              aria-disabled={isTrainingTabLocked(id) || undefined}
+              onClick={() => {
+                if (!isTrainingTabLocked(id)) primary(id)
+              }}
             >
               {label}
             </button>
@@ -533,8 +536,11 @@ export function UniversityAdmin({
                 }
               }}
               aria-selected={sub === id}
-              className={sub === id ? styles.folderActive : ''}
-              onClick={() => secondary(id)}
+              className={[sub === id ? styles.folderActive : '', isTrainingTabLocked(tab, id) ? styles.locked : ''].join(' ').trim()}
+              aria-disabled={isTrainingTabLocked(tab, id) || undefined}
+              onClick={() => {
+                if (!isTrainingTabLocked(tab, id)) secondary(id)
+              }}
             >
               {label}
             </button>
