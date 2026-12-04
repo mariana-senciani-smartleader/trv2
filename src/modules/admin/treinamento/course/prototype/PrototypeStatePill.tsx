@@ -8,8 +8,9 @@ export interface PrototypeStatePillProps {
 
 /**
  * Selo do estado do protótipo, desenhado dentro do `leftAction` do TopMenu
- * (botão de 24px logo antes do sininho). O selo cresce pra esquerda a partir
- * da borda direita do botão, então não cobre o sininho.
+ * (botão de 24px logo antes do sininho). Pílula "solta" · quem posiciona o
+ * grupo (e o `RoleViewBadge` ao lado) fora da borda do botão é o
+ * `TopMenuLeftBadges`.
  */
 export function PrototypeStatePill({ fill, label }: PrototypeStatePillProps) {
   return (

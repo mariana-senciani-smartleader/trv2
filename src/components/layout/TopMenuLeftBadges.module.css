@@ -1,0 +1,12 @@
+/* O botão do DS (`leftAction`) tem 24px e `position: relative` · esta fileira
+   é absoluta, alinhada à direita dele, e cresce pra esquerda conforme os
+   selos somam largura. Mesma técnica que o PrototypeStatePill sozinho usava. */
+.row {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-spacing-sm);
+  transform: translateY(-50%);
+}

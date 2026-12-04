@@ -1,0 +1,16 @@
+/* Mesma linguagem visual do PrototypeStatePill (pílula translúcida sobre o
+   TopMenu escuro), mas sem o dot de estado · é só o rótulo do papel. */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--sl-spacing-xxs) var(--sl-spacing-lg);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: var(--sl-radius-full);
+  background: rgba(255, 255, 255, 0.08);
+  white-space: nowrap;
+  font-family: var(--sl-font-family-body);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-font-semibold);
+  line-height: 18px;
+  color: var(--sl-color-white);
+}

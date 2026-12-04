@@ -1,10 +1,8 @@
 /* O TopMenu é escuro nos dois temas (`--sl-topmenu-bg`), então o selo usa
-   branco translúcido como os ícones vizinhos. O botão do DS tem 24px e
-   `position: relative`: o selo é absoluto, alinhado à direita dele. */
+   branco translúcido como os ícones vizinhos. Pílula "solta" (sem posição
+   própria) · quem posiciona o grupo inteiro fora da borda do botão de 24px é
+   o `TopMenuLeftBadges`, que também hospeda o `RoleViewBadge` ao lado. */
 .pill {
-  position: absolute;
-  top: 50%;
-  right: 0;
   display: inline-flex;
   align-items: center;
   gap: var(--sl-spacing-sm);
@@ -12,7 +10,6 @@
   border: 1px solid rgba(255, 255, 255, 0.28);
   border-radius: var(--sl-radius-full);
   background: rgba(255, 255, 255, 0.08);
-  transform: translateY(-50%);
   white-space: nowrap;
   font-family: var(--sl-font-family-body);
   font-size: var(--sl-text-xs);

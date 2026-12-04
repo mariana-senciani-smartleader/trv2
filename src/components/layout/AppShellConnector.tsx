@@ -46,7 +46,7 @@ import { useTheme } from '../../hooks/useTheme';
 import { useTopMenuCustom } from '../../hooks/useTopMenuCustom';
 import { NOTIF_DATA, buildDefaultNotifState } from '../../config/notifications';
 import { usePrototypeToggle } from '../../modules/admin/treinamento/course/prototype/usePrototypeToggle';
-import { PrototypeStatePill } from '../../modules/admin/treinamento/course/prototype/PrototypeStatePill';
+import { TopMenuLeftBadges } from './TopMenuLeftBadges';
 
 const ROLE_LABELS = {
   admin: 'Admin',
@@ -104,7 +104,7 @@ export default function AppShellConnector({
   const pathname = usePathname();
   const hideSideMenu = /^\/studio\/(create(?:-academy)?|preview\/[^/]+|academy\/[^/]+)\/?$/.test(pathname);
   const { open: openSia } = useSiaActions();
-  const { currentProfile } = useProfile();
+  const { currentProfile, profileInfo } = useProfile();
   /* Estado do protótipo do Treinamento (admin: vazio/preenchido; colaborador:
      não respondido/respondido) · selo ao lado do sininho. */
   const prototypeToggle = usePrototypeToggle(currentProfile);
@@ -253,11 +253,14 @@ export default function AppShellConnector({
     },
     onSiaClick: siaEnabled ? openSia : undefined,
     /* `leftAction` é o botão do TopMenu logo antes do sininho · hoje carrega o
-       selo de estado do protótipo (ver usePrototypeToggle). */
+       selo de papel (Administrador/Colaborador · sempre visível, pra quem vê
+       o protótipo deployado saber qual visão está olhando mesmo com a
+       DevFloatingBar fechada) ao lado do selo de estado do protótipo (ver
+       usePrototypeToggle). */
     leftAction: prototypeToggle
       ? {
-          icon: <PrototypeStatePill fill={prototypeToggle.fill} label={prototypeToggle.label} />,
-          ariaLabel: prototypeToggle.ariaLabel,
+          icon: <TopMenuLeftBadges roleLabel={profileInfo.label} prototype={prototypeToggle} />,
+          ariaLabel: `Visualizando como ${profileInfo.label}. ${prototypeToggle.ariaLabel}`,
           onClick: prototypeToggle.toggle,
         }
       : undefined,
