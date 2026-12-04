@@ -104,10 +104,15 @@ export default function AppShellConnector({
   const pathname = usePathname();
   const hideSideMenu = /^\/studio\/(create(?:-academy)?|preview\/[^/]+|academy\/[^/]+)\/?$/.test(pathname);
   const { open: openSia } = useSiaActions();
-  const { currentProfile, profileInfo } = useProfile();
+  const { currentProfile, profileInfo, setProfile } = useProfile();
   /* Estado do protótipo do Treinamento (admin: vazio/preenchido; colaborador:
      não respondido/respondido) · selo ao lado do sininho. */
   const prototypeToggle = usePrototypeToggle(currentProfile);
+  /* Os selos do TopMenu só existem pra admin/colaborador (prototypeToggle null
+     nos demais), então o controle de perfil alterna justo entre esses dois ·
+     é o par que o protótipo de Treinamento demonstra. */
+  const roleTarget = currentProfile === 'admin' ? 'collaborator' : 'admin';
+  const roleTargetLabel = roleTarget === 'admin' ? 'Administrador' : 'Colaborador';
   const navigate = useNavigate();
   const { isOpen: notifOpen, close: closeNotif } = useNotificationCentral();
   const { language, setLanguage } = useLanguage();
@@ -259,7 +264,14 @@ export default function AppShellConnector({
        usePrototypeToggle). */
     leftAction: prototypeToggle
       ? {
-          icon: <TopMenuLeftBadges roleLabel={profileInfo.label} prototype={prototypeToggle} />,
+          icon: (
+            <TopMenuLeftBadges
+              roleLabel={profileInfo.label}
+              onRoleToggle={() => setProfile(roleTarget)}
+              roleActionHint={`Trocar para ${roleTargetLabel}`}
+              prototype={prototypeToggle}
+            />
+          ),
           ariaLabel: `Visualizando como ${profileInfo.label}. ${prototypeToggle.ariaLabel}`,
           onClick: prototypeToggle.toggle,
         }

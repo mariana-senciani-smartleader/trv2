@@ -14,3 +14,19 @@
   line-height: 18px;
   color: var(--sl-color-white);
 }
+
+/* Variante controle · quando o selo troca o perfil ao clicar. */
+.clickable {
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.clickable:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+.clickable:focus-visible {
+  outline: 2px solid var(--sl-border-brand);
+  outline-offset: 2px;
+}
